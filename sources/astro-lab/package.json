@@ -1,0 +1,23 @@
+{
+  "name": "astrophysics",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "高中天体物理仿真：真实太阳系 + 9 个常见模型",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "verify": "node scripts/verify-orbits.mjs && node scripts/verify-threebody.mjs",
+    "verify:orbits": "node scripts/verify-orbits.mjs",
+    "verify:threebody": "node scripts/verify-threebody.mjs",
+    "probe": "node scripts/probe.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "vite": "5.4.21",
+    "vite-plugin-singlefile": "2.3.4"
+  }
+}

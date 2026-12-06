@@ -18,6 +18,8 @@ experiments/
 
 物理不再增加一级分类目录，光学、电学、力学、天体物理等通过 `tags` 区分。
 
+`experiments/` 里放的是可以直接打开的单文件页面。部分实验的源码保存在 `sources/`，修改后用 `npm run build:experiments` 重新构建并写回对应实验目录，详见 `sources/README.md`。
+
 ## 本地预览
 
 需要 Node.js 20+ 和 Python 3（也可以使用任意静态文件服务器）：

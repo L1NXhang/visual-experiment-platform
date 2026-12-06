@@ -12,10 +12,10 @@ window.__EXPERIMENTS__ = [
       "指示剂变色"
     ],
     "description": "氨气迅速溶于水导致瓶内压强骤降，酚酞溶液被大气压压入烧瓶，形成红色喷泉。",
-    "status": "pending",
+    "status": "ready",
     "order": 10,
     "directory": "experiments/chemistry/macro/ammonia-fountain",
-    "entry": null
+    "entry": "experiments/chemistry/macro/ammonia-fountain/index.html"
   },
   {
     "id": "chemistry.macro.chlorine-preparation",
@@ -29,10 +29,10 @@ window.__EXPERIMENTS__ = [
       "尾气处理"
     ],
     "description": "二氧化锰与浓盐酸共热制取氯气，串联饱和食盐水除杂、浓硫酸干燥、向上排空气法收集与尾气吸收。",
-    "status": "pending",
+    "status": "ready",
     "order": 20,
     "directory": "experiments/chemistry/macro/chlorine-preparation",
-    "entry": null
+    "entry": "experiments/chemistry/macro/chlorine-preparation/index.html"
   },
   {
     "id": "chemistry.macro.chlorine-properties",
@@ -46,10 +46,10 @@ window.__EXPERIMENTS__ = [
       "漂白性"
     ],
     "description": "在氯气制备装置的基础上验证其化学性质，包括与钠、铜、氢气的反应以及湿润有色布条褪色。",
-    "status": "pending",
+    "status": "ready",
     "order": 30,
     "directory": "experiments/chemistry/macro/chlorine-properties",
-    "entry": null
+    "entry": "experiments/chemistry/macro/chlorine-properties/index.html"
   },
   {
     "id": "chemistry.micro.molecule-lab",
@@ -63,14 +63,14 @@ window.__EXPERIMENTS__ = [
       "反应网络"
     ],
     "description": "从元素与电子结构出发，观察电子云、电子层和分子模型，并探索物质之间的反应关系。",
-    "status": "pending",
+    "status": "ready",
     "order": 10,
     "directory": "experiments/chemistry/micro/molecule-lab",
-    "entry": null
+    "entry": "experiments/chemistry/micro/molecule-lab/index.html"
   },
   {
     "id": "chemistry.micro.organic-chemistry",
-    "title": "有机化学模式",
+    "title": "有机分子实验室",
     "subtitle": "ORGANIC CHEMISTRY",
     "subject": "chemistry",
     "group": "micro",
@@ -80,10 +80,30 @@ window.__EXPERIMENTS__ = [
       "断键成键"
     ],
     "description": "浏览烃、卤代烃、芳香族、醇酚醚醛酮酸酯、糖与聚合物重复单元，并观看反应机理动画。",
-    "status": "pending",
+    "status": "ready",
     "order": 20,
     "directory": "experiments/chemistry/micro/organic-chemistry",
-    "entry": null
+    "entry": "experiments/chemistry/micro/organic-chemistry/index.html"
+  },
+  {
+    "id": "physics.holo-phys-lab",
+    "title": "全息物理实验室",
+    "subtitle": "HOLO-PHYS LAB",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "力学",
+      "电磁学",
+      "光学",
+      "原子与核",
+      "热学",
+      "相对论"
+    ],
+    "description": "42 个初高中经典装置的三维仿真实验站，覆盖力学、电磁学、光学、原子与核、热学与相对论。每个实验站提供参数、预设、探究任务、知识卡、实时图像、读数与可拖拽器材，并支持数据导出。",
+    "status": "ready",
+    "order": 5,
+    "directory": "experiments/physics/holo-phys-lab",
+    "entry": "experiments/physics/holo-phys-lab/index.html"
   },
   {
     "id": "physics.solar-system",
@@ -94,12 +114,13 @@ window.__EXPERIMENTS__ = [
     "tags": [
       "天体物理",
       "开普勒轨道",
-      "三维"
+      "三维",
+      "引力模型"
     ],
-    "description": "八大行星与太阳的三维场景。支持压缩与真实比例切换、开普勒运动、日期跳转与轨道线显示。",
-    "status": "pending",
+    "description": "八大行星与太阳的三维场景，支持压缩与真实比例切换、开普勒运动、日期跳转与轨道线显示；另含开普勒三定律、宇宙速度、卫星变轨、双星系统等 9 个高中引力模型。",
+    "status": "ready",
     "order": 10,
     "directory": "experiments/physics/solar-system",
-    "entry": null
+    "entry": "experiments/physics/solar-system/index.html"
   }
 ];
