@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>无机分子实验室 · 三维化学</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23050714'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' fill='none' stroke='%237fe3c8' stroke-width='1.6' transform='rotate(-28 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' fill='none' stroke='%237fe3c8' stroke-width='1.6' transform='rotate(32 16 16)' opacity='.55'/%3E%3Ccircle cx='16' cy='16' r='4.2' fill='%23ff6b4a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/style.css">
+<link rel="stylesheet" href="/src/workbench.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <a class="back-home" href="../../../index.html#/chemistry/micro" target="_top" title="返回 Visual Experiment Platform">← 微观实验台</a>
+    <div class="brand">
+      <span class="lab-mark" aria-hidden="true">⚛</span><div><h1>无机分子实验室</h1><p>INORGANIC CHEMISTRY</p></div>
+    </div>
+    <nav id="tabs">
+      <button data-tab="atom">原子结构</button>
+      <button data-tab="explore">自由探索</button>
+      <button data-tab="net">反应网络</button>
+      <button data-tab="react" class="on">反应演示</button>
+    </nav>
+    <div id="progress" title="已解锁反应"><span id="prog-num">0</span> / <span id="prog-total">0</span></div>
+  </header>
+
+  <!-- ============ 原子结构 ============ -->
+  <section id="tab-atom" class="tab">
+    <div class="lab-drawer lab-left"><button class="lab-trigger" type="button" aria-expanded="false" aria-controls="atom-left">▦ <span>元素周期表</span></button><aside class="left" id="atom-left" aria-label="元素周期表" hidden>
+      <div class="panel">
+        <h2>元素周期表</h2>
+        <div id="ptable"></div>
+        <div id="legend"></div>
+      </div>
+    </aside></div>
+    <main class="stage">
+      <canvas id="atom-canvas"></canvas>
+      <div class="hud">
+        <div class="seg" id="view-mode">
+          <button data-mode="cloud" class="on">电子云</button>
+          <button data-mode="shell">电子层</button>
+          <button data-mode="ball">球棍</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="axes"> 坐标轴</label>
+        <label class="chk"><input type="checkbox" id="rot"> 自动旋转</label>
+        <label class="chk" id="orbit-wrap"><input type="checkbox" id="orbit"> 电子绕核运动</label>
+      </div>
+      <div class="hud bl">
+        <label class="slider">点大小 <input type="range" id="psize" min="1" max="6" step="0.1" value="2.4"></label>
+        <label class="slider">浓度 <input type="range" id="popac" min="0.1" max="1" step="0.02" value="0.55"></label>
+      </div>
+      <div class="hint">拖拽旋转 · 滚轮缩放</div>
+    </main>
+    <div class="lab-drawer lab-right"><button class="lab-trigger" type="button" aria-expanded="false" aria-controls="atom-right">ⓘ <span>元素与轨道</span></button><aside class="right" id="atom-right" aria-label="元素与轨道" hidden>
+      <div class="panel">
+        <h2>元素信息</h2>
+        <div id="einfo"></div>
+      </div>
+      <div class="panel">
+        <h2>原子半径</h2>
+        <div id="aradius"></div>
+      </div>
+      <div class="panel">
+        <h2>轨道</h2>
+        <div id="opicker" class="opicker"></div>
+        <p class="dim small" id="onote"></p>
+      </div>
+    </aside></div>
+  </section>
+
+  <!-- ============ 自由探索 ============ -->
+  <section id="tab-explore" class="tab">
+    <div class="lab-drawer lab-left"><button class="lab-trigger" type="button" aria-expanded="false" aria-controls="explore-left">▦ <span>元素周期表</span></button><aside class="left" id="explore-left" aria-label="元素周期表" hidden>
+      <div class="panel">
+        <h2>选两种元素</h2>
+        <div id="ex-pick"></div>
+        <div id="ex-legend"></div>
+        <p class="dim small">已收录反应的元素会亮起边框。点击元素加入 / 移出选择。</p>
+      </div>
+      <div class="panel">
+        <h2>已选</h2>
+        <div id="ex-chosen"></div>
+      </div>
+    </aside></div>
+    <main class="stage">
+      <canvas id="ex-canvas" aria-label="所选元素构成的分子的三维模型"></canvas>
+      <div id="ex-main">
+        <div id="ex-verdict"></div>
+        <div id="ex-list"></div>
+        <p id="ex-ionic-note" class="dim small" hidden></p>
+      </div>
+      <!-- 空态：只保留舞台引导，周期表统一从左侧检查器打开，避免两处重复。 -->
+      <div id="ex-onboard">
+        <div class="ex-onboard-head">
+          <h2>从元素周期表选择两种元素</h2>
+          <p>选满两个后，在这里查看它们的分子结构与反应判定。</p>
+        </div>
+        <div class="ex-empty-orbit" aria-hidden="true">
+          <span class="ex-orbit ex-orbit-a"></span>
+          <span class="ex-orbit ex-orbit-b"></span>
+          <span class="ex-empty-plus">+</span>
+        </div>
+        <div class="ex-quick">
+          <span>试试这些：</span>
+          <button type="button" data-pair="Na,Cl">Na + Cl</button>
+          <button type="button" data-pair="C,O">C + O</button>
+          <button type="button" data-pair="Fe,S">Fe + S</button>
+          <button type="button" data-pair="He,O">He + O</button>
+          <button type="button" data-pair="Au,O">Au + O</button>
+        </div>
+      </div>
+      <div class="hint">点击元素选择 · 选满两个给出判定</div>
+    </main>
+    <div class="lab-drawer lab-right"><button class="lab-trigger" type="button" aria-expanded="false" aria-controls="explore-right">ⓘ <span>对比与依据</span></button><aside class="right" id="explore-right" aria-label="对比与依据" hidden>
+      <div class="panel">
+        <h2>元素对比</h2>
+        <div id="ex-compare"></div>
+      </div>
+      <div class="panel">
+        <h2>判定依据</h2>
+        <div id="ex-why"></div>
+      </div>
+    </aside></div>
+  </section>
+
+  <!-- ============ 反应网络 ============ -->
+  <section id="tab-net" class="tab">
+    <div class="lab-drawer lab-left"><button class="lab-trigger" type="button" aria-expanded="false" aria-controls="net-left">▦ <span>筛选与解锁</span></button><aside class="left" id="net-left" aria-label="筛选与解锁" hidden>
+      <div class="panel">
+        <h2>反应类型</h2>
+        <div id="rtype-legend"></div>
+        <p class="dim small"><b>线型 = 反应类型</b>（8 种各不相同），颜色只是辅助。<br><b>已解锁</b>的边又粗又亮，<b>未探索</b>的边又细又淡。</p>
+      </div>
+      <div class="panel">
+        <h2>已解锁</h2>
+        <div id="unlocked-list"></div>
+      </div>
+    </aside></div>
+    <main class="stage">
+      <canvas id="net-canvas"></canvas>
+      <div class="hud">
+        <button id="net-reset">重置视图</button>
+        <label class="chk"><input type="checkbox" id="net-showall"> 显示全部反应</label>
+      </div>
+      <div class="hint">点击节点查看 · 拖拽平移 · 滚轮缩放</div>
+    </main>
+    <div class="lab-drawer lab-right"><button class="lab-trigger" type="button" aria-expanded="false" aria-controls="net-right">ⓘ <span>节点详情</span></button><aside class="right" id="net-right" aria-label="节点详情" hidden>
+      <div class="panel">
+        <h2>节点详情</h2>
+        <div id="node-info"></div>
+      </div>
+    </aside></div>
+  </section>
+
+  <!-- ============ 反应演示 ============ -->
+  <section id="tab-react" class="tab">
+    <div class="lab-drawer lab-left"><button class="lab-trigger" type="button" aria-expanded="false" aria-controls="react-left">▦ <span>选择反应与条件</span></button><aside class="left" id="react-left" aria-label="选择反应与条件" hidden>
+      <div class="panel">
+        <h2>选择反应</h2>
+        <div id="react-pick"></div>
+      </div>
+      <div class="panel">
+        <h2>反应条件</h2>
+        <div id="cond-panel"></div>
+      </div>
+    </aside></div>
+    <main class="stage">
+      <canvas id="react-canvas" aria-label="三维球棍模型，拖拽旋转，滚轮缩放"></canvas>
+      <div id="molecule-tip" role="tooltip" hidden></div>
+      <div class="hud" id="r-mode-hud">
+        <div class="seg" id="r-mode" role="group" aria-label="显示模式">
+          <button data-mode="cloud">电子云</button>
+          <button data-mode="ball" class="on">球棍</button>
+          <button data-mode="space">空间填充</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="r-rot"> 自动旋转</label>
+      </div>
+      <div class="hud bl">
+        <button id="r-play" class="primary">开始反应</button>
+        <button id="r-reset">重置</button>
+        <label class="slider">速度 <input type="range" id="r-speed" min="0.2" max="3" step="0.1" value="1"></label>
+      </div>
+      <div class="hint" id="r-hint">拖动单个分子可独立旋转 · 拖空白旋转舞台</div>
+      <div id="r-fx-badge" class="hud" hidden>
+        <span class="fx-dot" aria-hidden="true"></span>
+        <span id="r-fx-label">宏观现象示意</span>
+        <button id="r-fx-toggle" type="button" aria-pressed="true" title="显示 / 隐藏宏观现象">隐藏</button>
+      </div>
+      <!-- 微观 ↔ 宏观：这个反应在同学的宏观实验台里能看到的现象。
+           放在舞台上而不是只放右侧抽屉——抽屉默认收起，放进去等于没人看得见。 -->
+      <details id="r-macro" hidden>
+        <summary>宏观实验台<span id="r-macro-name"></span></summary>
+        <div id="r-macro-list"></div>
+      </details>
+    </main>
+    <div class="lab-drawer lab-right"><button class="lab-trigger" type="button" aria-expanded="false" aria-controls="react-right">ⓘ <span>方程式与说明</span></button><aside class="right" id="react-right" aria-label="方程式与说明" hidden>
+      <div class="panel">
+        <h2>反应方程式</h2>
+        <div id="r-eq"></div>
+        <h2>反应信息</h2>
+        <div id="r-info"></div>
+      </div>
+      <div class="panel">
+        <h2>微观过程</h2>
+        <div id="r-micro"></div>
+      </div>
+      <div class="panel">
+        <h2>分子结构（文献值）</h2>
+        <div id="r-struct"></div>
+      </div>
+    </aside></div>
+  </section>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

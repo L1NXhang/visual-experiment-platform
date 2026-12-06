@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>天体物理</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2304060b'/%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%237fd6e8' stroke-width='1.4' stroke-dasharray='3 3'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23f3b866'/%3E%3C/svg%3E" />
+<meta name="description" content="高中天体物理仿真：真实太阳系轨道（NASA 数据 + JPL 近似星历）与常见模型" />
+</head>
+<body>
+<div id="app">
+  <div id="stage" aria-label="太阳系三维场景"></div>
+  <div id="labels"></div>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">ASTROPHYSICS</span>
+      <span class="brand-name">天体物理</span>
+    </div>
+    <div class="mode-seg" role="tablist" aria-label="视图切换">
+      <button id="mode-solar" class="on" type="button" role="tab">太阳系全景</button>
+      <button id="mode-models" type="button" role="tab">高中物理模型</button>
+    </div>
+    <div class="topbar-right">
+      <a class="back-home" href="../../../index.html#/physics" target="_top" title="返回 Visual Experiment Platform">← <span class="bh-full">物理实验目录</span><span class="bh-short">返回</span></a>
+      <span class="dateline" id="dateline"></span>
+    </div>
+  </header>
+
+  <section class="caption" id="caption">
+    <p class="kicker">第一章 · 太阳系</p>
+    <h1>八颗行星的真实轨道</h1>
+    <p class="lede">轨道形状、周期与当前位置来自 JPL 近似星历（1800–2050），物理参数来自 NASA 行星数据表。拖动时间、切换比例，看真实的开普勒运动。</p>
+  </section>
+
+  <aside class="card" id="card" aria-live="polite"></aside>
+
+  <footer class="dock">
+    <div class="dock-row">
+      <button id="btn-play" class="icon-btn" type="button" aria-label="暂停时间">❚❚</button>
+      <input id="date" class="date" type="date" aria-label="日期" />
+      <label class="field">
+        <span>时间流速</span>
+        <select id="speed">
+          <option value="0.0416667">1 小时 / 秒</option>
+          <option value="1">1 天 / 秒</option>
+          <option value="7" selected>7 天 / 秒</option>
+          <option value="30">30 天 / 秒</option>
+          <option value="365.25">1 年 / 秒</option>
+        </select>
+      </label>
+      <button id="btn-today" class="ghost-btn" type="button">今天</button>
+    </div>
+    <div class="dock-row dock-scale">
+      <span class="scale-end">压缩比例<small>示意</small></span>
+      <input id="scale" type="range" min="0" max="100" value="0" aria-label="比例" />
+      <span class="scale-end">真实比例</span>
+      <span class="scale-read" id="scale-read"></span>
+    </div>
+  </footer>
+
+  <!-- 模型模式（M1–M9）：左侧导航 + 场景 + 公式卡 / 实时读数 / 自测题 -->
+  <div id="models" hidden></div>
+</div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
