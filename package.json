@@ -1,0 +1,16 @@
+{
+  "name": "visual-experiment-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "物理与化学可视化实验平台",
+  "scripts": {
+    "build:registry": "node scripts/build-registry.mjs",
+    "build:experiments": "node sources/build-experiments.mjs",
+    "check": "node scripts/build-registry.mjs --check && node --check assets/app.js",
+    "serve": "python3 -m http.server 4173"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

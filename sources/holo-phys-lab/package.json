@@ -1,0 +1,25 @@
+{
+  "name": "holo-phys-lab",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Visual Experiment Platform — 物理与化学三维可视化教学实验平台",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "test": "node tests/run.mjs",
+    "gen:stations": "node scripts/gen-stations.mjs",
+    "build:portal": "vite build --config apps/portal/vite.config.js",
+    "build:chem": "npm --prefix apps/chem run build",
+    "build:astro": "npm --prefix apps/astro run build",
+    "build:all": "node scripts/build-all.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.1",
+    "vite-plugin-singlefile": "2.3.4"
+  }
+}
