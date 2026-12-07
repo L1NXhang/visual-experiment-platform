@@ -1,0 +1,1159 @@
+<!doctype html>
+<!-- Source: https://github.com/yulia02221/projectile-motion-3d @ d44e95f0 (2026-12-07); local dependencies bundled and portal return link added. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>测量金属丝的电阻率 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cpath d='M4 12h16' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='12' r='2.4' fill='%23fff'/%3E%3Ccircle cx='16' cy='12' r='2.4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;grid-template-columns:320px minmax(0,1fr) 380px;grid-template-rows:56px minmax(0,1fr) 72px;position:fixed;inset:0;overflow:hidden;container-type:inline-size;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 380px}
+#app.no-right{grid-template-columns:320px minmax(0,1fr) 0}
+#app.no-left.no-right{grid-template-columns:0 minmax(0,1fr) 0}
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{grid-column:1;border-right:1px solid var(--line)}
+#stage{grid-column:2}
+#right{grid-column:3;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#app.no-left #left,#app.no-right #right{display:none}
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{margin-bottom:11px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row .lim{font-size:11.5px;color:#b45309;margin-top:1px}
+.row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:10px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;max-width:100%;min-width:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.derive{font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:9px;padding:8px 10px;line-height:1.6;font-variant-numeric:tabular-nums}
+.derive b{color:var(--accent)}
+#steps{margin:0;padding:0;list-style:none;counter-reset:st}
+#steps li{counter-increment:st;position:relative;padding:6px 8px 6px 30px;border-radius:8px;font-size:12.5px;line-height:1.45;color:#475569}
+#steps li::before{content:counter(st);position:absolute;left:8px;top:7px;width:16px;height:16px;border-radius:50%;background:#e2e8f0;color:#475569;font-size:11px;font-weight:700;display:grid;place-content:center}
+#steps li.done{color:#94a3b8}
+#steps li.done::before{background:#bbf7d0;color:#166534}
+#steps li.active{background:var(--accent-soft);color:#1d4ed8;font-weight:600}
+#steps li.active::before{background:var(--accent);color:#fff}
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+/* 步骤引导条：当前步骤、说明、主动作按钮 */
+#guide{position:absolute;top:10px;left:12px;right:12px;background:#fffffff0;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:14px;box-shadow:var(--shadow);padding:8px 12px;z-index:3}
+#guide .bar{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+#guide .bar i{flex:1;height:6px;border-radius:3px;background:#e2e8f0;position:relative;overflow:hidden}
+#guide .bar i b{position:absolute;inset:0;width:0;background:var(--accent);border-radius:3px;transition:width .3s}
+#guide .bar span{font-size:12px;color:var(--muted);white-space:nowrap}
+#guide .now{display:flex;align-items:center;gap:10px}
+#guide .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-content:center;font-size:14px}
+#guide .txt{flex:1;min-width:0;font-size:13px;line-height:1.45;color:#0f172a}
+#guide .txt b{color:var(--accent)}
+#guide .go{flex:none;border:0;background:var(--accent);color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 3px 10px rgba(37,99,235,.3)}
+#guide .go:disabled{background:#94a3b8;box-shadow:none;cursor:not-allowed}
+#op-tip{position:absolute;top:96px;right:12px;max-width:210px;font-size:12px;color:#334155;background:#ffffffcc;border-radius:9px;padding:5px 9px;line-height:1.45;z-index:2}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 80px;min-width:76px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 13px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;font-size:12.5px;color:#475569}
+.data-head:first-child{margin-top:0}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 5px;border-bottom:1px solid #eef2f6;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+tr.avg td{font-weight:700;background:#f8fafc}
+.empty{color:var(--muted);font-size:12.5px;padding:14px 4px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+.note{font-size:12px;color:#475569;margin:8px 0 0;line-height:1.6}
+.note b{color:#0f172a}
+canvas.gauge{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.principle h3{font-size:13.5px;margin:12px 0 4px}
+.principle h3:first-child{margin-top:0}
+.principle p,.principle li{font-size:12.5px;color:#334155;margin:4px 0}
+.principle ul{margin:4px 0;padding-left:18px}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 20px;font-weight:700;min-width:132px}
+.play.paused{background:#0f172a}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;color:#334155}
+.foot-note{flex:1;min-width:120px;font-size:12.5px;color:#475569;line-height:1.5}
+.foot-note b{color:var(--text)}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+@container (max-width:1040px){.badge{display:none}#op-tip{display:none}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+  <link rel="stylesheet" href="../../../assets/student-lab-mobile.css">
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>测量金属丝的电阻率</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../../index.html#/physics" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on" title="开关与提示音">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">公式面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验模式</h2>
+      <div class="chips" id="modes">
+        <button data-mode="basic" class="active">基础实验</button><button data-mode="compare">换接法对比</button><button data-mode="lengths">不同长度</button>
+      </div>
+      <div class="row" style="margin-top:10px"><div class="derive" id="derive"></div></div>
+    </section>
+    <section>
+      <h2>实验步骤</h2>
+      <ol id="steps">
+        <li data-step="1">用螺旋测微器在金属丝三个不同位置测直径，取平均值</li>
+        <li data-step="2">用毫米刻度尺测两接线柱之间金属丝的有效长度</li>
+        <li data-step="3">按电路图连接电路（电流表外接，滑动变阻器限流接法）</li>
+        <li data-step="4">滑片移到接入阻值最大端，闭合开关，调滑片并记录多组 U、I</li>
+        <li data-step="5">算出 R 的平均值，代入 ρ = πd²R/4L 求电阻率</li>
+      </ol>
+    </section>
+    <section>
+      <h2>实验参数</h2>
+      <div class="row2"><label for="p-mat">金属丝材料</label>
+        <select id="p-mat"><option value="nicr" selected>镍铬合金</option><option value="cu">铜</option><option value="al">铝</option><option value="fe">铁</option></select></div>
+      <div class="row"><div class="top"><label for="p-d">金属丝直径 d</label><output id="p-d-out">0.40 mm</output></div>
+        <input type="range" id="p-d" min="0.10" max="1.00" step="0.01" value="0.40"><div class="lim">用螺旋测微器测量，估读到 0.001 mm</div></div>
+      <div class="row"><div class="top"><label for="p-L">金属丝有效长度 L</label><output id="p-L-out">0.500 m</output></div>
+        <input type="range" id="p-L" min="0.20" max="1.00" step="0.01" value="0.50"><div class="lim">两接线柱之间的长度，用毫米刻度尺测量</div></div>
+      <div class="row"><div class="top"><label for="p-E">电源电动势 E</label><output id="p-E-out">3.0 V</output></div>
+        <input type="range" id="p-E" min="1.5" max="6" step="0.5" value="3"></div>
+      <div class="row2"><label for="p-ia">电流表量程</label>
+        <select id="p-ia"><option value="0.6" selected>0～0.6 A（分度 0.02 A）</option><option value="3">0～3 A（分度 0.1 A）</option></select></div>
+      <div class="row2"><label for="p-uv">电压表量程</label>
+        <select id="p-uv"><option value="3" selected>0～3 V（分度 0.1 V）</option><option value="15">0～15 V（分度 0.5 V）</option></select></div>
+      <div class="row2"><label for="p-link">电流表接法</label>
+        <select id="p-link"><option value="out" selected>外接法（电压表并联在金属丝两端）</option><option value="in">内接法（电压表并联在金属丝+电流表两端）</option></select></div>
+      <label class="chk"><input type="checkbox" id="p-ideal">理想读数（关闭估读误差）</label>
+    </section>
+    <section>
+      <h2>滑动变阻器</h2>
+      <div class="row"><div class="top"><label for="p-slider">滑片位置（接入阻值）</label><output id="p-slider-out">10.0 Ω</output></div>
+        <input type="range" id="p-slider" min="0" max="20" step="0.5" value="10"><div class="lim" id="p-slider-lim"></div></div>
+      <p class="note" style="margin:0">也可以在 3D 场景里<b>直接拖动变阻器上的红色滑片</b>。</p>
+    </section>
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="top">俯视</button><button data-cam="wire">金属丝特写</button><button data-cam="micro">螺旋测微器</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="guide">
+      <div class="bar"><span>实验进度</span><i><b id="guide-bar"></b></i><span id="guide-pct">0%</span></div>
+      <div class="now">
+        <div class="num" id="guide-num">1</div>
+        <div class="txt" id="guide-txt"></div>
+        <button class="go" id="guide-go">下一步</button>
+      </div>
+    </div>
+    <div id="op-tip">左键拖动旋转视角，滚轮缩放，右键平移；可直接拖动变阻器滑片</div>
+    <div id="hud">
+      <div class="cell"><span>电流表读数 I</span><b id="hud-i">0.00 A</b></div>
+      <div class="cell"><span>电压表读数 U</span><b id="hud-u">0.00 V</b></div>
+      <div class="cell"><span>金属丝电阻 R</span><b id="hud-r">—</b></div>
+      <div class="cell"><span>变阻器接入 R<sub>P</sub></span><b id="hud-rp">10.0 Ω</b></div>
+      <div class="cell"><span>金属丝温度</span><b id="hud-t">20.0 ℃</b></div>
+      <div class="cell"><span>通电时间</span><b id="hud-time">0.0 s</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="formula" class="active">公式</button><button data-tab="data">数据</button><button data-tab="gauge">仪表</button><button data-tab="principle">原理</button></div>
+    <div class="tab" id="tab-formula"></div>
+    <div class="tab" id="tab-data" hidden>
+      <div class="data-head"><span>直径与长度</span><span><button class="mini" id="btn-clear">清空数据</button></span></div>
+      <div id="data-geo"></div>
+      <div class="data-head"><span>伏安法数据</span><span><button class="mini" id="btn-csv">导出 CSV</button></span></div>
+      <div id="data-body"></div>
+      <div id="data-concl"></div>
+    </div>
+    <div class="tab" id="tab-gauge" hidden>
+      <canvas class="gauge" id="cv-micro" width="680" height="360"></canvas>
+      <canvas class="gauge" id="cv-ruler" width="680" height="260"></canvas>
+      <canvas class="gauge" id="cv-ammeter" width="680" height="300"></canvas>
+      <canvas class="gauge" id="cv-voltmeter" width="680" height="300"></canvas>
+      <div class="note" id="gauge-note"></div>
+    </div>
+    <div class="tab principle" id="tab-principle" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">闭合开关</button>
+    <button id="btn-reset" class="ibtn" title="重置 (R)">重置</button>
+    <button id="btn-step" class="ibtn" title="记录当前读数 (→)">记录读数</button>
+    <div class="foot-note" id="foot-note"></div>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () {
+    var el = document.getElementById('fatal');
+    if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; }
+  };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2), f3 = (v) => v.toFixed(3);
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+function makeRng(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function gauss(rng) { const u = Math.max(1e-12, rng()), v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) {
+  fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。');
+  const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err');
+  throw new Error('WebGL2 unavailable');
+}
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe9edf2);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 0.25;
+controls.maxDistance = 6;
+
+const key = new THREE.DirectionalLight(0xffffff, 2.3);
+key.position.set(1.6, 3.2, 2.6);
+key.target.position.set(0.45, 0, 0); scene.add(key.target);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -1.8, right: 1.8, top: 1.8, bottom: -1.8, near: 0.5, far: 10 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+scene.add(key);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+// —— 声音：Web Audio 合成 ——
+const sound = { on: true, ctx: null };
+function ensureAudio() {
+  if (!sound.on) return null;
+  if (!sound.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) sound.ctx = new AC(); }
+  if (sound.ctx && sound.ctx.state === 'suspended') sound.ctx.resume();
+  return sound.ctx;
+}
+function clickSound(freq = 880, dur = 0.09) {
+  const ac = ensureAudio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+
+/* ============================================================
+ * 2. 物理模型
+ *    电路（限流式）：电源 E → 开关 S → 滑动变阻器 R_P → 电流表 → 金属丝 R → 回电源负极
+ *    外接法：电压表并联在金属丝两端，电流表读数 = 金属丝电流 + 电压表电流（R 测量值偏小）
+ *    内接法：电压表并联在"金属丝 + 电流表"两端，电流表只测金属丝电流（R 测量值偏大）
+ * ============================================================ */
+const MATERIALS = {
+  nicr: { name: '镍铬合金', rho: 1.10e-6, alpha: 1.0e-4, color: 0x4a4f57 },
+  cu: { name: '铜', rho: 1.70e-8, alpha: 3.9e-3, color: 0xc9763a },
+  al: { name: '铝', rho: 2.82e-8, alpha: 3.9e-3, color: 0xd0d5db },
+  fe: { name: '铁', rho: 9.78e-8, alpha: 5.0e-3, color: 0x6b7078 },
+};
+const T_AMB = 20, RM_MAX = 20, K_COOL = 0.0183, C_HEAT = 0.24, SIGMA_READ = 0.25;
+const RA = { 0.6: 0.10, 3: 0.02 }, RV = { 3: 3000, 15: 15000 };
+const DIV_IA = { 0.6: 0.02, 3: 0.1 }, DIV_UV = { 3: 0.1, 15: 0.5 };      // 最小分度
+const RES_IA = { 0.6: 0.01, 3: 0.01 }, RES_UV = { 3: 0.01, 15: 0.1 };      // 读数分辨率（估读位）
+
+const sim = {
+  mode: 'basic', mat: 'nicr', d: 0.40, L: 0.50, E: 3.0, rp: 10, link: 'out',
+  ia: 0.6, uv: 3, ideal: false, seed: 20261205,
+  on: false, time: 0, dT: 0, wired: false,
+  dias: [], len: null, rows: [], lengths: [], lastNote: '',
+};
+function wireR() {
+  const m = MATERIALS[sim.mat], S = Math.PI * Math.pow(sim.d * 1e-3, 2) / 4;
+  return m.rho * (1 + m.alpha * sim.dT) * sim.L / S;
+}
+function solve() {
+  const R = wireR(), RA_ = RA[sim.ia], RV_ = RV[sim.uv];
+  let Rload, I, U, Iw;
+  if (sim.link === 'out') {
+    const Rpar = R * RV_ / (R + RV_);
+    Rload = RA_ + Rpar; I = sim.E / (sim.rp + Rload); U = I * Rpar; Iw = U / R;
+  } else {
+    const Rser = R + RA_;
+    Rload = Rser * RV_ / (Rser + RV_);
+    I = sim.E / (sim.rp + Rload) * (Rload / Rser); U = sim.E * Rload / (sim.rp + Rload); Iw = I;
+  }
+  return { R, I, U, Iw, P: Iw * Iw * R };
+}
+function readMeter(val, res) {
+  if (sim.ideal) return Math.round(val / res) * res;
+  const rng = makeRng((sim.seed ^ Math.floor(val * 1e6)) >>> 0);
+  return Math.round((val + SIGMA_READ * res * gauss(rng)) / res) * res;
+}
+
+/* ============================================================
+ * 3. 场景与器材
+ * ============================================================ */
+const WIRE_X0 = 0.12, WIRE_Z = 0.0, WIRE_Y = 0.085;
+const mat = {};
+function buildMaterials() {
+  const wood = (seed, rgb) => canvasTexture(1024, 512, (g, W, H) => {
+    const rng = makeRng(seed);
+    g.fillStyle = `rgb(${rgb})`; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 110; i++) {
+      const y = rng() * H, a = 0.04 + rng() * 0.1;
+      g.strokeStyle = `rgba(${(rgb[0] * 0.55) | 0},${(rgb[1] * 0.48) | 0},${(rgb[2] * 0.42) | 0},${a})`;
+      g.lineWidth = 0.6 + rng() * 2.4;
+      g.beginPath(); g.moveTo(0, y);
+      let yy = y;
+      for (let x = 0; x <= W; x += 32) { yy += (rng() - 0.5) * 5; g.lineTo(x, yy); }
+      g.stroke();
+    }
+    for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(0,0,0,${rng() * 0.05})`; g.fillRect(rng() * W, rng() * H, 1 + rng() * 2, 1); }
+  });
+  mat.table = new THREE.MeshPhysicalMaterial({ map: wood(11, [176, 132, 86]), roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.35 });
+  mat.board = new THREE.MeshPhysicalMaterial({ map: wood(23, [205, 168, 118]), roughness: 0.55, clearcoat: 0.15 });
+  mat.iron = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.38, metalness: 0.75 });
+  mat.steel = new THREE.MeshStandardMaterial({ color: 0xd8dde3, roughness: 0.22, metalness: 1 });
+  mat.brushed = new THREE.MeshStandardMaterial({ color: 0xc9ced4, roughness: 0.34, metalness: 1 });
+  mat.brass = new THREE.MeshStandardMaterial({ color: 0xc9a24c, roughness: 0.28, metalness: 1 });
+  mat.bakelite = new THREE.MeshStandardMaterial({ color: 0x1b1d21, roughness: 0.42, metalness: 0.1 });
+  mat.enamel = new THREE.MeshStandardMaterial({ color: 0x2f4f6f, roughness: 0.35, metalness: 0.35 });     // 螺旋测微器烤漆支架
+  mat.plastic = new THREE.MeshStandardMaterial({ color: 0x2f5d9e, roughness: 0.42, metalness: 0.05 });
+  mat.white = new THREE.MeshStandardMaterial({ color: 0xf1f3f5, roughness: 0.45 });
+  mat.ceramic = new THREE.MeshStandardMaterial({ color: 0xf3f1ea, roughness: 0.55 });
+  mat.red = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+  mat.black = new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.5 });
+  mat.wall = new THREE.MeshStandardMaterial({ color: 0xb9c2ce, roughness: 0.95 });
+  mat.floor = new THREE.MeshStandardMaterial({ color: 0xaeb4bd, roughness: 0.92 });
+  mat.wire = new THREE.MeshStandardMaterial({ color: MATERIALS.nicr.color, roughness: 0.35, metalness: 1 });
+}
+function box(w, h, d, m, shadow = true) { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); mesh.castShadow = shadow; mesh.receiveShadow = true; return mesh; }
+function cyl(r, h, m, seg = 24, shadow = true) { const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); mesh.castShadow = shadow; mesh.receiveShadow = true; return mesh; }
+
+function buildRoom() {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), mat.floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0.5, -0.80, 0); floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.2), mat.wall);
+  wall.position.set(0.5, 0.8, -1.7); wall.receiveShadow = true; scene.add(wall);
+  const top = box(2.3, 0.04, 1.2, mat.table); top.position.set(0.55, -0.02, 0.05); scene.add(top);
+  for (const [x, z] of [[-0.5, -0.45], [-0.5, 0.55], [1.6, -0.45], [1.6, 0.55]]) { const leg = box(0.045, 0.76, 0.045, mat.iron); leg.position.set(x, -0.42, z); scene.add(leg); }
+}
+
+// —— 金属丝支架：木板上两个接线柱，金属丝拉在两接线柱之间，旁边一把钢直尺 ——
+const wire = { mesh: null, postA: null, postB: null, ruler: null, mark: null };
+function buildWireBoard() {
+  const board = box(0.82, 0.02, 0.20, mat.board); board.position.set(WIRE_X0 + 0.36, 0.01, WIRE_Z); scene.add(board);
+  wire.postA = cyl(0.008, 0.07, mat.brass, 16); wire.postA.position.set(WIRE_X0, WIRE_Y - 0.01, WIRE_Z); scene.add(wire.postA);
+  wire.postB = cyl(0.008, 0.07, mat.brass, 16); scene.add(wire.postB);
+  for (const p of [wire.postA, wire.postB]) {
+    const knob = cyl(0.012, 0.008, mat.red, 16); knob.position.y = 0.039; p.add(knob);
+    const base = cyl(0.014, 0.006, mat.brass, 16); base.position.y = -0.032; p.add(base);
+  }
+  wire.mesh = cyl(0.0007, 1, mat.wire, 8, false); wire.mesh.rotation.z = Math.PI / 2; scene.add(wire.mesh);
+  // 钢直尺：1 m，毫米刻度，每 1 cm 标数，左端有挂孔
+  const tex = canvasTexture(4096, 200, (g, W, H) => {
+    const grad = g.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#f2f4f7'); grad.addColorStop(0.5, '#dfe3e9'); grad.addColorStop(1, '#c8ced6');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    g.strokeStyle = g.fillStyle = '#0f172a'; g.textBaseline = 'alphabetic';
+    const mm = 1000, x0 = 60, span = W - 120;
+    for (let i = 0; i <= mm; i++) {
+      const x = x0 + i * span / mm, cm = i % 10 === 0, half = i % 5 === 0;
+      g.lineWidth = cm ? 3.2 : 1.6;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, cm ? 70 : (half ? 50 : 32)); g.stroke();
+      if (cm) { g.font = (i % 50 === 0 ? 'bold 40px' : '32px') + ' sans-serif'; g.textAlign = i === 0 ? 'left' : 'center'; g.fillText(String(i / 10), i === 0 ? x0 - 6 : x, 112); }
+    }
+    g.font = '600 30px sans-serif'; g.textAlign = 'right'; g.fillText('mm  钢直尺  1 m', W - 70, H - 22);
+    g.fillStyle = '#0f172a'; g.beginPath(); g.arc(26, H / 2, 14, 0, Math.PI * 2); g.fill();       // 挂孔
+  });
+  wire.ruler = new THREE.Mesh(new THREE.BoxGeometry(1, 0.0016, 0.034), [mat.brushed, mat.brushed, new THREE.MeshStandardMaterial({ map: tex, metalness: 0.55, roughness: 0.38 }), mat.brushed, mat.brushed, mat.brushed]);
+  wire.ruler.receiveShadow = true; wire.ruler.castShadow = true; scene.add(wire.ruler);
+  // 测量位置标记：测直径时指示螺旋测微器夹在金属丝的哪一段
+  wire.mark = cyl(0.012, 0.004, mat.red, 20, false); wire.mark.rotation.z = Math.PI / 2; wire.mark.visible = false; scene.add(wire.mark);
+}
+function syncWire() {
+  const L = sim.L, x0 = WIRE_X0, x1 = WIRE_X0 + L;
+  wire.postB.position.set(x1, WIRE_Y - 0.01, WIRE_Z);
+  wire.mesh.scale.y = L; wire.mesh.position.set((x0 + x1) / 2, WIRE_Y, WIRE_Z);
+  wire.mesh.material.color.setHex(MATERIALS[sim.mat].color);
+  wire.ruler.position.set(x0 + 0.5, 0.0215, WIRE_Z + 0.05);
+}
+
+// —— 螺旋测微器：烤漆 C 形支架 + 测砧 + 固定套筒（主尺）+ 微分筒（可动刻度）+ 测力装置 ——
+const micro = { group: new THREE.Group(), spindle: null, thimble: null, sleeveTex: null, gap: 0.01, home: new THREE.Vector3(0.86, 0.0, -0.34) };
+function buildMicrometer() {
+  const g = micro.group; g.position.copy(micro.home); scene.add(g);
+  // C 形支架：底梁 + 左臂（装测砧）+ 右臂（装套筒）
+  const bar = box(0.112, 0.014, 0.016, mat.enamel); bar.position.set(0, -0.036, 0); g.add(bar);
+  const armL = box(0.016, 0.052, 0.016, mat.enamel); armL.position.set(-0.048, -0.012, 0); g.add(armL);
+  const armR = box(0.016, 0.052, 0.016, mat.enamel); armR.position.set(0.048, -0.012, 0); g.add(armR);
+  const lock = cyl(0.005, 0.012, mat.brass, 12); lock.position.set(0.048, 0.02, 0); g.add(lock);        // 锁紧装置
+  const anvil = cyl(0.0045, 0.036, mat.steel, 16); anvil.rotation.z = Math.PI / 2; anvil.position.set(-0.022, 0, 0); g.add(anvil);   // 测砧（前端面在 x = −0.004）
+  const sp = cyl(0.0045, 0.05, mat.steel, 16); sp.rotation.z = Math.PI / 2; g.add(sp); micro.spindle = sp;                             // 测微螺杆
+  // 固定套筒（带主尺刻度）
+  const sl = cyl(0.0095, 0.05, mat.brushed, 24); sl.rotation.z = Math.PI / 2; sl.position.set(0.049, 0, 0); g.add(sl);
+  const sTex = canvasTexture(512, 64, (c, W, H) => {
+    c.fillStyle = '#e8ebef'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = c.fillStyle = '#0f172a';
+    for (let i = 0; i <= 40; i++) { const x = 20 + i * (W - 40) / 40; c.lineWidth = i % 2 === 0 ? 2 : 1.2; c.beginPath(); c.moveTo(x, H / 2); c.lineTo(x, H / 2 + (i % 2 === 0 ? 18 : 11)); c.stroke(); }
+    c.strokeStyle = '#dc2626'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, H / 2); c.lineTo(W, H / 2); c.stroke();
+  });
+  const sPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.008), new THREE.MeshStandardMaterial({ map: sTex, roughness: 0.4, metalness: 0.3 }));
+  sPlane.rotation.x = -Math.PI / 2; sPlane.position.set(0.049, 0.0098, 0); g.add(sPlane);
+  // 微分筒（带可动刻度）+ 测力装置
+  const th = new THREE.Group(); g.add(th); micro.thimble = th;
+  const tc = cyl(0.014, 0.046, mat.brushed, 28); tc.rotation.z = Math.PI / 2; tc.position.set(0.097, 0, 0); th.add(tc);
+  const tTex = canvasTexture(256, 256, (c, W, H) => {
+    c.fillStyle = '#dfe3e9'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = c.fillStyle = '#0f172a'; c.font = '600 20px sans-serif'; c.textAlign = 'left';
+    for (let i = 0; i <= 50; i++) { const y = 8 + i * (H - 16) / 50; c.lineWidth = i % 5 === 0 ? 2.4 : 1.2; c.beginPath(); c.moveTo(0, y); c.lineTo(i % 5 === 0 ? 60 : 34, y); c.stroke(); if (i % 5 === 0) c.fillText(String(i), 68, y + 7); }
+  });
+  const tPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.046, 0.012), new THREE.MeshStandardMaterial({ map: tTex, roughness: 0.4, metalness: 0.3 }));
+  tPlane.rotation.x = -Math.PI / 2; tPlane.position.set(0.097, 0.0143, 0); th.add(tPlane);
+  const ratchet = cyl(0.008, 0.022, mat.brass, 20); ratchet.rotation.z = Math.PI / 2; ratchet.position.set(0.131, 0, 0); th.add(ratchet);   // 测力装置
+  const knob = cyl(0.011, 0.012, mat.brass, 20); knob.rotation.z = Math.PI / 2; knob.position.set(0.148, 0, 0); th.add(knob);
+  setMicroGap(0.01);
+}
+function setMicroGap(gap) {                              // 夹住直径为 gap 的金属丝：螺杆伸出、微分筒前进并转动
+  micro.gap = gap;
+  micro.spindle.position.set(-0.004 + gap + 0.025, 0, 0);  // 螺杆前端面与测砧前端面相距 gap
+  micro.thimble.position.x = gap;                         // 微分筒随螺杆一起前进
+  micro.thimble.rotation.x = (gap / 0.0005) * Math.PI * 2; // 每 0.5 mm 转一圈
+}
+
+// —— 电源、开关、滑动变阻器、电流表、电压表 ——
+const dev = {};
+function buildDevices() {
+  // 学生电源：金属机箱 + 面板（数字表头 + 调节旋钮 + 开关 + 接线柱）
+  const p = new THREE.Group(); p.position.set(0.16, 0, 0.36); scene.add(p); dev.power = p;
+  const body = box(0.26, 0.11, 0.17, mat.plastic); body.position.y = 0.055; p.add(body);
+  const panel = box(0.25, 0.10, 0.004, mat.white, false); panel.position.set(0, 0.057, 0.086); p.add(panel);
+  const disp = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.04), new THREE.MeshStandardMaterial({ map: canvasTexture(256, 112, (g, W, H) => { g.fillStyle = '#0b1220'; g.fillRect(0, 0, W, H); g.fillStyle = '#34d399'; g.font = '700 64px Consolas,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('3.0 V', W / 2, H / 2 + 4); }), roughness: 0.3 }));
+  disp.position.set(-0.06, 0.075, 0.0885); p.add(disp); dev.disp = disp;
+  const knob = cyl(0.016, 0.014, mat.black, 24); knob.rotation.x = Math.PI / 2; knob.position.set(0.035, 0.075, 0.094); p.add(knob);
+  const sw = box(0.022, 0.014, 0.008, mat.red, false); sw.position.set(0.085, 0.078, 0.09); p.add(sw);
+  for (const [x, m] of [[0.035, mat.red], [0.085, mat.black]]) {
+    const t = cyl(0.008, 0.018, m, 18); t.rotation.x = Math.PI / 2; t.position.set(x, 0.03, 0.092); p.add(t);
+    const k = cyl(0.011, 0.006, mat.brass, 18); k.rotation.x = Math.PI / 2; k.position.set(x, 0.03, 0.102); p.add(k);
+  }
+  dev.pPos = new THREE.Vector3(0.16 + 0.035, 0.03, 0.36 + 0.105); dev.pNeg = new THREE.Vector3(0.16 + 0.085, 0.03, 0.36 + 0.105);
+  // 开关：胶木底座 + 铜刀闸
+  const s = new THREE.Group(); s.position.set(0.52, 0, 0.36); scene.add(s); dev.sw = s;
+  const sBase = box(0.15, 0.014, 0.07, mat.bakelite); sBase.position.y = 0.007; s.add(sBase);
+  for (const x of [-0.055, 0.055]) { const t = cyl(0.007, 0.02, mat.brass, 16); t.position.set(x, 0.022, 0); s.add(t); }
+  const lever = new THREE.Group(); lever.position.set(-0.055, 0.03, 0); s.add(lever); dev.lever = lever;
+  const blade = box(0.10, 0.005, 0.012, mat.brass); blade.position.set(0.05, 0, 0); lever.add(blade);
+  const handle = cyl(0.006, 0.03, mat.black, 16); handle.position.set(0.105, 0.012, 0); lever.add(handle);
+  dev.sA = new THREE.Vector3(0.52 - 0.055, 0.032, 0.36); dev.sB = new THREE.Vector3(0.52 + 0.055, 0.032, 0.36);
+  // 滑动变阻器：底座 + 支架 + 瓷筒 + 电阻线圈 + 导轨 + 滑片 + 四个接线柱
+  const r = new THREE.Group(); r.position.set(0.90, 0, 0.14); scene.add(r); dev.rheo = r;
+  const rBase = box(0.38, 0.014, 0.11, mat.bakelite); rBase.position.y = 0.007; r.add(rBase);
+  for (const x of [-0.155, 0.155]) { const br = box(0.012, 0.058, 0.05, mat.iron); br.position.set(x, 0.043, 0); r.add(br); }
+  const tube = cyl(0.021, 0.30, mat.ceramic, 28); tube.rotation.z = Math.PI / 2; tube.position.set(0, 0.045, 0); r.add(tube);
+  const coilTex = canvasTexture(1024, 64, (g, W, H) => {
+    g.fillStyle = '#8a6a48'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 220; i++) { g.fillStyle = i % 2 ? '#6b4f33' : '#a98460'; g.fillRect(i * W / 220, 0, W / 440, H); }
+  });
+  const coil = cyl(0.0222, 0.27, new THREE.MeshStandardMaterial({ map: coilTex, roughness: 0.55, metalness: 0.55 }), 28); coil.rotation.z = Math.PI / 2; coil.position.set(0, 0.045, 0); r.add(coil);
+  const railBar = box(0.33, 0.006, 0.014, mat.brushed); railBar.position.set(0, 0.083, 0); r.add(railBar);
+  const slider = new THREE.Group(); slider.position.set(0, 0.083, 0); r.add(slider); dev.slider = slider;
+  const sBody = box(0.04, 0.02, 0.046, mat.red); slider.add(sBody);
+  const sKnob = cyl(0.011, 0.016, mat.black, 20); sKnob.position.y = 0.018; slider.add(sKnob);
+  const sBrush = box(0.012, 0.02, 0.03, mat.brass); sBrush.position.y = -0.016; slider.add(sBrush);     // 触头：压在电阻线圈上
+  for (const [x, z, m] of [[-0.17, 0.042, mat.red], [0.17, 0.042, mat.red], [-0.17, -0.042, mat.black], [0.17, -0.042, mat.black]]) {
+    const t = cyl(0.007, 0.022, mat.brass, 16); t.position.set(x, 0.025, z); r.add(t);
+    const cap = cyl(0.010, 0.008, m, 16); cap.position.set(x, 0.04, z); r.add(cap);
+  }
+  dev.rA = new THREE.Vector3(0.90 - 0.17, 0.045, 0.14 + 0.042); dev.rB = new THREE.Vector3(0.90 + 0.17, 0.045, 0.14 + 0.042);
+  dev.sliderX0 = 0.90 - 0.135; dev.sliderLen = 0.27;
+  buildMeter(0.62, -0.24, 'A'); buildMeter(0.18, -0.26, 'V');
+}
+
+// 电表：立式表壳 + 后仰的表盘 + 指针 + 玻璃 + 接线柱
+const meters = {};
+function buildMeter(x, z, kind) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  const base = box(0.18, 0.018, 0.14, mat.bakelite); base.position.y = 0.009; g.add(base);
+  const body = box(0.17, 0.125, 0.11, mat.bakelite); body.position.set(0, 0.078, -0.008); g.add(body);
+  const face = new THREE.Group(); face.position.set(0, 0.085, 0.048); face.rotation.x = -0.2; g.add(face);   // 表盘后仰
+  const dialMat = new THREE.MeshStandardMaterial({ map: dialTexture(kind, kind === 'A' ? 0.6 : 3, kind === 'A' ? 0.02 : 0.1), roughness: 0.55 });
+  const dial = new THREE.Mesh(new THREE.PlaneGeometry(0.145, 0.0906), dialMat); face.add(dial);
+  const bezel = box(0.158, 0.103, 0.008, mat.iron, false); bezel.position.z = -0.0045; face.add(bezel);
+  const needle = box(0.0035, 0.068, 0.002, mat.red, false); needle.geometry.translate(0, 0.034, 0); needle.position.set(0, -0.038, 0.002); face.add(needle);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.145, 0.0906), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.14 })); glass.position.z = 0.004; face.add(glass);
+  for (const [dx, m] of [[-0.055, mat.red], [0.055, mat.black]]) {
+    const t = cyl(0.008, 0.02, m, 18); t.position.set(dx, 0.028, 0.058); g.add(t);
+    const k = cyl(0.011, 0.006, mat.brass, 18); k.position.set(dx, 0.042, 0.058); g.add(k);
+  }
+  const m = { group: g, needle, dialMat, kind, pos: new THREE.Vector3(x - 0.055, 0.046, z + 0.058), neg: new THREE.Vector3(x + 0.055, 0.046, z + 0.058) };
+  meters[kind] = m; return m;
+}
+function dialTexture(kind, full, div) {
+  return canvasTexture(1024, 640, (g, W, H) => {
+    g.fillStyle = '#f8f8f3'; g.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H - 96, R = 420, N = Math.round(full / div);
+    g.strokeStyle = g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let i = 0; i <= N; i++) {
+      const f = i / N, phi = (0.5 - f) * Math.PI / 2, dx = -Math.sin(phi), dy = -Math.cos(phi), big = i % 5 === 0;
+      g.lineWidth = big ? 5 : 3;
+      g.beginPath(); g.moveTo(cx + dx * R, cy + dy * R); g.lineTo(cx + dx * (R - (big ? 46 : 24)), cy + dy * (R - (big ? 46 : 24))); g.stroke();
+      if (big) { g.font = '600 44px sans-serif'; g.fillText((i * div).toFixed(div < 0.1 ? 1 : 0), cx + dx * (R - 90), cy + dy * (R - 90)); }
+    }
+    g.font = '700 96px sans-serif'; g.fillText(kind === 'A' ? 'A' : 'V', cx, cy - 210);
+    g.font = '600 34px sans-serif'; g.fillText(`量程 0～${full} ${kind}　分度值 ${div} ${kind}`, cx, H - 30);
+  });
+}
+
+// 导线：按接线柱位置生成曲线
+let wires = [];
+function buildWires() {
+  for (const w of wires) { scene.remove(w); w.geometry.dispose(); }
+  wires = [];
+  if (!sim.wired) return;
+  const add = (a, b, m, lift = 0.05) => {
+    const mid = a.clone().lerp(b, 0.5); mid.y = Math.max(a.y, b.y) + lift; mid.z += 0.03;
+    const curve = new THREE.CatmullRomCurve3([a, a.clone().add(new THREE.Vector3(0, 0.03, 0.02)), mid, b.clone().add(new THREE.Vector3(0, 0.03, 0.02)), b]);
+    const w = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.0028, 8), m); w.castShadow = true; scene.add(w); wires.push(w);
+  };
+  const wireB = new THREE.Vector3(WIRE_X0 + sim.L, WIRE_Y, WIRE_Z);
+  add(dev.pPos, dev.sA, mat.red);
+  add(dev.sB, dev.rA, mat.red);
+  add(dev.rB, meters.A.pos, mat.red);
+  add(meters.A.neg, new THREE.Vector3(WIRE_X0, WIRE_Y, WIRE_Z), mat.black);
+  add(wireB, dev.pNeg, mat.black);
+  if (sim.link === 'out') { add(meters.V.pos, new THREE.Vector3(WIRE_X0, WIRE_Y, WIRE_Z), mat.red, 0.09); add(meters.V.neg, wireB, mat.black, 0.09); }
+  else { add(meters.V.pos, meters.A.pos, mat.red, 0.09); add(meters.V.neg, wireB, mat.black, 0.09); }
+}
+
+/* ============================================================
+ * 4. 测量操作（螺旋测微器带动画）与数据
+ * ============================================================ */
+const microAnim = { phase: 'home', t: 0, idx: 0, d: 0, pending: false };
+function startDiameter() {                                 // 第 1 步：螺旋测微器移到金属丝处并夹紧
+  if (microAnim.phase === 'hold') { microAnim.phase = 'back'; microAnim.t = 0; }      // 读数已记录，点击可提前进入下一次
+  else if (microAnim.phase !== 'home' && microAnim.phase !== 'back') { microAnim.pending = true; sim.lastNote = '螺旋测微器正在测量中，稍后自动进行下一次…'; syncUI(); return; }
+  if (sim.dias.length >= 3) { sim.lastNote = '直径已测满 3 次；点"清空数据"后可重测。'; syncUI(); return; }
+  microAnim.idx = sim.dias.length; microAnim.phase = 'go'; microAnim.t = 0; microAnim.pending = false;
+  sim.lastNote = `螺旋测微器移到金属丝${['左端', '中段', '右端'][microAnim.idx]}，准备夹紧…`;
+  openTab('gauge'); syncUI();
+}
+function finishDiameter() {                                // 夹紧后读数
+  const rng = makeRng(sim.seed + sim.dias.length * 977);
+  const d = sim.d * (1 + 0.004 * gauss(rng));
+  sim.dias.push({ pos: ['左端', '中段', '右端'][sim.dias.length], d });
+  microAnim.d = d;
+  sim.lastNote = `第 ${sim.dias.length} 次读数（${sim.dias[sim.dias.length - 1].pos}）：d = ${d.toFixed(3)} mm`;
+  clickSound(700); sim.tableDirty = true; syncUI();
+}
+function measureLength() {
+  const rng = makeRng(sim.seed ^ 0x51ed27);
+  sim.len = sim.ideal ? sim.L : Math.round((sim.L + 0.0005 * gauss(rng)) * 1000) / 1000;
+  sim.lastNote = `刻度尺读数：两接线柱之间 L = ${(sim.len * 100).toFixed(1)} cm = ${sim.len.toFixed(3)} m`;
+  clickSound(760); sim.tableDirty = true; openTab('gauge'); syncUI();
+}
+function recordRow() {
+  if (!sim.wired) { sim.lastNote = '请先点"连接电路"，再闭合开关读数。'; syncUI(); return; }
+  if (!sim.on) { sim.lastNote = '开关未闭合：先点"闭合开关"。'; syncUI(); return; }
+  const s = solve();
+  const I = readMeter(s.I, RES_IA[sim.ia]), U = readMeter(s.U, RES_UV[sim.uv]);
+  sim.rows.push({ I, U, R: U / I, dT: sim.dT });
+  if (sim.mode === 'lengths') sim.lengths.push({ L: sim.L, R: U / I });
+  sim.lastNote = `已记录第 ${sim.rows.length} 组：I = ${I.toFixed(2)} A，U = ${U.toFixed(2)} V，R = ${(U / I).toFixed(3)} Ω`;
+  clickSound(900); sim.tableDirty = true; syncUI();
+}
+function clearData() { sim.dias = []; sim.len = null; sim.rows = []; sim.lengths = []; sim.lastNote = '数据已清空。'; sim.tableDirty = true; syncUI(); }
+const dAvg = () => sim.dias.length ? sim.dias.reduce((s, r) => s + r.d, 0) / sim.dias.length : null;
+const rAvg = () => sim.rows.length ? sim.rows.reduce((s, r) => s + r.R, 0) / sim.rows.length : null;
+
+function renderData() {
+  const geo = $('data-geo');
+  if (!sim.dias.length && sim.len == null) geo.innerHTML = '<div class="empty">完成第 1、2 步后，这里会列出直径与长度的读数和平均值。</div>';
+  else {
+    const rows = sim.dias.map((r, i) => `<tr><td>第 ${i + 1} 次（${r.pos}）</td><td>${r.d.toFixed(3)}</td></tr>`).join('');
+    geo.innerHTML = '<table><thead><tr><th>螺旋测微器</th><th>d / mm</th></tr></thead><tbody>' + rows +
+      (sim.dias.length ? `<tr class="avg"><td>平均直径 d̄</td><td>${dAvg().toFixed(3)}</td></tr>` : '') + '</tbody></table>' +
+      (sim.len != null ? `<p class="note">刻度尺读数：L = <b>${(sim.len * 100).toFixed(1)} cm</b> = <b>${sim.len.toFixed(3)} m</b>（两接线柱之间的有效长度）</p>` : '');
+  }
+  const body = $('data-body');
+  if (!sim.rows.length) body.innerHTML = '<div class="empty">完成第 4 步（闭合开关、记录 U、I）后，这里会列出各组数据。</div>';
+  else {
+    const rows = sim.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.I.toFixed(2)}</td><td>${r.U.toFixed(2)}</td><td>${r.R.toFixed(3)}</td></tr>`).join('');
+    body.innerHTML = '<table><thead><tr><th>次数</th><th>I / A</th><th>U / V</th><th>R = U/I / Ω</th></tr></thead><tbody>' + rows +
+      `<tr class="avg"><td>平均</td><td>—</td><td>—</td><td>${rAvg().toFixed(3)}</td></tr></tbody></table>`;
+  }
+  const c = $('data-concl'), d = dAvg(), R = rAvg(), L = sim.len;
+  if (sim.mode === 'lengths' && sim.lengths.length >= 2) {          // 不同长度：R–L 图像法
+    const Ls = sim.lengths.map((r) => r.L), Rs = sim.lengths.map((r) => r.R), n = Ls.length;
+    const sL = Ls.reduce((a, b) => a + b, 0), sR = Rs.reduce((a, b) => a + b, 0);
+    const sLL = Ls.reduce((a, b) => a + b * b, 0), sLR = Ls.reduce((a, b, i) => a + b * Rs[i], 0);
+    const k = (n * sLR - sL * sR) / (n * sLL - sL * sL), S = Math.PI * Math.pow(sim.d * 1e-3, 2) / 4;
+    c.innerHTML = `<p class="note"><b>R–L 图像法（${n} 组）：</b>${sim.lengths.map((r) => `L = ${f2(r.L)} m → R = ${f3(r.R)} Ω`).join('；')}<br>` +
+      `拟合斜率 k = <b>${f3(k)} Ω/m</b> = ρ/S（S = ${S.toExponential(3)} m²）→ ρ = k·S = <b>${(k * S).toExponential(3)} Ω·m</b>（公认值 ${MATERIALS[sim.mat].rho.toExponential(2)} Ω·m）。<br>` +
+      '图像法把多组数据都用上，能压掉单次读数的偶然误差。</p>';
+    return;
+  }
+  if (d == null || R == null || L == null) { c.innerHTML = '<p class="note">完成全部步骤后，这里给出电阻率的完整计算过程与结论。</p>'; return; }
+  const S = Math.PI * Math.pow(d * 1e-3, 2) / 4, rho = R * S / L, rhoTrue = MATERIALS[sim.mat].rho, err = (rho - rhoTrue) / rhoTrue * 100;
+  c.innerHTML = `<p class="note"><b>计算过程：</b><br>横截面积 S = πd̄²/4 = π × (${d.toFixed(3)} × 10⁻³)² / 4 = <b>${S.toExponential(3)} m²</b><br>` +
+    `电阻率 ρ = R·S/L = ${R.toFixed(3)} × ${S.toExponential(3)} / ${L.toFixed(3)} = <b>${rho.toExponential(3)} Ω·m</b></p>` +
+    `<p class="note"><b>结论：</b>${MATERIALS[sim.mat].name}的电阻率测量值 ρ = <b>${rho.toExponential(2)} Ω·m</b>，公认值 ${rhoTrue.toExponential(2)} Ω·m，偏差 <b>${err.toFixed(1)}%</b>。` +
+    (sim.link === 'out' ? '电流表外接法：电压表分流使 I 偏大、R 偏小，<b>电阻率测量值偏小</b>（系统误差）。' : '电流表内接法：电压表读数含电流表分压，R 偏大，<b>电阻率测量值偏大</b>。') +
+    (sim.dT > 15 ? ' 另外通电发热使金属丝升温，电阻率变大。' : '') + '</p>';
+}
+
+/* ============================================================
+ * 5. 二维面板：螺旋测微器读数、刻度尺读数、电表表盘
+ * ============================================================ */
+function drawMicro(cv, d) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = '#f8fafc'; g.fillRect(0, 0, W, H);
+  const x0 = 60, yMid = 150, ppm = 150;                    // 1 mm = 150 px
+  g.fillStyle = '#e2e8f0'; g.fillRect(x0, yMid - 60, W - x0 - 40, 120);
+  g.strokeStyle = g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let i = 0; i <= 16; i++) {
+    const x = x0 + i * 0.5 * ppm;
+    g.lineWidth = i % 2 === 0 ? 2.5 : 1.5;
+    g.beginPath(); g.moveTo(x, yMid); g.lineTo(x, yMid + (i % 2 === 0 ? 34 : 22)); g.stroke();
+    if (i % 2 === 0) { g.font = '600 20px sans-serif'; g.fillText(String(i * 0.5), x, yMid + 40); }
+  }
+  g.strokeStyle = '#dc2626'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x0, yMid); g.lineTo(W - 40, yMid); g.stroke();
+  const v = (d * 100) % 50, bx = Math.min(W - 190, x0 + d * ppm);
+  g.fillStyle = '#cbd5e1'; g.fillRect(bx, yMid - 60, 150, 120);
+  g.strokeStyle = g.fillStyle = '#0f172a'; g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let k = -12; k <= 12; k++) {
+    const val = Math.round(v) + k, y = yMid - k * 9;
+    if (y < yMid - 56 || y > yMid + 56) continue;
+    const vv = ((val % 50) + 50) % 50;
+    g.lineWidth = vv % 5 === 0 ? 2.5 : 1.3;
+    g.beginPath(); g.moveTo(bx, y); g.lineTo(bx + (vv % 5 === 0 ? 40 : 24), y); g.stroke();
+    if (vv % 5 === 0) { g.font = '600 18px sans-serif'; g.fillText(String(vv), bx + 46, y); }
+  }
+  g.textAlign = 'left'; g.font = '600 20px sans-serif'; g.fillStyle = '#334155';
+  g.fillText('固定套筒（主尺，每小格 0.5 mm）', x0, 30);
+  g.fillText('微分筒（每小格 0.01 mm）', bx - 10, H - 22);
+  g.fillStyle = '#b91c1c'; g.font = '700 24px sans-serif';
+  g.fillText(`读数 = ${(Math.floor(d * 2) * 0.5).toFixed(1)} mm + ${v.toFixed(1)} × 0.01 mm = ${d.toFixed(3)} mm`, x0, H - 60);
+}
+function drawRuler(cv, L) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = '#f8fafc'; g.fillRect(0, 0, W, H);
+  const ppm = 1000, x0 = 40, y0 = 60, rh = 90;              // 1 m = 1000 px（局部放大显示 0～0.7 m）
+  const show = Math.min(L * 1.25, 0.7);
+  g.fillStyle = '#dfe3e9'; g.fillRect(x0, y0, show * ppm, rh);
+  g.strokeStyle = g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let i = 0; i <= show * 1000; i++) {
+    const x = x0 + i * ppm / 1000, cm = i % 10 === 0, half = i % 5 === 0;
+    g.lineWidth = cm ? 2.4 : 1.2;
+    g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + (cm ? 34 : (half ? 24 : 14))); g.stroke();
+    if (cm && i % 50 === 0) { g.font = '600 20px sans-serif'; g.fillText(String(i / 10), x, y0 + 40); }
+  }
+  g.strokeStyle = '#dc2626'; g.lineWidth = 3;
+  for (const xx of [x0, x0 + L * ppm]) { g.beginPath(); g.moveTo(xx, y0 - 26); g.lineTo(xx, y0 + rh); g.stroke(); }
+  g.fillStyle = '#b91c1c'; g.font = '700 22px sans-serif'; g.textAlign = 'left';
+  g.fillText(`两接线柱之间 L = ${(L * 100).toFixed(1)} cm = ${L.toFixed(3)} m`, x0, y0 + rh + 22);
+  g.fillStyle = '#334155'; g.font = '600 18px sans-serif';
+  g.fillText('毫米刻度尺（每小格 1 mm，每 1 cm 标数）', x0, 24);
+}
+function drawGauge(cv, kind, val, full, div) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = '#fbfbf7'; g.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H - 46, R = 190, N = Math.round(full / div);
+  g.strokeStyle = g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let i = 0; i <= N; i++) {
+    const f = i / N, phi = (0.5 - f) * Math.PI / 2, dx = -Math.sin(phi), dy = -Math.cos(phi), big = i % 5 === 0;
+    g.lineWidth = big ? 3 : 1.6;
+    g.beginPath(); g.moveTo(cx + dx * R, cy + dy * R); g.lineTo(cx + dx * (R - (big ? 24 : 13)), cy + dy * (R - (big ? 24 : 13))); g.stroke();
+    if (big) { g.font = '600 22px sans-serif'; g.fillText((i * div).toFixed(div < 0.1 ? 2 : 1), cx + dx * (R - 46), cy + dy * (R - 46)); }
+  }
+  g.font = '700 40px sans-serif'; g.fillText(kind, cx, cy - 78);
+  g.font = '600 18px sans-serif'; g.fillText(`量程 0～${full} ${kind}，分度值 ${div} ${kind}`, cx, H - 16);
+  const f = clamp(val / full, 0, 1), phi = (0.5 - f) * Math.PI / 2;
+  g.strokeStyle = '#dc2626'; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx - Math.sin(phi) * (R - 8), cy - Math.cos(phi) * (R - 8)); g.stroke();
+  g.fillStyle = '#0f172a'; g.beginPath(); g.arc(cx, cy, 8, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#b91c1c'; g.font = '700 26px sans-serif'; g.fillText(`读数 ${val.toFixed(2)} ${kind}`, cx, cy - 120);
+}
+function syncGauges() {
+  const s = solve();
+  const d = sim.dias.length ? sim.dias[sim.dias.length - 1].d : sim.d;
+  drawMicro($('cv-micro'), d);
+  drawRuler($('cv-ruler'), sim.len != null ? sim.len : sim.L);
+  drawGauge($('cv-ammeter'), 'A', sim.on ? readMeter(s.I, RES_IA[sim.ia]) : 0, sim.ia, DIV_IA[sim.ia]);
+  drawGauge($('cv-voltmeter'), 'V', sim.on ? readMeter(s.U, RES_UV[sim.uv]) : 0, sim.uv, DIV_UV[sim.uv]);
+  $('gauge-note').innerHTML = `螺旋测微器读数 = 固定刻度（0.5 mm 一格）+ 可动刻度（0.01 mm 一格），<b>估读到 0.001 mm</b>。当前显示：${sim.dias.length ? '第 ' + sim.dias.length + ' 次测量（' + sim.dias[sim.dias.length - 1].pos + '）' : '尚未测量（显示真实直径）'}。<br>电流表内阻 ${RA[sim.ia]} Ω，电压表内阻 ${RV[sim.uv]} Ω，接法：${sim.link === 'out' ? '外接法' : '内接法'}。`;
+}
+
+/* ============================================================
+ * 6. 公式与原理
+ * ============================================================ */
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#2563eb', title: '电阻定律', tex: String.raw`R = \rho \dfrac{L}{S}`,
+    note: '导体的电阻与长度成正比、与横截面积成反比，比例系数 ρ 就是材料的电阻率。',
+    live: () => `R = ${MATERIALS[sim.mat].rho.toExponential(2)} × ${f2(sim.L)} / ${(Math.PI * Math.pow(sim.d * 1e-3, 2) / 4).toExponential(3)} = ${f3(wireR())} Ω` },
+  { id: 'f2', c: '#059669', title: '横截面积', tex: String.raw`S = \dfrac{\pi d^2}{4}`,
+    note: '金属丝是圆柱体，直径用螺旋测微器测量，估读到 0.001 mm。',
+    live: () => `S = π × (${f3(sim.d)} × 10⁻³)² / 4 = ${(Math.PI * Math.pow(sim.d * 1e-3, 2) / 4).toExponential(3)} m²` },
+  { id: 'f3', c: '#dc2626', title: '伏安法测电阻', tex: String.raw`R = \dfrac{U}{I}`,
+    note: '电压表并联在金属丝两端、电流表串联在电路中，读出多组 U、I 后取平均值。',
+    live: () => { const s = solve(); return sim.on ? `I = ${f3(s.I)} A，U = ${f3(s.U)} V → R = ${f3(s.U / s.I)} Ω` : '闭合开关后才有读数'; } },
+  { id: 'f4', c: '#7c3aed', title: '电阻率', tex: String.raw`\rho = \dfrac{R S}{L} = \dfrac{\pi d^2 R}{4 L}`,
+    note: '把测得的 R、d、L 代入即可求出电阻率；多次测量取平均可以减小偶然误差。',
+    live: () => { const d = dAvg(), R = rAvg(), L = sim.len; if (d == null || R == null || L == null) return '测完直径、长度并记录 U、I 后代入';
+      const S = Math.PI * Math.pow(d * 1e-3, 2) / 4; return `ρ = ${f3(R)} × ${S.toExponential(3)} / ${f3(L)} = ${(R * S / L).toExponential(3)} Ω·m`; } },
+  { id: 'f5', c: '#d97706', title: '螺旋测微器读数', tex: String.raw`d = d_{\text{主尺}} + n \times 0.01\ \text{mm}`,
+    note: '固定套筒每小格 0.5 mm，微分筒每小格 0.01 mm，还要再估读一位。',
+    live: () => { const d = sim.dias.length ? sim.dias[sim.dias.length - 1].d : sim.d; return `主尺 ${(Math.floor(d * 2) * 0.5).toFixed(1)} mm + 微分筒 ${(((d * 100) % 50)).toFixed(1)} 格 = ${d.toFixed(3)} mm`; } },
+  { id: 'f6', c: '#64748b', title: '限流式接法', tex: String.raw`I = \dfrac{E}{R_P + R_A + R}`,
+    note: '滑动变阻器串联在电路中，滑片越靠左接入阻值越小、电流越大；闭合开关前应把滑片移到接入阻值最大的一端。',
+    live: () => `I = ${f2(sim.E)} / (${f2(sim.rp)} + ${f2(RA[sim.ia])} + ${f2(wireR())}) ≈ ${f3(sim.E / (sim.rp + RA[sim.ia] + wireR()))} A` },
+  { id: 'f7', c: '#b45309', title: '误差：电流表外接', tex: String.raw`R_{\text{测}} = \dfrac{U}{I} = R \parallel R_V < R`,
+    note: '电压表内阻不是无穷大，会分走一部分电流，电流表读数偏大，所以电阻和电阻率的测量值都偏小。',
+    live: () => `R测 = ${f3(solve().U / solve().I)} Ω，真实 R = ${f3(wireR())} Ω，电压表分流 ${(solve().U / RV[sim.uv] * 1000).toFixed(2)} mA` },
+  { id: 'f8', c: '#b45309', title: '误差：通电发热', tex: String.raw`\rho(T) = \rho_0\,(1 + \alpha\,\Delta T)`,
+    note: '电流通过金属丝会发热升温，电阻率随之增大，所以电流不宜过大、通电时间不宜过长。',
+    live: () => `ΔT = ${f1(sim.dT)} ℃，α = ${MATERIALS[sim.mat].alpha.toExponential(1)} /℃ → ρ 增大 ${(MATERIALS[sim.mat].alpha * sim.dT * 100).toFixed(2)}%` },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}${f.live ? `<div class="live" id="live-${f.id}"></div>` : ''}</div>`).join('');
+  katexReady.then((k) => { if (!k) return; for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留源码 */ } } });
+}
+function updateLive() { for (const f of FORMULAS) { if (!f.live) continue; const el = $(`live-${f.id}`), txt = f.live(); if (el.textContent !== txt) el.textContent = txt; } }
+
+function buildPrinciple() {
+  $('tab-principle').innerHTML = `
+  <h3>实验目的</h3>
+  <p>测量金属丝的电阻率，掌握伏安法测电阻和螺旋测微器的使用。</p>
+  <h3>实验器材</h3>
+  <p>金属丝、螺旋测微器、毫米刻度尺、电流表、电压表、滑动变阻器、电源、开关、导线若干。</p>
+  <h3>实验原理</h3>
+  <p>由电阻定律 <b>R = ρL/S</b> 得 <b>ρ = RS/L</b>；金属丝横截面积 <b>S = πd²/4</b>。先用螺旋测微器测直径 d、用刻度尺测有效长度 L，再用伏安法测出电阻 R，代入即可。</p>
+  <h3>操作步骤</h3>
+  <ul>
+    <li><b>测直径</b>：在金属丝的<b>三个不同位置</b>各测一次直径，取平均值。</li>
+    <li><b>测长度</b>：把金属丝拉直，用毫米刻度尺测<b>两接线柱之间</b>的有效长度，反复测 3 次取平均。</li>
+    <li><b>连电路</b>：金属丝电阻较小，采用<b>电流表外接法</b>；滑动变阻器阻值大于待测电阻，用<b>限流式接法</b>。</li>
+    <li><b>读数</b>：闭合开关前把滑片移到<b>接入阻值最大</b>的一端；闭合开关后调滑片，读出 6 组左右 U、I。</li>
+    <li><b>计算</b>：由每组数据算 R = U/I 取平均，再代入 ρ = πd²R/4L。</li>
+  </ul>
+  <h3>注意事项（考试常考）</h3>
+  <ul>
+    <li>螺旋测微器要估读到 <b>0.001 mm</b>；读数 = 固定刻度 + 可动刻度×0.01 mm。</li>
+    <li>直径要在<b>不同位置</b>多次测量取平均（金属丝粗细不均匀）。</li>
+    <li>有效长度是<b>两接线柱之间</b>的长度，不是整根金属丝的长度。</li>
+    <li>电流不宜过大（一般用 0～0.6 A 量程），通电时间不宜过长，以免金属丝升温使电阻率变大。</li>
+    <li>闭合开关前滑片置于接入阻值最大端；电表量程要选合适。</li>
+  </ul>
+  <h3>误差分析</h3>
+  <ul>
+    <li><b>直径测量</b>是主要误差来源：d 偏大 → S 偏大 → ρ 偏大（相对误差约为直径相对误差的 2 倍）。</li>
+    <li><b>电流表外接</b>使 I 偏大、R 偏小，电阻率测量值<b>偏小</b>（系统误差）。</li>
+    <li>长度测量偏小（金属丝未拉直）会使 ρ 偏大。</li>
+    <li>通电发热使金属丝温度升高，电阻率变大。</li>
+  </ul>
+  <h3>考点链接</h3>
+  <ul>
+    <li>换接法：外接法适合测小电阻，内接法适合测大电阻。</li>
+    <li>图像法：换不同长度的金属丝作 R–L 图像，斜率 = ρ/S。</li>
+    <li>创新做法：电桥法、传感器 + 计算机测电阻率。</li>
+  </ul>
+  <h3>模型假设</h3>
+  <ul>
+    <li>电源内阻忽略；电流表内阻 0.1 Ω（0.6 A 量程），电压表内阻 3 kΩ（3 V 量程）。</li>
+    <li>金属丝发热按 dT/dt = (I²R − kΔT)/C 计算，室温 20 ℃。</li>
+  </ul>`;
+}
+
+/* ============================================================
+ * 7. 交互：步骤引导、参数、拖动滑片、主循环
+ * ============================================================ */
+const CAMS = {
+  oblique: { p: [0.98, 1.02, 1.50], t: [0.55, 0.0, 0.06] },
+  front: { p: [0.55, 0.35, 1.45], t: [0.55, 0.05, 0] },
+  top: { p: [0.55, 1.75, 0.20], t: [0.55, 0, 0.08] },
+  wire: { p: [0.38, 0.32, 0.55], t: [0.38, 0.06, 0] },
+  micro: { p: [0.98, 0.30, 0.02], t: [0.89, 0.04, -0.34] },
+};
+let camAnim = null;
+function camPose(name) {
+  const c = CAMS[name] || CAMS.oblique, q = new THREE.Vector3(...c.t), p = new THREE.Vector3(...c.p);
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);
+  return { p, q };
+}
+function setCam(name) {
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+
+// —— 步骤引导：当前步骤、说明、主动作按钮 ——
+function stepNow() {
+  if (sim.dias.length < 3) return 1;
+  if (sim.len == null) return 2;
+  if (!sim.wired) return 3;
+  if (sim.rows.length < 6) return 4;
+  return 5;
+}
+const STEP_TXT = {
+  1: () => `<b>第 1 步　测直径</b>：用螺旋测微器在金属丝的<b>三个不同位置</b>各夹一次，读取并记录直径（已测 ${sim.dias.length}/3 次）。螺旋测微器会移到金属丝处并夹紧，读数显示在右侧"仪表"页。`,
+  2: () => `<b>第 2 步　测长度</b>：用毫米刻度尺测<b>两接线柱之间</b>金属丝的有效长度（红色标记线之间的读数）。`,
+  3: () => `<b>第 3 步　连接电路</b>：电流表<b>外接</b>（电压表并联在金属丝两端），滑动变阻器<b>限流接法</b>串联在电路中。`,
+  4: () => `<b>第 4 步　读数</b>：先把滑片移到接入阻值最大端再闭合开关，然后拖动滑片改变电流，每调一次记录一组 U、I（已记录 ${sim.rows.length}/6 组）。`,
+  5: () => `<b>第 5 步　计算</b>：数据已够，在"数据"页查看 R 的平均值和电阻率 ρ 的完整计算过程。`,
+};
+const STEP_BTN = {
+  1: () => `测直径（第 ${Math.min(sim.dias.length + 1, 3)}/3 次）`,
+  2: () => '测长度',
+  3: () => '连接电路',
+  4: () => (sim.on ? '记录 U、I' : '闭合开关'),
+  5: () => '查看结果',
+};
+let stepShown = -1;
+function syncSteps() {
+  const s = stepNow();
+  $('guide-num').textContent = String(s);
+  $('guide-txt').innerHTML = STEP_TXT[s]();
+  $('guide-go').textContent = STEP_BTN[s]();
+  $('guide-go').disabled = s === 5;
+  const pct = s === 1 ? sim.dias.length / 3 * 20 : s === 2 ? 20 : s === 3 ? 40 : s === 4 ? 40 + Math.min(sim.rows.length, 6) / 6 * 40 : 100;
+  $('guide-bar').style.width = pct.toFixed(0) + '%';
+  $('guide-pct').textContent = pct.toFixed(0) + '%';
+  if (s === stepShown) return;
+  stepShown = s;
+  document.querySelectorAll('#steps li').forEach((li) => {
+    const k = +li.dataset.step;
+    li.classList.toggle('active', k === s);
+    li.classList.toggle('done', k < s);
+  });
+}
+function doStep() {                                        // 引导条上的主动作按钮
+  const s = stepNow();
+  ensureAudio();
+  if (s === 1) startDiameter();
+  else if (s === 2) measureLength();
+  else if (s === 3) { sim.wired = true; clickSound(600); sim.lastNote = '电路已连接：电流表外接法，滑动变阻器限流接法。'; refresh(); }
+  else if (s === 4) { if (!sim.on) togglePower(); else recordRow(); }
+  else openTab('data');
+}
+
+function syncUI() {
+  $('p-d-out').textContent = f2(sim.d) + ' mm';
+  $('p-L-out').textContent = f3(sim.L) + ' m';
+  $('p-E-out').textContent = f1(sim.E) + ' V';
+  $('p-slider-out').textContent = f1(sim.rp) + ' Ω';
+  const s = solve();
+  $('p-slider-lim').textContent = sim.rp >= RM_MAX - 1e-6 ? '滑片在接入阻值最大端（闭合开关前的正确位置）' : (s.I > sim.ia ? `此时电流 ${f3(s.I)} A 超过电流表量程 ${sim.ia} A！` : `此时电流约 ${f3(s.I)} A`);
+  $('derive').innerHTML = `材料 <b>${MATERIALS[sim.mat].name}</b>　真实电阻率 <b>${MATERIALS[sim.mat].rho.toExponential(2)} Ω·m</b><br>` +
+    `金属丝电阻 R = <b>${f3(s.R)} Ω</b>　温度 <b>${f1(T_AMB + sim.dT)} ℃</b><br>` +
+    `接法：<b>${sim.link === 'out' ? '电流表外接' : '电流表内接'}</b>　${sim.wired ? (sim.on ? '电路已接通' : '电路已连接，开关断开') : '电路未连接'}` +
+    (sim.lastNote ? `<div style="color:#b45309;margin-top:4px">${sim.lastNote}</div>` : '');
+  $('foot-note').innerHTML = `通电时间 <b>${f1(sim.time)} s</b>　金属丝温度 <b>${f1(T_AMB + sim.dT)} ℃</b>　${sim.on ? '开关闭合' : '开关断开'}`;
+  syncSteps();
+}
+function updateHud() {
+  const s = solve();
+  const I = sim.on ? readMeter(s.I, RES_IA[sim.ia]) : 0, U = sim.on ? readMeter(s.U, RES_UV[sim.uv]) : 0;
+  $('hud-i').textContent = I.toFixed(2) + ' A';
+  $('hud-u').textContent = U.toFixed(2) + ' V';
+  $('hud-r').textContent = sim.on && I > 0 ? (U / I).toFixed(3) + ' Ω' : '—';
+  $('hud-rp').textContent = f1(sim.rp) + ' Ω';
+  $('hud-t').textContent = f1(T_AMB + sim.dT) + ' ℃';
+  $('hud-time').textContent = f1(sim.time) + ' s';
+  meters.A.needle.rotation.z = (0.5 - clamp((sim.on ? s.I : 0) / sim.ia, 0, 1)) * Math.PI / 2;
+  meters.V.needle.rotation.z = (0.5 - clamp((sim.on ? s.U : 0) / sim.uv, 0, 1)) * Math.PI / 2;
+  dev.slider.position.x = -0.135 + 0.27 * (sim.rp / RM_MAX);
+  dev.lever.rotation.z = sim.on ? 0 : 0.55;
+}
+
+function refresh() { syncWire(); buildWires(); syncUI(); syncPowerDisplay(); sim.tableDirty = true; }
+function syncPowerDisplay() {                             // 电源面板上的数字表头显示当前电动势
+  if (!dev.disp) return;
+  const t = canvasTexture(256, 112, (g, W, H) => {
+    g.fillStyle = '#0b1220'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#34d399'; g.font = '700 64px Consolas,monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(f1(sim.E) + ' V', W / 2, H / 2 + 4);
+  });
+  if (dev.disp.material.map) dev.disp.material.map.dispose();
+  dev.disp.material.map = t; dev.disp.material.needsUpdate = true;
+}
+const SLIDERS = { d: 'p-d', L: 'p-L', E: 'p-E', rp: 'p-slider' };
+for (const [k, id] of Object.entries(SLIDERS)) $(id).addEventListener('input', (e) => {
+  sim[k] = +e.target.value;
+  if (k !== 'rp' && !(sim.mode === 'lengths' && k === 'L')) { sim.dias = []; sim.len = null; sim.rows = []; sim.lengths = []; sim.time = 0; sim.dT = 0; }
+  refresh();
+});
+$('p-mat').addEventListener('change', (e) => { sim.mat = e.target.value; sim.dias = []; sim.rows = []; refresh(); });
+$('p-ia').addEventListener('change', (e) => { sim.ia = +e.target.value; meters.A.dialMat.map = dialTexture('A', sim.ia, DIV_IA[sim.ia]); meters.A.dialMat.needsUpdate = true; refresh(); });
+$('p-uv').addEventListener('change', (e) => { sim.uv = +e.target.value; meters.V.dialMat.map = dialTexture('V', sim.uv, DIV_UV[sim.uv]); meters.V.dialMat.needsUpdate = true; refresh(); });
+$('p-link').addEventListener('change', (e) => { sim.link = e.target.value; refresh(); });
+$('p-ideal').addEventListener('change', (e) => { sim.ideal = e.target.checked; sim.tableDirty = true; });
+$('btn-clear').addEventListener('click', () => { ensureAudio(); clearData(); });
+$('btn-step').addEventListener('click', () => { ensureAudio(); recordRow(); });
+document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => {
+  sim.mode = b.dataset.mode;
+  document.querySelectorAll('#modes button').forEach((x) => x.classList.toggle('active', x === b));
+  if (sim.mode === 'compare') { sim.link = 'out'; $('p-link').value = 'out'; sim.lastNote = '换接法对比：先读外接法的 U、I，再把接法改成内接法读一次，比较两次算出的 R。'; }
+  else if (sim.mode === 'lengths') { sim.lastNote = '不同长度：改变"金属丝有效长度 L"，每次记录一组 U、I，在"数据"页比较 R 与 L 的关系。'; }
+  else sim.lastNote = '';
+  refresh();
+}));
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+$('btn-sound').addEventListener('click', () => { sound.on = !sound.on; $('btn-sound').classList.toggle('on', sound.on); });
+$('guide-go').addEventListener('click', doStep);
+
+function togglePower() {
+  ensureAudio();
+  if (!sim.wired) { sim.lastNote = '请先完成第 3 步"连接电路"。'; syncUI(); return; }
+  sim.on = !sim.on; clickSound(sim.on ? 520 : 400, 0.12); sim.lastNote = sim.on ? '开关闭合，电路接通。' : '开关已断开。'; syncUI();
+}
+$('btn-play').addEventListener('click', togglePower);
+$('btn-reset').addEventListener('click', () => { sim.on = false; sim.time = 0; sim.dT = 0; sim.rows = []; sim.lastNote = '已重置：开关断开，温度回到室温。'; refresh(); });
+$('btn-csv').addEventListener('click', () => {
+  if (!sim.rows.length) return;
+  const lines = [`# 测量金属丝的电阻率  材料=${MATERIALS[sim.mat].name}  d=${sim.d}mm  L=${sim.L}m  E=${sim.E}V  接法=${sim.link === 'out' ? '外接' : '内接'}`];
+  lines.push('次数,I/A,U/V,R/Ω,温度/℃');
+  sim.rows.forEach((r, i) => lines.push(`${i + 1},${r.I.toFixed(2)},${r.U.toFixed(2)},${r.R.toFixed(3)},${f1(T_AMB + r.dT)}`));
+  const d = dAvg(), R = rAvg(), L = sim.len;
+  if (d != null && R != null && L != null) lines.push(`# d平均=${d.toFixed(3)}mm  R平均=${R.toFixed(3)}Ω  L=${L.toFixed(3)}m  ρ=${(R * Math.PI * Math.pow(d * 1e-3, 2) / 4 / L).toExponential(3)}Ω·m`);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = '测量金属丝的电阻率.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+function openTab(name) {
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x.dataset.tab === name));
+  for (const n of ['formula', 'data', 'gauge', 'principle']) $(`tab-${n}`).hidden = n !== name;
+  if (name === 'gauge') syncGauges();
+}
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) openTab(b.dataset.tab); });
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.code === 'Space') { e.preventDefault(); togglePower(); }
+  else if (e.key === 'r' || e.key === 'R') { $('btn-reset').click(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); recordRow(); }
+});
+
+// —— 在 3D 场景里直接拖动滑动变阻器的滑片 ——
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.083), hitP = new THREE.Vector3();
+let dragging = false;
+function pointerNdc(ev) { const r = canvas.getBoundingClientRect(); ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); }
+canvas.addEventListener('pointerdown', (ev) => {
+  camAnim = null;
+  pointerNdc(ev); ray.setFromCamera(ndc, camera);
+  if (ray.intersectObject(dev.slider, true).length) { dragging = true; controls.enabled = false; try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* 合成事件没有真实指针，忽略 */ } }
+});
+canvas.addEventListener('pointermove', (ev) => {
+  if (!dragging) return;
+  pointerNdc(ev); ray.setFromCamera(ndc, camera);
+  if (!ray.ray.intersectPlane(dragPlane, hitP)) return;
+  const x = clamp((hitP.x - dev.sliderX0) / dev.sliderLen, 0, 1);
+  sim.rp = Math.round(x * RM_MAX * 2) / 2;
+  $('p-slider').value = String(sim.rp);
+  refresh();
+});
+const endDrag = () => { if (dragging) { dragging = false; controls.enabled = true; } };
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+
+// —— 面板显隐 / 演示模式 ——
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true];
+$('btn-left').addEventListener('click', () => setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')));
+$('btn-right').addEventListener('click', () => setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')));
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+if (window.innerWidth < 860) setPanels(false, false); else if (window.innerWidth < 1180) setPanels(true, false);
+
+// —— 主循环：通电时推进时间与温度；螺旋测微器测量动画 ——
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, liveClock = 0;
+function tick(dtReal) {
+  if (sim.on) {
+    sim.time += dtReal;
+    const s = solve(), n = Math.max(1, Math.ceil(dtReal / 0.02)), hs = dtReal / n;
+    for (let i = 0; i < n; i++) sim.dT += (s.P - K_COOL * sim.dT) / C_HEAT * hs;
+    if (sim.dT < 0) sim.dT = 0;
+  }
+  // 螺旋测微器动画：home（放在桌上）→ go（移到金属丝）→ close（夹紧）→ hold（读数）→ back（放回）
+  const A = microAnim, g = micro.group;
+  const posX = WIRE_X0 + sim.L * [0.15, 0.5, 0.85][A.idx];
+  const target = (A.phase === 'go' || A.phase === 'close' || A.phase === 'hold') ? new THREE.Vector3(posX, WIRE_Y, WIRE_Z) : micro.home;
+  const targetRy = (A.phase === 'go' || A.phase === 'close' || A.phase === 'hold') ? Math.PI / 2 : 0;
+  g.position.lerp(target, 1 - Math.exp(-dtReal * 9));
+  g.rotation.y = lerp(g.rotation.y, targetRy, 1 - Math.exp(-dtReal * 9));
+  if (A.phase === 'go') { A.t += dtReal; setMicroGap(0.012); if (A.t > 0.6) { A.phase = 'close'; A.t = 0; } }
+  else if (A.phase === 'close') { A.t += dtReal; const k = Math.min(1, A.t / 0.4); setMicroGap(lerp(0.012, sim.d * 1e-3, k)); if (k >= 1) { A.phase = 'hold'; A.t = 0; finishDiameter(); } }
+  else if (A.phase === 'hold') { A.t += dtReal; if (A.t > 1.3) { A.phase = 'back'; A.t = 0; } }
+  else if (A.phase === 'back') { A.t += dtReal; setMicroGap(lerp(sim.d * 1e-3, 0.012, Math.min(1, A.t / 0.35))); if (A.t > 0.6) { A.phase = 'home'; if (A.pending) startDiameter(); } }
+  wire.mark.visible = (A.phase === 'go' || A.phase === 'close' || A.phase === 'hold');
+  if (wire.mark.visible) wire.mark.position.set(posX, WIRE_Y, WIRE_Z);
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dtReal = Math.min(0.08, dtRaw); last = now;
+  tick(dtReal);
+  updateHud();
+  liveClock += dtReal;
+  if (liveClock > 0.15) { liveClock = 0; syncUI(); updateLive(); if (!$('tab-gauge').hidden) syncGauges(); }
+  if (sim.tableDirty) { sim.tableDirty = false; renderData(); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  mirrorClock += dtReal;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize();
+    perfWarm = 1.5; perfSlow = 0;
+  }
+}
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3), s = solve();
+  document.documentElement.dataset.lab = JSON.stringify({
+    mode: sim.mode, mat: sim.mat, on: sim.on, wired: sim.wired, time: r3(sim.time), dT: r3(sim.dT),
+    d: sim.d, L: sim.L, E: sim.E, rp: sim.rp, link: sim.link, R: r3(s.R), I: r3(s.I), U: r3(s.U),
+    dias: sim.dias.length, len: sim.len, rows: sim.rows.length, step: stepNow(), micro: microAnim.phase,
+    errs: window.__errs.length, cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect),
+    buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight], frames: frameNo, now: Math.round(performance.now()), quality: qLevel,
+  });
+}
+
+// —— 启动 ——
+function bootPose() { resize(); const { p, q } = camPose('oblique'); camera.position.copy(p); controls.target.copy(q); }
+buildMaterials(); buildRoom(); buildWireBoard(); buildMicrometer(); buildDevices(); buildWires();
+buildFormulas(); buildPrinciple();
+syncWire(); buildWires(); syncUI(); syncPowerDisplay(); renderData();
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+updateHud(); updateLive();
+requestAnimationFrame(frame);
+window.__lab = { sim, microAnim, camera, controls, renderer, scene, meters, dev, THREE };
+</script>
+  <script src="../../../assets/student-lab-mobile.js"></script>
+</body>
+</html>

@@ -1,0 +1,1439 @@
+<!doctype html>
+<!-- Source: https://github.com/yulia02221/projectile-motion-3d @ d44e95f0 (2026-12-07); local dependencies bundled and portal return link added. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探究光电效应的规律 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+/* ---------- 整体布局：左参数 / 中舞台 / 右公式 ---------- */
+#app{display:grid;grid-template-columns:306px minmax(0,1fr) 376px;grid-template-rows:56px minmax(0,1fr) 72px;height:100vh;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 376px}
+#app.no-right{grid-template-columns:306px minmax(0,1fr) 0}
+#app.no-left.no-right{grid-template-columns:0 minmax(0,1fr) 0}
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap}
+.hdr-actions{display:flex;align-items:center;gap:8px}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.badge.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#app.no-left #left,#app.no-right #right{visibility:hidden;border:0}
+.panel section{padding:13px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 9px;font-weight:700}
+.row{margin-bottom:11px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;max-width:100%}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;color:#334155;display:inline-flex;align-items:center;gap:5px}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.chips button:disabled{opacity:.5;cursor:not-allowed}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px rgba(15,23,42,.15) inset}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.55}
+.warn{font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;margin:8px 0 0;line-height:1.5}
+.warn[hidden]{display:none}
+.kv{font-size:12px;color:#475569;margin:6px 0 0;font-variant-numeric:tabular-nums;line-height:1.6}
+.kv b{color:#0f172a}
+.mini2{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12.5px;color:#334155}
+.mini2:hover{background:#f8fafc}
+.steps{margin:0;padding-left:18px;font-size:12.5px;color:#475569;line-height:1.75}
+.steps b{color:#0f172a}
+/* ---------- 舞台 ---------- */
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#mode-tip{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(700px,calc(100% - 32px));background:#0f172acc;color:#fff;font-size:13px;padding:7px 14px;border-radius:14px;z-index:2;text-align:center;line-height:1.45}
+#mode-tip b{color:#93c5fd}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 82px;min-width:78px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#mini-plot{position:absolute;right:12px;top:56px;width:330px;background:#ffffffeb;border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:8px;z-index:2}
+#mini-plot[hidden]{display:none}
+#mini-plot canvas{width:100%;height:220px;display:block}
+#mini-plot .cap{font-size:12px;color:#475569;margin-bottom:4px;display:flex;justify-content:space-between}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+/* ---------- 公式 / 图像 / 数据 / 原理 ---------- */
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 13px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap;line-height:1.6}
+.plot-box{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 8px 6px;margin-bottom:10px}
+.plot-box canvas{width:100%;height:262px;display:block}
+.plot-box .cap{font-size:12px;color:#475569;margin-bottom:2px;display:flex;justify-content:space-between;gap:8px}
+.plot-box .cap b{color:#0f172a}
+#planck-fit{font-size:12px;color:#334155;line-height:1.65;padding:5px 2px 2px;font-variant-numeric:tabular-nums;white-space:normal}
+#planck-fit b{color:#1d4ed8}
+#planck-fit .warn{color:#b45309}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:#475569;padding:2px 4px 0}
+.legend i{width:14px;height:3px;border-radius:2px;display:inline-block;vertical-align:middle;margin-right:4px}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px;font-size:12.5px;color:#475569;gap:8px}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 6px;border-bottom:1px solid #eef2f6;text-align:right}
+th{color:var(--muted);font-weight:600;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}
+.empty{color:var(--muted);font-size:12.5px;padding:16px 4px;text-align:center}
+.sec-h{font-size:12px;letter-spacing:1px;color:var(--muted);font-weight:700;margin:14px 0 7px}
+.sec-h:first-child{margin-top:2px}
+.qa{border:1px solid var(--line);border-radius:12px;padding:9px 11px;margin-bottom:8px;background:#fff}
+.qa h4{margin:0 0 4px;font-size:13px;color:#0f172a}
+.qa p{margin:4px 0 0;font-size:12.5px;color:#475569;line-height:1.65}
+.qa .go{margin-top:6px}
+ul.tips{margin:0;padding-left:18px;font-size:12.5px;color:#475569;line-height:1.75}
+ul.tips b{color:#0f172a}
+ul.tips li{margin-bottom:3px}
+/* ---------- 底部播放控制 ---------- */
+footer{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 20px;font-weight:700;min-width:112px}
+.play.paused{background:#0f172a}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 13px;font-weight:600;color:#334155;white-space:nowrap}
+.timeline{flex:1;min-width:120px}
+.tl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.speed{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap}
+/* ---------- 新手引导 ---------- */
+#coach{position:absolute;inset:0;background:rgba(15,23,42,.42);display:grid;place-items:center;z-index:8;padding:20px}
+#coach[hidden]{display:none}
+#coach .card{background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(15,23,42,.35);max-width:560px;width:100%;padding:20px 22px}
+#coach h3{margin:0 0 10px;font-size:16px}
+#coach ol{margin:0 0 14px;padding-left:20px;font-size:13px;color:#334155;line-height:1.85}
+#coach ol b{color:#0f172a}
+#coach .foot{display:flex;justify-content:flex-end;gap:8px}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+  <link rel="stylesheet" href="../../../assets/student-lab-mobile.css">
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>探究光电效应的规律（光的粒子性）</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../../index.html#/physics" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on" title="声音开关">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">公式面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验模式（控制变量法）</h2>
+      <div class="chips" id="modes">
+        <button data-mode="basic" class="active">① 电压扫描</button>
+        <button data-mode="intensity">② 光强对比</button>
+        <button data-mode="frequency">③ 频率对比</button>
+        <button data-mode="material">④ 阴极材料</button>
+        <button data-mode="planck">⑤ 测普朗克常量</button>
+      </div>
+      <p class="note" id="mode-note"></p>
+    </section>
+
+    <section>
+      <h2>光源与光电管</h2>
+      <div class="row"><div class="top"><label>滤光片（入射光波长）</label><output id="nm-out">405 nm</output></div>
+        <div class="chips" id="filters"></div></div>
+      <div class="row"><div class="top"><label for="inten">入射光强度（减光片）</label><output id="inten-out">100 %</output></div>
+        <input type="range" id="inten" min="10" max="100" step="5" value="100">
+        <div class="chips" id="inten-chips" style="margin-top:6px">
+          <button data-inten="100" class="active">100%</button><button data-inten="50">50%</button><button data-inten="25">25%</button>
+        </div></div>
+      <div class="row2"><label for="cath">光电管阴极材料</label>
+        <select id="cath"></select></div>
+      <div class="kv" id="cath-kv"></div>
+      <label class="chk" style="margin-top:6px"><input type="checkbox" id="shutter" checked>光源快门（打开 / 关闭）</label>
+      <div class="warn" id="warn" hidden></div>
+    </section>
+
+    <section>
+      <h2>电压与扫描</h2>
+      <div class="row"><div class="top"><label for="u">光电管电压 U（手动）</label><output id="u-out">0.00 V</output></div>
+        <input type="range" id="u" min="-2.5" max="10" step="0.01" value="0"></div>
+      <div class="row2"><label for="range">自动扫描范围</label>
+        <select id="range">
+          <option value="-2.5,2.5">细扫 −2.5 ~ +2.5 V</option>
+          <option value="-2.5,10" selected>标准 −2.5 ~ +10 V</option>
+          <option value="-2.5,25">全程 −2.5 ~ +25 V</option>
+        </select></div>
+      <div class="chips">
+        <button id="btn-record" class="mini2">记录当前数据点</button>
+        <button id="btn-clear" class="mini2">清空曲线</button>
+      </div>
+      <p class="note">扫描时电压从左端匀速调到右端，每 0.05 V 记录一个点（测 h 时为 0.02 V）。也可以拖动电压滑块手动测量，再点"记录当前数据点"。</p>
+    </section>
+
+    <section>
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="show-classic">经典波动理论的预言（虚线）</label>
+      <label class="chk"><input type="checkbox" id="show-particles" checked>光电子与光子（微观示意）</label>
+      <label class="chk"><input type="checkbox" id="show-field" checked>两极间电场方向</label>
+      <label class="chk"><input type="checkbox" id="show-labels" checked>器材标签</label>
+    </section>
+
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="top">俯视</button><button data-cam="micro">微观（光电管内）</button><button data-cam="board">电路板</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>操作引导</h2>
+      <ol class="steps">
+        <li>在<b>实验模式</b>里选一个探究任务。</li>
+        <li>选<b>滤光片</b>、调<b>光强</b>、换<b>阴极材料</b>（对比模式下只改固定量）。</li>
+        <li>点底部<b>开始扫描</b>，电压自动从负扫到正；或拖动电压滑块手动测量。</li>
+        <li>到右侧看 <b>I–U 图像</b>、<b>数据表</b>和<b>公式代入</b>；可导出 CSV。</li>
+        <li>切到<b>微观</b>视角，看光子打阴极、电子飞向阳极。</li>
+      </ol>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="mode-tip"></div>
+    <div id="mini-plot" hidden>
+      <div class="cap"><span>光电流 I–U 图像</span><span id="mini-cap"></span></div>
+      <canvas id="plot2"></canvas>
+    </div>
+    <div id="hud">
+      <div class="cell"><span>电压 U</span><b id="hud-u">0.00 V</b></div>
+      <div class="cell"><span>光电流 I</span><b id="hud-i">0.00 μA</b></div>
+      <div class="cell"><span>入射光</span><b id="hud-nm">405 nm</b></div>
+      <div class="cell"><span>光强</span><b id="hud-inten">100 %</b></div>
+      <div class="cell"><span>阴极</span><b id="hud-cath">铯</b></div>
+      <div class="cell"><span>遏止电压 Uc</span><b id="hud-uc">—</b></div>
+      <div class="cell"><span>饱和电流 Im</span><b id="hud-im">—</b></div>
+      <div class="cell"><span>曲线</span><b id="hud-run">1/1</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+    <div id="coach" hidden>
+      <div class="card">
+        <h3>三步开始做实验</h3>
+        <ol>
+          <li><b>选任务</b>：左栏"实验模式"里挑一个探究（电压扫描 / 光强 / 频率 / 材料 / 测 h）。</li>
+          <li><b>开灯</b>：选滤光片（光的颜色）、调光强、换阴极材料；底部点<b>开始扫描</b>，电压自动从负扫到正。</li>
+          <li><b>读图</b>：右栏"图像"里看 I–U 曲线，平台是<b>饱和电流</b>，曲线与横轴交点是<b>遏止电压</b>；"公式"页有实时代入，"原理"页有考点和易错点。</li>
+        </ol>
+        <div class="foot"><button id="coach-ok" class="play">开始实验</button></div>
+      </div>
+    </div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs">
+      <button data-tab="formula" class="active">公式</button><button data-tab="plot">图像</button><button data-tab="data">数据</button><button data-tab="theory">原理</button>
+    </div>
+    <div class="tab" id="tab-formula"></div>
+    <div class="tab" id="tab-plot" hidden>
+      <div class="plot-box">
+        <div class="cap"><b>光电流 I – 电压 U</b><span id="plot-cap"></span></div>
+        <canvas id="plot1"></canvas>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="plot-box" id="planck-box" hidden>
+        <div class="cap"><b>遏止电压 Uc – 频率 ν</b><span id="planck-cap"></span></div>
+        <canvas id="plot3"></canvas>
+        <div id="planck-fit"></div>
+      </div>
+      <p class="note">读图：曲线与横轴负半轴的交点是 −Uc（遏止电压）；曲线变平的高度是 Im（饱和电流）。虚线是经典波动理论的预言。</p>
+    </div>
+    <div class="tab" id="tab-data" hidden>
+      <div class="data-head"><span id="data-cap">测量数据</span><button class="mini" id="btn-csv">导出 CSV</button></div>
+      <div id="data-sum"></div>
+      <div id="data-body"></div>
+    </div>
+    <div class="tab" id="tab-theory" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">开始扫描</button>
+    <button id="btn-reset" class="ibtn" title="重置当前曲线 (R)">重置</button>
+    <button id="btn-step" class="ibtn" title="前进一个测量点 (→)">单步</button>
+    <div class="timeline">
+      <input type="range" id="time" min="0" max="1000" step="1" value="0" aria-label="扫描进度">
+      <div class="tl"><span>U = <b id="t-now">-2.50</b> V</span><span id="t-total">扫描 0 ~ 12.5 V</span></div>
+    </div>
+    <label class="speed">扫描速度
+      <select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    </label>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () {
+    var el = document.getElementById('fatal');
+    if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; }
+  };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================
+ * 1. 基础设施（与模板一致）
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const f2 = (v) => v.toFixed(2), f3 = (v) => v.toFixed(3);
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) {
+  fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。');
+  const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err');
+  throw new Error('WebGL2 unavailable');
+}
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.02;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe4e9ef);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 40);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 0.12;
+
+const key = new THREE.DirectionalLight(0xffffff, 2.3);
+key.position.set(1.1, 2.3, 1.5);
+key.target.position.set(0, 0.1, 0);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -1.2, right: 1.2, top: 1.0, bottom: -1.0, near: 0.5, far: 8 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+scene.add(key, key.target);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+
+/* ============================================================
+ * 2. 物理模型（全部用国际单位；显示时再换算）
+ *    球形真空光电管：阴极 K 涂在半径 R 的球面内壁，阳极 A 是球心处半径 rA 的栅网。
+ *    光电子：能量 E∈[0,Ekmax]，N(E)∝E^α；方向按余弦分布（各向同性）。
+ *    电子能到达阳极 ⟺ 沿半径方向能量足够、且角动量对应的"离心势垒"不超过总能量：
+ *        sin²θ ≤ (rA/R)²·(1 + eU/E)      （U<0 时还要求 E ≥ e|U|）
+ *    收集分数 P(U) = ∫ N(E)·[1 − √(1 − min(1, sin²θmax))] dE
+ * ============================================================ */
+const H_PLANCK = 6.62607015e-34, E_CH = 1.602176634e-19, C_LIGHT = 2.99792458e8, M_E = 9.1093837015e-31;
+const R_TUBE = 0.030, R_ANODE = 0.0134;          // 阴极球面半径、阳极栅网半径 (m)
+const KAPPA = (R_ANODE / R_TUBE) ** 2;           // ≈ 0.20
+const ALPHA = 1.0;                               // 光电子能量分布 N(E) ∝ E^ALPHA
+const I0 = 20;                                   // 峰值饱和电流 (μA)：100% 光强、量子效率 1
+const SLOWMO = 1e7;                              // 电子运动慢放倍数（画面 1 s ≈ 实际 0.1 μs）
+const DT_POINT = 0.03;                           // 扫描时相邻测量点的时间间隔 (s, 1× 速度)
+
+// 滤光片：波长、颜色、相对量子效率（锑铯阴极在紫蓝区最灵敏，红端迅速下降）
+const FILTERS = [
+  { nm: 365, name: '紫外', color: '#8b5cf6', eta: 0.80 },
+  { nm: 405, name: '紫', color: '#7c3aed', eta: 1.00 },
+  { nm: 436, name: '蓝', color: '#3b82f6', eta: 0.92 },
+  { nm: 546, name: '绿', color: '#22c55e', eta: 0.50 },
+  { nm: 577, name: '黄', color: '#eab308', eta: 0.32 },
+  { nm: 650, name: '红', color: '#ef4444', eta: 0.10 },
+];
+// 阴极材料：截止频率取自人教版选择性必修三册表 6-1，逸出功 W0 = hν0
+const CATHODES = [
+  { id: 'cs', name: '铯', nu0: 4.55e14, color: 0x8ea2c9 },
+  { id: 'k', name: '钾', nu0: 5.44e14, color: 0xbdb8a6 },
+  { id: 'zn', name: '锌', nu0: 8.07e14, color: 0x98a1ab },
+  { id: 'ag', name: '银', nu0: 11.5e14, color: 0xe9edf1 },
+];
+for (const c of CATHODES) { c.W0 = H_PLANCK * c.nu0 / E_CH; c.lam0 = C_LIGHT / c.nu0 * 1e9; }
+const filterOf = (nm) => FILTERS.find((f) => f.nm === nm);
+const cathOf = (id) => CATHODES.find((c) => c.id === id);
+
+const photonE = (nm) => H_PLANCK * C_LIGHT / (nm * 1e-9) / E_CH;      // 光子能量 (eV)
+const nuOf = (nm) => C_LIGHT / (nm * 1e-9);                            // 频率 (Hz)
+function collectP(U, Ek) {                                             // 收集分数 0~1
+  if (!(Ek > 0)) return 0;
+  const u = U / Ek;                                                   // eU/Ekmax（V 与 eV 数值相同）
+  let tot = 0; const n = 160;
+  for (let i = 0; i < n; i++) {
+    const r = (i + 0.5) / n;
+    if (u < 0 && r <= -u) continue;
+    let s = KAPPA * (1 + u / r);
+    if (s <= 0) continue;
+    if (s > 1) s = 1;
+    tot += (ALPHA + 1) * Math.pow(r, ALPHA) / n * (1 - Math.sqrt(1 - s));
+  }
+  return tot;
+}
+const classicEk = (inten) => 0.02 * inten;    // 经典波动理论的"预言"：最大初动能只随光强变、与频率无关，也没有截止频率 (eV)
+
+/* ============================================================
+ * 3. 实验状态
+ * ============================================================ */
+const MODE_INFO = {
+  basic: { tip: '保持光照不变，只改变电压：<b>正向电压</b>增大 → 光电流增大并趋于<b>饱和</b>；<b>反向电压</b>增大 → 光电流减小到 0，此时的电压就是<b>遏止电压 Uc</b>。',
+    note: '单一演示：自由换滤光片 / 光强 / 阴极，每换一次条件自动新增一条曲线（最多保留 6 条）。' },
+  intensity: { tip: '只改变<b>光强</b>（同一频率）：<b>饱和电流</b>随光强增大而增大，但<b>遏止电压不变</b> → 最大初动能与光强无关。',
+    note: '控制变量：固定滤光片与阴极，自动扫描 100% / 50% / 25% 三档光强。' },
+  frequency: { tip: '只改变<b>频率</b>（同一光强）：频率越高，<b>遏止电压越大</b>；低于<b>截止频率</b>的光无论多强都不产生光电流。',
+    note: '控制变量：固定光强与阴极，依次换上 6 片滤光片（365~650 nm）。' },
+  material: { tip: '只改变<b>阴极材料</b>：逸出功不同 → <b>截止频率</b>不同；同一种光能否打出电子，取决于 hν 与 W0 的大小。',
+    note: '控制变量：固定滤光片与光强，依次换铯 / 钾 / 锌 / 银四种阴极。' },
+  planck: { tip: '测出各频率的<b>遏止电压</b>，作 <b>Uc–ν</b> 图像：斜率 = h/e，截距 = −W0/e → 求出<b>普朗克常量 h</b> 和逸出功。',
+    note: '自动细扫（步长 0.02 V）6 片滤光片，扫完后自动拟合直线。' },
+};
+const PALETTE = ['#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed', '#0891b2'];
+const sim = {
+  mode: 'basic', nm: 405, inten: 100, cath: 'cs',
+  U: 0, Umin: -2.5, Umax: 10, dU: 0.05,
+  runs: [], ri: 0, t: 0, T: 1,
+  phase: 'ready', playing: false, stepTo: null, speed: 1,
+  shutter: true, classic: false, particles: true, field: true, labels: true,
+  fit: null, present: false,
+};
+const show = { classic: false, particles: true, field: true, labels: true };
+const curRun = () => sim.runs[sim.ri] || null;
+
+function makeRun(nm, inten, cathId, color) {
+  const f = filterOf(nm), c = cathOf(cathId);
+  const Ek = photonE(nm) - c.W0;
+  const r = { nm, name: f.name, color: f.color, eta: f.eta, inten, cath: cathId, cathName: c.name, W0: c.W0,
+    Ek, Uc: Ek > 0 ? Ek : 0, Im: Ek > 0 ? I0 * f.eta * inten / 100 : 0, hue: color, data: [], done: false, uc: null };
+  r.label = `${c.name}·${f.name}光 ${nm}nm·${inten}%`;
+  return r;
+}
+function buildRuns(keepHistory) {
+  const old = keepHistory ? sim.runs.filter((r) => r.done) : [];
+  let runs = [];
+  if (sim.mode === 'basic') runs = [makeRun(sim.nm, sim.inten, sim.cath, PALETTE[old.length % PALETTE.length])];
+  else if (sim.mode === 'intensity') runs = [100, 50, 25].map((k, i) => makeRun(sim.nm, k, sim.cath, PALETTE[i]));
+  else if (sim.mode === 'frequency') runs = FILTERS.map((f, i) => makeRun(f.nm, sim.inten, sim.cath, PALETTE[i]));
+  else if (sim.mode === 'material') runs = CATHODES.map((c, i) => makeRun(sim.nm, sim.inten, c.id, PALETTE[i]));
+  else if (sim.mode === 'planck') runs = FILTERS.map((f, i) => makeRun(f.nm, sim.inten, sim.cath, PALETTE[i]));
+  sim.runs = old.concat(runs).slice(-6);
+  sim.ri = Math.max(0, sim.runs.length - runs.length);      // 对比模式从第一条新曲线开始扫
+  sim.fit = null;
+  resetSweep();
+  applyRunToScene();
+  if (typeof updatePlayBtn === 'function') updatePlayBtn();          // 换模式/换条件后按钮文案要跟着回到"开始扫描"
+}
+function resetSweep() {
+  const n = Math.max(40, Math.min(800, Math.round((sim.Umax - sim.Umin) / sim.dU)));
+  sim.npt = n; sim.T = n * DT_POINT; sim.t = 0; sim.phase = 'ready'; sim.playing = false; sim.stepTo = null;
+  const r = curRun(); if (r) { r.data = []; r.done = false; r.uc = null; }
+  sim.fit = null;
+  tableDirty = true; plotDirty = true;
+}
+function uAt(t) { return sim.Umin + (sim.Umax - sim.Umin) * clamp(t / sim.T, 0, 1); }
+const currentAt = (U, r) => (sim.shutter && r.Ek > 0 ? r.Im * collectP(U, r.Ek) : 0);
+const classicAt = (U, r) => (sim.shutter ? r.Im * collectP(U, classicEk(r.inten)) : 0);
+
+/* ============================================================
+ * 4. 场景搭建：实验台、导轨、光源、光电管、电路板、学生电源、导线
+ * ============================================================ */
+const P = { railX0: -0.50, railX1: 0.10, railZ: 0.06, srcX: -0.40, tubeX: -0.05, axisY: 0.205, axisZ: 0.06,
+  board: { x: 0.26, y: 0.19, z: -0.10, w: 0.34, h: 0.27 }, psu: { x: 0.30, y: 0.05, z: 0.17 } };
+const M = {};
+const UP = new THREE.Vector3(0, 1, 0);
+function mesh(geo, mat, x = 0, y = 0, z = 0, cast = true) {
+  const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; scene.add(m); return m;
+}
+function rodBetween(a, b, r, mat, seg = 14) {
+  const d = new THREE.Vector3().subVectors(b, a), len = d.length();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg), mat);
+  m.position.copy(a).addScaledVector(d, 0.5);
+  m.quaternion.setFromUnitVectors(UP, d.clone().normalize());
+  m.castShadow = true; scene.add(m); return m;
+}
+function wire(pts, color, r = 0.0028) {
+  const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+  const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 72, r, 8), new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05 }));
+  m.castShadow = true; scene.add(m); return m;
+}
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+function makeLabel(text, { color = '#1e293b', bg = 'rgba(255,255,255,.93)', border = '#cbd5e1', w = 0.17 } = {}) {
+  const c = document.createElement('canvas'), g = c.getContext('2d');
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: null, depthTest: false, transparent: true }));
+  s.renderOrder = 20; s.userData = { c, g, w, color, bg, border };
+  setLabel(s, text);
+  scene.add(s); return s;
+}
+function setLabel(s, text) {
+  const { c, g, w, color, bg, border } = s.userData;
+  const fs = 44, pad = 20;
+  g.font = `600 ${fs}px "Microsoft YaHei","PingFang SC",sans-serif`;
+  const tw = Math.ceil(g.measureText(text).width);
+  c.width = tw + pad * 2; c.height = fs + pad * 2;
+  g.font = `600 ${fs}px "Microsoft YaHei","PingFang SC",sans-serif`;
+  g.fillStyle = bg; roundRect(g, 2, 2, c.width - 4, c.height - 4, 18); g.fill();
+  g.strokeStyle = border; g.lineWidth = 3; g.stroke();
+  g.fillStyle = color; g.textBaseline = 'middle'; g.textAlign = 'center';
+  g.fillText(text, c.width / 2, c.height / 2 + 2);
+  if (s.material.map) s.material.map.dispose();
+  s.material.map = new THREE.CanvasTexture(c); s.material.map.colorSpace = THREE.SRGBColorSpace;
+  s.material.needsUpdate = true;
+  s.userData.baseW = w; s.userData.baseH = w * c.height / c.width;
+  s.scale.set(w, s.userData.baseH, 1);
+  s.userData.text = text;
+}
+
+const G = {};   // 需要随状态更新的对象
+function buildScene() {
+  /* —— 材质 —— */
+  M.alu = new THREE.MeshStandardMaterial({ color: 0xc9ced6, metalness: 0.92, roughness: 0.3 });
+  M.aluDark = new THREE.MeshStandardMaterial({ color: 0x8b9199, metalness: 0.9, roughness: 0.42 });
+  M.black = new THREE.MeshStandardMaterial({ color: 0x1c1f24, metalness: 0.55, roughness: 0.42 });
+  M.blackMatte = new THREE.MeshStandardMaterial({ color: 0x15171a, metalness: 0.2, roughness: 0.75 });
+  M.steel = new THREE.MeshStandardMaterial({ color: 0xdfe3e8, metalness: 1, roughness: 0.16 });
+  M.brass = new THREE.MeshStandardMaterial({ color: 0xc8a24a, metalness: 1, roughness: 0.28 });
+  M.red = new THREE.MeshStandardMaterial({ color: 0xc62828, metalness: 0.15, roughness: 0.4 });
+  M.blk = new THREE.MeshStandardMaterial({ color: 0x202327, metalness: 0.15, roughness: 0.45 });
+  M.white = new THREE.MeshStandardMaterial({ color: 0xf2f3f5, metalness: 0.05, roughness: 0.5 });
+  M.rubber = new THREE.MeshStandardMaterial({ color: 0x2a2d31, metalness: 0, roughness: 0.85 });
+  M.nickel = new THREE.MeshStandardMaterial({ color: 0xd8dde4, metalness: 1, roughness: 0.22 });
+  M.glass = new THREE.MeshPhysicalMaterial({ color: 0xe8f3ff, transparent: true, opacity: 0.26, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 2.4, depthWrite: false, side: THREE.DoubleSide });
+
+  /* —— 房间：地面、墙面、实验台 —— */
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshStandardMaterial({ color: 0xb7bcc4, roughness: 0.93 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.78; floor.receiveShadow = true; scene.add(floor);
+  const wallTex = canvasTex(512, 512, (g, W, H) => {
+    g.fillStyle = '#e9ecf0'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(120,130,145,${Math.random() * 0.05})`; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+  });
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 4), new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.95 }));
+  wall.position.set(0, 1.2, -0.62); wall.receiveShadow = true; scene.add(wall);
+  const woodTex = canvasTex(1024, 512, (g, W, H) => {
+    g.fillStyle = '#b98a55'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 90; i++) {
+      g.strokeStyle = `rgba(${90 + Math.random() * 40},${55 + Math.random() * 30},${25 + Math.random() * 20},${0.08 + Math.random() * 0.12})`;
+      g.lineWidth = 1 + Math.random() * 3; g.beginPath();
+      let y = Math.random() * H; g.moveTo(0, y);
+      for (let x = 0; x <= W; x += 32) { y += (Math.random() - 0.5) * 7; g.lineTo(x, y); }
+      g.stroke();
+    }
+  });
+  M.wood = new THREE.MeshPhysicalMaterial({ map: woodTex, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.35 });
+  const top = mesh(new THREE.BoxGeometry(2.0, 0.05, 0.95), M.wood, 0, -0.025, 0.05);
+  top.castShadow = false;
+  for (const [x, z] of [[-0.92, -0.36], [0.92, -0.36], [-0.92, 0.46], [0.92, 0.46]]) {
+    mesh(new THREE.BoxGeometry(0.05, 0.73, 0.05), M.blackMatte, x, -0.415, z);
+  }
+
+  /* —— 光学导轨（带毫米刻度）—— */
+  const railLen = P.railX1 - P.railX0, railCx = (P.railX0 + P.railX1) / 2;
+  mesh(new THREE.BoxGeometry(railLen, 0.028, 0.058), M.alu, railCx, 0.019, P.railZ);
+  mesh(new THREE.BoxGeometry(railLen, 0.004, 0.02), M.aluDark, railCx, 0.035, P.railZ);
+  const scaleTex = canvasTex(2048, 96, (g, W, H) => {
+    g.fillStyle = '#f6f7f9'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#1e293b'; g.fillStyle = '#1e293b'; g.font = '26px sans-serif'; g.textAlign = 'center';
+    const n = Math.round(railLen * 1000);
+    for (let i = 0; i <= n; i += 5) {
+      const x = 6 + (W - 12) * i / n;
+      g.lineWidth = i % 50 === 0 ? 2.5 : 1.2; g.beginPath(); g.moveTo(x, H); g.lineTo(x, i % 50 === 0 ? H - 40 : (i % 10 === 0 ? H - 26 : H - 14)); g.stroke();
+      if (i % 50 === 0) g.fillText((i / 10).toFixed(0), x, 30);
+    }
+  });
+  const scale = mesh(new THREE.PlaneGeometry(railLen, 0.026), new THREE.MeshStandardMaterial({ map: scaleTex, roughness: 0.7 }), railCx, 0.0335, P.railZ + 0.0185, false);
+  scale.rotation.x = -Math.PI / 2;
+  for (const x of [P.railX0 + 0.04, P.railX1 - 0.04]) mesh(new THREE.BoxGeometry(0.05, 0.012, 0.075), M.rubber, x, 0.006, P.railZ);
+
+  /* —— 滑座 —— */
+  function carrier(x) {
+    mesh(new THREE.BoxGeometry(0.062, 0.022, 0.078), M.black, x, 0.045, P.railZ);
+    const knob = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.016, 20), M.brass, x, 0.045, P.railZ + 0.047);
+    knob.rotation.x = Math.PI / 2;
+    return knob;
+  }
+
+  /* —— 光源：灯室 + 滤光片槽 + 遮光罩 —— */
+  const sx = P.srcX, ay = P.axisY, az = P.axisZ;
+  carrier(sx);
+  mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.11, 24), M.steel, sx, 0.11, az);
+  mesh(new THREE.CylinderGeometry(0.02, 0.024, 0.022, 28), M.black, sx, 0.163, az);
+  const lampBody = mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.15, 48), M.black, sx, ay, az);
+  lampBody.rotation.z = Math.PI / 2;
+  for (let i = 0; i < 5; i++) { const fin = mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.006, 48), M.aluDark, sx - 0.068 + i * 0.012, ay, az); fin.rotation.z = Math.PI / 2; }
+  const hood = mesh(new THREE.CylinderGeometry(0.042, 0.046, 0.04, 48, 1, true), M.blackMatte, sx + 0.093, ay, az);
+  hood.rotation.z = Math.PI / 2; hood.material.side = THREE.DoubleSide;
+  const slot = mesh(new THREE.BoxGeometry(0.012, 0.07, 0.075), M.black, sx + 0.083, ay, az);
+  G.filterMat = new THREE.MeshPhysicalMaterial({ color: 0x7c3aed, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.82, clearcoat: 1, envMapIntensity: 1.5 });
+  const filterDisc = mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.004, 48), G.filterMat, sx + 0.083, ay, az, false);
+  filterDisc.rotation.z = Math.PI / 2;
+  G.lampMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const lens = mesh(new THREE.CircleGeometry(0.034, 40), G.lampMat, sx + 0.076, ay, az, false);
+  lens.rotation.y = Math.PI / 2;
+  const tail = mesh(new THREE.CylinderGeometry(0.03, 0.038, 0.022, 32), M.black, sx - 0.086, ay, az); tail.rotation.z = Math.PI / 2;
+
+  /* —— 光电管：球形玻璃泡 + 阴极半球 + 阳极栅网 —— */
+  const tx = P.tubeX, ty = P.axisY;
+  carrier(tx);
+  mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.1, 20), M.steel, tx, 0.105, az);
+  mesh(new THREE.CylinderGeometry(0.034, 0.036, 0.026, 40), M.black, tx, 0.163, az);
+  mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.02, 24), M.nickel, tx, 0.178, az);
+  // 玻璃泡（内外两层，透明不写深度）
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.0345, 64, 48), M.glass);
+  bulb.position.set(tx, ty, az); bulb.renderOrder = 5; scene.add(bulb);
+  const bulbIn = new THREE.Mesh(new THREE.SphereGeometry(0.0338, 48, 36), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.07, roughness: 0.02, metalness: 0, envMapIntensity: 1.4, depthWrite: false, side: THREE.BackSide }));
+  bulbIn.position.set(tx, ty, az); bulbIn.renderOrder = 4; scene.add(bulbIn);
+  // 阴极 K：+x 侧半球内壁（锑铯涂层）
+  G.cathMat = new THREE.MeshStandardMaterial({ color: 0x8ea2c9, metalness: 0.82, roughness: 0.34, side: THREE.DoubleSide });
+  const cath = new THREE.Mesh(new THREE.SphereGeometry(R_TUBE + 0.0012, 56, 40, Math.PI / 2, Math.PI, 0, Math.PI), G.cathMat);
+  cath.position.set(tx, ty, az); cath.castShadow = false; scene.add(cath);
+  // 阳极 A：球心处的环形栅网（光可穿过）
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(R_ANODE, 0.0008, 12, 64), M.nickel);
+  ring.position.set(tx, ty, az); ring.rotation.y = Math.PI / 2; scene.add(ring);
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 4;
+    rodBetween(new THREE.Vector3(tx, ty + Math.cos(a) * R_ANODE, az + Math.sin(a) * R_ANODE), new THREE.Vector3(tx, ty - Math.cos(a) * R_ANODE, az - Math.sin(a) * R_ANODE), 0.0004, M.nickel, 8);
+  }
+  rodBetween(new THREE.Vector3(tx, ty - R_ANODE, az), new THREE.Vector3(tx, ty - 0.03, az), 0.0009, M.nickel, 10);
+  // 底座接线柱
+  const postA = mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.018, 16), M.red, tx + 0.024, 0.176, az + 0.03);
+  const postK = mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.018, 16), M.blk, tx - 0.024, 0.176, az + 0.03);
+  G.postA = postA; G.postK = postK;
+
+  /* —— 光束 —— */
+  const beamLen = (tx + R_TUBE) - (sx + 0.086), beamCx = (tx + R_TUBE + sx + 0.086) / 2;
+  G.beamMat = new THREE.MeshBasicMaterial({ color: 0x7c3aed, transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide });
+  G.beamCore = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false });
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.0085, 0.0085, beamLen, 28, 1, true), G.beamMat);
+  beam.rotation.z = Math.PI / 2; beam.position.set(beamCx, ay, az); beam.renderOrder = 6; scene.add(beam);
+  const beam2 = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0035, beamLen, 20, 1, true), G.beamCore);
+  beam2.rotation.z = Math.PI / 2; beam2.position.set(beamCx, ay, az); beam2.renderOrder = 6; scene.add(beam2);
+  G.beam = [beam, beam2];
+  G.tubeLight = new THREE.PointLight(0x7c3aed, 0.5, 0.25, 2); G.tubeLight.position.set(tx + 0.006, ty, az); scene.add(G.tubeLight);
+
+  /* —— 电场方向箭头（A↔K 之间）—— */
+  G.arrows = [];
+  for (const [dy, dz] of [[0.011, 0.008], [0.011, -0.008], [-0.011, 0.008], [-0.011, -0.008]]) {
+    const grp = new THREE.Group();
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0007, 0.0007, 0.014, 8), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+    shaft.rotation.z = Math.PI / 2; grp.add(shaft);
+    const head = new THREE.Mesh(new THREE.ConeGeometry(0.0024, 0.006, 12), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+    head.rotation.z = -Math.PI / 2; head.position.x = 0.01; grp.add(head);
+    grp.position.set(tx + 0.016, ty + dy, az + dz); scene.add(grp); G.arrows.push(grp);
+  }
+
+  /* —— 电路板（绿色 PCB + 丝印）—— */
+  const B = P.board;
+  const pcbTex = canvasTex(2048, 1626, (g, W, H) => {
+    g.fillStyle = '#0f6b3a'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.03})`; g.fillRect(Math.random() * W, Math.random() * H, 3, 3); }
+    g.strokeStyle = '#e8f5ee'; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
+    const line = (pts) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x * W, y * H) : g.moveTo(x * W, y * H))); g.stroke(); };
+    // 走线：光电管 → 电流传感器 → 电压表 → 电位器 → 换向开关 → 电源
+    line([[0.08, 0.14], [0.2, 0.14], [0.2, 0.2]]); line([[0.08, 0.22], [0.2, 0.22], [0.2, 0.2]]);
+    line([[0.2, 0.2], [0.42, 0.2], [0.42, 0.3], [0.62, 0.3]]);
+    line([[0.08, 0.34], [0.28, 0.34], [0.28, 0.52], [0.62, 0.52]]);
+    line([[0.08, 0.42], [0.28, 0.42]]);
+    line([[0.62, 0.3], [0.74, 0.3], [0.74, 0.44]]); line([[0.62, 0.52], [0.74, 0.52], [0.74, 0.44]]);
+    line([[0.74, 0.44], [0.74, 0.7], [0.5, 0.7]]); line([[0.5, 0.7], [0.5, 0.86], [0.08, 0.86]]);
+    line([[0.74, 0.7], [0.86, 0.7], [0.86, 0.9], [0.08, 0.9]]);
+    g.fillStyle = '#e8f5ee'; g.font = '600 54px "Microsoft YaHei",sans-serif'; g.textAlign = 'center';
+    g.fillText('光电效应电路板', W / 2, 0.075 * H);
+    g.font = '600 40px "Microsoft YaHei",sans-serif';
+    g.fillText('光电管', 0.14 * W, 0.115 * H); g.fillText('光电流传感器', 0.42 * W, 0.26 * H);
+    g.fillText('电压表 (V)', 0.42 * W, 0.48 * H); g.fillText('电位器', 0.74 * W, 0.36 * H);
+    g.fillText('正向 / 反向', 0.74 * W, 0.62 * H); g.fillText('电源', 0.14 * W, 0.76 * H);
+    // 焊盘
+    g.fillStyle = '#d9c27a';
+    for (const [x, y] of [[0.08, 0.14], [0.08, 0.22], [0.08, 0.34], [0.08, 0.42], [0.08, 0.86], [0.08, 0.9], [0.62, 0.3], [0.62, 0.52]]) { g.beginPath(); g.arc(x * W, y * H, 22, 0, 7); g.fill(); }
+  });
+  const board = mesh(new THREE.BoxGeometry(B.w, B.h, 0.008), new THREE.MeshStandardMaterial({ map: pcbTex, roughness: 0.45, metalness: 0.1 }), B.x, B.y, B.z);
+  mesh(new THREE.BoxGeometry(0.03, 0.06, 0.05), M.black, B.x - 0.13, 0.03, B.z + 0.012);
+  mesh(new THREE.BoxGeometry(0.03, 0.06, 0.05), M.black, B.x + 0.13, 0.03, B.z + 0.012);
+  // 数字表：光电流传感器、电压表
+  function meter(x, y, title, key) {
+    mesh(new THREE.BoxGeometry(0.105, 0.05, 0.02), M.blackMatte, x, y, B.z + 0.014);
+    const c = document.createElement('canvas'); c.width = 512; c.height = 200;
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(0.092, 0.036), new THREE.MeshBasicMaterial({ map: tex }));
+    plane.position.set(x, y, B.z + 0.0245); scene.add(plane);
+    G[key] = { c, tex, title, last: '' };
+  }
+  meter(B.x - 0.02, B.y + 0.062, '光电流 I', 'meterI');
+  meter(B.x - 0.02, B.y - 0.012, '电压 U', 'meterU');
+  // 电位器旋钮
+  const knob = new THREE.Group();
+  const kb = new THREE.Mesh(new THREE.CylinderGeometry(0.017, 0.019, 0.02, 32), M.black); kb.rotation.x = Math.PI / 2; knob.add(kb);
+  const mark = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.014, 0.004), new THREE.MeshBasicMaterial({ color: 0xf8fafc })); mark.position.set(0, 0.008, 0.011); knob.add(mark);
+  knob.position.set(B.x + 0.085, B.y + 0.02, B.z + 0.014); scene.add(knob); G.knob = knob;
+  // 换向开关
+  const sw = new THREE.Group();
+  const sb = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.018, 0.012), M.steel); sw.add(sb);
+  const lever = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.02, 12), M.brass); lever.rotation.x = Math.PI / 2; lever.position.z = 0.012; sw.add(lever);
+  sw.position.set(B.x + 0.085, B.y - 0.07, B.z + 0.01); scene.add(sw); G.switchLever = lever;
+  // 接线柱
+  const posts = [[B.x - 0.14, B.y + 0.085, M.red], [B.x - 0.14, B.y + 0.055, M.blk], [B.x - 0.14, B.y - 0.065, M.red], [B.x - 0.14, B.y - 0.095, M.blk]];
+  for (const [x, y, m] of posts) { const p = mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.02, 16), m, x, y, B.z + 0.014); p.rotation.x = Math.PI / 2; }
+
+  /* —— 学生电源 —— */
+  const S = P.psu;
+  mesh(new THREE.BoxGeometry(0.19, 0.1, 0.14), M.white, S.x, S.y, S.z);
+  const psuFace = canvasTex(1024, 512, (g, W, H) => {
+    g.fillStyle = '#f4f5f7'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#cbd5e1'; g.lineWidth = 4; g.strokeRect(18, 18, W - 36, H - 36);
+    g.fillStyle = '#0f172a'; g.font = '600 46px "Microsoft YaHei",sans-serif'; g.textAlign = 'left';
+    g.fillText('学生电源', 48, 86); g.font = '400 34px "Microsoft YaHei",sans-serif'; g.fillStyle = '#475569';
+    g.fillText('光源供电 12 V', 48, 138); g.fillText('光电管偏压 0~30 V', 48, 184);
+    g.fillStyle = '#111827'; roundRect(g, 560, 60, 400, 150, 16); g.fill();
+    g.fillStyle = '#ef4444'; g.font = '700 96px "Consolas","Courier New",monospace'; g.textAlign = 'center';
+    g.fillText('12.0 V', 760, 170);
+  });
+  const face = mesh(new THREE.PlaneGeometry(0.17, 0.085), new THREE.MeshStandardMaterial({ map: psuFace, roughness: 0.5 }), S.x, S.y + 0.002, S.z + 0.0705, false);
+  const pk = mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.016, 28), M.black, S.x + 0.06, S.y + 0.02, S.z + 0.078); pk.rotation.x = Math.PI / 2;
+  mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.02, 16), M.red, S.x - 0.07, S.y - 0.02, S.z + 0.076).rotation.x = Math.PI / 2;
+  mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.02, 16), M.blk, S.x - 0.04, S.y - 0.02, S.z + 0.076).rotation.x = Math.PI / 2;
+
+  /* —— 导线 —— */
+  wire([[tx + 0.024, 0.185, az + 0.03], [tx + 0.06, 0.11, az + 0.06], [tx + 0.12, 0.012, az + 0.05], [0.06, 0.008, 0.0], [B.x - 0.15, 0.05, B.z + 0.03], [B.x - 0.14, B.y + 0.085, B.z + 0.022]], 0xc62828);
+  wire([[tx - 0.024, 0.185, az + 0.03], [tx - 0.02, 0.09, az + 0.08], [tx + 0.05, 0.01, az + 0.11], [0.05, 0.008, 0.03], [B.x - 0.16, 0.04, B.z + 0.05], [B.x - 0.14, B.y + 0.055, B.z + 0.022]], 0x1b1e22);
+  wire([[S.x - 0.07, S.y - 0.02, S.z + 0.082], [S.x - 0.09, 0.02, S.z + 0.1], [S.x - 0.13, 0.008, 0.06], [B.x - 0.19, 0.03, B.z + 0.07], [B.x - 0.14, B.y - 0.065, B.z + 0.022]], 0xc62828);
+  wire([[S.x - 0.04, S.y - 0.02, S.z + 0.082], [S.x - 0.03, 0.015, S.z + 0.11], [S.x - 0.1, 0.008, 0.09], [B.x - 0.2, 0.02, B.z + 0.09], [B.x - 0.14, B.y - 0.095, B.z + 0.022]], 0x1b1e22);
+  wire([[sx - 0.095, ay, az], [sx - 0.13, 0.12, az - 0.03], [sx - 0.06, 0.012, az - 0.12], [0.1, 0.008, -0.16], [S.x + 0.02, 0.03, S.z - 0.07]], 0x15171a, 0.0032);
+
+  /* —— 粒子：光电子、光子 —— */
+  const glow = canvasTex(64, 64, (g) => {
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  });
+  G.elGeo = new THREE.BufferGeometry();
+  G.elPos = new Float32Array(E_MAX * 3); G.elCol = new Float32Array(E_MAX * 3);
+  G.elGeo.setAttribute('position', new THREE.BufferAttribute(G.elPos, 3));
+  G.elGeo.setAttribute('color', new THREE.BufferAttribute(G.elCol, 3));
+  G.elPts = new THREE.Points(G.elGeo, new THREE.PointsMaterial({ size: 0.0075, map: glow, transparent: true, depthWrite: false, vertexColors: true, sizeAttenuation: true }));
+  G.elPts.frustumCulled = false; G.elPts.renderOrder = 8; scene.add(G.elPts);
+  G.phGeo = new THREE.BufferGeometry();
+  G.phPos = new Float32Array(PH_MAX * 3); G.phCol = new Float32Array(PH_MAX * 3);
+  G.phGeo.setAttribute('position', new THREE.BufferAttribute(G.phPos, 3));
+  G.phGeo.setAttribute('color', new THREE.BufferAttribute(G.phCol, 3));
+  G.phPts = new THREE.Points(G.phGeo, new THREE.PointsMaterial({ size: 0.005, map: glow, transparent: true, depthWrite: false, vertexColors: true, sizeAttenuation: true }));
+  G.phPts.frustumCulled = false; G.phPts.renderOrder = 7; scene.add(G.phPts);
+  G.flash = new THREE.Mesh(new THREE.SphereGeometry(0.004, 16, 12), new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+  G.flash.position.set(tx, ty, az); scene.add(G.flash);
+
+  /* —— 标签 —— */
+  G.labels = [
+    { s: makeLabel('光电管（真空玻璃泡）', { w: 0.19 }), p: [tx, ty + 0.062, az] },
+    { s: makeLabel('阴极 K', { w: 0.062, color: '#1d4ed8' }), p: [tx + 0.052, ty + 0.028, az] },
+    { s: makeLabel('阳极 A', { w: 0.062, color: '#b45309' }), p: [tx - 0.004, ty + 0.048, az] },
+    { s: makeLabel('光源 · 滤光片', { w: 0.15 }), p: [sx, ay + 0.075, az], key: 'src' },
+    { s: makeLabel('光电效应电路板', { w: 0.16 }), p: [B.x, B.y + B.h / 2 + 0.025, B.z] },
+    { s: makeLabel('学生电源', { w: 0.1 }), p: [S.x, S.y + 0.075, S.z] },
+    { s: makeLabel('光学导轨', { w: 0.1 }), p: [railCx + 0.12, 0.06, P.railZ + 0.03] },
+  ];
+  for (const L of G.labels) L.s.position.set(...L.p);
+}
+
+/* ============================================================
+ * 5. 光电子与光子（微观示意，与解析模型同一套抽样）
+ * ============================================================ */
+const E_MAX = 320, PH_MAX = 260;
+const electrons = [], photons = [];
+let elAcc = 0, phAcc = 0, nCollected = 0, flashT = 0;
+function emitPhoton(color) {
+  if (photons.length >= PH_MAX) return;
+  const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.0075;
+  photons.push({ x: P.srcX + 0.088, y: P.axisY + Math.cos(a) * r, z: P.axisZ + Math.sin(a) * r, vy: 0, vz: 0, color });
+}
+function emitElectron() {
+  const r = curRun(); if (!r || !(r.Ek > 0) || electrons.length >= E_MAX) return;
+  const E = r.Ek * E_CH * Math.pow(Math.random(), 1 / (ALPHA + 1));     // 能量抽样 N(E)∝E^α
+  const v = Math.sqrt(2 * E / M_E) / SLOWMO;                            // 慢放后的速度
+  const a = Math.sqrt(Math.random()) * 0.26, b = Math.random() * Math.PI * 2;
+  const nx = Math.cos(a), ny = Math.sin(a) * Math.cos(b), nz = Math.sin(a) * Math.sin(b);   // 发射点外法向
+  // 切向基
+  const t1 = new THREE.Vector3(-ny, nx, 0).normalize(), t2 = new THREE.Vector3().crossVectors(new THREE.Vector3(nx, ny, nz), t1);
+  const c = Math.random(), s = Math.sqrt(1 - c * c), ph = Math.random() * Math.PI * 2;   // 余弦分布
+  const d = new THREE.Vector3(-nx * c, -ny * c, -nz * c).addScaledVector(t1, s * Math.cos(ph)).addScaledVector(t2, s * Math.sin(ph));
+  electrons.push({ x: P.tubeX + nx * R_TUBE, y: P.axisY + ny * R_TUBE, z: P.axisZ + nz * R_TUBE, vx: d.x * v, vy: d.y * v, vz: d.z * v, t: 0, hit: 0 });
+}
+function stepParticles(dt) {
+  const r = curRun();
+  const on = sim.shutter && r && show.particles;
+  // 光子：沿光束匀速飞向阴极
+  if (on) {
+    phAcc += dt * 150 * r.inten / 100;
+    while (phAcc >= 1) { phAcc -= 1; emitPhoton(r.color); }
+  }
+  const xEnd = P.tubeX + R_TUBE * 0.985;
+  for (let i = photons.length - 1; i >= 0; i--) {
+    const p = photons[i]; p.x += 0.34 * dt;
+    if (p.x >= xEnd) {
+      if (on && r.Ek > 0 && Math.random() < 0.65 * r.eta) emitElectron();
+      photons.splice(i, 1);
+    }
+  }
+  // 光电子：在中心力场中运动（球形光电管内电势 V(r)=U(1/r−1/R)/(1/rA−1/R)）
+  const U = sim.U, k2 = SLOWMO * SLOWMO, coef = E_CH * U / (1 / R_ANODE - 1 / R_TUBE) / M_E / k2;
+  const sub = Math.max(3, Math.ceil(dt / 0.012)), h = dt / sub;
+  for (let i = electrons.length - 1; i >= 0; i--) {
+    const e = electrons[i]; let dead = false;
+    for (let s = 0; s < sub && !dead; s++) {
+      const dx = e.x - P.tubeX, dy = e.y - P.axisY, dz = e.z - P.axisZ, rr = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-9;
+      const acc = coef / (rr * rr);                       // 指向球心（U>0）或背离球心（U<0）
+      e.vx -= acc * dx / rr * h; e.vy -= acc * dy / rr * h; e.vz -= acc * dz / rr * h;
+      e.x += e.vx * h; e.y += e.vy * h; e.z += e.vz * h;
+      const r2 = Math.hypot(e.x - P.tubeX, e.y - P.axisY, e.z - P.axisZ);
+      if (r2 <= R_ANODE) { dead = true; e.hit = 1; nCollected++; flashT = 1; }
+      else if (r2 >= R_TUBE * 1.005 || e.t > 2.6) dead = true;
+    }
+    e.t += dt;
+    if (dead) electrons.splice(i, 1);
+  }
+  if (flashT > 0) flashT = Math.max(0, flashT - dt * 5);
+  G.flash.material.opacity = flashT * 0.85; G.flash.scale.setScalar(1 + (1 - flashT) * 1.6);
+}
+function syncParticles() {
+  const n = Math.min(electrons.length, E_MAX);
+  for (let i = 0; i < n; i++) {
+    const e = electrons[i];
+    G.elPos[i * 3] = e.x; G.elPos[i * 3 + 1] = e.y; G.elPos[i * 3 + 2] = e.z;
+    const k = 0.75 + 0.25 * Math.sin(e.t * 30);
+    G.elCol[i * 3] = 0.02 * k; G.elCol[i * 3 + 1] = 0.62 * k; G.elCol[i * 3 + 2] = 0.92 * k;
+  }
+  G.elGeo.setDrawRange(0, n); G.elGeo.attributes.position.needsUpdate = true; G.elGeo.attributes.color.needsUpdate = true;
+  const m = Math.min(photons.length, PH_MAX), c = new THREE.Color();
+  const r = curRun();
+  for (let i = 0; i < m; i++) {
+    const p = photons[i];
+    G.phPos[i * 3] = p.x; G.phPos[i * 3 + 1] = p.y; G.phPos[i * 3 + 2] = p.z;
+    c.set(p.color); G.phCol[i * 3] = Math.min(1, c.r * 1.1 + 0.05); G.phCol[i * 3 + 1] = Math.min(1, c.g * 1.1 + 0.05); G.phCol[i * 3 + 2] = Math.min(1, c.b * 1.1 + 0.05);
+  }
+  G.phGeo.setDrawRange(0, m); G.phGeo.attributes.position.needsUpdate = true; G.phGeo.attributes.color.needsUpdate = true;
+  G.elPts.visible = G.phPts.visible = show.particles;
+  void r;
+}
+
+/* ============================================================
+ * 6. 仪器同步：滤光片、光束、电表、旋钮、换向开关、阴极外观
+ * ============================================================ */
+function drawMeter(m, text, sub) {
+  const key = text + '|' + sub; if (m.last === key) return; m.last = key;
+  const g = m.c.getContext('2d'), W = m.c.width, H = m.c.height;
+  g.fillStyle = '#0b0f14'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#94a3b8'; g.font = '600 30px "Microsoft YaHei",sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  g.fillText(m.title, 22, 44);
+  g.fillStyle = '#ef4444'; g.font = '700 92px "Consolas","Courier New",monospace'; g.textAlign = 'right';
+  g.fillText(text, W - 22, 168);
+  m.tex.needsUpdate = true;
+}
+function applyRunToScene() {
+  const r = curRun(); if (!r) return;
+  const f = filterOf(r.nm), c = cathOf(r.cath);
+  G.filterMat.color.set(f.color);
+  G.beamMat.color.set(f.color);
+  G.cathMat.color.setHex(c.color);
+  G.tubeLight.color.set(f.color);
+  const L = G.labels.find((x) => x.key === 'src');
+  setLabel(L.s, `光源 · 滤光片：${f.name} ${f.nm} nm`);
+  syncInstruments();
+}
+function syncInstruments() {
+  const r = curRun(); if (!r) return;
+  const I = currentAt(sim.U, r);
+  drawMeter(G.meterI, `${I.toFixed(2)} μA`, r.label);
+  drawMeter(G.meterU, `${sim.U >= 0 ? '+' : '−'}${Math.abs(sim.U).toFixed(2)} V`, '');
+  G.knob.rotation.z = -((sim.U - sim.Umin) / (sim.Umax - sim.Umin)) * Math.PI * 1.5;
+  G.switchLever.rotation.z = sim.U < 0 ? 0.5 : -0.5;
+  const on = sim.shutter;
+  G.beam[0].visible = G.beam[1].visible = on;
+  G.beamMat.opacity = 0.16 + 0.26 * r.inten / 100;
+  G.beamCore.opacity = 0.04 + 0.14 * r.inten / 100;
+  G.lampMat.color.set(on ? f2c(r.color, 0.55 + 0.45 * r.inten / 100) : 0x30343a);
+  G.tubeLight.intensity = on ? 0.12 + 0.5 * r.inten / 100 * r.eta : 0;
+  const dir = sim.U > 0.005 ? 1 : (sim.U < -0.005 ? -1 : 0);
+  for (const a of G.arrows) { a.visible = show.field && dir !== 0; a.rotation.y = dir > 0 ? 0 : Math.PI; }
+  for (const L of G.labels) L.s.visible = show.labels;
+}
+function f2c(hex, k) { const c = new THREE.Color(hex); c.multiplyScalar(k); return c; }
+
+/* ============================================================
+ * 7. 扫描逻辑：电压随时间线性变化，逐点记录
+ * ============================================================ */
+function recordPoint() {
+  const r = curRun(); if (!r) return;
+  const U = +sim.U.toFixed(3), I = +currentAt(U, r).toFixed(4);
+  let i = r.data.findIndex((d) => d.U >= U);
+  if (i >= 0 && Math.abs(r.data[i].U - U) < 1e-6) r.data[i].I = I;
+  else { if (i < 0) i = r.data.length; r.data.splice(i, 0, { U, I }); }
+  tableDirty = true; plotDirty = true;
+}
+function truncateData() {
+  const r = curRun(); if (!r) return;
+  const U = uAt(sim.t);
+  r.data = r.data.filter((d) => d.U <= U + 1e-6);
+  tableDirty = true; plotDirty = true;
+}
+function finishRun() {
+  const r = curRun(); if (!r) return;
+  r.done = true;
+  r.uc = detectUc(r);
+  beep(880, 0.12, 0.05);
+  tableDirty = true; plotDirty = true;
+}
+function detectUc(r) {                      // 由数据找"光电流刚好为 0"的反向电压
+  if (!(r.Ek > 0)) return 0;
+  const d = r.data, frac = 0.05;
+  // 遏止电压附近 I ∝ (U+Uc)²（只有最"直着飞"的光电子能到阳极），
+  // 所以对 √I 做直线拟合再外推到 √I = 0，比直接用 I–U 直线外推准确得多
+  const pts = [];
+  for (const p of d) { if (p.U >= 0) break; if (p.I > 0 && p.I <= frac * r.Im) pts.push([p.U, Math.sqrt(p.I)]); }
+  if (pts.length >= 3) {
+    const n = pts.length; let sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (const [x, y] of pts) { sx += x; sy += y; sxx += x * x; sxy += x * y; }
+    const den = n * sxx - sx * sx;
+    if (den > 1e-12) { const a = (n * sxy - sx * sy) / den; if (a > 1e-9) return (sy - a * sx) / n / a; }
+  }
+  const thr = 0.02;                         // 兜底：线性外推
+  const i = d.findIndex((p) => p.I > thr);
+  if (i <= 0) return null;                  // 起点就有电流 / 没有电流：测不出来
+  const a = d[i - 1], b = d[i];
+  if (b.I - a.I < 1e-9) return -a.U;
+  return -(a.U + (b.U - a.U) * (thr - a.I) / (b.I - a.I));
+}
+function fitPlanck() {
+  const pts = [];
+  for (const r of sim.runs) if (r.done && r.uc > 0.02) pts.push({ nu: nuOf(r.nm), Uc: r.uc, nm: r.nm });
+  if (pts.length < 2) { sim.fit = null; return; }
+  const n = pts.length; let sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (const p of pts) { sx += p.nu; sy += p.Uc; sxx += p.nu * p.nu; sxy += p.nu * p.Uc; }
+  const k = (n * sxy - sx * sy) / (n * sxx - sx * sx), b = (sy - k * sx) / n;
+  sim.fit = { pts, k, b, h: k * E_CH, W0: -b, nu0: -b / k, err: (k * E_CH - H_PLANCK) / H_PLANCK * 100 };
+  tableDirty = true; plotDirty = true;
+}
+function tick(dtReal) {
+  if (!sim.playing) return;
+  const dt = dtReal * sim.speed;
+  if (sim.phase === 'ready') sim.phase = 'sweep';
+  let t1 = sim.t + dt, stopped = false;
+  if (sim.stepTo != null && t1 >= sim.stepTo - 1e-9) { t1 = sim.stepTo; sim.stepTo = null; stopped = true; }
+  sim.t = Math.min(t1, sim.T);
+  sim.U = uAt(sim.t);
+  const k = Math.floor(sim.t / DT_POINT + 1e-6);
+  const r = curRun();
+  if (r && r.data.length < k + 1) { for (let j = r.data.length; j <= k; j++) { const U = uAt(j * DT_POINT); r.data.push({ U: +U.toFixed(3), I: +currentAt(U, r).toFixed(4) }); } beep(1500, 0.02, 0.012); tableDirty = true; plotDirty = true; }
+  if (sim.t >= sim.T - 1e-9) {
+    finishRun();
+    if (sim.mode !== 'basic' && sim.ri < sim.runs.length - 1) {      // 对比模式：自动接着扫下一条
+      sim.ri++; sim.t = 0; sim.U = sim.Umin; sim.stepTo = null; applyRunToScene(); syncUI();
+    } else { sim.phase = 'done'; sim.playing = false; updatePlayBtn(); if (sim.mode === 'planck') fitPlanck(); if (sim.present) presentRestart = 2.5; }
+  } else if (stopped) { sim.playing = false; updatePlayBtn(); }
+}
+
+/* ============================================================
+ * 8. 图像绘制（I–U 与 Uc–ν）
+ * ============================================================ */
+function niceCeil(v) { const p = Math.pow(10, Math.floor(Math.log10(v))), m = v / p; const s = m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10; return s * p; }
+function drawIUP(cv) {
+  const w = cv.clientWidth || 320, h = cv.clientHeight || 240, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const L = 42, R = 12, T = 12, B = 32, pw = w - L - R, ph = h - T - B;
+  const u0 = sim.Umin, u1 = sim.Umax;
+  let imax = 0; for (const r of sim.runs) imax = Math.max(imax, r.Im);
+  imax = niceCeil(Math.max(imax, 1) * 1.1);
+  const X = (u) => L + (u - u0) / (u1 - u0) * pw, Y = (i) => T + ph - i / imax * ph;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#eef2f6'; g.lineWidth = 1; g.font = '11px sans-serif'; g.fillStyle = '#64748b';
+  const uStep = [0.5, 1, 2, 5, 10].find((s) => (u1 - u0) / s <= 10) || 10;
+  for (let u = Math.ceil(u0 / uStep) * uStep; u <= u1 + 1e-9; u += uStep) { const x = X(u); g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke(); g.textAlign = 'center'; g.fillText(u.toFixed(uStep < 1 ? 1 : 0), x, h - 16); }
+  const iStep = [0.5, 1, 2, 5, 10, 20].find((s) => imax / s <= 6) || 20;
+  for (let i = 0; i <= imax + 1e-9; i += iStep) { const y = Y(i); g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); g.textAlign = 'right'; g.fillText(i.toFixed(iStep < 1 ? 1 : 0), L - 5, y + 4); }
+  g.strokeStyle = '#94a3b8'; g.lineWidth = 1.2; g.strokeRect(L, T, pw, ph);
+  g.strokeStyle = '#475569'; g.beginPath(); g.moveTo(X(0), T); g.lineTo(X(0), T + ph); g.stroke();
+  g.beginPath(); g.moveTo(L, Y(0)); g.lineTo(L + pw, Y(0)); g.stroke();
+  g.fillStyle = '#475569'; g.textAlign = 'center'; g.fillText('U / V', L + pw / 2, h - 3);
+  g.save(); g.translate(11, T + ph / 2); g.rotate(-Math.PI / 2); g.fillText('I / μA', 0, 0); g.restore();
+  g.save(); g.beginPath(); g.rect(L, T, pw, ph); g.clip();
+  for (const r of sim.runs) {
+    if (show.classic && r === curRun()) {                       // 经典理论预言
+      g.setLineDash([5, 4]); g.strokeStyle = '#64748b'; g.lineWidth = 1.6; g.beginPath();
+      for (let i = 0; i <= 120; i++) { const u = u0 + (u1 - u0) * i / 120, y = Y(classicAt(u, r)); if (i) g.lineTo(X(u), y); else g.moveTo(X(u), y); }
+      g.stroke(); g.setLineDash([]);
+    }
+    if (r.data.length > 1) {
+      g.strokeStyle = r.hue; g.lineWidth = 2.2; g.lineJoin = 'round'; g.beginPath();
+      r.data.forEach((p, i) => { const x = X(p.U), y = Y(p.I); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+      g.stroke();
+    }
+  }
+  const r = curRun();
+  if (r) {
+    const x = X(sim.U), y = Y(currentAt(sim.U, r));
+    g.strokeStyle = 'rgba(15,23,42,.25)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke();
+    g.fillStyle = r.hue; g.beginPath(); g.arc(x, y, 4.2, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
+  }
+  g.restore();
+  // 标注：遏止电压、饱和电流（只标当前曲线，避免遮挡）
+  if (r && r.done && r.uc > 0.02) {
+    g.strokeStyle = r.hue; g.setLineDash([3, 3]); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(X(-r.uc), Y(0)); g.lineTo(X(-r.uc), T + 18); g.stroke(); g.setLineDash([]);
+    g.fillStyle = r.hue; g.font = '600 11px sans-serif'; g.textAlign = 'left';
+    g.fillText(`−Uc = ${(-r.uc).toFixed(2)} V`, X(-r.uc) + 4, T + 26);
+  }
+  if (r && r.Im > 0) {
+    g.strokeStyle = r.hue; g.setLineDash([3, 3]); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(L, Y(r.Im)); g.lineTo(L + pw, Y(r.Im)); g.stroke(); g.setLineDash([]);
+    g.fillStyle = r.hue; g.font = '600 11px sans-serif'; g.textAlign = 'right';
+    g.fillText(`Im = ${r.Im.toFixed(1)} μA`, L + pw - 4, Y(r.Im) - 4);
+  }
+}
+function planckFitNote() {
+  const el = $('planck-fit'); if (!el) return;
+  const done = sim.runs.filter((r) => r.done), skip = done.filter((r) => !(r.uc > 0.02));
+  if (!sim.fit) {
+    el.innerHTML = done.length
+      ? '<span class="warn">有效曲线不足 2 条（遏止电压需大于 0.02 V），无法拟合。</span>'
+      : '扫描完成后自动拟合：斜率 = h/e，截距 = −W₀/e。';
+    return;
+  }
+  const f = sim.fit;
+  el.innerHTML = `斜率 k = h/e → <b>h = ${f.h.toExponential(3)} J·s</b>（相对标准值 ${f.err >= 0 ? '+' : ''}${f.err.toFixed(1)}%）<br>` +
+    `截距 b = −W₀/e → <b>W₀ = ${f.W0.toFixed(3)} eV</b>，截止频率 ν₀ = ${(f.nu0 / 1e14).toFixed(2)}×10¹⁴ Hz（λc ≈ ${(2.998e8 / f.nu0 * 1e9).toFixed(0)} nm）` +
+    (skip.length ? `<br><span class="warn">${skip.map((r) => r.nm + ' nm').join('、')} 的遏止电压过小（&lt; 0.02 V），未参与拟合。</span>` : '');
+}
+function drawPlanck(cv) {
+  const w = cv.clientWidth || 320, h = cv.clientHeight || 240, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  const L = 42, R = 12, T = 12, B = 32, pw = w - L - R, ph = h - T - B;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+  const pts = sim.runs.filter((r) => r.done && r.uc > 0.02).map((r) => ({ nu: nuOf(r.nm) / 1e14, Uc: r.uc }));
+  const n0 = 3.5, n1 = 9.0, u1 = 2.0;
+  const X = (n) => L + (n - n0) / (n1 - n0) * pw, Y = (u) => T + ph - u / u1 * ph;
+  g.strokeStyle = '#eef2f6'; g.lineWidth = 1; g.font = '11px sans-serif'; g.fillStyle = '#64748b';
+  for (let n = 4; n <= 9; n++) { const x = X(n); g.beginPath(); g.moveTo(x, T); g.lineTo(x, T + ph); g.stroke(); g.textAlign = 'center'; g.fillText(n.toFixed(0), x, h - 16); }
+  for (let u = 0; u <= u1 + 1e-9; u += 0.5) { const y = Y(u); g.beginPath(); g.moveTo(L, y); g.lineTo(L + pw, y); g.stroke(); g.textAlign = 'right'; g.fillText(u.toFixed(1), L - 5, y + 4); }
+  g.strokeStyle = '#94a3b8'; g.lineWidth = 1.2; g.strokeRect(L, T, pw, ph);
+  g.fillStyle = '#475569'; g.textAlign = 'center'; g.fillText('ν / ×10¹⁴ Hz', L + pw / 2, h - 3);
+  g.save(); g.translate(11, T + ph / 2); g.rotate(-Math.PI / 2); g.fillText('Uc / V', 0, 0); g.restore();
+  if (sim.fit) {
+    const a = sim.fit.k * n0 * 1e14 + sim.fit.b, b2 = sim.fit.k * n1 * 1e14 + sim.fit.b;
+    g.strokeStyle = '#2563eb'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(X(n0), Y(clamp(a, 0, u1))); g.lineTo(X(n1), Y(clamp(b2, 0, u1))); g.stroke();
+  }
+  for (const p of pts) { g.fillStyle = '#dc2626'; g.beginPath(); g.arc(X(p.nu), Y(Math.min(p.Uc, u1)), 4, 0, 7); g.fill(); }
+  if (!pts.length) { g.fillStyle = '#94a3b8'; g.textAlign = 'center'; g.fillText('扫描完成后自动拟合', L + pw / 2, T + ph / 2); }
+  planckFitNote();
+}
+
+/* ============================================================
+ * 9. 公式面板（KaTeX）+ 原理 + 数据表
+ * ============================================================ */
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+function renderTex(el, tex, display) {
+  katexReady.then((k) => { if (!k) { el.textContent = tex; return; } try { k.render(tex, el, { displayMode: display, throwOnError: false }); } catch (e) { el.textContent = tex; } });
+}
+const eV = (v) => v.toFixed(3) + ' eV';
+const FORMULAS = [
+  { id: 'f1', c: '#7c3aed', title: '光子能量', tex: String.raw`\varepsilon = h\nu = \dfrac{hc}{\lambda}`,
+    note: '光是一份一份的，每个光子的能量只由频率决定。',
+    live: (r) => `λ = ${r.nm} nm → ν = ${(nuOf(r.nm) / 1e14).toFixed(3)}×10¹⁴ Hz\nε = hc/λ = ${eV(photonE(r.nm))} = ${(photonE(r.nm) * E_CH).toExponential(3)} J` },
+  { id: 'f2', c: '#2563eb', title: '爱因斯坦光电效应方程', tex: String.raw`E_k = h\nu - W_0`,
+    note: '电子一次吸收一个光子：先付"逸出功" W0 挣脱金属，剩下的才是初动能。hν < W0 时不发生光电效应。',
+    live: (r) => `hν = ${eV(photonE(r.nm))}，W0(${r.cathName}) = ${eV(r.W0)}\nEkmax = ${eV(photonE(r.nm))} − ${eV(r.W0)} = ${r.Ek > 0 ? eV(r.Ek) : '≤ 0（不发生光电效应）'}` },
+  { id: 'f3', c: '#dc2626', title: '遏止电压与最大初动能', tex: String.raw`eU_c = E_{k\max} = h\nu - W_0`,
+    note: '反向电压刚好让"最快的"光电子也到不了阳极时的电压，就是遏止电压。它只与频率有关，与光强无关。',
+    live: (r) => `Uc = Ekmax/e = ${r.Uc > 0 ? r.Uc.toFixed(3) + ' V' : '—'}\n${r.done && r.uc != null ? '本曲线实测 Uc ≈ ' + r.uc.toFixed(3) + ' V' : '（扫描到反向电压区后自动给出实测值）'}` },
+  { id: 'f4', c: '#059669', title: '截止频率（极限频率）', tex: String.raw`\nu_c = \dfrac{W_0}{h},\qquad \lambda_c = \dfrac{c}{\nu_c}`,
+    note: '由金属本身的性质决定，与光强、照射时间无关。',
+    live: (r) => `νc(${r.cathName}) = ${(cathOf(r.cath).nu0 / 1e14).toFixed(2)}×10¹⁴ Hz，λc = ${cathOf(r.cath).lam0.toFixed(0)} nm\n本光 ν = ${(nuOf(r.nm) / 1e14).toFixed(2)}×10¹⁴ Hz → ${r.Ek > 0 ? 'ν > νc，能发生光电效应' : 'ν < νc，不发生光电效应'}` },
+  { id: 'f5', c: '#d97706', title: '饱和电流与光强', tex: String.raw`I_m \propto \text{入射光强},\qquad I_m = e\,n_0`,
+    note: '频率一定时，光越强 → 单位时间到达的光子越多 → 逸出的光电子越多 → 饱和电流越大。',
+    live: (r) => `光强 ${r.inten}% → Im = ${r.Im.toFixed(2)} μA\nn0 = Im/e = ${r.Im > 0 ? (r.Im * 1e-6 / E_CH).toExponential(3) : '0'} 个/s` },
+  { id: 'f6', c: '#0891b2', title: '光电流', tex: String.raw`I = e\,n,\qquad n \le n_0`,
+    note: 'n 是单位时间真正到达阳极的光电子数。电压为 0 时 n 虽小但不为 0（光电子有初动能）；正向电压足够大时 n = n0，电流饱和。',
+    live: (r) => { const P = r.Ek > 0 ? collectP(sim.U, r.Ek) : 0; return `U = ${sim.U.toFixed(2)} V → n/n0 = ${(P * 100).toFixed(1)}%\nI = ${currentAt(sim.U, r).toFixed(3)} μA`; } },
+  { id: 'f7', c: '#475569', title: 'Uc–ν 图像（测普朗克常量）', tex: String.raw`U_c = \dfrac{h}{e}\nu - \dfrac{W_0}{e}`,
+    note: '斜率 k = h/e，纵轴截距 b = −W0/e，横轴截距 = 截止频率 νc。',
+    live: () => sim.fit ? `k = ${sim.fit.k.toExponential(3)} V·Hz⁻¹ → h = ke = ${sim.fit.h.toExponential(3)} J·s\n相对误差 ${sim.fit.err.toFixed(2)}%；W0 = ${sim.fit.W0.toFixed(2)} eV；νc = ${(sim.fit.nu0 / 1e14).toFixed(2)}×10¹⁴ Hz` : '在"⑤ 测普朗克常量"模式下扫完 6 片滤光片后自动拟合。' },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}<div class="live" id="live-${f.id}"></div></div>`).join('');
+  for (const f of FORMULAS) renderTex($(`tex-${f.id}`), f.tex, true);
+}
+function updateLive() {
+  const r = curRun(); if (!r) return;
+  for (const f of FORMULAS) { const el = $(`live-${f.id}`), txt = f.live(r); if (el.textContent !== txt) el.textContent = txt; }
+}
+function buildTheory() {
+  const T = (s) => `<span data-tex="${s}"></span>`;
+  $('tab-theory').innerHTML = `
+  <div class="sec-h">实验目的（课标 + 教材 + 视频）</div>
+  <div class="qa"><p>课标要求：<b>通过实验，了解光电效应现象；知道爱因斯坦光电效应方程及其意义。</b>本实验用光电管把"光"变成"电流"，通过改变电压、光强、频率（滤光片）和阴极材料，找出光电效应的四条规律，并验证光的粒子性。</p></div>
+  <div class="sec-h">器材</div>
+  <div class="qa"><p>光电管（真空玻璃泡，阴极 K 涂感光金属、阳极 A 为栅网）、光源 + 滤光片（365/405/436/546/577/650 nm）、中性减光片、电压表、电流表（微安级）、电位器（相当于滑动变阻器）、换向开关、学生电源、导线、光学导轨。</p></div>
+  <div class="sec-h">视频里的三个问题（点"查看"直接跳到对应电压）</div>
+  <div class="qa"><h4>① 为什么电压为零时就有光电流？</h4><p>逸出的光电子本身就具有初动能，即使没有加速电场，也有一部分能飞到阳极 A。所以 U = 0 时电流不为 0。</p><button class="mini go" data-u="0">查看 U = 0</button></div>
+  <div class="qa"><h4>② 为什么光电流随电压增大而增大？</h4><p>设单位时间逸出阴极的光电子数为 n₀、到达阳极的为 n，则 I = e·n。光电子向各个方向运动，只有部分能到阳极（n ≤ n₀）；电场越强，被"拉"到阳极的越多，n 增大，I 增大。</p><button class="mini go" data-u="1">查看 U = +1 V</button></div>
+  <div class="qa"><h4>③ 为什么最后光电流不再增大？</h4><p>电压很大时，逸出的光电子全部到达阳极（n = n₀），再增大电压电流也不会变大，这就是<b>饱和电流</b> Im。</p><button class="mini go" data-u="10">查看 U = +10 V</button></div>
+  <div class="sec-h">四条实验规律</div>
+  <ul class="tips">
+    <li><b>存在截止频率</b>：入射光频率低于 νc 时不发生光电效应，与光强、照射时间无关；νc 由金属种类决定。</li>
+    <li><b>存在饱和电流</b>：光照不变时，电压增大到一定程度后电流不再增大；频率不变时，光越强 Im 越大。</li>
+    <li><b>存在遏止电压</b>：反向电压增大到 Uc 时电流刚好为 0；同种金属、同一频率下 Uc 与光强无关，频率越高 Uc 越大。</li>
+    <li><b>瞬时性</b>：频率超过 νc 时，光一照立刻产生光电流（< 10⁻⁹ s）。可用"光源快门"验证。</li>
+  </ul>
+  <div class="sec-h">经典波动理论解释不了（勾选"经典波动理论的预言"对比）</div>
+  <div class="qa"><p>按经典电磁理论：光越强电子获得的能量越大，不该有截止频率；光电子的最大初动能应随光强增大；弱光下电子要"攒"几分钟能量才能逸出。这些都与实验矛盾 → 只能说明光是一份一份的<b>光子</b>。</p></div>
+  <div class="sec-h">本模拟的模型假设</div>
+  <div class="qa"><p>光电管为球形：阴极 K 是半径 R = 30 mm 的球面内壁，阳极 A 是球心处半径 rA = 13.4 mm 的栅网，故 (rA/R)² ≈ 0.20。光电子能量在 0 ~ Ekmax 之间按 N(E) ∝ E 分布，逸出方向按余弦分布（各向同性）。电子到达阳极的条件为 ${T('\\sin^2\\theta \\le (r_A/R)^2(1+eU/E)')}，反向电压时还要求 E ≥ e|U|。饱和电流按 ${T('I_m = I_0\\,\\eta(\\lambda)\\,\\text{光强}')} 计算，η(λ) 为相对量子效率（锑铯阴极紫蓝区最灵敏）。这些简化不影响"遏止电压只与频率有关、饱和电流只与光强有关"的结论。</p></div>
+  <div class="sec-h">高考易错点</div>
+  <ul class="tips">
+    <li>遏止电压只由<b>频率</b>决定；饱和电流只由<b>光强</b>决定（频率一定时）。</li>
+    <li>U = 0 时电流<b>不为 0</b>；加反向电压后电流逐渐减小到 0。</li>
+    <li>光电流方向：光电子从 K → A（管内），外电路电流方向与电子运动方向<b>相反</b>。</li>
+    <li>I–U 图像：横轴截距是 <b>−Uc</b>，平台高度是 <b>Im</b>；两条曲线遏止电压相同 ⟺ 频率相同。</li>
+    <li>Uc–ν 图像：斜率 = h/e，纵截距 = −W0/e，横截距 = νc。</li>
+    <li>锌板演示实验：必须先让锌板带<b>负电</b>，用<b>紫外线</b>照射；不带电时指针不张开（逸出的电子被正电荷拉回）。</li>
+    <li>光强相同、频率不同时，光子数不同（光强 = 光子数 × hν），比较饱和电流要回到"光子数"。</li>
+    <li>光电效应是否发生只看 hν 与 W0：hν ≥ W0 才发生，与光强、照射时间无关。</li>
+  </ul>
+  <div class="sec-h">操作注意</div>
+  <ul class="tips">
+    <li>光电管要避光（暗盒），测量前先调零；电流表用微安量程。</li>
+    <li>反向电压区要细调（步长 0.02 V），否则遏止电压读不准。</li>
+    <li>遏止电压附近 I ∝ (U+Uc)²，曲线<b>不是直线</b>：本模拟对 <b>√I–U</b> 做直线外推求 Uc（数据表里的"实测 Uc"），直接用 I–U 直线外推会偏小。</li>
+    <li>紫外线不可直视，实验时戴护目镜；锌板要先用砂纸打磨、酒精擦净。</li>
+    <li>换向开关改变电压极性：正向（A 接正极）加速光电子，反向（A 接负极）减速。</li>
+  </ul>`;
+  document.querySelectorAll('#tab-theory [data-tex]').forEach((el) => renderTex(el, el.dataset.tex, false));
+  document.querySelectorAll('#tab-theory .go').forEach((b) => b.addEventListener('click', () => { setVoltage(+b.dataset.u); }));
+}
+let tableDirty = true, plotDirty = true;
+function renderTable() {
+  const r = curRun();
+  const sum = sim.runs.map((x) => `<tr><td><i class="dot" style="background:${x.hue}"></i> ${x.label}</td><td>${x.Ek > 0 ? x.Uc.toFixed(2) : '—'}</td><td>${x.done && x.uc != null ? x.uc.toFixed(2) : (x.Ek > 0 ? '待测' : '不发生')}</td><td>${x.Im.toFixed(2)}</td></tr>`).join('');
+  $('data-sum').innerHTML = '<table><thead><tr><th>曲线</th><th>理论 Uc/V</th><th>实测 Uc/V</th><th>Im/μA</th></tr></thead><tbody>' + sum + '</tbody></table>';
+  const body = $('data-body');
+  if (!r || !r.data.length) { body.innerHTML = '<div class="empty">点"开始扫描"自动记录，或拖动电压滑块后点"记录当前数据点"。</div>'; return; }
+  const rows = r.data.filter((_, i) => i % Math.max(1, Math.round(r.data.length / 60)) === 0 || i === r.data.length - 1);
+  body.innerHTML = '<div class="sec-h">当前曲线明细：' + r.label + '（共 ' + r.data.length + ' 点）</div><table><thead><tr><th>序号</th><th>U / V</th><th>I / μA</th></tr></thead><tbody>' +
+    rows.map((p, i) => `<tr><td>${i + 1}</td><td>${p.U.toFixed(2)}</td><td>${p.I.toFixed(3)}</td></tr>`).join('') + '</tbody></table>';
+}
+$('btn-csv').addEventListener('click', () => {
+  const lines = ['曲线,U/V,I/μA'];
+  for (const r of sim.runs) for (const p of r.data) lines.push(`"${r.label}",${p.U.toFixed(3)},${p.I.toFixed(4)}`);
+  if (sim.fit) { lines.push(''); lines.push('拟合,数值'); lines.push(`h/J·s,${sim.fit.h.toExponential(4)}`); lines.push(`W0/eV,${sim.fit.W0.toFixed(3)}`); lines.push(`nu0/Hz,${sim.fit.nu0.toExponential(3)}`); }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = '光电效应实验数据.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+/* ============================================================
+ * 10. 交互
+ * ============================================================ */
+const ui = { inten: $('inten'), u: $('u'), time: $('time'), speed: $('speed'), play: $('btn-play'), cath: $('cath'), range: $('range') };
+function buildControls() {
+  $('filters').innerHTML = FILTERS.map((f) => `<button data-nm="${f.nm}"><i class="dot" style="background:${f.color}"></i>${f.name} ${f.nm}</button>`).join('');
+  ui.cath.innerHTML = CATHODES.map((c) => `<option value="${c.id}">${c.name}（W0 = ${c.W0.toFixed(2)} eV）</option>`).join('');
+  document.querySelectorAll('#filters button').forEach((b) => b.addEventListener('click', () => { sim.nm = +b.dataset.nm; onParamChange(); }));
+  document.querySelectorAll('#inten-chips button').forEach((b) => b.addEventListener('click', () => { sim.inten = +b.dataset.inten; ui.inten.value = sim.inten; onParamChange(); }));
+  ui.inten.addEventListener('input', () => { sim.inten = +ui.inten.value; onParamChange(); });
+  ui.cath.addEventListener('change', () => { sim.cath = ui.cath.value; onParamChange(); });
+  ui.range.addEventListener('change', () => { const [a, b] = ui.range.value.split(',').map(Number); sim.Umin = a; sim.Umax = b; ui.u.min = a; ui.u.max = b; sim.U = clamp(sim.U, a, b); resetSweep(); syncUI(); });
+  ui.u.addEventListener('input', () => { sim.playing = false; sim.stepTo = null; sim.phase = 'sweep'; sim.U = +ui.u.value; sim.t = (sim.U - sim.Umin) / (sim.Umax - sim.Umin) * sim.T; truncateData(); updatePlayBtn(); syncUI(); });
+  ui.speed.addEventListener('change', () => { sim.speed = +ui.speed.value; });
+  ui.time.addEventListener('input', () => { sim.playing = false; sim.stepTo = null; sim.phase = 'sweep'; sim.t = ui.time.value / 1000 * sim.T; sim.U = uAt(sim.t); truncateData(); updatePlayBtn(); syncUI(); });
+  $('shutter').addEventListener('change', (e) => { sim.shutter = e.target.checked; beep(sim.shutter ? 620 : 380, 0.05, 0.04); syncInstruments(); plotDirty = true; });
+  for (const k of ['classic', 'particles', 'field', 'labels']) $(`show-${k}`).addEventListener('change', (e) => { show[k] = e.target.checked; syncInstruments(); syncUI(); });
+  $('btn-record').addEventListener('click', () => { recordPoint(); beep(1200, 0.04, 0.03); });
+  $('btn-clear').addEventListener('click', () => { buildRuns(false); syncUI(); });
+  $('btn-play').addEventListener('click', togglePlay);
+  $('btn-reset').addEventListener('click', () => { resetSweep(); sim.U = sim.Umin; syncUI(); updatePlayBtn(); });
+  $('btn-step').addEventListener('click', stepOnce);
+  $('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; setMode(b.dataset.mode); });
+  $('tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+    for (const name of ['formula', 'plot', 'data', 'theory']) $(`tab-${name}`).hidden = name !== b.dataset.tab;
+    plotDirty = true;
+  });
+  $('btn-sound').addEventListener('click', () => { soundOn = !soundOn; $('btn-sound').classList.toggle('on', soundOn); });
+  $('coach-ok').addEventListener('click', () => { $('coach').hidden = true; try { localStorage.setItem('pe-coach', '1'); } catch (e) { /* 忽略 */ } });
+}
+function setMode(m) {
+  sim.mode = m;
+  document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('active', b.dataset.mode === m));
+  sim.dU = m === 'planck' ? 0.02 : 0.05;
+  if (m === 'planck') { sim.Umin = -2.5; sim.Umax = 2.5; ui.range.value = '-2.5,2.5'; ui.u.min = -2.5; ui.u.max = 2.5; }
+  buildRuns(false);
+  syncUI();
+}
+function onParamChange() {
+  if (sim.mode === 'basic') { buildRuns(true); } else { buildRuns(false); }
+  syncUI();
+}
+function setVoltage(u) {
+  sim.playing = false; sim.stepTo = null; sim.phase = 'sweep';
+  sim.U = clamp(u, sim.Umin, sim.Umax); sim.t = (sim.U - sim.Umin) / (sim.Umax - sim.Umin) * sim.T;
+  truncateData(); updatePlayBtn(); syncUI();
+}
+function updatePlayBtn() {
+  ui.play.classList.toggle('paused', sim.playing);
+  ui.play.textContent = sim.playing ? '暂停' : (sim.phase === 'ready' ? '开始扫描' : (sim.phase === 'done' ? '重新扫描' : '继续'));
+}
+function togglePlay() {
+  ensureAudio();
+  if (sim.playing) { sim.playing = false; sim.stepTo = null; }
+  else { if (sim.phase === 'done') { resetSweep(); } sim.playing = true; if (sim.phase === 'ready') sim.phase = 'sweep'; }
+  updatePlayBtn();
+}
+function stepOnce() {
+  ensureAudio();
+  if (sim.phase === 'done') resetSweep();
+  const k = Math.floor(sim.t / DT_POINT + 1e-6);
+  sim.stepTo = Math.min((k + 1) * DT_POINT, sim.T);
+  sim.playing = true; sim.phase = 'sweep'; updatePlayBtn();
+}
+function syncUI() {
+  const r = curRun(); if (!r) return;
+  const f = filterOf(r.nm);
+  $('mode-note').textContent = MODE_INFO[sim.mode].note;
+  $('mode-tip').innerHTML = MODE_INFO[sim.mode].tip;
+  document.querySelectorAll('#filters button').forEach((b) => b.classList.toggle('active', +b.dataset.nm === r.nm));
+  document.querySelectorAll('#inten-chips button').forEach((b) => b.classList.toggle('active', +b.dataset.inten === r.inten));
+  $('nm-out').textContent = `${f.name} ${r.nm} nm`;
+  $('inten-out').textContent = r.inten + ' %';
+  ui.inten.value = r.inten; ui.cath.value = r.cath;
+  const c = cathOf(r.cath);
+  $('cath-kv').innerHTML = `逸出功 W0 = <b>${c.W0.toFixed(2)} eV</b>，截止频率 νc = <b>${(c.nu0 / 1e14).toFixed(2)}×10¹⁴ Hz</b>（λc = ${c.lam0.toFixed(0)} nm）`;
+  const w = $('warn');
+  if (r.Ek <= 0) { w.hidden = false; w.innerHTML = `hν = ${photonE(r.nm).toFixed(2)} eV < W0 = ${c.W0.toFixed(2)} eV：<b>不发生光电效应</b>，光电流恒为 0。增大光强或延长照射时间都没用。`; }
+  else if (r.Ek < 0.12) { w.hidden = false; w.innerHTML = `hν 只比 W0 大 ${r.Ek.toFixed(3)} eV：光电子最大初动能很小，遏止电压只有 ${r.Uc.toFixed(3)} V，电流很微弱。`; }
+  else w.hidden = true;
+  $('hud-nm').textContent = `${f.name} ${r.nm} nm`;
+  $('hud-inten').textContent = r.inten + ' %';
+  $('hud-cath').textContent = r.cathName;
+  $('hud-im').textContent = r.Im > 0 ? r.Im.toFixed(2) + ' μA' : '0（不发生）';
+  $('hud-uc').textContent = r.Uc > 0 ? r.Uc.toFixed(2) + ' V' : '—';
+  $('hud-run').textContent = `${sim.ri + 1}/${sim.runs.length}`;
+  $('t-total').textContent = `扫描 ${sim.Umin} ~ ${sim.Umax} V`;
+  $('planck-box').hidden = sim.mode !== 'planck';
+  $('plot-cap').textContent = `曲线 ${sim.ri + 1}/${sim.runs.length}`;
+  $('mini-cap').textContent = `曲线 ${sim.ri + 1}/${sim.runs.length}`;
+  $('legend').innerHTML = sim.runs.map((x) => `<span><i style="background:${x.hue}"></i>${x.label}</span>`).join('') + (show.classic ? '<span><i style="background:#64748b"></i>经典理论预言</span>' : '');
+  tableDirty = true; plotDirty = true;
+}
+
+/* —— 声音 —— */
+let audioCtx = null, soundOn = true;
+function ensureAudio() { if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; } } }
+function beep(freq, dur, vol) {
+  if (!soundOn || !audioCtx) return;
+  try { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = 'sine'; o.frequency.value = freq; g.gain.value = vol; o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur); o.stop(audioCtx.currentTime + dur); } catch (e) { /* 忽略 */ }
+}
+
+/* —— 面板显隐 / 演示模式 —— */
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+  $('mini-plot').hidden = !(app.classList.contains('no-right') || present);
+  sim.present = present; plotDirty = true;
+}
+let panelMemo = [true, true], presentRestart = 0;
+function fitPanels(prefer) {
+  const L = !app.classList.contains('no-left'), R = !app.classList.contains('no-right');
+  const narrow = window.innerWidth < 1180;                 // 窄窗口：两侧面板互斥，避免把舞台挤扁
+  if (prefer === 'left') setPanels(!L, narrow ? false : R);
+  else if (prefer === 'right') setPanels(narrow ? false : L, !R);
+}
+$('btn-left').addEventListener('click', () => fitPanels('left'));
+$('btn-right').addEventListener('click', () => fitPanels('right'));
+window.addEventListener('resize', () => {
+  if (window.innerWidth < 1180 && !app.classList.contains('no-left') && !app.classList.contains('no-right')) setPanels(true, false);
+});
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); if (sim.phase !== 'sweep') { resetSweep(); sim.playing = true; sim.phase = 'sweep'; updatePlayBtn(); } }
+});
+
+/* —— 视角 —— */
+const CAMS = {
+  oblique: { p: [0.5, 0.6, 1.08], t: [0.0, 0.14, 0.02] },
+  front: { p: [0.0, 0.24, 1.25], t: [0.0, 0.14, 0.0] },
+  top: { p: [0.0, 1.42, 0.3], t: [0.0, 0.05, 0.0] },
+  micro: { p: [-0.175, 0.245, 0.175], t: [-0.05, 0.205, 0.06] },
+  board: { p: [0.26, 0.3, 0.52], t: [0.26, 0.19, -0.1] },
+};
+let camAnim = null;
+function camPose(name) {
+  const c = CAMS[name], q = new THREE.Vector3(...c.t), p = new THREE.Vector3(...c.p);
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);
+  return { p, q };
+}
+function setCam(name) {
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  camAnim = { t0: performance.now(), dur: 700, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+canvas.addEventListener('pointerdown', () => { camAnim = null; });
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'r' || e.key === 'R') { resetSweep(); sim.U = sim.Umin; syncUI(); updatePlayBtn(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); stepOnce(); }
+});
+
+/* ============================================================
+ * 11. 主循环
+ * ============================================================ */
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, liveClock = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dtReal = Math.min(0.1, dtRaw); last = now;
+  if (sim.present && presentRestart > 0) { presentRestart -= dtReal; if (presentRestart <= 0) { resetSweep(); sim.playing = true; sim.phase = 'sweep'; updatePlayBtn(); } }
+  tick(dtReal);
+  stepParticles(dtReal);
+  syncParticles();
+  syncInstruments();
+  ui.time.value = Math.round(sim.t / sim.T * 1000);
+  $('t-now').textContent = sim.U.toFixed(2);
+  $('hud-u').textContent = (sim.U >= 0 ? '+' : '−') + Math.abs(sim.U).toFixed(2) + ' V';
+  const r = curRun();
+  $('hud-i').textContent = (r ? currentAt(sim.U, r) : 0).toFixed(2) + ' μA';
+  liveClock += dtReal;
+  if (liveClock > 0.1) { liveClock = 0; updateLive(); }
+  if (tableDirty) { tableDirty = false; renderTable(); }
+  if (plotDirty) { plotDirty = false; drawIUP($('plot1')); if (!$('mini-plot').hidden) drawIUP($('plot2')); if (sim.mode === 'planck') drawPlanck($('plot3')); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  }
+  controls.update();
+  for (const L of G.labels) {                       // 标签保持恒定的屏幕大小
+    const k = clamp(camera.position.distanceTo(L.s.position) / 1.3, 0.06, 4);
+    L.s.scale.set(L.s.userData.baseW * k, L.s.userData.baseH * k, 1);
+  }
+  renderer.render(scene, camera);
+  mirrorClock += dtReal;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize(); perfWarm = 1.5; perfSlow = 0;
+  }
+}
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3), r = curRun();
+  document.documentElement.dataset.lab = JSON.stringify({
+    phase: sim.phase, playing: sim.playing, mode: sim.mode, t: r3(sim.t), T: r3(sim.T), U: r3(sim.U),
+    I: r ? r3(currentAt(sim.U, r)) : 0, run: sim.ri, runs: sim.runs.length, nm: r ? r.nm : 0, inten: r ? r.inten : 0,
+    cath: r ? r.cath : '', uc: r ? r3(r.Uc) : 0, im: r ? r3(r.Im) : 0, ek: r ? r3(r.Ek) : 0, pts: r ? r.data.length : 0,
+    el: electrons.length, ph: photons.length, fit: sim.fit ? +sim.fit.h.toExponential(3) : null, errs: window.__errs.length,
+    runsInfo: sim.runs.map((x) => [x.nm, x.done ? 1 : 0, x.uc == null ? null : r3(x.uc), x.data.length, r3(x.Im)]),
+    cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect), buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight],
+    frames: frameNo, now: Math.round(performance.now()), quality: qLevel,
+  });
+}
+
+/* ============================================================
+ * 12. 启动
+ * ============================================================ */
+function bootPose() { resize(); const { p, q } = camPose('oblique'); camera.position.copy(p); controls.target.copy(q); }
+buildScene();
+buildControls();
+buildFormulas();
+buildTheory();
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+buildRuns(false);
+sim.U = 0; sim.t = (0 - sim.Umin) / (sim.Umax - sim.Umin) * sim.T;
+syncUI();
+updatePlayBtn();
+updateLive();
+if (window.innerWidth < 1180) setPanels(true, false);
+let coachSeen = false; try { coachSeen = localStorage.getItem('pe-coach') === '1'; } catch (e) { /* 忽略 */ }
+if (!coachSeen) $('coach').hidden = false;
+requestAnimationFrame(frame);
+window.__lab = { sim, show, camera, controls, renderer, scene, THREE, collectP, currentAt, makeRun, electrons, photons };
+</script>
+  <script src="../../../assets/student-lab-mobile.js"></script>
+</body>
+</html>

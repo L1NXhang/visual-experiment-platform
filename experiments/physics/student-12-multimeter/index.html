@@ -1,0 +1,1634 @@
+<!doctype html>
+<!-- Source: https://github.com/yulia02221/projectile-motion-3d @ d44e95f0 (2026-12-07); local dependencies bundled and portal return link added. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>练习使用多用电表 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M12 12 L17 8' stroke='%23fbbf24' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;grid-template-columns:336px minmax(0,1fr) 376px;grid-template-rows:56px minmax(0,1fr) 72px;position:fixed;inset:0;overflow:hidden;container-type:inline-size;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 376px}
+#app.no-right{grid-template-columns:336px minmax(0,1fr) 0}
+#app.no-left.no-right{grid-template-columns:0 minmax(0,1fr) 0}
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.badge.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{border-right:1px solid var(--line);grid-column:1}
+#stage{grid-column:2}
+#right{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;grid-column:3}
+#app.no-left #left,#app.no-right #right{display:none}
+.panel section{padding:13px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 9px;font-weight:700}
+.row{margin-bottom:10px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row .lim{font-size:11.5px;color:#b45309;margin-top:1px}
+.row .lim:empty{display:none}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.derive{font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:9px;padding:8px 10px;line-height:1.65;font-variant-numeric:tabular-nums}
+.derive b{color:var(--accent)}
+.derive .warn{color:#b91c1c;font-weight:700}.derive .ok{color:#047857;font-weight:700}
+.grp{margin-bottom:8px}
+.grp>span{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.grp .chips button{padding:3px 8px;font-size:12px;min-width:44px}
+#steplist{display:flex;flex-direction:column;gap:5px}
+#steplist button{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 9px;font-size:12.5px;color:#475569}
+#steplist button i{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#e2e8f0;color:#475569;font-style:normal;font-weight:700;display:grid;place-content:center;font-size:12px}
+#steplist button.done i{background:#bbf7d0;color:#065f46}
+#steplist button.cur{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:700}
+#steplist button.cur i{background:var(--accent);color:#fff}
+#steplist button:disabled{opacity:.5;cursor:default}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap}
+.btnrow button{flex:1 1 auto;border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 8px;font-size:12.5px;color:#334155;font-weight:600}
+.btnrow button.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.howto{font-size:12px;color:#475569;line-height:1.7;margin:0;padding-left:18px}
+.howto b{color:#0f172a}
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#topbar{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;z-index:3;pointer-events:none}
+#topbar>*{pointer-events:auto}
+#mode-tip{flex:1 1 320px;min-width:0;max-width:800px;background:#0f172acc;color:#fff;font-size:13px;padding:7px 14px;border-radius:14px;line-height:1.5}
+#mode-tip b{color:#fde68a}
+#op-tip{flex:0 0 auto;max-width:250px;font-size:12px;color:#334155;background:#ffffffcc;border-radius:9px;padding:5px 9px;line-height:1.45}
+#dragtip{position:absolute;z-index:4;pointer-events:none;background:#0f172a;color:#fff;font-size:12px;padding:4px 9px;border-radius:8px;white-space:nowrap;display:none}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 92px;min-width:88px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .cell b.bad{color:#b91c1c}#hud .cell b.good{color:#047857}
+@container (max-width:560px){#hud .cell{flex:1 1 60px;min-width:56px;padding:0 5px}#hud .cell b{font-size:13px}#hud .cell span{font-size:10.5px}}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 12px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;color:#475569;gap:6px}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+#data-body{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 5px;border-bottom:1px solid #eef2f6;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+td.l,th.l{text-align:left}
+.empty{color:var(--muted);font-size:12.5px;padding:16px 4px;text-align:center}
+.note{font-size:12px;color:#475569;margin:8px 0 0;line-height:1.55}
+.note b{color:#0f172a}
+#concl{border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;border-radius:10px;padding:9px 11px;font-size:12.5px;margin-bottom:10px;line-height:1.6}
+#concl[hidden]{display:none}
+#chart,#dial2d{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px}
+.opts{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.opts button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font-size:13px;text-align:left;color:#334155;font-variant-numeric:tabular-nums}
+.opts button.right{background:#ecfdf5;border-color:#6ee7b7;color:#065f46;font-weight:700}
+.opts button.wrong{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+.principle h3{font-size:13.5px;margin:14px 0 4px;color:#0f172a}
+.principle h3:first-child{margin-top:0}
+.principle p,.principle li{font-size:12.5px;color:#334155;margin:4px 0;line-height:1.6}
+.principle ul,.principle ol{margin:4px 0;padding-left:20px}
+.principle b{color:#0f172a}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5;min-width:0}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;min-width:168px;white-space:nowrap}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;color:#334155;white-space:nowrap}
+.ibtn.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.stepper{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;overflow:hidden}
+.stepper button{flex:0 1 auto;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px 4px 5px;font-size:12.5px;color:#475569;white-space:nowrap;min-width:0}
+.stepper button i{width:20px;height:20px;border-radius:50%;background:#e2e8f0;color:#475569;font-style:normal;font-weight:700;display:grid;place-content:center;font-size:12px;flex:0 0 auto}
+.stepper button.done i{background:#bbf7d0;color:#065f46}
+.stepper button.cur{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:700}
+.stepper button.cur i{background:var(--accent);color:#fff}
+.stepper button:disabled{opacity:.55;cursor:default}
+.speed{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+@container (max-width:1040px){.badge{display:none}}
+@container (max-width:900px){.ghost{padding:6px 9px;font-size:12.5px}}
+@container (max-width:820px){.stepper button span{display:none}.stepper button{padding:4px 5px}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+  <link rel="stylesheet" href="../../../assets/student-lab-mobile.css">
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>练习使用多用电表</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../../index.html#/physics" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">公式面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验模式</h2>
+      <div class="chips" id="modes">
+        <button data-mode="full" class="active">完整实验</button><button data-mode="ohm">欧姆档原理</button><button data-mode="drill">读数训练</button><button data-mode="fault">故障检测</button>
+      </div>
+      <div class="derive" id="derive" style="margin-top:9px"></div>
+    </section>
+    <section id="sec-steps">
+      <h2>实验步骤</h2>
+      <div id="steplist"></div>
+      <div class="btnrow" style="margin-top:8px"><button id="btn-wire">按本步自动接线</button></div>
+    </section>
+    <section>
+      <h2>怎么操作器材</h2>
+      <ul class="howto">
+        <li><b>选择开关</b>：在 3D 里<b>拖动旋钮</b>换档（也可点下方档位按钮）。</li>
+        <li><b>表笔</b>：把红、黑表笔<b>拖到接线柱上</b>，松手即吸附；接在哪两个接线柱上就测什么。</li>
+        <li><b>滑动变阻器</b>：拖动滑片改变阻值，<b>小灯泡亮度随之变化</b>。</li>
+        <li><b>开关 S</b>：点击闸刀开合。<b>短接片</b>：点击拆下/装上（测电流前要拆下）。</li>
+        <li><b>欧姆调零旋钮 / 机械调零螺丝</b>：可直接拖动。</li>
+      </ul>
+    </section>
+    <section>
+      <h2>选择开关（档位）</h2>
+      <div class="grp"><span>关断</span><div class="chips" id="rg-off"></div></div>
+      <div class="grp"><span>直流电流 DCA</span><div class="chips" id="rg-dca"></div></div>
+      <div class="grp"><span>直流电压 DCV</span><div class="chips" id="rg-dcv"></div></div>
+      <div class="grp"><span>交流电压 ACV</span><div class="chips" id="rg-acv"></div></div>
+      <div class="grp"><span>欧姆 Ω</span><div class="chips" id="rg-ohm"></div></div>
+    </section>
+    <section>
+      <h2>调零</h2>
+      <div class="btnrow">
+        <button id="btn-mech">机械调零</button><button id="btn-ohmzero">欧姆调零</button>
+      </div>
+      <div class="row" style="margin-top:9px"><div class="top"><label for="p-zero">欧姆调零旋钮位置</label><output id="p-zero-out">0.15</output></div>
+        <input type="range" id="p-zero" min="0" max="1" step="0.01" value="0.15"><div class="lim" id="p-zero-lim"></div></div>
+    </section>
+    <section>
+      <h2>电路</h2>
+      <div class="row"><div class="top"><label for="p-rheo">滑动变阻器接入阻值</label><output id="p-rheo-out">25.0 Ω</output></div>
+        <input type="range" id="p-rheo" min="0" max="50" step="1" value="25"></div>
+      <div class="btnrow">
+        <button id="btn-sw">开关 S：闭合</button><button id="btn-jumper">短接片：已装</button>
+      </div>
+      <div class="derive" id="circuit" style="margin-top:8px"></div>
+    </section>
+    <section id="sec-ohm">
+      <h2>欧姆档原理</h2>
+      <div class="row"><div class="top"><label for="p-rx">待测电阻 Rx</label><output id="p-rx-out">100 Ω</output></div>
+        <input type="range" id="p-rx" min="0" max="100" step="1" value="40"></div>
+    </section>
+    <section id="sec-drill">
+      <h2>读数训练</h2>
+      <div class="derive" id="drill-q"></div>
+      <div class="opts" id="drill-opts"></div>
+      <div class="btnrow"><button id="btn-next">下一题</button></div>
+      <div class="note" id="drill-score"></div>
+    </section>
+    <section id="sec-fault">
+      <h2>故障检测</h2>
+      <div class="derive" id="fault-q"></div>
+      <div class="opts" id="fault-opts"></div>
+      <div class="btnrow"><button id="btn-fault-new">换一处故障</button></div>
+      <div class="note" id="fault-note"></div>
+    </section>
+    <section>
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="show-label" checked>读数与器材标签</label>
+      <label class="chk"><input type="checkbox" id="show-term" checked>接线柱名称</label>
+      <label class="chk"><input type="checkbox" id="show-hl" checked>当前刻度高亮</label>
+      <label class="chk"><input type="checkbox" id="hide-read">隐藏读数（自己读表盘）</label>
+    </section>
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="dial">表盘特写</button><button data-cam="top">俯视</button><button data-cam="board">电路板</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="topbar">
+      <div id="mode-tip"></div>
+      <div id="op-tip">拖动旋钮、表笔、滑片可直接操作；空白处拖动旋转视角，滚轮缩放</div>
+    </div>
+    <div id="dragtip"></div>
+    <div id="hud">
+      <div class="cell"><span>选择开关</span><b id="hud-1">OFF</b></div>
+      <div class="cell"><span>指针偏转</span><b id="hud-2">0 %</b></div>
+      <div class="cell"><span>应读刻度</span><b id="hud-3">—</b></div>
+      <div class="cell"><span>读数</span><b id="hud-4">—</b></div>
+      <div class="cell"><span>测量对象</span><b id="hud-5">—</b></div>
+      <div class="cell"><span>调零状态</span><b id="hud-6">—</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="formula" class="active">公式</button><button data-tab="data">数据</button><button data-tab="dial">表盘</button><button data-tab="graph">图像</button><button data-tab="principle">考点</button></div>
+    <div class="tab" id="tab-formula"></div>
+    <div class="tab" id="tab-data" hidden>
+      <div id="concl" hidden></div>
+      <div class="data-head"><span>实验记录</span><span><button class="mini" id="btn-clear">清空</button> <button class="mini" id="btn-csv">导出 CSV</button></span></div>
+      <div id="data-body"></div>
+      <div class="note" id="data-note"></div>
+    </div>
+    <div class="tab" id="tab-dial" hidden>
+      <canvas id="dial2d" width="760" height="470"></canvas>
+      <div class="note" id="dial-note"></div>
+    </div>
+    <div class="tab" id="tab-graph" hidden>
+      <canvas id="chart" width="700" height="520"></canvas>
+      <div class="note" id="chart-note"></div>
+    </div>
+    <div class="tab principle" id="tab-principle" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">① 机械调零</button>
+    <button id="btn-auto" class="ibtn">自动演示</button>
+    <button id="btn-reset" class="ibtn" title="重置 (R)">重置</button>
+    <div class="stepper" id="stepper"></div>
+    <label class="speed">速度
+      <select id="speed"><option value="1" selected>1×</option><option value="0.5">0.5×</option><option value="2">2×</option></select>
+    </label>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () {
+    var el = document.getElementById('fatal');
+    if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; }
+  };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const DEG = Math.PI / 180;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2), f3 = (v) => v.toFixed(3);
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) {
+  fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。');
+  const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err');
+  throw new Error('WebGL2 unavailable');
+}
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe6ebf1);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(0.9, 2.2, 1.3);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -0.9, right: 0.9, top: 0.9, bottom: -0.9, near: 0.3, far: 7 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.015;
+scene.add(key);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+
+/* ============================================================
+ * 2. 实验常量：多用电表规格（J0411 型学生多用电表）
+ * ============================================================ */
+const IG = 50e-6, RG = 2000;          // 表头满偏电流 50 μA、内阻 2 kΩ
+const RMID = 15;                      // 欧姆档中值电阻（×1 档），表盘中央刻度 15
+const shR = (I) => IG * RG / (I - IG);                    // 电流档分流电阻
+const seR = (U) => U / IG - RG;                            // 电压档分压电阻
+const RANGES = [
+  { id: 'off', type: 'off', label: 'OFF', name: 'OFF', grp: 'off' },
+  { id: 'dca0.5', type: 'dca', full: 0.5, unit: 'mA', label: '0.5', scale: '50', k: 0.01, dec: 3, Rin: shR(0.5e-3), name: '直流电流 0.5 mA', grp: 'dca' },
+  { id: 'dca1', type: 'dca', full: 1, unit: 'mA', label: '1', scale: '10', k: 0.1, dec: 2, Rin: shR(1e-3), name: '直流电流 1 mA', grp: 'dca' },
+  { id: 'dca10', type: 'dca', full: 10, unit: 'mA', label: '10', scale: '10', k: 1, dec: 1, Rin: shR(10e-3), name: '直流电流 10 mA', grp: 'dca' },
+  { id: 'dca100', type: 'dca', full: 100, unit: 'mA', label: '100', scale: '10', k: 10, dec: 0, Rin: shR(100e-3), name: '直流电流 100 mA', grp: 'dca' },
+  { id: 'dcv0.5', type: 'dcv', full: 0.5, unit: 'V', label: '0.5', scale: '50', k: 0.01, dec: 3, Rin: seR(0.5), name: '直流电压 0.5 V', grp: 'dcv' },
+  { id: 'dcv2.5', type: 'dcv', full: 2.5, unit: 'V', label: '2.5', scale: '250', k: 0.01, dec: 2, Rin: seR(2.5), name: '直流电压 2.5 V', grp: 'dcv' },
+  { id: 'dcv10', type: 'dcv', full: 10, unit: 'V', label: '10', scale: '10', k: 1, dec: 1, Rin: seR(10), name: '直流电压 10 V', grp: 'dcv' },
+  { id: 'dcv50', type: 'dcv', full: 50, unit: 'V', label: '50', scale: '50', k: 1, dec: 1, Rin: seR(50), name: '直流电压 50 V', grp: 'dcv' },
+  { id: 'dcv250', type: 'dcv', full: 250, unit: 'V', label: '250', scale: '250', k: 1, dec: 0, Rin: seR(250), name: '直流电压 250 V', grp: 'dcv' },
+  { id: 'dcv500', type: 'dcv', full: 500, unit: 'V', label: '500', scale: '250', k: 2, dec: 0, Rin: seR(500), name: '直流电压 500 V', grp: 'dcv' },
+  { id: 'acv2.5', type: 'acv', full: 2.5, unit: 'V', label: '2.5', scale: '250', k: 0.01, dec: 2, name: '交流电压 2.5 V', grp: 'acv' },
+  { id: 'acv10', type: 'acv', full: 10, unit: 'V', label: '10', scale: 'ac10', k: 1, dec: 1, name: '交流电压 10 V', grp: 'acv' },
+  { id: 'acv50', type: 'acv', full: 50, unit: 'V', label: '50', scale: '50', k: 1, dec: 1, name: '交流电压 50 V', grp: 'acv' },
+  { id: 'acv250', type: 'acv', full: 250, unit: 'V', label: '250', scale: '250', k: 1, dec: 0, name: '交流电压 250 V', grp: 'acv' },
+  { id: 'acv500', type: 'acv', full: 500, unit: 'V', label: '500', scale: '250', k: 2, dec: 0, name: '交流电压 500 V', grp: 'acv' },
+  { id: 'ohm1', type: 'ohm', mult: 1, label: '×1', scale: 'ohm', k: 1, dec: 0, Rmid: RMID, E: 1.5, zt: 0.50, name: '欧姆 ×1', grp: 'ohm' },
+  { id: 'ohm10', type: 'ohm', mult: 10, label: '×10', scale: 'ohm', k: 10, dec: 0, Rmid: RMID * 10, E: 1.5, zt: 0.46, name: '欧姆 ×10', grp: 'ohm' },
+  { id: 'ohm100', type: 'ohm', mult: 100, label: '×100', scale: 'ohm', k: 100, dec: 0, Rmid: RMID * 100, E: 1.5, zt: 0.54, name: '欧姆 ×100', grp: 'ohm' },
+  { id: 'ohm1k', type: 'ohm', mult: 1000, label: '×1K', scale: 'ohm', k: 1000, dec: 0, Rmid: RMID * 1000, E: 9, zt: 0.50, name: '欧姆 ×1K', grp: 'ohm' },
+];
+const RANGE = {}; RANGES.forEach((r, i) => { r.idx = i; RANGE[r.id] = r; });
+const SCALE_NAME = { '250': '0–250 刻度', '50': '0–50 刻度', '10': '0–10 刻度', ac10: '交流 10V 刻度', ohm: '欧姆刻度（最上）' };
+
+const DIAL = { W: 0.088, H: 0.054, cx: 0, cy: 0.035, pivotY: -0.026, thMax: 29 * DEG, rOhm: 0.0866, rDc: 0.0720, rAc: 0.0580, rDb: 0.0440 };
+const KNOB = { x: 0.004, y: -0.021, r: 0.0165, labelR: 0.025 };
+const ZKNOB = { x: 0.034, y: -0.058, r: 0.0068 };
+const JACK = { red: [-0.022, -0.058], black: [-0.036, -0.058], r: 0.0048 };
+const MECH = { x: 0.036, y: 0.003 };
+
+/* ---------- 电路板：接线柱与器材位置（米，世界坐标） ---------- */
+const E_SRC = 3.0, R_SRC = 0.5;      // 两节干电池：电动势 3.0 V，内阻 0.5 Ω
+const TERM = {
+  'B+': { x: 0.185, z: -0.10, n: 'B+' }, 'B-': { x: 0.045, z: -0.10, n: 'B−' },
+  'S1': { x: 0.245, z: -0.10, n: 'S₁' }, 'S2': { x: 0.305, z: -0.10, n: 'S₂' },
+  'R1': { x: 0.320, z: -0.10, n: 'R₁' }, 'R2': { x: 0.460, z: -0.10, n: 'R₂' },
+  'L1': { x: 0.365, z: 0.0, n: 'L₁' }, 'L2': { x: 0.435, z: 0.0, n: 'L₂' },
+  'G1': { x: 0.075, z: 0.0, n: 'G₁' }, 'G2': { x: 0.115, z: 0.0, n: 'G₂' },
+  'RA1': { x: 0.075, z: 0.10, n: 'R₁a' }, 'RA2': { x: 0.125, z: 0.10, n: 'R₁b' },
+  'RB1': { x: 0.175, z: 0.10, n: 'R₂a' }, 'RB2': { x: 0.225, z: 0.10, n: 'R₂b' },
+  'RC1': { x: 0.275, z: 0.10, n: 'R₃a' }, 'RC2': { x: 0.325, z: 0.10, n: 'R₃b' },
+  'DA': { x: 0.375, z: 0.10, n: 'D正' }, 'DK': { x: 0.425, z: 0.10, n: 'D负' },
+};
+const RHEO = { x: 0.39, z: -0.10, len: 0.13 };     // 滑动变阻器：瓷筒中心与长度
+const LAMP = { x: 0.40, z: 0.0 };
+const FAULTS = { none: '无故障', lampOpen: '小灯泡灯丝断了', lampShort: '小灯泡被短路', rheoShort: '滑动变阻器被短路' };
+
+/* ---------- 物理：电路、节点电势、欧姆档 ---------- */
+function lampR(U) { return 8 + 8.667 * Math.pow(Math.min(Math.max(U, 0), 3.4) / 2.5, 0.8); }   // 灯丝电阻随温度升高：冷态 8 Ω，2.5 V 时 16.7 Ω
+function circuit(Ra) {                // 解 E = I(r+R变+Ra) + U灯，I = U灯/R灯(U灯)
+  const f = sim.fault, Rv = f === 'rheoShort' ? 0 : sim.rheo;
+  const Rs = R_SRC + Rv + (Ra || 0);
+  if (!sim.sw || f === 'lampOpen') return { I: 0, Ul: f === 'lampOpen' ? E_SRC : 0, Rl: f === 'lampOpen' ? Infinity : lampR(0), Rv, open: true };
+  if (f === 'lampShort') { const I = E_SRC / Rs; return { I, Ul: 0, Rl: 0, Rv, open: false }; }
+  let lo = 0, hi = E_SRC;
+  for (let i = 0; i < 60; i++) { const m = (lo + hi) / 2, I = m / lampR(m); if (I * Rs + m - E_SRC > 0) hi = m; else lo = m; }
+  const Ul = (lo + hi) / 2;
+  return { I: Ul / lampR(Ul), Ul, Rl: lampR(Ul), Rv, open: false };
+}
+function nodes() {                    // 主电路各接线柱的电势（以 B− 为零电势）
+  const c = circuit(0), V = { 'B-': 0, 'G2': 0 };
+  if (c.open) {
+    if (sim.fault === 'lampOpen') { V['B+'] = V['S1'] = V['S2'] = V['R1'] = V['R2'] = V['L1'] = E_SRC; V['L2'] = V['G1'] = 0; }
+    else { V['B+'] = V['S1'] = E_SRC; V['S2'] = V['R1'] = V['R2'] = V['L1'] = V['L2'] = V['G1'] = 0; }
+    return V;
+  }
+  const vb = E_SRC - c.I * R_SRC;
+  V['B+'] = V['S1'] = V['S2'] = V['R1'] = vb;
+  V['R2'] = V['L1'] = vb - c.I * c.Rv;
+  V['L2'] = V['G1'] = V['L1'] - c.Ul;
+  return V;
+}
+const DIO = { Is: 1e-12, n: 1.2, Vt: 0.02585 };
+function ohmSolve(r, kind, Rx) {      // 欧姆档等效电路：E = I·R内 + Ux
+  const Rin = r.Rmid * (1 + 0.20 * (r.zt - sim.ohmZero));   // 未调零时内阻偏离中值电阻
+  const Ifull = r.E / Rin;
+  if (kind === 'res') { const I = r.E / (Rin + Rx); return { I, Ux: I * Rx, k: I / Ifull, Rx, Rin }; }
+  if (kind === 'open') return { I: 0, Ux: r.E, k: 0, Rx: Infinity, Rin };
+  let lo = 0, hi = r.E, I = 0, Ux = 0;
+  for (let i = 0; i < 70; i++) {
+    const m = (lo + hi) / 2;
+    const ii = kind === 'lamp' ? m / lampR(m) : DIO.Is * (Math.exp(m / (DIO.n * DIO.Vt)) - 1);
+    if (ii * Rin + m - r.E > 0) hi = m; else lo = m;
+  }
+  Ux = (lo + hi) / 2;
+  I = kind === 'lamp' ? Ux / lampR(Ux) : DIO.Is * (Math.exp(Ux / (DIO.n * DIO.Vt)) - 1);
+  if (kind === 'dioR') { I = 1.2e-9; Ux = r.E - I * Rin; }
+  return { I, Ux, k: I / Ifull, Rx: I > 0 ? Ux / I : Infinity, Rin };
+}
+
+/* ---------- 表笔接在哪两个接线柱上，就测什么 ---------- */
+const WIRE_PAIRS = { 'B+|S1': 1, 'S2|R1': 1, 'R2|L2': 1, 'L1|G2': 1, 'G1|B-': 1 };
+function probeTarget() {
+  const a = sim.probe.red, b = sim.probe.black;
+  if (!a || !b || a === b) return null;
+  const key = [a, b].sort().join('|');
+  const ohm = RANGE[sim.range] && RANGE[sim.range].type === 'ohm';
+  const V = nodes(), U = (V[a] || 0) - (V[b] || 0);
+  if (key === 'G1|G2') return { kind: 'I', name: '电路电流', unit: 'mA' };
+  if (key === 'RA1|RA2') return { kind: 'R', name: '定值电阻 R₁', unit: 'Ω', ok: 'res', Rx: 10 };
+  if (key === 'RB1|RB2') return { kind: 'R', name: '定值电阻 R₂', unit: 'Ω', ok: 'res', Rx: 100 };
+  if (key === 'RC1|RC2') return { kind: 'R', name: '定值电阻 R₃', unit: 'Ω', ok: 'res', Rx: 1000 };
+  if (key === 'DA|DK') return { kind: 'R', name: b === 'DA' ? '二极管正向电阻' : '二极管反向电阻', unit: 'Ω', ok: b === 'DA' ? 'dioF' : 'dioR' };   // 黑表笔接正极 → 正向
+  // 主电路里的元件：欧姆档测电阻，其他档测两端电压
+  if (key === 'S1|S2') return ohm ? { kind: 'R', name: '开关 S 的电阻', unit: 'Ω', ok: sim.sw ? 'res' : 'open', Rx: 0.01 } : { kind: 'U', name: '开关 S 两端电压', unit: 'V', U };
+  if (key === 'R1|R2') return ohm ? { kind: 'R', name: '滑动变阻器接入电阻', unit: 'Ω', ok: 'res', Rx: sim.rheo, needOpen: true } : { kind: 'U', name: '滑动变阻器两端电压', unit: 'V', U };
+  if (key === 'L1|L2') return ohm ? { kind: 'R', name: '小灯泡电阻', unit: 'Ω', ok: 'lamp', needOpen: true } : { kind: 'U', name: '小灯泡两端电压', unit: 'V', U };
+  if (WIRE_PAIRS[key]) return ohm ? { kind: 'R', name: '导线电阻（通断检测）', unit: 'Ω', ok: 'res', Rx: 0.01 } : { kind: 'U', name: '导线两端电压', unit: 'V', U };
+  if (key === 'B+|B-') return { kind: 'U', name: '电池组电压', unit: 'V', U };
+  return { kind: 'U', name: `电压（${TERM[a].n} 与 ${TERM[b].n} 之间）`, unit: 'V', U };
+}
+function measure() {
+  const r = RANGE[sim.range], t = probeTarget();
+  const out = { k: 0, ok: false, note: '', over: false, rev: false, trueVal: 0, unit: t ? t.unit : '', Rin: 0, name: t ? t.name : '', kind: t ? t.kind : '' };
+  if (!r || r.type === 'off') { out.note = '选择开关在 OFF 档，指针不动'; return out; }
+  if (!t) { out.note = sim.probe.red && sim.probe.black ? '两支表笔接在同一个接线柱上' : '表笔还没接到接线柱上：把红、黑表笔分别拖到两个接线柱上'; return out; }
+  if (t.kind === 'U') {
+    const U = t.U; out.trueVal = U;
+    if (r.type === 'dcv') { out.k = U / r.full; out.ok = true; out.Rin = r.Rin; }
+    else if (r.type === 'acv') out.note = '交流电压档不能测直流电压（整流电路阻断直流），指针几乎不动';
+    else if (r.type === 'dca') out.note = '电流档内阻很小，不能并联测电压——会造成短路！';
+    else out.note = '欧姆档不能测带电电路的电压';
+  } else if (t.kind === 'I') {
+    if (r.type === 'dca') {
+      if (sim.jumper) { out.note = '电流缺口仍被短接片接通，电流表被短路，读数为 0；请先拆下短接片'; out.k = 0; out.ok = true; out.trueVal = 0; }
+      else { const c = circuit(r.Rin); out.k = c.I * 1000 / r.full; out.trueVal = circuit(0).I * 1000; out.ok = true; out.Rin = r.Rin; out.note = `电流表内阻 ${r.Rin.toFixed(2)} Ω 串联在电路中`; }
+    } else if (r.type === 'dcv') out.note = `电压档内阻很大（${(r.Rin / 1000).toFixed(0)} kΩ），串联进电路后电流极小，指针几乎不动`;
+    else out.note = '测电流必须用直流电流档';
+  } else {
+    if (r.type !== 'ohm') { out.note = '测电阻必须用欧姆档'; return out; }
+    if (t.needOpen && sim.sw) { out.note = '测电阻时电路必须断电：请先断开开关 S'; return out; }
+    const s = ohmSolve(r, t.ok, t.Rx || 0);
+    out.k = s.k; out.trueVal = s.Rx; out.ok = true; out.Rin = s.Rin;
+    if (sim.zeroedFor !== r.id) out.note = '尚未欧姆调零：内阻偏离中值电阻，读数不准';
+  }
+  if (out.ok) {
+    if (out.k > 1.0001) { out.over = true; out.k = 1.07; out.note = `超量程！待测量超过 ${r.full} ${r.unit}，指针打满，可能损坏表头`; }
+    else if (out.k < -0.0001) { out.rev = true; out.note = '红黑表笔接反：电流从黑表笔流入，指针反偏！'; }
+  }
+  return out;
+}
+function reading(r, kdisp) {           // 由指针偏转比例 k 求刻度示数与读数
+  if (!r || r.type === 'off') return null;
+  const k = clamp(kdisp, 0, 1);
+  if (r.scale === 'ohm') { const sv = RMID * (1 / Math.max(k, 1e-4) - 1); return { sv, val: sv * r.mult, unit: 'Ω' }; }
+  if (r.scale === 'ac10') { const u = (-0.88 + Math.sqrt(0.7744 + 0.48 * k)) / 0.24; return { sv: u * 10, val: u * 10 * r.k, unit: r.unit }; }
+  const full = r.scale === '250' ? 250 : (r.scale === '50' ? 50 : 10);
+  const sv = k * full; return { sv, val: sv * r.k, unit: r.unit };
+}
+function fmt(v, dec) { return dec <= 0 ? String(Math.round(v)) : v.toFixed(dec); }
+function ohmsStr(v) {
+  if (!isFinite(v)) return '∞';
+  if (v >= 1e9) return (v / 1e9).toFixed(2) + ' GΩ';
+  if (v >= 1e6) return (v / 1e6).toFixed(2) + ' MΩ';
+  if (v >= 1e3) return (v / 1e3).toFixed(2) + ' kΩ';
+  return v.toFixed(1) + ' Ω';
+}
+const isInf = (r, k) => r.type === 'ohm' && k < 0.004;      // 指针贴在 ∞ 端
+const rxValue = () => Math.pow(10, sim.rx / 20);
+
+/* ---------- 实验步骤（与真实操作一致） ---------- */
+const STEPS = [
+  { n: 1, name: '认识器材与机械调零', btn: '① 机械调零', need: 0,
+    tip: '<b>第①步</b>：观察多用电表（表盘、选择开关、欧姆调零旋钮、插孔、表笔）和电路板。指针应停在表盘<b>左端零位</b>；不指零就<b>拖动机械调零螺丝</b>（或点"机械调零"）。' },
+  { n: 2, name: '测电池组电压', btn: '② 记录读数', need: 1, wire: { red: 'B+', black: 'B-' }, type: 'dcv',
+    tip: '<b>第②步</b>：把<b>红表笔拖到 B+</b>、<b>黑表笔拖到 B−</b>，再<b>拖动选择开关旋钮</b>拨到直流电压档（3 V 用 10 V 量程），读数后点"记录读数"。' },
+  { n: 3, name: '测小灯泡电压', btn: '③ 记录读数', need: 1, wire: { red: 'L1', black: 'L2' }, type: 'dcv', sw: true,
+    tip: '<b>第③步</b>：闭合开关 S，把表笔接到<b>小灯泡两端 L₁、L₂</b>（红表笔接高电势点），<b>拖动滑动变阻器滑片</b>观察灯泡亮度变化，选合适量程读数。' },
+  { n: 4, name: '测电路电流', btn: '④ 记录读数', need: 1, wire: { red: 'G2', black: 'G1' }, type: 'dca', jumper: false,
+    tip: '<b>第④步</b>：<b>点击短接片把它拆下</b>，把表笔接到<b>电流缺口 G₁、G₂</b>（电流从红表笔流入），选择开关拨到直流电流档，串联测电流。' },
+  { n: 5, name: '测定值电阻', btn: '⑤ 记录读数', need: 3, wire: { red: 'RA2', black: 'RA1' }, type: 'ohm', sw: false,
+    tip: '<b>第⑤步</b>：<b>断开开关 S</b>，把表笔接到定值电阻两端（R₁/R₂/R₃ 各测一次）。先选倍率（使指针指在中值附近），<b>拖动欧姆调零旋钮调零</b>，<b>换倍率必须重新调零</b>。' },
+  { n: 6, name: '测二极管正反向', btn: '⑥ 记录读数', need: 2, wire: { red: 'DK', black: 'DA' }, type: 'ohm', sw: false,
+    tip: '<b>第⑥步</b>：用欧姆档测二极管两引线间的电阻，<b>正反各测一次</b>。欧姆档<b>黑表笔接内部电源正极</b>，黑表笔接二极管正极时测得正向电阻。' },
+  { n: 7, name: '结论', btn: '⑦ 完成实验', need: 0,
+    tip: '<b>第⑦步</b>：整理数据，比较测量值与真实值。实验完毕，把选择开关拨到 <b>OFF 档</b>，并拔出表笔。' },
+];
+
+const sim = {
+  mode: 'full', step: 1, stepCount: 0, done: {},
+  range: 'off', mech: 0, ohmZero: 0.15, zeroedFor: '',
+  rheo: 25, sw: true, jumper: true, rx: 40, fault: 'none',
+  probe: { red: null, black: null }, probePos: { red: [0.10, 0.16], black: [0.14, 0.16] },
+  show: { label: true, term: true, hl: true, hideRead: false },
+  k: 0.05, kVel: 0, kTarget: 0.05, playing: false, speed: 1,
+};
+const trials = [];
+let tableDirty = true, chartDirty = true, dialDirty = true;
+const drill = { q: null, opts: [], answer: 0, picked: -1, right: 0, total: 0 };
+const faultQ = { ans: 'none', picked: -1, right: 0, total: 0 };
+
+/* ============================================================
+ * 3. 程序化贴图
+ * ============================================================ */
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+function woodTex(w, h, c1, c2, seed) {
+  return canvasTex(w, h, (g, W, H) => {
+    const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, c1); grd.addColorStop(1, c2);
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    let s = seed || 7; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (let i = 0; i < 110; i++) {
+      g.strokeStyle = `rgba(70,40,15,${0.03 + r() * 0.08})`; g.lineWidth = 1 + r() * 3;
+      g.beginPath(); let y = r() * H; g.moveTo(0, y);
+      for (let x = 0; x <= W; x += W / 8) { y += (r() - 0.5) * 16; g.lineTo(x, y); }
+      g.stroke();
+    }
+  });
+}
+const dAng = (k) => -DIAL.thMax + 2 * DIAL.thMax * k;
+const ohmK = (R) => (isFinite(R) ? RMID / (RMID + R) : 0);
+const acK = (u) => 0.88 * u + 0.12 * u * u;           // 交流 10 V 档：整流器使低端刻度压缩
+
+function drawDialFace(g, W, H, px, hl) {
+  g.fillStyle = '#fbfbf5'; g.fillRect(0, 0, W, H);
+  const cx = W / 2, cy = H / 2 + (DIAL.cy - DIAL.pivotY) * px;
+  const P = (r, k) => [cx + r * px * Math.sin(dAng(k)), cy - r * px * Math.cos(dAng(k))];
+  const arc = (r, k0, k1, lw, col) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(cx, cy, r * px, -Math.PI / 2 + dAng(k0), -Math.PI / 2 + dAng(k1)); g.stroke(); };
+  const tick = (r0, r1, k, lw, col) => { const a = P(r0, k), b = P(r1, k); g.strokeStyle = col || '#0f172a'; g.lineWidth = lw; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); };
+  const lab = (r, k, s, size, col, bold) => { const p = P(r, k); g.font = `${bold ? 'bold ' : ''}${size}px "Microsoft YaHei",sans-serif`; g.fillStyle = col || '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, p[0], p[1]); };
+  const INK = '#0f172a', RED = '#b91c1c';
+  const ohl = hl === 'ohm' ? RED : INK;
+  arc(DIAL.rOhm, 0, 1, 6, ohl);
+  const oMajor = [0, 1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 50, 100, 200, 500];
+  const oMinor = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 7, 9, 12, 17, 25, 40, 70, 150, 300, 700];
+  oMinor.forEach((v) => tick(DIAL.rOhm, DIAL.rOhm - 0.0026, ohmK(v), 3, ohl));
+  oMajor.forEach((v) => tick(DIAL.rOhm, DIAL.rOhm - 0.0046, ohmK(v), 5, ohl));
+  [0, 1, 2, 3, 5, 8, 10, 15, 20, 30, 50, 100, 200].forEach((v) => lab(DIAL.rOhm - 0.0078, ohmK(v), String(v), 46, ohl, true));
+  lab(DIAL.rOhm - 0.0078, 0.012, '∞', 52, ohl, true);
+  lab(DIAL.rOhm + 0.0032, 1.035, 'Ω', 50, ohl, true);
+  const dcl = (hl === '250' || hl === '50' || hl === '10') ? RED : INK;
+  arc(DIAL.rDc, 0, 1, 6, dcl);
+  for (let i = 0; i <= 50; i++) { const k = i / 50, big = i % 10 === 0, mid = i % 5 === 0; tick(DIAL.rDc, DIAL.rDc - (big ? 0.0042 : mid ? 0.003 : 0.002), k, big ? 5 : 3, dcl); }
+  [[250, 50], [50, 10], [10, 2]].forEach(([full, step], j) => {
+    for (let v = 0; v <= full; v += step) lab(DIAL.rDc - 0.0062 - j * 0.0024, v / full, String(v), 42, dcl, true);
+  });
+  lab(DIAL.rDc + 0.0032, 1.035, 'V A', 40, dcl, true);
+  const acl = hl === 'ac10' ? RED : INK;
+  arc(DIAL.rAc, 0, 1, 6, acl);
+  for (let i = 0; i <= 20; i++) { const u = i / 20, big = i % 2 === 0; tick(DIAL.rAc, DIAL.rAc - (big ? 0.004 : 0.0026), acK(u), big ? 5 : 3, acl); if (big) lab(DIAL.rAc - 0.0066, acK(u), String(i / 2), 44, acl, true); }
+  lab(DIAL.rAc + 0.0032, 1.035, 'AC 10V', 34, acl, true);
+  arc(DIAL.rDb, 0, 1, 5, INK);
+  [-10, -5, 0, 5, 10, 15, 20].forEach((d) => { const k = acK(clamp(0.775 * Math.pow(10, d / 20) / 10, 0, 1)); tick(DIAL.rDb, DIAL.rDb - 0.0034, k, 4, INK); lab(DIAL.rDb - 0.0058, k, String(d), 38, INK, false); });
+  lab(DIAL.rDb + 0.0032, 1.035, 'dB', 36, INK, true);
+  g.fillStyle = '#334155'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.font = 'bold 40px "Microsoft YaHei",sans-serif'; g.fillText('J0411', 40, H - 78);
+  g.font = '34px "Microsoft YaHei",sans-serif'; g.fillText('2.5 级', 40, H - 30);
+  g.textAlign = 'right'; g.font = 'bold 40px "Microsoft YaHei",sans-serif'; g.fillText('⎓  ~', W - 40, H - 78);
+  g.font = '34px "Microsoft YaHei",sans-serif'; g.fillText('磁电系整流式', W - 40, H - 30);
+  g.fillStyle = '#94a3b8'; g.beginPath(); g.moveTo(cx - 22, H - 6); g.lineTo(cx + 22, H - 6); g.lineTo(cx, H - 40); g.closePath(); g.fill();
+}
+function dialTexture() {
+  const px = 20000, W = Math.round(DIAL.W * px), H = Math.round(DIAL.H * px);
+  return canvasTex(W, H, (g) => drawDialFace(g, W, H, px, ''));
+}
+function panelTexture() {
+  const px = 14000, W = Math.round(0.092 * px), H = Math.round(0.135 * px);
+  return canvasTex(W, H, (g) => {
+    const X = (x) => W / 2 + x * px, Y = (y) => H / 2 - y * px;
+    const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, '#262b33'); grd.addColorStop(1, '#1b1f26');
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#0b0d11'; g.lineWidth = 16; g.strokeRect(X(DIAL.cx - DIAL.W / 2) - 8, Y(DIAL.cy + DIAL.H / 2) - 8, DIAL.W * px + 16, DIAL.H * px + 16);
+    g.strokeStyle = '#3b4250'; g.lineWidth = 4; g.strokeRect(X(DIAL.cx - DIAL.W / 2) - 16, Y(DIAL.cy + DIAL.H / 2) - 16, DIAL.W * px + 32, DIAL.H * px + 32);
+    const kx = X(KNOB.x), ky = Y(KNOB.y);
+    g.strokeStyle = '#4b5563'; g.lineWidth = 3; g.beginPath(); g.arc(kx, ky, (KNOB.r + 0.004) * px, 0, 7); g.stroke();
+    g.strokeStyle = '#6b7280'; g.lineWidth = 2; g.beginPath(); g.arc(kx, ky, KNOB.labelR * px + 34, 0, 7); g.stroke();
+    RANGES.forEach((r, i) => {
+      const a = i * 18 * DEG, c = Math.cos(a), s = Math.sin(a);
+      const lx = kx + KNOB.labelR * px * s, ly = ky - KNOB.labelR * px * c;
+      g.strokeStyle = '#9ca3af'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(kx + (KNOB.r + 0.004) * px * s, ky - (KNOB.r + 0.004) * px * c); g.lineTo(kx + (KNOB.r + 0.0075) * px * s, ky - (KNOB.r + 0.0075) * px * c); g.stroke();
+      g.font = 'bold 24px "Microsoft YaHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = r.type === 'off' ? '#f87171' : (r.type === 'ohm' ? '#fbbf24' : (r.type === 'acv' ? '#93c5fd' : '#f1f5f9'));
+      g.fillText(r.label, lx, ly);
+    });
+    const zone = (a0, a1, txt, col) => {
+      const am = (a0 + a1) / 2 * DEG, rr = KNOB.labelR * px + 66;
+      g.font = 'bold 26px "Microsoft YaHei",sans-serif'; g.fillStyle = col; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(txt, kx + rr * Math.sin(am), ky - rr * Math.cos(am));
+    };
+    zone(1, 4, 'DCA', '#cbd5e1'); zone(5, 10, 'DCV', '#cbd5e1'); zone(11, 15, 'ACV', '#93c5fd'); zone(16, 19, 'Ω', '#fbbf24');
+    g.font = 'bold 30px "Microsoft YaHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#f87171'; g.fillText('＋', X(JACK.red[0]), Y(JACK.red[1] + 0.0088));
+    g.fillStyle = '#e5e7eb'; g.fillText('－', X(JACK.black[0]), Y(JACK.black[1] + 0.0088));
+    g.font = 'bold 22px "Microsoft YaHei",sans-serif'; g.fillStyle = '#fbbf24';
+    g.fillText('Ω 调零', X(ZKNOB.x), Y(ZKNOB.y + 0.0092));
+    g.font = '20px "Microsoft YaHei",sans-serif'; g.fillStyle = '#9ca3af';
+    g.fillText('机械调零', X(MECH.x), Y(MECH.y - 0.0048));
+    g.font = 'bold 24px "Microsoft YaHei",sans-serif'; g.fillStyle = '#e5e7eb'; g.textAlign = 'center';
+    g.fillText('多用电表  J0411', X(0), Y(0.0652));
+  });
+}
+function tagTex(text, w, h, bg, fg, size) {
+  return canvasTex(w, h, (g, W, H) => {
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = fg; g.font = `bold ${size}px "Microsoft YaHei",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, W / 2, H / 2);
+  });
+}
+function battTex() {
+  return canvasTex(512, 256, (g, W, H) => {
+    g.fillStyle = '#b91c1c'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#f59e0b'; g.fillRect(0, 0, W * 0.16, H); g.fillRect(W * 0.84, 0, W * 0.16, H);
+    g.fillStyle = '#fff'; g.font = 'bold 70px "Microsoft YaHei",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('1.5V', W / 2, H * 0.42);
+    g.font = 'bold 40px sans-serif'; g.fillText('R6 干电池', W / 2, H * 0.78);
+  });
+}
+
+/* ============================================================
+ * 4. 场景搭建
+ * ============================================================ */
+const M = {
+  metal: new THREE.MeshStandardMaterial({ color: 0xdfe3e8, metalness: 1, roughness: 0.2 }),
+  darkMetal: new THREE.MeshStandardMaterial({ color: 0x2b2f36, metalness: 0.8, roughness: 0.45 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xd9a441, metalness: 1, roughness: 0.3 }),
+  black: new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.55 }),
+  red: new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 }),
+  white: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.7 }),
+  hit: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }),
+};
+const meter = new THREE.Group(), board = new THREE.Group();
+scene.add(meter, board);
+const interact = [];                    // 可直接操作的物体
+let pointer, knob, zknob, mechScrew, lampBulb, lampGlow, lampLight, lampHalo, rheoSlider, swBlade, jumper;
+const probes = {}, wires = {}, termLabels = [];
+const labels = {};
+function reg(mesh, o) { mesh.userData.ia = o; interact.push(mesh); }
+function makeLabel(color, w) {
+  const c = document.createElement('canvas'); c.width = 384; c.height = 72;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false }));
+  sp.renderOrder = 10; sp.scale.set(w || 0.15, 0.028, 1); sp.userData = { c, tex, color, text: '' };
+  return sp;
+}
+function setLabel(sp, text) {
+  if (sp.userData.text === text) return;
+  sp.userData.text = text;
+  const { c, tex, color } = sp.userData, g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+  g.font = 'bold 30px "Microsoft YaHei",sans-serif';
+  const w = Math.min(c.width - 6, g.measureText(text).width + 30), x = (c.width - w) / 2;
+  g.fillStyle = 'rgba(255,255,255,.93)'; g.strokeStyle = color; g.lineWidth = 3;
+  g.beginPath(); g.roundRect(x, 8, w, 56, 14); g.fill(); g.stroke();
+  g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, c.width / 2, 37);
+  tex.needsUpdate = true;
+}
+const unitX = (geo) => { geo.rotateZ(-Math.PI / 2); geo.translate(0.5, 0, 0); return geo; };
+const segGeo = unitX(new THREE.CylinderGeometry(0.0012, 0.0012, 1, 8));
+function setSeg(m, a, b) {
+  const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), len = d.length();
+  m.position.set(a[0], a[1], a[2]);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), d.normalize());
+  m.scale.x = Math.max(1e-5, len);
+}
+function addBox(parent, w, h, d, mat, x, y, z, cast) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = cast !== false; m.receiveShadow = true; parent.add(m); return m;
+}
+function addCyl(parent, r0, r1, h, mat, x, y, z, axis, seg) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, seg || 24), mat);
+  if (axis === 'x') m.rotation.z = Math.PI / 2; else if (axis === 'z') m.rotation.x = Math.PI / 2;
+  m.position.set(x, y, z); m.castShadow = true; parent.add(m); return m;
+}
+function terminal(parent, x, y, z, col) {   // 接线柱
+  const g = new THREE.Group(); g.position.set(x, y, z);
+  addCyl(g, 0.0042, 0.0042, 0.006, col === 'red' ? M.red : M.black, 0, 0.003, 0, 'y');
+  addCyl(g, 0.0026, 0.0026, 0.010, M.brass, 0, 0.006, 0, 'y');
+  addCyl(g, 0.0034, 0.0034, 0.003, M.brass, 0, 0.0115, 0, 'y');
+  parent.add(g);
+}
+function flatTag(parent, text, x, y, z, w, h, size, bg, fg) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tagTex(text, 512, Math.round(512 * h / w), bg || '#ffffff', fg || '#0f172a', size || 44), roughness: 0.8 }));
+  m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); parent.add(m); return m;
+}
+
+function buildWorld() {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshStandardMaterial({ color: 0xb9bec6, roughness: 0.92 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.75; floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 4), new THREE.MeshStandardMaterial({ color: 0xdde3ea, roughness: 0.95 }));
+  wall.position.set(0, 0.9, -0.95); wall.receiveShadow = true; scene.add(wall);
+  const wood = new THREE.MeshPhysicalMaterial({ map: woodTex(2048, 1024, '#b98a55', '#a87a48', 11), roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.4 });
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 1.05), wood);
+  top.position.y = -0.03; top.castShadow = top.receiveShadow = true; scene.add(top);
+  for (const [x, z] of [[-0.76, -0.44], [0.76, -0.44], [-0.76, 0.44], [0.76, 0.44]]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.7, 0.06), M.darkMetal);
+    leg.position.set(x, -0.41, z); leg.castShadow = true; scene.add(leg);
+  }
+}
+
+function buildMeter() {
+  const body = new THREE.Mesh(new RoundedBoxGeometry(0.092, 0.135, 0.042, 4, 0.006), new THREE.MeshStandardMaterial({ color: 0x1f242b, roughness: 0.6, metalness: 0.05 }));
+  body.position.z = -0.0211; body.castShadow = body.receiveShadow = true; meter.add(body);
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(0.092, 0.135), new THREE.MeshStandardMaterial({ map: panelTexture(), roughness: 0.55 }));
+  panel.position.z = 0.0002; panel.receiveShadow = true; meter.add(panel);
+  const dial = new THREE.Mesh(new THREE.PlaneGeometry(DIAL.W, DIAL.H), new THREE.MeshStandardMaterial({ map: dialTexture(), roughness: 0.85 }));
+  dial.position.set(DIAL.cx, DIAL.cy, 0.0006); dial.receiveShadow = true; meter.add(dial);
+  pointer = new THREE.Group(); pointer.position.set(0, DIAL.pivotY, 0.0014);
+  const needle = new THREE.Mesh(new THREE.BoxGeometry(0.0011, 0.046, 0.0006), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4 }));
+  needle.position.y = 0.063; pointer.add(needle);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.0009, 0.006, 8), new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4 }));
+  tip.position.y = 0.089; pointer.add(tip);
+  meter.add(pointer);
+  const glass = new THREE.Mesh(new THREE.PlaneGeometry(DIAL.W + 0.003, DIAL.H + 0.003), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.12, envMapIntensity: 1.6 }));
+  glass.position.set(DIAL.cx, DIAL.cy, 0.0042); meter.add(glass);
+  // 选择开关旋钮（可拖动）
+  knob = new THREE.Group(); knob.position.set(KNOB.x, KNOB.y, 0.0015);
+  const kd = new THREE.Mesh(new THREE.CylinderGeometry(KNOB.r - 0.001, KNOB.r, 0.011, 48), new THREE.MeshStandardMaterial({ color: 0x111418, roughness: 0.45 }));
+  kd.rotation.x = Math.PI / 2; kd.position.z = 0.0055; kd.castShadow = true; knob.add(kd);
+  const kp = new THREE.Mesh(new THREE.BoxGeometry(0.0026, 0.017, 0.0018), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 }));
+  kp.position.set(0, 0.0075, 0.0118); knob.add(kp);
+  for (let i = 0; i < 24; i++) {
+    const a = i / 24 * Math.PI * 2;
+    const k = new THREE.Mesh(new THREE.BoxGeometry(0.0016, 0.0016, 0.011), new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.6 }));
+    k.position.set(Math.sin(a) * (KNOB.r - 0.0002), Math.cos(a) * (KNOB.r - 0.0002), 0.0055); k.rotation.z = -a; knob.add(k);
+  }
+  meter.add(knob);
+  const khit = new THREE.Mesh(new THREE.CylinderGeometry(KNOB.r + 0.004, KNOB.r + 0.004, 0.016, 24), M.hit);
+  khit.rotation.x = Math.PI / 2; khit.position.set(KNOB.x, KNOB.y, 0.008); meter.add(khit);
+  // 欧姆调零旋钮（可拖动）
+  zknob = new THREE.Group(); zknob.position.set(ZKNOB.x, ZKNOB.y, 0.0015);
+  const zd = new THREE.Mesh(new THREE.CylinderGeometry(ZKNOB.r - 0.0006, ZKNOB.r, 0.008, 32), new THREE.MeshStandardMaterial({ color: 0x111418, roughness: 0.45 }));
+  zd.rotation.x = Math.PI / 2; zd.position.z = 0.004; zd.castShadow = true; zknob.add(zd);
+  const zp = new THREE.Mesh(new THREE.BoxGeometry(0.0016, 0.008, 0.0012), new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.4 }));
+  zp.position.set(0, 0.0035, 0.0086); zknob.add(zp);
+  meter.add(zknob);
+  const zhit = new THREE.Mesh(new THREE.CylinderGeometry(ZKNOB.r + 0.004, ZKNOB.r + 0.004, 0.012, 20), M.hit);
+  zhit.rotation.x = Math.PI / 2; zhit.position.set(ZKNOB.x, ZKNOB.y, 0.006); meter.add(zhit);
+  // 机械调零螺丝（可拖动）
+  mechScrew = new THREE.Group(); mechScrew.position.set(MECH.x, MECH.y, 0.0012);
+  const sd = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.003, 20), M.brass); sd.rotation.x = Math.PI / 2; sd.position.z = 0.0015; mechScrew.add(sd);
+  const ss = new THREE.Mesh(new THREE.BoxGeometry(0.0052, 0.0008, 0.0006), M.black); ss.position.z = 0.0032; mechScrew.add(ss);
+  meter.add(mechScrew);
+  const mhit = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.012, 20), M.hit);
+  mhit.rotation.x = Math.PI / 2; mhit.position.set(MECH.x, MECH.y, 0.006); meter.add(mhit);
+  for (const [key, col] of [['red', 0xdc2626], ['black', 0x111418]]) {
+    const [x, y] = JACK[key];
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(JACK.r, JACK.r, 0.006, 28), new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 }));
+    ring.rotation.x = Math.PI / 2; ring.position.set(x, y, 0.003); ring.castShadow = true; meter.add(ring);
+    const hole = new THREE.Mesh(new THREE.CylinderGeometry(0.0026, 0.0026, 0.0066, 20), new THREE.MeshStandardMaterial({ color: 0x050607, roughness: 0.9 }));
+    hole.rotation.x = Math.PI / 2; hole.position.set(x, y, 0.0032); meter.add(hole);
+  }
+  const stand = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.05, 0.004), M.darkMetal);
+  stand.position.set(0, -0.02, -0.045); stand.rotation.x = 0.5; meter.add(stand);
+  meter.position.set(-0.215, 0.068, -0.02);
+  meter.rotation.set(-(Math.PI / 2 - 0.44), 0, 0);
+  meter.updateMatrixWorld(true);
+  // 拖动平面：面板所在平面
+  const n = new THREE.Vector3(0, 0, 1).applyQuaternion(meter.quaternion);
+  const facePlane = new THREE.Plane().setFromNormalAndCoplanarPoint(n, meter.localToWorld(new THREE.Vector3(0, 0, 0)));
+  const toLocal = (p) => meter.worldToLocal(p.clone());
+  reg(khit, { hint: '拖动旋钮换档（20 档）', plane: facePlane, onDrag: (p) => {
+    const l = toLocal(p), ang = Math.atan2(l.x - KNOB.x, l.y - KNOB.y);
+    const idx = ((Math.round(ang / (18 * DEG)) % 20) + 20) % 20;
+    setRange(RANGES[idx].id);
+  } });
+  reg(zhit, { hint: '拖动欧姆调零旋钮', plane: facePlane, onDrag: (p) => {
+    const l = toLocal(p), ang = Math.atan2(l.x - ZKNOB.x, l.y - ZKNOB.y);
+    setOhmZero(clamp(0.5 + ang / 2.2, 0, 1));
+  } });
+  reg(mhit, { hint: '拖动机械调零螺丝', plane: facePlane, onDrag: (p) => {
+    const l = toLocal(p), ang = Math.atan2(l.x - MECH.x, l.y - MECH.y);
+    sim.mech = clamp(1 + ang / 1.2, 0, 1); syncUI();
+  } });
+}
+
+function buildBoard() {
+  const base = new THREE.Mesh(new RoundedBoxGeometry(0.44, 0.008, 0.30, 3, 0.003), new THREE.MeshPhysicalMaterial({ map: woodTex(1024, 512, '#d9b98a', '#c9a876', 31), roughness: 0.55, clearcoat: 0.2 }));
+  base.position.set(0.26, 0.004, 0.0); base.castShadow = base.receiveShadow = true; board.add(base);
+  const Y = 0.008, y = Y + 0.013;      // y：板内导线的走线高度
+  // —— 电池组 ——
+  const holder = new THREE.Mesh(new RoundedBoxGeometry(0.125, 0.024, 0.04, 3, 0.003), M.black);
+  holder.position.set(0.115, Y + 0.012, -0.10); holder.castShadow = true; board.add(holder);
+  const bt = new THREE.MeshStandardMaterial({ map: battTex(), roughness: 0.45 });
+  for (const dx of [-0.03, 0.03]) {
+    const cell = new THREE.Mesh(new THREE.CylinderGeometry(0.0088, 0.0088, 0.05, 28), [bt, M.brass, M.metal]);
+    cell.rotation.z = Math.PI / 2; cell.position.set(0.115 + dx, Y + 0.016, -0.10); cell.castShadow = true; board.add(cell);
+    const nub = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0028, 0.004, 16), M.metal);
+    nub.rotation.z = Math.PI / 2; nub.position.set(0.115 + dx + 0.027, Y + 0.016, -0.10); board.add(nub);
+  }
+  flatTag(board, '电池组 3.0 V', 0.115, Y + 0.0006, -0.129, 0.075, 0.012, 44);
+  // —— 开关 ——
+  const sb = new THREE.Mesh(new RoundedBoxGeometry(0.07, 0.008, 0.03, 2, 0.002), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 }));
+  sb.position.set(0.275, Y + 0.004, -0.10); sb.castShadow = true; board.add(sb);
+  swBlade = new THREE.Group(); swBlade.position.set(TERM.S1.x, Y + 0.018, -0.10);
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.0022, 0.006), M.brass); blade.position.x = 0.031; blade.castShadow = true; swBlade.add(blade);
+  const hd = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.014, 16), M.black); hd.position.set(0.06, 0.006, 0); hd.castShadow = true; swBlade.add(hd);
+  board.add(swBlade);
+  const shit = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.03, 0.035), M.hit); shit.position.set(0.275, Y + 0.016, -0.10); board.add(shit);
+  reg(shit, { hint: '点击开合开关 S', onClick: () => { sim.sw = !sim.sw; click(); syncUI(); } });
+  flatTag(board, '开关 S', 0.275, Y + 0.0006, -0.129, 0.045, 0.012, 44);
+  // —— 滑动变阻器（滑片可拖动）——
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, RHEO.len, 28), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.6 }));
+  tube.rotation.z = Math.PI / 2; tube.position.set(RHEO.x, Y + 0.016, RHEO.z); tube.castShadow = true; board.add(tube);
+  const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.0118, 0.0118, RHEO.len - 0.012, 28, 1, true), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.4, metalness: 0.6 }));
+  coil.rotation.z = Math.PI / 2; coil.position.set(RHEO.x, Y + 0.016, RHEO.z); board.add(coil);
+  for (const dx of [-RHEO.len / 2 - 0.005, RHEO.len / 2 + 0.005]) {
+    const br = new THREE.Mesh(new RoundedBoxGeometry(0.012, 0.03, 0.034, 2, 0.002), M.darkMetal);
+    br.position.set(RHEO.x + dx, Y + 0.015, RHEO.z); br.castShadow = true; board.add(br);
+  }
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.0022, 0.0022, RHEO.len + 0.02, 12), M.brass);
+  rail.rotation.z = Math.PI / 2; rail.position.set(RHEO.x, Y + 0.034, RHEO.z); board.add(rail);
+  rheoSlider = new THREE.Group();
+  const sl = new THREE.Mesh(new RoundedBoxGeometry(0.016, 0.012, 0.022, 2, 0.002), M.black); sl.position.y = 0.034; sl.castShadow = true; rheoSlider.add(sl);
+  const sc = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.014, 0.004), M.brass); sc.position.y = 0.024; rheoSlider.add(sc);
+  const shit2 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.03), M.hit); shit2.position.y = 0.034; rheoSlider.add(shit2);
+  rheoSlider.position.set(RHEO.x, Y, RHEO.z); board.add(rheoSlider);
+  reg(shit2, { hint: '拖动滑片改变接入阻值（0～50 Ω）', plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -(Y + 0.034)), onDrag: (p) => { setRheo(clamp((p.x - (RHEO.x - RHEO.len / 2)) / RHEO.len * 50, 0, 50)); } });
+  flatTag(board, '滑动变阻器 50 Ω', RHEO.x, Y + 0.0006, -0.129, 0.085, 0.012, 40);
+  // —— 小灯泡 ——
+  const sock = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.01, 0.04, 2, 0.002), new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.5 }));
+  sock.position.set(LAMP.x, Y + 0.005, LAMP.z); sock.castShadow = true; board.add(sock);
+  addCyl(board, 0.009, 0.009, 0.012, M.brass, LAMP.x, Y + 0.016, LAMP.z, 'y');
+  lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.0125, 32, 24), new THREE.MeshStandardMaterial({ color: 0xfff7ed, roughness: 0.12, transparent: true, opacity: 0.5, emissive: 0xffc14d, emissiveIntensity: 0 }));
+  lampBulb.position.set(LAMP.x, Y + 0.032, LAMP.z); lampBulb.castShadow = true; board.add(lampBulb);
+  lampGlow = new THREE.Mesh(new THREE.SphereGeometry(0.0055, 20, 16), new THREE.MeshStandardMaterial({ color: 0x1f2937, emissive: 0xffb300, emissiveIntensity: 0 }));
+  lampGlow.position.set(LAMP.x, Y + 0.032, LAMP.z); board.add(lampGlow);
+  lampLight = new THREE.PointLight(0xffc14d, 0, 0.5, 2); lampLight.position.set(LAMP.x, Y + 0.045, LAMP.z); board.add(lampLight);
+  const haloTex = canvasTex(128, 128, (g, W, H) => {
+    const grd = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
+    grd.addColorStop(0, 'rgba(255,225,130,1)'); grd.addColorStop(0.35, 'rgba(255,185,70,.55)'); grd.addColorStop(1, 'rgba(255,150,30,0)');
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  });
+  lampHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+  lampHalo.position.set(LAMP.x, Y + 0.032, LAMP.z); board.add(lampHalo);
+  flatTag(board, '小灯泡 2.5V 0.15A', LAMP.x, Y + 0.0006, 0.028, 0.062, 0.012, 38);
+  // —— 电流测量缺口（短接片可点击）——
+  jumper = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.003, 0.008), M.brass);
+  jumper.position.set(0.095, Y + 0.013, 0.0); jumper.castShadow = true; board.add(jumper);
+  const jhit = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.02, 0.03), M.hit); jhit.position.set(0.095, Y + 0.014, 0.0); board.add(jhit);
+  reg(jhit, { hint: '点击拆下 / 装上短接片（测电流前要拆下）', onClick: () => { sim.jumper = !sim.jumper; click(); syncUI(); } });
+  flatTag(board, '电流测量缺口', 0.095, Y + 0.0006, 0.028, 0.07, 0.012, 40);
+  // —— 定值电阻与二极管（独立元件，不接主电路）——
+  [['R₁', 0.10], ['R₂', 0.20], ['R₃', 0.30]].forEach(([name, x]) => {
+    const blk = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.012, 0.026, 2, 0.002), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.6 }));
+    blk.position.set(x, Y + 0.006, 0.10); blk.castShadow = true; board.add(blk);
+    flatTag(board, name, x, Y + 0.0126, 0.10, 0.04, 0.016, 60, '#f1f5f9', '#0f172a');
+  });
+  flatTag(board, '定值电阻（待测）', 0.20, Y + 0.0006, 0.129, 0.11, 0.012, 38);
+  const db = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.012, 0.026, 2, 0.002), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.6 }));
+  db.position.set(0.40, Y + 0.006, 0.10); db.castShadow = true; board.add(db);
+  const dio = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.022, 20), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.4 }));
+  dio.rotation.z = Math.PI / 2; dio.position.set(0.40, Y + 0.0165, 0.10); dio.castShadow = true; board.add(dio);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.0044, 0.0044, 0.004, 20), new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.3 }));
+  band.rotation.z = Math.PI / 2; band.position.set(0.406, Y + 0.0165, 0.10); board.add(band);
+  flatTag(board, '二极管（正极在左）', 0.40, Y + 0.0006, 0.129, 0.075, 0.012, 36);
+  // —— 接线柱 ——
+  for (const id in TERM) {
+    const t = TERM[id];
+    terminal(board, t.x, Y, t.z, id === 'B+' ? 'red' : 'black');
+    const tg = flatTag(board, t.n, t.x, Y + 0.0006, t.z + (t.z < -0.05 ? 0.016 : (t.z > 0.05 ? -0.016 : 0.016)), 0.022, 0.009, 44, '#fef3c7', '#78350f');
+    termLabels.push(tg);
+  }
+  // —— 板内导线：全部走直线，避开器材（不穿模）——
+  const wm = { red: new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 }), black: new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.5 }), blue: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 }) };
+  const W = (a, b, m) => { const s = new THREE.Mesh(segGeo, m); setSeg(s, a, b); board.add(s); };
+  const P = (id) => [TERM[id].x, y, TERM[id].z];
+  W(P('B+'), P('S1'), wm.red);          // 电池正极 → 开关
+  W(P('S2'), P('R1'), wm.blue);         // 开关 → 变阻器
+  W(P('R2'), P('L2'), wm.blue);         // 变阻器 → 灯泡
+  W(P('L1'), P('G2'), wm.black);        // 灯泡 → 电流缺口（沿 z=0 的长导线）
+  W(P('G1'), P('B-'), wm.black);        // 缺口 → 电池负极
+  // —— 表笔（可拖动）——
+  [['red', 0xdc2626], ['black', 0x111827]].forEach(([k, col]) => {
+    const g = new THREE.Group();
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.0046, 0.085, 20), new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 }));
+    h.rotation.x = Math.PI / 2; h.position.z = 0.0645; h.castShadow = true; g.add(h);
+    const tipm = new THREE.Mesh(new THREE.ConeGeometry(0.0013, 0.022, 14), M.metal); tipm.rotation.x = Math.PI / 2; tipm.position.z = 0.011; g.add(tipm);
+    const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.0048, 0.0048, 0.006, 20), M.metal); c2.rotation.x = Math.PI / 2; c2.position.z = 0.107; g.add(c2);
+    const hit = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.115, 12), M.hit); hit.rotation.x = Math.PI / 2; hit.position.z = 0.057; g.add(hit);
+    g.userData = { k, back: new THREE.Vector3() };
+    scene.add(g); probes[k] = g;
+    const wire = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 }));
+    wire.castShadow = true; scene.add(wire); wires[k] = wire;
+    reg(hit, { hint: k === 'red' ? '拖动红表笔到接线柱上' : '拖动黑表笔到接线柱上', plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.021),
+      onDrag: (p) => { sim.probePos[k] = [clamp(p.x, 0.02, 0.50), clamp(p.z, -0.17, 0.19)]; sim.probe[k] = null; },
+      onEnd: () => snapProbe(k) });
+  });
+  labels.read = makeLabel('#2563eb', 0.17); labels.range = makeLabel('#475569', 0.15); labels.note = makeLabel('#b91c1c', 0.19); labels.lamp = makeLabel('#b45309', 0.14);
+  scene.add(labels.read, labels.range, labels.note, labels.lamp);
+}
+function snapProbe(k) {                 // 松手后吸附到最近的接线柱
+  const [x, z] = sim.probePos[k];
+  let best = null, bd = 0.04;
+  for (const id in TERM) { const d = Math.hypot(TERM[id].x - x, TERM[id].z - z); if (d < bd) { bd = d; best = id; } }
+  sim.probe[k] = best;
+  if (best) { sim.probePos[k] = [TERM[best].x, TERM[best].z]; tone(1200, 0.06, 'square', 0.04); }
+  syncUI();
+}
+
+/* ============================================================
+ * 5. 场景同步
+ * ============================================================ */
+const PROBE_DIR = new THREE.Vector3(0.25, 0.72, 0.65).normalize();
+function syncProbes(dt) {
+  for (const k of ['red', 'black']) {
+    const g = probes[k], [x, z] = sim.probePos[k];
+    const target = new THREE.Vector3(x, 0.021, z);
+    g.position.lerp(target, 1 - Math.exp(-dt * 16));
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), PROBE_DIR);
+    g.updateMatrixWorld();
+    g.userData.back.copy(new THREE.Vector3(0, 0, 0.110)).applyMatrix4(g.matrixWorld);
+    // 导线：插孔 → 桌面 → 板前沿外侧 → 表笔尾端（全程绕开电路板上的器材）
+    const [jx, jy] = JACK[k];
+    const a = meter.localToWorld(new THREE.Vector3(jx, jy, 0.006)), b = g.userData.back;
+    const mid = new THREE.Vector3((a.x + b.x) / 2, 0.006, 0.205);
+    const pts = [a, new THREE.Vector3(a.x + 0.01, 0.012, 0.11), new THREE.Vector3(Math.min(a.x + 0.06, mid.x), 0.006, 0.19), mid,
+      new THREE.Vector3(b.x, 0.006, Math.max(b.z + 0.05, 0.18)), new THREE.Vector3(b.x, b.y * 0.45, b.z + 0.02), b];
+    const w = wires[k];
+    w.geometry.dispose(); w.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.0017, 8);
+  }
+}
+function renderScene(dt) {
+  const r = RANGE[sim.range], m = measure();
+  const off = 0.05 * (1 - sim.mech);
+  let kt = (m.k || 0) + off;
+  if (sim.mode === 'ohm') { const rr = RANGE[sim.range].type === 'ohm' ? RANGE[sim.range] : RANGE.ohm100; kt = ohmSolve(rr, 'res', rxValue()).k + off; }
+  if (sim.mode === 'drill' && drill.q) kt = drill.q.k + off;
+  sim.kTarget = kt;
+  // 子步积分：帧间隔较大时显式欧拉会发散，这里把步长压到 4 ms 以内
+  const n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n;
+  for (let i = 0; i < n; i++) { sim.kVel += ((sim.kTarget - sim.k) * 120 - sim.kVel * 16) * h; sim.k += sim.kVel * h; }
+  pointer.rotation.z = -dAng(clamp(sim.k, -0.06, 1.09));
+  knob.rotation.z += ((-r.idx * 18 * DEG) - knob.rotation.z) * (1 - Math.exp(-dt * 16));
+  zknob.rotation.z = -(sim.ohmZero - 0.5) * 2.2;
+  mechScrew.rotation.z = (1 - sim.mech) * 1.2;
+  const c = circuit(0);
+  swBlade.rotation.z = sim.sw ? 0 : 0.9;
+  rheoSlider.position.x = RHEO.x - RHEO.len / 2 + 0.006 + (RHEO.len - 0.012) * (sim.rheo / 50);
+  jumper.visible = sim.jumper;
+  const pw = c.open ? 0 : c.Ul * c.I, br = clamp(pw / 0.11, 0, 1);
+  lampBulb.material.emissiveIntensity = br * 2.6;
+  lampGlow.material.emissiveIntensity = br * 4.5;
+  lampLight.intensity = br * 0.6;
+  lampHalo.material.opacity = br * 0.95;
+  lampHalo.scale.setScalar(0.03 + br * 0.075);
+  syncProbes(dt);
+  const L = sim.show.label, rd = m.ok ? reading(r, sim.k) : null;
+  for (const tg of termLabels) tg.visible = sim.show.term;
+  labels.read.visible = L && !!rd && !sim.show.hideRead && sim.mode !== 'drill';
+  if (labels.read.visible) { labels.read.position.copy(meter.localToWorld(new THREE.Vector3(0, 0.088, 0.02))); setLabel(labels.read, `${r.name}：${isInf(r, sim.k) ? '∞' : (r.type === 'ohm' ? ohmsStr(rd.val) : fmt(rd.val, r.dec) + ' ' + rd.unit)}`); }
+  labels.range.visible = L;
+  if (labels.range.visible) { labels.range.position.copy(meter.localToWorld(new THREE.Vector3(-0.064, -0.03, 0.02))); setLabel(labels.range, r.type === 'off' ? '选择开关：OFF' : `选择开关：${r.name}`); }
+  labels.note.visible = L && !!m.note && !sim.show.hideRead && sim.mode !== 'drill';
+  if (labels.note.visible) { labels.note.position.copy(meter.localToWorld(new THREE.Vector3(0, -0.09, 0.02))); setLabel(labels.note, m.note.length > 26 ? m.note.slice(0, 26) + '…' : m.note); }
+  labels.lamp.visible = L;
+  if (labels.lamp.visible) { labels.lamp.position.set(LAMP.x, 0.075, LAMP.z); setLabel(labels.lamp, c.open ? (sim.fault === 'lampOpen' ? '灯丝已断' : '开关断开') : `U=${f2(c.Ul)}V  I=${f1(c.I * 1000)}mA`); }
+}
+
+/* ============================================================
+ * 6. 面板
+ * ============================================================ */
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#d97706', title: '欧姆档原理', tex: String.raw`I = \dfrac{E}{R_{\text{内}} + R_x}`,
+    note: '两表笔短接（Rx=0）时 I=Ig 满偏，表盘标 0 Ω；两表笔分开时 I=0，标 ∞。I 与 Rx 不成线性，所以欧姆刻度左密右疏。',
+    live: () => { const r = RANGE[sim.range]; if (!r || r.type !== 'ohm') return '选择开关拨到欧姆档后显示'; const t = probeTarget(); if (!t || t.kind !== 'R') return '把表笔接到一个电阻两端后显示'; const s = ohmSolve(r, t.ok, t.Rx || 0); return `E = ${r.E} V，R内 = ${s.Rin.toFixed(1)} Ω\nI = ${r.E}/(${s.Rin.toFixed(1)} + ${isFinite(s.Rx) ? s.Rx.toFixed(1) : '∞'}) = ${(s.I * 1000).toFixed(3)} mA\n指针偏转 ${(s.k * 100).toFixed(1)}%`; } },
+  { id: 'f2', c: '#d97706', title: '中值电阻', tex: String.raw`R_x = R_{\text{中}}\left(\dfrac{1}{k} - 1\right)`,
+    note: '指针半偏（k=1/2）时 Rx = R内 = 中值电阻。×1 档中值电阻 15 Ω，表盘中央刻度就是 15；有效测量范围约 ¼R中～4R中。',
+    live: () => { const r = RANGE[sim.range]; return r && r.type === 'ohm' ? `本档中值电阻 R中 = ${r.Rmid} Ω，倍率 ×${r.mult}` : '—'; } },
+  { id: 'f3', c: '#2563eb', title: '电流档（并联分流）', tex: String.raw`R_{\text{分}} = \dfrac{I_g R_g}{I - I_g}`,
+    note: '电流档内阻很小，量程越大内阻越小。测电流时必须串联在电路中。',
+    live: () => { const r = RANGE[sim.range]; return r && r.type === 'dca' ? `Ig = 50 μA，Rg = 2 kΩ\nR分 = ${(IG * RG / (r.full * 1e-3 - IG)).toFixed(2)} Ω，电流档内阻 ${r.Rin.toFixed(2)} Ω` : '—'; } },
+  { id: 'f4', c: '#059669', title: '电压档（串联分压）', tex: String.raw`R_{\text{串}} = \dfrac{U}{I_g} - R_g`,
+    note: '电压档内阻很大，量程越大内阻越大。测电压时并联在被测元件两端。',
+    live: () => { const r = RANGE[sim.range]; return r && r.type === 'dcv' ? `R串 = ${r.full}/50μA − 2kΩ = ${(r.Rin / 1000).toFixed(1)} kΩ\n电压档内阻 ${(r.Rin / 1000).toFixed(1)} kΩ` : '—'; } },
+  { id: 'f5', c: '#7c3aed', title: '读数换算', tex: String.raw`\text{实际值} = \text{刻度示数} \times \dfrac{\text{量程}}{\text{该刻度满偏值}}`,
+    note: '电压、电流档读中间均匀刻度并估读；欧姆档读最上一条刻度，读数 = 刻度值 × 倍率（不估读）。',
+    live: () => { const r = RANGE[sim.range]; if (!r || r.type === 'off') return '—'; return `本档读 ${SCALE_NAME[r.scale]}，换算系数 ×${r.k}${r.type === 'ohm' ? '（即倍率）' : ''}`; } },
+  { id: 'f6', c: '#b91c1c', title: '闭合电路欧姆定律', tex: String.raw`I = \dfrac{E}{r + R_{\text{变}} + R_{\text{灯}} + R_A}`,
+    note: '电流档串联进电路时，电流表内阻 RA 也要计入；电压档内阻很大，并联时影响可忽略。',
+    live: () => { const c = circuit(0); return `E = ${E_SRC} V，r = ${R_SRC} Ω，R变 = ${f1(c.Rv)} Ω\nU灯 = ${f2(c.Ul)} V，I = ${f1(c.I * 1000)} mA，R灯 = ${isFinite(c.Rl) ? f1(c.Rl) : '∞'} Ω`; } },
+  { id: 'f7', c: '#b45309', title: '小灯泡电阻随温度变化', tex: String.raw`R_{\text{灯}} = \dfrac{U_{\text{灯}}}{I}`,
+    note: '灯丝电阻随温度升高而增大，所以欧姆档测得的"冷态"电阻小于工作时的电阻。',
+    live: () => { const c = circuit(0); return c.open ? '开关断开' : `工作时：R = ${f2(c.Ul)}/${f3(c.I)} = ${f1(c.Rl)} Ω`; } },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}<div class="live" id="live-${f.id}"></div></div>`).join('');
+  katexReady.then((k) => { if (!k) return; for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留源码 */ } } });
+}
+function updateLive() { for (const f of FORMULAS) { const el = $(`live-${f.id}`), txt = f.live(); if (el.textContent !== txt) el.textContent = txt; } }
+function renderTable() {
+  const body = $('data-body');
+  if (!trials.length) { body.innerHTML = '<div class="empty">完成接线、选档、调零后点底部主按钮记录读数。</div>'; return; }
+  const head = '<table><thead><tr><th class="l">测量对象</th><th class="l">档位</th><th>读数</th><th>真值</th><th>误差</th></tr></thead><tbody>';
+  body.innerHTML = head + trials.map((t) => `<tr><td class="l">${t.task}</td><td class="l">${t.range}</td><td>${t.read}</td><td>${t.truth}</td><td>${t.err}</td></tr>`).join('') + '</tbody></table>';
+}
+$('btn-csv').addEventListener('click', () => {
+  if (!trials.length) return;
+  const csv = '\uFEFF测量对象,档位,读数,真值,误差\n' + trials.map((t) => [t.task, t.range, t.read, t.truth, t.err].join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = '练习使用多用电表-实验数据.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+$('btn-clear').addEventListener('click', () => { trials.length = 0; tableDirty = true; syncUI(); });
+
+function drawDial2D() {
+  const c = $('dial2d'), g = c.getContext('2d'), W = c.width, H = c.height;
+  const r = RANGE[sim.range];
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const sc = Math.min(W / DIAL.W, H / DIAL.H), s = sc / 20000;
+  g.save(); g.scale(s, s);
+  drawDialFace(g, DIAL.W * 20000, DIAL.H * 20000, 20000, sim.show.hl && r && r.type !== 'off' ? r.scale : '');
+  g.restore();
+  const cx = W / 2, cy = H / 2 + (DIAL.cy - DIAL.pivotY) * sc;
+  const th = dAng(clamp(sim.k, -0.06, 1.09));
+  g.strokeStyle = '#b91c1c'; g.lineWidth = 3.5; g.beginPath();
+  g.moveTo(cx + 0.040 * sc * Math.sin(th), cy - 0.040 * sc * Math.cos(th));
+  g.lineTo(cx + 0.089 * sc * Math.sin(th), cy - 0.089 * sc * Math.cos(th)); g.stroke();
+  $('dial-note').innerHTML = r && r.type !== 'off'
+    ? `当前档位读 <b>${SCALE_NAME[r.scale]}</b>${r.type === 'ohm' ? '，读数 = 刻度值 × ' + r.mult : '，换算系数 ×' + r.k}。${r.id === 'acv10' ? '交流 10 V 档专用刻度低端被压缩。' : ''}`
+    : '选择开关在 OFF 档。';
+}
+function drawChart() {
+  const c = $('chart'), g = c.getContext('2d'), W = c.width, H = c.height;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const pad = { l: 72, r: 26, t: 46, b: 64 }, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const r = RANGE[sim.range] && RANGE[sim.range].type === 'ohm' ? RANGE[sim.range] : RANGE.ohm100;
+  const Rmid = r.Rmid, x0 = 1, x1 = Rmid * 30, yMax = 1.05;
+  const X = (x) => pad.l + pw * (Math.log10(x) - Math.log10(x0)) / (Math.log10(x1) - Math.log10(x0));
+  const Y = (y) => pad.t + ph - ph * y / yMax;
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 1; g.fillStyle = '#64748b'; g.font = '20px sans-serif'; g.textAlign = 'right';
+  for (let i = 0; i <= 5; i++) { const y = pad.t + ph - ph * i / 5; g.beginPath(); g.moveTo(pad.l, y); g.lineTo(pad.l + pw, y); g.stroke(); g.fillText((i / 5).toFixed(1), pad.l - 8, y + 7); }
+  g.textAlign = 'center';
+  for (let e = 0; e <= 6; e++) { const v = Math.pow(10, e); if (v < x0 || v > x1) continue; const x = X(v); g.beginPath(); g.moveTo(x, pad.t); g.lineTo(x, pad.t + ph); g.stroke(); g.fillText(v >= 1000 ? (v / 1000) + 'k' : String(v), x, pad.t + ph + 26); }
+  g.fillStyle = 'rgba(37,99,235,.08)'; g.fillRect(X(Rmid / 4), pad.t, X(Rmid * 4) - X(Rmid / 4), ph);
+  g.setLineDash([8, 6]); g.strokeStyle = '#94a3b8'; g.lineWidth = 2;
+  for (const v of [Rmid / 4, Rmid * 4]) { g.beginPath(); g.moveTo(X(v), pad.t); g.lineTo(X(v), pad.t + ph); g.stroke(); }
+  g.setLineDash([]);
+  g.fillStyle = '#64748b'; g.font = '18px sans-serif'; g.textAlign = 'left';
+  g.fillText('¼R中', X(Rmid / 4) + 6, pad.t + 20); g.fillText('4R中', X(Rmid * 4) + 6, pad.t + 20);
+  g.strokeStyle = '#d97706'; g.lineWidth = 4; g.beginPath();
+  for (let i = 0; i <= 200; i++) { const x = x0 * Math.pow(x1 / x0, i / 200), y = Rmid / (Rmid + x); if (i === 0) g.moveTo(X(x), Y(y)); else g.lineTo(X(x), Y(y)); }
+  g.stroke();
+  const t = probeTarget();
+  const cur = sim.mode === 'ohm' ? rxValue() : (t && t.kind === 'R' && isFinite(t.Rx || 0) && (t.Rx || 0) > 0 ? t.Rx : Rmid);
+  const cv = Rmid / (Rmid + cur);
+  g.fillStyle = '#b91c1c'; g.beginPath(); g.arc(X(clamp(cur, x0, x1)), Y(cv), 8, 0, 7); g.fill();
+  g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke();
+  g.font = 'bold 20px sans-serif'; g.textAlign = 'left';
+  g.fillText(`Rx = ${ohmsStr(cur)}，偏转 ${(cv * 100).toFixed(1)}%`, clamp(X(clamp(cur, x0, x1)) + 14, pad.l + 10, W - 260), Y(cv) - 12);
+  g.fillStyle = '#475569'; g.font = '20px sans-serif'; g.textAlign = 'center';
+  g.fillText('待测电阻 Rx / Ω（对数坐标）', pad.l + pw / 2, H - 12);
+  g.textAlign = 'left'; g.fillText('指针偏转比例 k = I / Ig', 10, 26);
+}
+
+/* ============================================================
+ * 7. 交互：直接操作、步骤、模式
+ * ============================================================ */
+let anims = [], soundOn = true, actx = null;
+function tone(freq, dur, type, vol) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = type || 'sine'; o.frequency.value = freq; g.gain.setValueAtTime(vol || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur);
+  } catch (e) { /* 忽略音频错误 */ }
+}
+function click() { tone(1400, 0.05, 'square', 0.03); }
+function setRange(id) {
+  if (sim.range === id) return;
+  sim.range = id; click(); dialDirty = true; chartDirty = true;
+  if (RANGE[id].type === 'ohm' && sim.zeroedFor !== id) sim.zeroedFor = '';   // 换倍率后必须重新调零
+  syncUI();
+}
+function setOhmZero(v) {
+  sim.ohmZero = v; const r = RANGE[sim.range];
+  if (r.type === 'ohm') sim.zeroedFor = Math.abs(v - r.zt) < 0.006 ? r.id : '';
+  dialDirty = true; syncUI();
+}
+function setRheo(v) { sim.rheo = Math.round(v * 2) / 2; chartDirty = true; syncUI(); }
+function doMech() {
+  if (sim.mech >= 1) return;
+  tone(700, 0.1, 'sine', 0.05);
+  anims = anims.filter((a) => a.key !== 'mech');
+  anims.push({ key: 'mech', t: 0, dur: 0.9, tick: (k) => { sim.mech = k; }, done: () => { sim.mech = 1; tone(900, 0.12, 'sine', 0.05); if (sim.step === 1) setStep(2); else syncUI(); } });
+}
+function doOhmZero() {
+  const r = RANGE[sim.range];
+  if (!r || r.type !== 'ohm') { $('mode-tip').innerHTML = '<b>欧姆调零</b>只在欧姆档才有意义：请先把选择开关拨到欧姆档。'; return; }
+  const from = sim.ohmZero, to = r.zt;
+  anims = anims.filter((a) => a.key !== 'oz');
+  anims.push({ key: 'oz', t: 0, dur: 0.9, tick: (k) => { sim.ohmZero = from + (to - from) * k; }, done: () => { sim.ohmZero = to; sim.zeroedFor = r.id; tone(900, 0.12, 'sine', 0.05); syncUI(); } });
+  tone(600, 0.1, 'sine', 0.05);
+}
+function autoWire() {                  // 按当前步骤自动把表笔接到该接的接线柱上
+  const s = STEPS[sim.step - 1]; if (!s.wire) return;
+  for (const k of ['red', 'black']) { sim.probe[k] = s.wire[k]; sim.probePos[k] = [TERM[s.wire[k]].x, TERM[s.wire[k]].z]; }
+  if (s.jumper === false) sim.jumper = false;
+  if (s.sw === false) sim.sw = false;
+  if (s.sw === true) sim.sw = true;
+  tone(1200, 0.06, 'square', 0.04); syncUI();
+}
+function stepOk(s) {                   // 判断当前接线/档位是否符合本步骤要求
+  const t = probeTarget(), r = RANGE[sim.range];
+  if (!t) return { ok: false, why: '先把红、黑表笔拖到本步要测的两个接线柱上' };
+  const want = { 2: '电池组电压', 3: '小灯泡两端电压', 4: '电路电流', 5: '定值电阻', 6: '二极管' }[s.n];
+  if (want && !t.name.startsWith(want)) return { ok: false, why: `本步要测「${want}」，现在表笔接的是「${t.name}」` };
+  if (r.type !== s.type) return { ok: false, why: `本步要用${s.type === 'dcv' ? '直流电压' : (s.type === 'dca' ? '直流电流' : '欧姆')}档，现在拨的是「${r.name}」` };
+  if (s.n === 3 && !sim.sw) return { ok: false, why: '请先闭合开关 S' };
+  if (s.n === 4 && sim.jumper) return { ok: false, why: '电流缺口还被短接片接着，电流表会被短路：先点击短接片把它拆下' };
+  if ((s.n === 5 || s.n === 6) && sim.sw) return { ok: false, why: '测电阻时电路必须断电：请先断开开关 S' };
+  return { ok: true };
+}
+function record() {
+  const r = RANGE[sim.range], m = measure(), s = STEPS[sim.step - 1];
+  const chk = stepOk(s, m);
+  if (!chk.ok) { $('mode-tip').innerHTML = `<b>还不能记录</b>：${chk.why}。`; tone(220, 0.2, 'sawtooth', 0.05); return false; }
+  if (!m.ok) { $('mode-tip').innerHTML = `<b>还不能记录</b>：${m.note}。`; tone(220, 0.2, 'sawtooth', 0.05); return false; }
+  if (Math.abs(sim.k - sim.kTarget) > 0.02) { $('mode-tip').innerHTML = '<b>还不能记录</b>：指针还在摆动，等指针稳定后再读数。'; tone(220, 0.2, 'sawtooth', 0.05); return false; }
+  if (m.over) { $('mode-tip').innerHTML = `<b>还不能记录</b>：${m.note}。请换更大的量程。`; tone(220, 0.2, 'sawtooth', 0.05); return false; }
+  if (r.type === 'ohm' && sim.zeroedFor !== r.id) { $('mode-tip').innerHTML = '<b>还不能记录</b>：还没有欧姆调零（换倍率后必须重新调零）。'; tone(220, 0.2, 'sawtooth', 0.05); return false; }
+  const key = s.n + '|' + m.name;
+  if (sim.done[key]) { $('mode-tip').innerHTML = `<b>这一项已经记录过了</b>：${m.name}。请换一个再测。`; tone(220, 0.2, 'sawtooth', 0.05); return false; }
+  sim.done[key] = 1;
+  const rd = reading(r, sim.k), val = rd.val, inf = isInf(r, sim.k);
+  const readStr = inf ? '∞（指针在 ∞ 端）' : (r.type === 'ohm' ? ohmsStr(val) : `${fmt(val, r.dec)} ${rd.unit}`);
+  const truth = m.unit === 'Ω' ? ohmsStr(m.trueVal) : `${fmt(m.trueVal, r.dec)} ${m.unit}`;
+  const err = (m.unit === 'Ω' && (!isFinite(m.trueVal) || inf)) ? '—' : `${(Math.abs(val - m.trueVal) / Math.abs(m.trueVal) * 100).toFixed(1)}%`;
+  trials.push({ task: m.name, range: r.name, read: readStr, truth, err });
+  tableDirty = true; tone(880, 0.12, 'triangle', 0.05);
+  sim.stepCount++;
+  return true;
+}
+function doStep() {
+  if (sim.mode !== 'full') return;
+  const s = STEPS[sim.step - 1];
+  if (sim.step === 1) { if (sim.mech >= 1) setStep(2); else doMech(); return; }
+  if (sim.step === 7) { sim.range = 'off'; dialDirty = true; syncUI(); return; }
+  if (!record()) return;
+  if (sim.stepCount >= s.need) setStep(sim.step + 1); else syncUI();
+}
+function setStep(n) {
+  sim.step = clamp(n, 1, 7); sim.stepCount = 0;
+  syncUI();
+}
+function resetAll() {
+  anims = []; queue.length = 0; sim.playing = false;
+  trials.length = 0; sim.stepCount = 0; sim.done = {}; sim.mech = 0; sim.ohmZero = 0.15; sim.zeroedFor = '';
+  sim.range = 'off'; sim.rheo = 25; sim.sw = true; sim.jumper = true; sim.fault = 'none';
+  sim.probe = { red: null, black: null }; sim.probePos = { red: [0.10, 0.16], black: [0.14, 0.16] };
+  tableDirty = chartDirty = dialDirty = true; setStep(1);
+}
+/* ---------- 读数训练 ---------- */
+function newDrill() {
+  const q = Math.random();
+  let d;
+  if (q < 0.4) { const v = [0.6, 1.2, 1.8, 2.4, 3.0, 3.6, 4.5, 6.0, 7.5, 9.0][Math.floor(Math.random() * 10)]; d = { kind: 'U', v, rid: v <= 2.5 ? 'dcv2.5' : (v <= 10 ? 'dcv10' : 'dcv50'), unit: 'V' }; }
+  else if (q < 0.65) { const v = [0.15, 0.3, 0.45, 1.5, 3.0, 6.0, 8.0, 25, 60][Math.floor(Math.random() * 9)]; d = { kind: 'I', v, rid: v <= 0.5 ? 'dca0.5' : (v <= 10 ? 'dca10' : 'dca100'), unit: 'mA' }; }
+  else { const v = [15, 22, 33, 47, 68, 120, 220, 330, 470, 680, 1200, 2200, 4700][Math.floor(Math.random() * 13)]; d = { kind: 'R', v, rid: v < 100 ? 'ohm1' : (v < 1000 ? 'ohm10' : (v < 10000 ? 'ohm100' : 'ohm1k')), unit: 'Ω' }; }
+  const rg = RANGE[d.rid];
+  d.k = d.kind === 'R' ? rg.Rmid / (rg.Rmid + d.v) : d.v / rg.full;
+  const rd = reading(rg, d.k), dec = d.kind === 'R' ? (rd.val >= 100 ? 0 : 1) : rg.dec;
+  const right = d.kind === 'R' ? `${fmt(rd.val, dec)} Ω` : `${fmt(rd.val, dec)} ${d.unit}`;
+  const wrong = [0, 1, 2].map((i) => (d.kind === 'R' ? `${fmt(rd.val * [10, 0.1, 2][i], dec)} Ω` : `${fmt(rd.val * [10, 0.1, 2][i], dec)} ${d.unit}`));
+  const order = [0, 1, 2].sort(() => Math.random() - 0.5);
+  drill.q = d; drill.opts = order.map((i) => (i === 0 ? right : wrong[i - 1])); drill.answer = order.indexOf(0); drill.picked = -1;
+  sim.range = d.rid; dialDirty = true; syncUI();
+}
+function pickDrill(i) {
+  if (drill.picked >= 0) return;
+  drill.picked = i; drill.total++;
+  if (i === drill.answer) { drill.right++; tone(880, 0.15, 'sine', 0.06); } else tone(220, 0.25, 'sawtooth', 0.05);
+  syncUI();
+}
+/* ---------- 故障检测 ---------- */
+function newFault() {
+  const keys = Object.keys(FAULTS);
+  faultQ.ans = keys[Math.floor(Math.random() * keys.length)]; faultQ.picked = -1;
+  sim.fault = faultQ.ans; sim.sw = true; sim.jumper = true; sim.rheo = 25;
+  sim.range = 'off'; sim.probe = { red: null, black: null }; sim.probePos = { red: [0.10, 0.16], black: [0.14, 0.16] };
+  dialDirty = true; syncUI();
+}
+function pickFault(i) {
+  if (faultQ.picked >= 0) return;
+  faultQ.picked = i; faultQ.total++;
+  const key = Object.keys(FAULTS)[i];
+  if (key === faultQ.ans) { faultQ.right++; tone(880, 0.15, 'sine', 0.06); } else tone(220, 0.25, 'sawtooth', 0.05);
+  syncUI();
+}
+/* ---------- 自动演示 ---------- */
+const queue = [];
+function autoDemo() {
+  if (sim.playing) { sim.playing = false; queue.length = 0; syncUI(); return; }
+  if (sim.mode !== 'full') setMode('full');
+  resetAll(); sim.playing = true;
+  const wait = (t, fn) => queue.push({ t, fn });
+  wait(0.8, () => doMech());
+  wait(2.0, () => { autoWire(); setRange('dcv10'); });
+  wait(1.8, () => doStep());
+  wait(2.2, () => { autoWire(); setRange('dcv2.5'); });
+  wait(1.8, () => doStep());
+  wait(2.2, () => { autoWire(); setRange('dca100'); });
+  wait(1.8, () => doStep());
+  [['RA2', 'RA1', 'ohm1'], ['RB2', 'RB1', 'ohm10'], ['RC2', 'RC1', 'ohm100']].forEach(([red, black, rg]) => {
+    wait(1.8, () => { sim.probe = { red, black }; sim.probePos = { red: [TERM[red].x, TERM[red].z], black: [TERM[black].x, TERM[black].z] }; sim.sw = false; setRange(rg); });
+    wait(1.4, () => doOhmZero());
+    wait(2.0, () => doStep());
+  });
+  wait(2.0, () => { sim.probe = { red: 'DK', black: 'DA' }; sim.probePos = { red: [TERM.DK.x, TERM.DK.z], black: [TERM.DA.x, TERM.DA.z] }; setRange('ohm100'); doOhmZero(); });
+  wait(2.6, () => doStep());
+  wait(2.0, () => { sim.probe = { red: 'DA', black: 'DK' }; sim.probePos = { red: [TERM.DA.x, TERM.DA.z], black: [TERM.DK.x, TERM.DK.z] }; setRange('ohm1k'); doOhmZero(); });
+  wait(2.6, () => doStep());
+  wait(2.0, () => doStep());
+  wait(2.0, () => { sim.playing = false; queue.length = 0; syncUI(); });
+  syncUI();
+}
+function setMode(m) {
+  sim.mode = m; anims = []; queue.length = 0; sim.playing = false; sim.fault = 'none';
+  if (m === 'ohm') { sim.range = 'ohm100'; sim.ohmZero = RANGE.ohm100.zt; sim.zeroedFor = 'ohm100'; }
+  else if (m === 'drill') { newDrill(); return; }
+  else if (m === 'fault') { newFault(); return; }
+  else { sim.range = 'off'; }
+  dialDirty = chartDirty = true; syncUI();
+}
+
+/* ---------- 界面同步 ---------- */
+function syncUI() {
+  const full = sim.mode === 'full', r = RANGE[sim.range];
+  document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('active', b.dataset.mode === sim.mode));
+  $('sec-steps').style.display = full ? '' : 'none';
+  $('sec-ohm').style.display = sim.mode === 'ohm' ? '' : 'none';
+  $('sec-drill').style.display = sim.mode === 'drill' ? '' : 'none';
+  $('sec-fault').style.display = sim.mode === 'fault' ? '' : 'none';
+  for (const g of ['off', 'dca', 'dcv', 'acv', 'ohm']) $(`rg-${g}`).innerHTML = RANGES.filter((x) => x.grp === g).map((x) => `<button data-r="${x.id}" class="${x.id === sim.range ? 'active' : ''}">${x.label}</button>`).join('');
+  const s = STEPS[sim.step - 1];
+  $('steplist').innerHTML = STEPS.map((x) => `<button data-step="${x.n}" class="${x.n === sim.step ? 'cur' : (x.n < sim.step ? 'done' : '')}" ${x.n > sim.step ? 'disabled' : ''}><i>${x.n}</i>${x.name}</button>`).join('');
+  $('stepper').innerHTML = STEPS.map((x) => `<button data-step="${x.n}" class="${x.n === sim.step ? 'cur' : (x.n < sim.step ? 'done' : '')}" ${x.n > sim.step ? 'disabled' : ''} title="${x.name}"><i>${x.n}</i><span>${x.name}</span></button>`).join('');
+  $('btn-wire').style.display = s.wire ? '' : 'none';
+  $('p-zero').value = sim.ohmZero; $('p-zero-out').textContent = sim.ohmZero.toFixed(2);
+  $('p-zero-lim').textContent = r.type === 'ohm' ? (sim.zeroedFor === r.id ? '已调零 ✓' : `未调零：本档需调到约 ${r.zt.toFixed(2)}`) : '';
+  $('p-rheo').value = sim.rheo; $('p-rheo-out').textContent = f1(sim.rheo) + ' Ω';
+  $('btn-sw').textContent = '开关 S：' + (sim.sw ? '闭合' : '断开'); $('btn-sw').classList.toggle('on', sim.sw);
+  $('btn-jumper').textContent = '短接片：' + (sim.jumper ? '已装' : '已拆'); $('btn-jumper').classList.toggle('on', !sim.jumper);
+  const c = circuit(0);
+  const showFault = sim.fault !== 'none' && (sim.mode !== 'fault' || faultQ.picked >= 0);
+  $('circuit').innerHTML = `电池组 E = ${E_SRC} V，r = ${R_SRC} Ω<br>变阻器 ${f1(c.Rv)} Ω，灯泡 ${isFinite(c.Rl) ? f1(c.Rl) : '∞'} Ω<br>U灯 = <b>${f2(c.Ul)} V</b>，I = <b>${f1(c.I * 1000)} mA</b>${showFault ? `<br><span class="warn">故障：${FAULTS[sim.fault]}</span>` : ''}`;
+  $('p-rx').value = sim.rx; $('p-rx-out').textContent = ohmsStr(rxValue());
+  for (const k of ['label', 'term', 'hl']) $(`show-${k}`).checked = sim.show[k];
+  $('hide-read').checked = sim.show.hideRead;
+  // 提示条
+  let tip = '';
+  if (full) {
+    tip = s.tip;
+    if (sim.step >= 2 && sim.step <= 6) {
+      const m = measure();
+      if (m.note && !m.ok) tip += ` <b>${m.note}</b>`;
+      else if (m.over) tip += ` <b>${m.note}，请换更大的量程。</b>`;
+      else if (r.type === 'ohm' && sim.zeroedFor !== r.id) tip += ' <b>当前倍率尚未欧姆调零。</b>';
+      else if (m.ok && Math.abs(m.k) < 0.33) tip += ' <b>指针偏转不足满刻度的 1/3：量程偏大，读数误差较大，建议换小量程。</b>';
+      if (s.need > 1) tip += ` <b>本步已记录 ${sim.stepCount}/${s.need} 次。</b>`;
+    }
+  } else if (sim.mode === 'ohm') {
+    const rr = RANGE[sim.range].type === 'ohm' ? RANGE[sim.range] : RANGE.ohm100;
+    const k = rr.Rmid / (rr.Rmid + rxValue());
+    tip = `<b>欧姆档原理</b>：I = E/(R内+Rx)。倍率 ×${rr.mult}，中值电阻 ${rr.Rmid} Ω，E = ${rr.E} V。Rx = ${ohmsStr(rxValue())} 时指针偏转 ${(k * 100).toFixed(1)}%。有效测量范围约 ${ohmsStr(rr.Rmid / 4)}～${ohmsStr(rr.Rmid * 4)}。`;
+  } else if (sim.mode === 'drill') {
+    tip = drill.q ? `<b>读数训练</b>：选择开关已拨到 <b>${RANGE[drill.q.rid].name}</b>，请读出表盘示数。${drill.picked >= 0 ? (drill.picked === drill.answer ? ' <b>回答正确！</b>' : ' <b>再看看刻度与换算系数。</b>') : ''}` : '';
+  } else {
+    tip = `<b>故障检测</b>：电路里可能有一处故障，请用多用电表测量各点电压/电阻来判断。${faultQ.picked >= 0 ? (Object.keys(FAULTS)[faultQ.picked] === faultQ.ans ? ' <b>判断正确！</b>' : ` <b>不对，再测测看。答案是：${FAULTS[faultQ.ans]}</b>`) : ''}`;
+  }
+  $('mode-tip').innerHTML = tip;
+  const pr = sim.probe.red, pb = sim.probe.black;
+  $('derive').innerHTML = `当前档位：<b>${r.name}</b><br>红表笔：<b>${pr ? TERM[pr].n : '未接'}</b>，黑表笔：<b>${pb ? TERM[pb].n : '未接'}</b><br>测量对象：${m2name()}`;
+  if (sim.mode === 'drill' && drill.q) {
+    $('drill-q').innerHTML = `待测量：<b>${drill.q.kind === 'U' ? '直流电压' : (drill.q.kind === 'I' ? '直流电流' : '电阻')}</b>（数值未知）<br>档位：${RANGE[drill.q.rid].name}`;
+    $('drill-opts').innerHTML = drill.opts.map((o, i) => `<button data-i="${i}" class="${drill.picked < 0 ? '' : (i === drill.answer ? 'right' : (i === drill.picked ? 'wrong' : ''))}">${'ABC'[i]}. ${o}</button>`).join('');
+    $('drill-score').textContent = drill.total ? `正确率 ${(drill.right / drill.total * 100).toFixed(0)}%` : '';
+  }
+  if (sim.mode === 'fault') {
+    $('fault-q').innerHTML = `已闭合开关 S，滑动变阻器接入 ${f1(sim.rheo)} Ω。<br>请用多用电表测量，判断故障类型：`;
+    $('fault-opts').innerHTML = Object.keys(FAULTS).map((k, i) => `<button data-i="${i}" class="${faultQ.picked < 0 ? '' : (k === faultQ.ans ? 'right' : (i === faultQ.picked ? 'wrong' : ''))}">${'ABCD'[i]}. ${FAULTS[k]}</button>`).join('');
+    $('fault-note').textContent = faultQ.total ? `判断正确 ${faultQ.right} / ${faultQ.total}` : '提示：测电池组电压、灯泡两端电压、电路电流，再结合欧姆档测灯泡电阻。';
+  }
+  $('btn-play').textContent = full ? STEPS[sim.step - 1].btn : (sim.mode === 'drill' ? '下一题' : '完整实验');
+  $('btn-auto').textContent = sim.playing ? '暂停演示' : '自动演示';
+  $('btn-auto').classList.toggle('on', sim.playing);
+  const ce = $('concl');
+  if (full && sim.step === 7 && trials.length) {
+    ce.hidden = false;
+    ce.innerHTML = `<b>实验结论</b>：共记录 ${trials.length} 组数据。电压、电流档的偏差主要来自读数估读与量程选择；欧姆档的偏差来自调零、倍率选择和刻度非线性；电流表内阻会使测得的电流略小于真实值。用毕请把选择开关拨到 <b>OFF 档</b>。`;
+  } else ce.hidden = true;
+  $('data-note').innerHTML = '读数 = 刻度示数 × 换算系数（欧姆档为倍率）。真值一栏用于比较测量误差。';
+  $('chart-note').innerHTML = '阴影区是欧姆档的有效测量范围 ¼R中～4R中；曲线即 I = E/(R内+Rx) 的非线性关系。';
+  updateHud(); updateLive();
+  if (tableDirty) { tableDirty = false; renderTable(); }
+  if (chartDirty) { chartDirty = false; drawChart(); }
+  if (dialDirty) { dialDirty = false; drawDial2D(); }
+}
+function m2name() { const t = probeTarget(); return t ? t.name : '（表笔未接好）'; }
+function updateHud() {
+  const r = RANGE[sim.range], m = measure(), rd = m.ok ? reading(r, sim.k) : null;
+  $('hud-1').textContent = r.type === 'off' ? 'OFF' : r.name.replace('直流', 'DC').replace('交流', 'AC');
+  const kb = $('hud-2'); kb.textContent = (sim.k * 100).toFixed(0) + ' %'; kb.className = Math.abs(sim.k) > 1.001 ? 'bad' : '';
+  $('hud-3').textContent = r.type === 'off' ? '—' : SCALE_NAME[r.scale];
+  const rb = $('hud-4');
+  rb.textContent = rd && !sim.show.hideRead && sim.mode !== 'drill' ? (isInf(r, sim.k) ? '∞' : (r.type === 'ohm' ? ohmsStr(rd.val) : `${fmt(rd.val, r.dec)} ${rd.unit}`)) : (sim.show.hideRead || sim.mode === 'drill' ? '（自己读）' : '—');
+  rb.className = m.over ? 'bad' : '';
+  $('hud-5').textContent = m.name || '—';
+  const zb = $('hud-6');
+  const mechOk = sim.mech >= 1, ohmOk = r.type !== 'ohm' || sim.zeroedFor === r.id;
+  zb.textContent = !mechOk ? '机械未调零' : (!ohmOk ? '欧姆未调零' : '已调零');
+  zb.className = mechOk && ohmOk ? 'good' : 'bad';
+}
+
+/* ---------- 3D 直接操作：拖动 / 点击 ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let drag = null;
+const tipEl = $('dragtip');
+function setRay(e) {                  // 每次指针事件都要重算射线，否则拖动时位置不会跟随
+  const b = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+}
+function pick(e) {
+  setRay(e);
+  const hits = ray.intersectObjects(interact, false);
+  return hits.length ? hits[0] : null;
+}
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  const h = pick(e); if (!h) return;
+  const ia = h.object.userData.ia;
+  drag = { ia, moved: false, x0: e.clientX, y0: e.clientY };
+  controls.enabled = false; camAnim = null;
+  try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* 忽略 */ }
+  e.preventDefault();
+});
+canvas.addEventListener('pointermove', (e) => {
+  setRay(e);                           // 关键：拖动时射线必须跟着指针走
+  if (drag) {
+    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 3) drag.moved = true;
+    if (drag.ia.plane && drag.moved) { const p = new THREE.Vector3(); if (ray.ray.intersectPlane(drag.ia.plane, p)) drag.ia.onDrag(p); }
+    return;
+  }
+  const hits = ray.intersectObjects(interact, false), ia = hits.length ? hits[0].object.userData.ia : null;
+  canvas.style.cursor = ia ? (ia.plane ? 'grab' : 'pointer') : '';
+  if (ia) {
+    const b = canvas.getBoundingClientRect();
+    tipEl.textContent = ia.hint; tipEl.style.display = 'block';
+    tipEl.style.left = (e.clientX - b.left + 14) + 'px'; tipEl.style.top = (e.clientY - b.top + 14) + 'px';
+  } else tipEl.style.display = 'none';
+});
+const endDrag = (e) => {
+  if (!drag) return;
+  if (!drag.moved && drag.ia.onClick) drag.ia.onClick();
+  if (drag.ia.onEnd) drag.ia.onEnd();
+  drag = null; controls.enabled = true;
+  try { canvas.releasePointerCapture(e.pointerId); } catch (_) { /* 忽略 */ }
+};
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('pointerleave', () => { tipEl.style.display = 'none'; });
+
+/* ---------- 事件绑定 ---------- */
+const onRangeClick = (e) => { const b = e.target.closest('button'); if (b) setRange(b.dataset.r); };
+for (const g of ['off', 'dca', 'dcv', 'acv', 'ohm']) $(`rg-${g}`).addEventListener('click', onRangeClick);
+$('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setMode(b.dataset.mode); });
+const onStepClick = (e) => { const b = e.target.closest('button'); if (b && !b.disabled) { const n = +b.dataset.step; if (n <= sim.step) { anims = []; setStep(n); } } };
+$('steplist').addEventListener('click', onStepClick); $('stepper').addEventListener('click', onStepClick);
+$('btn-wire').addEventListener('click', autoWire);
+$('btn-mech').addEventListener('click', doMech);
+$('btn-ohmzero').addEventListener('click', doOhmZero);
+$('p-zero').addEventListener('input', (e) => setOhmZero(+e.target.value));
+$('p-rheo').addEventListener('input', (e) => setRheo(+e.target.value));
+$('btn-sw').addEventListener('click', () => { sim.sw = !sim.sw; click(); syncUI(); });
+$('btn-jumper').addEventListener('click', () => { sim.jumper = !sim.jumper; click(); syncUI(); });
+$('p-rx').addEventListener('input', (e) => { sim.rx = +e.target.value; chartDirty = true; syncUI(); });
+for (const k of ['label', 'term', 'hl']) $(`show-${k}`).addEventListener('change', (e) => { sim.show[k] = e.target.checked; dialDirty = true; syncUI(); });
+$('hide-read').addEventListener('change', (e) => { sim.show.hideRead = e.target.checked; syncUI(); });
+$('btn-play').addEventListener('click', () => { if (sim.mode === 'drill') { newDrill(); return; } if (sim.mode !== 'full') { setMode('full'); return; } doStep(); });
+$('btn-auto').addEventListener('click', autoDemo);
+$('btn-reset').addEventListener('click', resetAll);
+$('btn-next').addEventListener('click', newDrill);
+$('drill-opts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickDrill(+b.dataset.i); });
+$('btn-fault-new').addEventListener('click', newFault);
+$('fault-opts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pickFault(+b.dataset.i); });
+$('speed').addEventListener('change', (e) => { sim.speed = +e.target.value; });
+$('btn-sound').addEventListener('click', () => { soundOn = !soundOn; $('btn-sound').classList.toggle('on', soundOn); });
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  for (const name of ['formula', 'data', 'dial', 'graph', 'principle']) $(`tab-${name}`).hidden = name !== b.dataset.tab;
+  if (b.dataset.tab === 'graph') drawChart();
+  if (b.dataset.tab === 'dial') drawDial2D();
+});
+
+// —— 面板显隐 / 演示模式 ——
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true];
+$('btn-left').addEventListener('click', () => setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')));
+$('btn-right').addEventListener('click', () => setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')));
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+if (window.innerWidth < 860) setPanels(false, false); else if (window.innerWidth < 1180) setPanels(true, false);
+let autoNarrow = window.innerWidth < 860;
+window.addEventListener('resize', () => {
+  const w = window.innerWidth;
+  if (w < 860 && !autoNarrow) { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); autoNarrow = true; }
+  else if (w >= 1180 && autoNarrow) { setPanels(panelMemo[0], panelMemo[1]); autoNarrow = false; }
+});
+
+// —— 视角 ——
+const CAMS = {
+  oblique: { p: [0.14, 0.52, 0.80], t: [0.10, 0.05, -0.02] },
+  dial: { p: [-0.215, 0.245, 0.030], t: [-0.215, 0.083, -0.052] },
+  top: { p: [0.11, 1.0, 0.08], t: [0.11, 0.02, -0.02] },
+  board: { p: [0.27, 0.42, 0.44], t: [0.27, 0.02, 0.0] },
+};
+let camAnim = null;
+function camPose(name) {
+  const c = CAMS[name], q = new THREE.Vector3(...c.t), p = new THREE.Vector3(...c.p);
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);
+  return { p, q };
+}
+function setCam(name) {
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.code === 'Space') { e.preventDefault(); $('btn-play').click(); }
+  else if (e.key === 'r' || e.key === 'R') resetAll();
+});
+
+/* ============================================================
+ * 8. 主循环
+ * ============================================================ */
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, hudClock = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dt = Math.min(0.05, dtRaw) * sim.speed; last = now;
+  if (queue.length) { queue[0].t -= dt; if (queue[0].t <= 0) { const it = queue.shift(); it.fn(); } }
+  for (const a of anims.slice()) {
+    a.t += dt; const k = Math.min(1, a.t / a.dur);
+    if (a.tick) a.tick(ease(k));
+    if (k >= 1) { anims.splice(anims.indexOf(a), 1); if (a.done) a.done(); }
+  }
+  renderScene(dt);
+  hudClock += dtRaw;
+  if (hudClock > 0.1) { hudClock = 0; updateHud(); updateLive(); if (!$('tab-dial').hidden) drawDial2D(); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e); controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  mirrorClock += dtRaw;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low'; Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize(); perfWarm = 1.5; perfSlow = 0;
+  }
+}
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3), m = measure();
+  document.documentElement.dataset.lab = JSON.stringify({
+    mode: sim.mode, step: sim.step, range: sim.range, probe: sim.probe, k: r3(sim.k), kTarget: r3(sim.kTarget),
+    ok: m.ok, over: m.over, name: m.name, note: m.note, mech: r3(sim.mech), ohmZero: r3(sim.ohmZero), zeroedFor: sim.zeroedFor,
+    rheo: sim.rheo, sw: sim.sw, jumper: sim.jumper, fault: sim.fault, trials: trials.length, errs: window.__errs.length,
+    cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect), buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight],
+    frames: frameNo, quality: qLevel,
+  });
+}
+
+/* ============================================================
+ * 9. 启动
+ * ============================================================ */
+function buildPrinciple() {
+  $('tab-principle').innerHTML = `
+<h3>教材与课标要求</h3>
+<p>人教版《物理》必修第三册（2019 年版）第十一章「电路及其应用」第 5 节「实验：练习使用多用电表」。课标（2017 年版 2020 年修订）必修 3 内容要求 <b>3.2.1</b>：「观察并能识别常见的电路元器件，了解它们在电路中的作用。<b>会使用多用电表</b>。」属于学生必做实验第 11 项「用多用电表测量电学中的物理量」。</p>
+<h3>实验器材</h3>
+<p>指针式多用电表（J0411 / MF-141 型：直流电流 0–0.5–1–10–100 mA；直流电压 0–0.5–2.5–10–50–250–500 V；交流电压 0–2.5–10–50–250–500 V；欧姆 ×1、×10、×100、×1K；内部 1.5 V 与 9 V 电池各一节）、表笔、干电池、定值电阻（大中小）三个、小灯泡、滑动变阻器、单刀开关、导线、二极管、小螺丝刀。</p>
+<h3>表盘刻度怎么读</h3>
+<ul>
+<li><b>第 1 条（最上）欧姆刻度</b>：0 在右、∞ 在左，左密右疏不均匀。<b>读数 = 刻度值 × 倍率</b>，一般不估读。</li>
+<li><b>第 2 条</b>：直流电压/电流共用，均匀，左 0 右标 250 / 50 / 10 三组数。<b>实际值 = 刻度示数 × (量程 ÷ 该刻度满偏值)</b>：2.5 V 量程读 0–250 刻度后 ÷100；50 V 读 0–50；250 V 读 0–250；500 V 读 0–250 后 ×2。</li>
+<li><b>第 3 条</b>：交流 10 V 专用刻度（低端被整流器压缩），<b>仅交流 10 V 档</b>读这一条。</li>
+<li><b>第 4 条</b>：dB（音频电平），10 V 交流档直读。</li>
+<li>电压、电流档要<b>估读</b>：最小分度为 1、0.1、0.01 时估读到下一位；最小分度为 0.2、0.02、0.5、0.05 时按 1/2、1/5 估读。</li>
+</ul>
+<h3>实验步骤</h3>
+<ol>
+<li>观察外形，认识表盘、选择开关各功能区及量程。</li>
+<li>检查指针是否停在表盘<b>左端零位</b>；不指零用小螺丝刀<b>机械调零</b>（表盘下方中间的定位螺丝）。</li>
+<li>红、黑表笔分别插入"＋""－"插孔。</li>
+<li>连好电路，选择开关置<b>直流电压档</b>，并联测小灯泡两端电压（红表笔接高电势点）。</li>
+<li>拆开电路一端，选择开关置<b>直流电流档</b>，串联测电流（电流从红表笔流入）。</li>
+<li>用<b>欧姆档</b>测三个定值电阻，比较测量值与真实值的误差。</li>
+<li>研究二极管单向导电性，用欧姆档测两引线间电阻、判断正负极。</li>
+</ol>
+<h3>欧姆档原理</h3>
+<ul>
+<li>内部等效电路：电源 E、调零电阻 R0、表头（Ig、Rg）串联，<b>I = E/(R内 + Rx)</b>。</li>
+<li>两表笔短接（Rx=0）时 I=Ig 满偏，该位置标 <b>0 Ω</b>；两表笔分开时 I=0，标 <b>∞</b>。</li>
+<li><b>中值电阻</b>：I=Ig/2 时 Rx=R内，即表盘中央刻度值就是欧姆表内阻（×1 档为 15 Ω）。有效测量范围约 ¼R中～4R中。</li>
+<li>刻度不均匀是因为 I 与 Rx 不成线性。</li>
+<li><b>换倍率必须重新调零</b>：不同倍率对应不同的分流/串联电阻和电池，内阻改变。</li>
+<li>欧姆档<b>黑表笔接内部电源正极</b>，电流从黑表笔流出、从红表笔流入 → 测二极管正向电阻时黑表笔接二极管正极。</li>
+</ul>
+<h3>误差分析与易错点</h3>
+<ul>
+<li>混淆两种调零：<b>机械调零</b>（表盘左端、定位螺丝、只做一次）与<b>欧姆调零</b>（表盘右端 Ω 的 0、调零旋钮、每次换档都做）。</li>
+<li>量程选择不当：偏角过大→换小量程，偏角过小→换大量程；换档后忘记重新欧姆调零。</li>
+<li>看错刻度线（欧姆读最上一条，电压/电流读中间均匀刻度）、忘记乘倍率或换算系数。</li>
+<li>测电阻时电路带电（应断开电源并把待测电阻从电路中隔离）；手指同时接触表笔金属部分。</li>
+<li>测直流时红黑表笔接反 → 指针反偏；超量程会打弯指针甚至烧表头。</li>
+<li>测量过程中不准带电旋转开关；<b>用毕选择开关置于 OFF 档或交流电压最高档</b>，拔出表笔；长期不用取出电池。</li>
+</ul>
+<h3>高频考点</h3>
+<ul>
+<li><b>各档内阻</b>：电流档内阻很小（并联分流电阻），量程越大内阻越小；电压档内阻很大（串联分压电阻），量程越大内阻越大；欧姆档内阻 = 中值电阻，倍率越大内阻越大。</li>
+<li><b>电表改装</b>：电流表并联分流电阻 R=IgRg/(I−Ig)；电压表串联分压电阻 R=U/Ig−Rg；满偏电压 Ug=IgRg。</li>
+<li><b>欧姆档误差方向</b>：电池用旧 E 减小、内阻增大 → 调零后中值电阻变小 → 电阻测量值<b>偏大</b>；指针偏转过大或过小都会增大误差。</li>
+<li>换档后必须重新欧姆调零；指针偏转大 → 电流大 → 电阻小。</li>
+<li>用电压档/欧姆档检测电路故障（断路、短路判断）：本页「故障检测」模式可练。</li>
+<li>二极管正反向电阻：正向电阻小（几百欧到几千欧），反向电阻很大（近似 ∞）。</li>
+</ul>`;
+}
+function bootPose() { resize(); const { p, q } = camPose('oblique'); camera.position.copy(p); controls.target.copy(q); }
+buildWorld(); buildMeter(); buildBoard(); buildFormulas(); buildPrinciple();
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+syncUI(); renderScene(0.016);
+requestAnimationFrame(frame);
+window.__lab = {
+  sim, trials, drill, faultQ, camera, controls, renderer, scene, THREE, meter, probes, rheoSlider, swBlade, jumper,
+  KNOB, ZKNOB, MECH, RANGE, TERM, RHEO, LAMP, STEPS, measure, reading, probeTarget, ohmSolve, circuit, nodes, setRange, setRheo, snapProbe,
+  project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera), b = canvas.getBoundingClientRect(); return [b.left + (v.x + 1) / 2 * b.width, b.top + (1 - v.y) / 2 * b.height]; },
+};
+</script>
+  <script src="../../../assets/student-lab-mobile.js"></script>
+</body>
+</html>

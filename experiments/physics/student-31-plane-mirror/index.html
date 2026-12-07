@@ -1,0 +1,1926 @@
+<!doctype html>
+<!-- Source: https://github.com/yulia02221/projectile-motion-3d @ d44e95f0 (2026-12-07); local dependencies bundled and portal return link added. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探究平面镜成像的特点 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+/* ---------- 整体布局：左参数 / 中舞台 / 右公式 ---------- */
+#app{display:grid;grid-template-columns:300px minmax(0,1fr) 356px;grid-template-rows:56px minmax(0,1fr) 72px;height:100vh;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 356px}
+#app.no-right{grid-template-columns:300px minmax(0,1fr) 0}
+#app.no-left.no-right{grid-template-columns:0 minmax(0,1fr) 0}
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap}
+.hdr-actions{display:flex;align-items:center;gap:8px}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.badge.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#app.no-left #left,#app.no-right #right{visibility:hidden;border:0}
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{margin-bottom:12px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;max-width:172px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btns button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 8px;font-size:12.5px;color:#334155;font-weight:600}
+.btns button:hover{background:#f8faff;border-color:#b7cdf9;color:#1d4ed8}
+.btns button.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.btns button.wide{grid-column:1/-1}
+.hint{font-size:12px;line-height:1.55;color:#475569;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:9px;padding:7px 9px;margin-top:4px}
+.hint b{color:#1d4ed8}
+.hint.warn{background:#fffbeb;border-color:#fcd34d;color:#92400e}
+.hint.warn b{color:#b45309}
+/* ---------- 舞台 ---------- */
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#modes{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;background:#fffffff2;border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none;z-index:2}
+#modes button{border:0;background:transparent;padding:7px 13px;border-radius:9px;font-weight:600;color:#475569;white-space:nowrap;font-size:13.5px}
+#modes button:hover{background:#eef2f7}
+#modes button.active{background:var(--accent);color:#fff}
+#mode-tip{position:absolute;top:62px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(700px,calc(100% - 32px));background:#0f172acc;color:#fff;font-size:13px;padding:7px 14px;border-radius:14px;box-shadow:var(--shadow);z-index:2;text-align:center;line-height:1.5}
+#mode-tip b{color:#fde68a;font-weight:700}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#fffffff2;border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 78px;min-width:76px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hud .cell b.ok{color:#047857}#hud .cell b.bad{color:#b91c1c}#hud .cell b.mid{color:#b45309}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+/* ---------- 公式 / 数据 / 原理 ---------- */
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;color:#475569}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 6px;border-bottom:1px solid #eef2f6;text-align:right}
+th{color:var(--muted);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+.empty{color:var(--muted);font-size:12.5px;padding:16px 4px;text-align:center}
+.concl{margin-top:10px;border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.7}
+.concl b{color:#047857}
+.prin h3{font-size:13.5px;margin:14px 0 6px;padding-left:9px;border-left:3px solid var(--accent)}
+.prin h3:first-child{margin-top:2px}
+.prin p{margin:6px 0;font-size:12.5px;color:#334155;line-height:1.7}
+.prin ul{margin:6px 0;padding-left:18px}
+.prin li{font-size:12.5px;color:#334155;line-height:1.7;margin-bottom:3px}
+.prin li b{color:#0f172a}
+.prin .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#eef2ff;color:#3730a3;margin-right:5px}
+.prin .q{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}
+.prin .q .qq{font-weight:600;font-size:12.5px;color:#0f172a}
+.prin .q .aa{font-size:12.5px;color:#047857;margin-top:4px}
+/* ---------- 底部流程控制 ---------- */
+footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 22px;font-weight:700;min-width:118px}
+.play.paused{background:#0f172a}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;color:#334155}
+.timeline{flex:1;min-width:120px}
+.tl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);gap:12px}
+.tl span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.speed{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+@container (max-width:640px){#modes button{padding:6px 9px;font-size:12.5px}#mode-tip{font-size:12px;top:56px}#hud .cell b{font-size:14px}}
+@container (max-width:520px){#mode-tip{display:none}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+  <link rel="stylesheet" href="../../../assets/student-lab-mobile.css">
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>探究平面镜成像的特点</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../../index.html#/physics" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on" title="音效开关">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">公式面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>器材与参数</h2>
+      <div class="row2"><label for="p-mirror">镜面</label>
+        <select id="p-mirror">
+          <option value="tea" selected>茶色玻璃板（反射较强）</option>
+          <option value="clear">透明玻璃板（反射较弱）</option>
+          <option value="mirror">平面镜（不透光）</option>
+        </select></div>
+      <div class="row2"><label for="p-thick">玻璃板厚度</label>
+        <select id="p-thick">
+          <option value="0.002" selected>2 mm（薄，推荐）</option>
+          <option value="0.003">3 mm</option>
+          <option value="0.005">5 mm（厚，会重影）</option>
+        </select></div>
+      <div class="row"><div class="top"><label for="p-tilt">玻璃板倾角</label><output id="p-tilt-out">0.0°</output></div>
+        <input type="range" id="p-tilt" min="-10" max="10" step="0.5" value="0"></div>
+      <div class="row2"><label for="p-bsize">蜡烛 B</label>
+        <select id="p-bsize">
+          <option value="1" selected>与 A 完全相同</option>
+          <option value="1.2">比 A 大一圈</option>
+          <option value="0.8">比 A 小一圈</option>
+        </select></div>
+      <div class="row2"><label for="p-env">实验环境</label>
+        <select id="p-env">
+          <option value="dark" selected>较暗（像最清晰）</option>
+          <option value="normal">一般</option>
+          <option value="bright">明亮</option>
+        </select></div>
+      <div class="row2"><label for="p-paper">记录纸</label>
+        <select id="p-paper">
+          <option value="plain" selected>白纸</option>
+          <option value="grid">方格纸（1 cm）</option>
+        </select></div>
+      <label class="chk"><input type="checkbox" id="p-lit" checked>点燃蜡烛 A</label>
+      <div class="hint" id="param-hint"></div>
+    </section>
+
+    <section>
+      <h2>位置调节（也可直接拖动蜡烛）</h2>
+      <div class="row"><div class="top"><label for="p-u">蜡烛 A 到镜面距离 u</label><output id="p-u-out">9.0 cm</output></div>
+        <input type="range" id="p-u" min="4" max="17" step="0.1" value="9"></div>
+      <div class="row"><div class="top"><label for="p-ax">蜡烛 A 沿镜面位置</label><output id="p-ax-out">5.0 cm</output></div>
+        <input type="range" id="p-ax" min="-6" max="6" step="0.1" value="5"></div>
+      <div class="row"><div class="top"><label for="p-v">蜡烛 B 到镜面距离</label><output id="p-v-out">14.0 cm</output></div>
+        <input type="range" id="p-v" min="4" max="17" step="0.1" value="14"></div>
+      <div class="row"><div class="top"><label for="p-bx">蜡烛 B 沿镜面位置</label><output id="p-bx-out">5.0 cm</output></div>
+        <input type="range" id="p-bx" min="-6" max="6" step="0.1" value="5"></div>
+      <div class="btns"><button id="btn-snap" class="wide">让蜡烛 B 移到像的位置（辅助）</button></div>
+    </section>
+
+    <section>
+      <h2>实验操作</h2>
+      <div class="btns">
+        <button id="btn-mark">标记位置</button>
+        <button id="btn-link">连接物像</button>
+        <button id="btn-measure">刻度尺测量</button>
+        <button id="btn-angle">量角器测角</button>
+        <button id="btn-screen">放置光屏</button>
+        <button id="btn-clear">清空记录</button>
+      </div>
+      <div class="hint" id="op-hint" style="margin-top:10px"></div>
+    </section>
+
+    <section>
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="show-rays">光路图（入射/反射/反向延长线）</label>
+      <label class="chk"><input type="checkbox" id="show-ghost">辅助显示像的位置（虚线框）</label>
+      <label class="chk"><input type="checkbox" id="show-tags" checked>器材名称标签</label>
+      <label class="chk"><input type="checkbox" id="show-dev" checked>显示偏差读数</label>
+    </section>
+
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="top">俯视</button><button data-cam="observer">观察者</button><button data-cam="close">特写</button><button data-cam="behind">屏后</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="modes">
+      <button data-mode="size" class="active">① 像与物的大小</button>
+      <button data-mode="dist">② 像距与物距</button>
+      <button data-mode="perp">③ 连线与镜面</button>
+      <button data-mode="virtual">④ 验证虚像</button>
+      <button data-mode="rays">⑤ 光路原理</button>
+    </div>
+    <div id="mode-tip"></div>
+    <div id="hud">
+      <div class="cell"><span>物距 u</span><b id="hud-u">9.00 cm</b></div>
+      <div class="cell"><span>B 到镜面距离</span><b id="hud-v">14.00 cm</b></div>
+      <div class="cell"><span>位置偏差</span><b id="hud-dev">5.00 cm</b></div>
+      <div class="cell"><span>重合情况</span><b id="hud-co">未重合</b></div>
+      <div class="cell"><span>连线与镜面夹角</span><b id="hud-ang">90.0°</b></div>
+      <div class="cell"><span>记录组数</span><b id="hud-n">0</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="formula" class="active">公式</button><button data-tab="data">数据</button><button data-tab="principle">原理</button></div>
+    <div class="tab" id="tab-formula"></div>
+    <div class="tab" id="tab-data" hidden>
+      <div class="data-head"><span>实验记录（物点 A 与像点 A′）</span>
+        <span><button class="mini" id="btn-csv">导出 CSV</button></span></div>
+      <div id="data-body"></div>
+      <div id="data-concl"></div>
+    </div>
+    <div class="tab prin" id="tab-principle" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">自动演示</button>
+    <button id="btn-reset" class="ibtn" title="重置 (R)">重置</button>
+    <button id="btn-step" class="ibtn" title="下一步 (→)">下一步</button>
+    <div class="timeline">
+      <input type="range" id="time" min="0" max="1000" step="1" value="0" aria-label="实验流程进度">
+      <div class="tl"><span id="flow-name">实验流程：点击"自动演示"逐步播放</span><span>进度 <b id="flow-pct">0</b>%</span></div>
+    </div>
+    <label class="speed">演示速度
+      <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </label>
+  </footer>
+</div>
+
+<script>
+  // 运行时错误收集（自动化检查读取 window.__errs 或 <html data-errs>）
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  // three.js 加载失败（断网 / CDN 被拦截）时给出明确提示
+  window.__labFatal = function () {
+    var el = document.getElementById('fatal');
+    if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; }
+  };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+
+/* ============================================================
+ * 1. 基础设施（所有实验共用）
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, k) => a + (b - a) * k;
+const f2 = (v) => v.toFixed(2), f3 = (v) => v.toFixed(3);
+const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+
+// 画质档位：?q=low|medium|high 可手动指定；默认按显卡自动选择，帧率过低时再自动降档
+const QUALITY = { low: { shadow: 1024, dpr: 1, rt: 0.4, samples: 0 }, medium: { shadow: 2048, dpr: 1.25, rt: 0.6, samples: 0 }, high: { shadow: 4096, dpr: 2, rt: 0.85, samples: 4 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+// 先用一次探测上下文读出显卡型号：核显 / 软件渲染时关闭 MSAA 并从较低档位起步
+const gpuName = (() => {
+  try {
+    const pc = document.createElement('canvas'), pg = pc.getContext('webgl2') || pc.getContext('webgl');
+    const ext = pg && pg.getExtension('WEBGL_debug_renderer_info');
+    const name = ext ? String(pg.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+    const lose = pg && pg.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+    return name;
+  } catch (e) { return ''; }
+})();
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);                     // 无 GPU 加速
+const weakGpu = lowSpec || /intel\(r\) (u?hd|iris)|mali|adreno|powervr|apple a\d/i.test(gpuName); // 核显 / 移动端
+const useAA = qForced ? qParam !== 'low' : !weakGpu;
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: useAA, alpha: false, powerPreference: 'high-performance' });
+if (!gl) {
+  fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。');
+  const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err');
+  throw new Error('WebGL2 unavailable');
+}
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: useAA });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;          // 镜面反射通道要多次渲染场景，阴影每帧只算一次
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : (weakGpu ? 'medium' : 'high'));
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x12151b);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;      // 室内环境光照：金属/玻璃反射的来源
+scene.environmentIntensity = 0.14;
+
+const LAYER_NOREFLECT = 1;                     // 标注、光路等"画出来"的东西不进镜面反射
+const camera = new THREE.PerspectiveCamera(40, 1, 0.03, 40);
+camera.layers.enable(LAYER_NOREFLECT);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 0.25; controls.maxDistance = 2.6;
+
+const key = new THREE.DirectionalLight(0xdfe8ff, 0.5);                         // 实验室顶灯（较暗环境里很弱）
+key.position.set(0.9, 2.4, 1.3);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -0.6, right: 0.6, top: 0.6, bottom: -0.6, near: 0.5, far: 6 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.01;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xffffff, 0.12);                       // 侧面补光，不投影
+fill.position.set(-1.4, 1.2, 1.6);
+scene.add(fill);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // 保持水平视场约 46°，窄屏时自动加大竖直视场
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+  const bw = Math.max(64, Math.round(w * renderer.getPixelRatio() * Q.rt)), bh = Math.max(64, Math.round(h * renderer.getPixelRatio() * Q.rt));
+  for (const m of mirrors) m.setSize(bw, bh);
+  reflDirty = true;
+}
+const mirrors = [];
+let reflDirty = true, reflSig = '';      // 场景/相机变化时才重算阴影与镜面反射（静止时每帧只做一次主渲染）
+
+// 程序化贴图统一入口
+function canvasTexture(w, h, draw, { srgb = true, aniso = true, alpha = false } = {}) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d');
+  if (!alpha) { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); }
+  draw(g, w, h);
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  if (aniso) t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  t.userData.canvas = c; t.userData.ctx = g;
+  return t;
+}
+
+// 3D 文字标签（Canvas Sprite），文字变化时才重画贴图；尺寸按屏幕像素恒定（不随远近变化）
+const LABELS = [];
+function makeLabel(text, { color = '#1e293b', border = '#cbd5e1', px = 30, aspect = 4, bg = 'rgba(255,255,255,.94)' } = {}) {
+  const CW = Math.round(128 * aspect), CH = 128;
+  const c = document.createElement('canvas'); c.width = CW; c.height = CH;
+  const g = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+  s.renderOrder = 30; s.layers.set(LAYER_NOREFLECT); s.visible = false; s.userData.txt = null;
+  s.userData.px = px; s.userData.aspect = aspect; s.scale.set(0.1 * aspect, 0.1, 1);
+  s.userData.set = (txt) => {
+    if (s.userData.txt === txt) return;
+    s.userData.txt = txt; s.visible = !!txt;
+    g.clearRect(0, 0, CW, CH);
+    if (!txt) { tex.needsUpdate = true; return; }
+    g.fillStyle = bg; g.strokeStyle = border; g.lineWidth = 5;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(5, 5, CW - 10, CH - 10, 30); else g.rect(5, 5, CW - 10, CH - 10);
+    g.fill(); g.stroke();
+    let fs = 58;
+    const font = (px2) => `600 ${px2}px "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif`;
+    g.font = font(fs);
+    while (g.measureText(txt).width > CW - 60 && fs > 26) { fs -= 2; g.font = font(fs); }
+    g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, CW / 2, 67);
+    tex.needsUpdate = true;
+  };
+  if (text) s.userData.set(text);
+  LABELS.push(s);
+  return s;
+}
+// 每帧把标签缩放到恒定的屏幕高度（px），特写时不遮挡器材
+const _lv = new THREE.Vector3();
+function updateLabels() {
+  const h = renderer.domElement.clientHeight || 1;
+  const k = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / h;      // 距离 1 处每像素对应的世界长度
+  for (const s of LABELS) {
+    if (!s.visible) continue;
+    const d = Math.max(0.05, camera.position.distanceTo(s.position));
+    const hh = s.userData.px * k * d;
+    s.scale.set(hh * s.userData.aspect, hh, 1);
+  }
+}
+
+// 粗线段（像素线宽），可虚线；每帧原地更新缓冲区
+class Seg {
+  constructor(color, { width = 2.5, dashed = false, dash = 0.012, gap = 0.009, noReflect = true } = {}) {
+    this.geo = new LineGeometry(); this.geo.setPositions([0, 0, 0, 0, 1, 0]);
+    this.mat = new LineMaterial({ color, linewidth: width, dashed, dashSize: dash, gapSize: gap, transparent: true, opacity: 1 });
+    this.line = new Line2(this.geo, this.mat); this.line.frustumCulled = false; this.line.visible = false; this.line.renderOrder = 12;
+    this.line.computeLineDistances();
+    if (noReflect) this.line.layers.set(LAYER_NOREFLECT);
+    scene.add(this.line);
+  }
+  set(a, b) {
+    const s = this.geo.attributes.instanceStart.data, arr = s.array;
+    arr[0] = a.x; arr[1] = a.y; arr[2] = a.z; arr[3] = b.x; arr[4] = b.y; arr[5] = b.z; s.needsUpdate = true;
+    if (this.mat.dashed) {
+      const d = this.geo.attributes.instanceDistanceStart.data;
+      d.array[0] = 0; d.array[1] = a.distanceTo(b); d.needsUpdate = true;
+    }
+    this.line.visible = true;
+  }
+  hide() { this.line.visible = false; }
+}
+
+/* ============================================================
+ * 镜面：把相机关于镜面做镜像，用镜像相机渲染一遍场景到离屏纹理，
+ * 再由镜面网格按投影坐标采样。玻璃板的前、后两个反射面各有一个镜面，
+ * 所以厚玻璃板会真实地出现两个错开的像（重影）。
+ * ============================================================ */
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _v4 = new THREE.Vector3();
+const _rot = new THREE.Matrix4(), _clip = new THREE.Vector4(), _q = new THREE.Vector4();
+class MirrorSurface {
+  constructor(w, h) {
+    this.rt = new THREE.WebGLRenderTarget(64, 64, { type: THREE.HalfFloatType, samples: Q.samples });
+    this.cam = new THREE.PerspectiveCamera();
+    this.cam.layers.set(0);                       // 只渲染真实物体，不渲染标注与光路
+    this.texMatrix = new THREE.Matrix4();
+    this.normal = new THREE.Vector3(0, 0, 1);
+    this.point = new THREE.Vector3();
+    this.plane = new THREE.Plane();
+    this.mat = new THREE.ShaderMaterial({
+      uniforms: { tRefl: { value: this.rt.texture }, uTexMatrix: { value: this.texMatrix }, uR: { value: 0.3 } },
+      vertexShader: /* glsl */`
+        uniform mat4 uTexMatrix; varying vec4 vUvP; varying vec3 vWN; varying vec3 vWP;
+        void main(){
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWP = wp.xyz; vWN = normalize(mat3(modelMatrix) * normal);
+          vUvP = uTexMatrix * vec4(position, 1.0);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }`,
+      fragmentShader: /* glsl */`
+        uniform sampler2D tRefl; uniform float uR; varying vec4 vUvP; varying vec3 vWN; varying vec3 vWP;
+        void main(){
+          vec3 refl = texture2DProj(tRefl, vUvP).rgb;
+          vec3 V = normalize(cameraPosition - vWP);
+          float c = clamp(dot(normalize(vWN), V), 0.0, 1.0);
+          float r = uR + (1.0 - uR) * pow(1.0 - c, 5.0) * 0.5;      // 掠射角反射增强（菲涅耳）
+          gl_FragColor = vec4(refl * r, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`,
+      blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.FrontSide,
+    });
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), this.mat);
+    this.mesh.renderOrder = 6;
+    this.enabled = true;
+    this.baseR = 0.3;
+    mirrors.push(this);
+  }
+  setSize(w, h) { this.rt.setSize(w, h); }
+  setR(r) { this.baseR = r; this.mat.uniforms.uR.value = r; }
+  setEnabled(v) { this.enabled = v; this.mesh.visible = v; }
+  render(camera) {
+    const mesh = this.mesh;
+    // 注意：反射通道渲染时主循环会把镜面网格本身藏起来（避免自己采样自己），
+    // 所以这里必须用逻辑开关 enabled 判断，不能用 mesh.visible
+    if (!this.enabled) return false;
+    mesh.updateWorldMatrix(true, false);
+    this.point.setFromMatrixPosition(mesh.matrixWorld);
+    const camPos = _v1.setFromMatrixPosition(camera.matrixWorld);
+    _rot.extractRotation(mesh.matrixWorld);
+    const normal = this.normal.set(0, 0, 1).applyMatrix4(_rot);
+    const view = _v2.subVectors(this.point, camPos);
+    if (view.dot(normal) > 0) return false;                          // 相机在镜面背后：看不到反射
+    view.reflect(normal).negate(); view.add(this.point);
+    _rot.extractRotation(camera.matrixWorld);
+    const look = _v3.set(0, 0, -1).applyMatrix4(_rot).add(camPos);
+    const target = _v4.subVectors(this.point, look); target.reflect(normal).negate(); target.add(this.point);
+    const vc = this.cam;
+    vc.position.copy(view); vc.up.set(0, 1, 0).applyMatrix4(_rot).reflect(normal); vc.lookAt(target);
+    vc.near = camera.near; vc.far = camera.far; vc.updateMatrixWorld();
+    vc.projectionMatrix.copy(camera.projectionMatrix);
+    this.texMatrix.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+    this.texMatrix.multiply(vc.projectionMatrix); this.texMatrix.multiply(vc.matrixWorldInverse); this.texMatrix.multiply(mesh.matrixWorld);
+    // 斜裁剪：把近裁剪面换成镜面，镜面背后的物体（蜡烛 B）不会出现在反射里
+    this.plane.setFromNormalAndCoplanarPoint(normal, this.point); this.plane.applyMatrix4(vc.matrixWorldInverse);
+    const cp = _clip.set(this.plane.normal.x, this.plane.normal.y, this.plane.normal.z, this.plane.constant);
+    const pm = vc.projectionMatrix;
+    _q.x = (Math.sign(cp.x) + pm.elements[8]) / pm.elements[0];
+    _q.y = (Math.sign(cp.y) + pm.elements[9]) / pm.elements[5];
+    _q.z = -1.0; _q.w = (1.0 + pm.elements[10]) / pm.elements[14];
+    cp.multiplyScalar(2.0 / cp.dot(_q));
+    pm.elements[2] = cp.x; pm.elements[6] = cp.y; pm.elements[10] = cp.z + 1.0 - 0.003; pm.elements[14] = cp.w;
+    const prev = renderer.getRenderTarget();
+    renderer.setRenderTarget(this.rt);
+    renderer.render(scene, vc);
+    renderer.setRenderTarget(prev);
+    return true;
+  }
+}
+
+
+/* ============================================================
+ * 2. 实验常量（单位：米）
+ * ============================================================ */
+const GLASS_W = 0.20, GLASS_H = 0.15;                 // 玻璃板 20 cm × 15 cm
+const GLASS_Y0 = 0.002;                               // 板底离纸面 2 mm（夹在支架里）
+const CANDLE_R = 0.018, CANDLE_H = 0.075, WICK_H = 0.009;
+const FLAME_BASE = CANDLE_H + WICK_H * 0.5;           // 火焰根部高度
+const FLAME_H = 0.036, FLAME_W = 0.017;
+const FLAME_LIGHT = 0.016;                            // 烛焰点光源强度（较暗环境）
+const PAPER_W = 0.50, PAPER_D = 0.40;
+const TABLE_W = 1.50, TABLE_D = 0.90, TABLE_T = 0.04;
+const RULER_LEN = 0.31, RULER_W = 0.035, RULER_ZERO = 0.005;   // 30 cm 刻度尺，零刻度距左端 5 mm
+const PROT_R = 0.05;                                  // 量角器半径 5 cm
+const X_LIM = 0.06, Z_MIN = 0.04, Z_MAX = 0.17;       // 蜡烛可放范围（避开两端支架）
+
+const M = {};   // 材质
+const S = {};   // 场景句柄
+
+/* ============================================================
+ * 3. 场景搭建：实验室、记录纸、玻璃板与支架、蜡烛、刻度尺、量角器、铅笔、光屏
+ * ============================================================ */
+function buildMaterials() {
+  M.tableTop = new THREE.MeshPhysicalMaterial({ color: 0x9aa2ad, roughness: 0.46, clearcoat: 0.18, clearcoatRoughness: 0.5 });
+  M.frame = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.5, metalness: 0.7 });
+  M.floor = new THREE.MeshStandardMaterial({ color: 0x3a3f47, roughness: 0.92 });
+  M.wall = new THREE.MeshStandardMaterial({ color: 0x15181e, roughness: 0.96 });
+  M.steel = new THREE.MeshStandardMaterial({ color: 0xd6dbe1, roughness: 0.26, metalness: 1 });
+  M.steelDark = new THREE.MeshStandardMaterial({ color: 0x7d848d, roughness: 0.35, metalness: 1 });
+  M.glassTea = new THREE.MeshPhysicalMaterial({ color: 0x9c7448, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
+  M.glassClear = new THREE.MeshPhysicalMaterial({ color: 0xdff1ec, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.13, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.4 });
+  M.glassEdgeTea = new THREE.MeshStandardMaterial({ color: 0x5c3d1e, roughness: 0.25, transparent: true, opacity: 0.7, depthWrite: false });
+  M.glassEdgeClear = new THREE.MeshStandardMaterial({ color: 0x7fc7ad, roughness: 0.25, transparent: true, opacity: 0.6, depthWrite: false });
+  M.mirrorBack = new THREE.MeshStandardMaterial({ color: 0x2a2e35, roughness: 0.45, metalness: 0.35 });
+  M.wick = new THREE.MeshStandardMaterial({ color: 0x1c1a18, roughness: 0.9 });
+  M.pool = new THREE.MeshPhysicalMaterial({ color: 0x8f0f16, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05 });
+  M.graphite = new THREE.MeshStandardMaterial({ color: 0x2e2e30, roughness: 0.35, metalness: 0.4 });
+  M.pencilBody = new THREE.MeshPhysicalMaterial({ color: 0x1f7a4d, roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.15 });
+  M.pencilWood = new THREE.MeshStandardMaterial({ color: 0xe3bd8e, roughness: 0.7 });
+  M.eraser = new THREE.MeshStandardMaterial({ color: 0xe58a8a, roughness: 0.8 });
+  M.card = new THREE.MeshStandardMaterial({ color: 0xfbfbf6, roughness: 0.92 });
+  M.woodBlock = new THREE.MeshStandardMaterial({ color: 0xb98a55, roughness: 0.6 });
+  M.rulerBody = new THREE.MeshPhysicalMaterial({ color: 0xe6f4ff, roughness: 0.12, clearcoat: 0.8, transparent: true, opacity: 0.34, depthWrite: false });
+  M.eyeWhite = new THREE.MeshStandardMaterial({ color: 0xf6f6f2, roughness: 0.25 });
+  M.eyeIris = new THREE.MeshStandardMaterial({ color: 0x2f6f9c, roughness: 0.3 });
+  M.eyePupil = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.2 });
+}
+
+function buildRoom() {
+  const top = new THREE.Mesh(new RoundedBoxGeometry(TABLE_W, TABLE_T, TABLE_D, 4, 0.006), M.tableTop);
+  top.position.y = -TABLE_T / 2; top.receiveShadow = true; top.castShadow = true; scene.add(top);
+  for (const [x, z] of [[-0.69, -0.39], [0.69, -0.39], [-0.69, 0.39], [0.69, 0.39]]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.74, 0.05), M.frame);
+    leg.position.set(x, -TABLE_T - 0.37, z); scene.add(leg);
+  }
+  const apron = new THREE.Mesh(new THREE.BoxGeometry(TABLE_W - 0.12, 0.06, TABLE_D - 0.12), M.frame);
+  apron.position.y = -TABLE_T - 0.03; scene.add(apron);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), M.floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.78; floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.2), M.wall);     // 黑色幕布：让烛焰的像更清晰
+  wall.position.set(0, 1.2, -1.5); wall.receiveShadow = true; scene.add(wall);
+  const wallL = new THREE.Mesh(new THREE.PlaneGeometry(9, 4.2), M.wall);
+  wallL.rotation.y = Math.PI / 2; wallL.position.set(-2.2, 1.2, 0); scene.add(wallL);
+  const wallR = wallL.clone(); wallR.rotation.y = -Math.PI / 2; wallR.position.x = 2.2; scene.add(wallR);
+}
+
+function buildPaper() {
+  // 白纸 / 方格纸：程序化贴图，1 cm 网格
+  const draw = (grid) => (g, W, H) => {
+    g.fillStyle = '#fcfcf8'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2600; i++) {                                        // 纸张纤维噪点
+      g.fillStyle = `rgba(120,120,110,${0.02 + Math.random() * 0.03})`;
+      g.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * 3, 1);
+    }
+    if (grid) {
+      const px = W / PAPER_W;                                                // 每米像素
+      g.strokeStyle = 'rgba(96,132,190,.55)'; g.lineWidth = 1.4;
+      for (let cm = -25; cm <= 25; cm++) { const x = Math.round((cm / 100 + PAPER_W / 2) * px) + 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+      for (let cm = -20; cm <= 20; cm++) { const y = Math.round((cm / 100 + PAPER_D / 2) * px) + 0.5; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+      g.strokeStyle = 'rgba(96,132,190,.28)'; g.lineWidth = 1;
+      for (let mm = -250; mm <= 250; mm += 5) { const x = (mm / 1000 + PAPER_W / 2) * px; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+    }
+  };
+  S.paperTex = { plain: canvasTexture(2048, 1638, draw(false)), grid: canvasTexture(2048, 1638, draw(true)) };
+  S.paperMat = new THREE.MeshStandardMaterial({ map: S.paperTex.plain, roughness: 0.93 });
+  const paper = new THREE.Mesh(new THREE.PlaneGeometry(PAPER_W, PAPER_D), S.paperMat);
+  paper.rotation.x = -Math.PI / 2; paper.position.y = 0.0006; paper.receiveShadow = true; scene.add(paper);
+  S.paper = paper;
+  // 铅笔标记层（动态重画）
+  S.markTex = canvasTexture(2560, 2048, () => {}, { alpha: true });
+  S.markMat = new THREE.MeshBasicMaterial({ map: S.markTex, transparent: true, depthWrite: false, toneMapped: true });
+  const marks = new THREE.Mesh(new THREE.PlaneGeometry(PAPER_W, PAPER_D), S.markMat);
+  marks.rotation.x = -Math.PI / 2; marks.position.y = 0.0011; marks.renderOrder = 1; scene.add(marks);
+  S.marks = marks;
+}
+
+function makeContactShadow(r) {
+  const tex = canvasTexture(128, 128, (g, W, H) => {
+    const gr = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
+    gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(0.55, 'rgba(0,0,0,.22)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  }, { alpha: true, srgb: true });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.0014; m.renderOrder = 2;
+  return m;
+}
+
+function makeFlame() {
+  const geo = new THREE.PlaneGeometry(FLAME_W, FLAME_H); geo.translate(0, FLAME_H / 2, 0);
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uPower: { value: 1 }, uSeed: { value: Math.random() * 10 } },
+    vertexShader: /* glsl */`
+      varying vec2 vUv;
+      void main(){
+        vUv = uv;
+        vec4 c = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+        vec3 toCam = cameraPosition - c.xyz; toCam.y = 0.0;
+        float len = length(toCam);
+        toCam = len > 1e-5 ? toCam / len : vec3(0.0, 0.0, 1.0);
+        vec3 right = vec3(toCam.z, 0.0, -toCam.x);
+        vec3 wp = c.xyz + right * position.x + vec3(0.0, 1.0, 0.0) * position.y;
+        gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
+      }`,
+    fragmentShader: /* glsl */`
+      varying vec2 vUv; uniform float uTime, uPower, uSeed;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }
+      void main(){
+        float t = uTime + uSeed;
+        float y = vUv.y;
+        float sway = (noise(vec2(t * 1.9, 1.3)) - 0.5) * 0.22 * y * y + (noise(vec2(t * 4.3, 7.1)) - 0.5) * 0.07 * y;
+        float x = (vUv.x - 0.5) * 2.0 - sway;
+        float w = 1.32 * pow(max(y, 0.0), 0.55) * pow(max(1.0 - y, 0.0), 0.78);   // 水滴形轮廓
+        float d = abs(x) / max(w, 1e-4);
+        float body = smoothstep(1.0, 0.42, d);
+        float core = smoothstep(0.62, 0.0, d) * smoothstep(0.06, 0.34, y) * smoothstep(1.0, 0.5, y);
+        vec3 outer = mix(vec3(0.08, 0.22, 0.95), vec3(1.0, 0.42, 0.05), smoothstep(0.02, 0.26, y));   // 底部发蓝
+        vec3 mid = vec3(1.0, 0.62, 0.14);
+        vec3 col = mix(outer, mid, smoothstep(0.95, 0.35, d));
+        col = mix(col, vec3(1.0, 0.95, 0.78), core);
+        float flick = 0.86 + 0.14 * noise(vec2(t * 7.0, y * 3.0));
+        vec3 c = col * (1.5 + 4.2 * core) * flick * uPower;
+        gl_FragColor = vec4(c * body, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  });
+  const m = new THREE.Mesh(geo, mat); m.position.y = FLAME_BASE; m.renderOrder = 8; m.frustumCulled = false;
+  return m;
+}
+
+function makeCandle(lit) {
+  const g = new THREE.Group();
+  const prof = [
+    [0, 0], [CANDLE_R - 0.0012, 0], [CANDLE_R, 0.0012], [CANDLE_R, CANDLE_H - 0.003],
+    [CANDLE_R - 0.0008, CANDLE_H - 0.0008], [CANDLE_R - 0.003, CANDLE_H], [0.008, CANDLE_H - 0.0012],
+    [0.003, CANDLE_H - 0.0028], [0, CANDLE_H - 0.0028],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  const wax = new THREE.MeshPhysicalMaterial({
+    color: 0xb3161d, roughness: 0.38, clearcoat: 0.25, clearcoatRoughness: 0.35,
+    emissive: 0xff6a22, emissiveMap: S.waxGlowTex, emissiveIntensity: 0,
+  });
+  const body = new THREE.Mesh(new THREE.LatheGeometry(prof, 56), wax);
+  body.castShadow = true; body.receiveShadow = true; g.add(body);
+  const wickCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, CANDLE_H - 0.003, 0), new THREE.Vector3(0.0004, CANDLE_H + 0.004, 0.0002), new THREE.Vector3(0.0014, CANDLE_H + WICK_H, 0.0008)]);
+  const wick = new THREE.Mesh(new THREE.TubeGeometry(wickCurve, 8, 0.0009, 8), M.wick); g.add(wick);
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(0.0115, 32), M.pool);
+  pool.rotation.x = -Math.PI / 2; pool.position.y = CANDLE_H - 0.0024; g.add(pool);
+  const ember = new THREE.Mesh(new THREE.SphereGeometry(0.0011, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.2, 1.1, 0.25) }));
+  ember.position.set(0.0014, CANDLE_H + WICK_H, 0.0008); g.add(ember);
+  const flame = makeFlame(); g.add(flame);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.0034, 12, 10), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.0, 2.3, 1.3) }));
+  core.position.y = FLAME_BASE + 0.011; g.add(core);
+  const haloTex = canvasTexture(128, 128, (g2, W, H) => {
+    const gr = g2.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
+    gr.addColorStop(0, 'rgba(255,190,110,.85)'); gr.addColorStop(0.35, 'rgba(255,140,60,.28)'); gr.addColorStop(1, 'rgba(255,120,40,0)');
+    g2.fillStyle = gr; g2.fillRect(0, 0, W, H);
+  }, { alpha: true });
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.5 }));
+  halo.scale.set(0.085, 0.085, 1); halo.position.y = FLAME_BASE + 0.012; halo.renderOrder = 9; g.add(halo);
+  const light = new THREE.PointLight(0xffa450, 0, 1.3, 2); light.position.y = FLAME_BASE + 0.014; g.add(light);
+  const shadow = makeContactShadow(CANDLE_R * 1.75); g.add(shadow);
+  scene.add(g);
+  const c = { group: g, body, wax, flame, core, halo, light, pool, ember, shadow, lit: 0 };
+  c.setLit = (p, flick = 1) => {
+    c.lit = p;
+    flame.visible = core.visible = halo.visible = p > 0.01;
+    flame.material.uniforms.uPower.value = p;
+    core.scale.setScalar(0.55 + 0.45 * p);
+    halo.material.opacity = 0.5 * p * flick;
+    light.intensity = FLAME_LIGHT * p * flick;
+    wax.emissiveIntensity = 0.75 * p;
+    pool.visible = ember.visible = p > 0.35;
+  };
+  c.setLit(lit ? 1 : 0);
+  return c;
+}
+
+function makeScrew(r = 0.0034, h = 0.0018) {
+  const g = new THREE.Group();
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 20), M.steel);
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(r * 1.7, h * 0.5, r * 0.28), M.steelDark);
+  slot.position.y = h * 0.3; g.add(head, slot);
+  return g;
+}
+
+function buildGlass() {
+  const g = new THREE.Group(); scene.add(g); S.glass = g;
+  const mk = (w, h, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 1), mat); m.renderOrder = 4; g.add(m); return m; };
+  S.glassBody = mk(GLASS_W, GLASS_H, M.glassTea);
+  S.glassEdgeTop = mk(GLASS_W, 0.0016, M.glassEdgeTea);
+  S.glassEdgeL = mk(0.0016, GLASS_H, M.glassEdgeTea);
+  S.glassEdgeR = mk(0.0016, GLASS_H, M.glassEdgeTea);
+  // 前、后两个反射面（镜像相机渲染）
+  S.mirrorFront = new MirrorSurface(GLASS_W, GLASS_H);
+  S.mirrorBack = new MirrorSurface(GLASS_W, GLASS_H);
+  S.mirrorFront.mesh.position.set(0, GLASS_H / 2 + GLASS_Y0, 0.00012);
+  S.mirrorBack.mesh.position.set(0, GLASS_H / 2 + GLASS_Y0, -0.002 - 0.00012);
+  g.add(S.mirrorFront.mesh, S.mirrorBack.mesh);
+  // 两端的不锈钢支架：底板 + 前后夹片 + 螺丝
+  S.brackets = [];
+  for (const sx of [-1, 1]) {
+    const b = new THREE.Group(); b.position.x = sx * 0.088;
+    const base = new THREE.Mesh(new RoundedBoxGeometry(0.016, 0.0022, 0.095, 3, 0.001), M.steel);
+    base.position.y = 0.0011; base.castShadow = true; base.receiveShadow = true; b.add(base);
+    const clampF = new THREE.Mesh(new RoundedBoxGeometry(0.016, 0.07, 0.0022, 3, 0.001), M.steel);
+    clampF.position.set(0, 0.037, 0.0019); clampF.castShadow = true; b.add(clampF);
+    const clampB = new THREE.Mesh(new RoundedBoxGeometry(0.016, 0.07, 0.0022, 3, 0.001), M.steel);
+    clampB.position.set(0, 0.037, -0.0041); clampB.castShadow = true; b.add(clampB);
+    for (const y of [0.02, 0.054]) {
+      const s = makeScrew(); s.rotation.x = Math.PI / 2; s.position.set(0, y, 0.0036); b.add(s);
+    }
+    for (const z of [-0.036, 0.036]) { const s = makeScrew(); s.position.set(0, 0.003, z); b.add(s); }
+    b.add(makeContactShadow(0.03));
+    g.add(b); S.brackets.push({ group: b, clampB });
+  }
+  S.applyGlass = () => {
+    const d = state.thickness, mirror = state.mirror === 'mirror';
+    const cy = GLASS_H / 2 + GLASS_Y0;
+    S.glassBody.scale.z = d; S.glassBody.position.set(0, cy, -d / 2);
+    S.glassBody.material = mirror ? M.mirrorBack : (state.mirror === 'tea' ? M.glassTea : M.glassClear);
+    S.glassBody.renderOrder = mirror ? 0 : 4;
+    const em = mirror ? M.mirrorBack : (state.mirror === 'tea' ? M.glassEdgeTea : M.glassEdgeClear);
+    for (const e of [S.glassEdgeTop, S.glassEdgeL, S.glassEdgeR]) { e.material = em; e.scale.z = d; e.visible = !mirror; }
+    S.glassEdgeTop.position.set(0, cy + GLASS_H / 2, -d / 2);
+    S.glassEdgeL.position.set(-GLASS_W / 2, cy, -d / 2); S.glassEdgeR.position.set(GLASS_W / 2, cy, -d / 2);
+    S.mirrorBack.mesh.position.z = -d - 0.00012;
+    S.mirrorBack.setEnabled(!mirror);
+    S.mirrorFront.setR(mirror ? 0.92 : (state.mirror === 'tea' ? 0.18 : 0.075));
+    S.mirrorBack.setR(mirror ? 0 : (state.mirror === 'tea' ? 0.11 : 0.045));     // 后表面反射（膜在背面时更弱）
+    for (const b of S.brackets) b.clampB.position.z = -d - 0.0021;
+    S.glass.rotation.x = THREE.MathUtils.degToRad(state.tilt);
+  };
+}
+
+function buildRuler() {
+  const g = new THREE.Group(); scene.add(g); S.ruler = g;
+  const body = new THREE.Mesh(new RoundedBoxGeometry(RULER_LEN, 0.002, RULER_W, 2, 0.0008), M.rulerBody);
+  body.position.set(RULER_LEN / 2, 0.001, 0); body.renderOrder = 5; g.add(body);
+  const px = 4096 / RULER_LEN;                                                    // 每米像素
+  const tex = canvasTexture(4096, 464, (c, W, H) => {
+    c.fillStyle = 'rgba(232,245,255,.30)'; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(0, 0, W, 26);              // 测量边高光
+    c.strokeStyle = '#0f172a'; c.fillStyle = '#0f172a'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(0, 2); c.lineTo(W, 2); c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'top'; c.font = '600 74px "Segoe UI","Microsoft YaHei",sans-serif';
+    for (let mm = 0; mm <= 300; mm++) {
+      const x = (RULER_ZERO + mm / 1000) * px;
+      const len = mm % 10 === 0 ? 0.0095 : (mm % 5 === 0 ? 0.007 : 0.0045);
+      c.lineWidth = mm % 10 === 0 ? 4.5 : 2.6;
+      c.beginPath(); c.moveTo(x, 2); c.lineTo(x, 2 + len * px); c.stroke();
+      if (mm % 10 === 0) c.fillText(String(mm / 10), x, 0.0105 * px);
+    }
+    c.font = '500 40px "Segoe UI","Microsoft YaHei",sans-serif'; c.textAlign = 'right';
+    c.fillText('cm · 30 cm 刻度尺', W - 40, H - 70);
+  }, { alpha: true });
+  const scale = new THREE.Mesh(new THREE.PlaneGeometry(RULER_LEN, RULER_W), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  scale.rotation.x = -Math.PI / 2; scale.position.set(RULER_LEN / 2, 0.00206, 0); scale.renderOrder = 6; g.add(scale);
+  g.userData.rest = { x: 0.06, z: 0.185, rot: 0.0 };
+  g.userData.pose = { x: 0.06, z: 0.185, rot: 0.0 };
+  g.userData.target = { ...g.userData.pose };
+  S.setRuler = (ox, oz, dirx, dirz) => {             // 零刻度对准 (ox,oz)，刻度沿 (dirx,dirz) 方向，测量边压在连线上
+    const rot = Math.atan2(-dirz, dirx);
+    const px2 = Math.sin(rot), pz2 = Math.cos(rot);  // 尺身法向（局部 +z）
+    g.userData.target = { x: ox - dirx * RULER_ZERO + px2 * (RULER_W / 2 + 0.0005), z: oz - dirz * RULER_ZERO + pz2 * (RULER_W / 2 + 0.0005), rot };
+  };
+  S.rulerRest = () => { g.userData.target = { ...g.userData.rest }; };
+}
+
+function buildProtractor() {
+  const R = PROT_R, base = 0.012, half = 0.055, H = R + base;
+  const pos = [], uv = [], idx = [];
+  const u = (x) => (x + half) / (2 * half), v = (y) => (y + base) / H;
+  pos.push(0, 0, 0); uv.push(u(0), v(0));
+  const N = 72;
+  for (let i = 0; i <= N; i++) { const a = Math.PI * i / N, x = -R * Math.cos(a), y = R * Math.sin(a); pos.push(x, y, 0); uv.push(u(x), v(y)); }
+  for (let i = 1; i <= N; i++) idx.push(0, i, i + 1);
+  const b0 = pos.length / 3;
+  for (const y of [-base, 0]) for (const x of [-half, half]) { pos.push(x, y, 0); uv.push(u(x), v(y)); }
+  idx.push(b0, b0 + 1, b0 + 3, b0, b0 + 3, b0 + 2);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  const W = 1024, HH = Math.round(1024 * H / (2 * half));
+  const tex = canvasTexture(W, HH, (c) => {
+    const s = W / (2 * half), cx = W / 2, cy = HH - base * s;               // 圆心（canvas 坐标，y 向下）
+    c.fillStyle = 'rgba(236,247,255,.34)';
+    c.beginPath(); c.moveTo(0, cy); c.lineTo(0, HH); c.lineTo(W, HH); c.lineTo(W, cy); c.arc(cx, cy, R * s, 0, Math.PI, true); c.closePath(); c.fill();
+    c.strokeStyle = '#0f172a'; c.fillStyle = '#0f172a';
+    c.lineWidth = 2.5; c.beginPath(); c.arc(cx, cy, R * s, Math.PI, 0); c.stroke();
+    c.beginPath(); c.moveTo(0, cy); c.lineTo(W, cy); c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '600 30px "Segoe UI","Microsoft YaHei",sans-serif';
+    for (let deg = 0; deg <= 180; deg++) {
+      const a = Math.PI - deg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+      const r1 = R * s, r0 = r1 - (deg % 10 === 0 ? 0.0075 : (deg % 5 === 0 ? 0.0055 : 0.0035)) * s;
+      c.lineWidth = deg % 10 === 0 ? 2.6 : 1.6;
+      c.beginPath(); c.moveTo(cx + ca * r0, cy - sa * r0); c.lineTo(cx + ca * r1, cy - sa * r1); c.stroke();
+      if (deg % 10 === 0) c.fillText(String(deg), cx + ca * (r1 - 0.0135 * s), cy - sa * (r1 - 0.0135 * s));
+    }
+    c.lineWidth = 1.6; c.beginPath(); c.moveTo(cx, cy - 6); c.lineTo(cx, cy + 6); c.moveTo(cx - 6, cy); c.lineTo(cx + 6, cy); c.stroke();
+  }, { alpha: true });
+  const mat = new THREE.MeshPhysicalMaterial({ map: tex, transparent: true, depthWrite: false, roughness: 0.14, clearcoat: 0.7, side: THREE.DoubleSide });
+  const g = new THREE.Group(); scene.add(g); S.protractor = g;
+  const m = new THREE.Mesh(geo, mat); m.rotation.x = Math.PI / 2; m.renderOrder = 6; g.add(m);   // 半圆朝向物体一侧（+z）
+  g.userData.rest = { x: -0.19, z: 0.14, rot: 0.0 };
+  g.userData.pose = { ...g.userData.rest }; g.userData.target = { ...g.userData.rest };
+  S.setProtractor = (ox, oz, rot = 0) => { g.userData.target = { x: ox, z: oz, rot }; };
+  S.protractorRest = () => { g.userData.target = { ...g.userData.rest }; };
+}
+
+function buildPencil() {
+  const g = new THREE.Group(); scene.add(g); S.pencil = g;
+  const lead = new THREE.Mesh(new THREE.ConeGeometry(0.0011, 0.004, 12), M.graphite);
+  lead.rotation.x = Math.PI; lead.position.y = 0.002; g.add(lead);
+  const wood = new THREE.Mesh(new THREE.CylinderGeometry(0.0035, 0.0011, 0.014, 18), M.pencilWood);
+  wood.position.y = 0.011; wood.castShadow = true; g.add(wood);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.0036, 0.125, 6), M.pencilBody);
+  body.position.y = 0.0805; body.castShadow = true; g.add(body);
+  const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.0038, 0.0038, 0.008, 18), M.steel);
+  ferrule.position.y = 0.147; g.add(ferrule);
+  const eraser = new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.0036, 0.01, 18), M.eraser);
+  eraser.position.y = 0.156; g.add(eraser);
+  g.userData.rest = { x: 0.21, y: 0.0036, z: 0.165, rx: 0, rz: Math.PI / 2 };
+  g.userData.pose = { ...g.userData.rest }; g.userData.target = { ...g.userData.rest };
+  S.pencilTo = (x, z, lift = 0) => { g.userData.target = { x, y: 0.0018 + lift, z, rx: 0.32, rz: -0.42 }; };
+  S.pencilRest = () => { g.userData.target = { ...g.userData.rest }; };
+}
+
+function buildScreen() {
+  const g = new THREE.Group(); scene.add(g); S.screen = g;
+  const card = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.11, 0.0015), M.card);
+  card.position.y = 0.067; card.castShadow = true; card.receiveShadow = true; g.add(card);
+  const foot = new THREE.Mesh(new RoundedBoxGeometry(0.05, 0.012, 0.03, 2, 0.002), M.woodBlock);
+  foot.position.set(0, 0.006, -0.013); foot.castShadow = true; foot.receiveShadow = true; g.add(foot);
+  const clip = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.016, 0.007), M.steel);
+  clip.position.set(0, 0.017, -0.0045); g.add(clip);
+  g.add(makeContactShadow(0.035));
+  g.visible = false;
+}
+
+function buildAnnotations() {
+  // 名称标签
+  S.tagA = makeLabel('蜡烛 A（点燃）', { color: '#b91c1c', border: '#fca5a5', aspect: 4.6 }); scene.add(S.tagA);
+  S.tagB = makeLabel('蜡烛 B（未点燃）', { color: '#334155', border: '#cbd5e1', aspect: 4.6 }); scene.add(S.tagB);
+  S.tagMirror = makeLabel('玻璃板', { color: '#1d4ed8', border: '#b7cdf9', aspect: 3 }); scene.add(S.tagMirror);
+  S.tagU = makeLabel('', { color: '#b45309', border: '#fcd34d', aspect: 4.2 }); scene.add(S.tagU);
+  S.tagV = makeLabel('', { color: '#0f766e', border: '#99f6e4', aspect: 4.2 }); scene.add(S.tagV);
+  S.tagAng = makeLabel('', { color: '#6d28d9', border: '#ddd6fe', aspect: 4.2 }); scene.add(S.tagAng);
+  S.tagGhost = makeLabel('像 A′（虚像，辅助显示）', { color: '#0369a1', border: '#7dd3fc', aspect: 6.2, bg: 'rgba(240,249,255,.94)' }); scene.add(S.tagGhost);
+  S.tagScreen = makeLabel('光屏（像的位置）', { color: '#334155', border: '#cbd5e1', aspect: 5 }); scene.add(S.tagScreen);
+  S.tagEye = makeLabel('人眼', { color: '#0f172a', border: '#cbd5e1', aspect: 2.4, px: 26 }); scene.add(S.tagEye);
+  // 像的辅助虚线框：上下两个圆 + 4 条竖线（虚线），不遮挡蜡烛 B
+  const ghost = new THREE.Group(); scene.add(ghost); S.ghost = ghost;
+  const ghostMat = new THREE.LineDashedMaterial({ color: 0x38bdf8, dashSize: 0.006, gapSize: 0.004, transparent: true, opacity: 0.95 });
+  const ring = (y) => {
+    const g = new THREE.BufferGeometry().setFromPoints(Array.from({ length: 48 }, (_, i) => {
+      const a = i / 48 * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * CANDLE_R, y, Math.sin(a) * CANDLE_R);
+    }));
+    const l = new THREE.LineLoop(g, ghostMat); l.computeLineDistances(); l.layers.set(LAYER_NOREFLECT); ghost.add(l);
+  };
+  ring(0.0015); ring(CANDLE_H);
+  for (const a of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
+    const g = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(Math.cos(a) * CANDLE_R, 0.0015, Math.sin(a) * CANDLE_R),
+      new THREE.Vector3(Math.cos(a) * CANDLE_R, CANDLE_H, Math.sin(a) * CANDLE_R)]);
+    const l = new THREE.Line(g, ghostMat); l.computeLineDistances(); l.layers.set(LAYER_NOREFLECT); ghost.add(l);
+  }
+  ghost.visible = false;
+  // 光路图：入射光、反射光（实线带箭头）、反向延长线（虚线）、法线（虚线）
+  S.rays = {
+    inc: [new Seg(0xf59e0b, { width: 3 }), new Seg(0xf59e0b, { width: 3 })],
+    ref: [new Seg(0xfb7185, { width: 3 }), new Seg(0xfb7185, { width: 3 })],
+    ext: [new Seg(0x38bdf8, { width: 2.2, dashed: true }), new Seg(0x38bdf8, { width: 2.2, dashed: true })],
+    nor: new Seg(0x94a3b8, { width: 1.8, dashed: true, dash: 0.008, gap: 0.006 }),
+    arrows: [],
+  };
+  for (let i = 0; i < 4; i++) {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.0042, 0.014, 14), new THREE.MeshBasicMaterial({ color: i < 2 ? 0xf59e0b : 0xfb7185 }));
+    cone.layers.set(LAYER_NOREFLECT); cone.visible = false; scene.add(cone); S.rays.arrows.push(cone);
+  }
+  // 人眼模型
+  const eye = new THREE.Group(); scene.add(eye); S.eye = eye;
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.012, 24, 18), M.eyeWhite); eye.add(ball);
+  const iris = new THREE.Mesh(new THREE.CircleGeometry(0.0058, 20), M.eyeIris); iris.position.z = 0.0108; eye.add(iris);
+  const pupil = new THREE.Mesh(new THREE.CircleGeometry(0.0028, 16), M.eyePupil); pupil.position.z = 0.0112; eye.add(pupil);
+  eye.traverse((o) => o.layers.set(LAYER_NOREFLECT));
+  eye.visible = false;
+}
+
+function buildScene() {
+  S.waxGlowTex = canvasTexture(8, 128, (g, W, H) => {          // 蜡体透光：靠近烛焰处发暖光
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.16, '#9a9a9a'); gr.addColorStop(0.42, '#000000'); gr.addColorStop(1, '#000000');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  }, { srgb: true, aniso: false });
+  buildMaterials();
+  buildRoom();
+  buildPaper();
+  buildGlass();
+  S.candleA = makeCandle(true);
+  S.candleB = makeCandle(false);
+  buildRuler();
+  buildProtractor();
+  buildPencil();
+  buildScreen();
+  buildAnnotations();
+}
+
+
+/* ============================================================
+ * 4. 实验状态与物理模型
+ *    坐标：玻璃板前反射面在 z = 0 平面，物体一侧 z > 0，玻璃板后方 z < 0，
+ *    镜面沿 x 方向。倾角为 0 时物距 u = z_A，像点 = (x_A, 0, -z_A)。
+ * ============================================================ */
+const NAMES = ['A', 'B', 'C', 'D', 'E', 'F'];
+const SUB = ['₀', '₁', '₂', '₃', '₄', '₅'];
+const state = {
+  mode: 'size',
+  mirror: 'tea',            // tea 茶色玻璃板 | clear 透明玻璃板 | mirror 平面镜
+  thickness: 0.002,         // 玻璃板厚度（米）
+  tilt: 0,                  // 玻璃板倾角（度），绕底边 x 轴转动
+  bScale: 1,                // 蜡烛 B 的尺寸倍数
+  env: 'dark',              // dark | normal | bright
+  paper: 'plain',
+  lit: true,
+  a: { x: 0.05, z: 0.09 },  // 蜡烛 A（点燃）位置
+  b: { x: 0.05, z: -0.14 }, // 蜡烛 B（未点燃）位置
+  records: [],
+  screen: false,            // 是否在像的位置放了光屏（此时撤走蜡烛 B）
+  show: { rays: false, ghost: false, tags: true, dev: true },
+  mnFrac: 1,                // 直线 MN 画出的比例
+  vis: { glass: true, a: true, b: true },   // 自动演示里器材的出场
+  liftA: 0, liftGlass: 0, flameP: 1,
+  flow: { p: 0, playing: false, active: false, speed: 1, target: null, base: 0 },
+};
+const seq = [];             // 简单定时器：{ at: ms, fn }
+const later = (sec, fn) => seq.push({ at: performance.now() + sec * 1000, fn });
+const clearSeq = () => { seq.length = 0; };
+
+// 反射面（前表面 / 后表面）所在平面：n·x + c = 0
+function surfacePlane(which) {
+  const th = THREE.MathUtils.degToRad(state.tilt);
+  const n = new THREE.Vector3(0, -Math.sin(th), Math.cos(th));
+  const d = which === 'back' ? state.thickness : 0;
+  const p = new THREE.Vector3(0, d * Math.sin(th), -d * Math.cos(th));
+  return { n, p, c: -n.dot(p) };
+}
+function reflectPoint(pt, which = 'front') {
+  const pl = surfacePlane(which);
+  return pt.clone().addScaledVector(pl.n, -2 * (pl.n.dot(pt) + pl.c));
+}
+const flameTip = (c) => new THREE.Vector3(c.x, FLAME_BASE + 0.014, c.z);
+function imageOf(which = 'front') {
+  const base = reflectPoint(new THREE.Vector3(state.a.x, 0, state.a.z), which);
+  const tip = reflectPoint(flameTip(state.a), which);
+  return { base, tip };
+}
+function measure() {
+  const pl = surfacePlane('front');
+  const A = new THREE.Vector3(state.a.x, 0, state.a.z), B = new THREE.Vector3(state.b.x, 0, state.b.z);
+  const img = imageOf('front').base;
+  const u = Math.abs(pl.n.dot(A) + pl.c);                 // 物距：A 到镜面的垂直距离
+  const v = Math.abs(pl.n.dot(B) + pl.c);                 // B 到镜面的距离（与像重合时即像距）
+  const dev = Math.hypot(B.x - img.x, B.y - img.y, B.z - img.z);
+  const sizeOK = Math.abs(state.bScale - 1) < 0.01;
+  const level = dev <= 0.0015 && sizeOK ? 2 : (dev <= 0.005 && sizeOK ? 1 : 0);   // 2 完全重合 / 1 基本重合 / 0 未重合
+  const dx = img.x - A.x, dz = img.z - A.z;
+  const ang = Math.atan2(Math.abs(dz), Math.abs(dx)) * 180 / Math.PI;              // 连线与镜面 MN 的夹角（纸面投影）
+  return { u, v, dev, level, sizeOK, ang, img, dy: img.y };
+}
+// 物像连线与直线 MN 的交点 O
+function crossing(ax, az, bx, bz) {
+  const t = (0 - az) / (bz - az);
+  return { x: ax + t * (bx - ax), z: 0 };
+}
+const cm = (m) => (m * 100).toFixed(2);
+
+/* ============================================================
+ * 5. 记录纸上的铅笔标记（动态 Canvas）
+ * ============================================================ */
+function drawMarks() {
+  const tex = S.markTex, g = tex.userData.ctx, c = tex.userData.canvas, W = c.width, H = c.height;
+  g.clearRect(0, 0, W, H);
+  const pxm = W / PAPER_W;
+  const P = (x, z) => [(x + PAPER_W / 2) * pxm, (z + PAPER_D / 2) * pxm];
+  const ink = 'rgba(48,48,54,.9)';
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const stroke = (pts, w = 0.00062) => {
+    g.strokeStyle = 'rgba(48,48,54,.28)'; g.lineWidth = w * pxm * 2.2;
+    g.beginPath(); pts.forEach(([x, z], i) => { const [X, Y] = P(x, z); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke();
+    g.strokeStyle = ink; g.lineWidth = w * pxm;
+    g.beginPath(); pts.forEach(([x, z], i) => { const [X, Y] = P(x, z); i ? g.lineTo(X, Y) : g.moveTo(X, Y); }); g.stroke();
+  };
+  const dot = (x, z, r = 0.0011) => { const [X, Y] = P(x, z); g.fillStyle = ink; g.beginPath(); g.arc(X, Y, r * pxm, 0, 7); g.fill(); };
+  const text = (s, x, z, size = 0.0125) => {
+    const [X, Y] = P(x, z); g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = `600 ${Math.round(size * pxm)}px "Segoe UI","Microsoft YaHei",sans-serif`; g.fillText(s, X, Y);
+  };
+  const circle = (x, z) => {
+    const [X, Y] = P(x, z); g.strokeStyle = ink; g.lineWidth = 0.00062 * pxm;
+    g.beginPath(); g.arc(X, Y, CANDLE_R * pxm, 0, 7); g.stroke();
+  };
+  // 直线 MN（玻璃板前表面在纸上的位置）
+  if (state.mnFrac > 0) {
+    stroke([[-0.135, 0], [-0.135 + 0.27 * Math.min(1, state.mnFrac), 0]], 0.0007);
+    if (state.mnFrac >= 0.98) { text('M', -0.15, 0); text('N', 0.15, 0); }
+  }
+  state.records.forEach((r, i) => {
+    if (r.mA) { circle(r.ax, r.az); dot(r.ax, r.az); text(r.name, r.ax + CANDLE_R + 0.011, r.az); }
+    if (r.mB) { circle(r.bx, r.bz); dot(r.bx, r.bz); text(r.name + '′', r.bx - CANDLE_R - 0.013, r.bz); }
+    if (r.linked) {
+      stroke([[r.ax, r.az], [r.bx, r.bz]]);
+      const o = crossing(r.ax, r.az, r.bx, r.bz);
+      dot(o.x, 0, 0.0013);
+      text('O' + SUB[i % 6], o.x - 0.014, -0.013, 0.0115);
+    }
+  });
+  tex.needsUpdate = true;
+}
+
+
+/* ============================================================
+ * 6. 音效（Web Audio 合成，首次点击时创建）
+ * ============================================================ */
+let audioCtx = null, soundOn = true;
+function blip(freq = 760, dur = 0.07, type = 'sine', gain = 0.05) {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur);
+  } catch (e) { /* 无音频设备时忽略 */ }
+}
+
+/* ============================================================
+ * 7. 讲解文案、公式卡片、数据表
+ * ============================================================ */
+const TIPS = {
+  size: '在玻璃板另一侧移动<b>蜡烛 B</b>，从玻璃板前透过玻璃板观察，直到 B 与 A 的像<b>完全重合</b> → 像与物<b>大小相等</b>（等效替代法）',
+  dist: '标记物点与像点，用<b>刻度尺</b>测量物距 u 与像距 v；改变 A 的位置重复 3 次 → 像距与物距<b>相等</b>',
+  perp: '连接物点与像点，用<b>量角器</b>测量连线与镜面 MN 的夹角 → 物像连线与镜面<b>垂直</b>',
+  virtual: '撤去蜡烛 B，在像的位置放<b>光屏</b>，再从玻璃板<b>后面</b>直接观察光屏：<b>光屏上承接不到像</b> → 平面镜成<b>虚像</b>',
+  rays: '烛焰发出的光在玻璃板表面发生反射，反射光进入人眼；人眼逆着反射光看去，<b>反向延长线</b>相交于像点 A′（虚像）',
+};
+const FORMULAS = [
+  { id: 'f1', c: '#2563eb', title: '平面镜成像规律', tex: String.raw`\text{像与物关于镜面对称}`,
+    note: '像与物大小相等、到镜面距离相等、连线垂直于镜面。',
+    live: () => { const m = measure(); return `物点 A (${cm(state.a.x)}, ${cm(state.a.z)}) cm\n像点 A′ (${cm(m.img.x)}, ${cm(m.img.z)}) cm`; } },
+  { id: 'f2', c: '#0f766e', title: '像距等于物距', tex: String.raw`v = u`,
+    note: '像到镜面的距离等于物到镜面的距离（B 与像重合时，B 到镜面的距离就是像距）。',
+    live: () => { const m = measure(); return `u = ${cm(m.u)} cm\nB 到镜面 = ${cm(m.v)} cm${m.level === 2 ? '\n→ 像距 v = ' + cm(m.v) + ' cm，v = u ✓' : '\n（B 与像尚未完全重合）'}`; } },
+  { id: 'f3', c: '#d97706', title: '像与物等大', tex: String.raw`h' = h`,
+    note: '像的大小只由物体本身决定，与物到镜面的距离无关（走近镜子像"变大"是视角变化）。',
+    live: () => `h = ${cm(CANDLE_H * state.bScale)} cm（B 的高度）\nh′ = ${cm(CANDLE_H)} cm（A 的像的高度）${state.bScale === 1 ? ' → h′ = h ✓' : ' → 大小不同，无法完全重合'}` },
+  { id: 'f4', c: '#7c3aed', title: '物像连线垂直于镜面', tex: String.raw`AA' \perp MN`,
+    note: '物点与像点的连线和镜面垂直，夹角为 90°。',
+    live: () => `∠MOA = ${measure().ang.toFixed(1)}°` },
+  { id: 'f5', c: '#dc2626', title: '光的反射定律', tex: String.raw`r = i`,
+    note: '反射光线、入射光线和法线在同一平面内；反射角等于入射角。',
+    live: () => (state.show.rays ? `入射角 i = ${rayInfo.i.toFixed(1)}°，反射角 r = ${rayInfo.r.toFixed(1)}°` : '打开左栏"光路图"查看入射角与反射角') },
+  { id: 'f6', c: '#0284c7', title: '平面镜成虚像', tex: String.raw`\text{反射光线的反向延长线交于像点}`,
+    note: '实际光线并没有到达像点，所以像不能用光屏承接。',
+    live: () => (state.screen ? '光屏已放在像的位置：光屏上承接不到像 → 虚像 ✓' : '点击"放置光屏"验证像的虚实') },
+];
+const rayInfo = { i: 0, r: 0 };
+
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}${f.live ? `<div class="live" id="live-${f.id}"></div>` : ''}</div>`).join('');
+  katexReady.then((k) => {
+    if (!k) return;                                  // KaTeX 不可用时保留 TeX 源码作为兜底
+    for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留源码 */ } }
+  });
+}
+function updateLive() {
+  for (const f of FORMULAS) { if (!f.live) continue; const el = $(`live-${f.id}`), txt = f.live(); if (el && el.textContent !== txt) el.textContent = txt; }
+}
+
+let tableDirty = true;
+function renderTable() {
+  const body = $('data-body'), concl = $('data-concl');
+  if (!state.records.length) {
+    body.innerHTML = '<div class="empty">点击左栏"标记位置"记录物点与像点，再用刻度尺、量角器测量。<br>改变蜡烛 A 的位置重复 3 次，寻找普遍规律。</div>';
+    concl.innerHTML = ''; return;
+  }
+  const co = ['未重合', '基本重合', '完全重合'];
+  body.innerHTML = '<table><thead><tr><th>组</th><th>物距 u/cm</th><th>像距 v/cm</th><th>夹角</th><th>重合</th></tr></thead><tbody>' +
+    state.records.map((r) => `<tr><td>${r.name}–${r.name}′</td><td>${r.measured ? cm(r.u) : '—'}</td><td>${r.measured ? cm(r.v) : '—'}</td><td>${r.angled ? r.ang.toFixed(1) + '°' : '—'}</td><td>${co[r.level]}</td></tr>`).join('') + '</tbody></table>';
+  const n = state.records.filter((r) => r.measured).length, na = state.records.filter((r) => r.angled).length;
+  if (n >= 3) {
+    concl.innerHTML = `<div class="concl"><b>实验结论</b><br>① 像与物体的大小<b>相等</b>（B 与 A 的像完全重合）；<br>② 像到平面镜的距离<b>等于</b>物体到平面镜的距离（${n} 组数据 u = v）；<br>③ 像与物体的连线与平面镜<b>垂直</b>${na ? `（${na} 组夹角均为 90°）` : ''}；<br>④ 平面镜所成的像是<b>虚像</b>（光屏承接不到）。<br>多次改变物距重复实验，是为了<b>寻找普遍规律</b>，不是求平均值。</div>`;
+  } else if (n >= 1) {
+    concl.innerHTML = `<div class="concl">已测量 <b>${n}</b> 组：像距与物距相等。再改变蜡烛 A 的位置测 2 组以上，才能得出普遍规律。</div>`;
+  } else concl.innerHTML = '<div class="concl">已标记位置。点击"刻度尺测量"读出物距与像距，点击"量角器测角"读出夹角。</div>';
+}
+$('btn-csv').addEventListener('click', () => {
+  if (!state.records.length) return;
+  const co = ['未重合', '基本重合', '完全重合'];
+  const csv = '\uFEFF组别,物距u/cm,像距v/cm,连线与镜面夹角/°,是否重合\n' +
+    state.records.map((r) => [`${r.name}-${r.name}′`, r.measured ? cm(r.u) : '', r.measured ? cm(r.v) : '', r.angled ? r.ang.toFixed(1) : '', co[r.level]].join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = '探究平面镜成像的特点-实验数据.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+/* ============================================================
+ * 8. 原理与考点（教材、课标与中考高频考点整理）
+ * ============================================================ */
+$('tab-principle').innerHTML = `
+<h3>课标与教材要求</h3>
+<ul>
+<li><span class="tag">课标</span>《义务教育物理课程标准（2022 年版）》要求：<b>通过实验，探究平面镜成像时像与物的关系，知道平面镜成像的特点及应用</b>；本实验是课标规定的<b>学生必做实验</b>。</li>
+<li><span class="tag">教材</span>人教版八年级上册第四章第三节《平面镜成像》：在"光的反射"基础上，用玻璃板和两支蜡烛完成探究，是几何光学的核心实验。</li>
+<li><span class="tag">高中衔接</span>高中物理不再重复做这个实验，但把它作为<b>光的反射定律</b>的直接应用：反射角等于入射角、光路可逆、实像与虚像的判别，以及用"对称法"作平面镜成像光路图。</li>
+</ul>
+<h3>器材与"为什么这样选"</h3>
+<ul>
+<li><b>用玻璃板代替平面镜</b>：玻璃板既能反射成像又能透光，可以透过它看到后面的蜡烛 B，从而<b>确定像的位置</b>；平面镜不透光，看不到 B，无法找像。</li>
+<li><b>选薄玻璃板</b>：玻璃板前、后两个表面都会反射成像，厚玻璃板会出现<b>两个错开的像（重影）</b>，B 难以与像完全重合。</li>
+<li><b>两支完全相同的蜡烛</b>：用未点燃的 B 替代 A 的像（<b>等效替代法</b>），既确定像的位置，又<b>比较像与物的大小</b>。B 不能点燃，否则自身太亮，看不清 A 的像。</li>
+<li><b>较暗环境</b>：烛焰的像相对更亮、干扰光更少，像更清晰。</li>
+<li><b>玻璃板竖直放置</b>：若倾斜，像会偏高或偏低，B 在桌面上怎么移都无法与像完全重合。</li>
+<li><b>白纸 / 方格纸</b>：标记镜面位置和物、像位置；方格纸可直接比较物距和像距。</li>
+<li><b>刻度尺</b>：测量物距与像距；<b>量角器</b>：测量物像连线与镜面的夹角；<b>光屏</b>：检验像的虚实。</li>
+</ul>
+<h3>实验步骤（三个环节）</h3>
+<ul>
+<li>① 在纸上画直线 <b>MN</b>，把玻璃板竖直放在 MN 上；点燃蜡烛 A 放在玻璃板前，透过玻璃板观察 A 的像。</li>
+<li>② 在玻璃板另一侧移动蜡烛 B，直到看上去与 A 的像<b>完全重合</b>，用铅笔标出 A、A′。</li>
+<li>③ 改变 A 的位置重复实验，标出 B、B′，C、C′。</li>
+<li>④ 连接 AA′、BB′、CC′，与 MN 交于 O₁、O₂、O₃；用刻度尺测物距、像距，用量角器测夹角。</li>
+<li>⑤ 撤去 B，在像的位置放光屏，<b>直接观察光屏</b>（不透过玻璃板），检验像的虚实。</li>
+</ul>
+<h3>结论与物理方法</h3>
+<ul>
+<li>像与物体<b>大小相等</b>；像与物体到平面镜的距离<b>相等</b>；像与物体的连线与平面镜<b>垂直</b>；平面镜成<b>正立、等大的虚像</b>（像与物关于镜面对称）。</li>
+<li>方法：<b>等效替代法</b>（用 B 替代 A 的像）；<b>控制变量法</b>（只改变物距）；多次实验目的是<b>寻找普遍规律、避免偶然性</b>，不是求平均值。</li>
+<li>测量时读取的是<b>蜡烛底部中心</b>到镜面的距离，不是火焰顶部。</li>
+</ul>
+<h3>误差与异常分析</h3>
+<ul>
+<li>看到<b>两个像</b>：玻璃板太厚，两个反射面各成一个像 → 换薄玻璃板。</li>
+<li>B 与像<b>始终无法重合</b>：玻璃板没有与桌面垂直。</li>
+<li>像<b>很暗、看不清</b>：环境太亮、玻璃板反射太弱（可用茶色玻璃板）、物体未点燃。</li>
+<li>像的位置<b>偏大或偏小</b>：B 没有与像完全重合就做了标记；读数时没有从零刻度或镜面位置量起。</li>
+</ul>
+<h3>高频易错点</h3>
+<ul>
+<li>像的大小只取决于<b>物体本身</b>，与物距、镜面大小无关；人走近镜子觉得像变大，是<b>视角</b>变化。</li>
+<li><b>虚像不能呈现在光屏上</b>：虚像由反射光线的反向延长线会聚而成，实际光线没有到达像点。</li>
+<li>像与物<b>左右相反</b>（上下不颠倒），像与物关于镜面对称。</li>
+<li>观察像时，眼睛必须与物体在玻璃板<b>同一侧</b>，透过玻璃板观察；检验虚实时要从另一侧直接看光屏。</li>
+<li>作图规范：实际光线画<b>实线并标箭头</b>，反向延长线、法线画<b>虚线</b>，虚像用虚线表示。</li>
+</ul>
+<h3>典型例题</h3>
+<div class="q"><div class="qq">1.（2025·江苏连云港）物体在平面镜中像的大小取决于（　）<br>A. 平面镜的大小　B. 平面镜的厚度　C. 物体本身的大小　D. 物体到平面镜的距离</div><div class="aa">答案：C。平面镜成等大的像，像的大小只由物体本身决定。</div></div>
+<div class="q"><div class="qq">2. 在"探究平面镜成像特点"实验中：(1) 应选较____（厚/薄）的玻璃板竖立在水平桌面上；(2) 把与 A 完全相同的蜡烛 B 放在像的位置，观察到 B 与像完全重合，说明像与物____；(3) 将光屏放到像的位置，不能在光屏上观察到像，说明所成的像是____像；(4) 用方格纸替代白纸，更方便探究像与物的____关系。</div><div class="aa">答案：(1) 薄；(2) 大小相等；(3) 虚；(4) 位置。</div></div>
+<div class="q"><div class="qq">3. 多次改变点燃蜡烛到玻璃板的距离进行实验，目的是什么？</div><div class="aa">答案：避免实验结论的偶然性，寻找普遍规律（不能答"求平均值减小误差"）。</div></div>
+`;
+
+/* ============================================================
+ * 9. 界面交互
+ * ============================================================ */
+function opHint(html, warn = false) { const el = $('op-hint'); el.innerHTML = html; el.classList.toggle('warn', warn); }
+function syncPosUI() {
+  const set = (id, m) => { $(id).value = (m * 100).toFixed(1); $(id + '-out').textContent = (m * 100).toFixed(1) + ' cm'; };
+  set('p-u', state.a.z); set('p-ax', state.a.x); set('p-v', -state.b.z); set('p-bx', state.b.x);
+}
+function paramHint() {
+  const h = [];
+  if (state.mirror === 'mirror') h.push('<b>平面镜不透光</b>：看不到镜后的蜡烛 B，无法确定像的位置，所以实验要用<b>玻璃板</b>。');
+  else if (state.mirror === 'clear') h.push('透明玻璃板反射弱，像较暗；<b>茶色玻璃板</b>反射较强，像更清晰。');
+  if (state.mirror !== 'mirror' && state.thickness >= 0.005) h.push('玻璃板<b>较厚</b>：前后两个反射面各成一个像，出现<b>重影</b>，B 难以与像完全重合 → 应选<b>薄玻璃板</b>。');
+  if (Math.abs(state.tilt) > 0.3) h.push('玻璃板<b>不垂直</b>桌面：像偏高或偏低，蜡烛 B 无论怎样移动都无法与像完全重合。');
+  if (state.bScale !== 1) h.push('蜡烛 B 与 A <b>不相同</b>：无法完全重合 → 用相同蜡烛是为了<b>比较像与物的大小</b>。');
+  if (state.env === 'bright') h.push('环境<b>太亮</b>：烛焰的像被环境光冲淡，应在<b>较暗</b>的环境中进行。');
+  if (!state.lit) h.push('蜡烛 A <b>未点燃</b>：像很暗，不便观察；点燃是为了让像更亮。');
+  const ok = !h.length;
+  if (ok) h.push('器材状态正常：<b>薄玻璃板、竖直放置、两支相同的蜡烛、较暗环境</b>，可以开始实验。');
+  $('param-hint').innerHTML = h.join('<br>');
+  $('param-hint').classList.toggle('warn', !ok);
+}
+function setMode(m) {
+  state.mode = m;
+  document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('active', b.dataset.mode === m));
+  $('mode-tip').innerHTML = TIPS[m];
+  state.show.rays = m === 'rays'; $('show-rays').checked = state.show.rays;
+  if (m === 'virtual' && !state.screen) toggleScreen(true);
+  if (m !== 'virtual' && state.screen) toggleScreen(false);
+  if (m === 'virtual') setCam('behind');
+  if (m === 'rays') setCam('observer');
+  if (m === 'size' || m === 'dist' || m === 'perp') setCam('oblique');
+  tableDirty = true;
+}
+function distToMirror(x, z) { const pl = surfacePlane('front'); return Math.abs(pl.n.x * x + pl.n.z * z + pl.c); }
+
+function addRecord() {
+  if (state.records.length >= 6) { opHint('最多记录 6 组，请先点击"清空记录"。', true); return; }
+  const m = measure();
+  const r = { name: NAMES[state.records.length], ax: state.a.x, az: state.a.z, bx: state.b.x, bz: state.b.z, u: m.u, v: m.v, ang: m.ang, level: m.level, mA: true, mB: true, linked: false, measured: false, angled: false };
+  state.records.push(r); drawMarks(); tableDirty = true; blip(700, 0.05);
+  clearSeq(); S.pencilTo(r.ax, r.az); later(0.6, () => S.pencilTo(r.bx, r.bz)); later(1.25, S.pencilRest);
+  opHint(m.level === 2
+    ? `已标记 <b>${r.name}</b>、<b>${r.name}′</b>：蜡烛 B 与像完全重合，<b>像的位置就是 B 所在的位置</b>，像与物大小相等。`
+    : `已标记 <b>${r.name}</b>、<b>${r.name}′</b>。注意：B 与像<b>尚未完全重合</b>（偏差 ${cm(m.dev)} cm），像的位置可能不准。`, m.level !== 2);
+}
+function linkRecords() {
+  if (!state.records.length) { opHint('请先"标记位置"，再连接物点与像点。', true); return; }
+  state.records.forEach((r) => { r.linked = true; }); drawMarks(); tableDirty = true; blip(520, 0.08);
+  opHint('已连接物点与像点：连线与直线 MN 的交点为 O，量角器就放在 O 点测量夹角。');
+}
+function measureRecord() {
+  const r = state.records[state.records.length - 1];
+  if (!r) { opHint('请先"标记位置"，再用刻度尺测量物距和像距。', true); return; }
+  clearSeq();
+  const o = crossing(r.ax, r.az, r.bx, r.bz);
+  const d1 = new THREE.Vector2(r.ax - o.x, r.az - o.z).normalize(), d2 = new THREE.Vector2(r.bx - o.x, r.bz - o.z).normalize();
+  const u = distToMirror(r.ax, r.az), v = distToMirror(r.bx, r.bz);
+  S.setRuler(o.x, o.z, d1.x, d1.y);
+  S.tagU.userData.set(`u = ${cm(u)} cm`); S.tagU.position.set((o.x + r.ax) / 2 + 0.035, 0.03, (r.az) / 2); S.tagU.visible = true;
+  later(1.1, () => {
+    S.setRuler(o.x, o.z, d2.x, d2.y);
+    S.tagV.userData.set(`v = ${cm(v)} cm`); S.tagV.position.set((o.x + r.bx) / 2 - 0.035, 0.03, (r.bz) / 2); S.tagV.visible = true;
+  });
+  later(2.2, () => { r.u = u; r.v = v; r.measured = true; tableDirty = true; blip(880, 0.06); S.rulerRest(); });
+  later(3.4, () => { S.tagU.userData.set(''); S.tagV.userData.set(''); });
+  opHint(`刻度尺零刻度对准镜面 MN：读出物距 <b>u = ${cm(u)} cm</b>，像距 <b>v = ${cm(v)} cm</b>${Math.abs(u - v) < 0.0005 ? '，两者相等。' : '，两者不相等（B 与像未完全重合）。'}`);
+}
+function angleRecord() {
+  const i = state.records.length - 1, r = state.records[i];
+  if (!r) { opHint('请先"标记位置"，再用量角器测量夹角。', true); return; }
+  clearSeq();
+  const o = crossing(r.ax, r.az, r.bx, r.bz);
+  const ang = measure().ang;
+  S.setProtractor(o.x, o.z, 0);
+  S.tagAng.userData.set(`∠MO${SUB[i % 6]}${r.name} = ${ang.toFixed(1)}°`); S.tagAng.position.set(o.x - 0.05, 0.035, 0.035); S.tagAng.visible = true;
+  later(1.3, () => { r.ang = ang; r.angled = true; tableDirty = true; blip(980, 0.06); });
+  later(2.8, () => { S.protractorRest(); S.tagAng.userData.set(''); });
+  opHint(`量角器零刻度线与直线 MN 重合：物像连线与镜面的夹角 <b>${ang.toFixed(1)}°</b> → 连线与镜面垂直。`);
+}
+function toggleScreen(force) {
+  state.screen = force !== undefined ? force : !state.screen;
+  $('btn-screen').classList.toggle('on', state.screen);
+  $('btn-screen').textContent = state.screen ? '撤去光屏' : '放置光屏';
+  if (state.screen) { clearSeq(); S.rulerRest(); S.protractorRest(); opHint('已在<b>像的位置</b>放上光屏并撤走蜡烛 B。请切换到"屏后"视角<b>直接观察光屏</b>：光屏上没有蜡烛的像 → 平面镜成虚像。'); }
+  else opHint('已撤去光屏，蜡烛 B 回到原位。');
+}
+function snapB() {
+  const img = imageOf('front').base;
+  state.b.x = clamp(img.x, -X_LIM, X_LIM); state.b.z = clamp(img.z, -Z_MAX, -Z_MIN);
+  syncPosUI(); userTouch(); blip(660, 0.06);
+  opHint('蜡烛 B 已移到像的位置：从玻璃板前透过玻璃板观察，B 与 A 的像完全重合。');
+}
+
+function buildUI() {
+  // —— 位置滑块 ——
+  const pos = (id, fn) => $(id).addEventListener('input', (e) => { fn(+e.target.value / 100); syncPosUI(); userTouch(); });
+  pos('p-u', (v) => { state.a.z = clamp(v, Z_MIN, Z_MAX); });
+  pos('p-ax', (v) => { state.a.x = clamp(v, -X_LIM, X_LIM); });
+  pos('p-v', (v) => { state.b.z = -clamp(v, Z_MIN, Z_MAX); });
+  pos('p-bx', (v) => { state.b.x = clamp(v, -X_LIM, X_LIM); });
+  // —— 器材参数 ——
+  const param = (id, fn) => $(id).addEventListener('change', (e) => { fn(e.target.value); userTouch(); paramHint(); });
+  param('p-mirror', (v) => { state.mirror = v; S.applyGlass(); });
+  param('p-thick', (v) => { state.thickness = +v; S.applyGlass(); });
+  param('p-bsize', (v) => { state.bScale = +v; });
+  param('p-env', (v) => { state.env = v; });
+  param('p-paper', (v) => { state.paper = v; S.paperMat.map = S.paperTex[v]; S.paperMat.needsUpdate = true; });
+  $('p-tilt').addEventListener('input', (e) => { state.tilt = +e.target.value; $('p-tilt-out').textContent = state.tilt.toFixed(1) + '°'; S.applyGlass(); userTouch(); paramHint(); });
+  $('p-lit').addEventListener('change', (e) => { state.lit = e.target.checked; userTouch(); paramHint(); });
+  // —— 显示开关 ——
+  $('show-rays').addEventListener('change', (e) => { state.show.rays = e.target.checked; });
+  $('show-ghost').addEventListener('change', (e) => { state.show.ghost = e.target.checked; });
+  $('show-tags').addEventListener('change', (e) => { state.show.tags = e.target.checked; });
+  $('show-dev').addEventListener('change', (e) => { state.show.dev = e.target.checked; });
+  // —— 操作按钮 ——
+  $('btn-mark').addEventListener('click', () => { userTouch(); addRecord(); });
+  $('btn-link').addEventListener('click', () => { userTouch(); linkRecords(); });
+  $('btn-measure').addEventListener('click', () => { userTouch(); measureRecord(); });
+  $('btn-angle').addEventListener('click', () => { userTouch(); angleRecord(); });
+  $('btn-screen').addEventListener('click', () => { userTouch(); toggleScreen(); });
+  $('btn-snap').addEventListener('click', snapB);
+  $('btn-clear').addEventListener('click', () => { userTouch(); state.records = []; drawMarks(); tableDirty = true; S.rulerRest(); S.protractorRest(); opHint('已清空记录，可以重新开始实验。'); });
+  // —— 环节切换 ——
+  document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => { userTouch(); setMode(b.dataset.mode); }));
+  // —— 标签页 ——
+  $('tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+    for (const name of ['formula', 'data', 'principle']) $(`tab-${name}`).hidden = name !== b.dataset.tab;
+    if (b.dataset.tab === 'data') tableDirty = true;
+  });
+  // —— 面板显隐 / 演示模式 ——
+  const app = $('app');
+  const setPanels = (left, right) => {
+    app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+    $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+    const present = !left && !right;
+    $('btn-present').classList.toggle('on', present);
+    $('btn-present').textContent = present ? '退出演示' : '演示模式';
+  };
+  let panelMemo = [true, true];
+  $('btn-left').addEventListener('click', () => setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')));
+  $('btn-right').addEventListener('click', () => setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')));
+  $('btn-present').addEventListener('click', () => {
+    const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+    if (present) setPanels(panelMemo[0], panelMemo[1]);
+    else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+  });
+  if (window.innerWidth < 860) setPanels(false, false); else if (window.innerWidth < 1180) setPanels(true, false);
+  $('btn-sound').addEventListener('click', () => { soundOn = !soundOn; $('btn-sound').classList.toggle('on', soundOn); if (soundOn) blip(880, 0.05); });
+  // —— 视角 ——
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+  canvas.addEventListener('pointerdown', () => { camAnim = null; });
+  // —— 拖动蜡烛 / 光屏 ——
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(), planeY = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hit = new THREE.Vector3();
+  const proxy = (r, h) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 16), new THREE.MeshBasicMaterial({ visible: false })); m.position.y = h / 2; return m; };
+  S.candleA.proxy = proxy(CANDLE_R * 1.15, CANDLE_H + 0.02); S.candleA.group.add(S.candleA.proxy);
+  S.candleB.proxy = proxy(CANDLE_R * 1.15, CANDLE_H + 0.02); S.candleB.group.add(S.candleB.proxy);
+  S.screen.proxy = proxy(0.05, 0.12); S.screen.add(S.screen.proxy);
+  const pick = (ev) => {
+    const rect = canvas.getBoundingClientRect();
+    ptr.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1; ptr.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+    ray.setFromCamera(ptr, camera);
+    const targets = state.screen ? [S.screen.proxy] : [S.candleA.proxy, S.candleB.proxy];
+    const hits = ray.intersectObjects(targets, false);
+    if (!hits.length) return null;
+    return hits[0].object === S.candleA.proxy ? 'a' : (hits[0].object === S.candleB.proxy ? 'b' : 'screen');
+  };
+  let drag = null;
+  const place = (ev) => {
+    const rect = canvas.getBoundingClientRect();
+    ptr.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1; ptr.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
+    ray.setFromCamera(ptr, camera);
+    if (!ray.ray.intersectPlane(planeY, hit)) return null;
+    return hit;
+  };
+  canvas.addEventListener('pointerdown', (ev) => {
+    const which = pick(ev); if (!which) return;
+    const p = place(ev); if (!p) return;
+    const cur = which === 'a' ? state.a : state.b;
+    drag = { which, dx: cur.x - p.x, dz: cur.z - p.z };
+    controls.enabled = false; canvas.setPointerCapture(ev.pointerId); canvas.style.cursor = 'grabbing';
+    userTouch();
+  });
+  canvas.addEventListener('pointermove', (ev) => {
+    if (!drag) { canvas.style.cursor = pick(ev) ? 'grab' : ''; return; }
+    const p = place(ev); if (!p) return;
+    if (drag.which === 'a') { state.a.x = clamp(p.x + drag.dx, -X_LIM, X_LIM); state.a.z = clamp(p.z + drag.dz, Z_MIN, Z_MAX); }
+    else { state.b.x = clamp(p.x + drag.dx, -X_LIM, X_LIM); state.b.z = clamp(p.z + drag.dz, -Z_MAX, -Z_MIN); }
+    syncPosUI();
+  });
+  const endDrag = (ev) => { if (!drag) return; drag = null; controls.enabled = true; canvas.style.cursor = ''; try { canvas.releasePointerCapture(ev.pointerId); } catch (e) { /* 忽略 */ } };
+  canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+  window.addEventListener('keydown', (e) => {
+    const tag = e.target.tagName;
+    if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+    if (e.code === 'Space') { e.preventDefault(); toggleFlow(); }
+    else if (e.key === 'r' || e.key === 'R') resetAll();
+    else if (e.key === 'ArrowRight') { e.preventDefault(); stepFlow(); }
+  });
+}
+
+
+/* ============================================================
+ * 10. 自动演示：把整个实验流程做成一条可拖动的时间轴
+ *     任意时刻的画面只由进度 p（秒）决定，所以可以暂停、单步、回看。
+ * ============================================================ */
+const FLOW = [
+  { id: 'paper', name: '铺白纸，画直线 MN，把玻璃板竖直放在 MN 上', dur: 4.0 },
+  { id: 'lightA', name: '点燃蜡烛 A，放在玻璃板前', dur: 3.2 },
+  { id: 'moveB1', name: '在另一侧移动蜡烛 B，直到与 A 的像完全重合', dur: 5.0 },
+  { id: 'markA', name: '用铅笔标记物点 A 与像点 A′', dur: 3.0 },
+  { id: 'pos2', name: '改变蜡烛 A 的位置（第二次实验）', dur: 4.0 },
+  { id: 'moveB2', name: '移动蜡烛 B，直到与像完全重合', dur: 4.5 },
+  { id: 'markB', name: '标记物点 B 与像点 B′', dur: 2.6 },
+  { id: 'pos3', name: '再次改变蜡烛 A 的位置（第三次实验）', dur: 4.0 },
+  { id: 'moveB3', name: '移动蜡烛 B，直到与像完全重合', dur: 4.5 },
+  { id: 'markC', name: '标记物点 C 与像点 C′', dur: 2.6 },
+  { id: 'link', name: '用直尺连接 AA′、BB′、CC′，与 MN 交于 O₁、O₂、O₃', dur: 4.2 },
+  { id: 'measure', name: '用刻度尺测量物距与像距', dur: 7.2 },
+  { id: 'angle', name: '用量角器测量物像连线与镜面的夹角', dur: 5.6 },
+  { id: 'concl', name: '分析数据，得出平面镜成像的特点', dur: 4.0 },
+];
+const FLOW_TOTAL = FLOW.reduce((s, f) => s + f.dur, 0);
+const FLOW_POS = [{ x: 0.05, z: 0.09 }, { x: 0.0, z: 0.13 }, { x: -0.05, z: 0.17 }];   // 物距 9 / 13 / 17 cm
+const FLOW_B0 = { x: 0.07, z: -0.15 };
+const FLOW_START = [3, 6, 9];
+
+function flowAt(p) {
+  let acc = 0;
+  for (let i = 0; i < FLOW.length; i++) {
+    const f = FLOW[i];
+    if (p <= acc + f.dur || i === FLOW.length - 1) return { i, k: clamp((p - acc) / f.dur, 0, 1) };
+    acc += f.dur;
+  }
+  return { i: FLOW.length - 1, k: 1 };
+}
+const mix2 = (a, b, k) => ({ x: lerp(a.x, b.x, k), z: lerp(a.z, b.z, k) });
+function flowRecords(p) {
+  const { i, k } = flowAt(p), recs = [];
+  for (let j = 0; j < 3; j++) {
+    if (i < FLOW_START[j]) continue;
+    const kk = i === FLOW_START[j] ? k : 1;
+    const pos = FLOW_POS[j], img = reflectPoint(new THREE.Vector3(pos.x, 0, pos.z), 'front');
+    recs.push({
+      name: NAMES[j], ax: pos.x, az: pos.z, bx: img.x, bz: img.z, u: pos.z, v: Math.abs(img.z), ang: 90, level: 2,
+      mA: kk >= 0.45, mB: kk >= 0.85,
+      linked: i > 10 || (i === 10 && k >= j * 0.3 + 0.08),
+      measured: i > 11 || (i === 11 && k >= (j * 2 + 1) / 6 + 0.1),
+      angled: i > 12 || (i === 12 && k >= j / 3 + 0.14),
+    });
+  }
+  return recs;
+}
+function syncParamUI() {
+  $('p-mirror').value = state.mirror; $('p-thick').value = String(state.thickness);
+  $('p-tilt').value = state.tilt; $('p-tilt-out').textContent = state.tilt.toFixed(1) + '°';
+  $('p-bsize').value = String(state.bScale); $('p-env').value = state.env; $('p-paper').value = state.paper;
+  $('p-lit').checked = state.lit;
+  S.paperMat.map = S.paperTex[state.paper];
+}
+function applyFlow(p) {
+  const { i, k } = flowAt(p), f = FLOW[i];
+  const P = FLOW_POS, B0 = FLOW_B0;
+  const I = P.map((q) => { const v = reflectPoint(new THREE.Vector3(q.x, 0, q.z), 'front'); return { x: v.x, z: v.z }; });
+  // 器材恢复标准状态
+  state.mirror = 'tea'; state.thickness = 0.002; state.tilt = 0; state.bScale = 1; state.env = 'dark'; state.paper = 'plain';
+  state.lit = true; state.screen = false; state.show.rays = false; $('show-rays').checked = false;
+  if (state.mode !== 'size') { state.mode = 'size'; document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('active', b.dataset.mode === 'size')); }
+  $('btn-screen').classList.remove('on'); $('btn-screen').textContent = '放置光屏';
+  S.applyGlass(); syncParamUI(); paramHint();
+  // 直线 MN 与玻璃板
+  state.mnFrac = i === 0 ? clamp(k / 0.5, 0, 1) : 1;
+  state.vis.glass = i > 0 || k >= 0.5;
+  state.liftGlass = i === 0 ? (1 - ease((k - 0.5) / 0.5)) * 0.16 : 0;
+  // 蜡烛 A
+  state.vis.a = i >= 1;
+  if (state.vis.a) {
+    let q = P[0];
+    if (i === 4) q = mix2(P[0], P[1], ease(k));
+    else if (i === 5 || i === 6) q = P[1];
+    else if (i === 7) q = mix2(P[1], P[2], ease(k));
+    else if (i >= 8) q = P[2];
+    state.a.x = q.x; state.a.z = q.z;
+    state.liftA = i === 1 ? (1 - ease(k / 0.55)) * 0.14 : 0;
+    state.flameP = i === 1 ? clamp((k - 0.6) / 0.25, 0, 1) : 1;
+  }
+  // 蜡烛 B
+  state.vis.b = i >= 2;
+  if (state.vis.b) {
+    let q;
+    if (i === 2) q = mix2(B0, I[0], ease(k));
+    else if (i <= 4) q = I[0];
+    else if (i === 5) q = mix2(I[0], I[1], ease(k));
+    else if (i <= 7) q = I[1];
+    else if (i === 8) q = mix2(I[1], I[2], ease(k));
+    else q = I[2];
+    state.b.x = q.x; state.b.z = q.z;
+  }
+  // 记录（由进度推导，保证可回看）
+  state.records = flowRecords(p);
+  // 刻度尺 / 量角器 / 铅笔 / 读数标签
+  S.rulerRest(); S.protractorRest(); S.pencilRest();
+  S.tagU.userData.set(''); S.tagV.userData.set(''); S.tagAng.userData.set('');
+  const recs = state.records;
+  if (i === 0 && k < 0.5) { S.setRuler(-0.135, 0, 1, 0); S.pencilTo(-0.135 + 0.27 * state.mnFrac, 0); }
+  if (i === 3 || i === 6 || i === 9) {
+    const j = FLOW_START.indexOf(i), r = recs[j];
+    if (r) S.pencilTo(k < 0.5 ? r.ax : r.bx, k < 0.5 ? r.az : r.bz, 0.003 * Math.abs(Math.sin(k * 18)));
+  }
+  if (i === 10) {
+    const j = Math.min(2, Math.floor(k / 0.34)), r = recs[j];
+    if (r) {
+      const d = new THREE.Vector2(r.bx - r.ax, r.bz - r.az).normalize(), kk = clamp((k - j * 0.34) / 0.34, 0, 1);
+      S.setRuler(r.ax, r.az, d.x, d.y);
+      S.pencilTo(r.ax + (r.bx - r.ax) * kk, r.az + (r.bz - r.az) * kk);
+    }
+  }
+  if (i === 11) {
+    const ph = Math.min(5, Math.floor(k * 6)), j = Math.floor(ph / 2), side = ph % 2, r = recs[j];
+    if (r) {
+      const o = crossing(r.ax, r.az, r.bx, r.bz);
+      if (side === 0) {
+        const d = new THREE.Vector2(r.ax - o.x, r.az).normalize();
+        S.setRuler(o.x, o.z, d.x, d.y);
+        S.tagU.userData.set(`u = ${cm(r.u)} cm`); S.tagU.position.set((o.x + r.ax) / 2 + 0.04, 0.03, r.az / 2);
+      } else {
+        const d = new THREE.Vector2(r.bx - o.x, r.bz).normalize();
+        S.setRuler(o.x, o.z, d.x, d.y);
+        S.tagV.userData.set(`v = ${cm(r.v)} cm`); S.tagV.position.set((o.x + r.bx) / 2 - 0.04, 0.03, r.bz / 2);
+      }
+    }
+  }
+  if (i === 12) {
+    const j = Math.min(2, Math.floor(k * 3)), r = recs[j];
+    if (r) {
+      const o = crossing(r.ax, r.az, r.bx, r.bz);
+      S.setProtractor(o.x, o.z, 0);
+      S.tagAng.userData.set(`∠MO${SUB[j + 1]}${r.name} = ${r.ang.toFixed(1)}°`); S.tagAng.position.set(o.x - 0.055, 0.035, 0.04);
+    }
+  }
+  if (i === 13) { S.rulerRest(); S.protractorRest(); }
+  $('mode-tip').innerHTML = i === 13
+    ? '<b>结论</b>：① 像与物<b>大小相等</b>；② 像距<b>等于</b>物距（9.00/13.00/17.00 cm）；③ 物像连线与镜面<b>垂直</b>（90°）；④ 平面镜成<b>虚像</b>'
+    : `<b>自动演示 ${i + 1}/${FLOW.length}</b>　${f.name}`;
+  syncPosUI();
+  tableDirty = true;
+}
+
+function updatePlayBtn() {
+  const b = $('btn-play'), fl = state.flow;
+  b.classList.toggle('paused', fl.active && fl.playing);
+  b.textContent = fl.active && fl.playing ? '暂停' : (fl.active && fl.p < FLOW_TOTAL - 0.01 ? '继续演示' : (fl.p >= FLOW_TOTAL - 0.01 ? '重新演示' : '自动演示'));
+}
+function stopFlow() {
+  state.flow.active = false; state.flow.playing = false; state.flow.target = null;
+  state.vis.glass = state.vis.a = state.vis.b = true; state.liftA = 0; state.liftGlass = 0;
+  state.flameP = state.lit ? 1 : 0; state.mnFrac = 1;
+  syncParamUI(); paramHint(); syncPosUI();
+  $('mode-tip').innerHTML = TIPS[state.mode];
+  updatePlayBtn(); tableDirty = true;
+}
+function startFlow() {
+  clearSeq();
+  state.flow.active = true; state.flow.p = 0; state.flow.playing = true; state.flow.target = null;
+  setCam('oblique'); updatePlayBtn();
+}
+function userTouch() { if (state.flow.active) stopFlow(); }
+function toggleFlow() {
+  const fl = state.flow;
+  if (fl.active && fl.playing) { fl.playing = false; updatePlayBtn(); return; }
+  if (fl.active && fl.p < FLOW_TOTAL - 0.01) { fl.playing = true; updatePlayBtn(); return; }
+  startFlow();
+}
+function stepFlow() {
+  const fl = state.flow;
+  if (!fl.active) { startFlow(); }
+  const { i } = flowAt(fl.p);
+  fl.target = Math.min(FLOW.slice(0, i + 1).reduce((s, f) => s + f.dur, 0), FLOW_TOTAL);
+  fl.playing = true; updatePlayBtn();
+}
+function resetAll() {
+  clearSeq(); stopFlow();
+  state.flow.p = 0; state.records = [];
+  state.mirror = 'tea'; state.thickness = 0.002; state.tilt = 0; state.bScale = 1; state.env = 'dark'; state.paper = 'plain'; state.lit = true;
+  state.a.x = 0.05; state.a.z = 0.09; state.b.x = 0.05; state.b.z = -0.14;
+  state.show.rays = false; $('show-rays').checked = false;
+  if (state.screen) toggleScreen(false);
+  S.applyGlass(); S.rulerRest(); S.protractorRest(); S.pencilRest();
+  S.tagU.userData.set(''); S.tagV.userData.set(''); S.tagAng.userData.set('');
+  syncParamUI(); paramHint(); syncPosUI(); drawMarks(); tableDirty = true;
+  opHint('已重置。拖动蜡烛或用滑块调节位置，从"环节①"开始探究。');
+  setCam('oblique');
+}
+function buildFlowUI() {
+  $('btn-play').addEventListener('click', toggleFlow);
+  $('btn-reset').addEventListener('click', resetAll);
+  $('btn-step').addEventListener('click', stepFlow);
+  $('speed').addEventListener('change', (e) => { state.flow.speed = +e.target.value; });
+  $('time').addEventListener('input', (e) => {
+    clearSeq();
+    state.flow.active = true; state.flow.playing = false; state.flow.target = null;
+    state.flow.p = +e.target.value / 1000 * FLOW_TOTAL;
+    updatePlayBtn();
+  });
+}
+
+
+/* ============================================================
+ * 12. 场景同步：把状态画到场景上
+ * ============================================================ */
+const ENV = {
+  dark: { env: 0.14, key: 0.45, fill: 0.08, flame: 1.0 },     // 较暗：烛焰的像最清晰
+  normal: { env: 0.42, key: 1.25, fill: 0.32, flame: 0.8 },
+  bright: { env: 0.9, key: 2.9, fill: 0.8, flame: 0.5 },       // 明亮：像被环境光冲淡
+};
+const envCur = { ...ENV.dark };
+let flick = 1;
+function dampPose(obj, k) {
+  const p = obj.userData.pose, t = obj.userData.target;
+  p.x += (t.x - p.x) * k; p.z += (t.z - p.z) * k; p.rot += (t.rot - p.rot) * k;
+  if (t.y !== undefined) {
+    p.y += (t.y - p.y) * k; p.rx += (t.rx - p.rx) * k; p.rz += (t.rz - p.rz) * k;
+    obj.position.set(p.x, p.y, p.z); obj.rotation.set(p.rx, 0, p.rz);
+  } else { obj.position.set(p.x, 0.0014, p.z); obj.rotation.y = p.rot; }
+}
+function syncScene(dt, now) {
+  const k = 1 - Math.exp(-dt * 9), tt = now / 1000;
+  const e = ENV[state.env];
+  envCur.env += (e.env - envCur.env) * k; envCur.key += (e.key - envCur.key) * k; envCur.fill += (e.fill - envCur.fill) * k; envCur.flame += (e.flame - envCur.flame) * k;
+  scene.environmentIntensity = envCur.env; key.intensity = envCur.key; fill.intensity = envCur.fill;
+  flick = 0.93 + 0.05 * Math.sin(tt * 11.3) + 0.03 * Math.sin(tt * 23.7 + 1.3);
+  // 玻璃板
+  S.glass.visible = state.vis.glass; S.glass.position.y = state.liftGlass;
+  // 蜡烛 A（点燃）
+  S.candleA.group.visible = state.vis.a;
+  S.candleA.group.position.set(state.a.x, state.liftA, state.a.z);
+  S.candleA.shadow.material.opacity = clamp(1 - state.liftA / 0.04, 0, 1);
+  S.candleA.setLit(state.vis.a ? state.flameP * envCur.flame : 0, flick);
+  S.candleA.flame.material.uniforms.uTime.value = tt;
+  // 蜡烛 B（未点燃，放光屏时撤走）
+  S.candleB.group.visible = state.vis.b && !state.screen;
+  S.candleB.group.position.set(state.b.x, 0, state.b.z);
+  S.candleB.group.scale.setScalar(state.bScale);
+  // 光屏：放在像的位置
+  S.screen.visible = state.screen;
+  if (state.screen) { const img = imageOf('front').base; S.screen.position.set(img.x, 0, img.z); }
+  // 像的辅助虚线框
+  S.ghost.visible = state.show.ghost;
+  if (state.show.ghost) S.ghost.position.copy(imageOf('front').base);
+  // 名称标签
+  const tg = state.show.tags;
+  S.tagA.userData.set(tg && state.vis.a ? (state.flameP > 0.5 ? '蜡烛 A（点燃）' : '蜡烛 A（未点燃）') : '');
+  S.tagA.position.set(state.a.x, CANDLE_H + 0.075 + state.liftA, state.a.z);
+  S.tagB.userData.set(tg && state.vis.b && !state.screen ? '蜡烛 B（未点燃）' : '');
+  S.tagB.position.set(state.b.x, CANDLE_H + 0.05, state.b.z);
+  S.tagMirror.userData.set(tg && state.vis.glass ? (state.mirror === 'mirror' ? '平面镜' : '玻璃板') : '');
+  S.tagMirror.position.set(0.07, GLASS_H + 0.032, 0);
+  S.tagScreen.userData.set(tg && state.screen ? '光屏（像的位置）' : '');
+  S.tagScreen.position.set(S.screen.position.x, 0.15, S.screen.position.z);
+  if (!state.show.rays) {
+    S.tagGhost.userData.set(state.show.ghost ? '像 A′（虚像，辅助显示）' : '');
+    S.tagGhost.position.set(S.ghost.position.x, CANDLE_H + 0.05, S.ghost.position.z);
+  }
+  dampPose(S.ruler, k); dampPose(S.protractor, k); dampPose(S.pencil, k);
+}
+
+/* 场景"指纹"：相机或器材位置/状态一变，阴影和镜面反射就要重算 */
+function sceneSig() {
+  const c = camera, p = S.ruler.userData.pose, q = S.protractor.userData.pose, r = S.pencil.userData.pose;
+  return [
+    c.position.x, c.position.y, c.position.z, c.quaternion.x, c.quaternion.y, c.quaternion.z, c.quaternion.w,
+    state.a.x, state.a.z, state.b.x, state.b.z, state.bScale, state.tilt, state.thickness, state.mirror,
+    state.vis.glass, state.vis.a, state.vis.b, state.liftA, state.liftGlass, state.flameP, state.lit, state.screen,
+    state.show.ghost, state.env, state.paper, state.mnFrac,
+    envCur.env, envCur.key, envCur.fill, envCur.flame,
+    p.x, p.z, p.rot, q.x, q.z, q.rot, r.x, r.z, r.rot, qLevel,
+  ].map((v) => (typeof v === 'number' ? v.toFixed(4) : v)).join('|');
+}
+
+/* 光路图：物点（烛焰）→ 镜面 → 反射光入眼，反向延长线交于像点
+ * 做法（严格）：先定出人眼位置 E（镜前观察者一侧），再取人眼上下两个点 E₁、E₂，
+ * 直线"像点 Im → E₁/E₂"与镜面的交点就是两个反射点 P₁、P₂ —— 这样画出来的两条反射光线
+ * 一定进入人眼，且它们的反向延长线必然交于像点（虚像的成因）。 */
+let imgDot = null;
+function updateRays() {
+  const R = S.rays, show = state.show.rays;
+  S.eye.visible = show; S.tagEye.userData.set(show ? '人眼' : '');
+  if (!imgDot) { imgDot = new THREE.Mesh(new THREE.SphereGeometry(0.0035, 14, 10), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); imgDot.layers.set(LAYER_NOREFLECT); scene.add(imgDot); }
+  imgDot.visible = show;
+  if (!show) { for (const s of [...R.inc, ...R.ref, ...R.ext, R.nor]) s.hide(); for (const a of R.arrows) a.visible = false; return; }
+  const S0 = flameTip(state.a), pl = surfacePlane('front'), n = pl.n, Im = reflectPoint(S0, 'front');
+  const E = new THREE.Vector3(clamp(state.a.x - 0.105, -0.17, 0.17), 0.092, 0.168);     // 人眼中心
+  const eyes = [E.clone().add(new THREE.Vector3(0, 0.011, 0)), E.clone().add(new THREE.Vector3(0, -0.011, 0))];
+  const up = new THREE.Vector3(0, 1, 0);
+  const pts = eyes.map((Ei) => {
+    const dir = Ei.clone().sub(Im);
+    const t = n.dot(pl.p.clone().sub(Im)) / n.dot(dir);          // 直线 Im→Ei 与镜面的交点
+    const Pp = Im.clone().addScaledVector(dir, t);
+    return Pp;
+  });
+  pts.forEach((Pp, j) => {
+    const inc = Pp.clone().sub(S0).normalize();
+    const ref = inc.clone().reflect(n);
+    const Ei = eyes[j];
+    R.inc[j].set(S0, Pp); R.ref[j].set(Pp, Ei); R.ext[j].set(Pp, Im);
+    const a1 = R.arrows[j], a2 = R.arrows[j + 2];
+    a1.visible = a2.visible = true;
+    a1.position.copy(S0).lerp(Pp, 0.55); a1.quaternion.setFromUnitVectors(up, inc);
+    a2.position.copy(Pp).lerp(Ei, 0.5); a2.quaternion.setFromUnitVectors(up, ref);
+    if (j === 0) {
+      const cosI = clamp(-inc.dot(n), -1, 1);
+      rayInfo.i = rayInfo.r = Math.acos(cosI) * 180 / Math.PI;
+      R.nor.set(Pp.clone().addScaledVector(n, -0.045), Pp.clone().addScaledVector(n, 0.075));
+      S.eye.position.copy(E); S.eye.lookAt(pts[0]);
+      S.tagEye.position.set(E.x, E.y + 0.034, E.z);
+    }
+  });
+  imgDot.position.copy(Im);
+  S.tagGhost.userData.set('像点 A′（虚像）');
+  S.tagGhost.position.set(Im.x, Im.y + 0.075, Im.z);
+}
+
+/* ============================================================
+ * 13. 视角
+ * ============================================================ */
+const CAMS = {
+  oblique: { p: [0.37, 0.30, 0.46], t: [0.0, 0.04, 0.03] },
+  front: { p: [0.0, 0.16, 0.62], t: [0.0, 0.06, 0.0] },
+  top: { p: [0.0, 1.0, 0.07], t: [0.0, 0.0, 0.0] },
+  observer: { p: [-0.23, 0.15, 0.43], t: [0.03, 0.065, -0.07] },
+  close: { p: [0.17, 0.13, 0.25], t: [0.03, 0.06, -0.03] },
+  behind: { p: [-0.21, 0.18, -0.47], t: [0.0, 0.06, 0.0] },
+};
+let camAnim = null;
+function camPose(name) {
+  const c = CAMS[name], q = new THREE.Vector3(...c.t), p = new THREE.Vector3(...c.p);
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);     // 窄屏时把相机拉远
+  return { p, q };
+}
+function setCam(name, instant = false) {
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  if (instant) { camera.position.copy(p); controls.target.copy(q); controls.update(); camAnim = null; return; }
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+
+/* ============================================================
+ * 14. 主循环
+ * ============================================================ */
+function updateHud() {
+  const m = measure();
+  $('hud-u').textContent = cm(m.u) + ' cm';
+  $('hud-v').textContent = state.screen ? '（已撤走）' : cm(m.v) + ' cm';
+  $('hud-dev').textContent = state.show.dev && !state.screen ? cm(m.dev) + ' cm' : '—';
+  const co = $('hud-co');
+  co.textContent = state.screen ? '光屏上无像' : (state.mirror === 'mirror' ? '看不到 B' : ['未重合', '基本重合', '完全重合'][m.level]);
+  co.className = state.screen ? 'mid' : (m.level === 2 ? 'ok' : (m.level === 1 ? 'mid' : 'bad'));
+  $('hud-ang').textContent = m.ang.toFixed(1) + '°';
+  $('hud-n').textContent = String(state.records.length);
+}
+const hideList = [];
+let last = performance.now(), frameNo = 0, mirrorClock = 0, hudClock = 0, marksSig = '';
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dtReal = Math.min(0.05, dtRaw); last = now;
+  while (seq.length && seq[0].at <= now) seq.shift().fn();
+  if (state.flow.active) {
+    const fl = state.flow;
+    if (fl.playing) {
+      fl.p += dtReal * fl.speed;
+      if (fl.target != null && fl.p >= fl.target) { fl.p = fl.target; fl.target = null; fl.playing = false; }
+      if (fl.p >= FLOW_TOTAL) { fl.p = FLOW_TOTAL; fl.playing = false; }
+      if (!fl.playing) {
+        updatePlayBtn();
+        if (fl.p >= FLOW_TOTAL) {            // 演示结束：保留记录与位置，转入手动操作
+          fl.active = false; state.vis.glass = state.vis.a = state.vis.b = true; state.liftA = 0; state.liftGlass = 0; state.flameP = 1;
+          $('mode-tip').innerHTML = TIPS[state.mode]; paramHint();
+        }
+      }
+    }
+    applyFlow(fl.p);
+    const st = flowAt(fl.p);
+    $('time').value = Math.round(fl.p / FLOW_TOTAL * 1000);
+    $('flow-name').textContent = `步骤 ${st.i + 1}/${FLOW.length} · ${FLOW[st.i].name}`;
+    $('flow-pct').textContent = Math.round(fl.p / FLOW_TOTAL * 100);
+  }
+  syncScene(dtReal, now);
+  updateRays();
+  const sig = JSON.stringify([state.mnFrac, state.records.map((r) => [r.name, r.ax, r.az, r.bx, r.bz, r.mA, r.mB, r.linked])]);
+  if (sig !== marksSig) { marksSig = sig; drawMarks(); reflDirty = true; }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  }
+  controls.update();
+  updateLabels();
+  // 只有场景或相机变了才重算阴影和镜面反射；静止时每帧只剩一次主渲染
+  const rsig = sceneSig();
+  if (rsig !== reflSig) { reflSig = rsig; reflDirty = true; }
+  for (const m of mirrors) m.mat.uniforms.uR.value = m.baseR * (1 + (flick - 1) * 1.2);     // 烛焰摇曳：反射像的亮度跟着轻微起伏
+  renderer.shadowMap.needsUpdate = reflDirty;
+  // 镜面反射通道：先把玻璃板本身藏起来，用镜像相机各渲染一遍
+  if (S.glass.visible && reflDirty) {
+    const vis = hideList.map((o) => o.visible);
+    hideList.forEach((o) => { o.visible = false; });
+    for (const m of mirrors) m.render(camera);
+    hideList.forEach((o, i) => { o.visible = vis[i]; });
+    reflDirty = false;
+  }
+  renderer.render(scene, camera);
+  hudClock += dtReal;
+  if (hudClock > 0.1) { hudClock = 0; updateHud(); updateLive(); }
+  if (tableDirty) { tableDirty = false; renderTable(); }
+  mirrorClock += dtReal;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+
+// 自适应画质：连续两个统计窗口的帧时间中位数都低于约 24 帧/秒才降一档
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 30 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize();
+    perfWarm = 1.5; perfSlow = 0;
+  }
+}
+
+// 状态镜像：把关键状态写到 <html data-lab="…">，自动化检查可直接读取
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3), m = measure();
+  document.documentElement.dataset.lab = JSON.stringify({
+    mode: state.mode, mirror: state.mirror, thickness: state.thickness, tilt: state.tilt, env: state.env,
+    u: r3(m.u), v: r3(m.v), dev: r3(m.dev), level: m.level, records: state.records.length,
+    a: [r3(state.a.x), r3(state.a.z)], b: [r3(state.b.x), r3(state.b.z)],
+    flow: { active: state.flow.active, p: r3(state.flow.p), total: r3(FLOW_TOTAL), step: flowAt(state.flow.p).i },
+    errs: window.__errs.length,
+    cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect), buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight],
+    frames: frameNo, now: Math.round(performance.now()), quality: qLevel,
+  });
+}
+
+/* ============================================================
+ * 15. 启动
+ * ============================================================ */
+function bootPose() { resize(); const { p, q } = camPose('oblique'); camera.position.copy(p); controls.target.copy(q); }
+buildScene();
+hideList.push(S.glassBody, S.glassEdgeTop, S.glassEdgeL, S.glassEdgeR, S.mirrorFront.mesh, S.mirrorBack.mesh);
+buildUI();
+buildFlowUI();
+buildFormulas();
+new ResizeObserver(resize).observe($('stage'));
+S.applyGlass(); syncParamUI(); paramHint(); syncPosUI();
+state.mode = 'size'; $('mode-tip').innerHTML = TIPS.size;
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { $('app').classList.remove('boot'); bootPose(); if (new URLSearchParams(location.search).has('cam')) setCam(new URLSearchParams(location.search).get('cam'), true); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+drawMarks(); renderTable(); updateHud(); updateLive(); updatePlayBtn();
+opHint('拖动蜡烛或用滑块调节位置；先让蜡烛 B 与 A 的像完全重合，再标记、测量。');
+
+// 调试与自动化检查用的地址参数：?flow=0.9 &mode=rays &cam=top &u=12 &v=12 &snap=1 &mirror=clear &tilt=6
+const qs = new URLSearchParams(location.search);
+if (qs.has('mirror')) state.mirror = qs.get('mirror');
+if (qs.has('thick')) state.thickness = +qs.get('thick');
+if (qs.has('tilt')) state.tilt = +qs.get('tilt');
+if (qs.has('env')) state.env = qs.get('env');
+if (qs.has('paper')) { state.paper = qs.get('paper'); S.paperMat.map = S.paperTex[state.paper]; S.paperMat.needsUpdate = true; }
+if (qs.has('u')) state.a.z = clamp(+qs.get('u') / 100, Z_MIN, Z_MAX);
+if (qs.has('ax')) state.a.x = clamp(+qs.get('ax') / 100, -X_LIM, X_LIM);
+if (qs.has('v')) state.b.z = -clamp(+qs.get('v') / 100, Z_MIN, Z_MAX);
+if (qs.has('bx')) state.b.x = clamp(+qs.get('bx') / 100, -X_LIM, X_LIM);
+if (qs.has('ghost')) { state.show.ghost = true; $('show-ghost').checked = true; }
+if (qs.has('screen')) toggleScreen(true);
+S.applyGlass(); syncParamUI(); paramHint(); syncPosUI();
+if (qs.has('mode')) setMode(qs.get('mode'));
+if (qs.has('snap')) snapB();
+if (qs.has('flow')) { state.flow.active = true; state.flow.playing = false; state.flow.p = clamp(+qs.get('flow'), 0, 1) * FLOW_TOTAL; applyFlow(state.flow.p); }
+if (qs.has('cam')) setCam(qs.get('cam'), true);
+if (qs.has('tab')) { const b = document.querySelector(`#tabs button[data-tab="${qs.get('tab')}"]`); if (b) b.click(); }
+if (qs.has('hide')) { for (const id of qs.get('hide').split(',')) { const el = $(id); if (el) el.click(); } }
+drawMarks();
+requestAnimationFrame(frame);
+
+// 调试入口：在控制台可通过 __lab.state、__lab.camera 查看状态
+window.__lab = { state, camera, controls, renderer, scene, THREE, S, measure, applyFlow };
+
+</script>
+  <script src="../../../assets/student-lab-mobile.js"></script>
+</body>
+</html>

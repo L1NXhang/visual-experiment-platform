@@ -1,0 +1,1514 @@
+<!doctype html>
+<!-- Source: https://github.com/yulia02221/projectile-motion-3d @ d44e95f0 (2026-12-07); local dependencies bundled and portal return link added. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探究自由落体运动 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Ccircle cx='12' cy='5' r='1.6' fill='%23fff'/%3E%3Ccircle cx='12' cy='11' r='1.6' fill='%23fff'/%3E%3Ccircle cx='12' cy='19' r='1.6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+/* ---------- 整体布局：左参数 / 中舞台 / 右公式 ---------- */
+#app{display:grid;grid-template-columns:312px minmax(0,1fr) 372px;grid-template-rows:56px minmax(0,1fr) 72px;position:fixed;inset:0;overflow:hidden;container-type:inline-size;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 372px}
+#app.no-right{grid-template-columns:312px minmax(0,1fr) 0}
+#app.no-left.no-right{grid-template-columns:0 minmax(0,1fr) 0}   /* 演示模式：两侧都隐藏时舞台占满 */
+#app.boot{transition:none}   /* 首帧不要动画，否则启动时舞台宽度是中间值，相机位姿会算错 */
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.badge.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{grid-column:1;border-right:1px solid var(--line)}
+#stage{grid-column:2}
+#right{grid-column:3}   /* 显式指定列：隐藏某一侧面板时，其余元素不会因自动排布而串列 */
+#right{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#app.no-left #left,#app.no-right #right{display:none}   /* 隐藏时移出布局，否则面板里的公式会把 0 宽的列撑出滚动区 */
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{margin-bottom:11px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row .lim{font-size:11.5px;color:#b45309;margin-top:1px}
+.row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:10px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;max-width:100%;min-width:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.derive{font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:9px;padding:8px 10px;line-height:1.6;font-variant-numeric:tabular-nums}
+.derive b{color:var(--accent)}
+#steps{margin:0;padding:0;list-style:none;counter-reset:st}
+#steps li{counter-increment:st;position:relative;padding:6px 8px 6px 30px;border-radius:8px;font-size:12.5px;line-height:1.45;color:#475569;cursor:pointer}
+#steps li::before{content:counter(st);position:absolute;left:8px;top:7px;width:16px;height:16px;border-radius:50%;background:#e2e8f0;color:#475569;font-size:11px;font-weight:700;display:grid;place-content:center}
+#steps li.done{color:#94a3b8}
+#steps li.done::before{background:#bbf7d0;color:#166534}
+#steps li.active{background:var(--accent-soft);color:#1d4ed8;font-weight:600}
+#steps li.active::before{background:var(--accent);color:#fff}
+/* ---------- 舞台 ---------- */
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#topbar{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;z-index:3;pointer-events:none}
+#topbar>*{pointer-events:auto}
+#stage-switch{display:flex;flex:0 0 auto;background:#ffffffe6;border:1px solid #fff;border-radius:11px;box-shadow:var(--shadow);overflow:hidden}
+#stage-switch button{border:0;background:transparent;padding:7px 13px;font-size:13px;font-weight:600;color:#475569}
+#stage-switch button.active{background:var(--accent);color:#fff}
+#mode-tip{flex:1 1 240px;min-width:0;max-width:720px;background:#0f172acc;color:#fff;font-size:13px;padding:7px 14px;border-radius:14px;text-align:center;line-height:1.45}
+#op-tip{flex:0 0 auto;max-width:230px;font-size:12px;color:#334155;background:#ffffffcc;border-radius:9px;padding:5px 9px;line-height:1.45}
+/* 读数条贴着舞台底部，不要遮挡实验器材 */
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 84px;min-width:80px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:520px){#hud .cell{flex:1 1 60px;min-width:56px;padding:0 5px}#hud .cell b{font-size:13px}#hud .cell span{font-size:10.5px}}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}   /* 作者样式里的 display 会盖过 hidden 属性，必须显式关掉 */
+/* ---------- 公式 / 数据 / 图像 / 纸带 / 原理 ---------- */
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 13px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;color:#475569}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+.mini.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 5px;border-bottom:1px solid #eef2f6;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+tr.cp td{background:#fffbeb}
+tr.avg td{font-weight:700;background:#f8fafc}
+.empty{color:var(--muted);font-size:12.5px;padding:16px 4px;text-align:center}
+.note{font-size:12px;color:#475569;margin:8px 0 0;line-height:1.55}
+.note b{color:#0f172a}
+#vt{width:100%;height:280px;display:block;background:#fff;border:1px solid var(--line);border-radius:10px}
+#zoom{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#475569;margin:8px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.principle h3{font-size:13.5px;margin:12px 0 4px}
+.principle h3:first-child{margin-top:0}
+.principle p,.principle li{font-size:12.5px;color:#334155;margin:4px 0}
+.principle ul{margin:4px 0;padding-left:18px}
+/* ---------- 底部播放控制 ---------- */
+footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 20px;font-weight:700;min-width:132px}
+.play.paused{background:#0f172a}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;color:#334155}
+.timeline{flex:1;min-width:120px}
+.tl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.speed{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+@container (max-width:1040px){.badge{display:none}}
+@container (max-width:900px){.ghost{padding:6px 9px;font-size:12.5px}.brand h1{font-size:15px}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+  <link rel="stylesheet" href="../../../assets/student-lab-mobile.css">
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>探究自由落体运动</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../../index.html#/physics" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on" title="打点声与提示音">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">公式面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验模式</h2>
+      <div class="chips" id="modes">
+        <button data-mode="single" class="active">研究下落规律</button><button data-mode="compare">换重物对比</button>
+      </div>
+      <div class="row" style="margin-top:10px"><div class="derive" id="derive"></div></div>
+    </section>
+    <section>
+      <h2>实验步骤</h2>
+      <ol id="steps">
+        <li data-step="1">安装器材：计时器竖直固定在铁架台上端，纸带穿过限位孔，下端用夹子夹住重物</li>
+        <li data-step="2">先接通电源，待打点稳定后再放开纸带，让重物由静止开始下落</li>
+        <li data-step="3">取下纸带：舍去开头密集的点，每 n 个点取 1 个计数点</li>
+        <li data-step="4">用毫米刻度尺测出相邻计数点间的距离（估读到 0.1 mm）</li>
+        <li data-step="5">算出各计数点的瞬时速度，作 v-t 图像，求重力加速度 g</li>
+      </ol>
+    </section>
+    <section>
+      <h2>实验参数</h2>
+      <div class="row"><div class="top"><label for="p-m">重物质量 m</label><output id="p-m-out">200 g</output></div>
+        <input type="range" id="p-m" min="50" max="500" step="10" value="200"><div class="lim">理想情况下 g 与质量无关；实际阻力存在时质量越大 a 越接近 g</div></div>
+      <div class="row"><div class="top"><label for="p-H">下落高度 H</label><output id="p-H-out">0.80 m</output></div>
+        <input type="range" id="p-H" min="0.30" max="0.90" step="0.05" value="0.80"><div class="lim" id="p-H-lim"></div></div>
+      <div class="row"><div class="top"><label for="p-g">当地重力加速度 g</label><output id="p-g-out">9.80 m/s²</output></div>
+        <input type="range" id="p-g" min="9.00" max="10.00" step="0.01" value="9.80"><div class="lim">赤道约 9.78，两极约 9.83；一般计算取 9.8 或 10</div></div>
+      <div class="row"><div class="top"><label for="p-F">纸带阻力 F<sub>纸</sub></label><output id="p-F-out">0.02 N</output></div>
+        <input type="range" id="p-F" min="0" max="0.10" step="0.01" value="0.02"><div class="lim">纸带与限位孔的摩擦 + 空气阻力，使实测加速度小于 g</div></div>
+      <div class="row2"><label for="p-n">计数点间隔</label>
+        <select id="p-n"><option value="2" selected>每 2 个点取 1 个计数点（T = 0.04 s）</option><option value="4">每 4 个点取 1 个计数点（T = 0.08 s）</option><option value="5">每 5 个点取 1 个计数点（T = 0.10 s）</option><option value="10">每 10 个点取 1 个计数点（T = 0.20 s）</option></select></div>
+      <div class="row2"><label for="p-read">长度测量方式</label>
+        <select id="p-read"><option value="seg" selected>逐段测量（每段对齐零刻度）</option><option value="cum">累积测量（同一零点读各点位置）</option></select></div>
+      <label class="chk"><input type="checkbox" id="p-ideal">理想读数（关闭估读误差与打点抖动）</label>
+    </section>
+    <section>
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="show-cp" checked>计数点标记（0、1、2…）</label>
+      <label class="chk"><input type="checkbox" id="show-ruler" checked>毫米刻度尺</label>
+      <label class="chk"><input type="checkbox" id="show-truev" checked>真实瞬时速度（对照用）</label>
+      <label class="chk"><input type="checkbox" id="show-vec" checked>重物速度矢量</label>
+    </section>
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="top">俯视</button><button data-cam="tape">纸带特写</button><button data-cam="follow">跟随重物</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="topbar">
+      <div id="stage-switch"><button data-stage="apparatus" class="active">① 器材区</button><button data-stage="tape">② 纸带测量</button></div>
+      <div id="mode-tip">先接通电源，再放开纸带</div>
+      <div id="op-tip">鼠标左键拖动旋转视角，滚轮缩放，右键平移</div>
+    </div>
+    <div id="hud">
+      <div class="cell"><span id="hud-l1">时间 t</span><b id="hud-t">0.000 s</b></div>
+      <div class="cell"><span id="hud-l2">下落高度 h</span><b id="hud-x">0.000 m</b></div>
+      <div class="cell"><span id="hud-l3">瞬时速度 v</span><b id="hud-v">0.000 m/s</b></div>
+      <div class="cell"><span id="hud-l4">已打点数</span><b id="hud-dots">0</b></div>
+      <div class="cell"><span id="hud-l5">电源</span><b id="hud-pwr">未接通</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="formula" class="active">公式</button><button data-tab="data">数据</button><button data-tab="graph">图像</button><button data-tab="tape">纸带</button><button data-tab="principle">原理</button></div>
+    <div class="tab" id="tab-formula"></div>
+    <div class="tab" id="tab-data" hidden>
+      <div class="data-head"><span id="data-title">纸带数据</span><span><button class="mini" id="btn-measure" title="把尺移到下一个计数点">逐点测量</button> <button class="mini" id="btn-auto">自动测量</button> <button class="mini" id="btn-csv">导出 CSV</button></span></div>
+      <div id="data-body"></div>
+      <div id="history-body"></div>
+    </div>
+    <div class="tab" id="tab-graph" hidden>
+      <canvas id="vt" width="680" height="560"></canvas>
+      <div class="legend" id="vt-legend"></div>
+      <div class="note" id="vt-note"></div>
+    </div>
+    <div class="tab" id="tab-tape" hidden>
+      <canvas id="zoom" width="680" height="460"></canvas>
+      <div class="note" id="zoom-note"></div>
+    </div>
+    <div class="tab principle" id="tab-principle" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">接通电源</button>
+    <button id="btn-reset" class="ibtn" title="重置 (R)">重置</button>
+    <button id="btn-step" class="ibtn" title="前进一个计数点间隔 (→)">单步</button>
+    <div class="timeline">
+      <input type="range" id="time" min="0" max="1000" step="1" value="0" aria-label="时间轴">
+      <div class="tl"><span>t = <b id="t-now">0.000</b> s</span><span>总时间 = <b id="t-total">0.000</b> s</span></div>
+    </div>
+    <label class="speed">播放速度
+      <select id="speed"><option value="1">1× 实时</option><option value="0.5">0.5×</option><option value="0.25" selected>0.25× 慢放</option><option value="0.1">0.1×</option><option value="0.02">0.02× 逐点</option></select>
+    </label>
+  </footer>
+</div>
+
+<script>
+  // 运行时错误收集（自动化检查读取 window.__errs 或 <html data-errs>）
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  // three.js 加载失败（断网 / CDN 被拦截）时给出明确提示
+  window.__labFatal = function () {
+    var el = document.getElementById('fatal');
+    if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; }
+  };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================
+ * 1. 基础设施（所有实验共用）
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2), f3 = (v) => v.toFixed(3);
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+
+// 可复现的伪随机数（mulberry32）：同一次"实验"里点迹抖动、估读误差固定不变，便于对照
+function makeRng(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+// 标准正态（Box–Muller）
+function gauss(rng) { const u = Math.max(1e-12, rng()), v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+// 画质档位：?q=low|medium|high 可手动指定；默认按显卡自动选择，帧率过低时再自动降档
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) {
+  fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。');
+  const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err');
+  throw new Error('WebGL2 unavailable');
+}
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);   // 无 GPU 加速
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe9edf2);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;      // 室内环境光照：金属反射的来源
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 0.25;
+controls.maxDistance = 9;
+
+const key = new THREE.DirectionalLight(0xffffff, 2.3);                          // 主光：唯一的投影光源
+key.position.set(2.4, 4.4, 3.2);
+key.target.position.set(0.3, 1.0, 0); scene.add(key.target);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -2.8, right: 2.8, top: 2.8, bottom: -2.8, near: 0.5, far: 14 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+scene.add(key);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  // 保持水平视场约 46°，窄屏时自动加大竖直视场
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+
+// Canvas 程序化贴图：所有贴图都现场画，不引用外部图片
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+// —— 声音：Web Audio 合成，第一次点击时才创建 AudioContext ——
+// 电火花计时器的声音是"噼啪"一声：220 V 交流电每 0.02 s 在放电针和墨粉盘之间放一次电
+const sound = { on: true, ctx: null };
+function ensureAudio() {
+  if (!sound.on) return null;
+  if (!sound.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) sound.ctx = new AC(); }
+  if (sound.ctx && sound.ctx.state === 'suspended') sound.ctx.resume();
+  return sound.ctx;
+}
+function sparkSound(strength = 1) {                     // 火花放电：极短的高频爆裂声 + 一点低频"噗"
+  const ac = ensureAudio(); if (!ac) return;
+  const t = ac.currentTime, dur = 0.022;
+  const buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.12));
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1800;
+  const g = ac.createGain(); g.gain.value = 0.26 * strength;
+  src.connect(hp).connect(g).connect(ac.destination); src.start(t);
+  const o = ac.createOscillator(), g2 = ac.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(230, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.03);
+  g2.gain.setValueAtTime(0.06 * strength, t); g2.gain.exponentialRampToValueAtTime(0.0008, t + 0.04);
+  o.connect(g2).connect(ac.destination); o.start(t); o.stop(t + 0.05);
+}
+function clickSound(freq = 880) {                       // 标记计数点 / 按钮提示音
+  const ac = ensureAudio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.09);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.1);
+}
+function thudSound() {                                 // 重物落到缓冲垫上
+  const ac = ensureAudio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'sine'; o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(48, t + 0.14);
+  g.gain.setValueAtTime(0.32, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.2);
+}
+
+/* ============================================================
+ * 2. 物理模型（全部用国际单位：米、秒、千克）
+ *    坐标约定：竖直向下为正，h 为重物从释放点起算的下落高度；h = 0 对应释放瞬间重物上端的位置
+ * ============================================================ */
+const F_MAINS = 50;            // 交流电源频率 Hz（我国市电）
+const T_DOT = 1 / F_MAINS;     // 打点周期 0.02 s：每 0.02 s 打一个点
+const T_REL = 0.30;            // 接通电源后到放开纸带的等待时间 s（此段时间重物静止，点迹叠成浓墨点）
+const SIGMA_DOT = 0.00015;     // 打点时刻抖动标准差 0.15 ms
+const SIGMA_READ = 0.0002;     // 毫米刻度尺估读误差标准差 0.2 mm（估读到 0.1 mm）
+const SIGMA_ALIGN = 0.0003;    // 逐段测量时每次把零刻度对齐前一个点的误差标准差 0.3 mm
+const DOT_R = 0.0007;          // 墨粉点半径约 0.7 mm
+const VIS_DOT = 2.2;           // 3D 场景里把墨点放大显示（真实墨点太小，远景里不足 1 像素）；2D 放大图仍按真实尺寸画
+const H_MIN = 0.30, H_MAX = 0.90;   // 下落高度范围 m（受铁架台高度限制）
+
+const sim = {
+  mode: 'single', m: 0.200, H: 0.80, g: 9.80, F: 0.02,
+  n: 2, read: 'seg', ideal: false, seed: 20261205,
+  // 派生量
+  a: 0, tRun: 1, T: 1, notes: [],
+  // 状态
+  t: 0, phase: 'ready', playing: false, stepTo: null, speed: 0.25, power: false,
+  // 数据
+  dots: [], cps: [], readings: [], xs: [], res: null, tableDirty: true, history: [],
+};
+const show = { cp: true, ruler: true, truev: true, vec: true };
+
+const hAt = (t) => { const tau = t - T_REL; if (tau <= 0) return 0; return Math.min(sim.H, 0.5 * sim.a * tau * tau); };
+const vAt = (t) => { const tau = t - T_REL; return tau <= 0 ? 0 : sim.a * tau; };
+
+// —— 由参数求加速度、下落时间、总时间，并给出器材限制说明 ——
+function applyParams() {
+  const notes = [];
+  let a = sim.g - sim.F / sim.m;                      // 重物受重力、纸带阻力：a = (mg − F)/m
+  if (a <= 0.05) { a = 0; notes.push('阻力 ≥ 重力，重物不会下落：减小纸带阻力或换质量更大的重物。'); }
+  sim.a = a;
+  sim.tRun = a > 0 ? Math.sqrt(2 * sim.H / a) : 1.0;   // 自由落体 h = ½at²，落地时间 t = √(2H/a)
+  if (a > 0 && sim.tRun < 0.30) notes.push('下落时间太短，纸带上的点很稀，取不足 7 个计数点：增大下落高度或减小计数点间隔。');
+  if (a > 0 && sim.F > 0) notes.push(`纸带阻力使实际加速度小于 g（a = g − F/m），所以实测的 g 会偏小。`);
+  sim.T = T_REL + sim.tRun;
+  sim.notes = notes;
+  buildDots();
+  selectCountingPoints();
+  measure();
+  analyze();
+  sim.tableDirty = true;
+}
+
+// —— 纸带上的点：第 k 个点对应 t = k·T_DOT（带微小抖动），位置 = 此刻重物的下落高度 ——
+function buildDots() {
+  const rng = makeRng(sim.seed), rng2 = makeRng(sim.seed ^ 0x51ed270b);   // rng2 只管墨点的外观（位置微偏、大小）
+  const N = Math.floor(sim.T / T_DOT + 1e-9);
+  const dots = [];
+  for (let k = 0; k <= N; k++) {
+    const tk = k * T_DOT + (sim.ideal ? 0 : SIGMA_DOT * gauss(rng));
+    dots.push({ k, t: tk, s: hAt(tk), z: (rng2() - 0.5) * 0.003, r: 0.8 + rng2() * 0.5 });
+  }
+  sim.dots = dots;
+}
+
+// —— 选取计数点：舍去开头密集的点（相邻点间距 < 1 mm），再空 2 个点，之后每 n 个点取一个 ——
+function selectCountingPoints() {
+  const d = sim.dots;
+  let kStart = d.length - 1;
+  for (let k = 1; k < d.length; k++) { if (d[k].s - d[k - 1].s >= 0.001) { kStart = k; break; } }
+  const k0 = Math.min(kStart + 2, d.length - 1);
+  const cps = [];
+  for (let j = 0; j < 7; j++) { const k = k0 + j * sim.n; if (k > d.length - 1) break; cps.push(k); }   // 最多取 7 个计数点（6 段位移）
+  sim.cps = cps;
+  sim.cpNote = cps.length < 7 ? `纸带长度不足，只取到 ${cps.length} 个计数点（${cps.length - 1} 段位移）。` : '';
+}
+
+// —— 用毫米刻度尺测量相邻计数点间的距离 x₁、x₂…（估读到 0.1 mm） ——
+function measure() {
+  const rng = makeRng(sim.seed ^ 0x9e3779b9);
+  const P = sim.cps.map((k) => sim.dots[k].s);        // 各计数点在纸带上的位置
+  const xs = [], readings = [];
+  if (sim.ideal) {
+    for (let i = 1; i < P.length; i++) { xs.push(P[i] - P[i - 1]); readings.push(null); }
+  } else if (sim.read === 'cum') {
+    // 累积法：零点对齐第 0 个计数点，一次读出各点位置，再相减
+    const rd = P.map((p) => Math.round((p + SIGMA_READ * gauss(rng)) * 1e4) / 1e4);
+    for (let i = 1; i < rd.length; i++) { xs.push(rd[i] - rd[i - 1]); readings.push(rd[i]); }
+    sim.cumReadings = rd;
+  } else {
+    // 逐段法：每段都把零刻度对齐前一个点再读后一个点（对齐误差 + 估读误差）
+    for (let i = 1; i < P.length; i++) {
+      const val = P[i] - P[i - 1] + SIGMA_ALIGN * gauss(rng) + SIGMA_READ * gauss(rng);
+      xs.push(Math.round(val * 1e4) / 1e4); readings.push(val);
+    }
+  }
+  sim.xs = xs; sim.readings = readings;
+}
+
+// —— 数据处理：中间时刻平均速度代替瞬时速度、逐差法、v-t 图像拟合 ——
+function analyze() {
+  const T = sim.n * T_DOT, xs = sim.xs, m = xs.length;
+  // 计数点 0 不是释放时刻：t 从计数点 0 起算，真实速度按各计数点的实际打点时刻求
+  const t0 = sim.cps.length ? sim.dots[sim.cps[0]].t : T_REL;
+  const res = { T, m, vs: [], aDiff: null, aFit: null, vFit0: null, r2: null, dxs: [], aTrue: sim.a, v0True: vAt(t0), k0: sim.cps[0] || 0 };
+  if (m < 2) { sim.res = res; return; }
+  // 计数点 j 的瞬时速度 v_j = (x_j + x_{j+1}) / (2T)
+  for (let j = 1; j < m; j++) {
+    const v = (xs[j - 1] + xs[j]) / (2 * T), vt = vAt(sim.dots[sim.cps[j]].t);
+    res.vs.push({ j, t: j * T, v, vt, err: vt > 1e-6 ? (v - vt) / vt * 100 : 0 });
+  }
+  // 相邻相等时间内的位移差 Δx = x_{j+1} − x_j，匀加速时应等于 aT²
+  for (let j = 0; j < m - 1; j++) res.dxs.push(xs[j + 1] - xs[j]);
+  // 逐差法：a = [Σ后 k 段 − Σ前 k 段] / (k(m−k)T²)，k = ⌊m/2⌋
+  const k = Math.floor(m / 2);
+  let s1 = 0, s2 = 0;
+  for (let i = 0; i < k; i++) { s1 += xs[i]; s2 += xs[m - k + i]; }
+  res.aDiff = (s2 - s1) / (k * (m - k) * T * T);
+  res.k = k; res.s1 = s1; res.s2 = s2;
+  // v-t 图像最小二乘拟合
+  const n = res.vs.length;
+  if (n >= 2) {
+    let st = 0, sv = 0, stt = 0, stv = 0;
+    for (const p of res.vs) { st += p.t; sv += p.v; stt += p.t * p.t; stv += p.t * p.v; }
+    const den = n * stt - st * st;
+    res.aFit = den > 1e-12 ? (n * stv - st * sv) / den : 0;
+    res.vFit0 = (sv - res.aFit * st) / n;
+    let ssr = 0, sst = 0; const vm = sv / n;
+    for (const p of res.vs) { const e = p.v - (res.vFit0 + res.aFit * p.t); ssr += e * e; sst += (p.v - vm) * (p.v - vm); }
+    res.r2 = sst > 1e-12 ? 1 - ssr / sst : 1;
+  }
+  res.errA = sim.a > 1e-6 ? (res.aFit - sim.a) / sim.a * 100 : null;   // 相对真实加速度的偏差
+  res.errG = res.aFit == null ? null : (res.aFit - sim.g) / sim.g * 100;   // 相对当地 g 的偏差（实验结论）
+  sim.res = res;
+}
+
+// —— 记录一次完整实验，用于"换重物对比" ——
+function recordRun() {
+  const r = sim.res; if (!r || r.aFit == null) return;
+  const item = { m: sim.m, H: sim.H, g: sim.g, F: sim.F, n: sim.n, read: sim.read, a: sim.a, aDiff: r.aDiff, aFit: r.aFit, vFit0: r.vFit0, r2: r.r2, T: r.T };
+  const last = sim.history[sim.history.length - 1];
+  if (last && last.m === item.m && last.H === item.H && last.g === item.g && last.F === item.F && last.n === item.n && last.read === item.read) { sim.history[sim.history.length - 1] = item; return; }
+  sim.history.push(item);
+  if (sim.history.length > 6) sim.history.shift();
+}
+
+// —— 时间推进：ready → power（通电等待）→ run（放开后下落）→ done（重物落到缓冲垫） ——
+function resetSim() {
+  sim.phase = 'ready'; sim.t = 0; sim.stepTo = null; sim.playing = false; sim.power = false;
+  ui.graphSeen = false;
+  sim.tableDirty = true; updatePlayBtn();
+}
+function tick(dtReal) {
+  if (!sim.playing) return;
+  const dt = dtReal * sim.speed;
+  let t1 = sim.t + dt, stopped = false;
+  if (sim.stepTo != null && t1 >= sim.stepTo - 1e-9) { t1 = sim.stepTo; sim.stepTo = null; stopped = true; }
+  const prev = sim.t;
+  sim.t = Math.min(t1, sim.T);
+  if (sim.phase === 'ready') { sim.phase = 'power'; sim.power = true; }
+  if (sim.phase === 'power' && sim.t >= T_REL - 1e-9) sim.phase = 'run';
+  // 打点声：每跨过一个打点时刻响一次（慢放时能听出"嗒嗒"的节奏）
+  const k0 = Math.floor(prev / T_DOT + 1e-9), k1 = Math.floor(sim.t / T_DOT + 1e-9);
+  if (k1 > k0) { sparkSound(sim.phase === 'run' ? 1 : 0.7); rig.sparkAt = performance.now(); }   // 每打一个点：一声噼啪 + 一次火花闪光
+  if (sim.t >= sim.T - 1e-9) {
+    sim.t = sim.T; sim.phase = 'done'; sim.power = false; stopped = true; sim.tableDirty = true;
+    thudSound(); recordRun();                                 // 重物落地：立刻断电
+  }
+  if (stopped) { sim.playing = false; updatePlayBtn(); }
+}
+
+/* ============================================================
+ * 3. 场景搭建：房间、实验桌、电源（贴图全部 Canvas 程序化生成）
+ *    竖直方向为世界 y；桌面在 y = 0；打点计时器固定在铁架台上端
+ * ============================================================ */
+const TIMER_Y = 1.10;         // 打点计时器打点处的高度 m
+const DOT_W0 = 0.06;          // 释放时纸带下端（重物上端）到打点处的距离 m
+const TAPE_LEN = 1.11;        // 纸带总长 m（≥ DOT_W0 + H_MAX + 余量）
+const TAPE_W = 0.015;         // 纸带宽度 15 mm
+const WEIGHT_H = 0.06, WEIGHT_R = 0.022;
+const PAD_T = 0.012;          // 桌面缓冲垫厚度
+const TABLE_X0 = -0.40, TABLE_X1 = 1.60, TABLE_Z0 = -0.36, TABLE_Z1 = 0.56;   // 桌面范围
+const FLOOR_Y = -0.80;
+const TAPE_X0 = 0.10;         // 平铺纸带左端（接重物的一端）的世界 x
+const TAPE_Z = 0.30, RULER_Z = 0.375;   // 纸带测量区：平铺纸带与刻度尺的位置
+
+const mat = {};
+function buildMaterials() {
+  const wood = (seed, rgb) => canvasTexture(1024, 512, (g, W, H) => {
+    const rng = makeRng(seed);
+    g.fillStyle = `rgb(${rgb})`; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 110; i++) {                     // 木纹：多条半透明细长随机曲线
+      const y = rng() * H, a = 0.04 + rng() * 0.1;
+      g.strokeStyle = `rgba(${(rgb[0] * 0.55) | 0},${(rgb[1] * 0.48) | 0},${(rgb[2] * 0.42) | 0},${a})`;
+      g.lineWidth = 0.6 + rng() * 2.4;
+      g.beginPath(); g.moveTo(0, y);
+      let yy = y;
+      for (let x = 0; x <= W; x += 32) { yy += (rng() - 0.5) * 5; g.lineTo(x, yy); }
+      g.stroke();
+    }
+    for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(0,0,0,${rng() * 0.05})`; g.fillRect(rng() * W, rng() * H, 1 + rng() * 2, 1); }
+  });
+  mat.table = new THREE.MeshPhysicalMaterial({ map: wood(11, [176, 132, 86]), roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.35 });
+  mat.iron = new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.38, metalness: 0.75 });          // 烤漆铁件（铁架台）
+  mat.steel = new THREE.MeshStandardMaterial({ color: 0xd8dde3, roughness: 0.22, metalness: 1 });             // 钢件（立杆、放电针、重物）
+  mat.bakelite = new THREE.MeshStandardMaterial({ color: 0x1b1d21, roughness: 0.42, metalness: 0.1 });        // 胶木底座
+  mat.rubber = new THREE.MeshStandardMaterial({ color: 0x17181b, roughness: 0.85 });                          // 缓冲垫
+  mat.paper = new THREE.MeshStandardMaterial({ color: 0xfdfdf8, roughness: 0.92 });                          // 纸带
+  mat.ink = new THREE.MeshStandardMaterial({ color: 0x0b0f1a, roughness: 0.9, transparent: true, opacity: 0.85, depthWrite: false });   // 墨粉点
+  mat.wall = new THREE.MeshStandardMaterial({ color: 0xb9c2ce, roughness: 0.95 });
+  mat.tapeEdge = new THREE.MeshStandardMaterial({ color: 0x8f98a5, roughness: 0.9 });                     // 纸带边缘描线：让白纸带在浅色背景上看得清
+  mat.floor = new THREE.MeshStandardMaterial({ color: 0xaeb4bd, roughness: 0.92 });
+  mat.red = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+  mat.black = new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.5 });
+  mat.grey = new THREE.MeshStandardMaterial({ color: 0x8a919b, roughness: 0.5, metalness: 0.4 });
+  mat.white = new THREE.MeshStandardMaterial({ color: 0xf1f3f5, roughness: 0.45 });                       // 插线板白色塑料
+}
+
+function box(w, h, d, m, shadow = true) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  mesh.castShadow = shadow; mesh.receiveShadow = true;
+  return mesh;
+}
+function cyl(r, h, m, seg = 24, shadow = true) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m);
+  mesh.castShadow = shadow; mesh.receiveShadow = true;
+  return mesh;
+}
+
+function buildRoom() {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), mat.floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0.5, FLOOR_Y, 0); floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.6), mat.wall);
+  wall.position.set(0.5, FLOOR_Y + 1.8, -1.7); wall.receiveShadow = true; scene.add(wall);
+  const skirt = box(9, 0.09, 0.02, mat.grey, false);
+  skirt.position.set(0.5, FLOOR_Y + 0.045, -1.68); scene.add(skirt);
+
+  // 实验桌：桌面 + 四条腿 + 横档
+  const tw = TABLE_X1 - TABLE_X0, td = TABLE_Z1 - TABLE_Z0, tcx = (TABLE_X0 + TABLE_X1) / 2, tcz = (TABLE_Z0 + TABLE_Z1) / 2;
+  const top = box(tw, 0.04, td, mat.table);
+  top.position.set(tcx, -0.02, tcz); scene.add(top);
+  for (const [x, z] of [[TABLE_X0 + 0.05, TABLE_Z0 + 0.05], [TABLE_X1 - 0.05, TABLE_Z0 + 0.05], [TABLE_X0 + 0.05, TABLE_Z1 - 0.05], [TABLE_X1 - 0.05, TABLE_Z1 - 0.05]]) {
+    const leg = box(0.045, -FLOOR_Y - 0.04, 0.045, mat.iron);
+    leg.position.set(x, (FLOOR_Y - 0.04) / 2, z); scene.add(leg);
+  }
+  const apron = box(tw - 0.1, 0.06, 0.02, mat.iron, false);
+  apron.position.set(tcx, -0.07, TABLE_Z1 - 0.05); scene.add(apron);
+}
+
+// 220 V 交流电源：插线板（带开关和指示灯），计时器的电源插头插在插座上，插头顶上有两个接线柱
+const power = { led: null, group: null };
+function buildPower() {
+  const g = new THREE.Group(); g.position.set(0.40, 0, -0.20); scene.add(g); power.group = g;
+  const body = box(0.24, 0.026, 0.052, mat.white); body.position.y = 0.013; g.add(body);
+  for (const x of [-0.07, 0, 0.07]) {                                               // 三个插座
+    const hole = box(0.034, 0.002, 0.034, mat.bakelite, false); hole.position.set(x, 0.0265, 0); g.add(hole);
+  }
+  const sw = box(0.022, 0.006, 0.014, mat.red, false); sw.position.set(0.105, 0.029, 0); g.add(sw);
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.004, 16, 12), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, emissive: 0x000000, roughness: 0.3 }));
+  led.position.set(0.088, 0.028, 0); g.add(led); power.led = led;
+  const plug = box(0.04, 0.03, 0.036, mat.black); plug.position.set(-0.07, 0.041, 0); g.add(plug);   // 插头
+  for (const [x, m] of [[-0.011, mat.red], [0.011, mat.black]]) {
+    const p = cyl(0.005, 0.012, m, 12); p.position.set(-0.07 + x, 0.062, 0); g.add(p);
+  }
+  const cord = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([       // 插线板自己的电源线，绕到桌子后面
+    new THREE.Vector3(0.12, 0.012, 0), new THREE.Vector3(0.17, 0.004, -0.02), new THREE.Vector3(0.2, 0.004, -0.1), new THREE.Vector3(0.22, 0.004, -0.17),
+  ]), 30, 0.0035, 8), mat.black);
+  cord.castShadow = true; g.add(cord);
+}
+
+// 导线：插头接线柱 → 计时器接线柱
+let wires = [];
+function buildWires() {
+  for (const w of wires) { scene.remove(w); w.geometry.dispose(); }
+  wires = [];
+  const a = new THREE.Vector3(-0.081, 0.068, 0).add(power.group.position);
+  const b = new THREE.Vector3(-0.059, 0.068, 0).add(power.group.position);
+  const t1 = new THREE.Vector3(0.043, TIMER_Y + 0.035, 0.006);
+  const t2 = new THREE.Vector3(0.043, TIMER_Y - 0.035, 0.006);
+  for (const [p0, p1, m] of [[a, t1, mat.red], [b, t2, mat.black]]) {
+    const mid = p0.clone().lerp(p1, 0.5); mid.x += 0.10; mid.z += 0.02;
+    const curve = new THREE.CatmullRomCurve3([p0, p0.clone().add(new THREE.Vector3(0.02, 0.10, 0.02)), mid, p1.clone().add(new THREE.Vector3(0.08, -0.05, 0.04)), p1]);
+    const w = new THREE.Mesh(new THREE.TubeGeometry(curve, 60, 0.0022, 8), m);
+    w.castShadow = true; scene.add(w); wires.push(w);
+  }
+}
+
+/* ============================================================
+ * 3b. 实验装置：铁架台、竖直安装的电火花计时器、纸带、重物、缓冲垫、点迹
+ * ============================================================ */
+const rig = { timer: null, tapeA: null, dotsLive: null, weight: null, arrow: null, spark: null, sparkAt: -1e9, led: null };
+const MAX_DOTS = 420;
+
+function buildStand() {
+  const g = new THREE.Group(); scene.add(g);
+  const base = box(0.28, 0.02, 0.22, mat.iron); base.position.set(-0.05, 0.01, -0.03); g.add(base);
+  const rod = cyl(0.006, 1.30, mat.steel, 16); rod.position.set(-0.13, 0.67, -0.05); g.add(rod);   // 立杆
+  const cl = box(0.032, 0.032, 0.032, mat.iron, false); cl.position.set(-0.13, TIMER_Y, -0.05); g.add(cl);   // 十字夹
+  const arm = box(0.075, 0.008, 0.014, mat.steel, false); arm.position.set(-0.092, TIMER_Y, -0.032); g.add(arm);
+  const jaw = box(0.014, 0.034, 0.034, mat.iron, false); jaw.position.set(-0.056, TIMER_Y, -0.012); g.add(jaw);   // 铁夹夹住计时器底板
+  const pad = box(0.18, PAD_T, 0.18, mat.rubber); pad.position.set(0, PAD_T / 2, 0); g.add(pad);   // 缓冲垫：重物落在这里
+}
+
+// 电火花计时器竖直固定：纸带沿竖直方向穿过限位块之间的槽，
+// 墨粉盘在纸带后方、放电针在纸带前方，交流电压每到峰值一次就在两者之间放电一次，把墨粉打到纸带上形成一个点
+function buildTimer() {
+  const g = new THREE.Group(); g.position.set(0, TIMER_Y, 0); scene.add(g); rig.timer = g;
+  const plate = box(0.11, 0.16, 0.010, mat.bakelite); plate.position.set(0, 0, -0.011); g.add(plate);
+  for (const y of [0.055, -0.055]) {                                // 上下两组限位块，中间留出纸带槽
+    for (const x of [0.0135, -0.0135]) {
+      const gb = box(0.011, 0.014, 0.018, mat.bakelite, false); gb.position.set(x, y, 0); g.add(gb);
+    }
+  }
+  const disc = cyl(0.019, 0.004, mat.black, 32, false); disc.rotation.x = Math.PI / 2; disc.position.set(0, 0, -0.0045); g.add(disc);   // 墨粉盘
+  const needle = cyl(0.0008, 0.011, mat.steel, 8, false); needle.rotation.x = Math.PI / 2; needle.position.set(0, 0, 0.0062); g.add(needle);   // 放电针
+  const holder = box(0.018, 0.005, 0.005, mat.bakelite, false); holder.position.set(0.012, 0, 0.0115); g.add(holder);
+  const post = box(0.006, 0.006, 0.014, mat.bakelite, false); post.position.set(0.019, 0, 0.006); g.add(post);
+  for (const [y, m] of [[0.035, mat.red], [-0.035, mat.black]]) {     // 220 V 接线柱
+    const p = cyl(0.005, 0.012, m, 12); p.rotation.x = Math.PI / 2; p.position.set(0.043, y, -0.001); g.add(p);
+  }
+  const sw = box(0.014, 0.010, 0.006, mat.red, false); sw.position.set(0.043, -0.065, -0.004); g.add(sw);   // 电源开关
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.0035, 16, 12), new THREE.MeshStandardMaterial({ color: 0x7f1d1d, emissive: 0x000000, roughness: 0.3 }));
+  led.position.set(0.043, 0.065, -0.004); g.add(led); rig.led = led;
+  // 火花：放电针尖端的光晕，每打一个点闪一下
+  const sparkTex = canvasTexture(64, 64, (c, W, H) => {
+    const gr = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(190,225,255,0.8)'); gr.addColorStop(1, 'rgba(120,170,255,0)');
+    c.fillStyle = gr; c.fillRect(0, 0, W, H);
+  });
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  glow.scale.set(0.036, 0.036, 1); glow.position.set(0, 0, 0.001); glow.visible = false; g.add(glow);
+  rig.spark = glow;
+}
+
+function buildTape() {
+  const g = new THREE.Group(); scene.add(g); rig.tapeA = g;                 // 竖直纸带（单位高度，按需缩放）
+  g.add(box(TAPE_W, 1, 0.0006, mat.paper, false));
+  for (const x of [TAPE_W / 2, -TAPE_W / 2]) { const e = box(0.0006, 1, 0.0008, mat.tapeEdge, false); e.position.x = x; g.add(e); }
+  // 点迹：半透明墨点，叠加处会变深，静止段自然形成浓墨点；圆片在 XY 平面内、朝 +z
+  const geo = new THREE.CircleGeometry(DOT_R, 12);
+  rig.dotsLive = new THREE.InstancedMesh(geo, mat.ink, MAX_DOTS);
+  rig.dotsLive.count = 0; rig.dotsLive.renderOrder = 3; rig.dotsLive.frustumCulled = false;   // 实例离网格原点很远，默认包围球会把整组点裁掉
+  scene.add(rig.dotsLive);
+}
+
+function buildWeight() {
+  const g = new THREE.Group(); scene.add(g); rig.weight = g;
+  const body = cyl(WEIGHT_R, WEIGHT_H, mat.steel, 32); body.position.y = -WEIGHT_H / 2; g.add(body);
+  const clip = box(0.012, 0.016, 0.008, mat.steel, false); clip.position.y = 0.004; g.add(clip);   // 夹子：把纸带下端夹在重物上
+  rig.arrow = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0.05, -WEIGHT_H / 2, 0.01), 0.1, 0x16a34a, 0.022, 0.012);   // 速度矢量
+  g.add(rig.arrow);
+}
+
+// —— 每帧：把纸带、点迹、重物画到场景 ——
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3();
+function dotsMade() {
+  if (sim.phase === 'ready') return 0;                   // 还没接通电源，纸带上没有点
+  let n = 0; for (const d of sim.dots) { if (d.t <= sim.t + 1e-9) n++; else break; } return Math.min(n, MAX_DOTS);
+}
+function syncRig() {
+  const s = hAt(sim.t), made = dotsMade();
+  // 纸带：整体随重物下落，下端始终接在重物上端
+  const yBottom = TIMER_Y - DOT_W0 - s;
+  rig.tapeA.scale.y = TAPE_LEN; rig.tapeA.position.set(0, yBottom + TAPE_LEN / 2, 0);
+  rig.weight.position.set(0, yBottom, 0);
+  // 点迹：相对纸带固定，随纸带一起向下移动；第 i 个点此刻的世界高度 = 打点处高度 − 已下落距离 + 该点自身的下落高度
+  rig.dotsLive.count = made;
+  for (let i = 0; i < made; i++) {
+    const d = sim.dots[i];
+    _m.compose(_p.set(d.z, TIMER_Y - s + d.s, 0.0006), _q.identity(), _s.set(d.r * VIS_DOT, d.r * VIS_DOT, 1));
+    rig.dotsLive.setMatrixAt(i, _m);
+  }
+  rig.dotsLive.instanceMatrix.needsUpdate = true;
+  // 速度矢量：长度与速度成正比（1 m/s → 0.30 m）
+  const v = vAt(sim.t);
+  rig.arrow.visible = show.vec && v > 0.01;
+  if (rig.arrow.visible) rig.arrow.setLength(clamp(v * 0.30, 0.03, 0.36), 0.022, 0.012);
+}
+
+/* ============================================================
+ * 4. 纸带测量区：把纸带取下平铺在桌面，用毫米刻度尺测量相邻计数点间的距离
+ *    平铺时纸带接重物的一端在左，所以点迹间距从左到右逐渐增大
+ * ============================================================ */
+const tape = { group: new THREE.Group(), rulers: {}, lenR: 0.30, zeroX: 0.2, sel: 0, marks: [], labels: [], dim: null, bracket: null };
+
+function makeLabel(color = '#0f172a', h = 0.02) {
+  const c = document.createElement('canvas'), tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sp.renderOrder = 10; sp.userData = { c, tex, h, color, text: null };
+  return sp;
+}
+function setLabel(sp, text) {
+  const u = sp.userData; if (u.text === text) return; u.text = text;
+  const font = '600 40px "Microsoft YaHei","PingFang SC",sans-serif';
+  let g = u.c.getContext('2d'); g.font = font;
+  const w = Math.ceil(g.measureText(text).width) + 26;
+  u.c.width = w; u.c.height = 58; g = u.c.getContext('2d');
+  g.font = font; g.fillStyle = 'rgba(255,255,255,0.92)';
+  g.beginPath(); g.moveTo(12, 1); g.lineTo(w - 12, 1); g.quadraticCurveTo(w - 1, 1, w - 1, 12); g.lineTo(w - 1, 46); g.quadraticCurveTo(w - 1, 57, w - 12, 57);
+  g.lineTo(12, 57); g.quadraticCurveTo(1, 57, 1, 46); g.lineTo(1, 12); g.quadraticCurveTo(1, 1, 12, 1); g.closePath(); g.fill();
+  g.strokeStyle = u.color; g.lineWidth = 2.5; g.stroke();
+  g.fillStyle = u.color; g.textBaseline = 'middle'; g.fillText(text, 13, 30);
+  u.tex.needsUpdate = true;
+  sp.scale.set(u.h * w / 58, u.h, 1);
+}
+
+function rulerTexture(len) {
+  const pxPerM = 5120, W = Math.round(len * pxPerM), H = 128, margin = Math.round(0.003 * pxPerM), mm = Math.round(len * 1000);
+  return canvasTexture(W, H, (g) => {
+    const grad = g.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#f1f3f6'); grad.addColorStop(0.55, '#e1e5ea'); grad.addColorStop(1, '#cdd2d9');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#0f172a'; g.fillStyle = '#0f172a'; g.textBaseline = 'alphabetic';
+    for (let i = 0; i <= mm; i++) {
+      const x = margin + i * (W - margin) / mm, isCm = i % 10 === 0, isHalf = i % 5 === 0;
+      g.lineWidth = isCm ? 2.6 : 1.3;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, isCm ? 56 : (isHalf ? 42 : 28)); g.stroke();
+      if (isCm) {                                          // 每 1 cm 标数，逢 5 cm 加粗
+        g.font = (i % 50 === 0 ? 'bold 28px' : '20px') + ' sans-serif';
+        g.textAlign = i === 0 ? 'left' : 'center';
+        g.fillText(String(i / 10), i === 0 ? 3 : x, 90);
+      }
+    }
+  });
+}
+
+function buildTapeArea() {
+  const g = tape.group; scene.add(g); g.visible = false;
+  const strip = box(TAPE_LEN, 0.0006, TAPE_W, mat.paper, false);
+  strip.position.set(TAPE_X0 + TAPE_LEN / 2, 0.0006, TAPE_Z); g.add(strip);
+  for (const dz of [TAPE_W / 2, -TAPE_W / 2]) {
+    const e = box(TAPE_LEN, 0.0008, 0.0006, mat.tapeEdge, false); e.position.set(TAPE_X0 + TAPE_LEN / 2, 0.0007, TAPE_Z + dz); g.add(e);
+  }
+  const geo = new THREE.CircleGeometry(DOT_R, 12); geo.rotateX(-Math.PI / 2);
+  tape.dots = new THREE.InstancedMesh(geo, mat.ink, MAX_DOTS);
+  tape.dots.count = 0; tape.dots.renderOrder = 3; tape.dots.frustumCulled = false; tape.dots.position.set(0, 0.0012, TAPE_Z); g.add(tape.dots);
+  // 两把尺：逐段法用 30 cm 钢直尺，累积法用 80 cm 米尺
+  for (const len of [0.30, 0.80]) {
+    const tex = rulerTexture(len);
+    const top = new THREE.MeshStandardMaterial({ map: tex, metalness: 0.5, roughness: 0.4 });
+    const m = new THREE.Mesh(new THREE.BoxGeometry(len, 0.0012, 0.03), [mat.steel, mat.steel, top, mat.steel, mat.steel, mat.steel]);
+    m.castShadow = false; m.receiveShadow = true; m.visible = false; g.add(m);
+    tape.rulers[len] = m;
+  }
+  // 计数点标记：跨纸带的短竖线 + 序号标签
+  const amber = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.6 });
+  for (let j = 0; j < 8; j++) {
+    const mk = box(0.0012, 0.0006, TAPE_W + 0.012, amber, false); mk.visible = false; g.add(mk); tape.marks.push(mk);
+    const lb = makeLabel('#b45309', 0.016); lb.visible = false; g.add(lb); tape.labels.push(lb);
+  }
+  // 当前测量段的尺寸线：两条端线 + 一条横线 + 读数标签
+  const blue = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.6 });
+  tape.bracket = { a: box(0.0012, 0.0006, 0.022, blue, false), b: box(0.0012, 0.0006, 0.022, blue, false), h: box(1, 0.0006, 0.0012, blue, false) };
+  for (const k of ['a', 'b', 'h']) g.add(tape.bracket[k]);
+  tape.dim = makeLabel('#1d4ed8', 0.02); g.add(tape.dim);
+  tape.bracket.a.visible = tape.bracket.b.visible = tape.bracket.h.visible = tape.dim.visible = false;
+}
+
+// 计数点 j 在平铺纸带上的世界 x
+const cpX = (j) => TAPE_X0 + DOT_W0 + sim.dots[sim.cps[j]].s;
+
+function syncTapeArea() {
+  const g = tape.group, done = sim.phase === 'done';
+  const made = dotsMade();
+  tape.dots.count = made;
+  for (let i = 0; i < made; i++) {
+    const d = sim.dots[i];
+    _m.compose(_p.set(TAPE_X0 + DOT_W0 + d.s, 0, d.z), _q.identity(), _s.set(d.r * VIS_DOT, 1, d.r * VIS_DOT));
+    tape.dots.setMatrixAt(i, _m);
+  }
+  tape.dots.instanceMatrix.needsUpdate = true;
+  // 尺：按测量方式选长度，零点对齐所选计数点
+  const cum = sim.read === 'cum';
+  tape.lenR = cum ? 0.80 : 0.30;
+  for (const len of [0.30, 0.80]) tape.rulers[len].visible = show.ruler && len === tape.lenR;
+  const nCp = sim.cps.length;
+  tape.sel = clamp(tape.sel, 0, Math.max(0, nCp - 2));
+  const zeroIdx = cum ? 0 : tape.sel;
+  const targetX = nCp ? cpX(zeroIdx) : TAPE_X0 + 0.2;
+  if (!tape.dragging) tape.zeroX += (targetX - tape.zeroX) * 0.35;   // 平滑滑到对齐位置（拖动时由指针直接控制）
+  const r = tape.rulers[tape.lenR];
+  r.position.set(tape.zeroX - 0.003 + tape.lenR / 2, 0.0016, RULER_Z);
+  // 计数点标记与序号
+  for (let j = 0; j < tape.marks.length; j++) {
+    const on = show.cp && done && j < nCp;
+    tape.marks[j].visible = on; tape.labels[j].visible = on;
+    if (!on) continue;
+    const x = cpX(j);
+    tape.marks[j].position.set(x, 0.0016, TAPE_Z);
+    tape.labels[j].position.set(x, 0.014, TAPE_Z - 0.022);
+    setLabel(tape.labels[j], String(j));
+  }
+  // 尺寸线：逐段法画 [sel, sel+1]，累积法画 [0, sel+1]
+  const showDim = show.ruler && done && nCp >= 2;
+  tape.bracket.a.visible = tape.bracket.b.visible = tape.bracket.h.visible = tape.dim.visible = showDim;
+  if (showDim) {
+    const j0 = cum ? 0 : tape.sel, j1 = cum ? Math.min(tape.sel + 1, nCp - 1) : tape.sel + 1;
+    const xa = cpX(j0), xb = cpX(j1), z = TAPE_Z + 0.024;
+    tape.bracket.a.position.set(xa, 0.0018, z); tape.bracket.b.position.set(xb, 0.0018, z);
+    tape.bracket.h.scale.x = Math.max(0.001, xb - xa); tape.bracket.h.position.set((xa + xb) / 2, 0.0018, z + 0.011);
+    const val = cum ? sim.cumReadings[j1] : sim.xs[tape.sel];
+    setLabel(tape.dim, cum ? `计数点 ${j1} 位置读数 ${(val * 100).toFixed(2)} cm` : `x${sub(tape.sel + 1)} = ${(val * 100).toFixed(2)} cm`);
+    tape.dim.position.set((xa + xb) / 2, 0.018, z + 0.03);
+  }
+}
+const SUBS = '₀₁₂₃₄₅₆₇₈₉';
+const sub = (n) => String(n).split('').map((c) => SUBS[+c] ?? c).join('');
+
+// 逐点测量：把尺移到下一个计数点（累积法零点不动，尺寸线延伸到下一个点）
+function stepMeasure() {
+  const nCp = sim.cps.length; if (nCp < 2) return;
+  tape.sel = (tape.sel + 1) % (nCp - 1);
+  clickSound(660 + tape.sel * 40);
+}
+
+/* ============================================================
+ * 5. 界面：读数条、参数面板、公式卡片、原理说明
+ * ============================================================ */
+const ui = { stage: 'apparatus', rulerDrag: false, graphSeen: false };
+
+// —— 实验步骤：随操作自动推进，点击某一步可直接跳到对应环节 ——
+function stepNow() {
+  if (sim.phase !== 'done') return (sim.phase === 'ready' && !sim.playing) ? 1 : 2;
+  if (ui.graphSeen) return 5;
+  return ui.stage === 'tape' ? 4 : 3;
+}
+let stepShown = -1;
+function syncSteps() {
+  const s = stepNow();
+  if (s === stepShown) return;
+  stepShown = s;
+  document.querySelectorAll('#steps li').forEach((li) => {
+    const k = +li.dataset.step;
+    li.classList.toggle('active', k === s);
+    li.classList.toggle('done', k < s);
+  });
+}
+function tipText() {
+  const s = stepNow();
+  if (s === 1) return '第 1 步 安装器材：计时器竖直固定在铁架台上端，纸带穿过限位孔，上端提住、下端用夹子夹住重物，重物正下方放缓冲垫';
+  if (s === 2) return '第 2 步 先接通电源，待打点稳定后再放开纸带（放开前重物静止，这段时间的点会叠成浓墨点）';
+  if (s === 3) return `第 3 步 取下纸带：舍去开头密集的点，每 ${sim.n} 个点取 1 个计数点（相邻计数点间隔 T = ${(sim.n * T_DOT).toFixed(2)} s）`;
+  if (s === 4) return '第 4 步 测量纸带：把尺的零刻度对齐计数点，读出相邻计数点间的距离（估读到 0.1 mm）';
+  return sim.mode === 'compare'
+    ? '第 5 步 换不同质量的重物重复实验：比较各次 v-t 直线的斜率，验证重力加速度与重物质量无关'
+    : '第 5 步 算出各计数点的瞬时速度并作 v-t 图像：若各点落在一条直线上，说明自由落体是匀加速运动，斜率就是重力加速度 g';
+}
+function updatePlayBtn() {
+  const b = $('btn-play');
+  b.classList.toggle('paused', sim.playing);
+  b.textContent = sim.playing ? '暂停' : (sim.phase === 'ready' ? '接通电源' : (sim.phase === 'done' ? '重新开始' : '继续'));
+}
+
+function updateHud() {
+  const x = hAt(sim.t), v = vAt(sim.t), made = dotsMade();
+  if (ui.stage === 'apparatus') {
+    $('hud-l1').textContent = '时间 t'; $('hud-l2').textContent = '下落高度 h'; $('hud-l3').textContent = '瞬时速度 v';
+    $('hud-l4').textContent = '已打点数'; $('hud-l5').textContent = '220 V 电源';
+    $('hud-t').textContent = f3(sim.t) + ' s';
+    $('hud-x').textContent = f3(x) + ' m';
+    $('hud-v').textContent = f3(v) + ' m/s';
+    $('hud-dots').textContent = String(made);
+    $('hud-pwr').textContent = sim.power ? (sim.phase === 'power' ? '已接通 · 待释放' : '已接通') : (sim.phase === 'done' ? '已断电' : '未接通');
+  } else {
+    const nCp = sim.cps.length, done = sim.phase === 'done';
+    $('hud-l1').textContent = '纸带长度'; $('hud-l2').textContent = '已打点数'; $('hud-l3').textContent = '尺零刻度对齐';
+    $('hud-l4').textContent = '读数'; $('hud-l5').textContent = '计数点间隔 T';
+    $('hud-t').textContent = f2(TAPE_LEN) + ' m';
+    $('hud-x').textContent = String(made);
+    $('hud-v').textContent = done && nCp >= 2 ? (sim.read === 'cum' ? '计数点 0' : `计数点 ${tape.sel}`) : '—';
+    $('hud-dots').textContent = done && nCp >= 2 ? ((sim.read === 'cum' ? sim.cumReadings[Math.min(tape.sel + 1, nCp - 1)] : sim.xs[tape.sel]) * 100).toFixed(2) + ' cm' : '—';
+    $('hud-pwr').textContent = (sim.n * T_DOT).toFixed(2) + ' s';
+  }
+  $('t-now').textContent = f3(sim.t);
+  const tip = tipText();
+  if ($('mode-tip').textContent !== tip) $('mode-tip').textContent = tip;
+}
+
+// —— 参数面板：把状态同步到滑块、读数、派生量说明 ——
+function syncUI() {
+  $('p-m-out').textContent = Math.round(sim.m * 1000) + ' g';
+  $('p-H-out').textContent = f2(sim.H) + ' m';
+  $('p-g-out').textContent = f2(sim.g) + ' m/s²';
+  $('p-F-out').textContent = f2(sim.F) + ' N';
+  $('t-total').textContent = f3(sim.T);
+  $('p-H-lim').textContent = `受铁架台高度限制，可调范围 ${f2(H_MIN)}–${f2(H_MAX)} m`;
+  // 派生量：把参数代入牛顿第二定律
+  const vEnd = sim.a * sim.tRun;
+  const f = `a = (mg − F纸) / m = g − F纸/m\n= ${f2(sim.g)} − ${f2(sim.F)} / ${sim.m.toFixed(3)}`;
+  $('derive').innerHTML = `<div>${f.replace(/\n/g, '<br>')}</div><div style="margin-top:6px">= <b>${f2(sim.a)} m/s²</b>　（当地 g = <b>${f2(sim.g)} m/s²</b>）</div>` +
+    `<div>下落时间 <b>${f3(sim.tRun)} s</b>　落地速度 <b>${f2(vEnd)} m/s</b>　共 <b>${sim.dots.length}</b> 个点</div>` +
+    sim.notes.map((n) => `<div style="color:#b45309;margin-top:4px">⚠ ${n}</div>`).join('') +
+    (sim.cpNote ? `<div style="color:#b45309;margin-top:4px">⚠ ${sim.cpNote}</div>` : '');
+  $('mode-tip').textContent = tipText();
+}
+
+// —— 公式卡片：标题 → KaTeX 公式 → 一句话说明 → 当前数据代入 ——
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const cm = (v) => (v * 100).toFixed(2) + ' cm';
+const FORMULAS = [
+  { id: 'f1', c: '#64748b', title: '打点计时器的打点周期', tex: String.raw`T_0 = \dfrac{1}{f}`,
+    note: '电火花计时器直接接 220 V、50 Hz 交流电，电压每到峰值一次放电一次，在纸带上打一个点；每 n 个点取一个计数点，相邻计数点间隔 T = n·T₀。',
+    live: () => `f = ${F_MAINS} Hz　T₀ = 1/${F_MAINS} = ${T_DOT.toFixed(3)} s\n每 ${sim.n} 个点取 1 个计数点：T = ${sim.n} × ${T_DOT.toFixed(3)} = ${(sim.n * T_DOT).toFixed(2)} s` },
+  { id: 'f2', c: '#2563eb', title: '自由落体的速度公式', tex: String.raw`v = g t`,
+    note: '从静止开始下落，速度与时间成正比。纸带上点迹间距越来越大，正是速度增大的表现。',
+    live: () => `g = ${f2(sim.g)} m/s²\nt = 0.20 s 时 v = ${f2(sim.g)} × 0.20 = ${f3(sim.g * 0.2)} m/s` },
+  { id: 'f3', c: '#d97706', title: '用平均速度代替瞬时速度', tex: String.raw`v_j = \dfrac{x_j + x_{j+1}}{2T}`,
+    note: '匀变速直线运动中，一段时间内的平均速度等于中间时刻的瞬时速度。计数点 j 正好是 x_j 与 x_{j+1} 两段位移的中间时刻。',
+    live: () => { const r = sim.res; if (sim.phase !== 'done' || !r.vs.length) return '重物落地后测量纸带，才能代入数据';
+      const p = r.vs[0]; return `计数点 1：v₁ = (x₁ + x₂) / (2T) = (${cm(sim.xs[0])} + ${cm(sim.xs[1])}) / (2 × ${r.T.toFixed(2)} s)\n= ${f3(p.v)} m/s（真实值 ${f3(p.vt)} m/s）`; } },
+  { id: 'f4', c: '#059669', title: '相邻相等时间内的位移差', tex: String.raw`\Delta x = x_{j+1} - x_j = aT^2`,
+    note: '匀加速时相邻位移差是常量，可用来判断是否匀变速并求加速度。',
+    live: () => { const r = sim.res; if (sim.phase !== 'done' || !r.dxs.length) return '重物落地后测量纸带，才能代入数据';
+      const avg = r.dxs.reduce((a, b) => a + b, 0) / r.dxs.length;
+      return `理论 aT² = ${f2(sim.a)} × ${r.T.toFixed(2)}² = ${(sim.a * r.T * r.T * 100).toFixed(3)} cm\n实测 Δx 平均 = ${(avg * 100).toFixed(3)} cm（${r.dxs.map((d) => (d * 100).toFixed(2)).join('、')} cm）`; } },
+  { id: 'f5', c: '#7c3aed', title: '逐差法求重力加速度', tex: String.raw`g = \dfrac{(x_4 + x_5 + x_6) - (x_1 + x_2 + x_3)}{9T^2}`,
+    note: '把 6 段位移分成前后两组相减，可以充分利用全部数据，减小偶然误差（段数不是 6 时按同样思路分组）。',
+    live: () => { const r = sim.res; if (sim.phase !== 'done' || r.aDiff == null) return '重物落地后测量纸带，才能代入数据';
+      return `实测 g = ${f3(r.aDiff)} m/s²（当地 g = ${f2(sim.g)} m/s²，偏差 ${((r.aDiff - sim.g) / sim.g * 100).toFixed(1)}%）`; } },
+  { id: 'f6', c: '#dc2626', title: 'v-t 图像', tex: String.raw`v = v_0 + a t`,
+    note: '以 t 为横轴（从计数点 0 起算）、v 为纵轴描点并拟合直线：斜率就是重力加速度，截距就是计数点 0 的速度。',
+    live: () => { const r = sim.res; if (sim.phase !== 'done' || r.aFit == null) return '重物落地后测量纸带，才能代入数据';
+      return `拟合斜率 g = ${f3(r.aFit)} m/s²　截距 v₀ = ${f3(r.vFit0)} m/s　R² = ${r.r2.toFixed(4)}\n当地 g = ${f2(sim.g)} m/s²，实际加速度 a = ${f3(sim.a)} m/s²`; } },
+  { id: 'f7', c: '#0f766e', title: '实验结论：自由落体是匀加速运动', tex: String.raw`a = g`,
+    note: '各计数点的 v-t 图像是一条直线，说明自由落体是初速度为零的匀加速直线运动；换不同质量的重物重做，直线斜率不变，说明重力加速度与物体质量无关。',
+    live: () => { const r = sim.res; if (sim.phase !== 'done' || r.aFit == null) return '重物落地后测量纸带，才能得到结论';
+      return `由纸带数据得到：v = ${f3(r.vFit0)} + ${f3(r.aFit)} t　（m/s，t 从计数点 0 起算）\n斜率 a = ${f3(r.aFit)} m/s² ≈ 当地 g = ${f2(sim.g)} m/s²`; } },
+  { id: 'f8', c: '#9333ea', title: '位移公式', tex: String.raw`h = v_0 t + \dfrac{1}{2} a t^2`,
+    note: '若以释放点为原点、释放时刻为 t = 0，则 v₀ = 0，h = ½gt²，可用来检验纸带数据。',
+    live: () => { const r = sim.res; if (sim.phase !== 'done' || r.aFit == null) return '重物落地后测量纸带，才能得到结论';
+      const t = r.m * r.T, xPred = r.vFit0 * t + 0.5 * r.aFit * t * t, xMeas = sim.xs.reduce((a, b) => a + b, 0);
+      return `h = ${f3(r.vFit0)} t + ${f3(0.5 * r.aFit)} t²\nt = ${t.toFixed(2)} s 时：公式预测 h = ${(xPred * 100).toFixed(2)} cm，纸带实测累计 ${(xMeas * 100).toFixed(2)} cm`; } },
+  { id: 'f9', c: '#b45309', title: '误差分析：实测 g 偏小的原因', tex: String.raw`a = \dfrac{mg - F}{m} = g - \dfrac{F}{m}`,
+    note: '纸带与限位孔的摩擦、空气阻力都会使实际加速度小于 g，所以实测 g 往往略小于当地 g；重物质量越大、体积越小，阻力影响越小。',
+    live: () => `F = ${f2(sim.F)} N　m = ${sim.m.toFixed(3)} kg\na = ${f2(sim.g)} − ${f2(sim.F)} / ${sim.m.toFixed(3)} = ${f3(sim.a)} m/s²（比 g 小 ${(sim.g - sim.a).toFixed(3)} m/s²）` },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}${f.live ? `<div class="live" id="live-${f.id}"></div>` : ''}</div>`).join('');
+  katexReady.then((k) => {
+    if (!k) return;                                    // KaTeX 不可用时保留 TeX 源码作为兜底
+    for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留源码 */ } }
+  });
+}
+function updateLive() {
+  for (const f of FORMULAS) { if (!f.live) continue; const el = $(`live-${f.id}`), txt = f.live(); if (el.textContent !== txt) el.textContent = txt; }
+}
+
+function buildPrinciple() {
+  $('tab-principle').innerHTML = `
+  <h3>实验目的</h3>
+  <p>用打点计时器记录重物自由下落的过程，测出各计数点的瞬时速度，找出<b>自由落体运动的规律</b>，并测出当地的重力加速度 g。</p>
+  <h3>实验器材</h3>
+  <p>电火花（或电磁）打点计时器、纸带、复写纸、带铁夹的铁架台、质量不同的重物、夹子、220 V 交流电源、毫米刻度尺、缓冲垫。</p>
+  <h3>实验原理</h3>
+  <p><b>电火花计时器</b>直接接在 220 V、50 Hz 的交流电源上。墨粉盘和放电针之间夹着纸带，交流电压每达到峰值一次，就在两者之间放电一次，把墨粉打到纸带上形成一个点，所以打点周期是 <b>T₀ = 1/50 s = 0.02 s</b>。纸带上的点记录了重物在不同时刻的位置。</p>
+  <p>重物由静止开始下落，相等时间间隔内的位移越来越大，说明速度在增加；要看清"怎样增加"，就把各计数点的瞬时速度对时间描点，作 <b>v-t 图像</b>。</p>
+  <h3>操作步骤</h3>
+  <ul>
+    <li><b>安装器材</b>：把计时器<b>竖直</b>固定在铁架台上端，纸带穿过限位孔，上端用手提住使纸带竖直，下端用夹子夹住重物，重物正下方放缓冲垫。</li>
+    <li><b>接通电源、释放重物</b>：<b>先接通电源</b>，待打点稳定后再放开纸带；放开前重物静止，这段时间的点会叠成一个浓墨点。</li>
+    <li><b>取纸带、选计数点</b>：重物落地后<b>立刻断开电源</b>再取下纸带；舍去开头过于密集的点，从点迹清晰的一段开始，每 n 个点取一个计数点。</li>
+    <li><b>测量</b>：用毫米刻度尺测量相邻计数点间的距离 x₁、x₂、…，估读到 0.1 mm（0.01 cm）。</li>
+    <li><b>作图、得结论</b>：算出各计数点的瞬时速度，作 v-t 图像求斜率，即重力加速度；换不同质量的重物重复实验。</li>
+  </ul>
+  <h3>数据处理与结论</h3>
+  <ul>
+    <li>某计数点的瞬时速度等于它前后两段位移之和除以 2T：<b>v = (xⱼ + xⱼ₊₁) / (2T)</b>。</li>
+    <li>相邻相等时间内的位移差 Δx = aT² 是常量，可检验是否匀变速。</li>
+    <li>求重力加速度：<b>逐差法</b> g = [(x₄+x₅+x₆) − (x₁+x₂+x₃)] / (9T²)，或作 <b>v-t 图像</b>求斜率。</li>
+    <li><b>结论</b>：v-t 图像是直线 → 自由落体是<b>初速度为零的匀加速直线运动</b>，加速度恒为 g；换不同质量的重物，图像斜率不变 → <b>重力加速度与物体质量无关</b>。</li>
+  </ul>
+  <h3>注意事项（考试常考）</h3>
+  <ul>
+    <li><b>两先两后</b>：先接通电源，后放开纸带；实验完毕先断开电源，后取下纸带。</li>
+    <li>计时器必须<b>竖直</b>安装，两限位孔在同一竖直线上，减小纸带与限位孔的摩擦。</li>
+    <li>重物应选<b>质量大、体积小、密度大</b>的，以减小空气阻力和纸带阻力的影响。</li>
+    <li>重物下落前应靠近计时器；<b>防止重物落地</b>，落地前（或落地瞬间）立即断电。</li>
+    <li>选点迹清晰的一条纸带，舍去开头密集的点；长度测量估读到 0.1 mm。</li>
+  </ul>
+  <h3>误差来源</h3>
+  <ul>
+    <li>纸带与限位孔的摩擦、空气阻力使实际加速度小于 g，所以<b>实测 g 偏小</b>；重物质量越大，偏差越小。</li>
+    <li>打点时刻有微小抖动，使点迹间距有随机起伏。</li>
+    <li>毫米刻度尺估读误差约 0.2 mm；逐段测量每次对齐零刻度还有约 0.3 mm 的对齐误差，所以<b>累积法比逐段法误差小</b>。</li>
+    <li>用平均速度代替瞬时速度，对匀变速运动是严格的。</li>
+  </ul>
+  <h3>考点链接</h3>
+  <ul>
+    <li>自由落体：h = ½gt²，v = gt，v² = 2gh；g 一般取 9.8 m/s²，粗略计算取 10 m/s²。</li>
+    <li>同一地点一切物体自由下落的加速度相同；g 随<b>纬度</b>增大而增大，随<b>高度</b>增大而减小。</li>
+    <li>判断匀变速：相邻相等时间内的位移差 Δx 恒定；求加速度：逐差法或 v-t 图像斜率。</li>
+    <li>若纸带上某相邻两点的间距约为 ½gT₀² ≈ 2 mm，可认为前一点就是释放点（机械能守恒实验中的判据）。</li>
+  </ul>
+  <h3>模型假设</h3>
+  <ul>
+    <li>重物视为质点，忽略空气阻力；纸带阻力视为恒定值 F纸。</li>
+    <li>释放前重物静止，接通电源到释放的等待时间固定为 0.30 s。</li>
+    <li>交流电源频率稳定为 50 Hz。</li>
+  </ul>`;
+}
+
+/* ============================================================
+ * 6. 数据表、CSV 导出、v-t 图像
+ * ============================================================ */
+const cm2 = (v) => (v * 100).toFixed(2);              // 米 → 厘米，保留到 0.01 cm（估读到 0.1 mm）
+function dataReady() { return sim.phase === 'done' && sim.res && sim.res.m >= 2; }
+
+function renderTable() {
+  const r = sim.res, body = $('data-body');
+  $('data-title').textContent = `纸带数据（T = ${(sim.n * T_DOT).toFixed(2)} s，${sim.read === 'cum' ? '累积测量' : '逐段测量'}）`;
+  if (!dataReady()) { body.innerHTML = '<div class="empty">重物落地后，切换到"② 纸带测量"用毫米刻度尺测量相邻计数点间的距离，这里会列出测量值与处理结果。</div>'; renderHistory(); return; }
+  const rows = ['<tr><td>0</td><td>0.00</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>'];
+  let errSum = 0;
+  for (const p of r.vs) {
+    errSum += Math.abs(p.err);
+    rows.push(`<tr class="cp"><td>${p.j}</td><td>${p.t.toFixed(2)}</td><td>${cm2(sim.xs[p.j - 1])}</td><td>${f3(p.v)}</td><td>${show.truev ? f3(p.vt) : '—'}</td><td>${show.truev ? p.err.toFixed(1) + '%' : '—'}</td></tr>`);
+  }
+  rows.push(`<tr><td>${r.m}</td><td>${(r.m * r.T).toFixed(2)}</td><td>${cm2(sim.xs[r.m - 1])}</td><td>—</td><td>—</td><td>—</td></tr>`);
+  rows.push(`<tr class="avg"><td colspan="5">平均相对偏差</td><td>${show.truev ? (errSum / r.vs.length).toFixed(2) + '%' : '—'}</td></tr>`);
+  const dxs = r.dxs.map((d, i) => `<tr><td>x${sub(i + 2)} − x${sub(i + 1)}</td><td>${cm2(d)}</td><td>${(sim.a * r.T * r.T * 100).toFixed(3)}</td></tr>`).join('');
+  const concl = sim.a < 1e-6
+    ? '阻力 ≥ 重力，重物没有下落，点迹全部叠在起点：减小纸带阻力或换质量更大的重物后重做。'
+    : (r.aFit == null
+      ? '只取到 2 段位移，描不出直线：增大下落高度或减小计数点间隔后重做。'
+      : `点迹间距均匀增大（Δx ≈ aT² = ${(sim.a * r.T * r.T * 100).toFixed(3)} cm）→ 自由落体是<b>匀加速直线运动</b>；v-t 图像为直线，斜率 g ≈ <b>${f3(r.aFit)} m/s²</b>（当地 g = ${f2(sim.g)} m/s²）。`);
+  const calc = r.vs.map((p) => `v${sub(p.j)} = (x${sub(p.j)} + x${sub(p.j + 1)}) / (2T) = (${cm2(sim.xs[p.j - 1])} + ${cm2(sim.xs[p.j])}) cm / (2 × ${r.T.toFixed(2)} s) = ${f3(p.v)} m/s`).join('<br>');
+  const calcDiff = `g = (${cm2(r.s2)} − ${cm2(r.s1)}) cm / (${r.k} × ${r.m - r.k} × ${r.T.toFixed(2)}² s²) = ${f3(r.aDiff)} m/s²`;
+  body.innerHTML = '<table><thead><tr><th>计数点</th><th>t / s</th><th>x / cm</th><th>v / (m·s⁻¹)</th><th>v<sub>真</sub> / (m·s⁻¹)</th><th>偏差</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
+    '<div class="data-head" style="margin-top:12px"><span>相邻相等时间内的位移差</span></div>' +
+    '<table><thead><tr><th>位移差</th><th>实测 / cm</th><th>aT² / cm</th></tr></thead><tbody>' + dxs + '</tbody></table>' +
+    `<p class="note"><b>计算过程：</b><br>${calc}<br><b>逐差法：</b>${calcDiff}</p>` +
+    `<p class="note"><b>结论：</b>${concl}</p>` +
+    (r.aFit == null ? '' : `<p class="note">逐差法 g = <b>${f3(r.aDiff)} m/s²</b>；v-t 拟合 g = <b>${f3(r.aFit)} m/s²</b>，v₀ = <b>${f3(r.vFit0)} m/s</b>，R² = ${r.r2.toFixed(4)}；实际加速度 a = <b>${f3(sim.a)} m/s²</b>，当地 g = <b>${f2(sim.g)} m/s²</b>（t 从计数点 0 起算，计数点 0 的真实速度 v₀ = ${f3(r.v0True)} m/s）。</p>`);
+  renderHistory();
+}
+
+// —— 多次实验对比表：换不同质量的重物重复实验，验证 g 与质量无关 ——
+function renderHistory() {
+  const el = $('history-body'), hs = sim.history;
+  if (!hs.length) { el.innerHTML = ''; return; }
+  const rows = hs.map((h, i) => `<tr class="${i === hs.length - 1 ? 'cp' : ''}"><td>${i + 1}</td><td>${Math.round(h.m * 1000)}</td><td>${f2(h.H)}</td><td>${f2(h.F)}</td><td>${f3(h.aDiff)}</td><td>${f3(h.aFit)}</td><td>${((h.aFit - h.g) / h.g * 100).toFixed(1)}%</td></tr>`).join('');
+  const spread = hs.length > 1 ? (Math.max(...hs.map((h) => h.aFit)) - Math.min(...hs.map((h) => h.aFit))) : 0;
+  el.innerHTML = '<div class="data-head" style="margin-top:14px"><span>多次实验对比（换重物）</span><span><button class="mini" id="btn-clear">清除记录</button></span></div>' +
+    '<table><thead><tr><th>次数</th><th>m / g</th><th>H / m</th><th>F / N</th><th>逐差法 g</th><th>拟合 g</th><th>相对当地 g</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    (hs.length > 1 ? `<p class="note"><b>结论：</b>换用不同质量的重物，各次测得的 g 最大相差 <b>${f3(spread)} m/s²</b>，在实验误差范围内可认为<b>重力加速度与重物质量无关</b>。</p>` : '<p class="note">改变"重物质量 m"后重新做一次实验，这里会累计各次结果用于对比。</p>');
+  const btn = $('btn-clear');
+  if (btn) btn.addEventListener('click', () => { sim.history.length = 0; sim.tableDirty = true; });
+}
+
+$('btn-csv').addEventListener('click', () => {
+  if (!dataReady()) return;
+  const r = sim.res, lines = [];
+  lines.push(`# 探究自由落体运动  模式=${sim.mode}  m=${sim.m}kg  H=${sim.H}m  g=${sim.g}m/s²  F纸=${sim.F}N`);
+  lines.push(`# 计数点间隔 T=${r.T.toFixed(2)}s（每 ${sim.n} 个点取 1 个计数点，打点周期 ${T_DOT}s）  测量方式=${sim.read === 'cum' ? '累积测量' : '逐段测量'}  理想读数=${sim.ideal}`);
+  lines.push('计数点,t/s,x/cm,v/(m/s),v真/(m/s),偏差/%');
+  lines.push('0,0.00,,,,');
+  for (const p of r.vs) lines.push(`${p.j},${p.t.toFixed(2)},${cm2(sim.xs[p.j - 1])},${f3(p.v)},${f3(p.vt)},${p.err.toFixed(2)}`);
+  lines.push(`${r.m},${(r.m * r.T).toFixed(2)},${cm2(sim.xs[r.m - 1])},,,`);
+  lines.push('');
+  lines.push('相邻位移差,实测/cm,aT²/cm');
+  r.dxs.forEach((d, i) => lines.push(`x${i + 2}-x${i + 1},${cm2(d)},${(sim.a * r.T * r.T * 100).toFixed(3)}`));
+  lines.push('');
+  if (r.aFit != null) lines.push(`# 逐差法 g=${f3(r.aDiff)} m/s²  拟合 g=${f3(r.aFit)} m/s²  拟合 v0=${f3(r.vFit0)} m/s  R²=${r.r2.toFixed(4)}  实际 a=${f3(sim.a)} m/s²  当地 g=${f2(sim.g)} m/s²（t 从计数点 0 起算）`);
+  else lines.push(`# 逐差法 g=${f3(r.aDiff)} m/s²  实际 a=${f3(sim.a)} m/s²  当地 g=${f2(sim.g)} m/s²（计数点太少，未作直线拟合）`);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = '探究自由落体运动.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+// —— v-t 图像：描点、拟合直线、理论直线；对比模式下叠加历次实验的拟合直线 ——
+function niceStep(max, n) { const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+const HIST_COLORS = ['#f59e0b', '#10b981', '#8b5cf6', '#ec4899', '#14b8a6', '#64748b'];
+function drawGraph() {
+  const cv = $('vt'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  const r = sim.res, ok = dataReady() && r.vs.length >= 2;
+  const L = 78, R = 26, T = 28, B = 62, pw = W - L - R, ph = H - T - B;
+  const pts = ok ? r.vs : [];
+  const tMax = (ok ? Math.max(...pts.map((p) => p.t)) : 0.6) * 1.12;
+  const vTop = (ok ? Math.max(...pts.map((p) => Math.max(p.v, p.vt)), r.vFit0, 0.05) : 0.4) * 1.15;
+  const X = (t) => L + t / tMax * pw, Y = (v) => H - B - v / vTop * ph;
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 1; g.font = '20px sans-serif'; g.fillStyle = '#64748b';
+  const ts = niceStep(tMax, 6), vs = niceStep(vTop, 6);
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let t = 0; t <= tMax + 1e-9; t += ts) { g.beginPath(); g.moveTo(X(t), T); g.lineTo(X(t), H - B); g.stroke(); g.fillText(t.toFixed(ts < 0.1 ? 2 : 1), X(t), H - B + 8); }
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let v = 0; v <= vTop + 1e-9; v += vs) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(v.toFixed(vs < 0.1 ? 2 : 1), L - 8, Y(v)); }
+  g.strokeStyle = '#0f172a'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(L, T); g.lineTo(L, H - B); g.lineTo(W - R, H - B); g.stroke();
+  g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'bottom';
+  g.fillText('t / s', L + pw / 2, H - 10);
+  g.save(); g.translate(20, T + ph / 2); g.rotate(-Math.PI / 2); g.textBaseline = 'top'; g.fillText('v / (m·s⁻¹)', 0, 0); g.restore();
+  if (!ok) {
+    g.fillStyle = '#64748b'; g.font = '22px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('重物落地后自动描点', L + pw / 2, T + ph / 2);
+    $('vt-note').textContent = '数据处理：v_j = (x_j + x_{j+1}) / (2T)，以 t 为横轴描点并拟合直线，斜率即重力加速度。';
+    $('vt-legend').innerHTML = '';
+    return;
+  }
+  const legend = ['<span><i style="background:#dc2626"></i>本次实测 v</span>', '<span><i style="background:#2563eb"></i>本次拟合直线</span>'];
+  if (show.truev) {                                     // 理论直线 v = v₀ + at（v₀ 为计数点 0 的真实速度）
+    g.strokeStyle = '#94a3b8'; g.lineWidth = 2.5; g.setLineDash([10, 8]);
+    g.beginPath(); g.moveTo(X(0), Y(r.v0True)); g.lineTo(X(tMax), Y(r.v0True + sim.a * tMax)); g.stroke(); g.setLineDash([]);
+    legend.push('<span><i style="background:#94a3b8"></i>理论 v = v₀ + at</span>');
+  }
+  if (sim.mode === 'compare') {                         // 叠加历次实验的拟合直线，比较斜率
+    sim.history.forEach((h, i) => {
+      if (i === sim.history.length - 1) return;
+      const c = HIST_COLORS[i % HIST_COLORS.length];
+      g.strokeStyle = c; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(X(0), Y(h.vFit0)); g.lineTo(X(tMax), Y(h.vFit0 + h.aFit * tMax)); g.stroke();
+      legend.push(`<span><i style="background:${c}"></i>第 ${i + 1} 次（m = ${Math.round(h.m * 1000)} g）</span>`);
+    });
+  }
+  g.strokeStyle = '#2563eb'; g.lineWidth = 3;           // 本次拟合直线
+  g.beginPath(); g.moveTo(X(0), Y(r.vFit0)); g.lineTo(X(tMax), Y(r.vFit0 + r.aFit * tMax)); g.stroke();
+  for (const p of pts) {                                // 实测点
+    g.fillStyle = '#dc2626'; g.beginPath(); g.arc(X(p.t), Y(p.v), 7, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
+  }
+  $('vt-note').innerHTML = `拟合直线：<b>v = ${f3(r.vFit0)} + ${f3(r.aFit)} t</b>（R² = ${r.r2.toFixed(4)}）　斜率即重力加速度 g = <b>${f3(r.aFit)} m/s²</b>，截距即计数点 0 的速度 v₀ = <b>${f3(r.vFit0)} m/s</b>。<br>逐差法 g = ${f3(r.aDiff)} m/s²；当地 g = ${f2(sim.g)} m/s²，实际加速度 a = ${f3(sim.a)} m/s²（t 从计数点 0 起算）。`;
+  $('vt-legend').innerHTML = legend.join('');
+}
+
+// —— 纸带局部放大：看清墨点、计数点标记和尺上的读数（与 3D 纸带同一份数据） ——
+let zoomSig = '';
+function maybeDrawZoom() {
+  const sig = `${tape.sel}|${sim.phase}|${sim.read}|${sim.n}|${sim.ideal}|${Math.round(tape.zeroX * 2000)}`;
+  if (sig === zoomSig) return;
+  zoomSig = sig; drawZoom();
+}
+function drawZoom() {
+  const cv = $('zoom'), g = cv.getContext('2d'), W = 680, H = 460;
+  cv.width = W * 2; cv.height = H * 2;                     // 2 倍分辨率，墨点和刻度更锐利
+  g.setTransform(2, 0, 0, 2, 0, 0);
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = '#f8fafc'; g.fillRect(0, 0, W, H);
+  const n = sim.cps.length;
+  if (!dataReady() || n < 2) {
+    g.fillStyle = '#64748b'; g.font = '22px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('重物落地后，这里放大显示纸带上的墨点与刻度尺读数', W / 2, H / 2);
+    $('zoom-note').textContent = '';
+    return;
+  }
+  const cum = sim.read === 'cum', j0 = cum ? 0 : tape.sel, j1 = Math.min(j0 + 1, n - 1);
+  const xa = cpX(j0), xb = cpX(j1), span = Math.max(0.03, (xb - xa) * 1.3), ppm = W / span, left = (xa + xb) / 2 - span / 2;
+  const X = (x) => (x - left) * ppm, top = 74, th = 120;
+  g.fillStyle = '#fdfdf8'; g.fillRect(0, top, W, th);
+  g.strokeStyle = '#cbd5e1'; g.lineWidth = 1; g.strokeRect(0, top, W, th);
+  g.fillStyle = 'rgba(11,15,26,0.85)';                    // 墨点：位置和大小与 3D 纸带完全一致
+  for (const d of sim.dots) {
+    const x = X(TAPE_X0 + DOT_W0 + d.s);
+    if (x < -12 || x > W + 12) continue;
+    g.beginPath(); g.arc(x, top + th / 2 + d.z * ppm, Math.max(1.6, DOT_R * d.r * ppm), 0, Math.PI * 2); g.fill();
+  }
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  for (let j = 0; j < n; j++) {                            // 计数点标记
+    const x = X(cpX(j));
+    if (x < -30 || x > W + 30) continue;
+    g.strokeStyle = '#d97706'; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(x, top - 16); g.lineTo(x, top + th + 8); g.stroke();
+    g.fillStyle = '#b45309'; g.font = 'bold 24px sans-serif'; g.fillText(String(j), x, top - 24);
+  }
+  const ry = top + th + 34, rh = 66, zero = tape.zeroX - 0.003;   // 刻度尺：零刻度对齐 tape.zeroX，按毫米画刻度
+  g.fillStyle = '#e1e5ea'; g.fillRect(0, ry, W, rh);
+  g.strokeStyle = '#0f172a'; g.fillStyle = '#0f172a';
+  const i0 = Math.max(0, Math.ceil((left - zero) * 1000)), i1 = Math.floor((left + span - zero) * 1000);
+  for (let i = i0; i <= i1; i++) {
+    const x = X(zero + i / 1000), isCm = i % 10 === 0, isHalf = i % 5 === 0;
+    g.lineWidth = isCm ? 2 : 1;
+    g.beginPath(); g.moveTo(x, ry); g.lineTo(x, ry + (isCm ? 26 : (isHalf ? 18 : 11))); g.stroke();
+    if (isCm) { g.font = '18px sans-serif'; g.fillText(String(i / 10), x, ry + 50); }
+  }
+  g.textAlign = 'left'; g.font = '18px sans-serif'; g.fillStyle = '#64748b';
+  g.fillText('刻度尺读数 / cm', 10, ry + rh + 24);
+  const val = cum ? sim.cumReadings[j1] : sim.xs[tape.sel];
+  $('zoom-note').innerHTML = `显示范围：计数点 ${j0} ~ ${j1} 附近，1 mm ≈ ${(ppm / 1000).toFixed(1)} px。<br>尺的零刻度对齐<b>计数点 ${j0}</b>，在计数点 ${j1} 处读数 <b>${(val * 100).toFixed(2)} cm</b>（估读到 0.1 mm）。`;
+}
+
+/* ============================================================
+ * 7. 视角、工作台切换、交互、主循环
+ * ============================================================ */
+const CAMS = {
+  oblique: { p: [1.90, 1.60, 3.75], t: [0.20, 0.85, 0.05] },
+  front: { p: [0.20, 1.00, 4.30], t: [0.20, 0.85, 0] },
+  top: { p: [0.55, 2.80, 0.95], t: [0.55, 0, 0.15] },
+  tape: { p: [0.65, 0.75, 1.35], t: [0.65, 0, 0.33] },
+};
+let camAnim = null, uiCam = 'oblique';
+function camPose(name) {
+  let p, q;
+  if (name === 'read') {                                   // 读数特写：对准当前测量段
+    const n = sim.cps.length, j = sim.read === 'cum' ? 0 : tape.sel, j1 = Math.min(j + 1, Math.max(1, n - 1));
+    const x = n >= 2 ? (cpX(j) + cpX(j1)) / 2 : 0.5;
+    q = new THREE.Vector3(x, 0, RULER_Z - 0.015); p = new THREE.Vector3(x, 0.26, RULER_Z + 0.11);
+  } else if (name === 'tape' && ui.stage === 'apparatus') {  // 器材区：竖直纸带在打点处附近的特写
+    q = new THREE.Vector3(0, TIMER_Y - 0.10, 0); p = new THREE.Vector3(0.24, TIMER_Y - 0.04, 0.56);
+  } else if (name === 'follow') {                         // 跟随重物
+    q = new THREE.Vector3(0, TIMER_Y - DOT_W0 - hAt(sim.t) - WEIGHT_H / 2, 0);
+    p = q.clone().add(new THREE.Vector3(0.45, 0.30, 1.15));
+  } else { q = new THREE.Vector3(...CAMS[name].t); p = new THREE.Vector3(...CAMS[name].p); }
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);   // 视场被夹到上限时把相机拉远
+  return { p, q };
+}
+function setCam(name) {
+  uiCam = name;
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+function trackCam() {                                     // 跟随 / 读数特写：每帧平滑追踪
+  const { p, q } = camPose(uiCam);
+  camera.position.lerp(p, 0.12); controls.target.lerp(q, 0.12);
+}
+
+function setStage(name) {
+  ui.stage = name;
+  document.querySelectorAll('#stage-switch button').forEach((b) => b.classList.toggle('active', b.dataset.stage === name));
+  const onTape = name === 'tape';
+  tape.group.visible = onTape;
+  rig.tapeA.visible = rig.dotsLive.visible = !onTape;      // 纸带取下平铺测量时，装置上的纸带隐藏
+  $('op-tip').innerHTML = onTape
+    ? (sim.read === 'cum' ? '累积测量：尺的零刻度始终对齐计数点 0，点"逐点测量"依次读出各计数点的位置'
+      : '逐段测量：拖动钢直尺，把零刻度对齐某个计数点，读出它到下一个计数点的距离（估读到 0.1 mm）')
+    : '鼠标左键拖动旋转视角，滚轮缩放，右键平移';
+  setCam(onTape ? 'tape' : 'oblique');
+}
+
+// —— 拖动刻度尺 ——
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.0016), hitP = new THREE.Vector3();
+function pointerNdc(ev) { const r = canvas.getBoundingClientRect(); ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); }
+canvas.addEventListener('pointerdown', (ev) => {
+  camAnim = null; uiCam = 'free';
+  if (ui.stage !== 'tape' || sim.read === 'cum' || !show.ruler) return;
+  pointerNdc(ev); ray.setFromCamera(ndc, camera);
+  const h = ray.intersectObject(tape.rulers[tape.lenR], false)[0];
+  if (!h) return;
+  tape.dragging = true; ui.dragOff = h.point.x - tape.zeroX;
+  controls.enabled = false; canvas.setPointerCapture(ev.pointerId);
+});
+canvas.addEventListener('pointermove', (ev) => {
+  if (!tape.dragging) return;
+  pointerNdc(ev); ray.setFromCamera(ndc, camera);
+  if (ray.ray.intersectPlane(plane, hitP)) tape.zeroX = clamp(hitP.x - ui.dragOff, TAPE_X0, TAPE_X0 + TAPE_LEN - tape.lenR + 0.003);
+});
+function endDrag() {
+  if (!tape.dragging) return;
+  tape.dragging = false; controls.enabled = true;
+  const n = sim.cps.length;
+  if (n >= 2 && sim.phase === 'done') {                    // 松手后吸附到最近的计数点
+    let best = 0, bd = 1e9;
+    for (let j = 0; j < n - 1; j++) { const d = Math.abs(cpX(j) - tape.zeroX); if (d < bd) { bd = d; best = j; } }
+    tape.sel = best; clickSound(700);
+  }
+}
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+
+// —— 参数与控件 ——
+function refresh() { applyParams(); syncUI(); resetSim(); tape.sel = 0; sim.tableDirty = true; }
+const SLIDERS = { m: 'p-m', H: 'p-H', g: 'p-g', F: 'p-F' };
+const SLIDER_UNIT = { m: 0.001 };                   // 质量滑块以克为单位，状态里统一用千克
+for (const [key, id] of Object.entries(SLIDERS)) $(id).addEventListener('input', (e) => { sim[key] = +e.target.value * (SLIDER_UNIT[key] || 1); refresh(); });
+document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => {
+  sim.mode = b.dataset.mode;
+  document.querySelectorAll('#modes button').forEach((x) => x.classList.toggle('active', x === b));
+  sim.tableDirty = true; syncUI();
+}));
+$('p-n').addEventListener('change', (e) => { sim.n = +e.target.value; refresh(); });
+$('p-read').addEventListener('change', (e) => { sim.read = e.target.value; applyParams(); syncUI(); tape.sel = 0; sim.tableDirty = true; setStage(ui.stage); });
+$('p-ideal').addEventListener('change', (e) => { sim.ideal = e.target.checked; applyParams(); syncUI(); sim.tableDirty = true; });
+for (const k of ['cp', 'ruler', 'truev', 'vec']) $(`show-${k}`).addEventListener('change', (e) => { show[k] = e.target.checked; sim.tableDirty = true; });
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+document.querySelectorAll('#stage-switch button').forEach((b) => b.addEventListener('click', () => setStage(b.dataset.stage)));
+$('speed').addEventListener('change', (e) => { sim.speed = +e.target.value; });
+
+function togglePlay() {
+  ensureAudio();
+  if (sim.playing) { sim.playing = false; sim.stepTo = null; }
+  else { if (sim.phase === 'done') resetSim(); sim.playing = true; }
+  updatePlayBtn();
+}
+function stepOnce() {                                     // 前进到下一个计数点时刻（放开前先走到释放时刻）
+  ensureAudio();
+  if (sim.phase === 'done') resetSim();
+  const Tc = sim.n * T_DOT;
+  let target = T_REL;
+  if (sim.t >= T_REL - 1e-9) target = Math.min(T_REL + (Math.floor((sim.t - T_REL) / Tc + 1e-9) + 1) * Tc, sim.T);
+  sim.stepTo = target; sim.playing = true; updatePlayBtn();
+}
+$('btn-play').addEventListener('click', togglePlay);
+$('btn-reset').addEventListener('click', () => { resetSim(); tape.sel = 0; });
+$('btn-step').addEventListener('click', stepOnce);
+$('btn-measure').addEventListener('click', () => { ensureAudio(); stepMeasure(); });
+let autoTimer = null;
+$('btn-auto').addEventListener('click', () => {
+  if (autoTimer) { clearInterval(autoTimer); autoTimer = null; $('btn-auto').classList.remove('on'); $('btn-auto').textContent = '自动测量'; return; }
+  if (!dataReady()) return;
+  tape.sel = 0; ensureAudio(); clickSound(660);
+  $('btn-auto').classList.add('on'); $('btn-auto').textContent = '停止测量';
+  autoTimer = setInterval(() => {
+    if (tape.sel >= sim.cps.length - 2) { clearInterval(autoTimer); autoTimer = null; $('btn-auto').classList.remove('on'); $('btn-auto').textContent = '自动测量'; return; }
+    stepMeasure();
+  }, 800);
+});
+$('btn-sound').addEventListener('click', () => { sound.on = !sound.on; $('btn-sound').classList.toggle('on', sound.on); });
+$('time').addEventListener('input', () => {                // 拖动时间轴：直接查看任意时刻
+  sim.playing = false; sim.stepTo = null;
+  sim.t = $('time').value / 1000 * sim.T;
+  sim.phase = sim.t >= sim.T - 1e-9 ? 'done' : (sim.t >= T_REL ? 'run' : (sim.t > 0 ? 'power' : 'ready'));
+  sim.power = sim.phase === 'power' || sim.phase === 'run';
+  sim.tableDirty = true; updatePlayBtn();
+});
+function openTab(name) {
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x.dataset.tab === name));
+  for (const n of ['formula', 'data', 'graph', 'tape', 'principle']) $(`tab-${n}`).hidden = n !== name;
+  if (name === 'graph') { if (sim.phase === 'done') ui.graphSeen = true; drawGraph(); }
+  if (name === 'tape') { zoomSig = ''; maybeDrawZoom(); }
+}
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) openTab(b.dataset.tab); });
+$('steps').addEventListener('click', (e) => {            // 点击步骤：跳到对应环节
+  const li = e.target.closest('li'); if (!li) return;
+  const k = +li.dataset.step;
+  ensureAudio(); clickSound(700);
+  if (k === 1) { resetSim(); setStage('apparatus'); }
+  else if (k === 2) { if (sim.phase === 'done') resetSim(); setStage('apparatus'); if (!sim.playing) togglePlay(); }
+  else if (k === 3) { ui.graphSeen = false; setStage('apparatus'); }
+  else if (k === 4) { ui.graphSeen = false; setStage('tape'); }
+  else { ui.graphSeen = true; openTab('graph'); }
+});
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'r' || e.key === 'R') { resetSim(); tape.sel = 0; }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); stepOnce(); }
+});
+
+// —— 面板显隐 / 演示模式 ——
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true];
+$('btn-left').addEventListener('click', () => setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')));
+$('btn-right').addEventListener('click', () => setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')));
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+if (window.innerWidth < 860) setPanels(false, false); else if (window.innerWidth < 1180) setPanels(true, false);
+
+// —— 主循环 ——
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, liveClock = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dtReal = Math.min(0.05, dtRaw); last = now;
+  tick(dtReal);
+  syncRig();
+  syncTapeArea();
+  const ds = now - rig.sparkAt;                            // 火花闪光：每打一个点亮约 0.09 s
+  rig.spark.visible = ds < 90;
+  if (rig.spark.visible) rig.spark.material.opacity = 1 - ds / 90;
+  rig.led.material.emissive.setHex(sim.power ? 0xff2a2a : 0x000000);
+  power.led.material.emissive.setHex(sim.power ? 0xff2a2a : 0x000000);
+  updateHud();
+  syncSteps();
+  $('time').value = Math.round(sim.t / sim.T * 1000);
+  liveClock += dtReal;
+  if (liveClock > 0.1) { liveClock = 0; updateLive(); }
+  if (sim.tableDirty) { sim.tableDirty = false; renderTable(); drawGraph(); }
+  maybeDrawZoom();
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  } else if (uiCam === 'follow' || uiCam === 'read') trackCam();
+  controls.update();
+  renderer.render(scene, camera);
+  mirrorClock += dtReal;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+
+// 自适应画质：连续两个统计窗口的帧时间中位数都低于约 24 帧/秒才降一档
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }   // 跳过启动阶段（着色器编译）
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize();
+    perfWarm = 1.5; perfSlow = 0;
+  }
+}
+
+// 状态镜像：把关键状态写到 <html data-lab="…">，自动化检查可直接读取
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3), r = sim.res || {};
+  document.documentElement.dataset.lab = JSON.stringify({
+    phase: sim.phase, playing: sim.playing, stage: ui.stage, step: stepNow(), t: r3(sim.t), T: r3(sim.T), mode: sim.mode,
+    a: r3(sim.a), g: r3(sim.g), H: r3(sim.H), m: r3(sim.m), dots: sim.dots.length, made: dotsMade(), cps: sim.cps.length, segs: sim.xs.length,
+    aFit: r.aFit == null ? null : r3(r.aFit), aDiff: r.aDiff == null ? null : r3(r.aDiff), sel: tape.sel, runs: sim.history.length,
+    errs: window.__errs.length, cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect),
+    buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight], frames: frameNo, now: Math.round(performance.now()), quality: qLevel,
+  });
+}
+
+// —— 启动 ——
+function bootPose() {
+  resize();
+  const { p, q } = camPose('oblique');
+  camera.position.copy(p); controls.target.copy(q);
+}
+buildMaterials(); buildRoom(); buildPower(); buildStand(); buildTimer(); buildTape(); buildWeight(); buildTapeArea(); buildWires();
+buildFormulas(); buildPrinciple();
+applyParams(); syncUI(); resetSim();
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+updatePlayBtn(); updateLive(); renderTable(); drawGraph();
+requestAnimationFrame(frame);
+
+// 调试入口：在控制台可通过 __lab.sim、__lab.camera 查看状态
+window.__lab = { sim, show, tape, rig, camera, controls, renderer, scene, THREE };
+</script>
+  <script src="../../../assets/student-lab-mobile.js"></script>
+</body>
+</html>

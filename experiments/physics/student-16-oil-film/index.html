@@ -1,0 +1,1841 @@
+<!doctype html>
+<!-- Source: https://github.com/yulia02221/projectile-motion-3d @ d44e95f0 (2026-12-07); local dependencies bundled and portal return link added. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用油膜法估测油酸分子的大小 · 3D 交互实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Ccircle cx='12' cy='12' r='6' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+/* ---------- 整体布局：左参数 / 中舞台 / 右公式 ---------- */
+#app{display:grid;grid-template-columns:312px minmax(0,1fr) 356px;grid-template-rows:56px minmax(0,1fr) 72px;height:100vh;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 356px}
+#app.no-right{grid-template-columns:312px minmax(0,1fr) 0}
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-actions{display:flex;align-items:center;gap:8px}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.badge.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#app.no-left #left,#app.no-right #right{visibility:hidden;border:0}
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{margin-bottom:12px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;gap:8px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}
+.row .hint{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.note{font-size:12px;color:#475569;line-height:1.55;margin:8px 0 0}
+.note b{color:#0f172a}
+.warn{font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;margin-top:8px;line-height:1.5}
+.warn[hidden]{display:none}
+/* 模式专属区块 */
+#app[data-mode="lab"] .only-compare,#app[data-mode="lab"] .only-micro,
+#app[data-mode="compare"] .only-lab,#app[data-mode="compare"] .only-micro,
+#app[data-mode="micro"] .only-lab,#app[data-mode="micro"] .only-compare{display:none}
+/* ---------- 舞台 ---------- */
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#stage-top{position:absolute;top:10px;left:12px;right:12px;display:flex;flex-direction:column;align-items:center;gap:8px;z-index:2;pointer-events:none}
+#steps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;pointer-events:auto}
+#steps[hidden]{display:none}
+#steps button{border:1px solid #ffffffcc;background:#ffffffd9;backdrop-filter:blur(6px);border-radius:999px;padding:4px 11px;font-size:12.5px;color:#475569;white-space:nowrap}
+#steps button.done{color:#047857;border-color:#a7f3d0;background:#ecfdf5e6}
+#steps button.active{background:#2563eb;color:#fff;border-color:#1d4ed8;font-weight:700}
+#mode-tip{width:max-content;max-width:min(720px,100%);background:#0f172acc;color:#fff;font-size:13px;padding:7px 14px;border-radius:14px;text-align:center;line-height:1.5}
+#mode-tip b{color:#fde68a}
+#mode-tip[hidden]{display:none}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 84px;min-width:82px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px;overflow:hidden}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:640px){
+  #hud .cell{flex:1 1 104px;min-width:100px;padding:0 6px}
+  #hud .cell span{font-size:10.5px}
+  #hud .cell b{font-size:13px}
+}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+/* ---------- 公式 / 数据 / 原理 ---------- */
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;color:#475569;gap:8px}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 5px;border-bottom:1px solid #eef2f6;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+tr.avg td{font-weight:700;background:#f8fafc}
+.empty{color:var(--muted);font-size:12.5px;padding:16px 4px;text-align:center}
+.acc{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff;overflow:hidden}
+.acc>summary{cursor:pointer;padding:8px 10px;font-size:13px;font-weight:600;color:#1e293b;list-style:none;display:flex;justify-content:space-between;gap:8px}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::after{content:"＋";color:var(--muted);font-weight:400}
+.acc[open]>summary::after{content:"－"}
+.acc .body{padding:0 10px 10px;font-size:12.5px;color:#334155;line-height:1.65}
+.acc .body ol,.acc .body ul{margin:6px 0;padding-left:18px}
+.acc .body li{margin:3px 0}
+.tag{display:inline-block;font-size:11px;padding:1px 6px;border-radius:6px;margin-right:4px}
+.tag.up{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.tag.down{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.tag.same{background:#f1f5f9;color:#475569;border:1px solid #e2e8f0}
+.errbtn{border:1px solid var(--line);background:#f8fafc;border-radius:6px;padding:1px 7px;font-size:11.5px;color:#334155;margin-left:4px}
+.errbtn:hover{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+/* ---------- 底部控制 ---------- */
+footer{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;min-width:150px;white-space:nowrap}
+.play.paused{background:#0f172a}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 13px;font-weight:600;color:#334155;white-space:nowrap}
+.ibtn:disabled{opacity:.45;cursor:not-allowed}
+.timeline{flex:1;min-width:120px}
+.tl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.speed{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap}
+#foot-msg{flex:1;font-size:12.5px;color:#475569;text-align:center}
+#foot-msg[hidden]{display:none}
+@media (max-width:1240px){.brand h1{font-size:15px}.timeline{display:none}}
+@media (max-width:1100px){#app{grid-template-columns:280px minmax(0,1fr) 320px}#app.no-right{grid-template-columns:280px minmax(0,1fr) 0}#app.no-left{grid-template-columns:0 minmax(0,1fr) 320px}#app.no-left.no-right{grid-template-columns:0 minmax(0,1fr) 0}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+  <link rel="stylesheet" href="../../../assets/student-lab-mobile.css">
+</head>
+<body>
+<div id="app" class="boot" data-mode="lab">
+  <header>
+    <div class="brand"><h1>用油膜法估测油酸分子的大小</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../../index.html#/physics" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on" title="声音开关">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">公式面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验模式</h2>
+      <div class="chips" id="mode-chips">
+        <button data-mode="lab" class="active">完整实验</button>
+        <button data-mode="compare">控制变量对比</button>
+        <button data-mode="micro">微观分子模型</button>
+      </div>
+      <p class="note only-lab">按 ①→⑦ 一步步做完整实验，每一步都可以暂停、拖动时间轴复看。</p>
+      <p class="note only-compare">同样的浅盘，只改变一个条件，看油膜面积和算出的 d 怎么变。</p>
+      <p class="note only-micro">把油膜放大 10⁸ 倍，看油酸分子怎样"直立"在水面上。</p>
+    </section>
+
+    <section class="only-lab">
+      <h2>实验参数</h2>
+      <div class="row"><div class="top"><label for="p-phi">油酸酒精溶液浓度 φ（体积比）</label><output id="p-phi-out">0.20%</output></div>
+        <input type="range" id="p-phi" min="0.05" max="0.5" step="0.01" value="0.2">
+        <div class="hint" id="p-phi-hint">1 mL 纯油酸 + 酒精至 500 mL</div></div>
+      <div class="row"><div class="top"><label for="p-drops">每 1 mL 溶液的滴数 n</label><output id="p-drops-out">168 滴</output></div>
+        <input type="range" id="p-drops" min="100" max="250" step="1" value="168">
+        <div class="hint">针头越细滴数越多，一滴体积越小</div></div>
+      <div class="row"><div class="top"><label for="p-depth">浅盘水深</label><output id="p-depth-out">1.5 cm</output></div>
+        <input type="range" id="p-depth" min="1" max="2" step="0.1" value="1.5"></div>
+      <div class="row"><div class="top"><label for="p-powder">痱子粉用量</label><output id="p-powder-out">适中</output></div>
+        <input type="range" id="p-powder" min="0" max="100" step="1" value="55">
+        <div class="hint">太薄看不清轮廓，太厚油膜展不开</div></div>
+      <div class="row"><div class="top"><label for="p-height">针头距水面高度</label><output id="p-height-out">1.0 cm</output></div>
+        <input type="range" id="p-height" min="0.5" max="6" step="0.1" value="1">
+        <div class="hint">教材要求尽量靠近水面（约 1 cm）</div></div>
+      <div class="row2"><label for="p-seed">油膜形状</label>
+        <button class="mini" id="btn-seed">换一组形状</button></div>
+      <div class="warn" id="param-warn" hidden></div>
+    </section>
+
+    <section class="only-lab">
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="show-irid" checked>油膜边缘的干涉色</label>
+      <label class="chk"><input type="checkbox" id="show-truth">显示模拟真值（对照误差）</label>
+      <label class="chk"><input type="checkbox" id="manual-count">手动数格（点击格子标记）</label>
+      <label class="chk"><input type="checkbox" id="show-labels" checked>器材名称标注</label>
+    </section>
+
+    <section class="only-compare">
+      <h2>对比维度（只改变一个量）</h2>
+      <div class="chips" id="cmp-chips">
+        <button data-dim="phi" class="active">溶液浓度</button>
+        <button data-dim="powder">痱子粉用量</button>
+        <button data-dim="height">滴液高度</button>
+      </div>
+      <p class="note" id="cmp-note"></p>
+      <div class="warn" id="cmp-warn" hidden></div>
+    </section>
+
+    <section class="only-micro">
+      <h2>微观模型</h2>
+      <div class="chips" id="micro-chips">
+        <button data-model="chain" class="active">分子模型（直立）</button>
+        <button data-model="sphere">球形模型（教材简化）</button>
+      </div>
+      <div class="row" style="margin-top:12px"><div class="top"><label for="p-zoom">放大倍数</label><output id="p-zoom-out">×10⁸</output></div>
+        <input type="range" id="p-zoom" min="0" max="100" step="1" value="50"></div>
+      <label class="chk"><input type="checkbox" id="micro-labels" checked>显示结构标注</label>
+      <p class="note" id="micro-note"></p>
+    </section>
+
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="top">俯视</button><button data-cam="follow">跟随</button>
+      </div>
+      <p class="note">鼠标左键拖动旋转，滚轮缩放，右键平移。</p>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="stage-top">
+      <div id="steps"></div>
+      <div id="mode-tip"></div>
+    </div>
+    <div id="hud">
+      <div class="cell"><span>当前步骤</span><b id="hud-step">① 测滴数</b></div>
+      <div class="cell"><span>滴数 n（每 1 mL）</span><b id="hud-n">—</b></div>
+      <div class="cell"><span>一滴溶液 V′</span><b id="hud-vp">—</b></div>
+      <div class="cell"><span>纯油酸 V</span><b id="hud-v">—</b></div>
+      <div class="cell"><span>油膜面积 S</span><b id="hud-s">—</b></div>
+      <div class="cell"><span>分子直径 d</span><b id="hud-d">—</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="formula" class="active">公式</button><button data-tab="data">数据</button><button data-tab="principle">原理与考点</button></div>
+    <div class="tab" id="tab-formula"></div>
+    <div class="tab" id="tab-data" hidden>
+      <div class="data-head"><span>实验记录（每 1 mL 溶液滴数、格数、面积、直径）</span>
+        <span><button class="mini" id="btn-csv">导出 CSV</button> <button class="mini" id="btn-clear">清空</button></span></div>
+      <div id="data-body"></div>
+      <div id="data-extra"></div>
+    </div>
+    <div class="tab" id="tab-principle" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">执行本步</button>
+    <button id="btn-reset" class="ibtn" title="重置本次实验 (R)">重置本次</button>
+    <button id="btn-prev" class="ibtn" title="上一步">◀ 上一步</button>
+    <button id="btn-next" class="ibtn" title="下一步">下一步 ▶</button>
+    <div class="timeline" id="tl-box">
+      <input type="range" id="time" min="0" max="1000" step="1" value="0" aria-label="本步进度">
+      <div class="tl"><span>本步进度 <b id="t-now">0</b>%</span><span id="t-total">可拖动复看</span></div>
+    </div>
+    <div id="foot-msg" hidden></div>
+    <label class="speed">动画速度
+      <select id="speed"><option value="0.25">0.25× 慢放</option><option value="0.5">0.5×</option><option value="1" selected>1× 实时</option><option value="2">2×</option><option value="4">4× 快进</option></select>
+    </label>
+  </footer>
+</div>
+
+<script>
+  // 运行时错误收集（自动化检查读取 window.__errs 或 <html data-errs>）
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  // three.js 加载失败（断网 / CDN 被拦截）时给出明确提示
+  window.__labFatal = function () {
+    var el = document.getElementById('fatal');
+    if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; }
+  };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+const sci = (v, d = 2) => { if (!isFinite(v) || v === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(v))); const m = v / Math.pow(10, e); return `${m.toFixed(d)}×10^${e}`; };
+const sciHtml = (v, d = 2) => { if (!isFinite(v) || v === 0) return '0'; const e = Math.floor(Math.log10(Math.abs(v))); const m = v / Math.pow(10, e); return `${m.toFixed(d)}×10<sup>${e}</sup>`; };
+
+// 画质档位：?q=low|medium|high 可手动指定；默认按显卡自动选择，帧率过低时再自动降档
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) {
+  fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。');
+  const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err');
+  throw new Error('WebGL2 unavailable');
+}
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+const BG_LAB = new THREE.Color(0xdfe5ec), BG_MICRO = new THREE.Color(0x0f172a);
+scene.background = BG_LAB.clone();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.6;
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 30);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 0.18; controls.maxDistance = 2.6;
+
+const key = new THREE.DirectionalLight(0xffffff, 2.4);
+key.position.set(0.55, 1.1, 0.6);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -0.9, right: 0.9, top: 0.9, bottom: -0.9, near: 0.2, far: 4 });
+key.shadow.bias = -0.0003; key.shadow.normalBias = 0.01;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdbe7ff, 0.55); fill.position.set(-0.8, 0.7, 0.5); scene.add(fill);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+
+/* ============================================================
+ * 2. 实验常量、程序化贴图、材质
+ * ============================================================ */
+const TRAY = { outer: 0.25, h: 0.037, wall: 0.004, bottom: 0.004, r: 0.012 };   // J2280 油膜实验器浅盘（米）
+const INNER = TRAY.outer - 2 * TRAY.wall, HALF = INNER / 2, CORNER = TRAY.r - TRAY.wall;
+const CELL = 0.01, GRID_N = 24, GRID_HALF = 0.12;                                 // 盖板坐标格：1 cm 方格，24×24
+const PLATE = { w: 0.367, d: 0.27, t: 0.003, x0: -0.138, z0: -0.132 };             // 透明塑料盖板 36.7×27 cm
+const CYL = { r: 0.006, h: 0.14, base: 0.006, ml: 0.00884 };                       // 10 mL 量筒：1 mL 液柱高 0.884 cm
+const D0 = 1.1e-9;                                                                 // 油酸分子直径参考值（m）
+const MAXANISO = renderer.capabilities.getMaxAnisotropy();
+
+function mulberry32(a) {
+  return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function rrect(w, h, r, Ctor = THREE.Shape) {
+  const s = new Ctor(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false);
+  s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
+  s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false);
+  s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false);
+  return s;
+}
+function canvasTex(w, h, draw, data = false) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = data ? THREE.NoColorSpace : THREE.SRGBColorSpace;
+  t.anisotropy = MAXANISO;
+  return t;
+}
+
+// —— 痱子粉贴图：R 通道存"出现阈值"，A 通道存覆盖度，着色器按用量逐粒显示 ——
+function makePowderTexture(size) {
+  const rng = mulberry32(20251205);
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const g = c.getContext('2d');
+  const img = g.createImageData(size, size), d = img.data;
+  const G = 22, field = new Float32Array(G * G);
+  for (let i = 0; i < field.length; i++) field[i] = rng();
+  const sample = (u, v) => {
+    const fx = clamp(u, 0, 0.9999) * (G - 1), fy = clamp(v, 0, 0.9999) * (G - 1);
+    const ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy;
+    const a = field[iy * G + ix], b = field[iy * G + ix + 1], cc = field[(iy + 1) * G + ix], dd = field[(iy + 1) * G + ix + 1];
+    return (a * (1 - tx) + b * tx) * (1 - ty) + (cc * (1 - tx) + dd * tx) * ty;
+  };
+  const count = Math.round(size * size * 0.021);          // 约 4.9 万粒（1536²）
+  for (let i = 0; i < count; i++) {
+    const x = rng() * size, y = rng() * size;
+    if (rng() > 0.35 + 0.65 * sample(x / size, y / size)) continue;   // 疏密不均，像手撒的
+    const r = 1.3 + 2.7 * rng() * rng();
+    const a = 0.5 + 0.45 * rng();
+    const t = Math.floor(rng() * 255);
+    const x0 = Math.max(0, Math.floor(x - r)), x1 = Math.min(size - 1, Math.ceil(x + r));
+    const y0 = Math.max(0, Math.floor(y - r)), y1 = Math.min(size - 1, Math.ceil(y + r));
+    for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
+      const dd = Math.hypot(px - x, py - y); if (dd > r) continue;
+      const al = a * (dd > r - 1 ? (r - dd) : 1) * 255;
+      const idx = (py * size + px) * 4;
+      if (al > d[idx + 3]) { d[idx] = t; d[idx + 1] = t; d[idx + 2] = t; d[idx + 3] = al; }
+    }
+  }
+  g.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = MAXANISO;
+  return tex;
+}
+
+// —— 盖板贴图：蓝色 1 cm 坐标格 + 0–24 刻度 + 铭牌 ——
+function makePlateTexture() {
+  const W = 2048, H = Math.round(W * PLATE.d / PLATE.w);
+  const sx = W / PLATE.w, sz = H / PLATE.d;
+  const px = (x) => (x - PLATE.x0) * sx, pz = (z) => (z - PLATE.z0) * sz;
+  return canvasTex(W, H, (g) => {
+    g.clearRect(0, 0, W, H);
+    const gx0 = px(-GRID_HALF), gx1 = px(GRID_HALF), gz0 = pz(-GRID_HALF), gz1 = pz(GRID_HALF);
+    g.strokeStyle = '#1f6fd6'; g.lineWidth = 2.2;
+    for (let i = 0; i <= GRID_N; i++) {
+      const x = px(-GRID_HALF + i * CELL); g.beginPath(); g.moveTo(x, gz0); g.lineTo(x, gz1); g.stroke();
+      const z = pz(-GRID_HALF + i * CELL); g.beginPath(); g.moveTo(gx0, z); g.lineTo(gx1, z); g.stroke();
+    }
+    g.lineWidth = 5; g.strokeRect(gx0, gz0, gx1 - gx0, gz1 - gz0);
+    g.fillStyle = '#1f6fd6'; g.font = '600 26px "Segoe UI","Microsoft YaHei",sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let i = 0; i <= GRID_N; i++) {
+      g.fillText(String(i), px(-GRID_HALF + i * CELL), gz1 + 30);
+      g.fillText(String(i), gx0 - 30, pz(-GRID_HALF + i * CELL));
+    }
+    g.textAlign = 'left';
+    g.font = '700 40px "Microsoft YaHei","PingFang SC",sans-serif';
+    g.fillText('J2280 油膜实验器', px(0.128), pz(0.112));
+    g.font = '600 26px "Microsoft YaHei","PingFang SC",sans-serif';
+    g.fillText('方格边长 1 cm', px(0.128), pz(0.078));
+  });
+}
+
+const TEX = {};
+function initTextures() {
+  TEX.bench = canvasTex(1024, 1024, (g, W, H) => {
+    g.fillStyle = '#242830'; g.fillRect(0, 0, W, H);
+    const img = g.getImageData(0, 0, W, H), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - 0.5) * 16; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    g.putImageData(img, 0, 0);
+    g.strokeStyle = 'rgba(255,255,255,0.035)';
+    for (let i = 0; i < 70; i++) {
+      g.lineWidth = Math.random() * 1.2; g.beginPath();
+      const x = Math.random() * W, y = Math.random() * H, a = Math.random() * 6.28, l = 20 + Math.random() * 140;
+      g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+    }
+  });
+  TEX.wall = canvasTex(2048, 1024, (g, W, H) => {
+    g.fillStyle = '#eef1f4'; g.fillRect(0, 0, W, H);
+    const n = 20, m = 10, tw = W / n, th = H / m;
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+      const v = 236 + Math.floor(Math.random() * 10);
+      g.fillStyle = `rgb(${v},${v + 2},${v + 4})`; g.fillRect(i * tw + 2, j * th + 2, tw - 4, th - 4);
+    }
+    g.strokeStyle = '#c9d1da'; g.lineWidth = 3;
+    for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(i * tw, 0); g.lineTo(i * tw, H); g.stroke(); }
+    for (let j = 0; j <= m; j++) { g.beginPath(); g.moveTo(0, j * th); g.lineTo(W, j * th); g.stroke(); }
+  });
+  TEX.gauze = canvasTex(256, 256, (g, W, H) => {
+    g.fillStyle = '#f6f3ea'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(120,110,90,0.28)'; g.lineWidth = 2;
+    for (let i = 0; i <= W; i += 16) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, H); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(W, i); g.stroke(); }
+  });
+  TEX.powder = makePowderTexture(1536);
+  TEX.plate = makePlateTexture();
+  // 注射器刻度（5 mL，针头端在下）：0 刻度在筒底，5 mL 在筒顶，与液柱高度严格对应
+  TEX.syringe = canvasTex(256, 1024, (g, W, H) => {
+    g.clearRect(0, 0, W, H);
+    g.strokeStyle = '#0f172a'; g.fillStyle = '#0f172a'; g.font = '600 44px "Segoe UI",sans-serif';
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    for (let i = 0; i <= 25; i++) {
+      const y = H - i * (H / 25), major = i % 5 === 0;
+      g.lineWidth = major ? 5 : 3; g.beginPath(); g.moveTo(W / 2 - (major ? 46 : 28), y); g.lineTo(W / 2 + (major ? 46 : 28), y); g.stroke();
+      if (major && i > 0 && i < 25) g.fillText(String(i / 5), W / 2 + 56, y);
+    }
+  });
+  // 量筒刻度（10 mL）：0 在筒底，10 mL 在 63% 高度处（10 mL × 0.884 cm/mL ÷ 14 cm）
+  TEX.cyl = canvasTex(512, 1024, (g, W, H) => {
+    g.clearRect(0, 0, W, H);
+    g.strokeStyle = '#1e293b'; g.fillStyle = '#1e293b'; g.font = '600 46px "Segoe UI",sans-serif';
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    const per = CYL.ml / CYL.h * H;
+    for (let i = 0; i <= 50; i++) {
+      const y = H - i * per / 5, major = i % 5 === 0;
+      if (y < 14) break;
+      g.lineWidth = major ? 5 : 3; g.beginPath(); g.moveTo(W / 2 - (major ? 52 : 30), y); g.lineTo(W / 2 + (major ? 52 : 30), y); g.stroke();
+      if (major && i > 0) g.fillText(String(i / 5), W / 2 + 62, y);
+    }
+  });
+  TEX.labelSolution = makeLabelCanvas('油酸酒精溶液', '体积比 0.20%');
+  TEX.labelPowder = makeLabelCanvas('痱子粉', '爽身粉（薄撒）');
+}
+function makeLabelCanvas(title, sub) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = MAXANISO;
+  tex.userData.draw = (t, s) => {
+    const g = c.getContext('2d'), W = 512, H = 256;
+    g.fillStyle = '#fdfdfb'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#1f6fd6'; g.lineWidth = 8; g.strokeRect(10, 10, W - 20, H - 20);
+    g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '700 62px "Microsoft YaHei","PingFang SC",sans-serif'; g.fillText(t, W / 2, 100);
+    g.font = '600 40px "Microsoft YaHei","PingFang SC",sans-serif'; g.fillStyle = '#1f6fd6'; g.fillText(s, W / 2, 180);
+    tex.needsUpdate = true;
+  };
+  tex.userData.draw(title, sub);
+  return tex;
+}
+
+const M = {};
+function initMaterials() {
+  M.bench = new THREE.MeshPhysicalMaterial({ map: TEX.bench, roughness: 0.6, clearcoat: 0.12, clearcoatRoughness: 0.5 });
+  M.wall = new THREE.MeshStandardMaterial({ map: TEX.wall, roughness: 0.85 });
+  M.acrylic = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.17, roughness: 0.05, envMapIntensity: 1.4, side: THREE.DoubleSide, depthWrite: false });
+  M.acrylicEdge = new THREE.MeshPhysicalMaterial({ color: 0xe6f2ff, transparent: true, opacity: 0.5, roughness: 0.25, depthWrite: false });
+  M.water = new THREE.MeshPhysicalMaterial({ color: 0xa9d6e8, transparent: true, opacity: 0.3, roughness: 0.05, depthWrite: false });
+  M.waterSurface = new THREE.MeshPhysicalMaterial({ color: 0xcfe9f4, transparent: true, opacity: 0.34, roughness: 0.02, envMapIntensity: 1.5, depthWrite: false });
+  M.glass = new THREE.MeshPhysicalMaterial({ color: 0xf4fbf9, transparent: true, opacity: 0.2, roughness: 0.03, envMapIntensity: 1.5, side: THREE.DoubleSide, depthWrite: false });
+  M.plateBody = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.13, roughness: 0.04, envMapIntensity: 1.3, depthWrite: false });
+  M.steel = new THREE.MeshStandardMaterial({ color: 0xdfe3e8, metalness: 1, roughness: 0.22 });
+  M.darkMetal = new THREE.MeshStandardMaterial({ color: 0x2b2f36, metalness: 0.75, roughness: 0.45 });
+  M.whitePlastic = new THREE.MeshStandardMaterial({ color: 0xf2f4f7, roughness: 0.45 });
+  M.bluePlastic = new THREE.MeshStandardMaterial({ color: 0x2f6fd0, roughness: 0.4 });
+  M.yellowPlastic = new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.45 });
+  M.rubber = new THREE.MeshStandardMaterial({ color: 0x17181a, roughness: 0.9 });
+  M.redPen = new THREE.MeshStandardMaterial({ color: 0xd92d20, roughness: 0.35 });
+  M.barrel = new THREE.MeshPhysicalMaterial({ color: 0xf7fbff, transparent: true, opacity: 0.28, roughness: 0.08, envMapIntensity: 1.3, depthWrite: false });
+  M.solution = new THREE.MeshPhysicalMaterial({ color: 0xfaf3d2, transparent: true, opacity: 0.62, roughness: 0.1, depthWrite: false });
+  M.powderBottle = new THREE.MeshStandardMaterial({ color: 0xfbfbfb, roughness: 0.5 });
+  M.gauze = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, map: TEX.gauze });
+  M.band = new THREE.MeshStandardMaterial({ color: 0xc79a6b, roughness: 0.8 });
+  M.washBottle = new THREE.MeshPhysicalMaterial({ color: 0xf2f7fb, transparent: true, opacity: 0.55, roughness: 0.35, depthWrite: false });
+  M.waterStream = new THREE.MeshPhysicalMaterial({ color: 0xdcf1fa, transparent: true, opacity: 0.55, roughness: 0.05, depthWrite: false });
+  M.drop = new THREE.MeshPhysicalMaterial({ color: 0xfdf7dc, transparent: true, opacity: 0.88, roughness: 0.05, envMapIntensity: 1.6 });
+  M.ring = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending });
+}
+
+// —— 3D 文字标签（Canvas Sprite）——
+function makeLabel(text, { color = '#1e293b', border = '#cbd5e1', w = 0.16 } = {}) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const g = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+  s.scale.set(w, w / 4, 1); s.renderOrder = 30; s.userData.txt = null; s.visible = false;
+  s.userData.set = (txt) => {
+    if (s.userData.txt === txt) return;
+    s.userData.txt = txt; s.visible = !!txt;
+    g.clearRect(0, 0, 512, 128);
+    if (!txt) { tex.needsUpdate = true; return; }
+    g.fillStyle = 'rgba(255,255,255,.94)'; g.strokeStyle = border; g.lineWidth = 5;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(5, 5, 502, 118, 30); else g.rect(5, 5, 502, 118);
+    g.fill(); g.stroke();
+    let fs = 56;
+    const font = (px) => `600 ${px}px "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif`;
+    g.font = font(fs);
+    while (g.measureText(txt).width > 452 && fs > 26) { fs -= 2; g.font = font(fs); }
+    g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 67);
+    tex.needsUpdate = true;
+  };
+  if (text) s.userData.set(text);
+  return s;
+}
+
+/* ============================================================
+ * 3. 油膜的物理模型（解析计算，任意时刻可跳转）
+ * ============================================================ */
+// 形状函数：r(θ) = R·shape(θ)，不规则轮廓 + 粉太厚/滴太高时出现的锯齿边
+function shapeAt(m, th) {
+  let s = 1;
+  for (let k = 0; k < 6; k++) s += m.H[k] * Math.cos((k + 1) * th + m.PH[k]);
+  s += m.jag * (Math.cos(m.JF[0] * th + m.JP[0]) + Math.cos(m.JF[1] * th + m.JP[1]) + Math.cos(m.JF[2] * th + m.JP[2])) / 3;
+  return s;
+}
+function wallDist(m, th) {            // 从油膜中心沿 θ 方向到盘壁的距离
+  const dx = Math.cos(th), dz = Math.sin(th); let t = 1e9;
+  if (dx > 1e-9) t = Math.min(t, (HALF - m.cx) / dx);
+  if (dx < -1e-9) t = Math.min(t, (-HALF - m.cx) / dx);
+  if (dz > 1e-9) t = Math.min(t, (HALF - m.cz) / dz);
+  if (dz < -1e-9) t = Math.min(t, (-HALF - m.cz) / dz);
+  return t;
+}
+function areaClipped(m, R) {
+  let A = 0; const N = 1440;
+  for (let i = 0; i < N; i++) { const th = (i + 0.5) / N * 6.2832, r = Math.min(R * shapeAt(m, th), wallDist(m, th)); A += 0.5 * r * r * (6.2832 / N); }
+  return A;
+}
+function insideFilm(m, R, x, z) {
+  if (Math.abs(x) > HALF || Math.abs(z) > HALF) return false;
+  const qx = x - m.cx, qz = z - m.cz, r = Math.hypot(qx, qz), th = Math.atan2(qz, qx);
+  return r < Math.min(R * shapeAt(m, th), wallDist(m, th));
+}
+// p: { phi, dropsPerML, powder(0..1), dropH(m) }；seed 决定油膜形状
+function filmModel(p, seed) {
+  const rng = mulberry32(seed * 7919 + 13);
+  const Vp = 1 / p.dropsPerML;                       // 一滴油酸酒精溶液体积（mL）
+  const V_mL = p.phi * Vp;                           // 其中纯油酸体积（mL）
+  const V = V_mL * 1e-6;                             // 纯油酸体积（m³）
+  const pEx = Math.max(0, (p.powder - 0.55) / 0.45);  // 粉过厚
+  const cEx = Math.max(0, (p.phi - 0.002) / 0.003);   // 浓度过高
+  const hEx = Math.max(0, (p.dropH - 0.015) / 0.045); // 滴得过高
+  // 展开效率：粉太厚 / 浓度过高 / 滴得太高都会让油膜展不开（面积偏小 → d 偏大）
+  const eta = (1 - 0.55 * Math.pow(pEx, 1.4)) * (1 - 0.65 * Math.pow(cEx, 1.1)) * (1 - 0.25 * Math.pow(hEx, 1.2));
+  const S_ideal = V / D0;                            // 单分子层应有的面积（m²）
+  // 每次换水重新滴液，油膜展开面积都会有 ±5% 的随机起伏（真实实验的测量离散），多次测量取平均才有意义
+  const scatter = 1 + 0.05 * (rng() * 2 - 1);
+  const S_target = S_ideal * eta * scatter;
+  const jag = 0.03 + 0.42 * pEx + 0.32 * hEx + 0.18 * cEx;
+  const H = [], PH = [];
+  for (let k = 1; k <= 6; k++) { H.push((0.085 / Math.pow(k, 0.9)) * (0.45 + 0.55 * rng())); PH.push(rng() * 6.2832); }
+  const JF = [17, 23, 31], JP = [rng() * 6.2832, rng() * 6.2832, rng() * 6.2832];
+  const m = { Vp, V_mL, V, eta, S_ideal, S_target, scatter, jag, H, PH, JF, JP, pEx, cEx, hEx };
+  m.cx = (rng() - 0.5) * 0.016 + hEx * 0.03 * (rng() - 0.5);
+  m.cz = (rng() - 0.5) * 0.016 + hEx * 0.03 * (rng() - 0.5);
+  let A1 = 0; const N = 720;
+  for (let i = 0; i < N; i++) { const th = (i + 0.5) / N * 6.2832, s = shapeAt(m, th); A1 += 0.5 * s * s * (6.2832 / N); }
+  m.R = Math.sqrt(S_target / A1);
+  m.S = areaClipped(m, m.R);                         // 碰壁裁剪后的真实面积
+  m.clipped = m.S < m.S_target * 0.985;
+  return m;
+}
+// 数格：不足半格舍去，多于半格算一个
+function countCells(m, R) {
+  const frac = new Float32Array(GRID_N * GRID_N), SUB = 5;
+  let full = 0, half = 0, under = 0;
+  for (let j = 0; j < GRID_N; j++) for (let i = 0; i < GRID_N; i++) {
+    let c = 0;
+    for (let a = 0; a < SUB; a++) for (let b = 0; b < SUB; b++) {
+      if (insideFilm(m, R, -GRID_HALF + (i + (a + 0.5) / SUB) * CELL, -GRID_HALF + (j + (b + 0.5) / SUB) * CELL)) c++;
+    }
+    const f = c / (SUB * SUB); frac[j * GRID_N + i] = f;
+    if (f > 0.5) { if (f >= 0.98) full++; else half++; } else if (f > 0) under++;
+  }
+  return { frac, full, half, under, N: full + half };
+}
+function outlinePoints(m, R, n = 360) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) {
+    const th = i / n * 6.2832, r = Math.min(R * shapeAt(m, th), wallDist(m, th));
+    pts.push([m.cx + r * Math.cos(th), m.cz + r * Math.sin(th)]);
+  }
+  return pts;
+}
+
+/* ============================================================
+ * 4. 场景：实验台 + 油膜实验器（浅盘 / 水 / 痱子粉 / 油膜 / 坐标盖板）
+ * ============================================================ */
+const POWDER_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`;
+const POWDER_FS = `
+uniform sampler2D tPowder; uniform float uPowder, uFilm, uR, uHalf, uCorner, uJag, uIrid;
+uniform vec2 uC; uniform float uH[6]; uniform float uPH[6]; uniform float uJF[3]; uniform float uJP[3];
+varying vec2 vUv;
+float shape(float th){ float s = 1.0; for(int k=0;k<6;k++){ s += uH[k]*cos(float(k+1)*th + uPH[k]); }
+  s += uJag*(cos(uJF[0]*th+uJP[0]) + cos(uJF[1]*th+uJP[1]) + cos(uJF[2]*th+uJP[2]))/3.0; return s; }
+void main(){
+  vec2 p = vec2(vUv.x - 0.5, 0.5 - vUv.y) * 2.0 * uHalf;          // 世界坐标 (x, z)，单位米
+  vec2 q2 = abs(p) - (uHalf - uCorner);
+  float sd = length(max(q2, 0.0)) + min(max(q2.x, q2.y), 0.0) - uCorner;
+  if (sd > 0.0) discard;                                           // 圆角内壁之外不画
+  vec4 pw = texture2D(tPowder, vUv);
+  float show = step(pw.r, uPowder);                                // 逐粒按用量出现
+  vec2 q = p - uC; float r = length(q); float th = atan(q.y, q.x);
+  float bound = uR * shape(th);
+  float inWall = step(abs(p.x), uHalf - 0.0006) * step(abs(p.y), uHalf - 0.0006);
+  float inside = uFilm * smoothstep(0.0, 0.0016, bound - r) * inWall;
+  float pa = pw.a * show * (1.0 - inside);                         // 油膜把粉推开
+  float rim = uFilm * smoothstep(0.0, 0.0012, r - bound) * (1.0 - smoothstep(0.0012, 0.0085, r - bound));
+  float rimA = rim * 0.6 * mix(0.5, 1.0, pw.a) * clamp(uPowder * 1.7, 0.0, 1.0) * inWall;   // 边缘堆积的粉
+  float depth = bound - r;
+  float filmA = inside * 0.13;                                     // 油膜区更干净、更暗
+  float band = inside * smoothstep(0.014, 0.0, depth);
+  vec3 irid = 0.5 + 0.5 * cos(6.2831 * (depth * 130.0 + vec3(0.0, 0.33, 0.67)));
+  float iridA = band * 0.20 * uIrid;                               // 薄膜干涉色（很淡）
+  vec3 c = vec3(0.03, 0.08, 0.12); float a = filmA;
+  c = mix(c, irid, iridA); a = a + iridA * (1.0 - a);
+  c = mix(c, vec3(1.0), pa); a = a + pa * (1.0 - a);
+  c = mix(c, vec3(1.0), rimA); a = a + rimA * (1.0 - a);
+  gl_FragColor = vec4(c, a);
+}`;
+
+class Tray {
+  constructor() {
+    this.g = new THREE.Group();
+    const bottomGeo = new THREE.ExtrudeGeometry(rrect(TRAY.outer, TRAY.outer, TRAY.r), { depth: TRAY.bottom, bevelEnabled: false, curveSegments: 10 });
+    bottomGeo.rotateX(-Math.PI / 2);
+    const bottom = new THREE.Mesh(bottomGeo, M.acrylic); bottom.renderOrder = 4; this.g.add(bottom);
+    const ring = rrect(TRAY.outer, TRAY.outer, TRAY.r); ring.holes.push(rrect(INNER, INNER, CORNER, THREE.Path));
+    const wallGeo = new THREE.ExtrudeGeometry(ring, { depth: TRAY.h - TRAY.bottom, bevelEnabled: false, curveSegments: 10 });
+    wallGeo.rotateX(-Math.PI / 2); wallGeo.translate(0, TRAY.bottom, 0);
+    const walls = new THREE.Mesh(wallGeo, M.acrylic); walls.renderOrder = 5; this.g.add(walls);
+    const rimGeo = new THREE.ShapeGeometry(ring, 10); rimGeo.rotateX(-Math.PI / 2);
+    const rim = new THREE.Mesh(rimGeo, M.acrylicEdge); rim.position.y = TRAY.h + 0.0002; rim.renderOrder = 6; this.g.add(rim);
+    const waterGeo = new THREE.ExtrudeGeometry(rrect(INNER, INNER, CORNER), { depth: 1, bevelEnabled: false, curveSegments: 10 });
+    waterGeo.rotateX(-Math.PI / 2);
+    this.water = new THREE.Mesh(waterGeo, M.water); this.water.renderOrder = 1; this.g.add(this.water);
+    const surfGeo = new THREE.ShapeGeometry(rrect(INNER, INNER, CORNER), 10); surfGeo.rotateX(-Math.PI / 2);
+    this.surf = new THREE.Mesh(surfGeo, M.waterSurface); this.surf.renderOrder = 2; this.g.add(this.surf);
+    this.uni = {
+      tPowder: { value: TEX.powder }, uPowder: { value: 0 }, uFilm: { value: 0 }, uR: { value: 0 },
+      uC: { value: new THREE.Vector2() }, uHalf: { value: HALF }, uCorner: { value: CORNER },
+      uH: { value: [0, 0, 0, 0, 0, 0] }, uPH: { value: [0, 0, 0, 0, 0, 0] }, uJag: { value: 0 },
+      uJF: { value: [17, 23, 31] }, uJP: { value: [0, 0, 0] }, uIrid: { value: 1 },
+    };
+    const mat = new THREE.ShaderMaterial({ uniforms: this.uni, vertexShader: POWDER_VS, fragmentShader: POWDER_FS, transparent: true, depthWrite: false });
+    this.powder = new THREE.Mesh(new THREE.PlaneGeometry(INNER, INNER), mat);
+    this.powder.rotation.x = -Math.PI / 2; this.powder.renderOrder = 3; this.g.add(this.powder);
+    // 滴液瞬间的涟漪
+    this.rings = [];
+    for (let i = 0; i < 3; i++) {
+      const r = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 64), M.ring.clone());
+      r.rotation.x = -Math.PI / 2; r.visible = false; r.renderOrder = 4; this.g.add(r); this.rings.push(r);
+    }
+    this.waterY = TRAY.bottom;
+    this.setWater(0);
+  }
+  setWater(depth) {
+    const d = Math.max(depth, 0.0002);
+    this.water.scale.y = d; this.water.position.y = TRAY.bottom;
+    this.waterY = TRAY.bottom + d;
+    this.surf.position.y = this.waterY + 0.0002;
+    this.powder.position.y = this.waterY + 0.0005;
+    const vis = depth > 0.0004;
+    this.water.visible = this.surf.visible = this.powder.visible = vis;
+    this.rings.forEach((r) => { r.position.y = this.waterY + 0.0008; });
+  }
+  setPowder(amt) { this.uni.uPowder.value = amt; }
+  setFilm(m, Rfrac, show = true) {
+    if (!m || !show) { this.uni.uFilm.value = 0; return; }
+    this.uni.uFilm.value = 1; this.uni.uR.value = m.R * Rfrac;
+    this.uni.uC.value.set(m.cx, m.cz);
+    for (let k = 0; k < 6; k++) { this.uni.uH.value[k] = m.H[k]; this.uni.uPH.value[k] = m.PH[k]; }
+    this.uni.uJag.value = m.jag;
+    this.uni.uJF.value = m.JF; this.uni.uJP.value = m.JP;
+  }
+  ripple(k) {             // k: 0..1 的扩散进度
+    this.rings.forEach((r, i) => {
+      const kk = clamp(k * 1.4 - i * 0.22, 0, 1);
+      r.visible = kk > 0 && kk < 1;
+      if (r.visible) { const s = 0.004 + kk * 0.05; r.scale.set(s, s, 1); r.material.opacity = 0.5 * (1 - kk); }
+    });
+  }
+}
+
+// 盖板：透明塑料板 + 蓝色坐标格 + 描出的油膜轮廓 + 数格着色层
+function buildPlate() {
+  const g = new THREE.Group();
+  const cx = PLATE.x0 + PLATE.w / 2, cz = PLATE.z0 + PLATE.d / 2;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(PLATE.w, PLATE.t, PLATE.d), M.plateBody);
+  body.position.set(cx, PLATE.t / 2, cz); body.renderOrder = 7; g.add(body);
+  const edge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(PLATE.w, PLATE.t, PLATE.d)),
+    new THREE.LineBasicMaterial({ color: 0xe6f2ff, transparent: true, opacity: 0.55 }));
+  edge.position.copy(body.position); edge.renderOrder = 8; g.add(edge);
+  const grid = new THREE.Mesh(new THREE.PlaneGeometry(PLATE.w, PLATE.d),
+    new THREE.MeshBasicMaterial({ map: TEX.plate, transparent: true, depthWrite: false }));
+  grid.rotation.x = -Math.PI / 2; grid.position.set(cx, PLATE.t + 0.0002, cz); grid.renderOrder = 9; g.add(grid);
+  // 数格着色层（只覆盖 24×24 cm 网格区）
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1200;
+  const ctex = new THREE.CanvasTexture(cv); ctex.colorSpace = THREE.SRGBColorSpace; ctex.anisotropy = MAXANISO;
+  const cells = new THREE.Mesh(new THREE.PlaneGeometry(GRID_N * CELL, GRID_N * CELL),
+    new THREE.MeshBasicMaterial({ map: ctex, transparent: true, depthWrite: false }));
+  cells.rotation.x = -Math.PI / 2; cells.position.set(0, PLATE.t + 0.0004, 0); cells.renderOrder = 10; g.add(cells);
+  // 描轮廓的红线
+  const lineGeo = new LineGeometry(); lineGeo.setPositions([0, 0, 0, 0, 0, 0.001]);
+  const lineMat = new LineMaterial({ color: 0xd92d20, linewidth: 3 });
+  const line = new Line2(lineGeo, lineMat); line.frustumCulled = false; line.visible = false; line.renderOrder = 11; g.add(line);
+  g.userData = { cv, ctex, cells, line, lineGeo, lineMat, yTop: PLATE.t };
+  return g;
+}
+function drawCells(plate, frac, rows, manual, marked) {
+  const { cv, ctex } = plate.userData, g = cv.getContext('2d'), P = cv.width / GRID_N;
+  g.clearRect(0, 0, cv.width, cv.height);
+  for (let j = 0; j < GRID_N; j++) {
+    if (j >= rows) break;
+    for (let i = 0; i < GRID_N; i++) {
+      const f = frac ? frac[j * GRID_N + i] : 0;
+      let fill = null;
+      if (manual) { if (marked && marked.has(j * GRID_N + i)) fill = 'rgba(37,99,235,0.34)'; }
+      else if (f > 0.98) fill = 'rgba(37,99,235,0.30)';
+      else if (f > 0.5) fill = 'rgba(16,185,129,0.42)';
+      else if (f > 0) fill = 'rgba(148,163,184,0.28)';
+      if (fill) { g.fillStyle = fill; g.fillRect(i * P + 1, j * P + 1, P - 2, P - 2); }
+    }
+  }
+  ctex.needsUpdate = true;
+}
+
+/* ============================================================
+ * 5. 其余器材（全部程序化建模，尺寸按真实器材取）
+ * ============================================================ */
+function buildStand() {                       // 铁架台：底座 + 立杆 + 十字夹 + 夹持注射器
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new RoundedBoxGeometry(0.16, 0.012, 0.12, 3, 0.004), M.darkMetal);
+  base.position.y = 0.006; base.castShadow = true; g.add(base);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.46, 20), M.steel);
+  rod.position.y = 0.012 + 0.23; rod.castShadow = true; g.add(rod);
+  const boss = new THREE.Mesh(new RoundedBoxGeometry(0.026, 0.03, 0.03, 2, 0.004), M.darkMetal); g.add(boss);
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.19, 16), M.steel);
+  arm.rotation.x = Math.PI / 2; arm.position.z = 0.1; g.add(arm);
+  const jaw1 = new THREE.Mesh(new RoundedBoxGeometry(0.006, 0.022, 0.026, 2, 0.002), M.darkMetal);
+  jaw1.position.set(-0.0125, 0, 0.2); const jaw2 = jaw1.clone(); jaw2.position.x = 0.0125; g.add(jaw1, jaw2);
+  g.userData = { boss, arm, jaw1, jaw2 };
+  return g;
+}
+function setClampY(stand, y) {
+  const u = stand.userData; u.boss.position.set(0, y, 0); u.arm.position.set(0, y, 0.1);
+  u.jaw1.position.set(-0.0125, y, 0.2); u.jaw2.position.set(0.0125, y, 0.2);
+}
+function buildSyringe() {                    // 5 mL 注射器，原点 = 针尖
+  const g = new THREE.Group();
+  const NL = 0.032, HL = 0.014, BL = 0.09, R = 0.0095, y0 = NL + HL;
+  const needle = new THREE.Mesh(new THREE.CylinderGeometry(0.0008, 0.0008, NL, 10), M.steel); needle.position.y = NL / 2; g.add(needle);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0022, HL, 18), M.bluePlastic); hub.position.y = NL + HL / 2; g.add(hub);
+  const bm = M.barrel.clone(); bm.side = THREE.DoubleSide;
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(R, R, BL, 36, 1, true), bm); barrel.position.y = y0 + BL / 2; barrel.renderOrder = 12; g.add(barrel);
+  const grad = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.004, R * 1.004, BL, 36, 1, true),
+    new THREE.MeshBasicMaterial({ map: TEX.syringe, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  grad.position.y = y0 + BL / 2; grad.rotation.y = 2.67; grad.renderOrder = 13; g.add(grad);
+  const flange = new THREE.Mesh(new RoundedBoxGeometry(0.034, 0.003, 0.016, 2, 0.001), M.whitePlastic); flange.position.y = y0 + BL; g.add(flange);
+  const liq = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.93, R * 0.93, 1, 24), M.solution); liq.renderOrder = 11; g.add(liq);
+  const stopper = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.95, R * 0.95, 0.007, 24), M.rubber); g.add(stopper);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.1, 12), M.whitePlastic); rod.castShadow = true; g.add(rod);
+  const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.003, 24), M.whitePlastic); g.add(thumb);
+  g.userData = { y0, ml: BL / 5, liq, stopper, rod, thumb };
+  return g;
+}
+function setSyringeVolume(syr, v) {
+  const u = syr.userData, h = Math.max(0.0002, v * u.ml);
+  u.liq.scale.y = h; u.liq.position.y = u.y0 + h / 2;
+  u.stopper.position.y = u.y0 + h + 0.0035;
+  u.rod.position.y = u.y0 + h + 0.007 + 0.05;
+  u.thumb.position.y = u.y0 + h + 0.007 + 0.1;
+}
+function buildCylinder() {                    // 10 mL 量筒，原点 = 底座底面中心
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, CYL.base, 6), M.glass.clone());
+  base.material.opacity = 0.42; base.position.y = CYL.base / 2; base.castShadow = true; base.renderOrder = 12; g.add(base);
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(CYL.r + 0.0012, CYL.r + 0.0012, CYL.h, 32, 1, true), M.glass);
+  tube.position.y = CYL.base + CYL.h / 2; tube.renderOrder = 12; g.add(tube);
+  const grad = new THREE.Mesh(new THREE.CylinderGeometry(CYL.r + 0.0013, CYL.r + 0.0013, CYL.h, 32, 1, true),
+    new THREE.MeshBasicMaterial({ map: TEX.cyl, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  grad.position.y = CYL.base + CYL.h / 2; grad.rotation.y = 2.67; grad.renderOrder = 13; g.add(grad);
+  const liq = new THREE.Mesh(new THREE.CylinderGeometry(CYL.r, CYL.r, 1, 24), M.solution); liq.renderOrder = 11; g.add(liq);
+  g.userData = { liq, y0: CYL.base };
+  return g;
+}
+function setCylVolume(cyl, v) {
+  const u = cyl.userData, h = Math.max(0.0002, v * CYL.ml);
+  u.liq.scale.y = h; u.liq.position.y = u.y0 + h / 2;
+}
+function buildBottle(tex, liquidMat, opaque) {   // 试剂瓶 / 痱子粉瓶
+  const g = new THREE.Group();
+  const R = opaque ? 0.02 : 0.028, H = opaque ? 0.06 : 0.075;
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 32), opaque ? M.powderBottle : M.glass);
+  body.position.y = H / 2; body.castShadow = true; body.renderOrder = 12; g.add(body);
+  if (opaque) {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.012, 0.016, 20), M.yellowPlastic); cap.position.y = H + 0.008; cap.castShadow = true; g.add(cap);
+  } else {
+    const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.012, R, 0.018, 32), M.glass); sh.position.y = H + 0.009; sh.renderOrder = 12; g.add(sh);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.018, 24), M.glass); neck.position.y = H + 0.027; neck.renderOrder = 12; g.add(neck);
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.011, 0.02, 24), M.glass.clone()); st.material.opacity = 0.5; st.position.y = H + 0.046; st.renderOrder = 12; g.add(st);
+    const liq = new THREE.Mesh(new THREE.CylinderGeometry(R - 0.0015, R - 0.0015, H * 0.62, 28), liquidMat); liq.position.y = H * 0.31 + 0.001; liq.renderOrder = 11; g.add(liq);
+  }
+  const arc = opaque ? 1.9 : 1.5, h = opaque ? 0.026 : 0.03;
+  const label = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.0006, R + 0.0006, h, 24, 1, true, -arc / 2, arc),
+    new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
+  label.position.y = H * 0.5; g.add(label);
+  return g;
+}
+function buildGauze() {                       // 纱布袋 + 橡皮筋
+  const g = new THREE.Group();
+  const bag = new THREE.Mesh(new THREE.SphereGeometry(0.03, 24, 18), M.gauze); bag.scale.set(1, 0.72, 1); bag.position.y = 0.022; bag.castShadow = true; g.add(bag);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.02, 0.016, 16), M.gauze); neck.position.y = 0.048; g.add(neck);
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.0135, 0.0022, 10, 28), M.band); band.rotation.x = Math.PI / 2; band.position.y = 0.046; g.add(band);
+  const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.022, 14, 1, true), M.gauze); tuft.rotation.x = Math.PI; tuft.position.y = 0.064; g.add(tuft);
+  return g;
+}
+function buildPen() {                         // 红色水彩笔，原点 = 笔尖
+  const g = new THREE.Group();
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.0022, 0.008, 12), M.redPen); tip.rotation.x = Math.PI; tip.position.y = 0.004; g.add(tip);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.0055, 0.0055, 0.11, 20), M.redPen); body.position.y = 0.063; body.castShadow = true; g.add(body);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.0062, 0.0062, 0.03, 20), M.whitePlastic); cap.position.y = 0.133; cap.castShadow = true; g.add(cap);
+  return g;
+}
+function buildWash() {                        // 洗瓶（挤水），原点 = 瓶底中心
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.027, 0.027, 0.085, 28), M.washBottle); body.position.y = 0.0425; body.castShadow = true; body.renderOrder = 12; g.add(body);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.016, 0.018, 20), M.bluePlastic); cap.position.y = 0.094; g.add(cap);
+  const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.1, 0), new THREE.Vector3(0, 0.128, 0), new THREE.Vector3(0.018, 0.142, 0), new THREE.Vector3(0.045, 0.134, 0), new THREE.Vector3(0.062, 0.118, 0)]);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.0022, 10), M.bluePlastic));
+  g.userData = { tip: new THREE.Vector3(0.062, 0.118, 0) };
+  return g;
+}
+function buildPowderFall() {                  // 撒粉时落下的粉粒
+  const N = 600, pos = new Float32Array(N * 3), seed = new Float32Array(N);
+  for (let i = 0; i < N; i++) seed[i] = Math.random();
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const tex = canvasTex(32, 32, (g) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(16, 16, 12, 0, 6.3); g.fill(); });
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: tex, size: 0.0024, sizeAttenuation: true, transparent: true, opacity: 0.9, depthWrite: false }));
+  pts.frustumCulled = false; pts.visible = false; pts.renderOrder = 14;
+  pts.userData = { N, pos, seed };
+  return pts;
+}
+function updatePowderFall(pts, k, cx, cy, cz, waterY, spread) {
+  const { N, pos, seed } = pts.userData;
+  for (let i = 0; i < N; i++) {
+    const s = seed[i];
+    if (s > k * 1.25) { pos[i * 3 + 1] = -9; continue; }
+    const life = 0.6 + 0.4 * ((s * 7.13) % 1);
+    const t = ((k * 3.0 + s) % 1) / life;
+    if (t >= 1) { pos[i * 3 + 1] = -9; continue; }
+    const ang = s * 40.0, rad = spread * (0.2 + 0.8 * ((s * 13.7) % 1)) * (0.45 + 0.55 * t);
+    pos[i * 3] = cx + Math.cos(ang) * rad; pos[i * 3 + 1] = cy - t * (cy - waterY); pos[i * 3 + 2] = cz + Math.sin(ang) * rad;
+  }
+  pts.geometry.attributes.position.needsUpdate = true;
+}
+
+// —— 微观模型：油酸分子直立在水面上（1 单位 ≈ 5.4 nm）——
+function buildMicro() {
+  const root = new THREE.Group(); root.visible = false; scene.add(root);
+  const water = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.62, 1.2),
+    new THREE.MeshPhysicalMaterial({ color: 0x2a6fb5, transparent: true, opacity: 0.5, roughness: 0.12, depthWrite: false }));
+  water.position.y = -0.31; water.renderOrder = 1; root.add(water);
+  const surf = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.2),
+    new THREE.MeshPhysicalMaterial({ color: 0x8cc4ee, transparent: true, opacity: 0.3, roughness: 0.04, envMapIntensity: 1.2, depthWrite: false }));
+  surf.rotation.x = -Math.PI / 2; surf.position.y = 0.0004; surf.renderOrder = 2; root.add(surf);
+
+  // 链状分子模型
+  const chain = new THREE.Group(); root.add(chain);
+  const NX = 13, NZ = 6, sp = 0.082;
+  const nMol = NX * NZ;
+  const gC = new THREE.SphereGeometry(0.0135, 14, 10), gO = new THREE.SphereGeometry(0.0125, 14, 10), gH = new THREE.SphereGeometry(0.008, 10, 8);
+  const mC = new THREE.MeshStandardMaterial({ color: 0x56616f, roughness: 0.35, metalness: 0.15 });
+  const mO = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.3 });
+  const mH = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 });
+  const iC = new THREE.InstancedMesh(gC, mC, nMol * 18), iO = new THREE.InstancedMesh(gO, mO, nMol * 2), iH = new THREE.InstancedMesh(gH, mH, nMol);
+  const m4 = new THREE.Matrix4(); let a = 0, b = 0, c = 0;
+  for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) {
+    const ox = (i - (NX - 1) / 2) * sp + (j % 2 ? sp / 2 : 0), oz = (j - (NZ - 1) / 2) * sp * 0.88;
+    const ph = (i * 7 + j * 13) * 0.37;
+    iC.setMatrixAt(a++, m4.makeTranslation(ox, 0.012, oz));                                  // 羧基碳
+    for (let k = 0; k < 17; k++) {                                                          // 烃基碳链（锯齿状）
+      const zig = (k % 2 ? 1 : -1) * 0.0085;
+      iC.setMatrixAt(a++, m4.makeTranslation(ox + zig * Math.cos(ph), 0.032 + k * 0.0206, oz + zig * Math.sin(ph)));
+    }
+    iO.setMatrixAt(b++, m4.makeTranslation(ox + 0.009, -0.002, oz));
+    iO.setMatrixAt(b++, m4.makeTranslation(ox - 0.009, -0.002, oz));
+    iH.setMatrixAt(c++, m4.makeTranslation(ox + 0.016, -0.012, oz));
+  }
+  iC.instanceMatrix.needsUpdate = iO.instanceMatrix.needsUpdate = iH.instanceMatrix.needsUpdate = true;
+  chain.add(iC, iO, iH);
+
+  // 球形模型（教材的简化：分子看成直径为 d 的小球，紧密排列成单层）
+  const sph = new THREE.Group(); sph.visible = false; root.add(sph);
+  const d = 0.2, NSX = 8, NSZ = 5;
+  const iS = new THREE.InstancedMesh(new THREE.SphereGeometry(d / 2, 28, 20),
+    new THREE.MeshPhysicalMaterial({ color: 0xfde68a, roughness: 0.3, clearcoat: 0.4 }), NSX * NSZ);
+  let s = 0;
+  for (let j = 0; j < NSZ; j++) for (let i = 0; i < NSX; i++) {
+    iS.setMatrixAt(s++, m4.makeTranslation((i - (NSX - 1) / 2) * d + (j % 2 ? d / 2 : 0), d / 2, (j - (NSZ - 1) / 2) * d * 0.866));
+  }
+  iS.instanceMatrix.needsUpdate = true; sph.add(iS);
+
+  // 尺寸标注 d
+  const dim = new THREE.Group(); root.add(dim);
+  const dm = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 1, 8), dm);
+  const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.04, 12), dm), c2 = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.04, 12), dm);
+  c2.rotation.x = Math.PI; dim.add(shaft, c1, c2);
+  dim.userData = { shaft, c1, c2 };
+  // 比例尺 1 nm
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.185, 0.006, 0.006), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  bar.position.set(-0.36, -0.02, 0.5); root.add(bar);
+
+  const labels = {
+    head: makeLabel('羧基 –COOH（亲水，插入水中）', { color: '#b91c1c', border: '#fecaca', w: 0.34 }),
+    tail: makeLabel('烃基 C₁₇H₃₃–（疏水，朝上）', { color: '#334155', border: '#cbd5e1', w: 0.34 }),
+    water: makeLabel('水', { color: '#1d4ed8', border: '#bfdbfe', w: 0.11 }),
+    layer: makeLabel('单分子层：油膜厚度 = 分子直径 d', { color: '#92400e', border: '#fcd34d', w: 0.46 }),
+    d: makeLabel('d ≈ 1.1×10⁻⁹ m', { color: '#92400e', border: '#fcd34d', w: 0.26 }),
+    bar: makeLabel('1 nm', { color: '#0f172a', border: '#cbd5e1', w: 0.11 }),
+    sphere: makeLabel('把分子看成小球，一个紧挨一个排成单层', { color: '#92400e', border: '#fcd34d', w: 0.5 }),
+  };
+  labels.head.position.set(0.34, -0.02, 0.36); labels.tail.position.set(0.34, 0.33, 0.36);
+  labels.water.position.set(-0.36, -0.3, 0.55); labels.layer.position.set(0, 0.5, 0);
+  labels.d.position.set(0.2, 0.1, 0.55); labels.bar.position.set(-0.36, 0.03, 0.5);
+  labels.sphere.position.set(0, 0.4, 0);
+  for (const k in labels) root.add(labels[k]);
+  root.userData = { chain, sph, dim, labels, bar, iC, iO, iH };
+  return root;
+}
+function setDim(dim, h) {
+  const u = dim.userData;
+  u.shaft.scale.y = Math.max(0.01, h - 0.08); u.shaft.position.y = h / 2;
+  u.c1.position.y = 0.02; u.c2.position.y = h - 0.02;
+}
+
+/* ============================================================
+ * 6. 搭建场景
+ * ============================================================ */
+const lab = {};           // 实验台上的全部对象
+const cmp = { trays: [], labels: [] };
+let microRoot = null;
+function buildScene() {
+  const root = new THREE.Group(); scene.add(root); lab.root = root;
+  const bench = new THREE.Mesh(new RoundedBoxGeometry(1.9, 0.05, 1.5, 3, 0.006), M.bench);
+  bench.position.set(0.08, -0.025, 0.2); bench.receiveShadow = true; root.add(bench);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.6), M.wall);
+  wall.position.set(0.08, 0.6, -0.56); root.add(wall);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({ color: 0x9aa3ad, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.9; root.add(floor);
+
+  lab.tray = new Tray(); root.add(lab.tray.g);
+  lab.plate = buildPlate(); root.add(lab.plate);
+  lab.stand = buildStand(); root.add(lab.stand);
+  lab.syr = buildSyringe(); root.add(lab.syr);
+  lab.cyl = buildCylinder(); lab.cyl.position.set(-0.3, 0, 0); root.add(lab.cyl);
+  lab.bottle = buildBottle(TEX.labelSolution, M.solution, false); lab.bottle.position.set(0.3, 0, -0.2); root.add(lab.bottle);
+  lab.powderBottle = buildBottle(TEX.labelPowder, null, true); lab.powderBottle.position.set(0.2, 0, -0.22); root.add(lab.powderBottle);
+  lab.gauze = buildGauze(); root.add(lab.gauze);
+  lab.pen = buildPen(); root.add(lab.pen);
+  lab.wash = buildWash(); root.add(lab.wash);
+  lab.fall = buildPowderFall(); root.add(lab.fall);
+  lab.stream = new THREE.Mesh(new THREE.CylinderGeometry(0.0016, 0.0012, 1, 10), M.waterStream);
+  lab.stream.visible = false; lab.stream.renderOrder = 14; root.add(lab.stream);
+  lab.drop = new THREE.Mesh(new THREE.SphereGeometry(0.0014, 16, 12), M.drop); lab.drop.visible = false; lab.drop.renderOrder = 15; root.add(lab.drop);
+  lab.cylRipple = new THREE.Mesh(new THREE.RingGeometry(0.7, 1, 24), M.ring.clone());
+  lab.cylRipple.rotation.x = -Math.PI / 2; lab.cylRipple.visible = false; lab.cylRipple.renderOrder = 14; root.add(lab.cylRipple);
+
+  // 器材名称标注
+  lab.labels = {};
+  const defs = { tray: ['油膜实验器 · 浅盘', 0.11], syr: ['注射器', 0.09], cyl: ['量筒', 0.08], bottle: ['油酸酒精溶液', 0.13], powder: ['痱子粉', 0.09], gauze: ['纱布袋', 0.09], pen: ['彩笔', 0.07], wash: ['洗瓶', 0.08], plate: ['坐标盖板', 0.1] };
+  for (const k in defs) { const s = makeLabel(defs[k][0], { w: defs[k][1] }); root.add(s); lab.labels[k] = s; }
+
+  // 对比模式：三个并排的浅盘
+  for (let i = 0; i < 3; i++) {
+    const t = new Tray(); t.g.position.set((i - 1) * 0.31, 0, 0); t.g.visible = false; scene.add(t.g); cmp.trays.push(t);
+    const a = makeLabel('', { w: 0.2, color: '#1d4ed8', border: '#bfdbfe' }), b = makeLabel('', { w: 0.26, color: '#0f172a', border: '#cbd5e1' });
+    a.position.set((i - 1) * 0.31, 0.1, -0.14); b.position.set((i - 1) * 0.31, 0.075, 0.16);
+    a.visible = b.visible = false; scene.add(a, b); cmp.labels.push([a, b]);
+  }
+  microRoot = buildMicro();
+}
+
+/* ============================================================
+ * 7. 实验状态与步骤
+ * ============================================================ */
+const P = { phi: 0.002, dropsPerML: 168, depth: 0.015, powder: 0.55, dropH: 0.01, seed: 1 };
+const S = {
+  mode: 'lab', step: 0, p: 0, playing: false, speed: 1, trial: 1, recorded: false,
+  cylVol: 0, drops: 0, dropU: -1, cylStopped: false,
+  water: 0, powder: 0, filmOn: false, filmR: 0, countR: 1, early: false,
+  plateK: 0, traceK: 0, countK: 0,
+  model: null, cells: null, marked: new Set(), manual: false,
+  trials: [], irid: true, truth: false, labels: true,
+  cmpDim: 'phi', cmpK: 0, cmpPlaying: false,
+  microModel: 'chain', microZoom: 0.5, microT: 0, microPlaying: true,
+  cam: 'oblique',
+};
+const STEPS = [
+  { name: '① 测滴数', btn: '向量筒滴液', dur: () => clamp(P.dropsPerML * 0.075, 8, 22) },
+  { name: '② 注水', btn: '向浅盘注水', dur: () => 5 },
+  { name: '③ 撒粉', btn: '撒痱子粉', dur: () => 4.5 },
+  { name: '④ 滴油酸酒精溶液', btn: '滴一滴油酸酒精溶液', dur: () => 9 },
+  { name: '⑤ 描轮廓', btn: '盖上坐标板并描轮廓', dur: () => 9 },
+  { name: '⑥ 数格求面积', btn: '自动数格', dur: () => 4.5 },
+  { name: '⑦ 计算 d', btn: '计算并记录本次数据', dur: () => 1 },
+];
+const TIPS = [
+  '用注射器把油酸酒精溶液<b>一滴一滴</b>滴入量筒，记下 <b>1 mL 溶液的滴数 n</b>，就能求出一滴溶液的体积 V′ = 1/n mL',
+  '向浅盘注入 <b>1~2 cm 深</b>的清水，浅盘要放水平，等水面平静',
+  '把痱子粉装进纱布袋轻轻拍打，<b>薄而均匀</b>地撒在水面上——粉的作用是让油膜的轮廓看得见',
+  '针头距水面约 <b>1 cm</b> 滴入一滴：酒精溶于水并挥发，油酸散开成<b>单分子油膜</b>，把粉推开',
+  '等油膜形状<b>稳定</b>后盖上坐标板，用彩笔描出轮廓（视线与板面垂直）',
+  '数格：<b>不足半格舍去，多于半格算一个</b>；格数 × 1 cm² 就是油膜面积 S',
+  '<b>d = V / S</b>：纯油酸体积 ÷ 油膜面积 = 油膜厚度 = 油酸分子直径；换水重复 3 次取平均',
+];
+const powderDensity = () => 0.25 + 0.75 * P.powder;
+const powderWord = () => (P.powder < 0.25 ? '太少' : (P.powder > 0.72 ? '太厚' : '适中'));
+function filmRadius(p) {            // 扩散 → 略过冲 → 收缩稳定（教材：扩散后又会收缩）
+  const q = clamp((p - 0.12) / 0.88, 0, 1);
+  if (q < 0.45) return 0.98 * ease(q / 0.45);
+  if (q < 0.62) return 0.98 + 0.06 * ease((q - 0.45) / 0.17);
+  if (q < 0.9) return 1.04 - 0.04 * ease((q - 0.62) / 0.28);
+  return 1;
+}
+const CMP = {
+  phi: { note: '只改变溶液浓度：浓度越高，油酸越多，越难铺成单分子层',
+    concl: '浓度过高 → 油膜不是单分子层 → 面积偏小、算出的 d 偏大',
+    items: [{ phi: 0.0005, tag: '浓度 0.05%' }, { phi: 0.002, tag: '浓度 0.20%' }, { phi: 0.005, tag: '浓度 0.50%' }] },
+  powder: { note: '只改变痱子粉用量：粉太厚会挡住油膜展开，粉太少轮廓看不清',
+    concl: '粉太厚 → 油膜展不开 → 面积偏小、d 偏大；粉太少 → 轮廓模糊，数格误差大',
+    items: [{ powder: 0.12, tag: '粉太少' }, { powder: 0.55, tag: '粉适中' }, { powder: 1.0, tag: '粉太厚' }] },
+  height: { note: '只改变针头距水面的高度：太高会冲击水面',
+    concl: '滴得太高 → 液滴冲击水面、粉被冲散 → 轮廓不规则、面积偏小、d 偏大',
+    items: [{ dropH: 0.01, tag: '高 1 cm' }, { dropH: 0.03, tag: '高 3 cm' }, { dropH: 0.06, tag: '高 6 cm' }] },
+};
+const CMP_BASE = { phi: 0.002, dropsPerML: 168, powder: 0.55, dropH: 0.01 };
+
+/* ============================================================
+ * 8. 声音（Web Audio 合成）
+ * ============================================================ */
+let audio = null, soundOn = true;
+function ensureAudio() { if (!audio) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audio = new AC(); } if (audio && audio.state === 'suspended') audio.resume(); }
+function beep(freq, dur, vol, type = 'sine') {
+  if (!soundOn || !audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function plink() {
+  if (!soundOn || !audio) return;
+  const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.09);
+  g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+  o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + 0.15);
+}
+function hiss(dur, vol, freq) {
+  if (!soundOn || !audio) return;
+  const len = Math.max(1, Math.floor(audio.sampleRate * dur)), buf = audio.createBuffer(1, len, audio.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const src = audio.createBufferSource(); src.buffer = buf;
+  const f = audio.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.9;
+  const g = audio.createGain(); g.gain.value = vol;
+  src.connect(f); f.connect(g); g.connect(audio.destination); src.start();
+}
+function chime() { beep(880, 0.18, 0.12); setTimeout(() => beep(1320, 0.28, 0.12), 120); }
+
+/* ============================================================
+ * 9. 状态推进
+ * ============================================================ */
+function ensureModel() { S.model = filmModel(P, P.seed); }
+function ensureCells() {
+  if (!S.model) ensureModel();
+  S.cells = countCells(S.model, S.model.R * S.countR);
+  const pts = outlinePoints(S.model, S.model.R * S.countR, 360), arr = [];
+  for (const [x, z] of pts) arr.push(x, PLATE.t + 0.0006, z);
+  const u = lab.plate.userData;
+  u.lineGeo.dispose(); u.lineGeo = new LineGeometry(); u.lineGeo.setPositions(arr);
+  u.line.geometry = u.lineGeo; u.line.visible = false; u.nSeg = pts.length - 1; u.pts = pts;
+}
+function gotoStep(i, opts = {}) {
+  const prev = S.step;
+  i = clamp(i, 0, 6);
+  if (prev === 3 && i === 4 && S.filmR > 0.001 && Math.abs(S.filmR - 1) > 0.005 && !opts.clean) { S.countR = S.filmR; S.early = true; }
+  else if (i >= 4) { S.countR = 1; S.early = false; }
+  if (i < 4) { S.countR = 1; S.early = false; S.cells = null; S.marked.clear(); }
+  S.step = i; S.p = opts.p != null ? opts.p : 0; S.playing = false;
+  if (i >= 4) ensureCells();
+  if (i === 6) S.recorded = false;
+  if (i === 5 && !S.manual) setCam('top');
+  else if (i === 4 && S.cam === 'top') setCam('oblique');
+  tableDirty = true; updateUI();
+}
+function newTrial() {
+  S.trial++; P.seed++; S.recorded = false; S.cylStopped = false;
+  ensureModel(); gotoStep(1, { clean: true });
+  setCam('oblique');
+}
+function resetTrial() {
+  S.recorded = false; S.cylStopped = false; S.marked.clear();
+  ensureModel(); gotoStep(0, { clean: true }); setCam('oblique');
+}
+function recordTrial() {
+  if (S.recorded) return;
+  const m = S.model, N = S.manual ? S.marked.size : S.cells.N;
+  S.trials.push({ n: P.dropsPerML, Vp: m.Vp, V_mL: m.V_mL, V: m.V, N, S_cm2: N, d: m.V / (N * 1e-4), S_true: m.S * 1e4, phi: P.phi, manual: S.manual });
+  S.recorded = true; tableDirty = true; chime(); updateUI();
+}
+function tick(dt) {
+  if (S.mode === 'lab') {
+    if (!S.playing) return;
+    const dur = STEPS[S.step].dur();
+    S.p = Math.min(1, S.p + dt * S.speed / dur);
+    if (S.p >= 1) { S.playing = false; updateUI(); }
+  } else if (S.mode === 'compare') {
+    if (!S.cmpPlaying) return;
+    S.cmpK = Math.min(1, S.cmpK + dt * S.speed / 5.5);
+    if (S.cmpK >= 1) { S.cmpPlaying = false; updateUI(); }
+  } else if (S.microPlaying) S.microT += dt;
+}
+function mainAction() {
+  ensureAudio();
+  if (S.mode === 'compare') { S.cmpK = 0; S.cmpPlaying = true; updateUI(); return; }
+  if (S.mode === 'micro') { S.microPlaying = !S.microPlaying; updateUI(); return; }
+  if (S.step === 6) { if (S.recorded) newTrial(); else recordTrial(); return; }
+  if (S.playing) { S.playing = false; updateUI(); return; }
+  if (S.p >= 1) { gotoStep(S.step + 1); if (S.step < 6) S.playing = true; updateUI(); return; }
+  if (S.step === 5 && S.manual) { S.p = 1; updateUI(); return; }
+  S.playing = true; updateUI();
+}
+
+/* ============================================================
+ * 10. 场景同步
+ * ============================================================ */
+const cur = { sx: -0.3, tipY: 0.164, washK: 0, gauzeK: 0, penK: 0 };
+const PLATE_REST = { p: new THREE.Vector3(0.3945, 0.0005, 0.037), r: 0.12 };
+const WASH_REST = new THREE.Vector3(-0.44, 0, -0.02), WASH_ON = new THREE.Vector3(-0.17, 0, 0.02);
+const GAUZE_REST = new THREE.Vector3(0.18, 0, 0.22), PEN_REST = new THREE.Vector3(-0.1, 0.0062, 0.23);
+let lastDropIdx = -1, lastRow = -1, sndClock = 0, tableDirty = true, liveClock = 0, mirrorClock = 0, frameNo = 0;
+const smooth = (curV, target, k) => curV + (target - curV) * k;
+
+function renderLab(dt) {
+  const m = S.model, p = S.p, st = S.step, n = P.dropsPerML, k = 1 - Math.exp(-dt * 9);
+  // —— 由 (步骤, 进度) 推出全部连续量：任意时刻都能直接算出来 ——
+  if (st === 0 && !S.cylStopped) {
+    const kk = p * n, kf = Math.floor(kk), u = kk - kf;
+    S.drops = Math.min(n, kf + (u > 0.75 ? 1 : 0)); S.cylVol = S.drops / n; S.dropU = u; S.dropIdx = kf;
+  } else if (st > 0) { if (!S.cylStopped) { S.drops = n; S.cylVol = 1; } S.dropU = -1; S.dropIdx = -1; }
+  const dens = powderDensity();
+  S.water = st === 1 ? P.depth * ease(p) : (st > 1 ? P.depth : 0);
+  S.powder = st === 2 ? dens * ease(p) : (st > 2 ? dens : 0);
+  if (st === 3) { S.filmOn = p > 0.12; S.filmR = filmRadius(p); }
+  else if (st > 3) { S.filmOn = true; S.filmR = S.countR; }
+  else { S.filmOn = false; S.filmR = 0; }
+  S.plateK = st === 4 ? ease(clamp(p / 0.3, 0, 1)) : (st > 4 ? 1 : 0);
+  S.traceK = st === 4 ? clamp((p - 0.3) / 0.7, 0, 1) : (st > 4 ? 1 : 0);
+  S.countK = st === 5 ? p : (st > 5 ? 1 : 0);
+
+  // —— 浅盘：水、粉、油膜 ——
+  lab.tray.setWater(S.water);
+  lab.tray.setPowder(S.powder);
+  lab.tray.setFilm(m, S.filmR, S.filmOn);
+  lab.tray.uni.uIrid.value = S.irid ? 1 : 0;
+  lab.tray.ripple(st === 3 ? clamp((p - 0.12) / 0.2, 0, 1) : 0);
+
+  // —— 铁架台 + 注射器：滴数步骤在量筒上方，滴油酸时移到浅盘中央 ——
+  const onTray = st === 3;
+  const targetSx = onTray ? 0 : -0.3;
+  const targetTip = onTray ? lab.tray.waterY + P.dropH : (CYL.base + CYL.h + 0.018);
+  cur.sx = smooth(cur.sx, targetSx, k); cur.tipY = smooth(cur.tipY, targetTip, k);
+  lab.stand.position.set(cur.sx, 0, -0.21); setClampY(lab.stand, cur.tipY + 0.091);
+  lab.syr.position.set(cur.sx, cur.tipY, 0);
+  const vol = st === 0 ? Math.max(0, 1.0 - S.cylVol) : (st === 3 ? 1.0 : 1.0);
+  setSyringeVolume(lab.syr, vol);
+  setCylVolume(lab.cyl, S.cylVol);
+
+  // —— 液滴 ——
+  let dropVis = false, cylRip = 0;
+  if (st === 0 && !S.cylStopped && S.dropU >= 0) {
+    const u = S.dropU, surfY = CYL.base + S.cylVol * CYL.ml + 0.0012;
+    if (u < 0.45) { const g = u / 0.45; dropVis = true; lab.drop.position.set(cur.sx, cur.tipY - 0.0012 * g, 0); lab.drop.scale.setScalar(0.35 + 0.65 * g); }
+    else if (u < 0.75) { const f = (u - 0.45) / 0.3; dropVis = true; lab.drop.position.set(cur.sx, cur.tipY - (cur.tipY - surfY) * f * f, 0); lab.drop.scale.setScalar(1); }
+    else cylRip = (u - 0.75) / 0.25;
+  } else if (st === 3 && p < 0.12) {
+    const u = p / 0.12;
+    if (u < 0.45) { const g = u / 0.45; dropVis = true; lab.drop.position.set(cur.sx, cur.tipY - 0.0012 * g, 0); lab.drop.scale.setScalar(0.35 + 0.65 * g); }
+    else { const f = (u - 0.45) / 0.55; dropVis = true; lab.drop.position.set(cur.sx, cur.tipY - (cur.tipY - lab.tray.waterY) * f * f, 0); lab.drop.scale.setScalar(1); }
+  }
+  lab.drop.visible = dropVis;
+  lab.cylRipple.visible = cylRip > 0;
+  if (cylRip > 0) {
+    const y = CYL.base + S.cylVol * CYL.ml + 0.0006, s = 0.0015 + cylRip * 0.0045;
+    lab.cylRipple.position.set(cur.sx, y, 0); lab.cylRipple.scale.set(s, s, 1); lab.cylRipple.material.opacity = 0.55 * (1 - cylRip);
+  }
+  if (st === 0 && S.dropIdx !== lastDropIdx) { if (lastDropIdx >= 0 && S.dropIdx > lastDropIdx) plink(); lastDropIdx = S.dropIdx; }
+
+  // —— 洗瓶注水 ——
+  const washOn = st === 1 && p > 0.06 && p < 0.9;
+  cur.washK = smooth(cur.washK, st === 1 ? 1 : 0, k);
+  lab.wash.position.lerpVectors(WASH_REST, WASH_ON, ease(cur.washK));
+  lab.stream.visible = washOn;
+  if (washOn) {
+    const tip = lab.wash.userData.tip, tx = lab.wash.position.x + tip.x, ty = lab.wash.position.y + tip.y, tz = lab.wash.position.z + tip.z;
+    const len = ty - lab.tray.waterY;
+    lab.stream.position.set(tx, ty - len / 2, tz); lab.stream.scale.set(1 + 0.12 * Math.sin(S.p * 60), len, 1 + 0.12 * Math.cos(S.p * 47));
+    lab.tray.ripple(0.5 + 0.5 * Math.sin(S.p * 40));
+  }
+
+  // —— 纱布袋撒粉 ——
+  cur.gauzeK = smooth(cur.gauzeK, st === 2 ? 1 : 0, k);
+  const gk = ease(cur.gauzeK), shake = st === 2 && p > 0.08 && p < 0.94 ? Math.sin(S.p * 90) * 0.006 : 0;
+  lab.gauze.position.set(GAUZE_REST.x + (0 - GAUZE_REST.x) * gk + shake, GAUZE_REST.y + (0.135 - GAUZE_REST.y) * gk + Math.abs(shake) * 0.4, GAUZE_REST.z + (0 - GAUZE_REST.z) * gk);
+  lab.fall.visible = st === 2 && p > 0.08 && p < 0.94;
+  if (lab.fall.visible) updatePowderFall(lab.fall, (p - 0.08) / 0.86, lab.gauze.position.x, lab.gauze.position.y + 0.005, lab.gauze.position.z, lab.tray.waterY, 0.1);
+
+  // —— 坐标盖板 + 描轮廓 + 数格 ——
+  const pu = lab.plate.userData;
+  lab.plate.position.lerpVectors(PLATE_REST.p, new THREE.Vector3(0, TRAY.h, 0), S.plateK);
+  lab.plate.rotation.y = PLATE_REST.r * (1 - S.plateK);
+  lab.plate.position.y += Math.sin(S.plateK * Math.PI) * 0.06;
+  pu.line.visible = S.traceK > 0;
+  if (pu.line.visible && pu.nSeg) pu.lineGeo.instanceCount = Math.max(1, Math.floor(S.traceK * pu.nSeg));
+  const rows = S.manual ? GRID_N : Math.floor(S.countK * GRID_N + 1e-6);
+  if (st >= 5) {
+    if (rows !== lastRow || pu.cellsDirty) { drawCells(lab.plate, S.cells ? S.cells.frac : null, rows, S.manual, S.marked); pu.cellsDirty = false; lastRow = rows; if (S.playing && st === 5 && !S.manual && rows > 0) beep(1500 + rows * 25, 0.03, 0.04); }
+  } else if (lastRow !== -1) { drawCells(lab.plate, null, 0, false, null); lastRow = -1; }
+
+  // —— 彩笔 ——
+  const penOn = st === 4 && S.traceK > 0 && S.traceK < 1;
+  cur.penK = smooth(cur.penK, penOn ? 1 : 0, k);
+  if (pu.pts && pu.nSeg) {
+    const idx = Math.min(pu.nSeg, Math.floor(S.traceK * pu.nSeg)), pt = pu.pts[idx];
+    const tx = pt[0], tz = pt[1], ty = TRAY.h + PLATE.t + 0.0006;
+    lab.pen.position.set(PEN_REST.x + (tx - PEN_REST.x) * cur.penK, PEN_REST.y + (ty - PEN_REST.y) * cur.penK + Math.sin(cur.penK * Math.PI) * 0.05, PEN_REST.z + (tz - PEN_REST.z) * cur.penK);
+    lab.pen.rotation.set(0, 0, (Math.PI / 2 - 0.03) * (1 - cur.penK) - 0.42 * cur.penK);
+  }
+
+  // —— 器材名称标注 ——
+  const L = lab.labels;
+  L.tray.position.set(0, 0.085, 0.17); L.syr.position.set(cur.sx + 0.07, cur.tipY + 0.13, 0); L.cyl.position.set(-0.3, 0.175, 0);
+  L.bottle.position.set(0.3, 0.16, -0.2); L.powder.position.set(0.2, 0.115, -0.22); L.gauze.position.set(lab.gauze.position.x + 0.07, lab.gauze.position.y + 0.09, lab.gauze.position.z);
+  L.pen.position.set(lab.pen.position.x - 0.05, lab.pen.position.y + 0.05, lab.pen.position.z + 0.03); L.wash.position.set(lab.wash.position.x, 0.175, lab.wash.position.z);
+  L.plate.position.set(lab.plate.position.x + 0.05, lab.plate.position.y + 0.05, lab.plate.position.z + 0.12);
+  for (const kk in L) L[kk].visible = S.labels;
+
+  // —— 提示音 ——
+  sndClock += dt;
+  if (sndClock > 0.28) {
+    sndClock = 0;
+    if (S.playing) {
+      if (st === 1 && washOn) hiss(0.26, 0.05, 2200);
+      else if (st === 2 && lab.fall.visible) hiss(0.12, 0.035, 4200);
+      else if (st === 4 && S.traceK > 0 && S.traceK < 1) hiss(0.09, 0.03, 3200);
+    }
+  }
+  if (st === 3 && S.playing && p >= 0.12 && lastFilmP < 0.12) plink();
+  lastFilmP = p;
+}
+let lastFilmP = 0;
+
+function setupCompare() {
+  const def = CMP[S.cmpDim];
+  cmp.models = def.items.map((it) => filmModel({ ...CMP_BASE, ...it }, 3));
+  cmp.results = [];
+  cmp.trays.forEach((t, i) => {
+    const m = cmp.models[i], it = def.items[i];
+    t.setWater(0.015); t.setPowder(0.25 + 0.75 * (it.powder != null ? it.powder : CMP_BASE.powder));
+    t.setFilm(m, 0, false); t.ripple(0);
+    const c = countCells(m, m.R), d = m.V / (c.N * 1e-4);
+    cmp.results.push({ N: c.N, d, S: m.S });
+    cmp.labels[i][0].userData.set(`${'ABC'[i]} · ${it.tag}`);
+    cmp.labels[i][1].userData.set(`S ≈ ${c.N} cm²　d ≈ ${sci(d, 1)} m`);
+  });
+  $('cmp-note').innerHTML = `<b>观察：</b>${def.note}<br><b>结论：</b>${def.concl}`;
+}
+function renderCompare() {
+  const k = S.cmpK;
+  cmp.trays.forEach((t, i) => { t.setFilm(cmp.models[i], filmRadius(0.12 + 0.88 * k), k > 0); t.ripple(clamp(k * 3.2, 0, 1)); });
+  if (S.cmpPlaying && k > 0.02 && k < 0.06 && !cmp.snd) { plink(); cmp.snd = true; }
+  if (k < 0.02) cmp.snd = false;
+}
+const _m4 = new THREE.Matrix4();
+function renderMicro(dt) {
+  const u = microRoot.userData;
+  u.chain.visible = S.microModel === 'chain'; u.sph.visible = S.microModel === 'sphere';
+  u.labels.sphere.visible = S.microModel === 'sphere' && S.labels;
+  u.labels.head.visible = u.labels.tail.visible = S.microModel === 'chain' && S.labels;
+  u.labels.water.visible = u.labels.layer.visible = u.labels.d.visible = u.labels.bar.visible = S.labels;
+  setDim(u.dim, S.microModel === 'chain' ? 0.37 : 0.2);
+  u.dim.position.set(S.microModel === 'chain' ? 0.4 : 0.36, 0, 0.55);
+  u.labels.d.position.set(S.microModel === 'chain' ? 0.22 : 0.18, S.microModel === 'chain' ? 0.19 : 0.1, 0.55);
+  // 分子热运动：每个分子做微小无规则振动
+  if (S.microModel === 'chain' && S.microPlaying) {
+    const t = S.microT; let a = 0, b = 0, c = 0, idx = 0;
+    for (let j = 0; j < 6; j++) for (let i = 0; i < 13; i++) {
+      const ph = (i * 7 + j * 13) * 0.37, ox = (i - 6) * 0.082 + (j % 2 ? 0.041 : 0), oz = (j - 2.5) * 0.082 * 0.88;
+      const jx = 0.003 * Math.sin(t * 5.1 + ph * 3.1), jz = 0.003 * Math.cos(t * 4.3 + ph * 2.3), jy = 0.002 * Math.sin(t * 6.7 + ph);
+      iC_set(a++, ox + jx, 0.012 + jy, oz + jz);
+      for (let k = 0; k < 17; k++) { const zig = (k % 2 ? 1 : -1) * 0.0085; iC_set(a++, ox + zig * Math.cos(ph) + jx, 0.032 + k * 0.0206 + jy, oz + zig * Math.sin(ph) + jz); }
+      iO_set(b++, ox + 0.009 + jx, -0.002 + jy, oz + jz); iO_set(b++, ox - 0.009 + jx, -0.002 + jy, oz + jz);
+      iH_set(c++, ox + 0.016 + jx, -0.012 + jy, oz + jz); idx++;
+    }
+    u.iC.instanceMatrix.needsUpdate = u.iO.instanceMatrix.needsUpdate = u.iH.instanceMatrix.needsUpdate = true;
+  }
+}
+let iC_set, iO_set, iH_set;
+function bindMicroSetters() {
+  const u = microRoot.userData;
+  iC_set = (i, x, y, z) => u.iC.setMatrixAt(i, _m4.makeTranslation(x, y, z));
+  iO_set = (i, x, y, z) => u.iO.setMatrixAt(i, _m4.makeTranslation(x, y, z));
+  iH_set = (i, x, y, z) => u.iH.setMatrixAt(i, _m4.makeTranslation(x, y, z));
+}
+
+/* ============================================================
+ * 11. 界面：读数条、公式、数据表、原理
+ * ============================================================ */
+const hudCells = Array.from(document.querySelectorAll('#hud .cell')).map((c) => ({ lab: c.querySelector('span'), val: c.querySelector('b') }));
+function setHud(i, label, value) { const c = hudCells[i]; if (c.lab.textContent !== label) c.lab.textContent = label; if (c.val.textContent !== value) c.val.textContent = value; }
+function curN() { return S.manual ? S.marked.size : (S.cells ? S.cells.N : null); }
+function updateHud() {
+  if (S.mode === 'lab') {
+    const m = S.model, N = curN(), known = S.step > 0 || S.cylStopped;
+    setHud(0, '当前步骤', STEPS[S.step].name + (S.trial > 1 ? `（第 ${S.trial} 次）` : ''));
+    setHud(1, '滴数 n（每 1 mL）', `${S.drops || P.dropsPerML} 滴`);
+    setHud(2, '一滴溶液 V′', known ? `${sci(m.Vp, 2)} mL` : '—');
+    setHud(3, '纯油酸 V', known ? `${sci(m.V_mL, 2)} mL` : '—');
+    setHud(4, '油膜面积 S', N != null && S.step >= 5 ? `${N} cm²` : '—');
+    setHud(5, '分子直径 d', S.step === 6 && S.recorded && S.trials.length ? `${sci(S.trials[S.trials.length - 1].d, 2)} m` : '—');
+  } else if (S.mode === 'compare') {
+    setHud(0, '对比维度', { phi: '溶液浓度', powder: '痱子粉用量', height: '滴液高度' }[S.cmpDim]);
+    (cmp.results || []).forEach((r, i) => setHud(1 + i, `浅盘 ${'ABC'[i]}`, `S ${r.N} cm² · d ${sci(r.d, 1)} m`));
+    setHud(4, '结论', S.cmpDim === 'phi' ? '浓度越高 d 越大' : (S.cmpDim === 'powder' ? '粉越厚 d 越大' : '滴得越高 d 越大'));
+    setHud(5, '参考值 d₀', '1.1×10⁻⁹ m');
+  } else {
+    setHud(0, '当前模式', '微观分子模型');
+    setHud(1, '油酸分子', 'C₁₇H₃₃COOH');
+    setHud(2, '分子长度', '约 2 nm（直立）');
+    setHud(3, '油膜厚度', '= 分子直径 d');
+    setHud(4, 'd 的参考值', '1.1×10⁻⁹ m');
+    setHud(5, '数量级', '10⁻¹⁰~10⁻⁹ m');
+  }
+}
+
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#2563eb', title: '① 一滴油酸酒精溶液的体积', tex: String.raw`V' = \dfrac{V_N}{n}`,
+    note: '向量筒滴入 n 滴、体积为 V_N（实验取 1 mL），相除得到一滴的平均体积。',
+    live: () => { const m = S.model; return `V′ = 1 mL ÷ ${P.dropsPerML} 滴 = ${sci(m.Vp, 2)} mL`; } },
+  { id: 'f2', c: '#0891b2', title: '② 一滴溶液中纯油酸的体积', tex: String.raw`V = \varphi\,V'`,
+    note: 'φ 是体积比浓度。酒精溶于水并很快挥发，剩下的才是纯油酸。',
+    live: () => { const m = S.model; return `V = ${(P.phi * 100).toFixed(2)}% × ${sci(m.Vp, 2)} mL = ${sci(m.V_mL, 2)} mL = ${sci(m.V, 2)} m³`; } },
+  { id: 'f3', c: '#16a34a', title: '③ 油膜面积（数格法）', tex: String.raw`S = N a^2`,
+    note: '方格边长 a = 1 cm；不足半格舍去，多于半格算一个。',
+    live: () => {
+      const c = S.cells; if (!c) return '描出轮廓后数格（方格边长 a = 1 cm）';
+      const N = curN();
+      if (S.manual) return `手动标记 N = ${N} 格\nS = ${N} × 1 cm² = ${N} cm² = ${sci(N * 1e-4, 2)} m²`;
+      return `满格 ${c.full} + 半格以上 ${c.half} = ${c.N} 格（不足半格 ${c.under} 格舍去）\nS = ${c.N} × 1 cm² = ${c.N} cm² = ${sci(c.N * 1e-4, 2)} m²`;
+    } },
+  { id: 'f4', c: '#d97706', title: '④ 油酸分子直径', tex: String.raw`d = \dfrac{V}{S}`,
+    note: '把分子看成紧密排列的球，单分子油膜的厚度就是分子直径。',
+    live: () => {
+      const c = S.cells; if (!c) return '待测出 S 后代入';
+      const N = curN(), m = S.model; if (!N) return 'S = 0，无法计算';
+      return `d = ${sci(m.V, 2)} m³ ÷ ${sci(N * 1e-4, 2)} m² = ${sci(m.V / (N * 1e-4), 2)} m`;
+    } },
+  { id: 'f5', c: '#64748b', title: '⑤ 数量级', tex: String.raw`d \sim 10^{-10}\ \mathrm{m}`,
+    note: '多数分子的大小是 10⁻¹⁰ m 数量级；油酸属于有机大分子，约 10⁻⁹ m。本实验只要求数量级正确。',
+    live: () => {
+      const c = S.cells; if (!c) return '参考：油酸分子直径约 1.1×10⁻⁹ m';
+      const N = curN(); if (!N) return '—';
+      const d = S.model.V / (N * 1e-4);
+      return `本次 d ≈ ${sci(d, 1)} m，与参考值 1.1×10⁻⁹ m 同数量级`;
+    } },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}<div class="live" id="live-${f.id}"></div></div>`).join('');
+  katexReady.then((k) => {
+    if (!k) return;
+    for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留 TeX 源码 */ } }
+  });
+}
+function updateLive() { for (const f of FORMULAS) { const el = $(`live-${f.id}`), txt = f.live(); if (el && el.textContent !== txt) el.textContent = txt; } }
+
+function renderTable() {
+  const body = $('data-body');
+  if (!S.trials.length) { body.innerHTML = '<div class="empty">完成第 ⑦ 步后这里记录一行数据；换水重复 3 次求平均值。</div>'; }
+  else {
+    let html = '<table><thead><tr><th>次数</th><th>滴数 n</th><th>V′/mL</th><th>V/mL</th><th>格数 N</th><th>S/cm²</th><th>d/m</th></tr></thead><tbody>';
+    S.trials.forEach((t, i) => { html += `<tr><td>${i + 1}</td><td>${t.n}</td><td>${sci(t.Vp, 2)}</td><td>${sci(t.V_mL, 2)}</td><td>${t.N}</td><td>${t.S_cm2}</td><td>${sci(t.d, 2)}</td></tr>`; });
+    const avg = S.trials.reduce((a, t) => a + t.d, 0) / S.trials.length;
+    html += `<tr class="avg"><td>平均</td><td colspan="5">分子直径平均值${S.trials.length < 3 ? '（建议测满 3 次）' : ''}</td><td>${sci(avg, 2)}</td></tr></tbody></table>`;
+    body.innerHTML = html;
+  }
+  const el = $('data-extra'), m = S.model, c = S.cells;
+  if (!S.truth || S.mode !== 'lab') { el.innerHTML = ''; return; }
+  if (!c) { el.innerHTML = '<p class="note">勾选"显示模拟真值"后，这里给出油膜真实面积与误差对照（真实实验无法知道真值）。</p>'; return; }
+  const N = curN(), S真 = m.S * 1e4, d测 = N ? m.V / (N * 1e-4) : 0;
+  el.innerHTML = `<div class="fcard" style="--c:#0891b2"><h3>模拟真值对照（仅教学用）</h3>
+    <p>油膜真实面积 S<sub>真</sub> = ${S真.toFixed(1)} cm²；单分子层应有面积 ${(m.S_ideal * 1e4).toFixed(1)} cm²；展开效率 η = ${(m.eta * 100).toFixed(0)}%</p>
+    <p>数格面积 S<sub>测</sub> = ${N} cm²（数格误差 ${N ? ((N - S真) / S真 * 100).toFixed(1) : '—'}%）</p>
+    <p>真实分子直径 d₀ = 1.1×10⁻⁹ m；本次测量 ${N ? sci(d测, 2) : '—'} m，相对误差 ${N ? ((d测 - D0) / D0 * 100).toFixed(0) : '—'}%</p></div>`;
+}
+$('btn-csv').addEventListener('click', () => {
+  if (!S.trials.length) return;
+  const head = '次数,每1mL滴数n,一滴溶液体积V\'(mL),纯油酸体积V(mL),格数N,油膜面积S(cm^2),分子直径d(m)';
+  const rows = S.trials.map((t, i) => [i + 1, t.n, t.Vp.toExponential(3), t.V_mL.toExponential(3), t.N, t.S_cm2, t.d.toExponential(3)].join(','));
+  const avg = S.trials.reduce((a, t) => a + t.d, 0) / S.trials.length;
+  rows.push(['平均', '', '', '', '', '', avg.toExponential(3)].join(','));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + head + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = '油膜法估测油酸分子大小-实验数据.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+$('btn-clear').addEventListener('click', () => { S.trials = []; S.trial = 1; S.recorded = false; tableDirty = true; updateUI(); });
+
+function buildPrinciple() {
+  $('tab-principle').innerHTML = `
+  <details class="acc" open><summary>实验目的与课标要求</summary><div class="body">
+    <p><b>课标（2017年版2020年修订）选择性必修3 · 3.1.1：</b>通过实验，估测油酸分子的大小。了解分子动理论的基本观点及相关的实验证据。</p>
+    <p><b>学生必做实验：</b>选择性必修3 第 8 项「用油膜法估测油酸分子的大小」。</p>
+    <p><b>学业要求：</b>会做"用油膜法估测分子的大小"等实验；知道测量微观物理量的思想和方法；能通过科学、合理的操作获得实验数据，并在实验中体现减小误差的方法；能恰当处理数据、得出正确结论，写出完整规范的实验报告。</p>
+    <p><b>教学提示：</b>通过该实验体会和掌握测量微观量的思想和方法。</p>
+  </div></details>
+  <details class="acc"><summary>实验原理：为什么是油酸、为什么用酒精</summary><div class="body">
+    <p>把 1 滴油酸酒精溶液滴在水面上，<b>酒精溶于水并很快挥发</b>，油酸在水面上散开，形成一层纯油酸的<b>单分子油膜</b>。</p>
+    <p><b>为什么选油酸：</b>油酸分子 C₁₇H₃₃COOH 一端是亲水的羧基 –COOH，另一端是疏水的烃基 C₁₇H₃₃–。在水面上羧基插入水中、烃基露出水面，分子一个个"直立"，容易排成单分子层。</p>
+    <p><b>为什么用酒精稀释：</b>一滴纯油酸展开的面积远大于浅盘，而且分子间作用力大、不易分散；稀释后油酸容易展开成单分子膜。浓度要低：教材配制 1 mL 油酸 + 酒精至 500 mL（0.2%），实验建议小于 0.1%。</p>
+    <p><b>三个理想化假设：</b>①把分子看成球形；②分子一个紧挨一个整齐排列（不计分子间隙）；③油膜是单分子层，厚度等于分子直径。</p>
+    <p>于是 <b>d = V / S</b>：V 是一滴溶液中纯油酸的体积，S 是油膜面积。这是<b>用宏观量测微观量</b>的间接测量，思想方法是<b>理想模型法</b>。</p>
+  </div></details>
+  <details class="acc"><summary>实验器材</summary><div class="body">
+    <p>油膜实验器（浅盘 + 带 1 cm 坐标格的透明盖板）、注射器（或滴管）、量筒、痱子粉（或爽身粉、细石膏粉）、纱布袋、彩笔、洗瓶、试剂瓶（油酸酒精溶液）、坐标纸。</p>
+    <p class="note">本仿真按 J2280 油膜实验器建模：浅盘 25 cm × 25 cm × 3.7 cm，盖板 36.7 cm × 27 cm，方格边长 1 cm、0–24 刻度。盖板自带坐标格，作用等同坐标纸。</p>
+  </div></details>
+  <details class="acc"><summary>实验步骤（考试常考排序）</summary><div class="body"><ol>
+    <li>洗净浅盘和所有器具（油污、粉尘会让油膜展不开）。</li>
+    <li>配制油酸酒精溶液（1 mL 油酸 + 酒精至 500 mL）。</li>
+    <li>用注射器向量筒一滴一滴滴入，记下 1 mL 溶液的滴数 n → 一滴体积 V′ = 1/n mL。</li>
+    <li>向浅盘倒入约 2 cm 深的水，等水面平静。</li>
+    <li>把痱子粉薄而均匀地撒在水面上（纱布袋拍打）。</li>
+    <li>针头靠近水面（约 1 cm）滴入一滴油酸酒精溶液，等油膜散开、形状稳定。</li>
+    <li>盖上带坐标格的板，用彩笔描出油膜轮廓（视线与板面垂直）。</li>
+    <li>数格求面积 S：不足半格舍去，多于半格算一个。</li>
+    <li>计算 d = V/S，换水重复 3 次取平均值。</li>
+  </ol></div></details>
+  <details class="acc"><summary>注意事项</summary><div class="body"><ul>
+    <li>器具必须洗净；吸取油酸、酒精、溶液的滴管要专用，不能混用。</li>
+    <li>溶液现配现用并密封：酒精挥发会改变浓度。</li>
+    <li>痱子粉<b>薄而均匀</b>，不能太厚；撒粉后不要再触动水。</li>
+    <li>针头距水面约 1 cm，太高油膜难以形成、形状不规则。</li>
+    <li>油膜扩散后会<b>收缩</b>（水面受冲击凹陷后恢复、酒精挥发），要等形状稳定后再描轮廓。</li>
+    <li>浅盘水平放置，水面离盘口近一些；画线时视线与板面垂直。</li>
+    <li>重做实验时从一侧倒水，用少量酒精清洗油酸残留，再用清水冲净。</li>
+    <li>本实验只要求估测，结果的<b>数量级</b>正确即可。</li>
+  </ul></div></details>
+  <details class="acc"><summary>误差分析（偏大 / 偏小 / 无影响）</summary><div class="body">
+    <p><span class="tag up">偏大</span>粉撒得太厚，油膜展不开 → S 偏小；只数完整方格、不足半格全舍 → S 偏小；滴数少数 → V′ 偏大；把溶液体积当成纯油酸体积 → V 偏大；油膜碰到盘壁 → S 偏小；油膜还没展开就描轮廓 → S 偏小。<button class="errbtn" data-err="powder">重现：粉太厚</button><button class="errbtn" data-err="early">重现：提前描轮廓</button></p>
+    <p><span class="tag down">偏小</span>溶液放太久酒精挥发 → 实际浓度变大、油膜面积变大，而计算仍用原浓度 → V 偏小；滴数多数 → V′ 偏小；半格都算一格 → S 偏大；用更粗的注射器滴 → 每滴实际体积偏大；油膜扩散过冲时描轮廓 → S 偏大。</p>
+    <p><span class="tag same">无影响</span>酒精溶于水后挥发，不参与形成油膜；水的深度对结果没有影响。</p>
+    <p class="note">系统误差：分子间有间隙、分子不是球形、把油膜看成单分子层。偶然误差：滴数、面积、画线。减小办法：浓度低一些、方格小一些、多测几次取平均。</p>
+    <p><button class="errbtn" data-err="conc">重现：浓度过高</button><button class="errbtn" data-err="height">重现：滴得太高</button><button class="errbtn" data-err="manual">体验：手动数格</button></p>
+  </div></details>
+  <details class="acc"><summary>考试常考要点</summary><div class="body"><ul>
+    <li>要测的两个宏观量：一滴溶液中<b>纯油酸的体积 V</b> 和<b>油膜面积 S</b>。</li>
+    <li>计算链：V′ = V_N/n → V = φV′ → S = N a² → d = V/S。单位：1 mL = 1 cm³ = 10⁻⁶ m³，1 cm² = 10⁻⁴ m²。</li>
+    <li>数格规则：不足半格舍去，多于半格算一个；方格越小误差越小。</li>
+    <li>数量级：多数分子 10⁻¹⁰ m；油酸等有机大分子约 10⁻⁹ m。</li>
+    <li>思想方法：理想模型法 + 间接测量（用宏观量测微观量）。</li>
+    <li>常考判断：油膜为什么是单分子层、为什么撒粉、为什么用酒精、为什么靠近水面、为什么等稳定再描。</li>
+  </ul></div></details>`;
+}
+function applyError(key) {
+  setMode('lab');
+  if (key === 'powder') { P.powder = 1.0; syncSliders(); ensureModel(); gotoStep(2, { clean: true }); }
+  else if (key === 'conc') { P.phi = 0.005; syncSliders(); ensureModel(); gotoStep(3, { clean: true }); }
+  else if (key === 'height') { P.dropH = 0.06; syncSliders(); ensureModel(); gotoStep(3, { clean: true }); }
+  else if (key === 'early') { ensureModel(); gotoStep(3, { clean: true, p: 0.35 }); S.filmR = filmRadius(0.35); gotoStep(4); }
+  else if (key === 'manual') { S.manual = true; $('manual-count').checked = true; S.marked.clear(); lab.plate.userData.cellsDirty = true; gotoStep(5, { clean: true }); }
+  updateUI();
+}
+
+/* ============================================================
+ * 12. 交互
+ * ============================================================ */
+const CAMS = {
+  lab: { oblique: { p: [0.44, 0.5, 0.74], t: [0.0, 0.05, -0.02] }, front: { p: [0.0, 0.16, 0.86], t: [0, 0.06, 0] }, top: { p: [0, 0.78, 0.03], t: [0, 0.02, 0] }, follow: { p: [0.24, 0.26, 0.36], t: [0, 0.03, 0] } },
+  compare: { oblique: { p: [0, 0.62, 0.8], t: [0, 0, 0] }, front: { p: [0, 0.2, 1.0], t: [0, 0.02, 0] }, top: { p: [0, 1.15, 0.03], t: [0, 0, 0] }, follow: { p: [0.3, 0.35, 0.5], t: [0.1, 0, 0] } },
+  micro: { oblique: { p: [0.95, 0.5, 1.2], t: [0.05, 0.1, 0] }, front: { p: [0, 0.12, 1.6], t: [0, 0.12, 0] }, top: { p: [0, 1.7, 0.05], t: [0, 0, 0] }, follow: { p: [0.55, 0.22, 0.6], t: [0.3, 0.08, 0.1] } },
+};
+let camAnim = null;
+function camPose(name) {
+  const set = CAMS[S.mode] || CAMS.lab, c = set[name] || set.oblique;
+  const q = new THREE.Vector3(...c.t), p = new THREE.Vector3(...c.p);
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);
+  return { p, q };
+}
+function setCam(name, instant) {
+  S.cam = name;
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  if (instant) { camera.position.copy(p); controls.target.copy(q); camAnim = null; return; }
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+function setMode(mode) {
+  S.mode = mode; $('app').dataset.mode = mode;
+  lab.root.visible = mode === 'lab';
+  cmp.trays.forEach((t) => { t.g.visible = mode === 'compare'; });
+  cmp.labels.forEach(([a, b]) => { a.visible = b.visible = mode === 'compare'; });
+  microRoot.visible = mode === 'micro';
+  scene.background = mode === 'micro' ? BG_MICRO : BG_LAB;
+  if (mode === 'compare') { setupCompare(); S.cmpK = 0; S.cmpPlaying = false; }
+  setCam('oblique', true); tableDirty = true; updateUI();
+}
+function syncSliders() {
+  $('p-phi').value = (P.phi * 100).toFixed(2); $('p-drops').value = P.dropsPerML; $('p-depth').value = (P.depth * 100).toFixed(1);
+  $('p-powder').value = Math.round(P.powder * 100); $('p-height').value = (P.dropH * 100).toFixed(1);
+}
+function updateParamUI() {
+  $('p-phi-out').textContent = (P.phi * 100).toFixed(2) + '%';
+  $('p-phi-hint').textContent = Math.abs(P.phi - 0.002) < 1e-6 ? '1 mL 纯油酸 + 酒精至 500 mL（人教版）' : (P.phi > 0.002 ? '浓度偏高：油酸不易铺成单分子层' : '浓度较低：油膜面积小，数格更准');
+  $('p-drops-out').textContent = P.dropsPerML + ' 滴';
+  $('p-depth-out').textContent = (P.depth * 100).toFixed(1) + ' cm';
+  $('p-powder-out').textContent = powderWord();
+  $('p-height-out').textContent = (P.dropH * 100).toFixed(1) + ' cm';
+  TEX.labelSolution.userData.draw('油酸酒精溶液', '体积比 ' + (P.phi * 100).toFixed(2) + '%');
+  const w = [];
+  if (P.powder > 0.72) w.push('痱子粉太厚：油膜被挡住展不开 → 面积偏小、d 偏大');
+  if (P.powder < 0.25) w.push('痱子粉太少：油膜轮廓看不清，数格误差大');
+  if (P.phi > 0.0025) w.push('浓度偏高（实验建议 <0.1%）：油酸不易铺成单分子层 → d 偏大');
+  if (P.dropH > 0.02) w.push('针头离水面太高：液滴冲击水面，油膜形状不规则');
+  if (S.model && S.model.clipped) w.push('油膜碰到盘壁，没有充分展开 → 面积偏小、d 偏大');
+  const pw = $('param-warn'); pw.hidden = !w.length; pw.innerHTML = w.join('<br>');
+}
+function tipText() {
+  if (S.mode === 'compare') return `控制变量：<b>${CMP[S.cmpDim].note}</b>`;
+  if (S.mode === 'micro') return S.microModel === 'chain'
+    ? '油酸分子<b>直立</b>在水面上：羧基 –COOH 亲水、插入水中，烃基 C₁₇H₃₃– 疏水、朝上，排成<b>单分子层</b>'
+    : '教材的简化：把分子看成直径为 d 的小球，<b>一个紧挨一个</b>排成单层，油膜厚度就是 d';
+  let t = TIPS[S.step];
+  if (S.step === 3 && S.model.pEx > 0.25) t += '；<b>注意：粉太厚，油膜展不开</b>';
+  if (S.step === 3 && S.model.cEx > 0.2) t += '；<b>注意：浓度偏高，油膜偏厚</b>';
+  if (S.step === 3 && S.model.hEx > 0.15) t += '；<b>注意：滴得太高，轮廓不规则</b>';
+  if (S.step >= 4 && S.early) t += `；<b>⚠ 油膜还没稳定就描了轮廓（展开 ${(S.countR * 100).toFixed(0)}%），面积偏差大</b>`;
+  if (S.step === 5 && S.manual) t = `手动数格：<b>点击格子</b>标记，标完点"完成数格"（已标记 ${S.marked.size} 格）`;
+  if (S.step === 6 && S.recorded && S.trials.length) { const t2 = S.trials[S.trials.length - 1]; t = `第 ${S.trials.length} 次：N = ${t2.N} 格，S = ${t2.S_cm2} cm²，<b>d = ${sci(t2.d, 2)} m</b>；点"重做一次"换清水再测`; }
+  return t;
+}
+function mainBtnLabel() {
+  if (S.mode === 'compare') return S.cmpPlaying ? '暂停' : (S.cmpK >= 1 ? '重新滴液对比' : '滴入三滴油酸酒精溶液');
+  if (S.mode === 'micro') return S.microPlaying ? '暂停热运动' : '继续热运动';
+  if (S.playing) return '暂停';
+  if (S.step === 6) return S.recorded ? '重做一次（换清水）' : '计算并记录本次数据';
+  if (S.p >= 1) return `下一步：${STEPS[S.step + 1].name}`;
+  if (S.step === 5 && S.manual) return `完成数格（已标记 ${S.marked.size} 格）`;
+  return STEPS[S.step].btn;
+}
+const stopBtn = document.createElement('button');
+stopBtn.className = 'ibtn'; stopBtn.textContent = '提前结束滴液'; stopBtn.hidden = true;
+$('btn-play').after(stopBtn);
+function updateUI() {
+  const sb = $('steps');
+  if (S.mode === 'lab') {
+    sb.hidden = false;
+    if (!sb.children.length) STEPS.forEach((s, i) => { const b = document.createElement('button'); b.textContent = s.name; b.dataset.step = i; sb.appendChild(b); });
+    Array.from(sb.children).forEach((b, i) => { b.classList.toggle('active', i === S.step); b.classList.toggle('done', i < S.step || (i === S.step && S.p >= 1 && S.step < 6)); });
+  } else sb.hidden = true;
+  $('mode-tip').innerHTML = tipText();
+  const pb = $('btn-play');
+  pb.classList.toggle('paused', S.playing || S.cmpPlaying);
+  pb.textContent = mainBtnLabel();
+  $('btn-prev').disabled = S.mode !== 'lab' || S.step === 0;
+  $('btn-next').disabled = S.mode !== 'lab' || S.step === 6;
+  $('btn-reset').disabled = S.mode !== 'lab';
+  $('tl-box').style.visibility = S.mode === 'lab' ? 'visible' : 'hidden';
+  stopBtn.hidden = !(S.mode === 'lab' && S.step === 0 && S.playing);
+  const fm = $('foot-msg'); fm.hidden = S.mode === 'lab';
+  if (S.mode === 'compare') fm.textContent = '三个浅盘只有标注的条件不同，其余完全相同；油膜稳定后读出面积与 d';
+  else if (S.mode === 'micro') fm.textContent = '拖动鼠标旋转观察；可在左侧切换"分子模型 / 球形模型"与放大倍数';
+  updateParamUI();
+  tableDirty = true;
+}
+
+// —— 事件绑定 ——
+$('mode-chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#mode-chips button').forEach((x) => x.classList.toggle('active', x === b)); setMode(b.dataset.mode); });
+function onParam(key) {
+  ensureModel();
+  const need = { phi: 3, dropsPerML: 0, depth: 1, powder: 2, dropH: 3 }[key];
+  if (S.step > need) gotoStep(need, { clean: true });
+  updateUI();
+}
+$('p-phi').addEventListener('input', (e) => { P.phi = +e.target.value / 100; onParam('phi'); });
+$('p-drops').addEventListener('input', (e) => { P.dropsPerML = +e.target.value; onParam('dropsPerML'); });
+$('p-depth').addEventListener('input', (e) => { P.depth = +e.target.value / 100; onParam('depth'); });
+$('p-powder').addEventListener('input', (e) => { P.powder = +e.target.value / 100; onParam('powder'); });
+$('p-height').addEventListener('input', (e) => { P.dropH = +e.target.value / 100; onParam('dropH'); });
+$('btn-seed').addEventListener('click', () => { P.seed++; ensureModel(); S.marked.clear(); if (S.step >= 4) gotoStep(3, { clean: true }); updateUI(); });
+$('show-irid').addEventListener('change', (e) => { S.irid = e.target.checked; });
+$('show-truth').addEventListener('change', (e) => { S.truth = e.target.checked; tableDirty = true; });
+$('show-labels').addEventListener('change', (e) => { S.labels = e.target.checked; });
+$('manual-count').addEventListener('change', (e) => { S.manual = e.target.checked; S.marked.clear(); lab.plate.userData.cellsDirty = true; if (S.step === 5) S.p = 0; updateUI(); });
+$('cmp-chips').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#cmp-chips button').forEach((x) => x.classList.toggle('active', x === b));
+  S.cmpDim = b.dataset.dim; setupCompare(); S.cmpK = 0; S.cmpPlaying = false; updateUI();
+});
+$('micro-chips').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#micro-chips button').forEach((x) => x.classList.toggle('active', x === b));
+  S.microModel = b.dataset.model; updateUI();
+});
+$('micro-labels').addEventListener('change', (e) => { S.labels = e.target.checked; });
+$('p-zoom').addEventListener('input', (e) => {
+  S.microZoom = +e.target.value / 100;
+  const mag = Math.pow(10, 6 + 2.7 * S.microZoom);
+  $('p-zoom-out').textContent = '≈ ' + sci(mag, 1) + '（示意）';
+  if (S.mode === 'micro') {
+    const dist = 2.2 - 1.5 * S.microZoom, dir = camera.position.clone().sub(controls.target).normalize();
+    camera.position.copy(controls.target).addScaledVector(dir, dist);
+  }
+});
+$('cam-presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setCam(b.dataset.cam); });
+$('steps').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) gotoStep(+b.dataset.step); });
+$('btn-play').addEventListener('click', mainAction);
+stopBtn.addEventListener('click', () => { if (S.step === 0 && S.playing) { S.playing = false; S.cylStopped = true; S.p = 1; S.dropU = -1; updateUI(); } });
+$('btn-reset').addEventListener('click', () => { ensureAudio(); resetTrial(); });
+$('btn-prev').addEventListener('click', () => { if (S.step > 0) gotoStep(S.step - 1); });
+$('btn-next').addEventListener('click', () => { if (S.step < 6) gotoStep(S.step + 1); });
+$('speed').addEventListener('change', (e) => { S.speed = +e.target.value; });
+$('time').addEventListener('input', (e) => { S.p = +e.target.value / 1000; S.playing = false; if (S.step === 0) S.cylStopped = false; updateUI(); });
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  for (const name of ['formula', 'data', 'principle']) $(`tab-${name}`).hidden = name !== b.dataset.tab;
+});
+$('tab-principle').addEventListener('click', (e) => { const b = e.target.closest('.errbtn'); if (b) applyError(b.dataset.err); });
+$('btn-sound').addEventListener('click', () => { soundOn = !soundOn; $('btn-sound').classList.toggle('on', soundOn); if (soundOn) ensureAudio(); });
+
+// —— 面板显隐 / 演示模式 ——
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present); $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true];
+/* 窄窗口（<1180px）下两侧面板互斥：同时展开会把 3D 舞台挤到不足 250px 宽 */
+function fitPanels(prefer) {
+  if (window.innerWidth >= 1180) return;
+  const L = !app.classList.contains('no-left'), R = !app.classList.contains('no-right');
+  if (L && R) { if (prefer === 'right') setPanels(false, true); else setPanels(true, false); }
+}
+$('btn-left').addEventListener('click', () => { setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')); fitPanels('left'); });
+$('btn-right').addEventListener('click', () => { setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')); fitPanels('right'); });
+window.addEventListener('resize', () => fitPanels('left'));
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+if (window.innerWidth < 860) setPanels(false, false); else if (window.innerWidth < 1180) setPanels(true, false);
+
+// —— 手动数格：点击盖板上的格子 ——
+let downPos = null;
+canvas.addEventListener('pointerdown', (e) => { downPos = [e.clientX, e.clientY]; camAnim = null; ensureAudio(); });
+canvas.addEventListener('pointerup', (e) => {
+  if (!downPos || Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]) > 5) return;
+  if (S.mode !== 'lab' || S.step < 5 || !S.manual) return;
+  const r = canvas.getBoundingClientRect();
+  const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  const ray = new THREE.Raycaster(); ray.setFromCamera(ndc, camera);
+  const hit = new THREE.Vector3();
+  if (!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -(TRAY.h + PLATE.t)), hit)) return;
+  const i = Math.floor((hit.x + GRID_HALF) / CELL), j = Math.floor((hit.z + GRID_HALF) / CELL);
+  if (i < 0 || j < 0 || i >= GRID_N || j >= GRID_N) return;
+  const key = j * GRID_N + i;
+  if (S.marked.has(key)) S.marked.delete(key); else S.marked.add(key);
+  lab.plate.userData.cellsDirty = true; beep(900, 0.03, 0.04); updateUI();
+});
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.code === 'Space') { e.preventDefault(); mainAction(); }
+  else if (e.key === 'r' || e.key === 'R') { if (S.mode === 'lab') resetTrial(); }
+  else if (e.key === 'ArrowRight') { if (S.mode === 'lab' && S.step < 6) gotoStep(S.step + 1); }
+  else if (e.key === 'ArrowLeft') { if (S.mode === 'lab' && S.step > 0) gotoStep(S.step - 1); }
+});
+
+/* ============================================================
+ * 13. 主循环
+ * ============================================================ */
+const easeK = (k) => k * k * (3 - 2 * k);
+let last = performance.now();
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dtReal = Math.min(0.05, dtRaw); last = now;
+  tick(dtReal);
+  if (S.mode === 'lab') renderLab(dtReal); else if (S.mode === 'compare') renderCompare(); else renderMicro(dtReal);
+  liveClock += dtReal;
+  if (liveClock > 0.1) { liveClock = 0; updateHud(); updateLive(); }
+  if (tableDirty) { tableDirty = false; renderTable(); }
+  if (S.mode === 'lab') { $('time').value = Math.round(S.p * 1000); $('t-now').textContent = String(Math.round(S.p * 100)); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = easeK(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  mirrorClock += dtReal;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize();
+    perfWarm = 1.5; perfSlow = 0;
+  }
+}
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3);
+  document.documentElement.dataset.lab = JSON.stringify({
+    mode: S.mode, step: S.step, p: r3(S.p), playing: S.playing, trial: S.trial, recorded: S.recorded,
+    drops: S.drops, cylVol: r3(S.cylVol), water: r3(S.water), powder: r3(S.powder),
+    filmOn: S.filmOn, filmR: r3(S.filmR), countR: r3(S.countR), early: S.early, plateK: r3(S.plateK), traceK: r3(S.traceK), countK: r3(S.countK),
+    N: curN(), d: S.trials.length ? +S.trials[S.trials.length - 1].d.toExponential(3) : null, trials: S.trials.length,
+    phi: P.phi, n: P.dropsPerML, powderP: P.powder, dropH: P.dropH, cam: S.cam,
+    errs: window.__errs.length, camPos: camera.position.toArray().map(r3), aspect: r3(camera.aspect),
+    buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight], frames: frameNo, now: Math.round(performance.now()), quality: qLevel,
+  });
+}
+
+/* ============================================================
+ * 14. 启动
+ * ============================================================ */
+initTextures();
+initMaterials();
+buildScene();
+bindMicroSetters();
+ensureModel();
+buildFormulas();
+buildPrinciple();
+syncSliders();
+resize();
+setMode('lab');
+setCam('oblique', true);
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); resize(); setCam(S.cam, true); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+updateUI(); updateHud(); updateLive(); renderTable();
+requestAnimationFrame(frame);
+window.__lab = { sim: S, P, camera, controls, renderer, scene, THREE, lab, cmp, microRoot, gotoStep, setMode, setCam };
+</script>
+  <script src="../../../assets/student-lab-mobile.js"></script>
+</body>
+</html>
