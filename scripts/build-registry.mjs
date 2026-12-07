@@ -69,7 +69,7 @@ for (const { directory, manifestPath } of manifests) {
 
   if (data.schemaVersion !== 1) fail(manifestPath, "schemaVersion 必须为 1");
   if (typeof data.id !== "string" || !/^[a-z0-9]+(?:\.[a-z0-9-]+)+$/.test(data.id)) {
-    fail(manifestPath, "id 应为点分小写格式，例如 physics.reflection 或 chemistry.macro.chlorine-preparation");
+    fail(manifestPath, "id 应为点分小写格式，例如 physics.reflection 或 chemistry.macro.chlorine-properties");
   }
   if (data.subject === "physics" && !data.id.startsWith("physics.")) {
     fail(manifestPath, "物理实验 id 必须以 physics. 开头");
