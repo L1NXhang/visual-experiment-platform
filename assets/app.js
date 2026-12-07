@@ -332,72 +332,197 @@
     ],
   };
 
-  function sigilTicks() {
-    return Array.from({ length: 120 }, (_, index) => {
-      const long = index % 10 === 0;
-      const mid = index % 5 === 0;
-      return `<line x1="320" y1="30" x2="320" y2="${long ? 47 : mid ? 42 : 37}" transform="rotate(${index * 3} 320 320)" class="${long ? "tick-long" : ""}"/>`;
-    }).join("");
+  function sigilHTML(kind = "origin") {
+    return `<canvas class="science-sigil" data-sigil="${kind}" role="img" aria-label="科学结构三维粒子图腾"></canvas>`;
   }
 
-  function sigilHTML(kind = "origin") {
-    const uid = `sigil-${kind}`;
-    return `<svg class="science-sigil" viewBox="0 0 640 640" fill="none" role="img" aria-label="科学轨道与物质结构抽象图腾">
-      <defs>
-        <radialGradient id="${uid}-halo" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="currentColor" stop-opacity=".2"/>
-          <stop offset="46%" stop-color="currentColor" stop-opacity=".055"/>
-          <stop offset="100%" stop-color="currentColor" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="${uid}-arc" x1="110" y1="90" x2="530" y2="560" gradientUnits="userSpaceOnUse">
-          <stop stop-color="currentColor" stop-opacity=".08"/>
-          <stop offset=".48" stop-color="currentColor" stop-opacity=".8"/>
-          <stop offset="1" stop-color="currentColor" stop-opacity=".12"/>
-        </linearGradient>
-        <path id="${uid}-textcircle" d="M320,62 a258,258 0 1,1 -0.1,0"/>
-      </defs>
-      <circle cx="320" cy="320" r="286" fill="url(#${uid}-halo)"/>
-      <g class="sigil-etch">
-        <circle cx="320" cy="320" r="298" stroke="currentColor" stroke-opacity=".16"/>
-        <circle cx="320" cy="320" r="272" stroke="currentColor" stroke-opacity=".2"/>
-        <circle cx="320" cy="320" r="226" stroke="currentColor" stroke-opacity=".1"/>
-        <circle cx="320" cy="320" r="174" stroke="currentColor" stroke-opacity=".13" stroke-dasharray="2 9"/>
-        <circle cx="320" cy="320" r="116" stroke="currentColor" stroke-opacity=".17"/>
-        <g class="sigil-ticks" stroke="currentColor" stroke-opacity=".34">${sigilTicks()}</g>
-      </g>
-      <g class="sigil-rotate slow" stroke="url(#${uid}-arc)">
-        <circle cx="320" cy="320" r="250" stroke-width="1.4" stroke-dasharray="150 72 18 110"/>
-        <circle cx="320" cy="320" r="202" stroke-width="1" stroke-dasharray="4 15 86 130"/>
-        <path d="M104 320h34M502 320h34M320 104v34M320 502v34" stroke="currentColor" stroke-opacity=".45"/>
-      </g>
-      <g class="sigil-rotate reverse" stroke="currentColor">
-        <ellipse cx="320" cy="320" rx="194" ry="78" stroke-opacity=".26" transform="rotate(-24 320 320)"/>
-        <ellipse cx="320" cy="320" rx="194" ry="78" stroke-opacity=".13" transform="rotate(36 320 320)"/>
-        <circle cx="492" cy="242" r="4.5" fill="currentColor" class="sigil-satellite"/>
-      </g>
-      <g class="sigil-core" stroke="currentColor">
-        <circle cx="320" cy="320" r="54" stroke-opacity=".32"/>
-        <circle cx="320" cy="320" r="7" fill="currentColor" stroke="none"/>
-        <ellipse cx="320" cy="320" rx="104" ry="38" stroke-opacity=".52"/>
-        <ellipse cx="320" cy="320" rx="104" ry="38" stroke-opacity=".34" transform="rotate(60 320 320)"/>
-        <ellipse cx="320" cy="320" rx="104" ry="38" stroke-opacity=".2" transform="rotate(120 320 320)"/>
-        <circle cx="418" cy="294" r="5" fill="currentColor" stroke="none"/>
-        ${kind === "chemistry" ? `
-          <path d="M294 286h52M302 286v28l-22 38c-5 9 1 18 11 18h58c10 0 16-9 11-18l-22-38v-28" stroke-opacity=".68"/>
-          <path d="M293 346h54" stroke-opacity=".4"/>
-          <circle cx="311" cy="356" r="3" fill="currentColor" stroke="none"/>
-          <circle cx="333" cy="365" r="2.5" fill="currentColor" stroke="none"/>` : kind === "physics" ? `
-          <path d="M320 246v88M286 252h68M320 252l-48 76M320 252l48 76" stroke-opacity=".38"/>
-          <circle cx="272" cy="334" r="10" fill="currentColor" fill-opacity=".12"/>
-          <circle cx="368" cy="334" r="10" fill="currentColor" fill-opacity=".12"/>` : ""}
-      </g>
-      <g class="sigil-type">
-        <text><textPath href="#${uid}-textcircle" startOffset="2%">OBSERVE · INTERACT · VERIFY · VISUAL EXPERIMENT PLATFORM · OPENLAB ·</textPath></text>
-      </g>
-      <g class="sigil-cross" stroke="currentColor" stroke-opacity=".45">
-        <path d="M58 320h18M564 320h18M320 58v18M320 564v18"/>
-      </g>
-    </svg>`;
+  const sigilRuntime = { pointer: { x: 0, y: 0 }, instances: new Set() };
+
+  function sigilPointCloud(kind) {
+    const points = [];
+    const add = (x, y, z, a, s, fx) => points.push({ xyz: [x, y, z], a, s, fx: fx || null });
+    const tilt = (x, y, z, ax, az) => {
+      const cx = Math.cos(ax), sx = Math.sin(ax);
+      const y1 = y * cx - z * sx, z1 = y * sx + z * cx;
+      const cz = Math.cos(az), sz = Math.sin(az);
+      return [x * cz - y1 * sz, x * sz + y1 * cz, z1];
+    };
+    const ring = (r, ax, az, n, a, s = 1) => {
+      for (let i = 0; i < n; i += 1) {
+        const th = (i / n) * Math.PI * 2;
+        const [x, y, z] = tilt(Math.cos(th) * r, 0, Math.sin(th) * r, ax, az);
+        add(x, y, z, a, s);
+      }
+    };
+    const orbiter = (r, ax, az, speed, phase, a, s) => {
+      add(0, 0, 0, a, s, (t) => {
+        const th = t * speed + phase;
+        return tilt(Math.cos(th) * r, 0, Math.sin(th) * r, ax, az);
+      });
+    };
+    const cluster = (cx, cy, cz, radius, n, a, s, seed) => {
+      let value = seed;
+      const rand = () => { value = (value * 16807) % 2147483647; return value / 2147483647; };
+      for (let i = 0; i < n; i += 1) {
+        const u = rand() * 2 - 1, th = rand() * Math.PI * 2, rr = Math.cbrt(rand()) * radius;
+        const sq = Math.sqrt(1 - u * u);
+        add(cx + rr * sq * Math.cos(th), cy + rr * u, cz + rr * sq * Math.sin(th), a, s);
+      }
+    };
+
+    // 共用外环：刻度环 + 细环（水平面，随整体旋转产生透视）
+    for (let i = 0; i < 240; i += 1) {
+      const th = (i / 240) * Math.PI * 2;
+      const major = i % 20 === 0;
+      add(Math.cos(th), 0, Math.sin(th), major ? 0.5 : 0.17, major ? 1.35 : 0.9);
+    }
+    ring(0.86, 0, 0, 160, 0.09, 0.8);
+
+    if (kind === "physics") {
+      ring(0.92, 0.42, 0.35, 190, 0.3, 0.95);
+      ring(0.62, 0.42, 0.35, 150, 0.18, 0.9);
+      orbiter(0.92, 0.42, 0.35, 0.55, 0.4, 0.95, 2.4);
+      orbiter(0.62, 0.42, 0.35, -0.85, 2.2, 0.8, 1.8);
+      cluster(0, 0, 0, 0.085, 54, 0.72, 1.2, 11);
+      for (let i = 0; i < 180; i += 1) {
+        const x = -0.82 + (1.64 * i) / 179;
+        add(0, 0, 0, 0.4, 0.95, (t) => [x, 0.11 * Math.sin(x * 9 + t * 2.4), 0.11 * Math.cos(x * 9 + t * 2.4)]);
+      }
+      return points;
+    }
+
+    if (kind === "chemistry") {
+      [0, 60, 120].forEach((deg, index) => {
+        const az = (deg * Math.PI) / 180;
+        ring(0.94, 1.1, az, 140, 0.22, 0.9);
+        orbiter(0.94, 1.1, az, 0.7 + index * 0.2, index * 1.7, 0.9, 2);
+      });
+      const atoms = [];
+      for (let i = 0; i < 6; i += 1) {
+        const th = (i / 6) * Math.PI * 2;
+        const ax = Math.cos(th) * 0.42, ay = Math.sin(th) * 0.42;
+        atoms.push([ax, ay]);
+        cluster(ax, ay, 0, 0.075, 26, 0.82, 1.25, 3 + i * 17);
+      }
+      for (let i = 0; i < 6; i += 1) {
+        const [x1, y1] = atoms[i];
+        const [x2, y2] = atoms[(i + 1) % 6];
+        for (let k = 1; k < 14; k += 1) {
+          const f = k / 14;
+          add(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 0, 0.4, 0.95);
+        }
+      }
+      for (let i = 0; i < 64; i += 1) {
+        const th = (i / 64) * Math.PI * 2;
+        add(Math.cos(th) * 0.27, Math.sin(th) * 0.27, 0, 0.2, 0.85);
+      }
+      return points;
+    }
+
+    // origin：脉冲星放射线 + 原子轨道 + 原子核
+    const rays = [[12, 0.92], [41, 0.66], [68, 0.82], [97, 0.6], [126, 0.94], [153, 0.7], [181, 0.86], [208, 0.62], [236, 0.9], [264, 0.68], [292, 0.84], [323, 0.6]];
+    rays.forEach(([deg, len]) => {
+      const th = (deg * Math.PI) / 180;
+      for (let i = 0; i < 12; i += 1) {
+        const r = 0.52 + (len - 0.52) * (i / 11);
+        add(Math.cos(th) * r, 0, Math.sin(th) * r, 0.15, 0.85);
+      }
+    });
+    [0, 60, 120].forEach((deg, index) => {
+      const az = (deg * Math.PI) / 180;
+      ring(0.5, 1.05, az, 120, 0.32, 0.95);
+      orbiter(0.5, 1.05, az, 0.9 + index * 0.25, index * 2.1, 0.95, 2.2);
+    });
+    cluster(0, 0, 0, 0.09, 48, 0.7, 1.15, 7);
+    return points;
+  }
+
+  function sigilMount(canvas) {
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    const points = sigilPointCloud(canvas.dataset.sigil || "origin");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0, time = 0, visible = true, width = 1, height = 1, dpr = 1;
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(1, Math.round(rect.width * dpr));
+      height = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== width) canvas.width = width;
+      if (canvas.height !== height) canvas.height = height;
+    }
+
+    function draw() {
+      const cx = width / 2, cy = height / 2;
+      const radius = Math.min(width, height) / 2;
+      ctx.clearRect(0, 0, width, height);
+      const ry = time * 0.32 + sigilRuntime.pointer.x * 0.9;
+      const rx = -0.4 + sigilRuntime.pointer.y * 0.45;
+      const cosY = Math.cos(ry), sinY = Math.sin(ry);
+      const cosX = Math.cos(rx), sinX = Math.sin(rx);
+      const projected = [];
+      for (const p of points) {
+        const src = p.fx ? p.fx(time) : p.xyz;
+        const x1 = src[0] * cosY + src[2] * sinY;
+        const z1 = -src[0] * sinY + src[2] * cosY;
+        const y2 = src[1] * cosX - z1 * sinX;
+        const z2 = src[1] * sinX + z1 * cosX;
+        const depth = (z2 + 1) / 2;
+        const persp = 0.72 + depth * 0.42;
+        projected.push({
+          x: cx + x1 * radius * 0.84 * persp,
+          y: cy - y2 * radius * 0.84 * persp,
+          depth,
+          a: Math.min(1, p.a * (0.4 + depth * 0.6) * 2),
+          s: p.s * dpr * (0.75 + depth * 0.95),
+        });
+      }
+      projected.sort((a, b) => a.depth - b.depth);
+      ctx.fillStyle = getComputedStyle(canvas).color || "#c3b08a";
+      ctx.globalCompositeOperation = "lighter";
+      for (const q of projected) {
+        ctx.globalAlpha = q.a;
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, Math.max(0.55, q.s * 0.72), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+    }
+
+    function frame() {
+      if (!visible) { raf = 0; return; }
+      time += 0.006;
+      draw();
+      raf = window.requestAnimationFrame(frame);
+    }
+
+    resize();
+    draw();
+    if (!reduce) raf = window.requestAnimationFrame(frame);
+
+    const observer = new IntersectionObserver((entries) => {
+      visible = entries.some((entry) => entry.isIntersecting);
+      if (visible && !raf && !reduce) raf = window.requestAnimationFrame(frame);
+    }, { threshold: 0.02 });
+    observer.observe(canvas);
+
+    const instance = {
+      dispose() {
+        if (raf) window.cancelAnimationFrame(raf);
+        observer.disconnect();
+        sigilRuntime.instances.delete(instance);
+      },
+    };
+    sigilRuntime.instances.add(instance);
+    return instance;
+  }
+
+  function initSigils() {
+    sigilRuntime.instances.forEach((instance) => instance.dispose());
+    sigilRuntime.instances.clear();
+    app.querySelectorAll("canvas[data-sigil]").forEach((canvas) => sigilMount(canvas));
   }
 
   function worldPortalHTML(route, number) {
@@ -703,6 +828,7 @@
       searchInput.value = route.query;
       renderSearch(route.query);
     } else renderNotFound();
+    initSigils();
   }
 
   /* ------------------------------------------------------------ 左边缘呼出条 */
@@ -730,6 +856,7 @@
     if (event.clientX <= 26) openRail();
     if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     lastPointer = { x: event.clientX / window.innerWidth - 0.5, y: event.clientY / window.innerHeight - 0.5 };
+    sigilRuntime.pointer = { x: lastPointer.x * 2, y: lastPointer.y * 2 };
     if (pointerFrame) return;
     pointerFrame = window.requestAnimationFrame(() => {
       document.documentElement.style.setProperty("--pointer-shift-x", `${(lastPointer.x * 14).toFixed(2)}px`);
