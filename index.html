@@ -33,6 +33,14 @@
       <span class="rail-glyph">⌂</span>
       <span class="rail-text">主界面</span>
     </a>
+    <a class="rail-btn rail-subject" href="#/physics" data-route="physics" title="物理世界">
+      <span class="rail-glyph">π</span>
+      <span class="rail-text">物理世界</span>
+    </a>
+    <a class="rail-btn rail-subject" href="#/chemistry" data-route="chemistry" title="化学世界">
+      <span class="rail-glyph">⚛</span>
+      <span class="rail-text">化学世界</span>
+    </a>
     <span class="rail-sep" aria-hidden="true"></span>
     <a class="rail-btn rail-subject" href="#/physics/holo" data-route="physics/holo" title="全息物理实验室">
       <span class="rail-glyph">H</span>
@@ -79,7 +87,18 @@
         </a>
       </div>
       <div class="nav-group">
-        <p class="nav-label">PHYSICS / 物理</p>
+        <p class="nav-label">WORLDS / 两大世界</p>
+        <a class="nav-link nav-world" href="#/physics" data-route="physics">
+          <span class="nav-index">01</span>
+          <span>物理世界 <i>PHYSICS</i></span>
+          <span class="nav-count" id="nav-count-physics">0</span>
+        </a>
+        <a class="nav-link nav-world" href="#/chemistry" data-route="chemistry">
+          <span class="nav-index">02</span>
+          <span>化学世界 <i>CHEMISTRY</i></span>
+          <span class="nav-count" id="nav-count-chemistry">0</span>
+        </a>
+        <p class="nav-label nav-label-spaced">PHYSICS / 物理实验室</p>
         <a class="nav-link" href="#/physics/holo" data-route="physics/holo">
           <span class="nav-index">01A</span>
           <span>全息物理实验室</span>
@@ -95,15 +114,15 @@
           <span>普通物理实验室</span>
           <span class="nav-count" id="nav-count-physics-general">0</span>
         </a>
-        <p class="nav-label nav-label-spaced">CHEMISTRY / 化学</p>
+        <p class="nav-label nav-label-spaced">CHEMISTRY / 化学实验室</p>
         <a class="nav-link" href="#/chemistry/macro" data-route="chemistry/macro">
           <span class="nav-index">02A</span>
-          <span>化学 · 宏观实验</span>
+          <span>宏观化学实验</span>
           <span class="nav-count" id="nav-count-chemistry-macro">0</span>
         </a>
         <a class="nav-link" href="#/chemistry/micro" data-route="chemistry/micro">
           <span class="nav-index">02B</span>
-          <span>化学 · 微观实验</span>
+          <span>微观分子实验</span>
           <span class="nav-count" id="nav-count-chemistry-micro">0</span>
         </a>
       </div>
@@ -119,12 +138,16 @@
   <div class="shell" id="shell">
     <header class="topbar">
       <nav class="subject-tabs" aria-label="学科切换">
-        <a href="#/physics/holo" data-route="physics/holo">全息物理</a>
-        <a href="#/physics/astro" data-route="physics/astro">天体物理</a>
-        <a href="#/physics/general" data-route="physics/general">普通物理</a>
-        <span class="tabs-divider" aria-hidden="true"></span>
-        <a href="#/chemistry/macro" data-route="chemistry/macro">化学 · 宏观</a>
-        <a href="#/chemistry/micro" data-route="chemistry/micro">化学 · 微观</a>
+        <a href="#/home" data-route="home">总览</a>
+        <a href="#/physics" data-route="physics">物理世界</a>
+        <a href="#/chemistry" data-route="chemistry">化学世界</a>
+        <span class="tabs-divider tabs-divider-physics" aria-hidden="true"></span>
+        <a href="#/physics/holo" data-route="physics/holo">全息</a>
+        <a href="#/physics/astro" data-route="physics/astro">天体</a>
+        <a href="#/physics/general" data-route="physics/general">普通</a>
+        <span class="tabs-divider tabs-divider-chem" aria-hidden="true"></span>
+        <a href="#/chemistry/macro" data-route="chemistry/macro">宏观</a>
+        <a href="#/chemistry/micro" data-route="chemistry/micro">微观</a>
       </nav>
       <label class="search-field">
         <span class="search-icon" aria-hidden="true">⌕</span>
