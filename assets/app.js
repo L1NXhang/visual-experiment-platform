@@ -336,11 +336,11 @@
     return `<canvas class="science-sigil" data-sigil="${kind}" role="img" aria-label="科学结构三维粒子图腾"></canvas>`;
   }
 
-  const sigilRuntime = { pointer: { x: 0, y: 0 }, instances: new Set() };
+  const sigilRuntime = { instances: new Set() };
 
   function sigilPointCloud(kind) {
     const points = [];
-    const add = (x, y, z, a, s, fx) => points.push({ xyz: [x, y, z], a, s, fx: fx || null });
+    const add = (x, y, z, a, s, fx, n) => points.push({ xyz: [x, y, z], a, s, fx: fx || null, n: n || null });
     const tilt = (x, y, z, ax, az) => {
       const cx = Math.cos(ax), sx = Math.sin(ax);
       const y1 = y * cx - z * sx, z1 = y * sx + z * cx;
@@ -354,19 +354,27 @@
         add(x, y, z, a, s);
       }
     };
-    const orbiter = (r, ax, az, speed, phase, a, s) => {
-      add(0, 0, 0, a, s, (t) => {
-        const th = t * speed + phase;
-        return tilt(Math.cos(th) * r, 0, Math.sin(th) * r, ax, az);
-      });
+    const line = (p1, p2, n, a, s = 0.9) => {
+      for (let i = 0; i <= n; i += 1) {
+        const f = i / n;
+        add(p1[0] + (p2[0] - p1[0]) * f, p1[1] + (p2[1] - p1[1]) * f, p1[2] + (p2[2] - p1[2]) * f, a, s);
+      }
     };
-    const cluster = (cx, cy, cz, radius, n, a, s, seed) => {
-      let value = seed;
-      const rand = () => { value = (value * 16807) % 2147483647; return value / 2147483647; };
+    const sphere = (cx, cy, cz, r, n, a, s, seed, center) => {
+      const golden = Math.PI * (3 - Math.sqrt(5));
       for (let i = 0; i < n; i += 1) {
-        const u = rand() * 2 - 1, th = rand() * Math.PI * 2, rr = Math.cbrt(rand()) * radius;
-        const sq = Math.sqrt(1 - u * u);
-        add(cx + rr * sq * Math.cos(th), cy + rr * u, cz + rr * sq * Math.sin(th), a, s);
+        const y = 1 - (2 * (i + 0.5)) / n;
+        const rad = Math.sqrt(1 - y * y);
+        const th = golden * i + seed;
+        const nx = Math.cos(th) * rad, nz = Math.sin(th) * rad;
+        if (center) {
+          add(0, 0, 0, a, s, (t) => {
+            const c = center(t);
+            return [c[0] + nx * r, c[1] + y * r, c[2] + nz * r];
+          }, [nx, y, nz]);
+        } else {
+          add(cx + nx * r, cy + y * r, cz + nz * r, a, s, null, [nx, y, nz]);
+        }
       }
     };
 
@@ -374,66 +382,94 @@
     for (let i = 0; i < 240; i += 1) {
       const th = (i / 240) * Math.PI * 2;
       const major = i % 20 === 0;
-      add(Math.cos(th), 0, Math.sin(th), major ? 0.5 : 0.17, major ? 1.35 : 0.9);
+      add(Math.cos(th), 0, Math.sin(th), major ? 0.45 : 0.15, major ? 1.3 : 0.9);
     }
-    ring(0.86, 0, 0, 160, 0.09, 0.8);
+    ring(0.88, 0, 0, 160, 0.08, 0.8);
 
     if (kind === "physics") {
-      ring(0.92, 0.42, 0.35, 190, 0.3, 0.95);
-      ring(0.62, 0.42, 0.35, 150, 0.18, 0.9);
-      orbiter(0.92, 0.42, 0.35, 0.55, 0.4, 0.95, 2.4);
-      orbiter(0.62, 0.42, 0.35, -0.85, 2.2, 0.8, 1.8);
-      cluster(0, 0, 0, 0.085, 54, 0.72, 1.2, 11);
-      for (let i = 0; i < 180; i += 1) {
-        const x = -0.82 + (1.64 * i) / 179;
-        add(0, 0, 0, 0.4, 0.95, (t) => [x, 0.11 * Math.sin(x * 9 + t * 2.4), 0.11 * Math.cos(x * 9 + t * 2.4)]);
-      }
+      // 牛顿摆：支架 + 五个小球 + 吊线，两端小球交替摆动
+      const topY = 0.5, halfW = 0.8, depth = 0.3, legY = -0.58, L = 0.62;
+      [[-halfW, depth], [-halfW, -depth], [halfW, depth], [halfW, -depth]].forEach(([x, z]) => line([x, topY, z], [x, legY, z], 44, 0.46, 1));
+      line([-halfW, topY, depth], [halfW, topY, depth], 64, 0.5, 1);
+      line([-halfW, topY, -depth], [halfW, topY, -depth], 64, 0.5, 1);
+      line([-halfW, topY, depth], [-halfW, topY, -depth], 22, 0.4, 0.95);
+      line([halfW, topY, depth], [halfW, topY, -depth], 22, 0.4, 0.95);
+      line([-halfW, legY, depth], [halfW, legY, depth], 64, 0.34, 0.9);
+      line([-halfW, legY, -depth], [halfW, legY, -depth], 64, 0.34, 0.9);
+      [-0.4, -0.2, 0, 0.2, 0.4].forEach((x, index) => {
+        const theta = (t) => {
+          const wave = Math.sin(t * 1.5);
+          return index === 0 ? Math.max(0, wave) * 0.55 : index === 4 ? Math.min(0, wave) * 0.55 : 0;
+        };
+        const pos = (t) => {
+          const th = theta(t);
+          return [x + Math.sin(th) * L, topY - Math.cos(th) * L, 0];
+        };
+        sphere(0, 0, 0, 0.095, 190, 0.92, 1.45, x * 10, pos);
+        for (let i = 1; i < 20; i += 1) {
+          const f = i / 20;
+          [depth, -depth].forEach((z) => {
+            add(0, 0, 0, 0.42, 0.85, (t) => {
+              const c = pos(t);
+              return [x + (c[0] - x) * f, topY + (c[1] + 0.09 - topY) * f, z * (1 - f)];
+            });
+          });
+        }
+      });
       return points;
     }
 
     if (kind === "chemistry") {
-      [0, 60, 120].forEach((deg, index) => {
-        const az = (deg * Math.PI) / 180;
-        ring(0.94, 1.1, az, 140, 0.22, 0.9);
-        orbiter(0.94, 1.1, az, 0.7 + index * 0.2, index * 1.7, 0.9, 2);
-      });
-      const atoms = [];
+      // 苯分子球棍模型：六个碳 + 六个氢 + 共轭双键
+      const R = 0.36;
+      const carbons = [];
       for (let i = 0; i < 6; i += 1) {
         const th = (i / 6) * Math.PI * 2;
-        const ax = Math.cos(th) * 0.42, ay = Math.sin(th) * 0.42;
-        atoms.push([ax, ay]);
-        cluster(ax, ay, 0, 0.075, 26, 0.82, 1.25, 3 + i * 17);
+        carbons.push([Math.cos(th) * R, 0, Math.sin(th) * R]);
       }
-      for (let i = 0; i < 6; i += 1) {
-        const [x1, y1] = atoms[i];
-        const [x2, y2] = atoms[(i + 1) % 6];
-        for (let k = 1; k < 14; k += 1) {
-          const f = k / 14;
-          add(x1 + (x2 - x1) * f, y1 + (y2 - y1) * f, 0, 0.4, 0.95);
-        }
-      }
-      for (let i = 0; i < 64; i += 1) {
-        const th = (i / 64) * Math.PI * 2;
-        add(Math.cos(th) * 0.27, Math.sin(th) * 0.27, 0, 0.2, 0.85);
+      carbons.forEach((c, i) => {
+        const th = (i / 6) * Math.PI * 2;
+        const h = [Math.cos(th) * 0.68, 0, Math.sin(th) * 0.68];
+        sphere(c[0], c[1], c[2], 0.09, 170, 0.92, 1.5, i * 3.3);
+        sphere(h[0], h[1], h[2], 0.056, 100, 0.8, 1.2, i * 5.1);
+        line(c, h, 16, 0.4, 0.95);
+        line(c, carbons[(i + 1) % 6], 18, 0.5, 1);
+      });
+      for (let i = 0; i < 6; i += 2) {
+        const a = carbons[i], b = carbons[(i + 1) % 6];
+        line([a[0] * 0.8, 0, a[2] * 0.8], [b[0] * 0.8, 0, b[2] * 0.8], 12, 0.34, 0.85);
       }
       return points;
     }
 
-    // origin：脉冲星放射线 + 原子轨道 + 原子核
-    const rays = [[12, 0.92], [41, 0.66], [68, 0.82], [97, 0.6], [126, 0.94], [153, 0.7], [181, 0.86], [208, 0.62], [236, 0.9], [264, 0.68], [292, 0.84], [323, 0.6]];
-    rays.forEach(([deg, len]) => {
-      const th = (deg * Math.PI) / 180;
-      for (let i = 0; i < 12; i += 1) {
-        const r = 0.52 + (len - 0.52) * (i / 11);
-        add(Math.cos(th) * r, 0, Math.sin(th) * r, 0.15, 0.85);
+    // origin：太阳系仪 —— 太阳 + 六条轨道 + 行星（其中一颗带环）
+    sphere(0, 0, 0, 0.14, 320, 0.9, 1.55, 0);
+    const orbits = [0.3, 0.42, 0.55, 0.68, 0.82, 0.95];
+    orbits.forEach((r) => ring(r, 0.1, 0.06, Math.round(90 + r * 130), 0.13, 0.8));
+    [
+      { r: 0.3, size: 0.03, speed: 1.5, phase: 0.3, n: 80 },
+      { r: 0.42, size: 0.038, speed: 1.1, phase: 2.1, n: 100 },
+      { r: 0.55, size: 0.042, speed: 0.85, phase: 4.0, n: 110 },
+      { r: 0.68, size: 0.034, speed: 0.65, phase: 1.2, n: 90 },
+      { r: 0.82, size: 0.064, speed: 0.45, phase: 5.2, n: 170, ringed: true },
+      { r: 0.95, size: 0.048, speed: 0.32, phase: 3.1, n: 120 },
+    ].forEach((pl) => {
+      const center = (t) => {
+        const th = t * pl.speed + pl.phase;
+        return tilt(Math.cos(th) * pl.r, 0, Math.sin(th) * pl.r, 0.1, 0.06);
+      };
+      sphere(0, 0, 0, pl.size, pl.n, 0.92, 1.4, pl.phase * 10, center);
+      if (pl.ringed) {
+        for (let i = 0; i < 110; i += 1) {
+          const th = (i / 110) * Math.PI * 2;
+          const lx = Math.cos(th) * pl.size * 1.75, lz = Math.sin(th) * pl.size * 1.75;
+          add(0, 0, 0, 0.5, 0.9, (t) => {
+            const c = center(t);
+            return [c[0] + lx, c[1] + lz * 0.22, c[2] + lz];
+          });
+        }
       }
     });
-    [0, 60, 120].forEach((deg, index) => {
-      const az = (deg * Math.PI) / 180;
-      ring(0.5, 1.05, az, 120, 0.32, 0.95);
-      orbiter(0.5, 1.05, az, 0.9 + index * 0.25, index * 2.1, 0.95, 2.2);
-    });
-    cluster(0, 0, 0, 0.09, 48, 0.7, 1.15, 7);
     return points;
   }
 
@@ -443,6 +479,9 @@
     const points = sigilPointCloud(canvas.dataset.sigil || "origin");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0, time = 0, visible = true, width = 1, height = 1, dpr = 1;
+    const target = { x: 0, y: 0 };
+    const current = { x: 0, y: 0 };
+    let spin = 0, dragging = false, lastX = 0;
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
@@ -457,8 +496,8 @@
       const cx = width / 2, cy = height / 2;
       const radius = Math.min(width, height) / 2;
       ctx.clearRect(0, 0, width, height);
-      const ry = time * 0.32 + sigilRuntime.pointer.x * 0.9;
-      const rx = -0.4 + sigilRuntime.pointer.y * 0.45;
+      const ry = time * 0.3 + spin + current.x * 0.9;
+      const rx = -0.42 + current.y * 0.5;
       const cosY = Math.cos(ry), sinY = Math.sin(ry);
       const cosX = Math.cos(rx), sinX = Math.sin(rx);
       const projected = [];
@@ -470,12 +509,20 @@
         const z2 = src[1] * sinX + z1 * cosX;
         const depth = (z2 + 1) / 2;
         const persp = 0.72 + depth * 0.42;
+        let shade = 1;
+        if (p.n) {
+          const nx1 = p.n[0] * cosY + p.n[2] * sinY;
+          const nz1 = -p.n[0] * sinY + p.n[2] * cosY;
+          const ny2 = p.n[1] * cosX - nz1 * sinX;
+          const nz2 = p.n[1] * sinX + nz1 * cosX;
+          shade = 0.22 + 0.78 * Math.max(0, nx1 * -0.45 + ny2 * 0.55 + nz2 * 0.7);
+        }
         projected.push({
           x: cx + x1 * radius * 0.84 * persp,
           y: cy - y2 * radius * 0.84 * persp,
           depth,
-          a: Math.min(1, p.a * (0.4 + depth * 0.6) * 2),
-          s: p.s * dpr * (0.75 + depth * 0.95),
+          a: Math.min(1, p.a * (0.4 + depth * 0.6) * 2 * shade),
+          s: p.s * dpr * (0.75 + depth * 0.95) * (0.8 + shade * 0.3),
         });
       }
       projected.sort((a, b) => a.depth - b.depth);
@@ -493,10 +540,41 @@
 
     function frame() {
       if (!visible) { raf = 0; return; }
+      current.x += (target.x - current.x) * 0.08;
+      current.y += (target.y - current.y) * 0.08;
       time += 0.006;
       draw();
       raf = window.requestAnimationFrame(frame);
     }
+
+    // 每个图腾只响应自己区域内的指针：悬停转向、按住拖拽旋转
+    function onMove(event) {
+      const rect = canvas.getBoundingClientRect();
+      if (dragging) {
+        spin += (event.clientX - lastX) * 0.008;
+        lastX = event.clientX;
+      }
+      target.x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+      target.y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+    }
+    function onLeave() {
+      if (!dragging) { target.x = 0; target.y = 0; }
+    }
+    function onDown(event) {
+      dragging = true;
+      lastX = event.clientX;
+      if (canvas.setPointerCapture) canvas.setPointerCapture(event.pointerId);
+    }
+    function onUp(event) {
+      dragging = false;
+      if (canvas.releasePointerCapture && canvas.hasPointerCapture(event.pointerId)) canvas.releasePointerCapture(event.pointerId);
+    }
+
+    canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("pointerleave", onLeave);
+    canvas.addEventListener("pointerdown", onDown);
+    canvas.addEventListener("pointerup", onUp);
+    canvas.addEventListener("pointercancel", onUp);
 
     resize();
     draw();
@@ -512,6 +590,11 @@
       dispose() {
         if (raf) window.cancelAnimationFrame(raf);
         observer.disconnect();
+        canvas.removeEventListener("pointermove", onMove);
+        canvas.removeEventListener("pointerleave", onLeave);
+        canvas.removeEventListener("pointerdown", onDown);
+        canvas.removeEventListener("pointerup", onUp);
+        canvas.removeEventListener("pointercancel", onUp);
         sigilRuntime.instances.delete(instance);
       },
     };
@@ -856,7 +939,6 @@
     if (event.clientX <= 26) openRail();
     if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     lastPointer = { x: event.clientX / window.innerWidth - 0.5, y: event.clientY / window.innerHeight - 0.5 };
-    sigilRuntime.pointer = { x: lastPointer.x * 2, y: lastPointer.y * 2 };
     if (pointerFrame) return;
     pointerFrame = window.requestAnimationFrame(() => {
       document.documentElement.style.setProperty("--pointer-shift-x", `${(lastPointer.x * 14).toFixed(2)}px`);
