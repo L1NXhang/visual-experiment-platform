@@ -1,0 +1,911 @@
+<!doctype html>
+<!-- Source: https://github.com/yulia02221/projectile-motion-3d @ d44e95f0 (2026-12-07); local dependencies bundled and portal return link added. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探究弹簧振子的周期与哪些因素有关 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cpath d='M12 3v4M12 7c-3 0-3 3 0 3s3 3 0 3-3 3 0 3 3 3 0 3v4' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;grid-template-columns:320px minmax(0,1fr) 380px;grid-template-rows:56px minmax(0,1fr) 72px;position:fixed;inset:0;overflow:hidden;container-type:inline-size;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 380px}
+#app.no-right{grid-template-columns:320px minmax(0,1fr) 0}
+#app.no-left.no-right{grid-template-columns:0 minmax(0,1fr) 0}
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{grid-column:1;border-right:1px solid var(--line)}
+#stage{grid-column:2}
+#right{grid-column:3;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#app.no-left #left,#app.no-right #right{display:none}
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{margin-bottom:11px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row .lim{font-size:11.5px;color:#b45309;margin-top:1px}
+.row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:10px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;max-width:100%;min-width:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.derive{font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:9px;padding:8px 10px;line-height:1.6;font-variant-numeric:tabular-nums}
+.derive b{color:var(--accent)}
+#steps{margin:0;padding:0;list-style:none;counter-reset:st}
+#steps li{counter-increment:st;position:relative;padding:6px 8px 6px 30px;border-radius:8px;font-size:12.5px;line-height:1.45;color:#475569}
+#steps li::before{content:counter(st);position:absolute;left:8px;top:7px;width:16px;height:16px;border-radius:50%;background:#e2e8f0;color:#475569;font-size:11px;font-weight:700;display:grid;place-content:center}
+#steps li.done{color:#94a3b8}
+#steps li.done::before{background:#bbf7d0;color:#166534}
+#steps li.active{background:var(--accent-soft);color:#1d4ed8;font-weight:600}
+#steps li.active::before{background:var(--accent);color:#fff}
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#guide{position:absolute;top:10px;left:12px;right:12px;background:#fffffff0;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:14px;box-shadow:var(--shadow);padding:8px 12px;z-index:3}
+#guide .bar{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+#guide .bar i{flex:1;height:6px;border-radius:3px;background:#e2e8f0;position:relative;overflow:hidden}
+#guide .bar i b{position:absolute;inset:0;width:0;background:var(--accent);border-radius:3px;transition:width .3s}
+#guide .bar span{font-size:12px;color:var(--muted);white-space:nowrap}
+#guide .now{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#guide .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-content:center;font-size:14px}
+#guide .txt{flex:1 1 220px;min-width:0;font-size:13px;line-height:1.45;color:#0f172a}
+#guide .txt b{color:var(--accent)}
+#guide .go{flex:none;border:0;background:var(--accent);color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 3px 10px rgba(37,99,235,.3)}
+#guide .go:disabled{background:#94a3b8;box-shadow:none;cursor:not-allowed}
+#op-tip{position:absolute;top:96px;right:12px;max-width:210px;font-size:12px;color:#334155;background:#ffffffcc;border-radius:9px;padding:5px 9px;line-height:1.45;z-index:2}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 80px;min-width:76px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 13px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;font-size:12.5px;color:#475569}
+.data-head:first-child{margin-top:0}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 4px;border-bottom:1px solid #eef2f6;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+.empty{color:var(--muted);font-size:12.5px;padding:14px 4px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+.note{font-size:12px;color:#475569;margin:8px 0 0;line-height:1.6}
+.note b{color:#0f172a}
+canvas.gauge{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.principle h3{font-size:13.5px;margin:12px 0 4px}
+.principle h3:first-child{margin-top:0}
+.principle p,.principle li{font-size:12.5px;color:#334155;margin:4px 0}
+.principle ul{margin:4px 0;padding-left:18px}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;min-width:116px}
+.play.paused{background:#0f172a}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;font-weight:600;color:#334155;white-space:nowrap}
+.ibtn.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.foot-note{flex:1;min-width:120px;font-size:12.5px;color:#475569;line-height:1.5}
+.foot-note b{color:var(--text)}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+@container (max-width:1040px){.badge{display:none}#op-tip{display:none}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+  <link rel="stylesheet" href="../../../assets/student-lab-mobile.css">
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>探究弹簧振子的周期与哪些因素有关</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../../index.html#/physics" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">公式面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验模式</h2>
+      <div class="chips" id="modes"><button data-mode="basic" class="active">控制变量探究</button><button data-mode="t2m">T²–m 图像求 k</button><button data-mode="damp">阻尼与等时性</button></div>
+      <div class="row" style="margin-top:10px"><div class="derive" id="derive"></div></div>
+    </section>
+    <section>
+      <h2>实验步骤</h2>
+      <ol id="steps">
+        <li data-step="1">把振子拉离平衡位置 A 后释放，测 10 次全振动的时间 t，算出周期 T</li>
+        <li data-step="2">改变振幅（A 变，m、k 不变）再测一次</li>
+        <li data-step="3">改变振子质量（m 变，A、k 不变）再测一次</li>
+        <li data-step="4">更换弹簧改变劲度系数（k 变，A、m 不变）再测一次</li>
+        <li data-step="5">分析数据，得出周期与哪些因素有关</li>
+      </ol>
+    </section>
+    <section>
+      <h2>实验参数</h2>
+      <div class="row"><div class="top"><label for="p-A">振幅 A</label><output id="p-A-out">3.0 cm</output></div>
+        <input type="range" id="p-A" min="1" max="8" step="0.5" value="3"></div>
+      <div class="row"><div class="top"><label for="p-m">振子质量 m</label><output id="p-m-out">200 g</output></div>
+        <input type="range" id="p-m" min="50" max="500" step="25" value="200"></div>
+      <div class="row"><div class="top"><label for="p-k">弹簧劲度系数 k</label><output id="p-k-out">20 N/m</output></div>
+        <input type="range" id="p-k" min="5" max="50" step="1" value="20"></div>
+      <div class="row"><div class="top"><label for="p-b">空气阻力系数 b</label><output id="p-b-out">0.000</output></div>
+        <input type="range" id="p-b" min="0" max="0.03" step="0.001" value="0"><div class="lim">b = 0 为理想情况（无阻尼）</div></div>
+      <div class="row2"><label for="p-g">重力加速度 g</label>
+        <select id="p-g"><option value="9.8" selected>地球 9.8</option><option value="1.63">月球 1.63</option><option value="3.71">火星 3.71</option></select></div>
+      <label class="chk"><input type="checkbox" id="p-sm">考虑弹簧质量（m<sub>弹</sub> = 30 g，折合质量 m<sub>弹</sub>/3）</label>
+      <label class="chk"><input type="checkbox" id="p-strobe" checked>显示频闪位置（每 T/8）</label>
+      <label class="chk"><input type="checkbox" id="p-vec" checked>显示速度矢量</label>
+    </section>
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="side">侧视</button><button data-cam="close">弹簧特写</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="guide">
+      <div class="bar"><span>实验进度</span><i><b id="guide-bar"></b></i><span id="guide-pct">0%</span></div>
+      <div class="now">
+        <div class="num" id="guide-num">1</div>
+        <div class="txt" id="guide-txt"></div>
+        <button class="go" id="guide-go">下一步</button>
+      </div>
+    </div>
+    <div id="op-tip">左键拖动旋转视角，滚轮缩放，右键平移</div>
+    <div id="hud">
+      <div class="cell"><span>周期 T（理论）</span><b id="hud-T">0.628 s</b></div>
+      <div class="cell"><span>计时器</span><b id="hud-timer">0.00 s</b></div>
+      <div class="cell"><span>全振动次数</span><b id="hud-n">0</b></div>
+      <div class="cell"><span>位移 x</span><b id="hud-x">0.0 cm</b></div>
+      <div class="cell"><span>平衡位置伸长 x₀</span><b id="hud-x0">9.8 cm</b></div>
+      <div class="cell"><span>已记录</span><b id="hud-rows">0 组</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="plot" class="active">图像</button><button data-tab="data">数据</button><button data-tab="formula">公式</button><button data-tab="principle">原理</button></div>
+    <div class="tab" id="tab-plot">
+      <canvas class="gauge" id="cv-xt" width="680" height="300"></canvas>
+      <canvas class="gauge" id="cv-tm" width="680" height="300"></canvas>
+      <canvas class="gauge" id="cv-t2m" width="680" height="300"></canvas>
+      <canvas class="gauge" id="cv-ta" width="680" height="260"></canvas>
+      <div class="note" id="plot-note"></div>
+    </div>
+    <div class="tab" id="tab-data" hidden>
+      <div class="data-head"><span>测量数据</span><span><button class="mini" id="btn-clear">清空数据</button> <button class="mini" id="btn-csv">导出 CSV</button></span></div>
+      <div id="data-body"></div>
+      <div id="data-concl"></div>
+    </div>
+    <div class="tab" id="tab-formula" hidden></div>
+    <div class="tab principle" id="tab-principle" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">释放</button>
+    <button id="btn-reset" class="ibtn">重置</button>
+    <button id="btn-timer" class="ibtn">开始计时</button>
+    <button id="btn-auto" class="ibtn">自动测 10 次</button>
+    <button id="btn-speed" class="ibtn" title="播放速度">1×</button>
+    <div class="foot-note" id="foot-note"></div>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () { var el = document.getElementById('fatal'); if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; } };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2), f3 = (v) => v.toFixed(3);
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+function makeRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function gauss(rng) { const u = Math.max(1e-12, rng()), v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) {
+  fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。');
+  const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err');
+  throw new Error('WebGL2 unavailable');
+}
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe9edf2);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 0.25;
+controls.maxDistance = 6;
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(1.6, 3.2, 2.6);
+key.target.position.set(0.45, 0, 0); scene.add(key.target);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -1.8, right: 1.8, top: 1.8, bottom: -1.8, near: 0.5, far: 10 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+scene.add(key);
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const sound = { on: true, ctx: null };
+function ensureAudio() {
+  if (!sound.on) return null;
+  if (!sound.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) sound.ctx = new AC(); }
+  if (sound.ctx && sound.ctx.state === 'suspended') sound.ctx.resume();
+  return sound.ctx;
+}
+function clickSound(freq = 880, dur = 0.09) {
+  const ac = ensureAudio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+
+/* ============================================================
+ * 2. 物理模型
+ *    竖直弹簧振子：平衡位置伸长 x₀ = mg/k；回复力 F = −kx
+ *    周期 T = 2π√(m_eff/k)，m_eff = m + m弹/3（考虑弹簧质量时）
+ *    阻尼：x(t) = A·e^{−γt}·cos(ω′t)，γ = b/(2m_eff)，ω′ = √(ω² − γ²)
+ * ============================================================ */
+const L0 = 0.16;                       // 弹簧原长 (m)
+const M_SPRING = 0.030;                // 弹簧质量 30 g
+const sim = {
+  mode: 'basic', A: 0.03, m: 0.200, k: 20, b: 0, g: 9.8, springMass: false, strobe: true, vec: true,
+  t: 0, playing: false, speed: 1, seed: 20261205,
+  timer: null, rows: [], lastNote: '', step: 1, auto: null,
+};
+function mEff() { return sim.m + (sim.springMass ? M_SPRING / 3 : 0); }
+function omega0() { return Math.sqrt(sim.k / mEff()); }
+function gamma() { return sim.b / (2 * mEff()); }
+function period() { const w = omega0(), g = gamma(); return 2 * Math.PI / Math.sqrt(Math.max(1e-9, w * w - g * g)); }
+function x0() { return sim.m * sim.g / sim.k; }                       // 平衡位置伸长
+function disp(t) { const w = omega0(), g = gamma(), wd = Math.sqrt(Math.max(1e-9, w * w - g * g)); return sim.A * Math.exp(-g * t) * Math.cos(wd * t); }
+function vel(t) { const w = omega0(), g = gamma(), wd = Math.sqrt(Math.max(1e-9, w * w - g * g)); return -sim.A * Math.exp(-g * t) * (g * Math.cos(wd * t) + wd * Math.sin(wd * t)); }
+function energy(t) {
+  const x = disp(t), v = vel(t), k = sim.k, m = mEff(), xa = x0();
+  return { Ek: 0.5 * m * v * v, Ep: 0.5 * k * (xa + x) * (xa + x) - 0.5 * k * xa * xa, Eg: -m * sim.g * x };
+}
+
+/* ============================================================
+ * 3. 场景与器材：铁架台、弹簧、钩码、竖直刻度尺、机械秒表
+ * ============================================================ */
+const X0 = 0.42, Y_TOP = 0.62;         // 弹簧悬挂点
+const mat = {};
+function buildMaterials() {
+  const wood = (seed, rgb) => canvasTexture(1024, 512, (g, W, H) => {
+    const rng = makeRng(seed);
+    g.fillStyle = `rgb(${rgb})`; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 110; i++) {
+      const y = rng() * H, a = 0.04 + rng() * 0.1;
+      g.strokeStyle = `rgba(${(rgb[0] * 0.55) | 0},${(rgb[1] * 0.48) | 0},${(rgb[2] * 0.42) | 0},${a})`;
+      g.lineWidth = 0.6 + rng() * 2.4;
+      g.beginPath(); g.moveTo(0, y);
+      let yy = y;
+      for (let x = 0; x <= W; x += 32) { yy += (rng() - 0.5) * 5; g.lineTo(x, yy); }
+      g.stroke();
+    }
+    for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(0,0,0,${rng() * 0.05})`; g.fillRect(rng() * W, rng() * H, 1 + rng() * 2, 1); }
+  });
+  mat.table = new THREE.MeshPhysicalMaterial({ map: wood(11, [176, 132, 86]), roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.35 });
+  mat.iron = new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: 0.45, metalness: 0.7 });
+  mat.steel = new THREE.MeshStandardMaterial({ color: 0xd8dde3, roughness: 0.22, metalness: 1 });
+  mat.brass = new THREE.MeshStandardMaterial({ color: 0xc9a24c, roughness: 0.28, metalness: 1 });
+  mat.spring = new THREE.MeshStandardMaterial({ color: 0xb8bec6, roughness: 0.25, metalness: 1 });
+  mat.bakelite = new THREE.MeshStandardMaterial({ color: 0x1b1d21, roughness: 0.42, metalness: 0.1 });
+  mat.wall = new THREE.MeshStandardMaterial({ color: 0xb9c2ce, roughness: 0.95 });
+  mat.floor = new THREE.MeshStandardMaterial({ color: 0xaeb4bd, roughness: 0.92 });
+  mat.red = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 });
+}
+function box(w, h, d, m, shadow = true) { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); mesh.castShadow = shadow; mesh.receiveShadow = true; return mesh; }
+function cyl(r, h, m, seg = 24, shadow = true) { const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); mesh.castShadow = shadow; mesh.receiveShadow = true; return mesh; }
+
+function buildRoom() {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), mat.floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0.5, -0.80, 0); floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.2), mat.wall);
+  wall.position.set(0.5, 0.8, -1.7); wall.receiveShadow = true; scene.add(wall);
+  const top = box(2.0, 0.04, 1.1, mat.table); top.position.set(0.55, -0.02, 0.05); scene.add(top);
+  for (const [x, z] of [[-0.35, -0.42], [-0.35, 0.52], [1.45, -0.42], [1.45, 0.52]]) { const leg = box(0.045, 0.76, 0.045, mat.iron); leg.position.set(x, -0.42, z); scene.add(leg); }
+}
+
+// 铁架台：铸铁底座 + 立杆 + 十字夹 + 横杆 + 挂钩
+function buildStand() {
+  const base = box(0.26, 0.022, 0.18, mat.iron); base.position.set(X0 - 0.10, 0.011, -0.06); scene.add(base);
+  const rod = cyl(0.008, 0.80, mat.steel, 20); rod.position.set(X0 - 0.10, 0.41, -0.06); scene.add(rod);
+  const clamp1 = box(0.03, 0.03, 0.05, mat.iron); clamp1.position.set(X0 - 0.10, Y_TOP + 0.02, -0.04); scene.add(clamp1);
+  const bar = cyl(0.006, 0.22, mat.steel, 16); bar.rotation.z = Math.PI / 2; bar.position.set(X0 - 0.02, Y_TOP + 0.02, -0.02); scene.add(bar);
+  const hook = cyl(0.003, 0.03, mat.steel, 12); hook.position.set(X0, Y_TOP + 0.005, 0); scene.add(hook);
+}
+
+// 弹簧：螺旋线，基准长度 = L0 + x₀，按当前长度缩放
+const rig = { spring: null, baseLen: 0.2, mass: new THREE.Group(), ghosts: [], arrow: null };
+class Helix extends THREE.Curve {
+  constructor(r, turns, len) { super(); this.r = r; this.turns = turns; this.len = len; }
+  getPoint(t, target = new THREE.Vector3()) { const a = t * this.turns * Math.PI * 2; return target.set(Math.cos(a) * this.r, -t * this.len, Math.sin(a) * this.r); }
+}
+function buildSpring() {
+  rig.spring = new THREE.Mesh(new THREE.TubeGeometry(new Helix(0.016, 16, 0.2), 480, 0.0016, 8), mat.spring);
+  rig.spring.position.set(X0, Y_TOP, 0); rig.spring.castShadow = true; scene.add(rig.spring);
+  rebuildSpring();
+}
+function rebuildSpring() {                                // 参数变化后按新的平衡长度重建螺旋线
+  const len = L0 + x0();
+  rig.baseLen = len;
+  rig.spring.geometry.dispose();
+  rig.spring.geometry = new THREE.TubeGeometry(new Helix(0.016, 16, len), 480, 0.0016, 8);
+  rig.spring.scale.y = 1;
+}
+// 振子：黄铜钩码（圆柱 + 挂钩）
+function buildMass() {
+  const g = rig.mass; scene.add(g);
+  const body = cyl(0.018, 0.036, mat.brass, 28); body.position.y = -0.018; g.add(body);
+  const cap = cyl(0.019, 0.004, mat.brass, 28); cap.position.y = -0.001; g.add(cap);
+  const hookM = cyl(0.002, 0.014, mat.steel, 12); hookM.position.y = 0.007; g.add(hookM);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.005, 0.0012, 8, 20), mat.steel); ring.position.y = 0.014; g.add(ring);
+  // 频闪残影
+  const ghostMat = new THREE.MeshStandardMaterial({ color: 0x93c5fd, roughness: 0.4, metalness: 0.6, transparent: true, opacity: 0.42 });
+  for (let i = 0; i < 8; i++) { const gh = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.036, 20), ghostMat); gh.visible = false; scene.add(gh); rig.ghosts.push(gh); }
+  // 速度矢量
+  rig.arrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(), 0.05, 0x2563eb, 0.014, 0.008);
+  scene.add(rig.arrow);
+}
+
+// 竖直毫米刻度尺（0 刻度对齐弹簧原长位置）
+function buildRuler() {
+  const tex = canvasTexture(200, 2048, (g, W, H) => {
+    g.fillStyle = '#eef1f5'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = g.fillStyle = '#0f172a'; g.textBaseline = 'middle'; g.textAlign = 'left';
+    for (let i = 0; i <= 400; i++) {                       // 0～40 cm
+      const y = 40 + i * (H - 80) / 400, cm = i % 10 === 0, half = i % 5 === 0;
+      g.lineWidth = cm ? 3 : 1.5;
+      g.beginPath(); g.moveTo(W, y); g.lineTo(W - (cm ? 62 : (half ? 44 : 28)), y); g.stroke();
+      if (cm) { g.font = '600 30px sans-serif'; g.fillText(String(i / 10), W - 58, y); }
+    }
+  });
+  const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.45, metalness: 0.3 });
+  const r = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.42, 0.002), [mat.steel, mat.steel, mat.steel, mat.steel, m, mat.steel]);
+  r.position.set(X0 + 0.045, Y_TOP - L0 - 0.2018, -0.012); r.castShadow = true; scene.add(r);      // 0 刻度对齐弹簧原长位置
+  // 平衡位置标记线
+  const eq = box(0.09, 0.0015, 0.002, mat.red, false); eq.position.set(X0 + 0.02, Y_TOP - L0 - x0(), -0.01); scene.add(eq); rig.eqLine = eq;
+}
+
+// 机械秒表：镀铬表壳 + 表盘 + 秒针 + 表冠
+const watch = { group: new THREE.Group(), hand: null };
+function buildStopwatch() {
+  const g = watch.group; g.position.set(0.66, 0.02, 0.12); g.rotation.x = -Math.PI / 2 + 0.35; scene.add(g);
+  const body = cyl(0.038, 0.012, mat.steel, 40); g.add(body);
+  const bezel = new THREE.Mesh(new THREE.TorusGeometry(0.038, 0.003, 12, 40), mat.steel); bezel.rotation.x = Math.PI / 2; bezel.position.z = 0.006; g.add(bezel);
+  const dial = new THREE.Mesh(new THREE.CircleGeometry(0.034, 48), new THREE.MeshStandardMaterial({ map: canvasTexture(512, 512, (c, W, H) => {
+    c.fillStyle = '#fbfbf7'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = c.fillStyle = '#0f172a'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, big = i % 5 === 0; c.lineWidth = big ? 5 : 2.5; c.beginPath(); c.moveTo(256 + Math.cos(a) * 236, 256 + Math.sin(a) * 236); c.lineTo(256 + Math.cos(a) * (big ? 196 : 214), 256 + Math.sin(a) * (big ? 196 : 214)); c.stroke(); if (big) { c.font = '600 34px sans-serif'; c.fillText(String(i === 0 ? 60 : i), 256 + Math.cos(a) * 160, 256 + Math.sin(a) * 160); } }
+    c.font = '700 30px sans-serif'; c.fillText('s', 256, 330);
+  }), roughness: 0.5 }));
+  dial.position.z = 0.0062; g.add(dial);
+  const hand = box(0.002, 0.028, 0.001, mat.red, false); hand.geometry.translate(0, 0.014, 0); hand.position.z = 0.0075; g.add(hand); watch.hand = hand;
+  const crown = cyl(0.006, 0.012, mat.steel, 16); crown.rotation.x = Math.PI / 2; crown.position.set(0, 0.044, 0); g.add(crown);
+  const btn = cyl(0.004, 0.008, mat.steel, 12); btn.rotation.x = Math.PI / 2; btn.position.set(0.022, 0.038, 0); g.add(btn);
+  const ringM = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.002, 10, 24), mat.steel); ringM.position.set(0, 0.058, 0); g.add(ringM);
+}
+
+/* ============================================================
+ * 4. 计时与数据
+ * ============================================================ */
+function crossingTime(t) {                                // t 之后最近一次"向下经过平衡位置"的时刻
+  const w = omega0(), g = gamma(), wd = Math.sqrt(Math.max(1e-9, w * w - g * g));
+  const n = Math.ceil((wd * t - Math.PI / 2) / (2 * Math.PI));
+  return (Math.PI / 2 + 2 * Math.PI * n) / wd;
+}
+function startTimer(auto) {
+  if (!sim.playing) { sim.playing = true; }
+  sim.timer = { t0: crossingTime(sim.t + 1e-6), t1: null, n: 0, auto: !!auto, want: auto ? 10 : 0, done: false };
+  sim.lastNote = auto ? '自动测量：已从平衡位置开始计时，数 10 次全振动后自动停止。' : '计时开始（从振子向下经过平衡位置起算），数够全振动次数后点"停止计时"。';
+  clickSound(900); syncUI();
+}
+function stopTimer() {
+  const T = sim.timer; if (!T || T.done) return;
+  T.t1 = crossingTime(sim.t + 1e-6);
+  T.n = Math.max(1, Math.round((T.t1 - T.t0) / period()));
+  T.done = true;
+  recordTimer();
+}
+function recordTimer() {
+  const T = sim.timer, n = Math.max(1, T.n), t = T.t1 - T.t0, per = t / n;
+  // 读数误差：秒表估读 0.01 s
+  const rng = makeRng(sim.seed + sim.rows.length * 131);
+  const tt = Math.round((t + 0.006 * gauss(rng)) * 100) / 100, Tmeas = tt / n;
+  sim.rows.push({ A: sim.A * 100, m: sim.m * 1000, k: sim.k, n, t: tt, T: Tmeas, T2: Tmeas * Tmeas, Tth: period() });
+  sim.lastNote = `已记录：${n} 次全振动用时 t = ${tt.toFixed(2)} s，周期 T = t/n = ${Tmeas.toFixed(3)} s（理论值 ${period().toFixed(3)} s）`;
+  clickSound(1100); sim.tableDirty = true;
+  if (sim.auto) { sim.auto = null; }
+  syncUI();
+}
+function clearData() { sim.rows = []; sim.lastNote = '数据已清空。'; sim.tableDirty = true; syncUI(); }
+
+function renderData() {
+  const body = $('data-body');
+  if (!sim.rows.length) { body.innerHTML = '<div class="empty">点"自动测 10 次"或手动计时后，这里会列出每组 A、m、k、n、t、T、T²。</div>'; }
+  else {
+    const rows = sim.rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r.A.toFixed(1)}</td><td>${r.m.toFixed(0)}</td><td>${r.k}</td><td>${r.n}</td><td>${r.t.toFixed(2)}</td><td>${r.T.toFixed(3)}</td><td>${r.T2.toFixed(3)}</td></tr>`).join('');
+    body.innerHTML = '<table><thead><tr><th>次数</th><th>A/cm</th><th>m/g</th><th>k</th><th>n</th><th>t/s</th><th>T/s</th><th>T²/s²</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  const c = $('data-concl'), R = sim.rows;
+  if (R.length < 2) { c.innerHTML = '<p class="note">记录 2 组以上数据后，这里给出分析结论。</p>'; return; }
+  const byA = groupRows(R, ['m', 'k']), byM = groupRows(R, ['A', 'k']), byK = groupRows(R, ['A', 'm']);
+  const span = (a) => a.length > 1 ? `${Math.min(...a.map((r) => r.T)).toFixed(3)}～${Math.max(...a.map((r) => r.T)).toFixed(3)} s` : '（只有 1 组）';
+  c.innerHTML = `<p class="note"><b>控制变量分析：</b><br>` +
+    `① 只改变振幅（A = ${byA.map((r) => r.A.toFixed(1)).join('、')} cm）：T = ${span(byA)} → <b>周期与振幅无关</b>（等时性）。<br>` +
+    `② 只改变质量（m = ${byM.map((r) => r.m.toFixed(0)).join('、')} g）：T = ${span(byM)} → 质量越大周期<b>越大</b>。<br>` +
+    `③ 只改变劲度系数（k = ${byK.map((r) => r.k).join('、')} N/m）：T = ${span(byK)} → 弹簧越硬（k 越大）周期<b>越小</b>。</p>` +
+    `<p class="note"><b>结论：</b>弹簧振子的周期由振子质量 m 和弹簧劲度系数 k 决定，与振幅无关，<b>T = 2π√(m/k)</b>。` +
+    (sim.springMass ? '考虑弹簧质量时 m 应换成 m + m弹/3。' : '') + '</p>';
+}
+
+/* ============================================================
+ * 5. 图像：x–t 振动图像、T–m、T²–m、T–A
+ * ============================================================ */
+function plotFrame(g, W, H, x0, y0, w, h) { g.strokeStyle = '#e2e8f0'; g.lineWidth = 1; for (let i = 0; i <= 5; i++) { const y = y0 - h * i / 5; g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + w, y); g.stroke(); } for (let i = 0; i <= 6; i++) { const x = x0 + w * i / 6; g.beginPath(); g.moveTo(x, y0 - h); g.lineTo(x, y0); g.stroke(); } g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0 - h); g.lineTo(x0, y0); g.lineTo(x0 + w, y0); g.stroke(); }
+function drawXT() {
+  const cv = $('cv-xt'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const T = period(), x0 = 70, y0 = H - 46, w = W - 100, h = H - 86, tSpan = 3 * T, t1 = sim.t, t0 = Math.max(0, t1 - tSpan), yMax = Math.max(0.01, sim.A) * 1.25;
+  plotFrame(g, W, H, x0, y0, w, h);
+  const X = (t) => x0 + (t - t0) / tSpan * w, Y = (x) => y0 - h / 2 - x / yMax * (h / 2);
+  g.strokeStyle = '#94a3b8'; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(x0, Y(0)); g.lineTo(x0 + w, Y(0)); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = '#2563eb'; g.lineWidth = 3; g.beginPath();
+  for (let i = 0; i <= 240; i++) { const t = t0 + tSpan * i / 240, x = disp(t), px = X(t), py = Y(x); if (i === 0) g.moveTo(px, py); else g.lineTo(px, py); }
+  g.stroke();
+  g.fillStyle = '#dc2626'; g.beginPath(); g.arc(X(t1), Y(disp(t1)), 6, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#0f172a'; g.font = '600 18px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillText('t / s', x0 + w / 2, y0 + 8);
+  g.save(); g.translate(22, y0 - h / 2); g.rotate(-Math.PI / 2); g.fillText('x / cm', 0, 0); g.restore();
+  g.textAlign = 'left'; g.textBaseline = 'top'; g.font = '600 18px sans-serif'; g.fillStyle = '#64748b';
+  g.fillText(`振动图像（平衡位置为 0，向下为正）　当前 t = ${f2(sim.t)} s`, x0, 10);
+}
+function drawScatter(cv, pts, o) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const x0 = 70, y0 = H - 46, w = W - 100, h = H - 86;
+  plotFrame(g, W, H, x0, y0, w, h);
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+  const xMax = o.xMax || (Math.max(...xs, 1e-6) * 1.2), yMax = o.yMax || (Math.max(...ys, 1e-6) * 1.2);
+  const X = (v) => x0 + v / xMax * w, Y = (v) => y0 - v / yMax * h;
+  if (o.curve) { g.strokeStyle = '#94a3b8'; g.lineWidth = 2.5; g.setLineDash([7, 5]); g.beginPath(); for (let i = 0; i <= 60; i++) { const xv = xMax * i / 60, yv = o.curve(xv), px = X(xv), py = Y(yv); if (i === 0) g.moveTo(px, py); else g.lineTo(px, py); if (yv > yMax) break; } g.stroke(); g.setLineDash([]); }
+  if (o.fit && pts.length >= 2) {
+    const n = pts.length, sx = xs.reduce((a, b) => a + b, 0), sy = ys.reduce((a, b) => a + b, 0), sxx = xs.reduce((a, b) => a + b * b, 0), sxy = xs.reduce((a, b, i) => a + b * ys[i], 0);
+    const k = (n * sxy - sx * sy) / (n * sxx - sx * sx), b = (sy - k * sx) / n;
+    g.strokeStyle = '#059669'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(X(0), Y(b)); g.lineTo(X(xMax), Y(k * xMax + b)); g.stroke();
+    o.fitText = `拟合：斜率 k′ = ${k.toFixed(4)}，截距 ${b.toFixed(4)}`;
+    if (o.fitK) o.fitK(k);
+  }
+  for (const p of pts) { g.fillStyle = '#dc2626'; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 5, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#0f172a'; g.font = '600 18px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillText(o.xLabel, x0 + w / 2, y0 + 8);
+  g.save(); g.translate(22, y0 - h / 2); g.rotate(-Math.PI / 2); g.fillText(o.yLabel, 0, 0); g.restore();
+  g.textAlign = 'left'; g.textBaseline = 'top'; g.font = '600 18px sans-serif'; g.fillStyle = '#64748b';
+  g.fillText(o.title + (o.fitText ? '　' + o.fitText : ''), x0, 10);
+}
+let fitK = null;
+function groupRows(R, keys) {                             // 找出"其余参数相同"的最大一组（控制变量）
+  const map = new Map();
+  for (const r of R) { const key = keys.map((k) => r[k]).join('|'); if (!map.has(key)) map.set(key, []); map.get(key).push(r); }
+  return [...map.values()].sort((a, b) => b.length - a.length)[0] || [];
+}
+function drawPlots() {
+  drawXT();
+  const R = sim.rows, byM = groupRows(R, ['A', 'k']);       // T–m、T²–m 只用"只改变质量"的那一组
+  drawScatter($('cv-tm'), byM.map((r) => [r.m, r.T]), { title: 'T–m 图像（只改变质量）', xLabel: 'm / g', yLabel: 'T / s', curve: (m) => 2 * Math.PI * Math.sqrt((m / 1000) / sim.k) });
+  fitK = null;
+  drawScatter($('cv-t2m'), byM.map((r) => [r.m, r.T2]), { title: 'T²–m 图像（斜率 = 4π²/k）', xLabel: 'm / g', yLabel: 'T² / s²', fit: true, curve: (m) => 4 * Math.PI * Math.PI * (m / 1000) / sim.k, fitK: (k) => { fitK = 4 * Math.PI * Math.PI / (k * 1000); } });   // 斜率单位 s²/g，换算成 s²/kg 需 ×1000
+  drawScatter($('cv-ta'), groupRows(R, ['m', 'k']).map((r) => [r.A, r.T]), { title: 'T–A 图像（只改变振幅）', xLabel: 'A / cm', yLabel: 'T / s', curve: () => period() });
+  $('plot-note').innerHTML = (fitK ? `由 T²–m 图像的斜率反推弹簧劲度系数：k = 4π²/斜率 = <b>${fitK.toFixed(1)} N/m</b>（该组数据的弹簧设定值 ${byM.length ? byM[0].k : sim.k} N/m）。<br>` : '') +
+    '虚线为理论曲线 T = 2π√(m/k)；红点为实测值（已含秒表估读误差）。T–m、T²–m 只使用"只改变质量"的那一组数据。';
+}
+
+/* ============================================================
+ * 6. 公式与原理
+ * ============================================================ */
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#2563eb', title: '简谐运动的回复力', tex: String.raw`F = -k x,\qquad a = -\dfrac{k}{m}x`,
+    note: '振子偏离平衡位置 x 时受到的回复力与位移成正比、方向相反。',
+    live: () => `x = ${f2(disp(sim.t) * 100)} cm → F = ${f2(-sim.k * disp(sim.t))} N` },
+  { id: 'f2', c: '#dc2626', title: '周期公式', tex: String.raw`T = 2\pi\sqrt{\dfrac{m}{k}}`,
+    note: '周期只由振子质量和弹簧劲度系数决定，与振幅无关（等时性）。',
+    live: () => `T = 2π√(${f3(mEff())} / ${sim.k}) = ${f3(period())} s` },
+  { id: 'f3', c: '#059669', title: '周期测量', tex: String.raw`T = \dfrac{t}{n}`,
+    note: '测 n 次全振动的总时间 t 再求平均，可以减小秒表读数误差；计时起点选在振子经过平衡位置的时刻误差最小。',
+    live: () => sim.rows.length ? `最近一组：t = ${sim.rows[sim.rows.length - 1].t.toFixed(2)} s，n = ${sim.rows[sim.rows.length - 1].n} → T = ${sim.rows[sim.rows.length - 1].T.toFixed(3)} s` : '尚未测量' },
+  { id: 'f4', c: '#7c3aed', title: 'T²–m 图像', tex: String.raw`T^2 = \dfrac{4\pi^2}{k}\,m`,
+    note: 'T² 与 m 成正比，图像是过原点的直线，斜率 = 4π²/k，可由此求弹簧的劲度系数。',
+    live: () => `斜率 4π²/k = ${(4 * Math.PI * Math.PI / sim.k).toFixed(3)} s²/kg` },
+  { id: 'f5', c: '#b45309', title: '平衡位置与竖直放置', tex: String.raw`x_0 = \dfrac{mg}{k}`,
+    note: '竖直悬挂时平衡位置比弹簧原长下移 mg/k，但周期与水平放置时相同（重力只改变平衡位置）。',
+    live: () => `x₀ = ${f3(sim.m)} × ${sim.g} / ${sim.k} = ${f2(x0() * 100)} cm` },
+  { id: 'f6', c: '#64748b', title: '考虑弹簧质量', tex: String.raw`T = 2\pi\sqrt{\dfrac{m + m_{\text{弹}}/3}{k}}`,
+    note: '弹簧本身有质量时，相当于振子质量增加 m弹/3（折合质量）。',
+    live: () => sim.springMass ? `m有效 = ${f3(mEff())} kg → T = ${f3(period())} s` : '当前忽略弹簧质量' },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}${f.live ? `<div class="live" id="live-${f.id}"></div>` : ''}</div>`).join('');
+  katexReady.then((k) => { if (!k) return; for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留源码 */ } } });
+}
+function updateLive() { for (const f of FORMULAS) { if (!f.live) continue; const el = $(`live-${f.id}`), txt = f.live(); if (el && el.textContent !== txt) el.textContent = txt; } }
+function buildPrinciple() {
+  $('tab-principle').innerHTML = `
+  <h3>实验目的</h3>
+  <p>探究弹簧振子的周期与哪些因素有关，验证周期公式 T = 2π√(m/k)。</p>
+  <h3>实验器材</h3>
+  <p>铁架台、弹簧（不同劲度系数）、钩码（不同质量）、毫米刻度尺、机械秒表。</p>
+  <h3>实验原理</h3>
+  <p>弹簧振子做简谐运动时，回复力 F = −kx，周期只由振子质量 m 和弹簧劲度系数 k 决定。用<b>控制变量法</b>分别改变振幅 A、质量 m、劲度系数 k，测出周期进行比较。</p>
+  <h3>操作步骤</h3>
+  <ul>
+    <li>把弹簧竖直悬挂在铁架台上，挂上钩码，记下<b>平衡位置</b>（弹簧静止时的位置）。</li>
+    <li>把振子拉离平衡位置一定距离（振幅 A）后释放。</li>
+    <li>当振子<b>经过平衡位置</b>时开始计时，测出 n 次全振动的总时间 t，T = t/n。</li>
+    <li>保持 m、k 不变，改变振幅 A，重复测量；再分别改变 m 和 k。</li>
+    <li>分析数据，得出结论。</li>
+  </ul>
+  <h3>注意事项（考试常考）</h3>
+  <ul>
+    <li>计时起点选在振子<b>经过平衡位置</b>的时刻（此处速度最大，计时误差小）。</li>
+    <li>要测 <b>n 次全振动</b>（如 10 次）的总时间再求平均，不能只测 1 次。</li>
+    <li>振幅不要太大，必须在弹簧的<b>弹性限度</b>内。</li>
+    <li>改变质量或换弹簧后，要重新确定平衡位置。</li>
+    <li>振子质量要远大于弹簧质量，否则要考虑弹簧的折合质量 m弹/3。</li>
+  </ul>
+  <h3>误差分析</h3>
+  <ul>
+    <li>秒表读数（估读到 0.01 s）和起止时刻判断带来偶然误差，测多次取平均可减小。</li>
+    <li>空气阻力使振幅逐渐衰减，但周期基本不变（等时性）。</li>
+    <li>弹簧质量未忽略会使周期测量值偏大。</li>
+  </ul>
+  <h3>结论与考点</h3>
+  <ul>
+    <li>周期与振幅<b>无关</b>（等时性）；与质量 m 成正比（准确说是 √m）；与劲度系数 k 成反比（准确说是 1/√k）。</li>
+    <li>T²–m 图像是过原点的直线，斜率 = 4π²/k。</li>
+    <li>竖直放置时重力只改变平衡位置，不改变周期。</li>
+  </ul>
+  <h3>模型假设</h3>
+  <ul>
+    <li>弹簧质量 30 g，可选择是否计入（折合质量 m弹/3）。</li>
+    <li>空气阻力按 F = −bv 计算，b 可调。</li>
+  </ul>`;
+}
+
+/* ============================================================
+ * 7. 交互与主循环
+ * ============================================================ */
+const CAMS = {
+  oblique: { p: [1.25, 0.58, 1.55], t: [0.52, 0.33, 0.05] },
+  front: { p: [0.50, 0.40, 1.70], t: [0.50, 0.35, 0] },
+  side: { p: [1.65, 0.40, 0.05], t: [0.48, 0.35, 0] },
+  close: { p: [0.85, 0.46, 0.70], t: [0.46, 0.38, 0] },
+};
+let camAnim = null;
+function camPose(name) {
+  const c = CAMS[name] || CAMS.oblique, q = new THREE.Vector3(...c.t), p = new THREE.Vector3(...c.p);
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);
+  return { p, q };
+}
+function setCam(name) {
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+// —— 步骤引导 ——
+function stepNow() {
+  const R = sim.rows;
+  if (!R.length) return 1;
+  if (!R.some((r) => Math.abs(r.A - R[0].A) > 1e-6)) return 2;
+  if (!R.some((r) => Math.abs(r.m - R[0].m) > 1e-6)) return 3;
+  if (!R.some((r) => r.k !== R[0].k)) return 4;
+  return 5;
+}
+const f0 = (v) => Math.round(v).toString();
+const measuring = () => !!(sim.timer && !sim.timer.done);
+const progText = () => measuring()
+  ? `　<span style="color:#b45309">正在测量：第 <b>${sim.timer.n}/${sim.timer.want || 10}</b> 次全振动，已用时 <b>${f2(Math.max(0, sim.t - sim.timer.t0))} s</b>（秒表实时走时中）</span>`
+  : '';
+const STEP_TXT = {
+  1: () => `<b>第 1 步　测周期</b>：振子已被拉离平衡位置 A = ${f1(sim.A * 100)} cm，点"自动测 10 次"，秒表会从振子向下经过平衡位置起计时，测 10 次全振动的总时间 t，算出 T = t/n。` + progText(),
+  2: () => `<b>第 2 步　改变振幅</b>：保持 m = ${f0(sim.m * 1000)} g、k = ${sim.k} N/m 不变，只把振幅改成另一个值再测一次，看周期是否变化。` + progText(),
+  3: () => `<b>第 3 步　改变质量</b>：保持 A、k 不变，只改变振子质量再测一次。` + progText(),
+  4: () => `<b>第 4 步　改变劲度系数</b>：保持 A、m 不变，换一根更硬（或更软）的弹簧再测一次。` + progText(),
+  5: () => `<b>第 5 步　得出结论</b>：数据已覆盖 A、m、k 三个变量，在"数据"页查看控制变量分析，在"图像"页查看 T–m、T²–m、T–A 图像。`,
+};
+const STEP_BTN = { 1: () => '自动测 10 次', 2: () => '改变振幅并测量', 3: () => '改变质量并测量', 4: () => '改变 k 并测量', 5: () => '查看数据' };
+let stepShown = -1;
+function syncSteps() {
+  const s = stepNow(), m = measuring();
+  setText('guide-num', String(s));
+  setHTML('guide-txt', STEP_TXT[s]());
+  setText('guide-go', m ? '测量中…' : STEP_BTN[s]());
+  $('guide-go').disabled = s === 5 || m;
+  const base = s === 1 ? 0 : s === 2 ? 20 : s === 3 ? 40 : s === 4 ? 60 : 100;
+  const pct = base + (m ? Math.min(sim.timer.n, 10) / 10 * 8 : 0);
+  $('guide-bar').style.width = pct.toFixed(0) + '%';
+  setText('guide-pct', pct.toFixed(0) + '%');
+  if (s === stepShown) return;
+  stepShown = s;
+  document.querySelectorAll('#steps li').forEach((li) => { const k = +li.dataset.step; li.classList.toggle('active', k === s); li.classList.toggle('done', k < s); });
+}
+function doStep() {
+  const s = stepNow(); ensureAudio();
+  if (s === 5) { openTab('data'); return; }
+  if (s === 2) { sim.A = sim.A >= 0.04 ? 0.02 : sim.A + 0.02; $('p-A').value = String(sim.A * 100); }
+  else if (s === 3) { sim.m = sim.m >= 0.4 ? 0.1 : sim.m + 0.1; $('p-m').value = String(sim.m * 1000); }
+  else if (s === 4) { sim.k = sim.k >= 35 ? 10 : sim.k + 10; $('p-k').value = String(sim.k); }
+  sim.t = 0; rebuildSpring(); sim.lastNote = '参数已改变，开始自动测量…'; startTimer(true); refresh();
+}
+// 只在内容变化时才写 DOM，避免每帧重建
+function setHTML(id, html) { const el = $(id); if (el && el.__h !== html) { el.__h = html; el.innerHTML = html; } }
+function setText(id, txt) { const el = $(id); if (el && el.__t !== txt) { el.__t = txt; el.textContent = txt; } }
+function syncUI() {
+  setText('p-A-out', f1(sim.A * 100) + ' cm');
+  setText('p-m-out', f0(sim.m * 1000) + ' g');
+  setText('p-k-out', sim.k + ' N/m');
+  setText('p-b-out', sim.b.toFixed(3));
+  setHTML('derive', `周期 T = 2π√(m/k) = <b>${f3(period())} s</b>　角频率 ω = <b>${f2(omega0())} rad/s</b><br>` +
+    `平衡位置伸长 x₀ = mg/k = <b>${f2(x0() * 100)} cm</b><br>有效质量 m<sub>eff</sub> = <b>${f3(mEff())} kg</b>` +
+    (sim.lastNote ? `<div style="color:#b45309;margin-top:4px">${sim.lastNote}</div>` : ''));
+  setHTML('foot-note', `t = <b>${f2(sim.t)} s</b>　${sim.playing ? '振动中' : '已暂停'}　速度 <b>${sim.speed}×</b>` +
+    (measuring() ? `　<span style="color:#b45309">计时中 ${sim.timer.n}/${sim.timer.want || 10}</span>` : ''));
+  syncSteps();
+}
+function updateHud() {
+  const T = period(), x = disp(sim.t), Tm = sim.timer;
+  setText('hud-T', f3(T) + ' s');
+  setText('hud-x', f2(x * 100) + ' cm');
+  setText('hud-x0', f2(x0() * 100) + ' cm');
+  setText('hud-rows', sim.rows.length + ' 组');
+  setText('hud-timer', Tm && !Tm.done ? f2(Math.max(0, sim.t - Tm.t0)) + ' s' : (Tm ? f2(Tm.t1 - Tm.t0) + ' s' : '0.00 s'));
+  setText('hud-n', Tm ? String(Tm.n) : '0');
+  setText('btn-timer', Tm && !Tm.done ? '停止计时' : '开始计时');
+  $('btn-timer').classList.toggle('on', !!(Tm && !Tm.done));
+}
+function refresh() { syncUI(); sim.tableDirty = true; }
+
+$('p-A').addEventListener('input', (e) => { sim.A = +e.target.value / 100; sim.t = 0; sim.timer = null; refresh(); });
+$('p-m').addEventListener('input', (e) => { sim.m = +e.target.value / 1000; sim.t = 0; sim.timer = null; rebuildSpring(); refresh(); });
+$('p-k').addEventListener('input', (e) => { sim.k = +e.target.value; sim.t = 0; sim.timer = null; rebuildSpring(); refresh(); });
+$('p-b').addEventListener('input', (e) => { sim.b = +e.target.value; sim.t = 0; sim.timer = null; refresh(); });
+$('p-g').addEventListener('change', (e) => { sim.g = +e.target.value; sim.t = 0; rebuildSpring(); refresh(); });
+$('p-sm').addEventListener('change', (e) => { sim.springMass = e.target.checked; sim.t = 0; refresh(); });
+$('p-strobe').addEventListener('change', (e) => { sim.strobe = e.target.checked; });
+$('p-vec').addEventListener('change', (e) => { sim.vec = e.target.checked; });
+document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => {
+  sim.mode = b.dataset.mode; sim.rows = []; sim.t = 0; sim.timer = null;
+  document.querySelectorAll('#modes button').forEach((x) => x.classList.toggle('active', x === b));
+  if (sim.mode === 'basic') { sim.A = 0.03; sim.m = 0.2; sim.k = 20; sim.b = 0; sim.lastNote = '控制变量探究：分别改变 A、m、k。'; }
+  else if (sim.mode === 't2m') { sim.A = 0.03; sim.k = 20; sim.b = 0; sim.m = 0.1; sim.lastNote = 'T²–m 图像：每次把质量加 50 g 并测一次周期，测 5～6 组后作图求 k。'; }
+  else { sim.A = 0.05; sim.m = 0.2; sim.k = 20; sim.b = 0.012; sim.lastNote = '阻尼与等时性：振幅会逐渐衰减，但周期基本不变。'; }
+  $('p-A').value = String(sim.A * 100); $('p-m').value = String(sim.m * 1000); $('p-k').value = String(sim.k); $('p-b').value = String(sim.b);
+  rebuildSpring(); refresh();
+}));
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+$('btn-sound').addEventListener('click', () => { sound.on = !sound.on; $('btn-sound').classList.toggle('on', sound.on); });
+$('guide-go').addEventListener('click', doStep);
+function togglePlay() {
+  ensureAudio();
+  if (!sim.playing && sim.t === 0) clickSound(500);
+  sim.playing = !sim.playing; syncUI();
+}
+$('btn-play').addEventListener('click', togglePlay);
+$('btn-reset').addEventListener('click', () => { sim.t = 0; sim.playing = false; sim.timer = null; sim.auto = null; sim.lastNote = '已重置：振子回到最大位移处。'; refresh(); });
+$('btn-timer').addEventListener('click', () => { ensureAudio(); if (sim.timer && !sim.timer.done) stopTimer(); else startTimer(false); });
+$('btn-auto').addEventListener('click', () => { ensureAudio(); sim.t = 0; startTimer(true); });
+$('btn-speed').addEventListener('click', () => { sim.speed = sim.speed === 1 ? 2 : sim.speed === 2 ? 4 : 1; $('btn-speed').textContent = sim.speed + '×'; syncUI(); });
+$('btn-clear').addEventListener('click', () => { ensureAudio(); clearData(); });
+$('btn-csv').addEventListener('click', () => {
+  if (!sim.rows.length) return;
+  const lines = ['# 探究弹簧振子的周期与哪些因素有关', '次数,A/cm,m/g,k/(N/m),n,t/s,T/s,T²/s²'];
+  sim.rows.forEach((r, i) => lines.push(`${i + 1},${r.A.toFixed(1)},${r.m.toFixed(0)},${r.k},${r.n},${r.t.toFixed(2)},${r.T.toFixed(3)},${r.T2.toFixed(3)}`));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = '弹簧振子周期数据.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+function openTab(name) {
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x.dataset.tab === name));
+  for (const n of ['plot', 'data', 'formula', 'principle']) $(`tab-${n}`).hidden = n !== name;
+  if (name === 'plot') drawPlots();
+}
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) openTab(b.dataset.tab); });
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'r' || e.key === 'R') { $('btn-reset').click(); }
+});
+
+// —— 面板显隐 / 演示模式 ——
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true];
+$('btn-left').addEventListener('click', () => setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')));
+$('btn-right').addEventListener('click', () => setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')));
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+if (window.innerWidth < 860) setPanels(false, false); else if (window.innerWidth < 1180) setPanels(true, false);
+
+// —— 主循环 ——
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, liveClock = 0, plotClock = 0;
+function tick(dtReal) {
+  if (!sim.playing) return;
+  const dt = dtReal * sim.speed;
+  const before = sim.t;
+  sim.t += dt;
+  const Tm = sim.timer;
+  if (Tm && !Tm.done) {                                   // 统计向下经过平衡位置的次数
+    const w = omega0(), g = gamma(), wd = Math.sqrt(Math.max(1e-9, w * w - g * g));
+    const n0 = Math.floor((wd * before - Math.PI / 2) / (2 * Math.PI)), n1 = Math.floor((wd * sim.t - Math.PI / 2) / (2 * Math.PI));
+    const nT0 = Math.round((wd * Tm.t0 - Math.PI / 2) / (2 * Math.PI));        // 计时起点对应的"经过平衡位置"序号
+    if (sim.t >= Tm.t0 && n1 > n0) Tm.n = Math.max(0, n1 - nT0);
+    if (Tm.auto && Tm.n >= Tm.want) { Tm.t1 = Tm.t0 + Tm.want * period(); Tm.done = true; recordTimer(); }
+  }
+}
+function syncRig() {
+  const x = disp(sim.t), len = L0 + x0() + x;
+  rig.spring.scale.y = len / rig.baseLen;
+  const yMass = Y_TOP - len;
+  rig.mass.position.set(X0, yMass, 0);
+  rig.eqLine.position.y = Y_TOP - L0 - x0();
+  // 频闪：每 T/8 一个残影
+  const T = period(), show = sim.strobe && sim.playing;
+  for (let i = 0; i < rig.ghosts.length; i++) {
+    const gh = rig.ghosts[i], tg = Math.floor(sim.t / (T / 8)) * (T / 8) - i * (T / 8);
+    gh.visible = show && tg >= 0;
+    if (gh.visible) gh.position.set(X0, Y_TOP - (L0 + x0() + disp(tg)) - 0.018, 0);
+  }
+  // 速度矢量
+  const v = vel(sim.t), s = clamp(Math.abs(v) / 1.2, 0, 1) * 0.09;
+  rig.arrow.visible = sim.vec && Math.abs(v) > 0.02;
+  if (rig.arrow.visible) { rig.arrow.position.set(X0 + 0.045, yMass - 0.018, 0); rig.arrow.setDirection(new THREE.Vector3(0, v > 0 ? -1 : 1, 0)); rig.arrow.setLength(Math.max(0.02, s), 0.014, 0.008); }
+  // 秒表秒针：30 s 一圈
+  const tm = sim.timer && !sim.timer.done ? Math.max(0, sim.t - sim.timer.t0) : (sim.timer ? sim.timer.t1 - sim.timer.t0 : 0);
+  watch.hand.rotation.z = -(tm % 30) / 30 * Math.PI * 2;
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dtReal = Math.min(0.25, dtRaw); last = now;   // 仿真时间严格跟随真实时间，秒表才准
+  tick(dtReal); syncRig(); updateHud(); syncUI(); updateLive();
+  if (!$('tab-plot').hidden) drawPlots();                 // 图像页每帧重绘，实时跟随
+  if (sim.tableDirty) { sim.tableDirty = false; renderData(); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  mirrorClock += dtReal;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize(); perfWarm = 1.5; perfSlow = 0;
+  }
+}
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3);
+  document.documentElement.dataset.lab = JSON.stringify({
+    mode: sim.mode, playing: sim.playing, t: r3(sim.t), A: r3(sim.A), m: r3(sim.m), k: sim.k, b: sim.b,
+    T: r3(period()), x: r3(disp(sim.t)), x0: r3(x0()), rows: sim.rows.length, step: stepNow(),
+    timer: sim.timer ? { n: sim.timer.n, done: sim.timer.done } : null,
+    errs: window.__errs.length, cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect),
+    buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight], frames: frameNo, now: Math.round(performance.now()), quality: qLevel,
+  });
+}
+
+// —— 启动 ——
+function bootPose() { resize(); const { p, q } = camPose('oblique'); camera.position.copy(p); controls.target.copy(q); }
+buildMaterials(); buildRoom(); buildStand(); buildSpring(); buildMass(); buildRuler(); buildStopwatch();
+buildFormulas(); buildPrinciple();
+syncUI(); renderData(); drawPlots();
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+updateHud(); updateLive(); syncRig();
+requestAnimationFrame(frame);
+window.__lab = { sim, rig, camera, controls, renderer, scene, watch, THREE };
+</script>
+  <script src="../../../assets/student-lab-mobile.js"></script>
+</body>
+</html>

@@ -1,0 +1,1125 @@
+<!doctype html>
+<!-- Source: https://github.com/yulia02221/projectile-motion-3d @ d44e95f0 (2026-12-07); local dependencies bundled and portal return link added. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用单摆测量重力加速度 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cpath d='M12 3 L12 15' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='12' cy='18' r='3.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;grid-template-columns:320px minmax(0,1fr) 392px;grid-template-rows:56px minmax(0,1fr) 72px;position:fixed;inset:0;overflow:hidden;container-type:inline-size;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 392px}
+#app.no-right{grid-template-columns:320px minmax(0,1fr) 0}
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.badge.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#app.no-left #left,#app.no-right #right{display:none}
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{margin-bottom:11px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row .lim{font-size:11.5px;color:#b45309;margin-top:1px}
+.row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:10px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;max-width:100%;min-width:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.chips button:disabled{opacity:.45;cursor:not-allowed}
+.derive{font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:9px;padding:8px 10px;line-height:1.6;font-variant-numeric:tabular-nums}
+.derive b{color:var(--accent)}
+.derive .ok{color:#047857;font-weight:700}
+.derive .bad{color:#b45309;font-weight:700}
+#runs{display:flex;flex-direction:column;gap:6px}
+#runs .run{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 10px;font-size:12.5px;color:#334155;text-align:left}
+#runs .run i{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+#runs .run.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#topbar{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;z-index:3;pointer-events:none}
+#topbar>*{pointer-events:auto}
+#mode-tip{flex:1 1 260px;min-width:0;max-width:760px;background:#0f172acc;color:#fff;font-size:13px;padding:7px 14px;border-radius:14px;text-align:center;line-height:1.45}
+#op-tip{flex:0 0 auto;max-width:240px;font-size:12px;color:#334155;background:#ffffffcc;border-radius:9px;padding:5px 9px;line-height:1.45}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 84px;min-width:80px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:520px){#hud .cell{flex:1 1 60px;min-width:56px;padding:0 5px}#hud .cell b{font-size:13px}#hud .cell span{font-size:10.5px}}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 13px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+#plot{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#475569;margin:8px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:10px 0 8px;font-size:12.5px;color:#475569;flex-wrap:wrap}
+.data-head:first-child{margin-top:0}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 4px;border-bottom:1px solid #eef2f6;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+tr.sum td{background:#f8fafc;font-weight:700}
+.empty{color:var(--muted);font-size:12.5px;padding:16px 4px;text-align:center}
+.note{font-size:12px;color:#475569;margin:8px 0 0;line-height:1.55}
+.note b{color:#0f172a}
+.principle h3{font-size:13.5px;margin:12px 0 4px}
+.principle h3:first-child{margin-top:0}
+.principle p,.principle li{font-size:12.5px;color:#334155;margin:4px 0}
+.principle ul{margin:4px 0;padding-left:18px}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 20px;font-weight:700;min-width:132px}
+.play.paused{background:#0f172a}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;color:#334155}
+.timeline{flex:1;min-width:120px}
+.tl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.speed{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+@container (max-width:1040px){.badge{display:none}}
+@container (max-width:900px){.ghost{padding:6px 9px;font-size:12.5px}.brand h1{font-size:15px}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+  <link rel="stylesheet" href="../../../assets/student-lab-mobile.css">
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>用单摆测量重力加速度</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../../index.html#/physics" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on" title="提示音">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">数据面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验步骤</h2>
+      <div class="chips" id="stages">
+        <button data-stage="length" class="active">① 测摆长</button>
+        <button data-stage="period">② 测周期</button>
+        <button data-stage="graph">③ 作图求 g</button>
+        <button data-stage="error">④ 误差分析</button>
+      </div>
+      <div class="row" style="margin-top:10px"><div class="derive" id="stage-note"></div></div>
+      <div class="chips" id="len-tools" style="margin-top:8px">
+        <button id="btn-measure-l">用刻度尺测摆线长</button><button id="btn-measure-d">用游标卡尺测球直径</button>
+      </div>
+      <div class="chips" id="period-tools" style="margin-top:8px">
+        <button id="btn-again">再测一次</button><button id="btn-sw-start">开始计时</button><button id="btn-sw-stop">停止计时</button>
+      </div>
+    </section>
+    <section>
+      <h2>实验记录（每个摆长一条）</h2>
+      <div id="runs"></div>
+      <div class="chips" style="margin-top:8px">
+        <button id="btn-add">＋ 新增一次实验</button><button id="btn-clear">只留第 1 次</button>
+      </div>
+    </section>
+    <section>
+      <h2>本次实验参数</h2>
+      <div class="row"><div class="top"><label for="p-l">摆线长 l′</label><output id="p-l-out">50.00 cm</output></div>
+        <input type="range" id="p-l" min="50" max="110" step="1" value="50"><div class="lim">教材建议 1 m 左右；细线不可伸长</div></div>
+      <div class="row"><div class="top"><label for="p-d">摆球直径 d</label><output id="p-d-out">2.00 cm</output></div>
+        <input type="range" id="p-d" min="1.0" max="3.0" step="0.1" value="2.0"><div class="lim">摆长 L = l′ + d/2（悬点到球心的距离）</div></div>
+      <div class="row2"><label for="p-mat">摆球材质</label>
+        <select id="p-mat"><option value="steel" selected>钢球（密度大，阻力小）</option><option value="copper">铜球</option><option value="alu">铝球</option></select></div>
+      <div class="row"><div class="top"><label for="p-theta">摆角 θ₀</label><output id="p-theta-out">3.0°</output></div>
+        <input type="range" id="p-theta" min="1" max="15" step="0.5" value="3"><div class="lim" id="p-theta-lim"></div></div>
+      <div class="row"><div class="top"><label for="p-N">全振动次数 N</label><output id="p-N-out">30 次</output></div>
+        <input type="range" id="p-N" min="10" max="50" step="5" value="30"></div>
+      <div class="row2"><label for="p-g">当地重力加速度</label>
+        <select id="p-g"><option value="9.8015" selected>北京 9.8015</option><option value="9.7936">武汉 9.7936</option><option value="9.7863">海口 9.7863</option><option value="9.8">通用 9.8000</option></select></div>
+      <div class="row2"><label for="p-timer">计时方式</label>
+        <select id="p-timer"><option value="auto" selected>自动（从最低点开始，数满 N 次停表）</option><option value="manual">手动（自己按开始/停止）</option></select></div>
+      <label class="chk"><input type="checkbox" id="p-conical">错误演示：形成圆锥摆</label>
+      <label class="chk"><input type="checkbox" id="p-ideal">理想读数（关闭测量误差）</label>
+      <div class="row" style="margin-top:10px"><div class="derive" id="derive"></div></div>
+    </section>
+    <section>
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="show-vec" checked>摆球速度矢量</label>
+      <label class="chk"><input type="checkbox" id="show-theta" checked>摆角标注</label>
+      <label class="chk"><input type="checkbox" id="show-read" checked>刻度尺与卡尺读数</label>
+    </section>
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="top">俯视</button><button data-cam="watch">秒表特写</button><button data-cam="ball">摆球特写</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="topbar">
+      <div id="mode-tip">先测摆长，再测周期</div>
+      <div id="op-tip">鼠标左键拖动旋转视角，滚轮缩放，右键平移</div>
+    </div>
+    <div id="hud">
+      <div class="cell"><span>时间 t</span><b id="hud-t">0.000 s</b></div>
+      <div class="cell"><span>摆角 θ</span><b id="hud-th">0.0°</b></div>
+      <div class="cell"><span>已数全振动</span><b id="hud-n">0</b></div>
+      <div class="cell"><span>秒表读数</span><b id="hud-sw">0.00 s</b></div>
+      <div class="cell"><span>摆长 L</span><b id="hud-L">—</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="data" class="active">数据</button><button data-tab="graph">图像</button><button data-tab="formula">公式</button><button data-tab="principle">原理</button></div>
+    <div class="tab" id="tab-data">
+      <div class="data-head"><span id="data-title">本次实验数据</span><button class="mini" id="btn-csv">导出 CSV</button></div>
+      <div id="data-body"></div>
+    </div>
+    <div class="tab" id="tab-graph" hidden>
+      <canvas id="plot" width="760" height="560"></canvas>
+      <div class="legend" id="plot-legend"></div>
+      <div class="note" id="plot-note"></div>
+    </div>
+    <div class="tab" id="tab-formula" hidden></div>
+    <div class="tab principle" id="tab-principle" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">释放摆球</button>
+    <button id="btn-reset" class="ibtn" title="重置 (R)">重置</button>
+    <button id="btn-step" class="ibtn" title="前进到下一个最低点 (→)">单步</button>
+    <div class="timeline">
+      <input type="range" id="time" min="0" max="1000" step="1" value="0" aria-label="时间轴">
+      <div class="tl"><span>t = <b id="t-now">0.000</b> s</span><span>总时间 = <b id="t-total">0.000</b> s</span></div>
+    </div>
+    <label class="speed">播放速度
+      <select id="speed"><option value="0.25">0.25× 慢放</option><option value="1">1× 实时</option><option value="2" selected>2×</option><option value="5">5×</option><option value="10">10× 快进</option></select>
+    </label>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno + '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () { var el = document.getElementById('fatal'); if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; } };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2), f3 = (v) => v.toFixed(3);
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+function makeRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function gauss(rng) { const u = Math.max(1e-12, rng()), v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) { fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。'); const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err'); throw new Error('WebGL2 unavailable'); }
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe9edf2);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 0.2; controls.maxDistance = 6;
+const key = new THREE.DirectionalLight(0xffffff, 2.3);
+key.position.set(1.6, 3.4, 2.6); key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -2.2, right: 2.2, top: 2.4, bottom: -1.2, near: 0.5, far: 12 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+scene.add(key);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+const sound = { on: true, ctx: null };
+function ensureAudio() {
+  if (!sound.on) return null;
+  if (!sound.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) sound.ctx = new AC(); }
+  if (sound.ctx && sound.ctx.state === 'suspended') sound.ctx.resume();
+  return sound.ctx;
+}
+function clickSound(freq = 880) {
+  const ac = ensureAudio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.09);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.1);
+}
+function tickSound() {                                 // 摆球过最低点时的"嗒"声
+  const ac = ensureAudio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'sine'; o.frequency.value = 1200;
+  g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.05);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.06);
+}
+
+/* ============================================================
+ * 2. 物理模型
+ * ============================================================ */
+const PIVOT = new THREE.Vector3(0.30, 1.25, 0);      // 悬点（铁架台夹子的位置）
+const T_REL = 0.50;                                   // 释放前的准备时间 s
+const SIGMA_L = 0.0003;                               // 毫米刻度尺估读误差 0.3 mm
+const SIGMA_D = 0.00005;                              // 游标卡尺读数误差 0.05 mm
+const SIGMA_T = 0.02;                                 // 自动停表的时间误差 s
+const MAT = { steel: { name: '钢球', rho: 7800, color: 0xdfe3e8, rough: 0.15, metal: 1 }, copper: { name: '铜球', rho: 8900, color: 0xb87333, rough: 0.22, metal: 1 }, alu: { name: '铝球', rho: 2700, color: 0xd9dde2, rough: 0.32, metal: 1 } };
+
+const RUN_COLORS = ['#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed', '#0891b2'];
+const MAX_RUNS = RUN_COLORS.length;
+const runs = [];
+let cur = 0;
+const meas = { ideal: false };
+function makeRun(i) {
+  return {
+    l: 0.50, d: 0.020, mat: 'steel', theta: 3, N: 30, g: 9.8015, conical: false, manual: false,
+    seed: 20261205 + i * 7919, done: false, L: 0, Ttrue: 0, tStart: 0, tStop: 0, T: 1,
+    m: { l: null, d: null, L: null, times: [], tAvg: null, T: null, g: null, t2: null },
+  };
+}
+const curRun = () => runs[cur];
+const runLabel = (r) => `l′ ${f2(r.l * 100)} cm · d ${f2(r.d * 100)} cm`;
+
+// 单摆周期：小角度 T = 2π√(L/g)；大摆角按椭圆积分级数修正；圆锥摆 T = 2π√(Lcosθ/g)
+function periodOf(L, g, th0, conical) {
+  if (conical) return 2 * Math.PI * Math.sqrt(L * Math.cos(th0) / g);
+  const a = th0;
+  return 2 * Math.PI * Math.sqrt(L / g) * (1 + a * a / 16 + 11 * a * a * a * a / 3072);
+}
+function computeRun(r) {
+  const th0 = THREE.MathUtils.degToRad(r.theta);
+  r.L = r.l + r.d / 2;                                  // 摆长 = 摆线长 + 球半径
+  r.Ttrue = periodOf(r.L, r.g, th0, r.conical);
+  r.tStart = r.Ttrue / 4;                               // 第一次经过最低点：计时开始
+  r.tStop = r.Ttrue / 4 + r.N * r.Ttrue;                // 数满 N 次全振动：停表
+  r.T = T_REL + r.tStop + 0.4;                          // 仿真总时长
+  r.done = false;
+  analyze(r);
+}
+function analyze(r) {
+  const m = r.m;
+  if (m.l != null && m.d != null) m.L = m.l + m.d / 2;
+  if (m.times.length && m.L != null) {
+    m.tAvg = m.times.reduce((a, b) => a + b, 0) / m.times.length;
+    m.T = m.tAvg / r.N;
+    m.t2 = m.T * m.T;
+    m.g = 4 * Math.PI * Math.PI * m.L / m.t2;
+  } else { m.tAvg = null; m.T = null; m.t2 = null; m.g = null; }
+}
+const usable = (r) => r.m.L != null && r.m.T != null;
+
+// 摆球在 τ 时刻的状态：返回 [x, y, z, vx, vy, vz, θ]
+function stateAt(r, tau) {
+  const th0 = THREE.MathUtils.degToRad(r.theta), L = r.L, w = 2 * Math.PI / r.Ttrue;
+  if (r.conical) {                                      // 圆锥摆：摆球在水平面内做圆周运动
+    const ph = w * tau, s = Math.sin(th0), c = Math.cos(th0), R = L * s, v = R * w;
+    return [PIVOT.x + R * Math.cos(ph), PIVOT.y - L * c, PIVOT.z + R * Math.sin(ph), -v * Math.sin(ph), 0, v * Math.cos(ph), th0];
+  }
+  const th = th0 * Math.cos(w * tau), dth = -th0 * w * Math.sin(w * tau);   // 从最大位移释放
+  const v = L * dth;
+  return [PIVOT.x + L * Math.sin(th), PIVOT.y - L * Math.cos(th), PIVOT.z, v * Math.cos(th), v * Math.sin(th), 0, th];
+}
+
+/* ============================================================
+ * 3. 场景搭建：房间、实验桌、铁架台、细线、摆球、刻度尺、游标卡尺、秒表
+ * ============================================================ */
+const TABLE_X0 = -0.20, TABLE_X1 = 0.92, TABLE_Z0 = -0.34, TABLE_Z1 = 0.42;
+const FLOOR_Y = -0.80;
+const ROD_Z = -0.10;                                     // 铁架台立杆位置（夹子伸出到 z = 0）
+const RULER_X = 0.37, RULER_Z = 0.012;                   // 毫米刻度尺（竖直，零刻度对齐悬点）
+const WATCH_POS = new THREE.Vector3(0.62, 0, 0.24);      // 秒表
+const CALIPER_POS = new THREE.Vector3(0.06, 0.003, 0.26); // 游标卡尺
+
+const mat = {};
+function buildMaterials() {
+  const wood = (seed, rgb) => canvasTexture(1024, 512, (g, W, H) => {
+    const rng = makeRng(seed);
+    g.fillStyle = `rgb(${rgb})`; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 110; i++) {
+      const y = rng() * H, a = 0.04 + rng() * 0.1;
+      g.strokeStyle = `rgba(${(rgb[0] * 0.55) | 0},${(rgb[1] * 0.48) | 0},${(rgb[2] * 0.42) | 0},${a})`;
+      g.lineWidth = 0.6 + rng() * 2.4;
+      g.beginPath(); g.moveTo(0, y);
+      let yy = y;
+      for (let x = 0; x <= W; x += 32) { yy += (rng() - 0.5) * 5; g.lineTo(x, yy); }
+      g.stroke();
+    }
+    for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(0,0,0,${rng() * 0.05})`; g.fillRect(rng() * W, rng() * H, 1 + rng() * 2, 1); }
+  });
+  mat.table = new THREE.MeshPhysicalMaterial({ map: wood(11, [176, 132, 86]), roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.35 });
+  mat.iron = new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: 0.55, metalness: 0.6 });       // 铸铁底座
+  mat.steel = new THREE.MeshStandardMaterial({ color: 0xd8dde3, roughness: 0.22, metalness: 1 });
+  mat.alu = new THREE.MeshStandardMaterial({ color: 0xc9d1d9, roughness: 0.32, metalness: 0.9 });
+  mat.brass = new THREE.MeshStandardMaterial({ color: 0xb8892f, roughness: 0.3, metalness: 0.85 });
+  mat.black = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.5 });
+  mat.plastic = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.5 });
+  mat.line = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.8 });
+  mat.wall = new THREE.MeshStandardMaterial({ color: 0xd6dbe2, roughness: 0.95 });
+  mat.floor = new THREE.MeshStandardMaterial({ color: 0xaeb4bd, roughness: 0.92 });
+  mat.grey = new THREE.MeshStandardMaterial({ color: 0x8a919b, roughness: 0.5, metalness: 0.4 });
+  mat.red = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+}
+function box(w, h, d, m, shadow = true) { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); mesh.castShadow = shadow; mesh.receiveShadow = true; return mesh; }
+function cyl(r, h, m, seg = 24, shadow = true) { const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); mesh.castShadow = shadow; mesh.receiveShadow = true; return mesh; }
+
+function buildRoom() {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), mat.floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0.4, FLOOR_Y, 0); floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.2), mat.wall);
+  wall.position.set(0.4, FLOOR_Y + 1.6, -1.7); wall.receiveShadow = true; scene.add(wall);
+  const skirt = box(9, 0.09, 0.02, mat.grey, false); skirt.position.set(0.4, FLOOR_Y + 0.045, -1.68); scene.add(skirt);
+  const tw = TABLE_X1 - TABLE_X0, td = TABLE_Z1 - TABLE_Z0, tcx = (TABLE_X0 + TABLE_X1) / 2, tcz = (TABLE_Z0 + TABLE_Z1) / 2;
+  const top = box(tw, 0.04, td, mat.table); top.position.set(tcx, -0.02, tcz); scene.add(top);
+  for (const [x, z] of [[TABLE_X0 + 0.05, TABLE_Z0 + 0.05], [TABLE_X1 - 0.05, TABLE_Z0 + 0.05], [TABLE_X0 + 0.05, TABLE_Z1 - 0.05], [TABLE_X1 - 0.05, TABLE_Z1 - 0.05]]) {
+    const leg = box(0.045, -FLOOR_Y - 0.04, 0.045, mat.iron); leg.position.set(x, (FLOOR_Y - 0.04) / 2, z); scene.add(leg);
+  }
+  const apron = box(tw - 0.1, 0.06, 0.02, mat.iron, false); apron.position.set(tcx, -0.07, TABLE_Z1 - 0.05); scene.add(apron);
+}
+
+// —— 铁架台：铸铁底座、立杆、十字夹、夹子（夹住摆线，悬点固定） ——
+const rig = { line: null, ball: null, arrow: null, ruler: null, caliper: null, watch: null, thetaLabel: null, lLabel: null, dLabel: null };
+function buildStand() {
+  const base = box(0.22, 0.022, 0.16, mat.iron); base.position.set(PIVOT.x, 0.011, ROD_Z + 0.02); scene.add(base);
+  const rib = box(0.05, 0.05, 0.16, mat.iron, false); rib.position.set(PIVOT.x, 0.045, ROD_Z + 0.02); scene.add(rib);
+  const rod = cyl(0.006, 1.32, mat.steel, 20); rod.position.set(PIVOT.x, 0.66, ROD_Z); scene.add(rod);
+  const cross = box(0.03, 0.03, 0.03, mat.iron); cross.position.set(PIVOT.x, PIVOT.y, ROD_Z); scene.add(cross);
+  const arm = box(0.012, 0.012, 0.10, mat.steel); arm.position.set(PIVOT.x, PIVOT.y, ROD_Z + 0.05); scene.add(arm);
+  for (const dx of [-0.006, 0.006]) { const jaw = box(0.004, 0.016, 0.02, mat.black, false); jaw.position.set(PIVOT.x + dx, PIVOT.y, 0); scene.add(jaw); }
+  const screw = cyl(0.004, 0.02, mat.brass, 12, false); screw.rotation.z = Math.PI / 2; screw.position.set(PIVOT.x + 0.014, PIVOT.y, 0); scene.add(screw);
+}
+
+// —— 细线与摆球 ——
+function buildPendulum() {
+  const geo = new THREE.CylinderGeometry(0.0007, 0.0007, 1, 8);
+  geo.translate(0, -0.5, 0);                            // 上端在原点，向下延伸
+  rig.line = new THREE.Mesh(geo, mat.line); rig.line.castShadow = true; scene.add(rig.line);
+  rig.ball = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshStandardMaterial({ color: 0xdfe3e8, metalness: 1, roughness: 0.15 }));
+  rig.ball.castShadow = true; scene.add(rig.ball);
+  rig.arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.1, 0x16a34a, 0.02, 0.011);
+  scene.add(rig.arrow);
+}
+
+// 3D 文字标签
+function makeLabel(color = '#0f172a', h = 0.022) {
+  const c = document.createElement('canvas'), tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sp.renderOrder = 10; sp.userData = { c, tex, h, color, text: null };
+  return sp;
+}
+function setLabel(sp, text) {
+  const u = sp.userData; if (u.text === text) return; u.text = text;
+  const font = '600 40px "Microsoft YaHei","PingFang SC",sans-serif';
+  let g = u.c.getContext('2d'); g.font = font;
+  const w = Math.ceil(g.measureText(text).width) + 26;
+  u.c.width = w; u.c.height = 58; g = u.c.getContext('2d');
+  g.font = font; g.fillStyle = 'rgba(255,255,255,0.92)';
+  g.beginPath(); g.moveTo(12, 1); g.lineTo(w - 12, 1); g.quadraticCurveTo(w - 1, 1, w - 1, 12); g.lineTo(w - 1, 46); g.quadraticCurveTo(w - 1, 57, w - 12, 57);
+  g.lineTo(12, 57); g.quadraticCurveTo(1, 57, 1, 46); g.lineTo(1, 12); g.quadraticCurveTo(1, 1, 12, 1); g.closePath(); g.fill();
+  g.strokeStyle = u.color; g.lineWidth = 2.5; g.stroke();
+  g.fillStyle = u.color; g.textBaseline = 'middle'; g.fillText(text, 13, 30);
+  u.tex.needsUpdate = true;
+  sp.scale.set(u.h * w / 58, u.h, 1);
+}
+
+// —— 毫米刻度尺：竖直放置，零刻度对齐悬点，向下刻度增大（读数即摆线长） ——
+function buildRuler() {
+  const len = 1.25, W = 128, H = 4096;
+  const tex = canvasTexture(W, H, (g) => {
+    const grad = g.createLinearGradient(0, 0, W, 0);
+    grad.addColorStop(0, '#f1f3f6'); grad.addColorStop(0.6, '#e1e5ea'); grad.addColorStop(1, '#cdd2d9');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#0f172a'; g.fillStyle = '#0f172a'; g.textBaseline = 'middle';
+    const pxPerM = H / len;
+    for (let mm = 0; mm <= len * 1000; mm++) {
+      const y = mm / 1000 * pxPerM, isCm = mm % 10 === 0, isHalf = mm % 5 === 0;
+      g.lineWidth = isCm ? 3 : 1.5;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(isCm ? 62 : (isHalf ? 44 : 30), y); g.stroke();
+      if (isCm && mm % 50 === 0) { g.font = 'bold 30px sans-serif'; g.fillText(String(mm / 10), 68, y); }
+    }
+  });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(0.03, len, 0.002), [mat.steel, mat.steel, mat.steel, mat.steel, new THREE.MeshStandardMaterial({ map: tex, metalness: 0.4, roughness: 0.45 }), mat.steel]);
+  m.position.set(RULER_X, PIVOT.y - len / 2, RULER_Z); m.receiveShadow = true; scene.add(m); rig.ruler = m;
+  const base = box(0.06, 0.012, 0.04, mat.iron); base.position.set(RULER_X, 0.006, RULER_Z); scene.add(base);
+  rig.lLabel = makeLabel('#1d4ed8', 0.024); scene.add(rig.lLabel);
+}
+
+// —— 游标卡尺：主尺 + 游标（可滑动）+ 外量爪 + 内量爪 + 深度尺 + 紧固螺钉 ——
+function buildCaliper() {
+  const g = new THREE.Group(); g.position.copy(CALIPER_POS); scene.add(g);
+  const main = box(0.24, 0.003, 0.016, mat.steel); g.add(main);
+  const mainTex = canvasTexture(2048, 128, (c, W, H) => {
+    c.fillStyle = '#e5e9ee'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = '#0f172a'; c.fillStyle = '#0f172a'; c.textBaseline = 'middle';
+    for (let mm = 0; mm <= 220; mm++) { const x = 40 + mm * (W - 80) / 220; c.lineWidth = mm % 10 === 0 ? 2.5 : 1.2; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, mm % 10 === 0 ? 52 : (mm % 5 === 0 ? 38 : 24)); c.stroke(); if (mm % 10 === 0) { c.font = '22px sans-serif'; c.fillText(String(mm / 10), x - 8, 84); } }
+  });
+  const mainFace = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.016), new THREE.MeshStandardMaterial({ map: mainTex, metalness: 0.4, roughness: 0.45 }));
+  mainFace.rotation.x = -Math.PI / 2; mainFace.position.y = 0.0017; g.add(mainFace);
+  const jawFix = box(0.004, 0.003, 0.046, mat.steel); jawFix.position.set(-0.118, 0, 0.03); g.add(jawFix);       // 固定外量爪
+  const jawFixIn = box(0.004, 0.003, 0.02, mat.steel); jawFixIn.position.set(-0.118, 0, -0.018); g.add(jawFixIn);  // 固定内量爪
+  // 游标（随测量值滑动）
+  const ver = new THREE.Group(); g.add(ver);
+  const slider = box(0.05, 0.005, 0.02, mat.alu); slider.position.set(0.025, 0, 0); ver.add(slider);
+  const verTex = canvasTexture(512, 128, (c, W, H) => {
+    c.fillStyle = '#d5dae1'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = '#0f172a'; c.fillStyle = '#0f172a'; c.textBaseline = 'middle';
+    for (let k = 0; k <= 20; k++) { const x = 20 + k * (W - 40) / 20; c.lineWidth = 2; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 46); c.stroke(); if (k % 2 === 0) { c.font = '22px sans-serif'; c.fillText(String(k), x - 6, 84); } }
+  });
+  const verFace = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.02), new THREE.MeshStandardMaterial({ map: verTex, metalness: 0.4, roughness: 0.45 }));
+  verFace.rotation.x = -Math.PI / 2; verFace.position.set(0.025, 0.0027, 0); ver.add(verFace);
+  const jawMove = box(0.004, 0.003, 0.046, mat.steel); jawMove.position.set(0.002, 0, 0.03); ver.add(jawMove);         // 活动外量爪
+  const jawMoveIn = box(0.004, 0.003, 0.02, mat.steel); jawMoveIn.position.set(0.002, 0, -0.018); ver.add(jawMoveIn);   // 活动内量爪
+  const depth = box(0.11, 0.002, 0.004, mat.steel, false); depth.position.set(-0.05, 0, -0.01); ver.add(depth);         // 深度尺
+  const screw = cyl(0.004, 0.008, mat.brass, 12, false); screw.position.set(0.045, 0.004, 0); ver.add(screw);            // 紧固螺钉
+  rig.caliper = { g, ver };
+  rig.dLabel = makeLabel('#b45309', 0.024); scene.add(rig.dLabel);
+}
+
+// —— 秒表：圆形电子秒表，显示屏实时显示计时 ——
+function buildWatch() {
+  const g = new THREE.Group(); g.position.copy(WATCH_POS); scene.add(g);
+  const body = cyl(0.04, 0.014, mat.plastic, 40); body.position.y = 0.007; g.add(body);
+  const bezel = cyl(0.036, 0.002, mat.black, 40, false); bezel.position.y = 0.0145; g.add(bezel);
+  const disp = canvasTexture(512, 256, () => {});
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.05, 0.025), new THREE.MeshBasicMaterial({ map: disp }));
+  screen.rotation.x = -Math.PI / 2; screen.position.set(0, 0.0158, 0.004); g.add(screen);
+  for (const [x, m] of [[-0.022, mat.red], [0.022, mat.grey]]) { const b = cyl(0.006, 0.008, m, 16); b.position.set(x, 0.018, -0.026); g.add(b); }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.008, 0.0016, 8, 20), mat.steel); ring.rotation.x = Math.PI / 2; ring.position.set(0, 0.012, 0.046); g.add(ring);
+  rig.watch = { g, disp, text: '' };
+}
+
+/* ============================================================
+ * 4. 仿真状态与时间推进
+ * ============================================================ */
+const sim = { t: 0, phase: 'ready', playing: false, stepTo: null, speed: 2, dirty: true, sw: null, lastN: 0 };
+const show = { vec: true, theta: true, read: true };
+const ui = { stage: 'length', measureL: false, measureD: false };
+
+function resetSim() {
+  sim.phase = 'ready'; sim.t = 0; sim.stepTo = null; sim.playing = false; sim.sw = null; sim.lastN = 0;
+  sim.dirty = true; updatePlayBtn();
+}
+function tick(dtReal) {
+  if (!sim.playing) return;
+  const r = curRun(), dt = dtReal * sim.speed;
+  let t1 = sim.t + dt, stopped = false;
+  if (sim.stepTo != null && t1 >= sim.stepTo - 1e-9) { t1 = sim.stepTo; sim.stepTo = null; stopped = true; }
+  const prev = sim.t;
+  sim.t = Math.min(t1, r.T);
+  if (sim.phase === 'ready') sim.phase = 'run';          // 释放后进入摆动阶段（秒表开始计时、手动计时按钮可用）
+  const tau = sim.t - T_REL;
+  // 摆球经过最低点：响一声并计数（自动计时模式下从第一次过最低点开始计时）
+  const k0 = Math.floor((prev - T_REL - r.tStart) / r.Ttrue + 1e-9), k1 = Math.floor((tau - r.tStart) / r.Ttrue + 1e-9);
+  if (tau >= r.tStart && k1 > k0) tickSound();
+  const crossed = (prev - T_REL) < r.tStop && tau >= r.tStop;       // 只在跨过停表时刻的那一帧记录一次
+  if (!r.manual && crossed && r.m.times.length < 3) {               // 自动停表
+    const rng = makeRng(r.seed + r.m.times.length * 131);
+    r.m.times.push(r.N * r.Ttrue + (meas.ideal ? 0 : SIGMA_T * gauss(rng)));
+    r.done = true; analyze(r); sim.dirty = true; renderRuns();
+  }
+  if (sim.t >= r.T - 1e-9) { sim.t = r.T; sim.phase = 'done'; stopped = true; sim.dirty = true; }
+  if (stopped) { sim.playing = false; updatePlayBtn(); }
+}
+
+// —— 手动计时：点"开始计时""停止计时" ——
+function swStart() {
+  const r = curRun();
+  if (sim.phase !== 'run' || r.manual !== true) return;
+  sim.sw = { a: sim.t - T_REL, b: null };
+  ensureAudio(); clickSound(900);
+}
+function swStop() {
+  const r = curRun();
+  if (!sim.sw || sim.sw.b != null || r.manual !== true) return;
+  sim.sw.b = sim.t - T_REL;
+  if (r.m.times.length < 3) { r.m.times.push(Math.abs(sim.sw.b - sim.sw.a)); r.done = true; analyze(r); sim.dirty = true; renderRuns(); }
+  ensureAudio(); clickSound(700);
+}
+
+// —— 参数变化时同步：摆球大小与材质、卡尺位置 ——
+function syncRigParams() {
+  const r = curRun(), M = MAT[r.mat];
+  rig.ball.material.color.setHex(M.color); rig.ball.material.roughness = M.rough; rig.ball.material.metalness = M.metal;
+  rig.ball.scale.setScalar(r.d / 2);
+  rig.lLabel.visible = show.read && ui.measureL;
+  rig.dLabel.visible = show.read && ui.measureD;
+  // 游标卡尺：测球直径时移到摆球处并夹住球
+  if (ui.measureD) {
+    const y = PIVOT.y - r.L;
+    rig.caliper.g.position.set(PIVOT.x - 0.118 + r.d / 2, y - 0.004, 0.045);
+    rig.caliper.ver.position.x = r.d;
+  } else {
+    rig.caliper.g.position.copy(CALIPER_POS);
+    rig.caliper.ver.position.x = 0.02;
+  }
+}
+
+// —— 每帧：摆线、摆球、速度矢量、摆角标注、秒表显示 ——
+const _v = new THREE.Vector3();
+function syncRig() {
+  const r = curRun(), tau = Math.max(0, sim.t - T_REL);
+  const [x, y, z, vx, vy, vz, th] = stateAt(r, tau);
+  rig.ball.position.set(x, y, z);
+  _v.set(x - PIVOT.x, y - PIVOT.y, z - PIVOT.z);
+  const len = _v.length();
+  rig.line.position.copy(PIVOT); rig.line.scale.set(1, len, 1);
+  rig.line.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), _v.normalize());
+  const v = Math.hypot(vx, vy, vz);
+  rig.arrow.visible = show.vec && v > 0.02;
+  if (rig.arrow.visible) { rig.arrow.position.set(x, y, z); rig.arrow.setDirection(new THREE.Vector3(vx, vy, vz).normalize()); rig.arrow.setLength(clamp(v * 0.25, 0.03, 0.30), 0.02, 0.011); }
+  // 摆角标注
+  rig.thetaLabel.visible = show.theta && sim.phase !== 'ready';
+  if (rig.thetaLabel.visible) { rig.thetaLabel.position.set(PIVOT.x + 0.06, PIVOT.y - 0.10, 0.02); setLabel(rig.thetaLabel, `θ = ${f1(Math.abs(th) * 180 / Math.PI)}°`); }
+  // 读数标签
+  if (rig.lLabel.visible) { rig.lLabel.position.set(RULER_X + 0.10, PIVOT.y - r.l, RULER_Z + 0.02); setLabel(rig.lLabel, `l′ = ${f2(r.m.l * 100)} cm`); }
+  if (rig.dLabel.visible) { rig.dLabel.position.set(PIVOT.x + 0.10, PIVOT.y - r.L + 0.03, 0.05); setLabel(rig.dLabel, `d = ${f3(r.m.d * 100)} cm`); }
+  // 秒表显示
+  const sw = stopwatch(r, sim.t);
+  const txt = fmtWatch(sw.val);
+  if (txt !== rig.watch.text) {
+    rig.watch.text = txt;
+    const c = rig.watch.disp.image, g = c.getContext('2d');
+    g.fillStyle = '#0b0f1a'; g.fillRect(0, 0, c.width, c.height);
+    g.fillStyle = '#22c55e'; g.font = 'bold 110px "Consolas","Courier New",monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(txt, c.width / 2, c.height / 2);
+    rig.watch.disp.needsUpdate = true;
+  }
+}
+function fmtWatch(s) { const m = Math.floor(s / 60), r = s - m * 60; return `${String(m).padStart(2, '0')}:${r.toFixed(2).padStart(5, '0')}`; }
+function stopwatch(r, t) {
+  const tau = t - T_REL;
+  if (sim.phase === 'ready' || tau < r.tStart) return { val: 0, n: 0, on: false };
+  if (r.manual) {
+    if (!sim.sw) return { val: 0, n: 0, on: false };
+    const el = sim.sw.b != null ? Math.abs(sim.sw.b - sim.sw.a) : (tau - sim.sw.a);
+    return { val: el, n: Math.floor((tau - r.tStart) / r.Ttrue) + 1, on: sim.sw.b == null };
+  }
+  const el = Math.min(tau - r.tStart, r.N * r.Ttrue);
+  return { val: el, n: Math.min(r.N, Math.floor((tau - r.tStart) / r.Ttrue + 1e-9) + 1), on: tau < r.tStop };
+}
+
+/* ============================================================
+ * 5. 界面
+ * ============================================================ */
+function renderRuns() {
+  $('runs').innerHTML = runs.map((r, i) => `<button class="run${i === cur ? ' active' : ''}" data-i="${i}"><i style="background:${RUN_COLORS[i]}"></i>${runLabel(r)}${r.m.T != null ? ` · g = ${f3(r.m.g)}` : ''}</button>`).join('');
+  $('btn-add').disabled = runs.length >= MAX_RUNS;
+  $('btn-add').title = runs.length >= MAX_RUNS ? `最多同时记录 ${MAX_RUNS} 次实验` : '';
+}
+function tipText() {
+  const r = curRun();
+  if (ui.stage === 'length') {
+    if (r.m.l == null) return '第 1 步 测摆长：点"用刻度尺测摆线长"，零刻度对齐悬点，读出摆线长 l′';
+    if (r.m.d == null) return '再用游标卡尺测摆球直径 d，摆长 L = l′ + d/2（悬点到球心的距离）';
+    return `摆长 L = ${f2(r.m.l * 100)} + ${f3(r.m.d * 100)}/2 = ${f3(r.m.L * 100)} cm。进入第 2 步测周期`;
+  }
+  if (ui.stage === 'period') {
+    if (r.m.L == null) return '先在第 1 步测出摆长，再测周期';
+    if (r.m.times.length >= 3) return `已测 3 次，平均用时 ${f2(r.m.tAvg)} s，周期 T = ${f3(r.m.T)} s，g = ${f3(r.m.g)} m/s²。换一个摆长再测一次`;
+    return `第 2 步 测周期：点击"释放摆球"，${r.manual ? '在摆球过最低点时点"开始计时"，数满 N 次全振动后点"停止计时"' : '秒表从最低点自动开始计时，数满 ' + r.N + ' 次全振动自动停表'}（已测 ${r.m.times.length}/3 次）`;
+  }
+  if (ui.stage === 'graph') return '第 3 步：换 2~3 个不同的摆长重复实验，在"图像"页作 T²-L 图，由斜率求 g = 4π²/k';
+  return '第 4 步 误差分析：试着把摆角调到 5° 以上，或勾选"圆锥摆"，看测出的 g 偏小还是偏大';
+}
+function updatePlayBtn() {
+  const b = $('btn-play');
+  b.classList.toggle('paused', sim.playing);
+  b.textContent = sim.playing ? '暂停' : (sim.phase === 'ready' ? '释放摆球' : (sim.phase === 'done' ? '重新释放' : '继续'));
+}
+function updateHud() {
+  const r = curRun(), tau = Math.max(0, sim.t - T_REL), st = stateAt(r, tau), sw = stopwatch(r, sim.t);
+  $('hud-t').textContent = f3(sim.t) + ' s';
+  $('hud-th').textContent = f1(Math.abs(st[6]) * 180 / Math.PI) + '°';
+  $('hud-n').textContent = String(sw.n);
+  $('hud-sw').textContent = f2(sw.val) + ' s';
+  $('hud-L').textContent = r.m.L != null ? f3(r.m.L * 100) + ' cm' : '—';
+  $('t-now').textContent = f3(sim.t);
+  const tip = tipText();
+  if ($('mode-tip').textContent !== tip) $('mode-tip').textContent = tip;
+}
+
+function syncUI() {
+  const r = curRun();
+  $('p-l').value = Math.round(r.l * 100); $('p-l-out').textContent = f2(r.l * 100) + ' cm';
+  $('p-d').value = r.d * 100; $('p-d-out').textContent = f2(r.d * 100) + ' cm';
+  $('p-mat').value = r.mat;
+  $('p-theta').value = r.theta; $('p-theta-out').textContent = f1(r.theta) + '°';
+  $('p-N').value = r.N; $('p-N-out').textContent = r.N + ' 次';
+  $('p-g').value = String(r.g);
+  $('p-timer').value = r.manual ? 'manual' : 'auto';
+  $('p-conical').checked = r.conical;
+  $('p-ideal').checked = meas.ideal;
+  $('t-total').textContent = f3(r.T);
+  const big = r.theta > 5;
+  $('p-theta-lim').textContent = big ? '摆角大于 5°：单摆不再是简谐运动，周期偏大，测出的 g 偏小' : '摆角应小于 5°，此时单摆做简谐运动';
+  $('stage-note').innerHTML = ui.stage === 'length' ? '<b>第 1 步</b>：摆长是<b>悬点到球心</b>的距离：先用毫米刻度尺测摆线长 l′，再用游标卡尺测球直径 d，<b>L = l′ + d/2</b>。'
+    : (ui.stage === 'period' ? '<b>第 2 步</b>：从<b>最低点</b>开始计时（此处速度最大，判断时刻最准），数满 N 次全振动后停表，T = t/N；重复 3 次取平均。'
+      : (ui.stage === 'graph' ? '<b>第 3 步</b>：换不同摆长重复实验，作 <b>T²-L</b> 图像：若为过原点的直线，斜率 k = 4π²/g，<b>g = 4π²/k</b>。'
+        : '<b>第 4 步</b>：摆角过大会使周期偏大、g 偏小；形成圆锥摆会使周期偏小、g 偏大；悬点晃动、摆线伸长也会带来误差。'));
+  $('len-tools').style.display = ui.stage === 'length' ? 'flex' : 'none';
+  $('period-tools').style.display = ui.stage === 'period' ? 'flex' : 'none';
+  $('btn-sw-start').style.display = r.manual ? '' : 'none';
+  $('btn-sw-stop').style.display = r.manual ? '' : 'none';
+  // 派生量
+  const th0 = THREE.MathUtils.degToRad(r.theta);
+  const T0 = 2 * Math.PI * Math.sqrt(r.L / r.g);                      // 小角度公式的理论周期
+  $('derive').innerHTML = `<div>摆长 L = l′ + d/2 = ${f2(r.l * 100)} + ${f3(r.d * 100)}/2 = <b>${f3(r.L * 100)} cm</b>（${f3(r.L)} m）</div>` +
+    `<div style="margin-top:4px">理论周期 T = 2π√(L/g) = <b>${f3(r.Ttrue)} s</b>${r.conical ? '（圆锥摆）' : (big ? `（摆角 ${f1(r.theta)}°，比小角度值 ${f3(T0)} s 偏大）` : '')}</div>` +
+    `<div>当地 g = <b>${r.g} m/s²</b>　摆球：${MAT[r.mat].name}（密度 ${MAT[r.mat].rho} kg/m³）</div>` +
+    (r.m.g != null ? `<div style="margin-top:4px">本次测得 g = <b>${f3(r.m.g)} m/s²</b>，与当地值偏差 <b class="${Math.abs(r.m.g - r.g) / r.g < 0.02 ? 'ok' : 'bad'}">${((r.m.g - r.g) / r.g * 100).toFixed(2)}%</b></div>` : '');
+  $('mode-tip').textContent = tipText();
+}
+
+// —— 公式卡片 ——
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#2563eb', title: '单摆的周期公式', tex: String.raw`T = 2\pi\sqrt{\dfrac{L}{g}}`,
+    note: '摆角很小时单摆做简谐运动，周期与摆球质量无关，只由摆长 L 和当地重力加速度 g 决定。',
+    live: () => { const r = curRun(); return `L = ${f3(r.L)} m，g = ${r.g} m/s²\nT = 2π√(${f3(r.L)}/${r.g}) = ${f3(r.Ttrue)} s`; } },
+  { id: 'f2', c: '#dc2626', title: '由周期求重力加速度', tex: String.raw`g = \dfrac{4\pi^2 L}{T^2}`,
+    note: '把周期公式两边平方后整理，就得到用单摆测 g 的表达式。',
+    live: () => { const r = curRun(); if (r.m.T == null) return '测出摆长和周期后才有结果';
+      return `g = 4π² × ${f3(r.m.L)} / ${f3(r.m.T)}² = ${f3(r.m.g)} m/s²`; } },
+  { id: 'f3', c: '#d97706', title: '摆长的测量', tex: String.raw`L = l' + \dfrac{d}{2}`,
+    note: '摆长是悬点到球心的距离，不是摆线长：用毫米刻度尺测摆线长 l′，用游标卡尺测球直径 d。',
+    live: () => { const r = curRun(); if (r.m.L == null) return '先在第 1 步测出摆线长和球直径';
+      return `l′ = ${f2(r.m.l * 100)} cm，d = ${f3(r.m.d * 100)} cm\nL = ${f2(r.m.l * 100)} + ${f3(r.m.d * 100)}/2 = ${f3(r.m.L * 100)} cm`; } },
+  { id: 'f4', c: '#059669', title: '周期的测量', tex: String.raw`T = \dfrac{t}{N}`,
+    note: '测 N 次全振动的总时间 t 再求平均，可以减小计时的偶然误差；一般取 N = 30~50。',
+    live: () => { const r = curRun(); if (!r.m.times.length) return '释放摆球并计时后才有读数';
+      return `N = ${r.N} 次，t = ${r.m.times.map(f2).join('、')} s${r.m.tAvg != null ? `\n平均 t = ${f2(r.m.tAvg)} s，T = ${f3(r.m.T)} s` : ''}`; } },
+  { id: 'f5', c: '#7c3aed', title: 'T²-L 图像求 g', tex: String.raw`T^2 = \dfrac{4\pi^2}{g} L`,
+    note: 'T² 与 L 成正比，作 T²-L 图像得到过原点的直线，斜率 k = 4π²/g，所以 g = 4π²/k。用图像法可以消除单次测量的偶然误差。',
+    live: () => { const d = runs.filter(usable); if (d.length < 2) return '至少测 2 个不同摆长才能作图拟合';
+      const fit = originFit(d.map((r) => [r.m.L, r.m.t2])); return fit ? `斜率 k = ${f3(fit.k)} s²/m\ng = 4π²/k = ${f3(4 * Math.PI * Math.PI / fit.k)} m/s²` : '数据不足'; } },
+  { id: 'f6', c: '#64748b', title: '摆角过大的影响', tex: String.raw`T \approx T_0\left(1 + \frac{\theta_0^2}{16}\right)`,
+    note: '摆角超过 5° 后周期比简谐运动公式给出的值偏大，用 T = 2π√(L/g) 算出的 g 会偏小。',
+    live: () => { const r = curRun(); const T0 = 2 * Math.PI * Math.sqrt(r.L / r.g); return `θ₀ = ${f1(r.theta)}°：T = ${f3(r.Ttrue)} s，小角度值 ${f3(T0)} s，偏大 ${((r.Ttrue / T0 - 1) * 100).toFixed(2)}%`; } },
+];
+function originFit(pts) {                                // 过原点的最小二乘拟合 y = k x
+  let sxx = 0, sxy = 0;
+  for (const [x, y] of pts) { sxx += x * x; sxy += x * y; }
+  return sxx > 1e-12 ? { k: sxy / sxx } : null;
+}
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}${f.live ? `<div class="live" id="live-${f.id}"></div>` : ''}</div>`).join('');
+  katexReady.then((k) => { if (!k) return; for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留源码 */ } } });
+}
+function updateLive() {
+  for (const f of FORMULAS) { if (!f.live) continue; const el = $(`live-${f.id}`), txt = f.live(); if (el.textContent !== txt) el.textContent = txt; }
+}
+
+function buildPrinciple() {
+  $('tab-principle').innerHTML = `
+  <h3>课程标准要求</h3>
+  <p>选择性必修 1"机械振动与机械波"：通过实验，探究单摆的周期与摆长的定量关系；知道单摆周期与摆长、重力加速度的关系；<b>会用单摆测量重力加速度的大小</b>。</p>
+  <h3>实验目的</h3>
+  <p>用单摆测量当地的重力加速度 g。</p>
+  <h3>实验原理</h3>
+  <p>摆角很小时，单摆做简谐运动，周期 <b>T = 2π√(L/g)</b>，与摆球质量无关。测出摆长 L 和周期 T，就可求出 <b>g = 4π²L/T²</b>。</p>
+  <p>摆长是<b>悬点到摆球球心</b>的距离：L = l′ + d/2。周期用"测 N 次全振动的总时间再平均"的方法测：T = t/N。</p>
+  <h3>操作步骤</h3>
+  <ul>
+    <li><b>① 测摆长</b>：把细线一端固定在铁架台夹子上（悬点要固定），另一端系住摆球；用毫米刻度尺测摆线长 l′，用游标卡尺测球直径 d，算出摆长。</li>
+    <li><b>② 测周期</b>：把摆球拉离平衡位置（摆角小于 5°）释放；摆球经过<b>最低点</b>时开始计时，数满 N 次全振动后停表；重复 3 次取平均。</li>
+    <li><b>③ 改变摆长</b>重复实验，作 <b>T²-L</b> 图像，由斜率求 g = 4π²/k。</li>
+  </ul>
+  <h3>注意事项（常考）</h3>
+  <ul>
+    <li>细线要<b>细且不易伸长</b>，长度一般不短于 1 m；摆球选<b>密度大、直径小</b>的金属球（减小空气阻力）。</li>
+    <li>摆角必须<b>小于 5°</b>，否则单摆不再是简谐运动，周期偏大、测得的 g 偏小。</li>
+    <li>摆球要在<b>同一竖直平面内</b>摆动，不能形成圆锥摆（否则周期偏小、g 偏大）。</li>
+    <li>必须从<b>平衡位置（最低点）</b>开始计时，此处速度最大、位置判断最准；不能从最高点开始计时。</li>
+    <li>悬点要夹紧，不能晃动；数全振动次数要数准。</li>
+    <li>摆长是悬点到<b>球心</b>的距离，不能只算线长。</li>
+  </ul>
+  <h3>误差分析</h3>
+  <ul>
+    <li>摆角过大 → 周期偏大 → g 偏小；形成圆锥摆 → 周期偏小 → g 偏大。</li>
+    <li>摆长测量：刻度尺估读、球直径测量有误差；悬点未夹紧会使悬点晃动。</li>
+    <li>周期测量：计时的起止时刻判断有误差（反应时间），所以要测 30~50 次全振动取平均。</li>
+    <li>空气阻力使振幅衰减，摆线质量不计、摆球视为质点都是理想化处理。</li>
+  </ul>
+  <h3>各地的 g 值</h3>
+  <p>重力加速度随纬度和海拔变化：北京 9.8015 m/s²，武汉 9.7936 m/s²，海口 9.7863 m/s²。可在左侧选择当地 g 做对照。</p>`;
+}
+
+/* ============================================================
+ * 6. 数据表、CSV、T²-L 图像
+ * ============================================================ */
+function renderTable() {
+  const r = curRun(), m = r.m, body = $('data-body');
+  $('data-title').textContent = `本次实验数据（${runLabel(r)}）`;
+  const cell = (v, d = 2) => (v == null ? '—' : v.toFixed(d));
+  let html = '<table><thead><tr><th>物理量</th><th>数值</th></tr></thead><tbody>' +
+    `<tr><td>摆线长 l′ / cm</td><td>${cell(m.l * 100)}</td></tr>` +
+    `<tr><td>摆球直径 d / cm</td><td>${m.d == null ? '—' : (m.d * 100).toFixed(3)}</td></tr>` +
+    `<tr class="sum"><td>摆长 L = l′ + d/2 / cm</td><td>${m.L == null ? '—' : (m.L * 100).toFixed(3)}</td></tr>` +
+    `<tr><td>全振动次数 N</td><td>${r.N}</td></tr>` +
+    [0, 1, 2].map((k) => `<tr><td>第 ${k + 1} 次用时 t<sub>${k + 1}</sub> / s</td><td>${cell(m.times[k])}</td></tr>`).join('') +
+    `<tr><td>平均用时 t / s</td><td>${cell(m.tAvg)}</td></tr>` +
+    `<tr class="sum"><td>周期 T = t/N / s</td><td>${cell(m.T, 3)}</td></tr>` +
+    `<tr><td>T² / s²</td><td>${cell(m.t2, 3)}</td></tr>` +
+    `<tr class="sum"><td>测得的 g = 4π²L/T² / (m·s⁻²)</td><td>${cell(m.g, 3)}</td></tr>` +
+    '</tbody></table>';
+  if (m.g != null) html += `<p class="note"><b>与当地 g（${r.g} m/s²）比较：</b>偏差 <b>${((m.g - r.g) / r.g * 100).toFixed(2)}%</b>。</p>`;
+  if (m.T != null && Math.abs(m.T / r.Ttrue - 1) > 0.1) html += '<p class="note" style="color:#b45309">⚠ 本次计时得到的周期与理论值相差较大：手动计时要数满 N 次全振动后再停表，请重新计时。</p>';
+  const done = runs.filter(usable);
+  html += '<div class="data-head"><span>各次实验对比</span></div>';
+  if (!done.length) html += '<div class="empty">测出摆长和周期后，这里汇总各次实验的结果。</div>';
+  else {
+    html += '<table><thead><tr><th>实验</th><th>l′/cm</th><th>L/m</th><th>N</th><th>t/s</th><th>T/s</th><th>T²/s²</th><th>g/(m·s⁻²)</th></tr></thead><tbody>' +
+      done.map((x) => { const i = runs.indexOf(x); return `<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${RUN_COLORS[i]};margin-right:4px"></i>${i + 1}</td><td>${f2(x.m.l * 100)}</td><td>${f3(x.m.L)}</td><td>${x.N}</td><td>${f2(x.m.tAvg)}</td><td>${f3(x.m.T)}</td><td>${f3(x.m.t2)}</td><td>${f3(x.m.g)}</td></tr>`; }).join('') +
+      '</tbody></table>';
+    const fit = done.length >= 2 ? originFit(done.map((x) => [x.m.L, x.m.t2])) : null;
+    if (fit) html += `<p class="note"><b>图像法：</b>T²-L 图线斜率 k = ${f3(fit.k)} s²/m，<b>g = 4π²/k = ${f3(4 * Math.PI * Math.PI / fit.k)} m/s²</b>（与当地值 ${r.g} 偏差 ${((4 * Math.PI * Math.PI / fit.k - r.g) / r.g * 100).toFixed(2)}%）。</p>`;
+  }
+  body.innerHTML = html;
+}
+
+$('btn-csv').addEventListener('click', () => {
+  const done = runs.filter(usable); if (!done.length) return;
+  const lines = ['# 用单摆测量重力加速度'];
+  for (const r of done) {
+    const i = runs.indexOf(r), m = r.m;
+    lines.push(`# 第 ${i + 1} 次  摆线长l'=${m.l}m  球直径d=${m.d}m  摆长L=${m.L}m  N=${r.N}  摆角=${r.theta}°  摆球=${MAT[r.mat].name}  当地g=${r.g}  圆锥摆=${r.conical}  计时=${r.manual ? '手动' : '自动'}`);
+    lines.push('次数,用时t/s');
+    m.times.forEach((t, k) => lines.push(`${k + 1},${f3(t)}`));
+    lines.push(`# 平均t=${f3(m.tAvg)}s  T=${f3(m.T)}s  T2=${f3(m.t2)}s2  g=${f3(m.g)}m/s2`);
+    lines.push('');
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = '用单摆测量重力加速度.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+function niceStep(max, n) { const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+function drawPlot() {
+  const cv = $('plot'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  const pts = runs.map((r, i) => ({ r, i })).filter((o) => usable(o.r)).map((o) => ({ x: o.r.m.L, y: o.r.m.t2, i: o.i, r: o.r }));
+  const ok = pts.length > 0;
+  const L = 84, R = 26, T = 28, B = 66, pw = W - L - R, ph = H - T - B;
+  const xMax = (ok ? Math.max(...pts.map((p) => p.x)) : 1.1) * 1.12, yTop = (ok ? Math.max(...pts.map((p) => p.y)) : 4.6) * 1.15;
+  const X = (x) => L + x / xMax * pw, Y = (y) => H - B - y / yTop * ph;
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 1; g.font = '20px sans-serif'; g.fillStyle = '#64748b';
+  const xs = niceStep(xMax, 6), ys = niceStep(yTop, 6);
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let x = 0; x <= xMax + 1e-9; x += xs) { g.beginPath(); g.moveTo(X(x), T); g.lineTo(X(x), H - B); g.stroke(); g.fillText(x.toFixed(xs < 0.5 ? 2 : 1), X(x), H - B + 8); }
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let y = 0; y <= yTop + 1e-9; y += ys) { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(W - R, Y(y)); g.stroke(); g.fillText(y.toFixed(ys < 1 ? 2 : 1), L - 8, Y(y)); }
+  g.strokeStyle = '#0f172a'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(L, T); g.lineTo(L, H - B); g.lineTo(W - R, H - B); g.stroke();
+  g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'bottom';
+  g.fillText('摆长 L / m', L + pw / 2, H - 10);
+  g.save(); g.translate(22, T + ph / 2); g.rotate(-Math.PI / 2); g.textBaseline = 'top'; g.fillText('T² / s²', 0, 0); g.restore();
+  if (!ok) {
+    g.fillStyle = '#64748b'; g.font = '22px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('测出摆长和周期后自动描点', L + pw / 2, T + ph / 2);
+    $('plot-note').innerHTML = '以摆长 L 为横轴、T² 为纵轴描点：若为过原点的直线，斜率 k = 4π²/g，<b>g = 4π²/k</b>。';
+    $('plot-legend').innerHTML = '';
+    return;
+  }
+  const gLocal = curRun().g, kT = 4 * Math.PI * Math.PI / gLocal;      // 当地 g 对应的理论斜率
+  g.strokeStyle = '#94a3b8'; g.lineWidth = 2.5; g.setLineDash([10, 8]);
+  g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(xMax), Y(kT * xMax)); g.stroke(); g.setLineDash([]);
+  const fit = pts.length >= 2 ? originFit(pts.map((p) => [p.x, p.y])) : null;
+  if (fit) {
+    g.strokeStyle = '#0f172a'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(xMax), Y(fit.k * xMax)); g.stroke();
+  }
+  for (const p of pts) {
+    g.fillStyle = RUN_COLORS[p.i]; g.beginPath(); g.arc(X(p.x), Y(p.y), 7, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
+  }
+  $('plot-legend').innerHTML = pts.map((p) => `<span><i style="background:${RUN_COLORS[p.i]}"></i>第 ${p.i + 1} 次：L = ${f3(p.x)} m，T² = ${f3(p.y)} s²</span>`).join('') +
+    (fit ? '<span><i style="background:#0f172a"></i>拟合直线（过原点）</span>' : '') + '<span><i style="background:#94a3b8"></i>当地 g 对应的理论直线</span>';
+  $('plot-note').innerHTML = (fit
+    ? `拟合斜率 k = <b>${f3(fit.k)} s²/m</b>，<b>g = 4π²/k = ${f3(4 * Math.PI * Math.PI / fit.k)} m/s²</b>，与当地值 ${gLocal} 偏差 ${((4 * Math.PI * Math.PI / fit.k - gLocal) / gLocal * 100).toFixed(2)}%。`
+    : '至少测 2 个不同摆长才能拟合直线。') +
+    '<br><b>结论：</b>T² 与 L 成正比，T²-L 图像是过原点的直线，斜率 k = 4π²/g。';
+}
+
+/* ============================================================
+ * 7. 视角、交互、主循环
+ * ============================================================ */
+const CAMS = {
+  oblique: { p: [1.10, 0.98, 2.45], t: [0.36, 0.63, 0.05] },   // 要同时看到 1.3 m 高的铁架台和桌面上的卡尺、秒表
+  front: { p: [0.36, 0.65, 2.75], t: [0.36, 0.65, 0] },
+  top: { p: [0.36, 2.60, 0.30], t: [0.36, 0.60, 0.05] },
+  watch: { p: [0.62, 0.22, 0.52], t: [0.62, 0.01, 0.24] },
+};
+let camAnim = null, uiCam = 'oblique';
+function camPose(name) {
+  let p, q;
+  if (name === 'ball') {                                  // 跟随摆球
+    const r = curRun(), st = stateAt(r, Math.max(0, sim.t - T_REL));
+    q = new THREE.Vector3(st[0], st[1], st[2]); p = q.clone().add(new THREE.Vector3(0.22, 0.12, 0.55));
+  } else { q = new THREE.Vector3(...CAMS[name].t); p = new THREE.Vector3(...CAMS[name].p); }
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);
+  return { p, q };
+}
+function setCam(name) {
+  uiCam = name;
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+canvas.addEventListener('pointerdown', () => { camAnim = null; if (uiCam === 'ball') uiCam = 'free'; });
+
+function refresh() {                                     // 参数变了：重算、换器材、回到就绪
+  computeRun(curRun()); syncRigParams(); syncUI(); resetSim(); renderRuns(); sim.dirty = true;
+}
+function selectRun(i) {
+  cur = i; ui.measureL = curRun().m.l != null; ui.measureD = curRun().m.d != null;
+  computeRun(curRun()); syncRigParams(); syncUI(); resetSim(); renderRuns(); sim.dirty = true;
+}
+document.querySelectorAll('#stages button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('#stages button').forEach((x) => x.classList.toggle('active', x === b));
+  ui.stage = b.dataset.stage; ensureAudio(); clickSound(700); syncUI(); sim.dirty = true;
+}));
+$('runs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { ensureAudio(); clickSound(700); selectRun(+b.dataset.i); } });
+$('btn-add').addEventListener('click', () => {
+  if (runs.length >= MAX_RUNS) return;
+  const src = curRun(), r = makeRun(runs.length);       // 新一组默认沿用上一次的参数，方便只改摆长
+  Object.assign(r, { d: src.d, mat: src.mat, theta: src.theta, N: src.N, g: src.g, conical: src.conical, manual: src.manual });
+  runs.push(r); computeRun(r);
+  ensureAudio(); clickSound(760); selectRun(runs.length - 1);
+});
+$('btn-clear').addEventListener('click', () => { runs.length = 1; runs[0].m = { l: null, d: null, L: null, times: [], tAvg: null, T: null, g: null, t2: null }; computeRun(runs[0]); selectRun(0); });
+
+// —— 测摆长：刻度尺读摆线长、游标卡尺读球直径（带估读误差） ——
+function measureLength() {
+  const r = curRun(), rng = makeRng(r.seed);
+  r.m.l = meas.ideal ? r.l : Math.round((r.l + SIGMA_L * gauss(rng)) * 1e4) / 1e4;   // 毫米刻度尺估读到 0.1 mm
+  ui.measureL = true; analyze(r); ensureAudio(); clickSound(820);
+  syncRigParams(); syncUI(); sim.dirty = true;
+}
+function measureDiameter() {
+  const r = curRun(), rng = makeRng(r.seed ^ 0x9e3779b9);
+  r.m.d = meas.ideal ? r.d : Math.round((r.d + SIGMA_D * gauss(rng)) * 1e5) / 1e5;  // 游标卡尺读到 0.05 mm
+  ui.measureD = true; analyze(r); ensureAudio(); clickSound(880);
+  syncRigParams(); syncUI(); sim.dirty = true;
+}
+$('btn-measure-l').addEventListener('click', measureLength);
+$('btn-measure-d').addEventListener('click', measureDiameter);
+$('btn-again').addEventListener('click', () => { resetSim(); ensureAudio(); clickSound(700); });
+$('btn-sw-start').addEventListener('click', swStart);
+$('btn-sw-stop').addEventListener('click', swStop);
+
+const SLIDERS = { l: ['p-l', 100], d: ['p-d', 100], theta: ['p-theta', 1], N: ['p-N', 1] };   // 长度滑块是厘米，除以 100 换成米
+for (const [k, [id, div]] of Object.entries(SLIDERS)) $(id).addEventListener('input', (e) => { curRun()[k] = +e.target.value / div; refresh(); });
+$('p-mat').addEventListener('change', (e) => { curRun().mat = e.target.value; refresh(); });
+$('p-g').addEventListener('change', (e) => { curRun().g = +e.target.value; refresh(); });
+$('p-timer').addEventListener('change', (e) => { curRun().manual = e.target.value === 'manual'; refresh(); });
+$('p-conical').addEventListener('change', (e) => { curRun().conical = e.target.checked; refresh(); });
+$('p-ideal').addEventListener('change', (e) => { meas.ideal = e.target.checked; sim.dirty = true; });
+for (const k of ['vec', 'theta', 'read']) $(`show-${k}`).addEventListener('change', (e) => { show[k] = e.target.checked; syncRigParams(); });
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+$('speed').addEventListener('change', (e) => { sim.speed = +e.target.value; });
+
+function togglePlay() {
+  ensureAudio();
+  if (sim.playing) { sim.playing = false; sim.stepTo = null; }
+  else { if (sim.phase === 'done') { resetSim(); } sim.playing = true; }
+  updatePlayBtn();
+}
+function stepOnce() {                                     // 前进到下一个最低点
+  ensureAudio();
+  const r = curRun();
+  if (sim.phase === 'done') resetSim();
+  const tau = sim.t - T_REL;
+  const next = tau < r.tStart ? r.tStart : r.tStart + (Math.floor((tau - r.tStart) / r.Ttrue + 1e-9) + 1) * r.Ttrue;
+  sim.stepTo = Math.min(T_REL + next, r.T); sim.playing = true; updatePlayBtn();
+}
+$('btn-play').addEventListener('click', togglePlay);
+$('btn-reset').addEventListener('click', () => { resetSim(); });
+$('btn-step').addEventListener('click', stepOnce);
+$('btn-sound').addEventListener('click', () => { sound.on = !sound.on; $('btn-sound').classList.toggle('on', sound.on); });
+$('time').addEventListener('input', () => {
+  const r = curRun();
+  sim.playing = false; sim.stepTo = null;
+  sim.t = $('time').value / 1000 * r.T;
+  sim.phase = sim.t >= r.T - 1e-9 ? 'done' : (sim.t > 0 ? 'run' : 'ready');
+  sim.dirty = true; updatePlayBtn();
+});
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  for (const name of ['data', 'graph', 'formula', 'principle']) $(`tab-${name}`).hidden = name !== b.dataset.tab;
+  if (b.dataset.tab === 'graph') drawPlot();
+});
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'r' || e.key === 'R') { resetSim(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); stepOnce(); }
+});
+
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true];
+$('btn-left').addEventListener('click', () => setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')));
+$('btn-right').addEventListener('click', () => setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')));
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+if (window.innerWidth < 820) setPanels(false, false); else if (window.innerWidth < 1100) setPanels(true, false);
+
+// —— 主循环 ——
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, liveClock = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dtReal = Math.min(0.05, dtRaw); last = now;
+  tick(dtReal);
+  syncRig();
+  updateHud();
+  $('time').value = Math.round(sim.t / curRun().T * 1000);
+  liveClock += dtReal;
+  if (liveClock > 0.1) { liveClock = 0; updateLive(); }
+  if (sim.dirty) { sim.dirty = false; renderTable(); drawPlot(); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  } else if (uiCam === 'ball') {
+    const { p, q } = camPose('ball');
+    camera.position.lerp(p, 0.12); controls.target.lerp(q, 0.12);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  mirrorClock += dtReal;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize();
+    perfWarm = 1.5; perfSlow = 0;
+  }
+}
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3), r = curRun(), m = r.m, sw = stopwatch(r, sim.t);
+  document.documentElement.dataset.lab = JSON.stringify({
+    phase: sim.phase, playing: sim.playing, stage: ui.stage, t: r3(sim.t), T: r3(r.T), run: cur + 1, runs: runs.length,
+    l: r3(r.l), d: r3(r.d), L: r3(r.L), theta: r.theta, N: r.N, g: r.g, conical: r.conical, manual: r.manual, mat: r.mat,
+    Ttrue: r3(r.Ttrue), tStart: r3(r.tStart), tStop: r3(r.tStop), sw: r3(sw.val), n: sw.n,
+    ml: m.l == null ? null : r3(m.l), md: m.d == null ? null : r3(m.d), mL: m.L == null ? null : r3(m.L),
+    times: m.times.map(r3), tAvg: m.tAvg == null ? null : r3(m.tAvg), Tm: m.T == null ? null : r3(m.T), t2: m.t2 == null ? null : r3(m.t2), gm: m.g == null ? null : r3(m.g),
+    errs: window.__errs.length, cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect),
+    buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight], frames: frameNo, now: Math.round(performance.now()), quality: qLevel,
+  });
+}
+
+// —— 启动 ——
+function bootPose() {
+  resize();
+  const { p, q } = camPose('oblique');
+  camera.position.copy(p); controls.target.copy(q);
+}
+runs.push(makeRun(0));
+buildMaterials(); buildRoom(); buildStand(); buildPendulum(); buildRuler(); buildCaliper(); buildWatch();
+rig.thetaLabel = makeLabel('#0f172a', 0.024); scene.add(rig.thetaLabel);
+buildFormulas(); buildPrinciple();
+computeRun(runs[0]); syncRigParams(); syncUI(); renderRuns(); resetSim();
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+updatePlayBtn(); updateLive(); renderTable(); drawPlot();
+requestAnimationFrame(frame);
+window.__lab = { sim, runs, meas, show, ui, rig, camera, controls, renderer, scene, THREE };
+</script>
+  <script src="../../../assets/student-lab-mobile.js"></script>
+</body>
+</html>

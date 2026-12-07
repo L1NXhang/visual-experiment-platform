@@ -1,0 +1,1435 @@
+<!doctype html>
+<!-- Source: https://github.com/yulia02221/projectile-motion-3d @ d44e95f0 (2026-12-07); local dependencies bundled and portal return link added. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探究凸透镜成像的规律 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cellipse cx='12' cy='12' rx='4' ry='7' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;grid-template-columns:306px minmax(0,1fr) 356px;grid-template-rows:56px minmax(0,1fr) 72px;height:100vh;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 356px}
+#app.no-right{grid-template-columns:306px minmax(0,1fr) 0}
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap}
+.hdr-actions{display:flex;align-items:center;gap:8px}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.badge.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#app.no-left #left,#app.no-right #right{visibility:hidden;border:0}
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{margin-bottom:11px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row .lim{font-size:11px;color:#94a3b8;margin-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips[hidden]{display:none}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.chips.sub{margin-top:8px}
+.chips.sub button{border-radius:8px;font-size:12px;padding:4px 9px}
+.modebox{margin-top:10px;background:#f8fafc;border:1px solid #e8eef5;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#475569;line-height:1.6}
+.modebox b{color:#0f172a}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.ops button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 6px;font-size:12.5px;font-weight:600;color:#334155}
+.ops button:hover{background:#f1f5f9}
+.ops button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.ops button.primary:hover{background:#1d4ed8}
+.lbl{font-size:12px;color:#64748b;margin:10px 0 5px;font-weight:600}
+.lbl:first-child{margin-top:0}
+.chk{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px;color:#334155}
+#stage{grid-column:2;position:relative;overflow:hidden;background:#0b0e14;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#mode-tip{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(700px,calc(100% - 32px));background:#0f172acc;color:#fff;font-size:13px;padding:7px 14px;border-radius:14px;z-index:2;text-align:center;line-height:1.5}
+#mode-tip b{color:#fde68a}
+#mode-tip .ok{color:#86efac}
+#mode-tip .warn{color:#fca5a5}
+#hint{position:absolute;top:12px;right:12px;background:#ffffffd9;border:1px solid #fff;border-radius:10px;padding:6px 10px;font-size:12px;color:#475569;z-index:2;line-height:1.6;box-shadow:var(--shadow)}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 82px;min-width:76px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell.wide{flex:2 1 170px}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#hud .cell b{font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hud .cell b.good{color:#047857}#hud .cell b.bad{color:#b91c1c}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+#fatal span{color:var(--muted);max-width:460px}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line);flex:none}
+.tabs button{flex:1;border:0;background:transparent;padding:8px 0;border-radius:9px 9px 0 0;font-weight:600;color:#64748b;font-size:13.5px}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px 16px;scrollbar-width:thin}
+.tab[hidden]{display:none}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#94a3b8);border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{font-size:13.5px;margin:0 0 6px}
+.fcard .tex{overflow-x:auto;padding:2px 0 4px;min-height:26px}
+.fcard .tex code{font:13px Consolas,"Cambria Math",monospace;color:#334155;white-space:pre-wrap}
+.fcard p{margin:4px 0 0;font-size:12px;color:#64748b;line-height:1.55}
+.fcard .live{font-size:12.5px;color:#1e293b;background:#f6f8fb;border:1px solid #edf1f6;border-radius:7px;padding:5px 8px;margin-top:7px;font-variant-numeric:tabular-nums;line-height:1.55;white-space:pre-wrap}
+.fcard .live:empty{display:none}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
+.data-head span{font-size:12px;color:var(--muted)}
+.data-head div{display:flex;gap:6px}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px;color:#475569}
+.mini:hover{background:#f1f5f9}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 4px;text-align:right;border-bottom:1px solid #eef2f6;white-space:nowrap}
+th{color:var(--muted);font-weight:600;position:sticky;top:-12px;background:#fff}
+th:first-child,td:first-child{text-align:center;color:var(--muted)}
+tr.sharp td{background:#f0fdf4}
+.summary{margin-top:12px;border:1px solid #d1fae5;background:#ecfdf5;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#065f46;line-height:1.7}
+.empty{color:var(--muted);font-size:12.5px;text-align:center;padding:24px 8px;border:1px dashed var(--line);border-radius:10px;line-height:1.7}
+.theory h3{font-size:13.5px;margin:14px 0 6px}
+.theory h3:first-child{margin-top:2px}
+.theory p,.theory li{font-size:12.8px;color:#334155;line-height:1.72;margin:0 0 6px}
+.theory ul,.theory ol{margin:0 0 8px;padding-left:18px}
+.theory .k{background:#f1f5f9;border-radius:4px;padding:0 4px;font-weight:600}
+.theory table{font-size:12px;margin:6px 0 10px}
+.theory td,.theory th{text-align:center}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 20px;font-weight:700;min-width:124px}
+.play.paused{background:#0f172a}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;color:#334155;white-space:nowrap}
+.ibtn:hover{background:#f1f5f9}
+.timeline{flex:1;min-width:120px;display:flex;flex-direction:column}
+.tl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl b{color:var(--text)}
+.speed{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff}
+input[type=range]{width:100%;accent-color:var(--accent)}
+@media (max-width:1180px){
+  .brand h1{font-size:15px}
+  #app{grid-template-columns:270px minmax(0,1fr) 320px}
+  #app.no-left{grid-template-columns:0 minmax(0,1fr) 320px}
+  #app.no-right{grid-template-columns:270px minmax(0,1fr) 0}
+}
+@media (max-width:1000px){
+  #app,#app.no-left,#app.no-right{grid-template-columns:0 minmax(0,1fr) 0;grid-template-rows:56px minmax(0,1fr) auto}
+  .panel{position:fixed;top:56px;bottom:0;width:min(320px,86vw);z-index:6;box-shadow:var(--shadow);transition:transform .25s ease}
+  #left{left:0;transform:translateX(-104%)}
+  #app:not(.no-left) #left{transform:none}
+  #right{right:0;transform:translateX(104%)}
+  #app:not(.no-right) #right{transform:none}
+  footer{flex-wrap:wrap;row-gap:6px;padding:8px 12px;height:auto;z-index:7}
+  .timeline{flex:1 1 200px}
+  header{padding:0 12px;gap:8px}
+  .badge{display:none}
+}
+@media (max-width:640px){
+  .brand h1{font-size:14px}
+  .ghost{padding:5px 8px;font-size:12px}
+  .play{min-width:96px;padding:8px 12px}
+  .ibtn{padding:7px 10px;font-size:12.5px}
+}
+@container (max-width:900px){#hint{display:none}}
+@container (max-width:640px){#mode-tip{font-size:12px}#hud .cell b{font-size:13.5px}}
+@container (max-width:520px){#mode-tip{display:none}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+  <link rel="stylesheet" href="../../../assets/student-lab-mobile.css">
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>探究凸透镜成像的规律</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../../index.html#/physics" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">公式面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验环节</h2>
+      <div class="chips" id="modes">
+        <button data-mode="free" class="active">自由探究</button>
+        <button data-mode="station">逐站探究</button>
+        <button data-mode="block">遮挡透镜</button>
+        <button data-mode="glass">加眼镜片</button>
+        <button data-mode="swap">光路可逆</button>
+        <button data-mode="burn">蜡烛烧短</button>
+      </div>
+      <div class="chips sub" id="stations" hidden>
+        <button data-st="3">u &gt; 2f</button>
+        <button data-st="2">u = 2f</button>
+        <button data-st="1.5">f &lt; u &lt; 2f</button>
+        <button data-st="1">u = f</button>
+        <button data-st="0.6">u &lt; f</button>
+      </div>
+      <div class="modebox" id="modebox"></div>
+    </section>
+
+    <section>
+      <h2>实验参数</h2>
+      <div class="row"><div class="top"><label for="p-f">凸透镜焦距 f（换透镜）</label><output id="p-f-out">10.0 cm</output></div>
+        <input type="range" id="p-f" min="5" max="20" step="0.5" value="10"></div>
+      <div class="row"><div class="top"><label for="p-u">物距 u（移动蜡烛）</label><output id="p-u-out">30.0 cm</output></div>
+        <input type="range" id="p-u" min="3" max="45" step="0.1" value="30"><div class="lim" id="p-u-lim"></div></div>
+      <div class="row"><div class="top"><label for="p-d">屏距 d（移动光屏）</label><output id="p-d-out">15.0 cm</output></div>
+        <input type="range" id="p-d" min="3" max="45" step="0.1" value="15"><div class="lim" id="p-d-lim"></div></div>
+      <div class="row"><div class="top"><label for="p-xl">透镜位置（光具座刻度）</label><output id="p-xl-out">50.0 cm</output></div>
+        <input type="range" id="p-xl" min="20" max="80" step="0.1" value="50"></div>
+      <div class="row"><div class="top"><label for="p-hc">蜡烛高度（烛焰中心高度）</label><output id="p-hc-out">6.6 cm</output></div>
+        <input type="range" id="p-hc" min="3" max="9" step="0.1" value="6.6"></div>
+    </section>
+
+    <section>
+      <h2>器材与操作</h2>
+      <div class="lbl">蜡烛</div>
+      <div class="chips" id="chips-lit"><button data-v="1" class="active">点燃</button><button data-v="0">熄灭</button></div>
+      <div class="lbl">遮光板（紧贴透镜）</div>
+      <div class="chips" id="chips-block"><button data-v="0" class="active">不遮挡</button><button data-v="1">遮住上半</button><button data-v="2">遮住下半</button></div>
+      <div class="lbl">在蜡烛与透镜之间加眼镜片</div>
+      <div class="chips" id="chips-glass"><button data-v="0" class="active">不加</button><button data-v="1">近视镜（凹透镜）</button><button data-v="2">远视镜（凸透镜）</button></div>
+      <div class="lbl">实验室灯光</div>
+      <div class="chips" id="chips-room"><button data-v="0" class="active">暗室（推荐）</button><button data-v="1">开灯</button></div>
+      <div class="ops">
+        <button class="primary" id="btn-focus">自动对焦</button>
+        <button id="btn-swap">物屏对调</button>
+        <button id="btn-record">记录数据</button>
+        <button id="btn-reset">重置器材</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="show-rays" checked>三条特殊光线（过光心 / 平行主光轴 / 过焦点）</label>
+      <label class="chk"><input type="checkbox" id="show-base">同时画烛焰底端发出的光线</label>
+      <label class="chk"><input type="checkbox" id="show-dims" checked>物距、屏距、像距标注</label>
+      <label class="chk"><input type="checkbox" id="show-marks" checked>光具座上的 F、2F 标记</label>
+      <label class="chk"><input type="checkbox" id="show-virtual" checked>虚像位置（正立放大）</label>
+    </section>
+
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button>
+        <button data-cam="front">正视</button>
+        <button data-cam="top">俯视</button>
+        <button data-cam="screen">屏面特写</button>
+        <button data-cam="observer">透过透镜观察</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="mode-tip"></div>
+    <div id="hint">拖动滑块可直接移动器材<br>左键旋转 · 滚轮缩放 · 右键平移</div>
+    <div id="hud">
+      <div class="cell"><span>物距 u</span><b id="hud-u">30.0 cm</b></div>
+      <div class="cell"><span>屏距 d</span><b id="hud-d">15.0 cm</b></div>
+      <div class="cell"><span>像距 v（理论）</span><b id="hud-v">15.0 cm</b></div>
+      <div class="cell"><span>放大率 |m|</span><b id="hud-m">0.50</b></div>
+      <div class="cell wide"><span>像的性质</span><b id="hud-nat">倒立、缩小的实像</b></div>
+      <div class="cell"><span>光屏上的像</span><b id="hud-sharp">清晰</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="formula" class="active">公式</button><button data-tab="data">数据</button><button data-tab="theory">原理</button></div>
+    <div class="tab" id="tab-formula"></div>
+    <div class="tab" id="tab-data" hidden>
+      <div class="data-head"><span>实验记录（清晰像才建议记录）</span><div><button class="mini" id="btn-rec2">记录</button><button class="mini" id="btn-clear">清空</button><button class="mini" id="btn-csv">导出 CSV</button></div></div>
+      <div id="data-body"></div>
+    </div>
+    <div class="tab theory" id="tab-theory" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">开始燃烧</button>
+    <button id="btn-step" class="ibtn" title="蜡烛再烧短 2 mm">单步</button>
+    <button id="btn-burnreset" class="ibtn" title="换一支新蜡烛 (R)">换新蜡烛</button>
+    <div class="timeline">
+      <input type="range" id="burn" min="0" max="1000" step="1" value="0" aria-label="蜡烛燃烧进度">
+      <div class="tl"><span>蜡烛已烧短 <b id="burn-now">0.0</b> mm</span><span>烛焰中心高度 <b id="burn-h">15.0</b> cm</span></div>
+    </div>
+    <label class="speed">燃烧速度
+      <select id="speed"><option value="1">1×</option><option value="3" selected>3×</option><option value="8">8×</option></select>
+    </label>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () {
+    var el = document.getElementById('fatal');
+    if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; }
+  };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { Line2 } from 'three/addons/lines/Line2.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const cm = (m) => (m * 100).toFixed(1) + ' cm';
+const mm = (m) => (m * 1000).toFixed(2) + ' mm';
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+
+const QUALITY = {
+  low: { shadow: 1024, dpr: 1, ss: 1, rt: 512, rtFast: 256, samples: 96, samplesFast: 48 },
+  medium: { shadow: 2048, dpr: 1.5, ss: 1, rt: 768, rtFast: 384, samples: 128, samplesFast: 64 },
+  high: { shadow: 4096, dpr: 2, ss: 1.5, rt: 1024, rtFast: 512, samples: 192, samplesFast: 96 },
+};
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) {
+  fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。');
+  const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err');
+  throw new Error('WebGL2 unavailable');
+}
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+// 像素比：高分屏按屏幕像素渲染；普通屏至少 1.5 倍超采样再缩小，刻度线与细线不再发虚
+const dprNow = () => Math.min(Math.max(window.devicePixelRatio || 1, Q.ss), Q.dpr);
+renderer.setPixelRatio(dprNow());
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b0e14);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.22;
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 40);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 0.12;
+
+const key = new THREE.DirectionalLight(0xdfe8ff, 0.35);
+key.position.set(1.3, 2.2, 1.5);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 0.3, far: 8 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+scene.add(key);
+scene.add(key.target); key.target.position.set(0.5, 0.05, 0);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+
+/* ============================================================
+ * 2. 实验常量与状态（长度单位：米）
+ * ============================================================ */
+const RAIL_LEN = 1.0;            // 光具座刻度 0–100 cm
+const RAIL_TOP = 0.043;          // 导轨顶面高度
+const AX = 0.15;                 // 主光轴高度（烛焰中心、透镜光心、光屏中心同高）
+const SCREEN = 0.12;             // 光屏边长
+const FLAME_H = 0.034;           // 烛焰高度
+const OBJ_HALF = 0.03;           // 物面贴图覆盖的半边长
+const APERTURE = 0.025;          // 透镜有效口径半径
+const LENS_R = 0.026;            // 透镜玻璃半径
+const CANDLE_BASE = 0.063;       // 蜡烛底面高度
+const FLAME_OFF = 0.021;         // 烛焰中心到蜡烛顶面的距离
+const HC0 = 0.066, HC1 = 0.030;  // 蜡烛初始/烧完高度
+const F_GLASS = 0.30;            // 眼镜片焦距绝对值（近视镜为负）
+
+const sim = {
+  f: 0.10, xc: 0.20, xl: 0.50, xs: 0.65, hc: HC0,
+  block: 0, glass: 0, lit: 1, room: 0,
+  burn: 0, playing: false, speed: 3,
+  mode: 'free', station: null, cam: 'oblique',
+};
+const show = { rays: true, base: false, dims: true, marks: true, virtual: true };
+const records = [];
+
+/* ============================================================
+ * 3. 物理模型：薄透镜近轴成像 + 屏上弥散圆
+ * ============================================================ */
+function derive() {
+  const objSide = sim.xc <= sim.xl ? -1 : 1;          // 物在透镜哪一侧（-1 左，+1 右）
+  const imgSide = -objSide;                            // 实像成在另一侧
+  const u = Math.abs(sim.xl - sim.xc);
+  const d = Math.abs(sim.xs - sim.xl);
+  const f2 = sim.glass === 1 ? -F_GLASS : sim.glass === 2 ? F_GLASS : 0;
+  const feff = f2 ? (sim.f * f2) / (sim.f + f2) : sim.f;   // 眼镜片紧贴主透镜 → 等效焦距
+  const du = u - feff;
+  const atFocus = Math.abs(du) < 5e-4;                 // u = f
+  const v = atFocus ? Infinity : (u * feff) / du;      // 带符号：>0 实像，<0 虚像
+  const m = atFocus ? Infinity : -v / u;               // 带符号放大率：负 = 倒立
+  const c = 1 - (atFocus ? 0 : d / v);                 // 1 - d/v
+  const r = Math.abs(c) * APERTURE;                    // 屏上弥散圆半径
+  const flameY = CANDLE_BASE + sim.hc + FLAME_OFF;
+  const off = flameY - AX;                             // 物（烛焰中心）相对光轴的偏移
+  const imgOff = atFocus ? 0 : m * off;                // 像中心相对光轴的偏移
+  const imgH = atFocus ? Infinity : Math.abs(m) * FLAME_H;
+  let nat;
+  if (atFocus) nat = { kind: 'none', text: '不成像（折射光平行）', app: '平行光源 / 探照灯' };
+  else if (v > 0) {
+    const eq = Math.abs(u - 2 * feff) < 5e-4;
+    const size = eq ? '等大' : (v > u ? '放大' : '缩小');
+    nat = { kind: 'real', text: `倒立、${size}的实像`, app: eq ? '测焦距（u = v = 2f）' : (v > u ? '投影仪 / 幻灯机' : '照相机 / 摄像机') };
+  } else nat = { kind: 'virtual', text: '正立、放大的虚像', app: '放大镜' };
+  const sharp = nat.kind === 'real' && r < 0.0015;
+  const vAbs = atFocus ? Infinity : Math.abs(v);
+  const reach = nat.kind === 'real' ? (imgSide > 0 ? RAIL_LEN - sim.xl : sim.xl) : 0;   // 光屏能到达的最远距离
+  const outOfRail = nat.kind === 'real' && vAbs > reach + 1e-6;
+  const offScreen = nat.kind === 'real' && (Math.abs(imgOff) + imgH / 2 > SCREEN / 2 + 1e-6);
+  return { objSide, imgSide, u, d, f2, feff, v, m, c, r, off, imgOff, imgH, nat, sharp, atFocus, vAbs, reach, outOfRail, offScreen, flameY };
+}
+
+/* ============================================================
+ * 4. 场景搭建
+ * ============================================================ */
+function canvasTex(w, h, draw, aniso = 8) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
+  return t;
+}
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+// —— 材质 ——
+const M = {
+  alu: new THREE.MeshStandardMaterial({ color: 0xc4cad3, metalness: 0.92, roughness: 0.34 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0xe2e6ea, metalness: 1, roughness: 0.2 }),
+  black: new THREE.MeshStandardMaterial({ color: 0x1a1d22, metalness: 0.45, roughness: 0.5 }),
+  plastic: new THREE.MeshStandardMaterial({ color: 0x22262d, metalness: 0, roughness: 0.55 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xc8a04a, metalness: 0.95, roughness: 0.3 }),
+  paper: new THREE.MeshStandardMaterial({ color: 0xe2e2dc, roughness: 0.93 }),
+  card: new THREE.MeshStandardMaterial({ color: 0x101114, roughness: 0.95 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xdff3f7, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.2, ior: 1.5, specularIntensity: 1, envMapIntensity: 1.7, side: THREE.DoubleSide, depthWrite: false }),
+  red: new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.45 }),
+};
+M.wax = new THREE.MeshPhysicalMaterial({ color: 0xf3ede2, roughness: 0.55, clearcoat: 0.12, clearcoatRoughness: 0.5, emissive: 0xff8a2a, emissiveIntensity: 0.55 });
+
+function box(w, h, d, mat, x, y, z, parent = scene) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+function rbox(w, h, d, r, mat, x, y, z, parent = scene) {
+  const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), mat);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+function cyl(r, h, mat, x, y, z, parent = scene, seg = 24) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat);
+  m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+}
+
+// —— 贴图 ——
+const woodTex = canvasTex(1024, 1024, (g, W, H) => {
+  g.fillStyle = '#5b3d27'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 260; i++) {
+    const y = Math.random() * H, len = W * (0.3 + Math.random() * 0.7), x = Math.random() * W - len * 0.2;
+    g.strokeStyle = `rgba(${28 + Math.random() * 40 | 0},${16 + Math.random() * 20 | 0},${8 + Math.random() * 12 | 0},${0.1 + Math.random() * 0.2})`;
+    g.lineWidth = 1 + Math.random() * 3.5;
+    g.beginPath(); g.moveTo(x, y);
+    g.bezierCurveTo(x + len * 0.3, y + (Math.random() - 0.5) * 16, x + len * 0.6, y + (Math.random() - 0.5) * 16, x + len, y + (Math.random() - 0.5) * 10);
+    g.stroke();
+  }
+  for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(0,0,0,${Math.random() * 0.05})`; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+}, maxAniso);
+const wallTex = canvasTex(512, 512, (g, W, H) => {
+  g.fillStyle = '#3a3f47'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 9000; i++) { const v = Math.random() * 40 | 0; g.fillStyle = `rgba(${v},${v},${v + 6},${Math.random() * 0.08})`; g.fillRect(Math.random() * W, Math.random() * H, 3, 3); }
+}, 4);
+const scaleTex = canvasTex(4096, 136, (g, W, H) => {
+  g.fillStyle = '#f3f0e4'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#111827'; g.fillStyle = '#111827'; g.textAlign = 'center';
+  for (let m = 0; m <= 1000; m++) {
+    const x = m / 1000 * W, major = m % 10 === 0, mid = m % 5 === 0;
+    g.lineWidth = major ? 3.2 : 1.6;
+    g.beginPath(); g.moveTo(x, H); g.lineTo(x, H - (major ? 60 : mid ? 42 : 26)); g.stroke();
+    if (m % 100 === 0) { g.font = '600 52px "Segoe UI", sans-serif'; g.fillText(String(m / 10), clamp(x, 36, W - 36), 50); }
+  }
+}, maxAniso);
+
+// —— 烛焰贴图（物面亮度分布，尖端朝上） ——
+function teardrop(g, cx, top, bot, fw) {
+  const h = bot - top, w = fw / 2;
+  g.beginPath();
+  g.moveTo(cx, bot);
+  g.bezierCurveTo(cx - w * 1.3, bot, cx - w * 1.08, bot - h * 0.46, cx - w * 0.34, top + h * 0.2);
+  g.quadraticCurveTo(cx - w * 0.06, top + h * 0.05, cx, top);
+  g.quadraticCurveTo(cx + w * 0.06, top + h * 0.05, cx + w * 0.34, top + h * 0.2);
+  g.bezierCurveTo(cx + w * 1.08, bot - h * 0.46, cx + w * 1.3, bot, cx, bot);
+  g.closePath();
+}
+function drawFlame(g, W, H, opaque) {
+  if (opaque) { g.fillStyle = '#000'; g.fillRect(0, 0, W, H); } else g.clearRect(0, 0, W, H);
+  const px = H / (2 * OBJ_HALF);                 // 像素 / 米
+  const fh = FLAME_H * px, fw = 0.0125 * px, cx = W / 2, cy = H / 2;
+  const top = cy - fh / 2, bot = cy + fh / 2;
+  g.globalCompositeOperation = 'lighter';
+  // 外焰 + 辉光
+  g.save(); g.shadowColor = 'rgba(255,140,40,.9)'; g.shadowBlur = fh * 0.35;
+  const g1 = g.createLinearGradient(0, bot, 0, top);
+  g1.addColorStop(0, 'rgba(255,110,20,.55)'); g1.addColorStop(0.45, 'rgba(255,170,50,.5)'); g1.addColorStop(1, 'rgba(255,120,30,.18)');
+  g.fillStyle = g1; teardrop(g, cx, top, bot, fw); g.fill(); g.restore();
+  // 中焰
+  const g2 = g.createLinearGradient(0, bot, 0, top + fh * 0.12);
+  g2.addColorStop(0, 'rgba(255,190,90,.85)'); g2.addColorStop(0.6, 'rgba(255,215,120,.75)'); g2.addColorStop(1, 'rgba(255,180,70,.2)');
+  g.fillStyle = g2; teardrop(g, cx, top + fh * 0.1, bot - fh * 0.04, fw * 0.66); g.fill();
+  // 内焰（最亮）
+  const g3 = g.createRadialGradient(cx, bot - fh * 0.34, 1, cx, bot - fh * 0.34, fh * 0.3);
+  g3.addColorStop(0, 'rgba(255,255,245,1)'); g3.addColorStop(0.6, 'rgba(255,240,190,.8)'); g3.addColorStop(1, 'rgba(255,210,120,0)');
+  g.fillStyle = g3; teardrop(g, cx, top + fh * 0.34, bot - fh * 0.08, fw * 0.4); g.fill();
+  // 焰心蓝
+  const g4 = g.createRadialGradient(cx, bot - fh * 0.1, 0, cx, bot - fh * 0.1, fh * 0.16);
+  g4.addColorStop(0, 'rgba(120,170,255,.85)'); g4.addColorStop(1, 'rgba(60,110,255,0)');
+  g.fillStyle = g4; g.beginPath(); g.ellipse(cx, bot - fh * 0.1, fw * 0.3, fh * 0.14, 0, 0, Math.PI * 2); g.fill();
+  g.globalCompositeOperation = 'source-over';
+}
+const flameTexSprite = canvasTex(512, 512, (g, W, H) => drawFlame(g, W, H, false), 4);
+const flameTexObj = canvasTex(1024, 1024, (g, W, H) => drawFlame(g, W, H, true), 4);
+const glowTex = canvasTex(128, 128, (g, W, H) => {
+  const gr = g.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
+  gr.addColorStop(0, 'rgba(255,190,110,.55)'); gr.addColorStop(0.4, 'rgba(255,150,60,.18)'); gr.addColorStop(1, 'rgba(255,120,40,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+}, 1);
+const waxGlowTex = canvasTex(16, 128, (g, W, H) => {
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.18, '#b0b0b0'); gr.addColorStop(0.5, '#303030'); gr.addColorStop(1, '#000000');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+}, 1);
+M.wax.emissiveMap = waxGlowTex;
+
+// —— 场景对象 ——
+const parts = {};
+function buildScene() {
+  // 地面与墙
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.MeshStandardMaterial({ color: 0x2c3037, roughness: 0.95 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0.5, -0.78, 0); floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.94 }));
+  wall.position.set(0.5, 0.6, -0.62); wall.receiveShadow = true; scene.add(wall);
+  parts.wall = wall; parts.floor = floor;
+
+  // 实验桌
+  const wood = new THREE.MeshPhysicalMaterial({ map: woodTex, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.4 });
+  rbox(1.7, 0.045, 0.95, 0.008, wood, 0.5, -0.0225, 0.02);
+  for (const [x, z] of [[-0.25, -0.38], [1.25, -0.38], [-0.25, 0.42], [1.25, 0.42]]) box(0.06, 0.74, 0.06, M.black, x, -0.41, z);
+
+  // 光具座：铝合金导轨 + 支脚 + 刻度尺
+  rbox(RAIL_LEN + 0.08, 0.035, 0.06, 0.004, M.alu, 0.5, RAIL_TOP - 0.0175, 0);
+  box(0.05, 0.008, 0.1, M.plastic, 0.0, 0.004, 0);
+  box(0.05, 0.008, 0.1, M.plastic, 1.0, 0.004, 0);
+  const scale = new THREE.Mesh(new THREE.PlaneGeometry(RAIL_LEN, 0.0332), new THREE.MeshStandardMaterial({ map: scaleTex, roughness: 0.65 }));
+  scale.position.set(0.5, RAIL_TOP - 0.0175, 0.0305); scale.receiveShadow = true; scene.add(scale);
+  // 导轨顶面的细槽（增加真实感）
+  box(RAIL_LEN + 0.08, 0.002, 0.008, M.black, 0.5, RAIL_TOP + 0.0005, 0);
+
+  // —— 滑块通用结构 ——
+  function slider(key) {
+    const g = new THREE.Group(); scene.add(g);
+    rbox(0.05, 0.026, 0.082, 0.004, M.alu, 0, RAIL_TOP + 0.002, 0, g);
+    const knob = cyl(0.0085, 0.016, M.brass, 0, RAIL_TOP + 0.002, 0.049, g, 20); knob.rotation.x = Math.PI / 2;
+    cyl(0.011, 0.004, M.black, 0, RAIL_TOP + 0.002, 0.041, g, 20).rotation.x = Math.PI / 2;
+    g.userData.key = key;
+    return g;
+  }
+
+  // —— 蜡烛 ——
+  const gc = slider('xc'); parts.candle = gc;
+  cyl(0.006, 0.008, M.steel, 0, RAIL_TOP + 0.018, 0, gc, 16);
+  cyl(0.03, 0.004, M.steel, 0, CANDLE_BASE - 0.002, 0, gc, 32);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.002, 10, 40), M.steel);
+  rim.rotation.x = Math.PI / 2; rim.position.set(0, CANDLE_BASE, 0); gc.add(rim);
+  const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.0105, 0.0115, 1, 32, 1, false), M.wax);
+  wax.castShadow = true; gc.add(wax); parts.wax = wax;
+  const waxTop = new THREE.Mesh(new THREE.SphereGeometry(0.0105, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.wax);
+  waxTop.scale.y = 0.25; gc.add(waxTop); parts.waxTop = waxTop;
+  const wick = cyl(0.0011, 0.008, new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.9 }), 0, 0, 0, gc, 8);
+  parts.wick = wick;
+  const ember = new THREE.Mesh(new THREE.SphereGeometry(0.0016, 10, 10), new THREE.MeshBasicMaterial({ color: 0xff7a2a }));
+  gc.add(ember); parts.ember = ember;
+  const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTexSprite, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  flame.scale.set(2 * OBJ_HALF, 2 * OBJ_HALF, 1); flame.renderOrder = 8; gc.add(flame); parts.flame = flame;
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.55 }));
+  glow.scale.set(0.22, 0.22, 1); glow.renderOrder = 7; gc.add(glow); parts.glow = glow;
+  const candleLight = new THREE.PointLight(0xffa860, 0.085, 0, 2);
+  gc.add(candleLight); parts.candleLight = candleLight;
+
+  // —— 凸透镜 ——
+  const gl2 = slider('xl'); parts.lens = gl2;
+  cyl(0.005, 0.064, M.steel, 0, 0.09, 0, gl2, 16);
+  box(0.014, 0.014, 0.02, M.black, 0, AX - 0.034, 0, gl2);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(LENS_R + 0.004, 0.0038, 14, 64), M.black);
+  ring.rotation.y = Math.PI / 2; ring.position.set(0, AX, 0); ring.castShadow = true; gl2.add(ring); parts.ring = ring;
+  const lensMesh = new THREE.Mesh(new THREE.BufferGeometry(), M.glass);
+  lensMesh.rotation.z = Math.PI / 2; lensMesh.position.set(0, AX, 0); lensMesh.renderOrder = 3; gl2.add(lensMesh); parts.lensMesh = lensMesh;
+
+  // —— 光屏 ——
+  const gs = slider('xs'); parts.screen = gs;
+  cyl(0.005, AX - 0.062 - RAIL_TOP, M.steel, 0, (AX - 0.062 + RAIL_TOP) / 2 + 0.012, 0, gs, 16);
+  box(0.014, 0.012, 0.03, M.black, 0, AX - 0.064, 0, gs);
+  const board = box(0.003, SCREEN, SCREEN, M.paper, 0, AX, 0, gs); parts.board = board;
+  const fr = 0.006;
+  box(0.006, SCREEN + fr * 2, fr, M.black, 0, AX, SCREEN / 2 + fr / 2, gs);
+  box(0.006, SCREEN + fr * 2, fr, M.black, 0, AX, -SCREEN / 2 - fr / 2, gs);
+  box(0.006, fr, SCREEN, M.black, 0, AX + SCREEN / 2 + fr / 2, 0, gs);
+  box(0.006, fr, SCREEN, M.black, 0, AX - SCREEN / 2 - fr / 2, 0, gs);
+  // 承接像的一面（朝向透镜），用加色叠加在白屏上：环境光 + 像的光
+  const imgMat = new THREE.MeshBasicMaterial({ map: null, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+  const imgPlane = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN, SCREEN), imgMat);
+  imgPlane.rotation.y = -Math.PI / 2; imgPlane.position.set(-0.0018, AX, 0); imgPlane.renderOrder = 4; gs.add(imgPlane); parts.imgPlane = imgPlane;
+
+  // —— 遮光板 ——
+  const card = new THREE.Group(); scene.add(card); parts.card = card;
+  box(0.0018, 0.058, 0.078, M.card, 0, 0, 0, card);
+  box(0.006, 0.008, 0.02, M.black, 0.004, 0, 0, card);
+  card.visible = false;
+
+  // —— 眼镜片 ——
+  const gspec = new THREE.Group(); scene.add(gspec); parts.spec = gspec;
+  const sRing = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.0028, 12, 48), M.steel);
+  sRing.rotation.y = Math.PI / 2; sRing.castShadow = true; gspec.add(sRing);
+  const specLens = new THREE.Mesh(new THREE.BufferGeometry(), M.glass);
+  specLens.rotation.z = Math.PI / 2; specLens.renderOrder = 3; gspec.add(specLens); parts.specLens = specLens;
+  cyl(0.004, AX - 0.024 - RAIL_TOP, M.steel, 0, (AX - 0.024 + RAIL_TOP) / 2, 0, gspec, 12);
+  box(0.03, 0.012, 0.04, M.black, 0, RAIL_TOP + 0.004, 0, gspec);
+  gspec.visible = false;
+
+  // —— F / 2F 标记（黄色小牌，插在导轨上） ——
+  parts.marks = [];
+  for (const [txt, k] of [['F', 1], ['2F', 2]]) {
+    for (const s of [-1, 1]) {
+      const tex = canvasTex(128, 64, (g, W, H) => {
+        g.fillStyle = '#fde047'; g.fillRect(0, 0, W, H); g.strokeStyle = '#a16207'; g.lineWidth = 6; g.strokeRect(3, 3, W - 6, H - 6);
+        g.fillStyle = '#713f12'; g.font = '700 44px "Segoe UI", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, W / 2, H / 2 + 3);
+      }, 4);
+      const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.015), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.25 }));
+      tag.position.set(0, RAIL_TOP + 0.012, 0.032); scene.add(tag);
+      parts.marks.push({ tag, k, s });
+    }
+  }
+
+  // —— 桌面小物：打火机（实验器材之一） ——
+  rbox(0.026, 0.012, 0.07, 0.003, M.red, 0.86, 0.006, 0.16);
+  box(0.02, 0.012, 0.018, M.steel, 0.86, 0.007, 0.115);
+  cyl(0.004, 0.01, M.steel, 0.86, 0.018, 0.118, scene, 12);
+}
+
+// —— 透镜几何（双凸 / 双凹），由焦距按透镜制造者公式反推曲率半径 ——
+function lensGeometry(R, f, concave = false) {
+  const n = 1.5;
+  const Rc = Math.abs(f) * (concave ? 1 : 1) * 2 * (n - 1);   // 对称双凸：1/f = (n-1)(2/Rc) → Rc = 2(n-1)f
+  const sag = (r) => Rc - Math.sqrt(Math.max(0, Rc * Rc - r * r));
+  const N = 20, pts = [];
+  if (!concave) {
+    const t = 2 * sag(R);
+    for (let i = 0; i <= N; i++) { const r = R * i / N; pts.push(new THREE.Vector2(r, -t / 2 + sag(r))); }
+    for (let i = N - 1; i >= 0; i--) { const r = R * i / N; pts.push(new THREE.Vector2(r, t / 2 - sag(r))); }
+  } else {
+    const tc = 0.0022;
+    for (let i = 0; i <= N; i++) { const r = R * i / N; pts.push(new THREE.Vector2(r, -tc / 2 - sag(r))); }
+    for (let i = N - 1; i >= 0; i--) { const r = R * i / N; pts.push(new THREE.Vector2(r, tc / 2 + sag(r))); }
+  }
+  return new THREE.LatheGeometry(pts, 56);
+}
+
+/* ============================================================
+ * 5. 屏上成像：把「物体亮度分布 ⊛ 弥散圆」写进着色器
+ *    屏上落点 X = (1 - d/v)·h - (d/u)·p  （h 为口径点，p 为物点）
+ *    → 屏上照度 E(X) = (1/N)Σ_k O(p_k)，p_k = -(u/d)X + (u/d)(1 - d/v)h_k
+ *    照度 ∝ 1/(πr²)，r = a·|1 - d/v|
+ * ============================================================ */
+const rtScene = new THREE.Scene();
+const rtCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+let rt = null;
+const rtMat = new THREE.ShaderMaterial({
+  uniforms: {
+    tObj: { value: flameTexObj }, uHalf: { value: new THREE.Vector2(OBJ_HALF, OBJ_HALF) }, uCenter: { value: new THREE.Vector2(0, 0) },
+    uU: { value: 0.3 }, uD: { value: 0.15 }, uV: { value: 1e9 }, uA: { value: APERTURE }, uGain: { value: 0.02 }, uRmin: { value: 0.0018 },
+    uBlock: { value: 0 }, uScreen: { value: SCREEN }, uN: { value: Q.samples },
+  },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: `
+    precision highp float;
+    uniform sampler2D tObj; uniform vec2 uHalf, uCenter;
+    uniform float uU, uD, uV, uA, uGain, uRmin, uBlock, uScreen; uniform int uN;
+    varying vec2 vUv;
+    float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+    void main(){
+      // vUv.x 是屏面水平方向、vUv.y 是竖直方向；下面统一约定：分量 x = 竖直，y = 水平
+      vec2 X = (vUv.yx - 0.5) * uScreen;        // X.x = 屏上竖直坐标，X.y = 屏上水平坐标
+      float k = uU / uD, c = 1.0 - uD / uV;
+      float ang = ign(gl_FragCoord.xy) * 6.2831853;
+      float ca = cos(ang), sa = sin(ang);
+      vec3 acc = vec3(0.0);
+      for (int i = 0; i < 256; i++) {
+        if (i >= uN) break;
+        float fi = float(i) + 0.5;
+        float rr = sqrt(fi / float(uN)), th = fi * 2.39996323;
+        vec2 q = rr * vec2(cos(th), sin(th));
+        q = vec2(ca * q.x - sa * q.y, sa * q.x + ca * q.y);
+        vec2 h = uA * q;                        // 口径上的点
+        if (uBlock > 0.5 && uBlock < 1.5 && h.x > 0.0) continue;   // 遮住上半
+        if (uBlock > 1.5 && h.x < 0.0) continue;                    // 遮住下半
+        vec2 p = -k * X + k * c * h;            // 该口径点对应的物点
+        vec2 uv = vec2((p.y - uCenter.y) / (2.0 * uHalf.x) + 0.5, (p.x - uCenter.x) / (2.0 * uHalf.y) + 0.5);
+        if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) continue;
+        acc += texture2D(tObj, uv).rgb;
+      }
+      vec3 e = acc / float(uN);
+      float r = abs(c) * uA;
+      float rel = (uA * uA) / max(r * r, uRmin * uRmin);   // 相对照度（以口径像为 1），物理上 ∝ 1/r²
+      float gain = uGain * pow(rel, 0.15);                 // 显示压缩：照度的 0.15 次方（保持单调，清晰像不溢出、离焦光斑仍可见）
+      vec3 L = 1.0 - exp(-gain * e);              // 显示亮度（sRGB 编码）
+      // 渲染目标按 sRGB 存储，这里先转成线性，采样后再由输出管线编码回去
+      vec3 lin = mix(L / 12.92, pow((L + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), L));
+      gl_FragColor = vec4(lin, 1.0);
+    }`,
+  depthTest: false, depthWrite: false,
+});
+rtScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), rtMat));
+let rtFast = null, useFine = false, rtSig = '', rtFineAt = 0;
+function makeRT() {
+  if (rt) rt.dispose();
+  if (rtFast) rtFast.dispose();
+  rt = new THREE.WebGLRenderTarget(Q.rt, Q.rt, { depthBuffer: false });
+  rtFast = new THREE.WebGLRenderTarget(Q.rtFast, Q.rtFast, { depthBuffer: false });
+  rt.texture.colorSpace = THREE.SRGBColorSpace; rtFast.texture.colorSpace = THREE.SRGBColorSpace;
+  useFine = false; rtSig = '';
+  if (parts.imgPlane) { parts.imgPlane.material.map = rtFast.texture; parts.imgPlane.material.needsUpdate = true; }
+}
+function drawRT(target, samples) {
+  rtMat.uniforms.uN.value = samples;
+  renderer.setRenderTarget(target); renderer.render(rtScene, rtCam); renderer.setRenderTarget(null);
+}
+// 拖动参数时先用快速档出图（保证跟手），停手约 0.2 秒后再补一张高清图
+function renderScreenImage(sig) {
+  if (sig !== rtSig) { rtSig = sig; useFine = false; rtFineAt = frameNo + 12; drawRT(rtFast, Q.samplesFast); }
+  else if (!useFine && frameNo >= rtFineAt) { useFine = true; drawRT(rt, Q.samples); }
+  const tex = (useFine ? rt : rtFast).texture, m = parts.imgPlane.material;
+  if (m.map !== tex) m.map = tex;
+}
+
+/* ============================================================
+ * 6. 标注层：标签、粗线
+ * ============================================================ */
+function makeLabel(text, { color = '#1e293b', border = '#cbd5e1', w = 0.42, bg = 'rgba(255,255,255,.94)' } = {}) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const g = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false }));
+  s.scale.set(w, w / 4, 1); s.renderOrder = 20; s.userData.txt = null; s.visible = false;
+  s.userData.set = (txt) => {
+    if (s.userData.txt === txt) return;
+    s.userData.txt = txt; s.visible = !!txt;
+    g.clearRect(0, 0, 512, 128);
+    if (!txt) { tex.needsUpdate = true; return; }
+    g.fillStyle = bg; g.strokeStyle = border; g.lineWidth = 5;
+    g.beginPath(); if (g.roundRect) g.roundRect(5, 5, 502, 118, 30); else g.rect(5, 5, 502, 118); g.fill(); g.stroke();
+    let fs = 58; const font = (px) => `600 ${px}px "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif`;
+    g.font = font(fs); while (g.measureText(txt).width > 452 && fs > 26) { fs -= 2; g.font = font(fs); }
+    g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 67);
+    tex.needsUpdate = true;
+  };
+  if (text) s.userData.set(text);
+  scene.add(s);
+  LABEL_W.push([s, w]);
+  return s;
+}
+class Poly {
+  constructor(color, nSeg, { width = 2.4, dashed = false, dash = 0.012, gap = 0.009, opacity = 1, additive = false, raw = false } = {}) {
+    this.n = nSeg; const pos = new Array((nSeg + 1) * 3).fill(0);
+    this.geo = new LineGeometry(); this.geo.setPositions(pos);
+    this.mat = new LineMaterial({ color, linewidth: width, dashed, dashSize: dash, gapSize: gap, transparent: opacity < 1 || additive, opacity, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: !additive, toneMapped: !raw });
+    this.line = new Line2(this.geo, this.mat); this.line.frustumCulled = false; this.line.visible = false; this.line.renderOrder = additive ? 5 : 6;
+    this.line.computeLineDistances(); scene.add(this.line);
+  }
+  set(pts) {
+    const s = this.geo.attributes.instanceStart.data, a = s.array;
+    for (let i = 0; i < this.n; i++) { const p = pts[i], q = pts[i + 1]; a[i * 6] = p[0]; a[i * 6 + 1] = p[1]; a[i * 6 + 2] = p[2]; a[i * 6 + 3] = q[0]; a[i * 6 + 4] = q[1]; a[i * 6 + 5] = q[2]; }
+    s.needsUpdate = true;
+    if (this.mat.dashed) {
+      const dd = this.geo.attributes.instanceDistanceStart.data, arr = dd.array; let acc = 0;
+      for (let i = 0; i < this.n; i++) { arr[i * 2] = acc; acc += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1], pts[i + 1][2] - pts[i][2]); arr[i * 2 + 1] = acc; }
+      dd.needsUpdate = true;
+    }
+    this.line.visible = true;
+  }
+  hide() { this.line.visible = false; }
+}
+const COL = { tip: 0xf59e0b, base: 0x38bdf8, dim: 0x94a3b8, v: 0x34d399, virt: 0xc084fc };
+const WHITE = new THREE.Color(0xffffff);
+const LABEL_W = [];
+const ov = {
+  rays: [0, 1].map(() => [0, 1, 2].map(() => ({
+    glow: new Poly(0xffffff, 2, { width: 8, opacity: 0.13, additive: true, raw: true }),
+    main: new Poly(0xffffff, 2, { width: 2.8, raw: true }),
+    core: new Poly(0xffffff, 2, { width: 1.1, opacity: 0.9, raw: true }),
+    ext: new Poly(0xffffff, 1, { width: 2, dashed: true, opacity: 0.85 }),
+  }))),
+  uLine: new Poly(COL.dim, 1, { width: 2 }), dLine: new Poly(COL.dim, 1, { width: 2 }), vLine: new Poly(COL.v, 1, { width: 2, dashed: true }),
+  uTick: [new Poly(COL.dim, 1, { width: 2 }), new Poly(COL.dim, 1, { width: 2 })],
+  dTick: [new Poly(COL.dim, 1, { width: 2 }), new Poly(COL.dim, 1, { width: 2 })],
+  axis: new Poly(0x64748b, 1, { width: 1.4, dashed: true, dash: 0.02, gap: 0.014, opacity: 0.6 }),
+  lblU: makeLabel('', { color: '#0f172a', border: '#94a3b8', w: 0.17 }),
+  lblD: makeLabel('', { color: '#0f172a', border: '#94a3b8', w: 0.17 }),
+  lblV: makeLabel('', { color: '#065f46', border: '#6ee7b7', w: 0.21 }),
+  lblImg: makeLabel('', { color: '#7c2d12', border: '#fdba74', w: 0.23 }),
+  lblObj: makeLabel('烛焰（物）', { color: '#92400e', border: '#fcd34d', w: 0.15 }),
+  lblVirt: makeLabel('', { color: '#6b21a8', border: '#d8b4fe', w: 0.24 }),
+  lblGlass: makeLabel('', { color: '#1e40af', border: '#bfdbfe', w: 0.22 }),
+};
+// 虚像：一个半透明的烛焰
+const ghost = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTexSprite, transparent: true, depthWrite: false, depthTest: false, opacity: 0.5, blending: THREE.AdditiveBlending }));
+ghost.renderOrder = 9; ghost.visible = false; scene.add(ghost);
+const ghostBox = new Poly(COL.virt, 4, { width: 1.6, dashed: true, dash: 0.008, gap: 0.006, opacity: 0.9 });
+ghostBox.line.renderOrder = 10;
+
+/* ============================================================
+ * 7. 公式面板
+ * ============================================================ */
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#2563eb', title: '透镜成像公式', tex: String.raw`\dfrac{1}{f}=\dfrac{1}{u}+\dfrac{1}{v}\quad\Rightarrow\quad v=\dfrac{uf}{u-f}`,
+    note: 'u > f 时 v > 0，成实像（异侧、倒立）；u < f 时 v < 0，成虚像（同侧、正立）。',
+    live: (D) => isFinite(D.v) ? `u = ${cm(D.u)}，f = ${cm(D.feff)}\nv = ${cm(D.u)} × ${cm(D.feff)} ÷ (${cm(D.u)} − ${cm(D.feff)}) = ${D.v > 0 ? '' : '−'}${cm(D.vAbs)}` : `u = f = ${cm(D.feff)} → v → ∞，折射光平行，不成像` },
+  { id: 'f2', c: '#d97706', title: '放大率', tex: String.raw`m=\dfrac{h'}{h}=\left|\dfrac{v}{u}\right|`,
+    note: '像高与物高之比。|m| > 1 放大，= 1 等大，< 1 缩小。',
+    live: (D) => isFinite(D.m) ? `|m| = ${(D.vAbs * 100).toFixed(1)} ÷ ${(D.u * 100).toFixed(1)} = ${Math.abs(D.m).toFixed(2)}　像高 ${cm(D.imgH)}` : 'u = f 时像在无穷远' },
+  { id: 'f3', c: '#059669', title: '二倍焦距：测焦距', tex: String.raw`u=v=2f\quad\Rightarrow\quad f=\dfrac{u}{2}`,
+    note: '物在二倍焦距处，像也在二倍焦距处且等大——实验中常用这一组数据估测焦距。',
+    live: (D) => Math.abs(D.u - 2 * D.feff) < 5e-4 ? `当前 u = ${cm(D.u)} = 2f → f = ${cm(D.u / 2)} ✓` : `当前 u = ${cm(D.u)}，2f = ${cm(2 * D.feff)}` },
+  { id: 'f4', c: '#7c3aed', title: '屏上的弥散圆（为什么离焦会模糊）', tex: String.raw`r=a\left|1-\dfrac{d}{v}\right|`,
+    note: 'a 为透镜口径半径，d 为屏到透镜的距离。屏正好在像面（d = v）时 r = 0，像最清晰；偏离越远，光斑越大。',
+    live: (D) => `r = ${(APERTURE * 100).toFixed(1)} cm × |1 − ${(D.d * 100).toFixed(1)} ÷ ${isFinite(D.v) ? (Math.abs(D.v) * 100).toFixed(1) : '∞'}| = ${mm(D.r)}\n${D.sharp ? 'r < 1.5 mm → 清晰' : 'r ≥ 1.5 mm → 模糊'}` },
+  { id: 'f5', c: '#db2777', title: '屏上照度', tex: String.raw`E\propto\dfrac{1}{\pi r^{2}}`,
+    note: '光斑面积越大，单位面积分到的光越少——所以离焦时像既模糊又变暗；遮住一半透镜，r 不变而光量减半，像完整但变暗。（屏上亮度按真实照度的 0.15 次方压缩显示：清晰像与离焦光斑的照度相差可达 200 倍，不压缩则离焦光斑在暗室里看不见。）',
+    live: (D) => `r = ${mm(D.r)} → 相对照度 ${(Math.pow(APERTURE / Math.max(D.r, 0.0018), 2)).toFixed(2)}（以口径像为 1）` },
+  { id: 'f6', c: '#0891b2', title: '光路可逆', tex: String.raw`u\ \leftrightarrow\ v`,
+    note: '把蜡烛和光屏对调，物距与像距互换，光屏上仍能成清晰的像（放大与缩小互换）。',
+    live: (D) => isFinite(D.v) && D.v > 0 ? `对调后：u' = ${cm(D.vAbs)}，v' = ${cm(D.u)}` : '当前不成实像，对调无意义' },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}<div class="live" id="live-${f.id}"></div></div>`).join('');
+  katexReady.then((k) => {
+    if (!k) return;
+    for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留 TeX 源码 */ } }
+  });
+}
+function updateLive(D) {
+  for (const f of FORMULAS) { const el = $(`live-${f.id}`), txt = f.live(D); if (el.textContent !== txt) el.textContent = txt; }
+}
+
+/* ============================================================
+ * 8. 原理面板
+ * ============================================================ */
+$('tab-theory').innerHTML = `
+<h3>实验目的</h3>
+<p>探究物距、像距与像的性质（正倒、大小、虚实）之间的关系，归纳凸透镜成像规律。</p>
+<h3>器材与组装</h3>
+<ul>
+<li>光具座（带刻度）、蜡烛（或发光二极管"F"字光源）、凸透镜（焦距 10～20 cm）、光屏、打火机。</li>
+<li>凸透镜放在光具座中间；点燃蜡烛后调节，使<span class="k">烛焰中心、透镜光心、光屏中心在同一高度</span>，目的是让像成在光屏中央。</li>
+<li>在光具座上标出透镜两侧距光心为 <span class="k">f</span> 和 <span class="k">2f</span> 的位置。</li>
+<li>实验在<span class="k">较暗环境</span>中进行，像才明显；调高度时蜡烛要<span class="k">点燃</span>，才能判断像是否在屏中央。</li>
+</ul>
+<h3>探究步骤（五个位置）</h3>
+<ol>
+<li>u &gt; 2f：移动光屏找到最清晰的像，记录 u、v 与像的性质。</li>
+<li>u = 2f：同上。</li>
+<li>f &lt; u &lt; 2f：同上。</li>
+<li>u = f：移动光屏，观察屏上能否得到像。</li>
+<li>u &lt; f：移动光屏找不到像，改为从光屏一侧<span class="k">透过透镜</span>观察烛焰。</li>
+</ol>
+<h3>判断"像最清晰"的方法</h3>
+<p>光屏在某位置时，再向前或向后移动，像都会变模糊——该位置就是像最清晰的位置。不能只看"屏上有亮斑"。</p>
+<h3>成像规律</h3>
+<table><thead><tr><th>物距 u</th><th>像距 v</th><th>像的性质</th><th>应用</th></tr></thead><tbody>
+<tr><td>u &gt; 2f</td><td>f &lt; v &lt; 2f</td><td>倒立、缩小、实像</td><td>照相机</td></tr>
+<tr><td>u = 2f</td><td>v = 2f</td><td>倒立、等大、实像</td><td>测焦距</td></tr>
+<tr><td>f &lt; u &lt; 2f</td><td>v &gt; 2f</td><td>倒立、放大、实像</td><td>投影仪</td></tr>
+<tr><td>u = f</td><td>—</td><td>不成像（平行光）</td><td>平行光源</td></tr>
+<tr><td>u &lt; f</td><td>同侧，|v| &gt; u</td><td>正立、放大、虚像</td><td>放大镜</td></tr>
+</tbody></table>
+<p>记忆口诀：<span class="k">一倍焦距分虚实，二倍焦距分大小</span>；成实像时<span class="k">物近像远像变大</span>。</p>
+<h3>常考注意点</h3>
+<ul>
+<li><b>光屏上找不到像的原因</b>：①三者中心不在同一高度；②u ≤ f（成虚像或不成像）；③像距太大，超出光具座长度。</li>
+<li><b>蜡烛烧短</b>：烛焰下降，过光心的光线不变，像在屏上<b>向上</b>移动。调节方法：光屏上移 / 蜡烛上移 / 透镜下移。</li>
+<li><b>遮挡透镜</b>：遮住一半，像仍然完整，只是变暗；透镜上有污点或小虫，像上不会出现污点。</li>
+<li><b>加眼镜片</b>：近视镜（凹透镜）发散光线 → 像距变大，光屏远离透镜；远视镜（凸透镜）会聚光线 → 像距变小，光屏靠近透镜。</li>
+<li><b>换透镜</b>：透镜越厚（越凸），焦距越小，会聚能力越强，像成得越近。</li>
+<li><b>物屏对调</b>：根据光路可逆，对调后仍成清晰像，放大与缩小互换。</li>
+<li><b>u = f 时的光斑</b>：折射光平行，屏上只有圆形光斑。理想点光源时光斑大小不随屏距变化；真实烛焰是面光源，光斑会随屏距略微变大——本实验按面光源严格计算。</li>
+</ul>
+<h3>本模拟的模型假设</h3>
+<ul>
+<li>薄透镜近轴近似：成像位置与大小由 1/f = 1/u + 1/v 给出；透镜厚度只影响外观。</li>
+<li>屏上的光强分布按"物面亮度 ⊛ 弥散圆"逐像素计算，弥散圆半径 r = a·|1 − d/v|，照度 ∝ 1/(πr²)；忽略衍射，故极清晰时亮度有上限。</li>
+<li>眼镜片视为紧贴主透镜的薄透镜，等效焦距 1/f<sub>eff</sub> = 1/f + 1/f<sub>镜</sub>，并假设其口径足够大。</li>
+<li>烛焰是唯一发光体（蜡烛本体不发光）；实验室灯光只改变环境亮度与对比度。</li>
+</ul>`;
+
+/* ============================================================
+ * 9. 数据表与 CSV
+ * ============================================================ */
+function recordNow() {
+  const D = derive();
+  records.push({ n: records.length + 1, u: D.u, d: D.d, v: D.v, m: D.m, f: D.feff, nat: D.nat.text, app: D.nat.app, sharp: D.sharp, kind: D.nat.kind });
+  tableDirty = true; beep(880, 0.06);
+}
+function renderTable() {
+  const body = $('data-body');
+  if (!records.length) { body.innerHTML = '<div class="empty">把光屏移到像最清晰的位置后点击"记录数据"。<br>建议依次记录 u &gt; 2f、u = 2f、f &lt; u &lt; 2f、u = f、u &lt; f 五组。</div>'; return; }
+  const f2 = (x) => isFinite(x) ? (Math.abs(x) * 100).toFixed(1) : '∞';
+  body.innerHTML = '<table><thead><tr><th>序号</th><th>u/cm</th><th>v/cm</th><th>|m|</th><th>像的性质</th><th>清晰</th></tr></thead><tbody>' +
+    records.map((r) => `<tr class="${r.sharp ? 'sharp' : ''}"><td>${r.n}</td><td>${f2(r.u)}</td><td>${r.kind === 'none' ? '—' : f2(r.v)}</td><td>${isFinite(r.m) ? Math.abs(r.m).toFixed(2) : '—'}</td><td style="text-align:left">${r.nat}</td><td>${r.sharp ? '✓' : '✗'}</td></tr>`).join('') + '</tbody></table>';
+  // 自动结论
+  const groups = [['u > 2f', (r) => r.u > 2 * r.f + 5e-4], ['u = 2f', (r) => Math.abs(r.u - 2 * r.f) < 5e-4], ['f < u < 2f', (r) => r.u > r.f + 5e-4 && r.u < 2 * r.f - 5e-4], ['u = f', (r) => Math.abs(r.u - r.f) < 5e-4], ['u < f', (r) => r.u < r.f - 5e-4]];
+  const lines = groups.map(([name, test]) => { const rs = records.filter(test); return rs.length ? `<div><b>${name}</b>：${rs.length} 组 → ${[...new Set(rs.map((r) => r.nat))].join('；')}</div>` : ''; }).join('');
+  body.innerHTML += `<div class="summary"><b>由记录得出的结论</b>${lines || '<div>（记录中还没有落入五个典型位置的组）</div>'}</div>`;
+}
+$('btn-csv').addEventListener('click', () => {
+  if (!records.length) return;
+  const f2 = (x) => isFinite(x) ? (Math.abs(x) * 100).toFixed(1) : '';
+  const csv = '\uFEFF序号,物距u/cm,屏距d/cm,像距v/cm,放大率|m|,像的性质,应用,是否清晰\n' + records.map((r) => [r.n, f2(r.u), f2(r.d), r.kind === 'none' ? '' : f2(r.v), isFinite(r.m) ? Math.abs(r.m).toFixed(3) : '', r.nat, r.app, r.sharp ? '清晰' : '模糊'].join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = '凸透镜成像规律实验数据.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+/* ============================================================
+ * 10. 声音（Web Audio 合成）
+ * ============================================================ */
+let audioCtx = null, soundOn = true;
+function beep(freq = 660, dur = 0.08, type = 'sine') {
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = 0.06;
+    o.connect(g); g.connect(audioCtx.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.stop(audioCtx.currentTime + dur + 0.02);
+  } catch (e) { /* 声音失败不影响实验 */ }
+}
+$('btn-sound').addEventListener('click', () => { soundOn = !soundOn; $('btn-sound').classList.toggle('on', soundOn); });
+
+/* ============================================================
+ * 11. 交互：参数、环节、视角、拖拽
+ * ============================================================ */
+const ui = { f: $('p-f'), u: $('p-u'), d: $('p-d'), xl: $('p-xl'), hc: $('p-hc'), burn: $('burn'), speed: $('speed'), play: $('btn-play') };
+
+function limits() {
+  const objSide = sim.xc <= sim.xl ? -1 : 1;
+  const maxU = objSide < 0 ? sim.xl : RAIL_LEN - sim.xl;
+  const maxD = objSide < 0 ? RAIL_LEN - sim.xl : sim.xl;
+  return { objSide, maxU, maxD };
+}
+function clampPositions() {
+  // 透镜在中间，蜡烛与光屏分居两侧，最小间距 3 cm
+  sim.xl = clamp(sim.xl, 0.2, 0.8);
+  const objSide = sim.xc <= sim.xl ? -1 : 1;
+  if (objSide < 0) { sim.xc = clamp(sim.xc, 0, sim.xl - 0.03); sim.xs = clamp(sim.xs, sim.xl + 0.03, RAIL_LEN); }
+  else { sim.xc = clamp(sim.xc, sim.xl + 0.03, RAIL_LEN); sim.xs = clamp(sim.xs, 0, sim.xl - 0.03); }
+}
+function setCandleU(u) { const { objSide } = limits(); sim.xc = sim.xl + objSide * u; clampPositions(); }
+function setScreenD(d) { const { objSide } = limits(); sim.xs = sim.xl - objSide * d; clampPositions(); }
+function autoFocus() {
+  const D = derive();
+  if (D.nat.kind !== 'real') { flashTip(D.nat.kind === 'none' ? 'u = f 时折射光平行，光屏上得不到像' : 'u < f 时成虚像，光屏承接不到'); return; }
+  if (D.outOfRail) { flashTip('像距 ' + cm(D.vAbs) + ' 超出光具座可用长度，光屏够不到像'); return; }
+  setScreenD(D.v); beep(990, 0.07);
+}
+function swapObjectScreen() {
+  const D = derive();
+  const objSide = D.objSide;
+  sim.xc = sim.xl - objSide * D.d;   // 蜡烛换到光屏一侧，距离取原屏距
+  sim.xs = sim.xl + objSide * D.u;   // 光屏换到蜡烛一侧，距离取原物距
+  clampPositions(); beep(520, 0.07);
+}
+function resetAll() {
+  sim.f = 0.10; sim.xc = 0.20; sim.xl = 0.50; sim.xs = 0.65; sim.hc = HC0; sim.burn = 0;
+  sim.block = 0; sim.glass = 0; sim.lit = 1; sim.room = 0; sim.playing = false; sim.station = null;
+  lensDirty = true; syncChips(); updatePlayBtn();
+}
+let flashMsg = '', flashT = 0;
+function flashTip(msg) { flashMsg = msg; flashT = 2.6; }
+
+function syncChips() {
+  document.querySelectorAll('#chips-lit button').forEach((b) => b.classList.toggle('active', +b.dataset.v === sim.lit));
+  document.querySelectorAll('#chips-block button').forEach((b) => b.classList.toggle('active', +b.dataset.v === sim.block));
+  document.querySelectorAll('#chips-glass button').forEach((b) => b.classList.toggle('active', +b.dataset.v === sim.glass));
+  document.querySelectorAll('#chips-room button').forEach((b) => b.classList.toggle('active', +b.dataset.v === sim.room));
+  document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('active', b.dataset.mode === sim.mode));
+  $('stations').hidden = sim.mode !== 'station';
+  document.querySelectorAll('#stations button').forEach((b) => b.classList.toggle('active', sim.station === +b.dataset.st));
+  $('modebox').innerHTML = MODE_TEXT[sim.mode] || '';
+}
+const MODE_TEXT = {
+  free: '<b>自由探究</b>：拖动蜡烛、透镜或光屏（也可直接在 3D 场景里拖滑块），观察光屏上像的大小、正倒、虚实怎样变化。',
+  station: '<b>逐站探究</b>：按 u &gt; 2f → u = 2f → f &lt; u &lt; 2f → u = f → u &lt; f 依次做。每一站先移动光屏找到最清晰的像，再点"记录数据"。',
+  block: '<b>遮挡透镜</b>：用黑纸板遮住透镜的一半。像还完整吗？亮度怎样变？为什么？',
+  glass: '<b>加眼镜片</b>：在蜡烛与透镜之间紧贴透镜加一片眼镜。像距怎么变？光屏要向哪边移动？',
+  swap: '<b>光路可逆</b>：把蜡烛和光屏对调，光屏上还能成清晰的像吗？像的大小怎么变？',
+  burn: '<b>蜡烛烧短</b>：点燃蜡烛让它慢慢烧短（底部时间轴），光屏上的像向哪边移动？怎样调节让像回到中央？',
+};
+document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => {
+  sim.mode = b.dataset.mode; sim.station = null;
+  if (sim.mode === 'block' && !sim.block) sim.block = 1;
+  if (sim.mode === 'block' && sim.block === 0) sim.block = 1;
+  if (sim.mode === 'glass' && !sim.glass) sim.glass = 1;
+  if (sim.mode === 'swap') swapObjectScreen();
+  if (sim.mode === 'burn') { sim.playing = true; updatePlayBtn(); }
+  syncChips();
+}));
+document.querySelectorAll('#stations button').forEach((b) => b.addEventListener('click', () => {
+  sim.station = +b.dataset.st; setCandleU(sim.station * sim.f); syncChips(); beep(700, 0.05);
+}));
+for (const [id, key] of [['chips-lit', 'lit'], ['chips-block', 'block'], ['chips-glass', 'glass'], ['chips-room', 'room']]) {
+  $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; sim[key] = +b.dataset.v; syncChips(); beep(600, 0.04); });
+}
+ui.f.addEventListener('input', () => { sim.f = +ui.f.value / 100; lensDirty = true; });
+ui.u.addEventListener('input', () => { setCandleU(+ui.u.value / 100); });
+ui.d.addEventListener('input', () => { setScreenD(+ui.d.value / 100); });
+ui.xl.addEventListener('input', () => { sim.xl = +ui.xl.value / 100; clampPositions(); });
+ui.hc.addEventListener('input', () => { sim.hc = +ui.hc.value / 100; sim.burn = clamp((HC0 - sim.hc) / (HC0 - HC1), 0, 1); });
+ui.speed.addEventListener('change', () => { sim.speed = +ui.speed.value; });
+for (const [id, key] of [['show-rays', 'rays'], ['show-base', 'base'], ['show-dims', 'dims'], ['show-marks', 'marks'], ['show-virtual', 'virtual']]) {
+  $(id).addEventListener('change', (e) => { show[key] = e.target.checked; });
+}
+$('btn-focus').addEventListener('click', autoFocus);
+$('btn-swap').addEventListener('click', swapObjectScreen);
+$('btn-record').addEventListener('click', recordNow);
+$('btn-rec2').addEventListener('click', recordNow);
+$('btn-clear').addEventListener('click', () => { records.length = 0; tableDirty = true; });
+$('btn-reset').addEventListener('click', () => { resetAll(); beep(440, 0.06); });
+
+// —— 蜡烛燃烧时间轴 ——
+function updatePlayBtn() { ui.play.classList.toggle('paused', sim.playing); ui.play.textContent = sim.playing ? '暂停燃烧' : (sim.burn >= 1 ? '重新点燃' : '开始燃烧'); }
+function togglePlay() { if (sim.playing) sim.playing = false; else { if (sim.burn >= 1) sim.burn = 0; sim.playing = true; } updatePlayBtn(); }
+function stepBurn() { sim.burn = clamp(sim.burn + 0.002 / (HC0 - HC1), 0, 1); sim.hc = HC0 - sim.burn * (HC0 - HC1); updatePlayBtn(); }
+ui.play.addEventListener('click', togglePlay);
+$('btn-step').addEventListener('click', stepBurn);
+$('btn-burnreset').addEventListener('click', () => { sim.burn = 0; sim.hc = HC0; sim.playing = false; updatePlayBtn(); });
+ui.burn.addEventListener('input', () => { sim.burn = +ui.burn.value / 1000; sim.hc = HC0 - sim.burn * (HC0 - HC1); });
+function tickBurn(dt) {
+  if (!sim.playing) return;
+  sim.burn = Math.min(1, sim.burn + dt * sim.speed / 45);
+  sim.hc = HC0 - sim.burn * (HC0 - HC1);
+  if (sim.burn >= 1) { sim.playing = false; updatePlayBtn(); }
+}
+
+// —— 视角 ——
+const CAMS = { oblique: { p: [0.08, 0.36, 1.02], t: [0.5, 0.15, 0] }, front: { p: [0.5, 0.16, 1.38], t: [0.5, 0.15, 0] }, top: { p: [0.5, 1.45, 0.3], t: [0.5, 0.05, 0] } };
+let camAnim = null;
+function camPose(name) {
+  const D = derive();
+  let c = CAMS[name];
+  if (name === 'screen') { const dd = clamp(D.d * 0.85, 0.1, 0.26); c = { p: [sim.xs - D.imgSide * dd, AX + 0.025, 0.12], t: [sim.xs, AX, 0] }; }
+  if (name === 'observer') c = { p: [sim.xl + D.imgSide * 0.24, AX + 0.012, 0.03], t: [sim.xl - D.imgSide * 0.12, AX, 0] };
+  const q = new THREE.Vector3(...c.t), p = new THREE.Vector3(...c.p);
+  p.sub(q).multiplyScalar(Math.max(1, 0.85 / camera.aspect)).add(q);
+  return { p, q };
+}
+function setCam(name) {
+  sim.cam = name;
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+canvas.addEventListener('pointerdown', () => { camAnim = null; });
+
+// —— 3D 拖拽滑块 ——
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -RAIL_TOP);
+const hitPt = new THREE.Vector3();
+let dragKey = null, dragOff = 0, dragSide = -1;
+function pickKey(e) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hits = ray.intersectObjects([parts.candle, parts.lens, parts.screen], true);
+  if (!hits.length) return null;
+  let o = hits[0].object; while (o && !o.userData.key) o = o.parent;
+  if (!o) return null;
+  if (!ray.ray.intersectPlane(dragPlane, hitPt)) return null;
+  return { key: o.userData.key, off: sim[o.userData.key] - hitPt.x };
+}
+canvas.addEventListener('pointerdown', (e) => {
+  const k = pickKey(e); if (!k) return;
+  dragKey = k.key; dragOff = k.off; dragSide = sim.xc <= sim.xl ? -1 : 1; controls.enabled = false; camAnim = null; canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!dragKey) { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); canvas.style.cursor = ray.intersectObjects([parts.candle, parts.lens, parts.screen], true).length ? 'grab' : 'default'; return; }
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  if (!ray.ray.intersectPlane(dragPlane, hitPt)) return;
+  const before = sim[dragKey];
+  sim[dragKey] = hitPt.x + dragOff;
+  // 蜡烛与光屏不能越过透镜（否则光屏会挡住物光）
+  if (dragKey === 'xc') sim.xc = dragSide < 0 ? Math.min(sim.xc, sim.xl - 0.03) : Math.max(sim.xc, sim.xl + 0.03);
+  if (dragKey === 'xs') sim.xs = dragSide < 0 ? Math.max(sim.xs, sim.xl + 0.03) : Math.min(sim.xs, sim.xl - 0.03);
+  clampPositions();
+  if (sim[dragKey] !== before) canvas.style.cursor = 'grabbing';
+});
+const endDrag = (e) => { if (dragKey) { dragKey = null; controls.enabled = true; try { canvas.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ } } };
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'r' || e.key === 'R') { sim.burn = 0; sim.hc = HC0; sim.playing = false; updatePlayBtn(); }
+  else if (e.key === 'f' || e.key === 'F') autoFocus();
+  else if (e.key === 'd' || e.key === 'D') recordNow();
+});
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  for (const name of ['formula', 'data', 'theory']) $(`tab-${name}`).hidden = name !== b.dataset.tab;
+});
+
+// —— 面板显隐 / 演示模式 ——
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present); $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true];
+$('btn-left').addEventListener('click', () => setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')));
+$('btn-right').addEventListener('click', () => setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')));
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+// 断点：<1000px 面板改为抽屉（默认收起）；<1180px 只留左栏；其余两栏全开
+const bpOf = (w) => (w < 1000 ? 0 : w < 1180 ? 1 : 2);
+let bp = bpOf(window.innerWidth);
+const applyBp = () => { setPanels(bp >= 1, bp === 2); panelMemo = [bp >= 1, bp === 2]; };
+applyBp();
+addEventListener('resize', () => { const b = bpOf(window.innerWidth); if (b !== bp) { bp = b; applyBp(); } });
+
+/* ============================================================
+ * 12. 场景同步：把状态画到场景
+ * ============================================================ */
+let lensDirty = true, tableDirty = true, liveClock = 0, clock = 0, flicker = 1;
+function renderState(D) {
+  const { objSide, imgSide } = D;
+  // —— 蜡烛 ——
+  parts.candle.position.x = sim.xc;
+  const hc = sim.hc, topY = CANDLE_BASE + hc;
+  parts.wax.scale.y = hc; parts.wax.position.y = CANDLE_BASE + hc / 2;
+  parts.waxTop.position.y = topY;
+  parts.wick.position.y = topY + 0.004;
+  parts.ember.position.y = topY + 0.0078; parts.ember.visible = !!sim.lit;
+  const wob = Math.sin(clock * 9.1) * 0.0012 + Math.sin(clock * 23.7) * 0.0006;
+  parts.flame.position.set(wob, topY + FLAME_OFF, 0);
+  parts.flame.scale.set(2 * OBJ_HALF * (1 + Math.sin(clock * 13.3) * 0.03), 2 * OBJ_HALF * (1 + Math.sin(clock * 7.7 + 1) * 0.05), 1);
+  parts.glow.position.set(0, topY + FLAME_OFF, 0);
+  parts.flame.visible = parts.glow.visible = !!sim.lit;
+  M.wax.emissiveIntensity = sim.lit ? 0.55 * flicker : 0;
+  parts.candleLight.position.set(0, topY + FLAME_OFF, 0);
+  parts.candleLight.intensity = sim.lit ? 0.18 * flicker : 0;
+
+  // —— 透镜 ——
+  parts.lens.position.x = sim.xl;
+  if (lensDirty) {
+    parts.lensMesh.geometry.dispose();
+    parts.lensMesh.geometry = lensGeometry(LENS_R, sim.f, false);
+    parts.specLens.geometry.dispose();
+    parts.specLens.geometry = lensGeometry(0.022, F_GLASS, sim.glass === 1);
+    lensDirty = false;
+  }
+  parts.spec.visible = sim.glass !== 0;
+  parts.spec.position.set(sim.xl + objSide * 0.034, 0, 0);
+
+  // —— 光屏 ——
+  parts.screen.position.x = sim.xs;
+  parts.screen.rotation.y = imgSide > 0 ? 0 : Math.PI;      // 承接像的一面永远朝向透镜
+  parts.screen.visible = sim.cam !== 'observer';
+  parts.imgPlane.visible = sim.cam !== 'observer';
+
+  // —— 遮光板 ——
+  parts.card.visible = sim.block !== 0;
+  if (sim.block) {
+    const up = sim.block === 1;
+    parts.card.position.set(sim.xl + objSide * 0.014, AX + (up ? 0.029 : -0.029), 0);
+    parts.card.rotation.y = objSide < 0 ? 0 : Math.PI;   // 卡子朝向透镜一侧
+  }
+
+  // —— F / 2F 标记 ——
+  for (const mk of parts.marks) {
+    mk.tag.visible = show.marks;
+    mk.tag.position.x = sim.xl + mk.s * mk.k * D.feff;
+    mk.tag.material.emissiveIntensity = sim.room ? 0.05 : 0.3;
+  }
+
+  // —— 光轴 ——
+  ov.axis.set([[sim.xl - 0.45, AX, 0], [sim.xl + 0.45, AX, 0]]);
+  ov.axis.line.visible = show.dims;
+
+  // —— 尺寸标注 ——
+  const yD = AX + 0.125;
+  if (show.dims) {
+    const xa = Math.min(sim.xc, sim.xl), xb = Math.max(sim.xc, sim.xl);
+    ov.uLine.set([[xa, yD, 0], [xb, yD, 0]]);
+    ov.uTick[0].set([[xa, yD - 0.008, 0], [xa, yD + 0.008, 0]]); ov.uTick[1].set([[xb, yD - 0.008, 0], [xb, yD + 0.008, 0]]);
+    ov.lblU.userData.set('u = ' + cm(D.u)); ov.lblU.position.set((xa + xb) / 2, yD - 0.03, 0);   // 放在尺寸线下方，避免与 d 标签、像的性质标签重叠
+    const xc2 = Math.min(sim.xl, sim.xs), xd2 = Math.max(sim.xl, sim.xs);
+    ov.dLine.set([[xc2, yD, 0], [xd2, yD, 0]]);
+    ov.dTick[0].set([[xc2, yD - 0.008, 0], [xc2, yD + 0.008, 0]]); ov.dTick[1].set([[xd2, yD - 0.008, 0], [xd2, yD + 0.008, 0]]);
+    ov.lblD.userData.set('d = ' + cm(D.d)); ov.lblD.position.set((xc2 + xd2) / 2, yD + 0.028, 0);
+    if (D.nat.kind === 'real' && Math.abs(D.v - D.d) > 0.002) {
+      const xv = sim.xl + imgSide * D.v;
+      ov.vLine.set([[sim.xl, yD + 0.06, 0], [xv, yD + 0.06, 0]]);
+      ov.lblV.userData.set('像距 v = ' + cm(D.v)); ov.lblV.position.set((sim.xl + xv) / 2, yD + 0.09, 0);
+    } else { ov.vLine.hide(); ov.lblV.userData.set(''); }
+  } else { ov.uLine.hide(); ov.dLine.hide(); ov.vLine.hide(); ov.uTick.forEach((t) => t.hide()); ov.dTick.forEach((t) => t.hide()); ov.lblU.userData.set(''); ov.lblD.userData.set(''); ov.lblV.userData.set(''); }
+
+  // —— 三条特殊光线 ——
+  const objPts = [{ y: D.off + FLAME_H / 2, col: COL.tip }];
+  if (show.base) objPts.push({ y: D.off - FLAME_H / 2, col: COL.base });
+  ov.rays.forEach((set, pi) => {
+    const active = show.rays && sim.lit && pi < objPts.length;   // 蜡烛熄灭时不画光线
+    const yo = active ? objPts[pi].y : 0;
+    set.forEach((r) => {
+      const c = objPts[pi] ? objPts[pi].col : 0xffffff;
+      r.main.mat.color.setHex(c); r.glow.mat.color.setHex(c); r.ext.mat.color.setHex(c);
+      r.core.mat.color.setHex(c).lerp(WHITE, 0.72);      // 亮芯：光线本身的颜色提亮，像一束光
+      r.main.hide(); r.glow.hide(); r.core.hide(); r.ext.hide();
+    });
+    if (!active) return;
+    const f = D.feff, u = D.u, d = D.d, v = D.v;
+    const X = (xi) => sim.xl + imgSide * xi, Y = (y) => AX + y;
+    const xEnd = d;                                       // 折射光走到光屏为止
+    const rays = [
+      { yLens: yo, slope: (xi) => -yo / f },               // 平行于主光轴 → 过焦点
+      { yLens: 0, slope: (xi) => -yo / u },                // 过光心 → 不偏折
+      { yLens: yo * f / (f - u), slope: () => 0 },         // 过焦点 → 平行主光轴
+    ];
+    rays.forEach((rr, ri) => {
+      if (Math.abs(rr.yLens) > APERTURE + 0.012) { return; }   // 这条光线打不到透镜口径内
+      const yEnd = rr.yLens + rr.slope() * xEnd;
+      const pts = [[X(-u), Y(yo), 0], [X(0), Y(rr.yLens), 0], [X(xEnd), Y(yEnd), 0]];
+      set[ri].main.set(pts); set[ri].glow.set(pts); set[ri].core.set(pts);
+      // 像点位置
+      if (isFinite(v)) {
+        if (v > 0 && d < v) {                              // 光屏在像前：虚线延长到像点
+          const yImg = -v * yo / u; set[ri].ext.set([[X(d), Y(yEnd), 0], [X(v), Y(yImg), 0]]);
+        } else if (v < 0) {                                // 虚像：折射光反向延长线交于虚像点
+          const yImg = -v * yo / u; set[ri].ext.set([[X(0), Y(rr.yLens), 0], [X(v), Y(yImg), 0]]);
+        }
+      }
+    });
+  });
+
+  // —— 虚像 ——
+  const isVirt = D.nat.kind === 'virtual' && show.virtual;
+  ghost.visible = isVirt; ghostBox.line.visible = isVirt;
+  if (isVirt) {
+    const xv = sim.xl + imgSide * D.v;                    // v < 0 → 物同侧
+    const gh = 2 * OBJ_HALF * Math.abs(D.m);
+    ghost.position.set(xv, AX + D.imgOff, 0); ghost.scale.set(gh, gh, 1);
+    ghost.material.opacity = sim.cam === 'observer' ? 0.85 : 0.42;
+    const hw = gh * 0.36, hh = gh * 0.56;
+    ghostBox.set([[xv, AX + D.imgOff - hh, 0], [xv + hw, AX + D.imgOff - hh, 0], [xv + hw, AX + D.imgOff + hh, 0], [xv - hw, AX + D.imgOff + hh, 0], [xv - hw, AX + D.imgOff - hh, 0]]);
+    ov.lblVirt.userData.set('虚像：正立、放大（|m| = ' + Math.abs(D.m).toFixed(2) + '）');
+    ov.lblVirt.position.set(xv, AX + D.imgOff + hh + 0.03, 0);
+  } else ov.lblVirt.userData.set('');
+
+  // —— 其他标签 ——
+  ov.lblObj.position.set(sim.xc, AX + D.off + FLAME_H / 2 + 0.028, 0);
+  const topView = sim.cam === 'top';           // 俯视时各标签的竖直位置被压扁，会互相遮挡，只留尺寸标注
+  ov.lblObj.visible = show.dims && !topView;
+  if (topView) ov.lblImg.userData.set('');
+  else if (D.nat.kind === 'real') {
+    ov.lblImg.userData.set(D.sharp ? D.nat.text + '（清晰）' : D.nat.text + '（模糊）');
+    ov.lblImg.position.set(sim.xs, AX + SCREEN / 2 + 0.024, 0);
+  } else if (D.nat.kind === 'none') { ov.lblImg.userData.set('屏上只有圆形光斑（不成像）'); ov.lblImg.position.set(sim.xs, AX + SCREEN / 2 + 0.024, 0); }
+  else { ov.lblImg.userData.set('光屏上承接不到像'); ov.lblImg.position.set(sim.xs, AX + SCREEN / 2 + 0.024, 0); }
+  ov.lblGlass.userData.set(sim.glass === 1 ? '近视镜（凹透镜，f = −30 cm）' : sim.glass === 2 ? '远视镜（凸透镜，f = +30 cm）' : '');
+  ov.lblGlass.position.set(sim.xl + objSide * 0.034, AX + 0.06, 0);
+
+  // —— 屏上成像着色器 ——
+  const U = rtMat.uniforms;
+  U.uU.value = D.u; U.uD.value = D.d; U.uV.value = isFinite(D.v) ? D.v : 1e9;
+  U.uCenter.value.set(D.off, 0);
+  U.uBlock.value = sim.block;
+  U.uGain.value = sim.lit ? 0.30 : 0;
+  renderScreenImage([D.u, D.d, isFinite(D.v) ? D.v : 1e9, D.off, sim.block, sim.lit ? 1 : 0].map((x) => x.toFixed(5)).join('|'));
+  parts.imgPlane.material.color.setScalar(sim.lit ? flicker : 1);   // 烛焰闪烁只调制亮度，不必重算成像
+
+  // —— 灯光环境 ——
+  const room = sim.room ? 1 : 0;
+  scene.environmentIntensity = room ? 0.6 : 0.22;
+  key.intensity = room ? 2.2 : 0.35;
+  scene.background.setHex(room ? 0xcfd6de : 0x0b0e14);
+  parts.wall.material.color.setHex(room ? 0xffffff : 0x8b93a0);
+  parts.board.material.color.setHex(room ? 0xe2e2dc : 0xb8b8b2);   // 暗室里光屏只被烛光和环境微光照亮，底色更暗，像的明暗层次才分得开
+
+  // —— HUD 与滑块 ——
+  $('hud-u').textContent = cm(D.u); $('hud-d').textContent = cm(D.d);
+  $('hud-v').textContent = D.nat.kind === 'none' ? '∞' : (D.v > 0 ? '' : '−') + cm(D.vAbs);
+  $('hud-m').textContent = isFinite(D.m) ? Math.abs(D.m).toFixed(2) : '—';
+  $('hud-nat').textContent = D.nat.text;
+  const sharpEl = $('hud-sharp');
+  let st, cls = '';
+  if (!sim.lit) { st = '蜡烛未点燃'; cls = 'bad'; }
+  else if (D.nat.kind === 'real') { st = D.sharp ? '清晰' : (D.r < 0.004 ? '较清晰' : '模糊'); cls = D.sharp ? 'good' : (D.r < 0.004 ? '' : 'bad'); }
+  else if (D.nat.kind === 'none') { st = '圆形光斑'; }
+  else { st = '无像（虚像）'; cls = 'bad'; }
+  sharpEl.textContent = st; sharpEl.className = cls;
+
+  const L = limits();
+  if (document.activeElement !== ui.u) { ui.u.max = (L.maxU * 100).toFixed(1); ui.u.value = (D.u * 100).toFixed(1); }
+  if (document.activeElement !== ui.d) { ui.d.max = (L.maxD * 100).toFixed(1); ui.d.value = (D.d * 100).toFixed(1); }
+  if (document.activeElement !== ui.xl) ui.xl.value = (sim.xl * 100).toFixed(1);
+  if (document.activeElement !== ui.hc) ui.hc.value = (sim.hc * 100).toFixed(1);
+  if (document.activeElement !== ui.f) ui.f.value = (sim.f * 100).toFixed(1);
+  $('p-f-out').textContent = cm(sim.f); $('p-u-out').textContent = cm(D.u); $('p-d-out').textContent = cm(D.d);
+  $('p-xl-out').textContent = cm(sim.xl); $('p-hc-out').textContent = cm(sim.hc);
+  $('p-u-lim').textContent = '范围 3.0 ～ ' + cm(L.maxU) + '（受光具座长度限制）';
+  $('p-d-lim').textContent = '范围 3.0 ～ ' + cm(L.maxD) + '（受光具座长度限制）';
+  ui.burn.value = Math.round(sim.burn * 1000);
+  $('burn-now').textContent = ((HC0 - sim.hc) * 1000).toFixed(1);
+  $('burn-h').textContent = (D.flameY * 100).toFixed(1);
+
+  // —— 顶部提示 ——
+  $('mode-tip').innerHTML = tipText(D);
+  // 标签按相机距离缩放，保证在特写视角下也不会糊满画面
+  for (const [s, w] of LABEL_W) { if (!s.visible) continue; const dist = camera.position.distanceTo(s.position); const k = Math.min(clamp(dist / 1.25, 0.3, 1.35), 0.3 * dist / w); s.scale.set(w * k, w * k / 4, 1); }
+  return D;
+}
+
+function tipText(D) {
+  if (flashT > 0 && flashMsg) return `<span class="warn">${flashMsg}</span>`;
+  if (!sim.lit) return '蜡烛已熄灭：<b>调节高度时必须点燃蜡烛</b>，否则无法判断像是否在光屏中央。';
+  if (sim.mode === 'station') {
+    const map = { 3: 'u &gt; 2f：把光屏移到 f 与 2f 之间寻找最清晰的像 → 倒立、缩小的实像（照相机）', 2: 'u = 2f：光屏移到 2f 处 → 倒立、等大的实像，此时 f = u/2', 1.5: 'f &lt; u &lt; 2f：光屏移到 2f 以外 → 倒立、放大的实像（投影仪）', 1: 'u = f：无论怎样移动光屏都得不到像，只有圆形光斑', 0.6: 'u &lt; f：光屏上找不到像，点"透过透镜观察"看正立、放大的虚像（放大镜）' };
+    if (sim.station) return `<b>第 ${['3', '2', '1.5', '1', '0.6'].indexOf(String(sim.station)) + 1} 站</b>　${map[sim.station]}`;
+    return '逐站探究：先点上面的一站，再移动光屏找最清晰的像。';
+  }
+  if (D.nat.kind === 'none') return 'u = f：折射光平行，<b>不成像</b>，屏上只有圆形光斑（理想点光源时大小不变）。';
+  if (D.nat.kind === 'virtual') return `u &lt; f：光屏上<b>承接不到像</b>；请点"透过透镜观察"看正立、放大的虚像（|m| = ${Math.abs(D.m).toFixed(2)}）。`;
+  if (D.outOfRail) return `<span class="warn">像距 v = ${cm(D.vAbs)} 超出光具座可用长度（最多 ${cm(D.reach)}），光屏够不到像。</span>`;
+  if (D.sharp) return `<span class="ok">光屏上成<b>${D.nat.text}</b>，v = ${cm(D.v)}，|m| = ${Math.abs(D.m).toFixed(2)}${D.offScreen ? '；像偏出光屏，调节蜡烛高度' : ''}</span>`;
+  if (D.offScreen) return '像太大或偏出光屏范围：把蜡烛移远一些，或调节蜡烛高度。';
+  return `屏距 d = ${cm(D.d)}，理论像距 v = ${cm(D.v)}：移动光屏使 d = v，像才最清晰。`;
+}
+
+/* ============================================================
+ * 13. 主循环
+ * ============================================================ */
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, perfWarm = 0, perfBuf = [], perfSlow = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dtReal = Math.min(0.05, dtRaw); last = now;
+  clock += dtReal;
+  if (flashT > 0) flashT -= dtReal;
+  flicker = 1 + Math.sin(clock * 11.3) * 0.05 + Math.sin(clock * 27.1 + 0.7) * 0.035;
+  tickBurn(dtReal);
+  const D = renderState(derive());
+  liveClock += dtReal;
+  if (liveClock > 0.1) { liveClock = 0; updateLive(D); }
+  if (tableDirty) { tableDirty = false; renderTable(); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  mirrorClock += dtReal;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(D); }
+  adaptQuality(dtRaw);
+}
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low'; Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(dprNow());
+    makeRT(); resize(); perfWarm = 1.5; perfSlow = 0;
+  }
+}
+function mirrorState(D) {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3);
+  document.documentElement.dataset.lab = JSON.stringify({
+    mode: sim.mode, cam: sim.cam, lit: sim.lit, room: sim.room, block: sim.block, glass: sim.glass, burn: r3(sim.burn), playing: sim.playing,
+    f: r3(sim.f), feff: r3(D.feff), xc: r3(sim.xc), xl: r3(sim.xl), xs: r3(sim.xs), hc: r3(sim.hc),
+    u: r3(D.u), d: r3(D.d), v: isFinite(D.v) ? r3(D.v) : 'inf', m: isFinite(D.m) ? r3(D.m) : 'inf', r: r3(D.r),
+    nature: D.nat.text, sharp: D.sharp, records: records.length,
+    camPos: camera.position.toArray().map(r3), aspect: r3(camera.aspect), buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight],
+    rt: [(useFine ? rt : rtFast).width, (useFine ? rt : rtFast).height], samples: useFine ? Q.samples : Q.samplesFast, fine: useFine, frames: frameNo, errs: window.__errs.length, quality: qLevel,
+  });
+}
+
+/* ============================================================
+ * 14. 启动
+ * ============================================================ */
+function bootPose() { resize(); const { p, q } = camPose(sim.cam); camera.position.copy(p); controls.target.copy(q); }
+buildScene();
+makeRT();
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+buildFormulas();
+syncChips();
+updatePlayBtn();
+renderState(derive());
+updateLive(derive());
+renderTable();
+requestAnimationFrame(frame);
+window.__lab = { sim, show, derive, camera, controls, renderer, scene, THREE, rtMat };
+</script>
+  <script src="../../../assets/student-lab-mobile.js"></script>
+</body>
+</html>

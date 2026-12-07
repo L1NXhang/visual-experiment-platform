@@ -1,0 +1,1286 @@
+<!doctype html>
+<!-- Source: https://github.com/yulia02221/projectile-motion-3d @ d44e95f0 (2026-12-07); local dependencies bundled and portal return link added. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探究水沸腾时温度变化的特点 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath d='M12 4c2 3 4 5 4 8a4 4 0 0 1-8 0c0-3 2-5 4-8z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;grid-template-columns:312px minmax(0,1fr) 372px;grid-template-rows:56px minmax(0,1fr) 72px;position:fixed;inset:0;overflow:hidden;container-type:inline-size;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 372px}
+#app.no-right{grid-template-columns:312px minmax(0,1fr) 0}
+#app.boot{transition:none}
+#app.no-left #left,#app.no-right #right{display:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.badge.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{margin-bottom:11px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row .lim{font-size:11.5px;color:#b45309;margin-top:1px}
+.row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:10px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;max-width:100%;min-width:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.derive{font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:9px;padding:8px 10px;line-height:1.6;font-variant-numeric:tabular-nums}
+.derive b{color:var(--accent)}
+.ops{display:flex;gap:8px;flex-wrap:wrap}
+.ops button{flex:1 1 auto;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;font-size:13px;font-weight:600;color:#334155}
+.ops button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.ops button:disabled{opacity:.45;cursor:not-allowed}
+#steps{list-style:none;margin:0;padding:0;font-size:12.5px}
+#steps li{padding:6px 8px;border-radius:8px;margin-bottom:4px;color:#64748b;background:#f8fafc}
+#steps li.done{color:#047857;background:#ecfdf5}
+#steps li.cur{color:#0f172a;background:var(--accent-soft);border:1px solid #b7cdf9}
+#steps li b{display:flex;align-items:center;gap:7px;font-weight:600}
+#steps li b i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e2e8f0;color:#475569;font-size:11.5px;flex:0 0 auto}
+#steps li.cur b i{background:var(--accent);color:#fff}
+#steps li.done b i{background:#10b981;color:#fff}
+#steps li span{display:block;margin:3px 0 0 27px;font-size:12px;line-height:1.45}
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#topbar{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;z-index:3;pointer-events:none}
+#topbar>*{pointer-events:auto}
+#mode-tip{flex:1 1 240px;min-width:0;max-width:760px;background:#0f172acc;color:#fff;font-size:13px;padding:7px 14px;border-radius:14px;text-align:center;line-height:1.45}
+#op-tip{position:absolute;right:12px;bottom:76px;font-size:12px;color:#334155;background:#ffffffcc;border-radius:9px;padding:5px 9px;z-index:2;max-width:260px;line-height:1.45}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 84px;min-width:80px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px;overflow:hidden}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:520px){#hud .cell{flex:1 1 62px;min-width:60px;padding:0 5px}#hud .cell b{font-size:12.5px}#hud .cell span{font-size:10px}}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 13px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;color:#475569}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 5px;border-bottom:1px solid #eef2f6;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+tr.avg td{font-weight:700;background:#f8fafc}
+.empty{color:var(--muted);font-size:12.5px;padding:16px 4px;text-align:center}
+.note{font-size:12px;color:#475569;margin:8px 0 0;line-height:1.55}
+.note b{color:#0f172a}
+#thermo{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px}
+#fx{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#475569;margin:8px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.principle h3{font-size:13.5px;margin:12px 0 4px}
+.principle h3:first-child{margin-top:0}
+.principle p,.principle li{font-size:12.5px;color:#334155;margin:4px 0}
+.principle ul{margin:4px 0;padding-left:18px}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;min-width:118px}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;color:#334155}
+.ibtn:disabled{opacity:.45;cursor:not-allowed}
+.timeline{flex:1;min-width:120px}
+.tl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.speed{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+@container (max-width:1040px){.badge{display:none}}
+@container (max-width:900px){.ghost{padding:6px 9px;font-size:12.5px}.brand h1{font-size:15px}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+  <link rel="stylesheet" href="../../../assets/student-lab-mobile.css">
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>探究水沸腾时温度变化的特点</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../../index.html#/physics" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">公式面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验步骤（照着做）</h2>
+      <ol id="steps"></ol>
+      <div class="ops" style="margin-top:8px">
+        <button id="btn-demo" class="primary">自动演示</button>
+        <button id="btn-restart">重新开始</button>
+      </div>
+    </section>
+    <section>
+      <h2>实验模式</h2>
+      <div class="chips" id="modes">
+        <button data-mode="basic" class="active">基础实验</button><button data-mode="plateau">高原（低气压）</button><button data-mode="mass">水的质量</button><button data-mode="cover">纸板的作用</button>
+      </div>
+      <div class="row" style="margin-top:10px"><div class="derive" id="derive"></div></div>
+    </section>
+    <section>
+      <h2>实验参数</h2>
+      <div class="row"><div class="top"><label for="p-P">酒精灯火焰（加热功率）</label><output id="p-P-out">250 W</output></div>
+        <input type="range" id="p-P" min="150" max="400" step="10" value="250"><div class="lim">火焰越大升温越快，沸腾越剧烈</div></div>
+      <div class="row"><div class="top"><label for="p-m">水的质量</label><output id="p-m-out">150 g</output></div>
+        <input type="range" id="p-m" min="80" max="250" step="10" value="150"></div>
+      <div class="row"><div class="top"><label for="p-p">环境气压</label><output id="p-p-out">101.3 kPa</output></div>
+        <input type="range" id="p-p" min="70" max="110" step="0.5" value="101.3"><div class="lim">气压越低沸点越低（高原上水不到 100 ℃ 就沸腾）</div></div>
+      <div class="row"><div class="top"><label for="p-T0">水的初温</label><output id="p-T0-out">20 ℃</output></div>
+        <input type="range" id="p-T0" min="10" max="40" step="1" value="20"></div>
+      <label class="chk"><input type="checkbox" id="p-cover" checked>烧杯上加盖纸板（中心有孔）</label>
+      <label class="chk"><input type="checkbox" id="p-auto" checked>每隔 30 s 自动记录</label>
+    </section>
+    <section>
+      <h2>操作</h2>
+      <div class="ops">
+        <button id="btn-lamp" class="primary">点燃酒精灯</button>
+        <button id="btn-rec">记录温度</button>
+        <button id="btn-clear">清空数据</button>
+      </div>
+      <div class="lim" style="margin-top:6px">水温升到 90 ℃ 左右后开始每隔 30 s 记录一次，直到水沸腾后 3~5 min</div>
+    </section>
+    <section>
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="show-lab" checked>仪器名称与读数标注</label>
+      <label class="chk"><input type="checkbox" id="show-bubble" checked>气泡</label>
+      <label class="chk"><input type="checkbox" id="show-mist" checked>白气</label>
+      <label class="chk"><input type="checkbox" id="show-conv" checked>水的对流</label>
+    </section>
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="top">俯视</button><button data-cam="beaker">烧杯特写</button><button data-cam="thermo">温度计</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="topbar"><div id="mode-tip">按自下而上的顺序组装器材，点燃酒精灯开始加热</div></div>
+    <div id="op-tip">点击酒精灯可点燃/熄灭；左键拖动旋转视角，滚轮缩放</div>
+    <div id="hud">
+      <div class="cell"><span>加热时间</span><b id="hud-t">0:00</b></div>
+      <div class="cell"><span>水温</span><b id="hud-T">20.0 ℃</b></div>
+      <div class="cell"><span>状态</span><b id="hud-phase">未加热</b></div>
+      <div class="cell"><span>水的沸点</span><b id="hud-tb">100.0 ℃</b></div>
+      <div class="cell"><span>剩余水量</span><b id="hud-m">150 g</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="thermo" class="active">温度计</button><button data-tab="formula">公式</button><button data-tab="data">数据</button><button data-tab="graph">图像</button><button data-tab="principle">原理</button></div>
+    <div class="tab" id="tab-thermo">
+      <canvas id="thermo" width="680" height="560"></canvas>
+      <div class="note" id="thermo-note"></div>
+    </div>
+    <div class="tab" id="tab-formula" hidden></div>
+    <div class="tab" id="tab-data" hidden>
+      <div class="data-head"><span id="data-title">实验数据</span><button class="mini" id="btn-csv">导出 CSV</button></div>
+      <div id="data-body"></div>
+    </div>
+    <div class="tab" id="tab-graph" hidden>
+      <div class="data-head"><span>温度-时间图像</span><label class="chk" style="padding:0"><input type="checkbox" id="fx-mark" checked>标出沸腾段</label></div>
+      <canvas id="fx" width="680" height="520"></canvas>
+      <div class="legend" id="fx-legend"></div>
+      <div class="note" id="fx-note"></div>
+    </div>
+    <div class="tab principle" id="tab-principle" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">点燃酒精灯</button>
+    <button id="btn-rec2" class="ibtn">记录</button>
+    <button id="btn-reset" class="ibtn" title="重新开始 (R)">重置</button>
+    <div class="timeline">
+      <input type="range" id="time" min="0" max="900" step="1" value="0" aria-label="加热时间">
+      <div class="tl"><span>加热时间 <b id="t-now">0:00</b></span><span id="t-max">0:00</span></div>
+    </div>
+    <label class="speed">时间倍率
+      <select id="speed"><option value="1">1×</option><option value="2">2×</option><option value="5" selected>5×</option><option value="10">10×</option><option value="20">20×</option></select>
+    </label>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () {
+    var el = document.getElementById('fatal');
+    if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; }
+  };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2);
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+function makeRng(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function gauss(rng) { const u = Math.max(1e-12, rng()), v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) {
+  fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。');
+  const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err');
+  throw new Error('WebGL2 unavailable');
+}
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe8edf3);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 0.15;
+controls.maxDistance = 4;
+
+const key = new THREE.DirectionalLight(0xffffff, 1.9);
+key.position.set(0.7, 2.2, 1.5);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -1.0, right: 1.0, top: 1.0, bottom: -1.0, near: 0.5, far: 8 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+scene.add(key);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+/* ============================================================
+ * 2. 物理模型
+ *    升温：m c dT/dt = P − h (T − T环境)
+ *    沸腾：温度保持在沸点，多余热量用于汽化 dm/dt = −(P − h (T沸 − T环境))/L
+ *    沸点随气压变化：克拉佩龙方程 1/T沸 − 1/373.15 = −(R/L)·ln(p/101.325)
+ * ============================================================ */
+const C_W = 4200;                       // 水的比热容 J/(kg·℃)
+const L_V = 2.26e6;                     // 水的汽化潜热 J/kg
+const R_GAS = 8.314, L_MOL = 40660;     // 气体常量、水的摩尔汽化潜热
+const T_ENV = 20;                       // 环境温度 ℃
+const T_MAX = 900;                      // 时间轴上限 s
+const SIGMA_READ = 0.1;                 // 温度计估读误差 ℃
+
+const sim = {
+  mode: 'basic', P: 250, m0: 0.150, p: 101.3, T0: 20, cover: true, auto: true, ideal: false,
+  lamp: false, t: 0, T: 20, m: 0.150, phase: 'idle', speed: 5, sound: true,
+  rows: [], hist: [], nextAuto: 0, tableDirty: true, seed: 20261206,
+};
+const show = { lab: true, bubble: true, mist: true, conv: true };
+
+function boilPoint(p) {                 // 沸点 ℃（p 单位 kPa）
+  return 1 / (1 / 373.15 - (R_GAS / L_MOL) * Math.log(p / 101.325)) - 273.15;
+}
+const hLoss = () => (sim.cover ? 0.55 : 1.25);            // 散热系数 W/℃：盖纸板散热慢
+const PHASE_NAME = { idle: '未加热', heat: '升温', boil: '沸腾', cool: '降温' };
+
+function resetSim() {
+  sim.t = 0; sim.T = sim.T0; sim.m = sim.m0; sim.phase = 'idle'; sim.lamp = false;
+  sim.rows = []; sim.hist = [{ t: 0, T: sim.T, m: sim.m, phase: 'idle' }]; sim.nextAuto = 0; sim.tableDirty = true;
+}
+function stepPhysics(dt) {              // 推进 dt 秒（内部再细分步长保证稳定）
+  const tb = boilPoint(sim.p), h = hLoss();
+  let remain = dt;
+  while (remain > 1e-9) {
+    const h1 = Math.min(0.1, remain); remain -= h1;
+    if (sim.lamp) {
+      const net = sim.P - h * (sim.T - T_ENV);            // 净加热功率 W
+      if (sim.T < tb) {
+        sim.T += net / (sim.m * C_W) * h1;
+        sim.phase = 'heat';
+        if (sim.T >= tb) { sim.T = tb; sim.phase = 'boil'; }
+      } else {
+        sim.T = tb; sim.phase = 'boil';                   // 沸腾：温度不变
+        sim.m = Math.max(0, sim.m - Math.max(0, net) / L_V * h1);
+        sim.boiled = true; sim.boilTime += h1;
+      }
+    } else {
+      if (sim.T > T_ENV) sim.T = Math.max(T_ENV, sim.T - h * (sim.T - T_ENV) / (sim.m * C_W) * h1);
+      sim.phase = sim.t > 0 ? 'cool' : 'idle';
+    }
+    sim.t += h1;
+    const last = sim.hist[sim.hist.length - 1];
+    if (sim.t - last.t >= 0.5) sim.hist.push({ t: sim.t, T: sim.T, m: sim.m, phase: sim.phase });
+    if (sim.auto && sim.t >= sim.nextAuto) {              // 每隔 30 s 自动记录一次
+      recordRow(); sim.nextAuto += 30;
+    }
+  }
+}
+function seek(t) {                      // 时间轴回看：恢复到 t 时刻的状态
+  t = clamp(t, 0, sim.t);
+  let k = 0;
+  for (let i = 0; i < sim.hist.length; i++) if (sim.hist[i].t <= t) k = i;
+  const s = sim.hist[k];
+  sim.t = t; sim.T = s.T; sim.m = s.m; sim.phase = s.phase;
+  sim.hist = sim.hist.slice(0, k + 1);
+  sim.nextAuto = Math.ceil(t / 30) * 30;
+  sim.rows = sim.rows.filter((r) => r.t <= t + 1e-6);
+  sim.tableDirty = true;
+}
+function readTemp() {                   // 温度计读数：估读到 0.1 ℃
+  if (sim.ideal) return Math.round(sim.T * 10) / 10;
+  const rng = makeRng(sim.seed ^ Math.round(sim.t * 2));
+  return Math.round((sim.T + SIGMA_READ * gauss(rng)) * 10) / 10;
+}
+function recordRow() {
+  const last = sim.rows[sim.rows.length - 1];
+  if (last && Math.abs(last.t - sim.t) < 1) return;
+  sim.rows.push({ n: sim.rows.length + 1, t: sim.t, T: readTemp() });
+  sim.tableDirty = true;
+}
+// —— 现象：气泡、白气、水声 ——
+const heatFrac = () => { const tb = boilPoint(sim.p); return clamp((sim.T - 55) / (tb - 55), 0, 1); };
+function bubbleRate() {                 // 气泡产生率 0~1
+  if (!sim.lamp) return 0;
+  return sim.phase === 'boil' ? 1 : 0.12 + 0.6 * heatFrac();
+}
+function mistLevel() {                  // 白气（水蒸气遇冷液化的小水珠）浓度
+  if (sim.T < 70) return 0;
+  return clamp((sim.T - 70) / 30, 0, 1) * 0.5 + (sim.phase === 'boil' ? 0.5 : 0);
+}
+function soundLevel() {                 // 水声：响水不开（沸腾前最响），开水不响（沸腾后变轻）
+  if (!sim.lamp || !sim.sound) return 0;
+  if (sim.phase === 'boil') return 0.32;
+  const k = heatFrac();
+  return 0.12 + 0.7 * Math.sin(k * Math.PI * 0.86);
+}
+/* ============================================================
+ * 3. 场景搭建：铁架台、酒精灯、石棉网、烧杯与水、气泡、白气、温度计、纸板、秒表
+ * ============================================================ */
+const mat = {};
+const rig = { labels: {}, bubbles: [], conv: [], mist: [] };
+const BX = 0, BZ = 0.02;                 // 烧杯中心
+const BEAKER_R = 0.04, BEAKER_H = 0.10, BEAKER_Y = 0.124;   // 烧杯半径、高、杯底高度
+const WATER_Y = BEAKER_Y + 0.003;        // 水面起始高度（杯底厚 3 mm）
+const waterH = (m) => (m / 1000) / (Math.PI * BEAKER_R * BEAKER_R);   // 水柱高度 m
+// 杯底的成核点：真实沸腾时气泡总是从固定的几处产生
+const SITES = [];
+for (let i = 0; i < 10; i++) { const a = i * 2.399 + 0.4, r = (0.12 + 0.75 * ((i * 0.618) % 1)) * (BEAKER_R - 0.009); SITES.push([Math.cos(a) * r, Math.sin(a) * r]); }
+
+function buildMaterials() {
+  const wood = (seed, rgb) => canvasTexture(1024, 512, (g, W, H) => {
+    const rng = makeRng(seed);
+    g.fillStyle = `rgb(${rgb})`; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 110; i++) {
+      const y = rng() * H, a = 0.04 + rng() * 0.1;
+      g.strokeStyle = `rgba(${(rgb[0] * 0.55) | 0},${(rgb[1] * 0.48) | 0},${(rgb[2] * 0.42) | 0},${a})`;
+      g.lineWidth = 0.6 + rng() * 2.4;
+      g.beginPath(); g.moveTo(0, y);
+      let yy = y;
+      for (let x = 0; x <= W; x += 32) { yy += (rng() - 0.5) * 5; g.lineTo(x, yy); }
+      g.stroke();
+    }
+  });
+  mat.table = new THREE.MeshPhysicalMaterial({ map: wood(91, [152, 114, 76]), roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.4 });
+  mat.iron = new THREE.MeshStandardMaterial({ color: 0x2f333a, roughness: 0.42, metalness: 0.7 });
+  mat.steel = new THREE.MeshStandardMaterial({ color: 0xd8dde3, roughness: 0.25, metalness: 1 });
+  mat.brass = new THREE.MeshStandardMaterial({ color: 0xb8860b, roughness: 0.35, metalness: 0.9 });
+  mat.glass = new THREE.MeshPhysicalMaterial({ color: 0xcfe3ee, roughness: 0.05, metalness: 0, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false });
+  // 轮廓描边：只在视线与法线近乎垂直处（物体轮廓）显色，中间保持透明，不遮住内部的水和气泡
+  mat.outline = new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(0x1e293b) }, uOpacity: { value: 0.9 } },
+    vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+    fragmentShader: 'uniform vec3 uColor; uniform float uOpacity; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.5); gl_FragColor = vec4(uColor, f * uOpacity); }',
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+  });
+  mat.rim = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.4, metalness: 0.3 });
+  mat.water = new THREE.MeshPhysicalMaterial({ color: 0x4fa8e8, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.62, depthWrite: false });
+  mat.wick = new THREE.MeshStandardMaterial({ color: 0xd9d2c4, roughness: 0.95 });
+  mat.alcohol = new THREE.MeshStandardMaterial({ color: 0xdfe8ee, roughness: 0.1, transparent: true, opacity: 0.5 });
+  mat.card = new THREE.MeshStandardMaterial({ color: 0xc9b48a, roughness: 0.9, side: THREE.DoubleSide });
+  mat.wall = new THREE.MeshStandardMaterial({ color: 0xcdd5de, roughness: 0.95 });
+  mat.floor = new THREE.MeshStandardMaterial({ color: 0xd8dee6, roughness: 0.92 });
+  mat.red = new THREE.MeshBasicMaterial({ color: 0xd92424 });
+  mat.bubble = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.92, depthWrite: false });
+}
+function box(w, h, d, m, shadow = true) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  mesh.castShadow = shadow; mesh.receiveShadow = true;
+  return mesh;
+}
+function cyl(r, h, m, seg = 24, shadow = true, open = false) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg, 1, open), m);
+  mesh.castShadow = shadow; mesh.receiveShadow = true;
+  return mesh;
+}
+function makeLabel(color = '#e2e8f0', h = 0.02) {
+  const c = document.createElement('canvas'), tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sp.renderOrder = 10; sp.userData = { c, tex, h, color, text: null };
+  scene.add(sp);
+  return sp;
+}
+function setLabel(sp, text) {
+  const u = sp.userData; if (u.text === text) return; u.text = text;
+  const font = '600 40px "Microsoft YaHei","PingFang SC",sans-serif';
+  let g = u.c.getContext('2d'); g.font = font;
+  const w = Math.ceil(g.measureText(text).width) + 26;
+  u.c.width = w; u.c.height = 58; g = u.c.getContext('2d');
+  g.font = font; g.fillStyle = 'rgba(255,255,255,0.94)';
+  g.beginPath(); g.moveTo(12, 1); g.lineTo(w - 12, 1); g.quadraticCurveTo(w - 1, 1, w - 1, 12); g.lineTo(w - 1, 46); g.quadraticCurveTo(w - 1, 57, w - 12, 57);
+  g.lineTo(12, 57); g.quadraticCurveTo(1, 57, 1, 46); g.lineTo(1, 12); g.quadraticCurveTo(1, 1, 12, 1); g.closePath(); g.fill();
+  g.strokeStyle = '#2563eb'; g.lineWidth = 3; g.stroke();
+  g.fillStyle = '#1d4ed8'; g.textBaseline = 'middle'; g.fillText(text, 13, 30);
+  u.tex.needsUpdate = true;
+  sp.scale.set(u.h * w / 58, u.h, 1);
+}
+let GLOW_TEX = null;
+function glowTexture() {
+  if (GLOW_TEX) return GLOW_TEX;
+  GLOW_TEX = canvasTexture(128, 128, (c, W, H) => {
+    const g = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.3, 'rgba(255,255,255,0.5)');
+    g.addColorStop(0.65, 'rgba(255,255,255,0.12)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+  });
+  return GLOW_TEX;
+}
+
+function buildRoom() {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), mat.floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.80, 0); floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.2), mat.wall);
+  wall.position.set(0, 0.8, -1.7); wall.receiveShadow = true; scene.add(wall);
+  const top = box(1.00, 0.04, 0.62, mat.table); top.position.set(0.05, -0.02, 0); scene.add(top);
+  for (const [x, z] of [[-0.40, -0.26], [0.50, -0.26], [-0.40, 0.26], [0.50, 0.26]]) {
+    const leg = box(0.045, 0.76, 0.045, mat.iron); leg.position.set(x, -0.42, z); scene.add(leg);
+  }
+}
+
+// 铁架台：底座 + 立杆 + 铁圈（放石棉网）+ 铁夹（夹温度计）
+function buildStand() {
+  const base = box(0.20, 0.014, 0.26, mat.iron); base.position.set(0, 0.007, -0.03); scene.add(base);
+  const rod = cyl(0.006, 0.60, mat.steel, 16); rod.position.set(0, 0.30, -0.13); scene.add(rod);
+  // 铁圈
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.004, 10, 40), mat.iron);
+  ring.rotation.x = Math.PI / 2; ring.position.set(BX, 0.118, BZ); ring.castShadow = true; scene.add(ring);
+  const arm = box(0.012, 0.008, 0.13, mat.iron); arm.position.set(BX, 0.118, -0.065); scene.add(arm);
+  const boss = box(0.03, 0.03, 0.03, mat.iron); boss.position.set(BX, 0.118, -0.13); scene.add(boss);
+  // 铁夹：夹住温度计上部
+  const arm2 = box(0.01, 0.008, 0.15, mat.iron); arm2.position.set(BX, 0.33, -0.055); scene.add(arm2);
+  const boss2 = box(0.03, 0.03, 0.03, mat.iron); boss2.position.set(BX, 0.33, -0.13); scene.add(boss2);
+  const jaw = box(0.03, 0.016, 0.02, mat.iron); jaw.position.set(BX, 0.33, BZ); scene.add(jaw);
+  // 石棉网（陶土网）：金属网 + 中间白色石棉
+  const netTex = canvasTexture(512, 512, (g, W, H) => {
+    g.fillStyle = '#8b8f96'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#4b5058'; g.lineWidth = 3;
+    for (let i = 0; i <= 26; i++) { const p = i * W / 26; g.beginPath(); g.moveTo(p, 0); g.lineTo(p, H); g.stroke(); g.beginPath(); g.moveTo(0, p); g.lineTo(W, p); g.stroke(); }
+    const r = W * 0.36; g.fillStyle = '#e9e6df'; g.beginPath(); g.arc(W / 2, H / 2, r, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,0.12)'; g.lineWidth = 1;
+    for (let i = 0; i < 400; i++) { g.beginPath(); g.arc(W / 2 + (Math.random() - 0.5) * r * 1.7, H / 2 + (Math.random() - 0.5) * r * 1.7, 2 + Math.random() * 3, 0, 7); g.stroke(); }
+  });
+  const net = box(0.13, 0.004, 0.13, new THREE.MeshStandardMaterial({ map: netTex, roughness: 0.8 }));
+  net.position.set(BX, 0.122, BZ); scene.add(net);
+}
+
+// 酒精灯：玻璃灯壶 + 酒精 + 灯芯管 + 棉灯芯 + 灯帽 + 火焰（内焰蓝、外焰橙黄）
+function buildLamp() {
+  const g = new THREE.Group(); g.position.set(BX, 0, BZ); scene.add(g); rig.lamp = g;
+  const pts = [[0, 0], [0.044, 0], [0.046, 0.012], [0.040, 0.034], [0.020, 0.046], [0.012, 0.050], [0, 0.050]].map((p) => new THREE.Vector2(p[0], p[1]));
+  const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), mat.glass); body.castShadow = true; g.add(body);
+  const hull = new THREE.Mesh(new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p.x * 1.04 + 0.0012, p.y)), 32), mat.outline); g.add(hull);
+  const alc = cyl(0.040, 0.026, mat.alcohol, 24, false); alc.position.y = 0.016; g.add(alc);
+  const tube = cyl(0.009, 0.016, mat.brass, 16); tube.position.y = 0.057; g.add(tube);
+  const wick = cyl(0.0045, 0.022, mat.wick, 12); wick.position.y = 0.068; g.add(wick);
+  rig.wick = wick;
+  // 灯帽：点燃时取下放在旁边
+  rig.cap = cyl(0.016, 0.03, mat.brass, 20); scene.add(rig.cap);
+  // 火焰
+  const flameTex = canvasTexture(64, 256, (c, W, H) => {
+    const gr = c.createLinearGradient(0, H, 0, 0);
+    gr.addColorStop(0, 'rgba(70,120,255,0)'); gr.addColorStop(0.10, 'rgba(90,150,255,0.85)');
+    gr.addColorStop(0.32, 'rgba(255,240,200,0.95)'); gr.addColorStop(0.68, 'rgba(255,170,60,0.8)'); gr.addColorStop(1, 'rgba(255,90,10,0)');
+    c.fillStyle = gr; c.fillRect(0, 0, W, H);
+  });
+  const outer = new THREE.Mesh(new THREE.ConeGeometry(0.017, 0.056, 24, 1, true), new THREE.MeshBasicMaterial({ map: flameTex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  outer.position.y = 0.064 + 0.028; g.add(outer); rig.flameOuter = outer;
+  const inner = new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.03, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0x6aa8ff, transparent: true, opacity: 0.5, depthWrite: false, side: THREE.DoubleSide }));
+  inner.position.y = 0.064 + 0.015; g.add(inner); rig.flameInner = inner;
+  rig.flameLight = new THREE.PointLight(0xff9a3c, 0, 1.2, 2); rig.flameLight.position.set(BX, 0.09, BZ + 0.02); scene.add(rig.flameLight);
+  rig.flameGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffb060, transparent: true, opacity: 0.35, depthWrite: false }));
+  rig.flameGlow.scale.set(0.16, 0.16, 1); rig.flameGlow.position.set(BX, 0.09, BZ); scene.add(rig.flameGlow);
+}
+
+// 烧杯：玻璃杯 + 刻度 + 水
+function buildBeaker() {
+  const g = new THREE.Group(); g.position.set(BX, BEAKER_Y, BZ); scene.add(g); rig.beaker = g;
+  const wall = cyl(BEAKER_R, BEAKER_H, mat.glass, 40, true, true); wall.position.y = BEAKER_H / 2; wall.renderOrder = 2; g.add(wall);
+  const bottom = cyl(BEAKER_R, 0.003, mat.glass, 40, true); bottom.position.y = 0.0015; bottom.renderOrder = 2; g.add(bottom);
+  // 轮廓：略大的背面壳 + 深色杯口/杯底边线，让玻璃在浅色背景上清晰可辨
+  const hull = new THREE.Mesh(new THREE.CylinderGeometry(BEAKER_R + 0.0013, BEAKER_R + 0.0013, BEAKER_H + 0.001, 40, 1, true), mat.outline);
+  hull.position.y = BEAKER_H / 2; g.add(hull);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(BEAKER_R, 0.0017, 8, 40), mat.rim); lip.rotation.x = Math.PI / 2; lip.position.y = BEAKER_H; g.add(lip);
+  const foot = new THREE.Mesh(new THREE.TorusGeometry(BEAKER_R, 0.0014, 8, 40), mat.rim); foot.rotation.x = Math.PI / 2; foot.position.y = 0.0015; g.add(foot);
+  // 刻度（mL）
+  const scaleTex = canvasTexture(256, 512, (c, W, H) => {
+    c.clearRect(0, 0, W, H); c.strokeStyle = 'rgba(255,255,255,0.85)'; c.fillStyle = 'rgba(255,255,255,0.9)';
+    c.font = '26px sans-serif'; c.textAlign = 'left';
+    for (let ml = 50; ml <= 250; ml += 25) {
+      const y = H - (ml / 250) * H * 0.92 - 10, long = ml % 50 === 0;
+      c.lineWidth = long ? 4 : 2.5; c.beginPath(); c.moveTo(W * 0.5, y); c.lineTo(W * 0.5 + (long ? 60 : 34), y); c.stroke();
+      if (long) c.fillText(String(ml), W * 0.5 + 66, y + 9);
+    }
+  });
+  const scale = new THREE.Mesh(new THREE.CylinderGeometry(BEAKER_R + 0.0004, BEAKER_R + 0.0004, BEAKER_H, 40, 1, true), new THREE.MeshBasicMaterial({ map: scaleTex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  scale.position.y = BEAKER_H / 2; g.add(scale);
+  // 水
+  rig.water = cyl(BEAKER_R - 0.0015, 1, mat.water, 40, false); rig.water.renderOrder = 1; scene.add(rig.water);
+  rig.surface = new THREE.Mesh(new THREE.TorusGeometry(BEAKER_R - 0.0015, 0.0009, 8, 40), new THREE.MeshBasicMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.75 }));
+  rig.surface.rotation.x = Math.PI / 2; scene.add(rig.surface);
+  // 气泡（实例化）
+  const N = 70;
+  rig.bubbleMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 10), mat.bubble, N);
+  rig.bubbleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); rig.bubbleMesh.renderOrder = 3;
+  rig.bubbleMesh.frustumCulled = false;            // 气泡每帧移动，包围球会失效，必须关掉视锥裁剪
+  scene.add(rig.bubbleMesh);
+  rig.bubbles = [];
+  for (let i = 0; i < N; i++) rig.bubbles.push({ live: false, x: 0, z: 0, y: 0, r0: 0.002, v: 0.4, ph: Math.random() * 6.28 });
+  // 对流小颗粒
+  const M = 46;
+  rig.convMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.35 }), M);
+  rig.convMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); rig.convMesh.renderOrder = 3; rig.convMesh.frustumCulled = false; scene.add(rig.convMesh);
+  rig.conv = [];
+  for (let i = 0; i < M; i++) rig.conv.push({ a: Math.random() * 6.28, s: 0.15 + Math.random() * 0.25, r: 0.4 + Math.random() * 0.55, ph: Math.random() * 6.28 });
+  // 白气
+  for (let i = 0; i < 26; i++) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+    sp.renderOrder = 6; scene.add(sp);
+    rig.mist.push({ sp, ph: Math.random(), a: Math.random() * 6.28, r: Math.random() * 0.03, speed: 0.5 + Math.random() * 0.6, wob: Math.random() * 6.28 });
+  }
+  // 纸板（中心有孔）
+  rig.card = new THREE.Mesh(new THREE.RingGeometry(0.0045, BEAKER_R + 0.004, 40), mat.card);
+  rig.card.rotation.x = -Math.PI / 2; rig.card.position.set(BX, BEAKER_Y + BEAKER_H + 0.001, BZ); rig.card.castShadow = true; scene.add(rig.card);
+}
+
+// 温度计：玻璃泡 + 玻璃管 + 红色液柱 + 刻度板（0~100 ℃）
+const THERMO_Y0 = 0.19, THERMO_Y100 = 0.44;      // 0 ℃ 与 100 ℃ 刻度线高度
+function buildThermo() {
+  const g = new THREE.Group(); g.position.set(BX, 0, BZ); scene.add(g); rig.thermo = g;
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.0062, 20, 16), mat.glass); bulb.position.y = 0.134; g.add(bulb);
+  rig.bulbRed = new THREE.Mesh(new THREE.SphereGeometry(0.0052, 16, 12), mat.red); rig.bulbRed.position.y = 0.134; g.add(rig.bulbRed);
+  const tube = cyl(0.0034, 0.34, mat.glass, 16, false); tube.position.y = 0.14 + 0.17; g.add(tube);
+  const tubeHull = cyl(0.0046, 0.34, mat.outline, 16, false); tubeHull.position.y = 0.14 + 0.17; g.add(tubeHull);
+  rig.column = cyl(0.0017, 1, mat.red, 12, false); g.add(rig.column);
+  const tex = canvasTexture(128, 1024, (c, W, H) => {
+    c.fillStyle = '#f7f5ee'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = '#0f172a'; c.fillStyle = '#0f172a'; c.font = '30px sans-serif'; c.textAlign = 'left';
+    for (let t = 0; t <= 100; t += 2) {
+      const y = H - (t / 100) * (H - 60) - 30, long = t % 10 === 0;
+      c.lineWidth = long ? 4 : 2; c.beginPath(); c.moveTo(0, y); c.lineTo(long ? 46 : (t % 5 === 0 ? 34 : 22), y); c.stroke();
+      if (long) c.fillText(String(t), 52, y + 10);
+    }
+  });
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.022, (THERMO_Y100 - THERMO_Y0) * 1.08), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, side: THREE.DoubleSide }));
+  plate.position.set(0.012, (THERMO_Y0 + THERMO_Y100) / 2, -0.004); g.add(plate);
+  rig.thermoPlate = plate;
+}
+
+// 秒表
+function buildWatch() {
+  const g = new THREE.Group(); g.position.set(-0.22, 0, 0.13); g.rotation.y = 0.5; scene.add(g); rig.watch = g;
+  const body = cyl(0.032, 0.012, mat.steel, 32); body.position.y = 0.006; g.add(body);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(0.028, 32), new THREE.MeshStandardMaterial({ color: 0xfdfdfb, roughness: 0.4 }));
+  face.rotation.x = -Math.PI / 2; face.position.y = 0.0125; g.add(face);
+  const btn = cyl(0.005, 0.012, mat.brass, 12); btn.position.set(0, 0.016, -0.036); g.add(btn);
+  rig.hand = box(0.0016, 0.001, 0.024, mat.red, false); rig.hand.geometry.translate(0, 0, -0.012); rig.hand.position.y = 0.0132; g.add(rig.hand);
+}
+
+function buildLabels() {
+  rig.labels = {
+    lamp: makeLabel('#fb923c'), beaker: makeLabel('#93c5fd'), thermo: makeLabel('#f87171'),
+    card: makeLabel('#fde68a'), net: makeLabel('#e2e8f0'), watch: makeLabel('#c4b5fd'), tb: makeLabel('#34d399'),
+  };
+}
+
+const _m4 = new THREE.Matrix4(), _v = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3();
+function place(mesh, i, x, y, z, r) {
+  _v.set(x, y, z); _s.set(r, r, r); _m4.compose(_v, _q, _s); mesh.setMatrixAt(i, _m4);
+}
+// —— 每帧：把物理状态画到场景 ——
+function syncScene(now, dt) {
+  const tb = boilPoint(sim.p), wh = waterH(sim.m), wy = WATER_Y;
+  // 水
+  rig.water.scale.y = Math.max(0.0005, wh);
+  rig.water.position.set(BX, wy + wh / 2, BZ);
+  rig.surface.position.set(BX, wy + wh, BZ);
+  // 酒精灯：火焰、灯帽
+  const lit = sim.lamp;
+  rig.flameOuter.visible = rig.flameInner.visible = rig.flameGlow.visible = lit;
+  rig.flameLight.intensity = lit ? 0.55 + 0.1 * Math.sin(now * 0.021) + 0.06 * Math.sin(now * 0.037) : 0;
+  if (lit) {
+    const fl = 1 + 0.09 * Math.sin(now * 0.023) + 0.05 * Math.sin(now * 0.041), fw = 1 + 0.05 * Math.sin(now * 0.031);
+    rig.flameOuter.scale.set(fw, fl, fw); rig.flameInner.scale.set(fw, 1 + 0.06 * Math.sin(now * 0.027), fw);
+    rig.flameOuter.position.y = 0.064 + 0.028 * fl;
+    rig.flameGlow.material.opacity = 0.3 + 0.06 * Math.sin(now * 0.019);
+    rig.cap.position.set(BX + 0.085, 0.015, BZ + 0.04);          // 灯帽取下放在灯旁
+  } else {
+    rig.cap.position.set(BX, 0.065, BZ);                          // 灯帽盖灭
+  }
+  // 纸板
+  rig.card.visible = sim.cover;
+  // 温度计液柱
+  const colTop = THERMO_Y0 + (THERMO_Y100 - THERMO_Y0) * clamp(sim.T, 0, 105) / 100, colBot = 0.139;
+  rig.column.scale.y = Math.max(0.001, colTop - colBot);
+  rig.column.position.y = (colTop + colBot) / 2;
+  // 气泡：成核点固定在杯底，尺寸按幂律分布（小泡多、大泡少），上升时变大、变扁、摇摆，到水面破裂
+  const rate = bubbleRate(), h = wh, boiling = sim.phase === 'boil', hf = heatFrac();
+  let alive = 0;
+  for (const b of rig.bubbles) {
+    if (!b.live) {
+      if (rate > 0 && Math.random() < rate * dt * 10) {
+        const s = Math.random() < 0.72 ? SITES[(Math.random() * SITES.length) | 0] : null;   // 多数气泡从固定的成核点产生
+        const rr = Math.sqrt(Math.random()) * (BEAKER_R - 0.009);
+        b.live = true; b.sx = s ? s[0] : Math.cos(Math.random() * 6.28) * rr; b.sz = s ? s[1] : Math.sin(Math.random() * 6.28) * rr;
+        b.y = 0;
+        b.r0 = 0.0014 + 0.0046 * Math.pow(Math.random(), 2.4);      // 半径 1.4~6.0 mm：小泡多、大泡少
+        b.v = 0.22 + 0.55 * Math.sqrt(b.r0 / 0.005);                // 大泡上升快
+        b.grow = 1.2 + Math.random() * 1.3;                         // 上升过程的膨胀倍数
+        b.flat = b.r0 > 0.0032 ? 0.66 + Math.random() * 0.1 : 0.88 + Math.random() * 0.1;   // 大泡被压扁成椭球
+        b.wob = 0.4 + Math.random() * 1.6; b.ph = Math.random() * 6.28;
+      }
+      place(rig.bubbleMesh, alive++, 0, -10, 0, 0);
+      continue;
+    }
+    b.y += b.v * dt * (0.5 + 0.9 * b.y);                            // 越往上越快
+    const maxY = boiling ? 1 : 0.6 + 0.32 * hf;                     // 沸腾前气泡到不了水面（遇冷液化消失）
+    if (b.y >= maxY) { b.live = false; place(rig.bubbleMesh, alive++, 0, -10, 0, 0); continue; }
+    const r = boiling ? b.r0 * (1 + (b.grow - 1) * b.y) : b.r0 * Math.max(0.12, 1 - (0.9 - 0.5 * hf) * b.y);
+    const pop = boiling && b.y > 0.93 ? Math.max(0.05, (1 - b.y) / 0.07) : 1;   // 到水面：摊平并破裂
+    const wob = Math.sin(now * 0.0065 * b.v + b.ph) * b.wob * 0.0016 * (0.4 + b.y);
+    const x = BX + b.sx + wob, z = BZ + b.sz + Math.cos(now * 0.0055 * b.v + b.ph) * b.wob * 0.0012 * (0.4 + b.y);
+    _v.set(x, wy + 0.002 + b.y * (h - 0.004), z);
+    _s.set(r * (1.14 + (1 - pop) * 0.9), r * b.flat * pop, r * (1.14 + (1 - pop) * 0.9));
+    if (!show.bubble) _s.set(0, 0, 0);
+    _m4.compose(_v, _q, _s); rig.bubbleMesh.setMatrixAt(alive++, _m4);
+  }
+  rig.bubbleMesh.count = alive; rig.bubbleMesh.instanceMatrix.needsUpdate = true;
+  // 对流：中间上升、沿杯壁下降。只在加热时出现，用很淡的青色小点表示，不与气泡混淆
+  const conv = show.conv && sim.lamp && sim.T > 35;
+  let ci = 0;
+  for (const c of rig.conv) {
+    const tt = now * 0.00035 * c.s * (conv ? 1 : 0) + c.ph, up = (tt % 2) < 1;
+    const k = up ? (tt % 1) : 1 - (tt % 1), rr = (up ? 0.25 : 0.95) * BEAKER_R * c.r;
+    const y = wy + 0.004 + k * (h - 0.008), x = BX + Math.cos(c.a + tt * 0.6) * rr, z = BZ + Math.sin(c.a + tt * 0.6) * rr;
+    place(rig.convMesh, ci++, x, y, z, conv ? 0.0007 : 0);
+  }
+  rig.convMesh.count = ci; rig.convMesh.instanceMatrix.needsUpdate = true;
+  // 白气：水面上升的白色雾团（是小水珠，不是水蒸气）
+  const mv = mistLevel();
+  for (const m of rig.mist) {
+    m.ph += dt * 0.28 * m.speed;
+    if (m.ph > 1) { m.ph -= 1; m.a = Math.random() * 6.28; m.r = Math.random() * 0.03; }
+    const y = wy + h + 0.005 + m.ph * 0.09, sp = m.sp;
+    sp.position.set(BX + Math.cos(m.a) * m.r + Math.sin(now * 0.002 + m.wob) * 0.006, y, BZ + Math.sin(m.a) * m.r);
+    const sz = 0.018 + m.ph * 0.04; sp.scale.set(sz, sz, 1);
+    sp.material.opacity = show.mist ? mv * 0.8 * Math.sin(m.ph * Math.PI) : 0;
+  }
+  // 秒表指针
+  rig.hand.rotation.y = -(sim.t / 60) * Math.PI * 2;
+  // 标注
+  const L = rig.labels;
+  L.lamp.visible = L.beaker.visible = L.thermo.visible = L.net.visible = L.watch.visible = L.card.visible = L.tb.visible = show.lab;
+  if (show.lab) {
+    setLabel(L.lamp, '酒精灯'); L.lamp.position.set(BX - 0.09, 0.045, BZ + 0.05);
+    setLabel(L.net, '石棉网'); L.net.position.set(BX + 0.10, 0.122, BZ + 0.02);
+    setLabel(L.beaker, `烧杯 · 水 ${(sim.m * 1000).toFixed(0)} g`); L.beaker.position.set(BX - 0.10, BEAKER_Y + 0.05, BZ + 0.03);
+    setLabel(L.thermo, `温度计 ${sim.T.toFixed(1)} ℃`); L.thermo.position.set(BX + 0.07, 0.40, BZ);
+    setLabel(L.card, sim.cover ? '纸板（减少散热）' : '未盖纸板'); L.card.position.set(BX - 0.09, BEAKER_Y + BEAKER_H + 0.02, BZ - 0.02);
+    setLabel(L.watch, `秒表 ${mmss(sim.t)}`); L.watch.position.set(-0.22, 0.05, 0.13);
+    setLabel(L.tb, `沸点 ${tb.toFixed(1)} ℃`); L.tb.position.set(BX + 0.11, 0.30, BZ);
+  }
+}
+/* ============================================================
+ * 4. 界面：步骤向导、读数条、参数、公式、原理、温度计特写、数据表、图像
+ * ============================================================ */
+let tipFlash = null, tipFlashAt = 0;
+function flashTip(t) { tipFlash = t; tipFlashAt = performance.now(); }
+const STEPS = [
+  { t: '点燃酒精灯', d: '点"点燃酒精灯"（或点击 3D 里的酒精灯），用外焰加热石棉网', done: () => sim.lamp || sim.t > 0 },
+  { t: '观察升温', d: '水温逐渐升高，气泡在杯底产生、上升时由大变小，水声渐响', done: () => sim.T >= 60 },
+  { t: '记录数据', d: '水温接近 90 ℃ 后每隔 30 s 记录一次温度（勾选"自动记录"可自动完成）', done: () => sim.rows.length >= 2 },
+  { t: '观察沸腾', d: '气泡上升时由小变大、到水面破裂，冒白气，水声变小，温度不再升高', done: () => sim.phase === 'boil' || sim.boiled },
+  { t: '继续记录', d: '水沸腾后继续加热 3~5 min，每隔 30 s 记录一次，验证温度是否保持不变', done: () => sim.boilTime >= 180 },
+  { t: '熄灭酒精灯', d: '用灯帽盖灭酒精灯，观察水温下降、水不再沸腾', done: () => sim.boiled && sim.phase === 'cool' },
+];
+let stepSig = '';
+function renderSteps() {
+  const cur = STEPS.findIndex((s) => !s.done());
+  const sig = STEPS.map((s) => (s.done() ? 1 : 0)).join('') + sim.rows.length + sim.phase;
+  if (sig === stepSig) return;
+  stepSig = sig;
+  $('steps').innerHTML = STEPS.map((s, i) => `<li class="${s.done() ? 'done' : (i === cur ? 'cur' : '')}"><b><i>${i + 1}</i>${s.t}</b>${i === cur ? `<span>${s.d}</span>` : ''}</li>`).join('');
+}
+function tipText() {
+  if (tipFlash && performance.now() - tipFlashAt < 2800) return tipFlash;
+  const cur = STEPS.findIndex((s) => !s.done());
+  if (cur >= 0) return `步骤 ${cur + 1}：${STEPS[cur].d}`;
+  return '全部步骤完成：可在"数据""图像"页看结果，或改气压、水量、火焰再探究';
+}
+function updateHud() {
+  $('hud-t').textContent = mmss(sim.t);
+  $('hud-T').textContent = sim.T.toFixed(1) + ' ℃';
+  $('hud-phase').textContent = PHASE_NAME[sim.phase];
+  $('hud-tb').textContent = boilPoint(sim.p).toFixed(1) + ' ℃';
+  $('hud-m').textContent = (sim.m * 1000).toFixed(1) + ' g';
+  $('t-now').textContent = mmss(sim.t);
+  $('t-max').textContent = '上限 ' + mmss(T_MAX);
+  $('time').value = Math.round(sim.t);
+  const tip = tipText();
+  if ($('mode-tip').textContent !== tip) $('mode-tip').textContent = tip;
+  $('btn-lamp').textContent = sim.lamp ? '熄灭酒精灯' : '点燃酒精灯';
+  $('btn-play').textContent = sim.lamp ? '熄灭酒精灯' : '点燃酒精灯';
+}
+function syncUI() {
+  $('p-P-out').textContent = sim.P + ' W';
+  $('p-m-out').textContent = Math.round(sim.m0 * 1000) + ' g';
+  $('p-p-out').textContent = sim.p.toFixed(1) + ' kPa';
+  $('p-T0-out').textContent = sim.T0 + ' ℃';
+  const tb = boilPoint(sim.p), h = hLoss();
+  const net = sim.P - h * (sim.T - T_ENV), rate = net / (sim.m * C_W);
+  const rateTxt = sim.phase === 'boil' ? `<b>沸腾：温度不变</b>，净功率 ${net.toFixed(0)} W 全部用于汽化`
+    : (sim.lamp ? `<b>${(rate * 60).toFixed(1)} ℃/min</b>（净功率 ${net.toFixed(0)} W）` : `未加热（净功率 ${net.toFixed(0)} W）`);
+  $('derive').innerHTML =
+    `加热功率 P = ${sim.P} W，水 m = ${Math.round(sim.m0 * 1000)} g，c = 4.2×10³ J/(kg·℃)<br>` +
+    `当前：${rateTxt}<br>` +
+    `沸点 T<sub>沸</sub> = <b>${tb.toFixed(1)} ℃</b>（气压 ${sim.p.toFixed(1)} kPa）<br>` +
+    `散热系数 h = ${h} W/℃（${sim.cover ? '盖纸板' : '未盖纸板'}）`;
+}
+
+// —— 温度计特写：0~100 ℃ 刻度，分度值 1 ℃，估读到 0.1 ℃ ——
+function drawThermo() {
+  const cv = $('thermo'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  const x0 = 150, top = 70, bot = H - 80, span = bot - top;     // 0 ℃ 在 bot，100 ℃ 在 top
+  const Y = (t) => bot - t / 100 * span;
+  // 玻璃管
+  g.fillStyle = '#eef6fa'; g.strokeStyle = '#94a3b8'; g.lineWidth = 3;
+  g.beginPath(); g.roundRect(x0 - 26, top - 26, 52, span + 60, 26); g.fill(); g.stroke();
+  g.beginPath(); g.arc(x0, bot + 58, 44, 0, Math.PI * 2); g.fill(); g.stroke();
+  // 红色液柱
+  const T = clamp(sim.T, 0, 100);
+  g.fillStyle = '#d92424';
+  g.fillRect(x0 - 9, Y(T), 18, bot - Y(T) + 40);
+  g.beginPath(); g.arc(x0, bot + 58, 36, 0, Math.PI * 2); g.fill();
+  // 刻度
+  g.strokeStyle = '#0f172a'; g.fillStyle = '#0f172a'; g.font = '26px sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let t = 0; t <= 100; t++) {
+    const y = Y(t), long = t % 10 === 0, mid = t % 5 === 0;
+    g.lineWidth = long ? 3 : 1.6;
+    g.beginPath(); g.moveTo(x0 + 30, y); g.lineTo(x0 + 30 + (long ? 44 : (mid ? 30 : 18)), y); g.stroke();
+    if (long) g.fillText(String(t), x0 + 26, y);
+  }
+  g.textAlign = 'left'; g.font = '24px sans-serif'; g.fillStyle = '#64748b';
+  g.fillText('℃', x0 + 86, top - 6);
+  // 沸点线
+  const tb = boilPoint(sim.p);
+  g.strokeStyle = '#059669'; g.lineWidth = 3; g.setLineDash([10, 7]);
+  g.beginPath(); g.moveTo(x0 - 120, Y(tb)); g.lineTo(W - 30, Y(tb)); g.stroke(); g.setLineDash([]);
+  g.fillStyle = '#059669'; g.font = '600 26px "Microsoft YaHei",sans-serif'; g.textAlign = 'left';
+  g.fillText(`沸点 ${tb.toFixed(1)} ℃`, W - 250, Y(tb) - 22);
+  // 读数指针
+  g.fillStyle = '#b91c1c';
+  g.beginPath(); g.moveTo(x0 - 34, Y(T)); g.lineTo(x0 - 70, Y(T) - 14); g.lineTo(x0 - 70, Y(T) + 14); g.closePath(); g.fill();
+  // 右侧读数
+  g.fillStyle = '#0f172a'; g.font = '700 54px "Microsoft YaHei",sans-serif'; g.textAlign = 'left';
+  g.fillText(`${sim.T.toFixed(1)} ℃`, x0 + 150, 150);
+  g.font = '26px "Microsoft YaHei",sans-serif'; g.fillStyle = '#475569';
+  g.fillText(`时间 ${mmss(sim.t)}`, x0 + 150, 205);
+  g.fillText(`状态：${PHASE_NAME[sim.phase]}`, x0 + 150, 245);
+  g.fillText(`气压 ${sim.p.toFixed(1)} kPa`, x0 + 150, 285);
+  g.fillText(`水量 ${(sim.m * 1000).toFixed(1)} g`, x0 + 150, 325);
+  const c = sim.phase === 'boil' ? '#b91c1c' : (sim.phase === 'heat' ? '#d97706' : '#64748b');
+  g.fillStyle = c; g.font = '600 28px "Microsoft YaHei",sans-serif';
+  g.fillText(sim.phase === 'boil' ? '沸腾：继续吸热，温度不变' : (sim.phase === 'heat' ? '升温：吸收热量，温度升高' : (sim.phase === 'cool' ? '熄灯：不再吸热，温度下降' : '未加热')), x0 + 150, 380);
+  $('thermo-note').innerHTML = `温度计分度值 1 ℃，<b>估读到 0.1 ℃</b>；读数时视线要与液面齐平。玻璃泡要全部浸入水中，<b>不能碰到杯底和杯壁</b>。`;
+}
+
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#dc2626', title: '升温阶段：热平衡', tex: String.raw`m c \dfrac{\mathrm{d}T}{\mathrm{d}t} = P - h\,(T - T_0)`,
+    note: '水吸收的热量等于酒精灯给的热量减去散失的热量。P 是加热功率，h 是散热系数，T₀ 是环境温度。',
+    live: () => `P = ${sim.P} W，h = ${hLoss()} W/℃，T − T₀ = ${(sim.T - T_ENV).toFixed(1)} ℃\n净功率 = ${(sim.P - hLoss() * (sim.T - T_ENV)).toFixed(0)} W，升温速率 ${((sim.P - hLoss() * (sim.T - T_ENV)) / (sim.m * C_W) * 60).toFixed(1)} ℃/min` },
+  { id: 'f2', c: '#2563eb', title: '水的比热容', tex: String.raw`c = 4.2\times10^{3}\ \mathrm{J/(kg\cdot{}^\circ C)}`,
+    note: '质量为 m 的水温度升高 ΔT 需要吸收的热量 Q = cmΔT。水的比热容较大，所以升温需要一定时间。',
+    live: () => `从 ${sim.T0} ℃ 升到沸点约需 Q = cmΔT = 4.2×10³ × ${(sim.m0 * 1000).toFixed(0)}×10⁻³ × ${(boilPoint(sim.p) - sim.T0).toFixed(1)} ≈ ${(C_W * sim.m0 * (boilPoint(sim.p) - sim.T0) / 1000).toFixed(1)} kJ` },
+  { id: 'f3', c: '#059669', title: '沸腾的特点', tex: String.raw`T = T_{\text{沸}} = \text{不变},\qquad Q_{\text{吸}} = m L`,
+    note: '水沸腾时继续吸热，但温度保持不变。吸收的热量全部用于汽化（把水变成水蒸气），所以水的质量逐渐减小。',
+    live: () => sim.phase === 'boil' ? `正在沸腾：温度保持 ${boilPoint(sim.p).toFixed(1)} ℃，已汽化 ${((sim.m0 - sim.m) * 1000).toFixed(2)} g` : `沸腾后温度将保持在 ${boilPoint(sim.p).toFixed(1)} ℃` },
+  { id: 'f4', c: '#7c3aed', title: '沸点与气压', tex: String.raw`\dfrac{1}{T_{\text{沸}}} - \dfrac{1}{373.15} = -\dfrac{R}{L}\ln\dfrac{p}{101.325}`,
+    note: '气压越低，沸点越低。高原上气压低，水不到 100 ℃ 就沸腾；高压锅内气压高，沸点高于 100 ℃。',
+    live: () => `p = ${sim.p.toFixed(1)} kPa → 沸点 ${boilPoint(sim.p).toFixed(1)} ℃（标准大气压 101.3 kPa 时为 100.0 ℃）` },
+  { id: 'f5', c: '#d97706', title: '气泡为什么先变小后变大', tex: String.raw`\text{沸腾前：}r\downarrow\quad\text{沸腾时：}r\uparrow`,
+    note: '沸腾前上层水温低，气泡里的水蒸气遇冷液化，气泡上升时变小；沸腾时上下水温都达到沸点，水蒸气不断进入气泡，加上水压减小，气泡上升时变大。',
+    live: () => sim.phase === 'boil' ? '现在：气泡上升时由小变大，到水面破裂' : '现在：气泡上升时由大变小' },
+  { id: 'f6', c: '#0f766e', title: '响水不开，开水不响', tex: String.raw`\text{沸腾前：气泡破裂剧烈，响声大}`,
+    note: '沸腾前气泡在上升过程中破裂，振动水面，声音大；沸腾后气泡能一直升到水面才破裂，声音反而变小。所以"响水不开，开水不响"。',
+    live: () => `当前水声强度约 ${(soundLevel() * 100).toFixed(0)}%` },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}${f.live ? `<div class="live" id="live-${f.id}"></div>` : ''}</div>`).join('');
+  katexReady.then((k) => {
+    if (!k) return;
+    for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留源码 */ } }
+  });
+}
+function updateLive() {
+  for (const f of FORMULAS) { if (!f.live) continue; const el = $(`live-${f.id}`), txt = f.live(); if (el.innerHTML !== txt) el.innerHTML = txt; }
+}
+
+function buildPrinciple() {
+  $('tab-principle').innerHTML = `
+  <h3>实验目的</h3>
+  <p>探究水沸腾时温度变化的特点。</p>
+  <h3>课标要求</h3>
+  <p>《义务教育物理课程标准（2022 年版）》"物质"主题：<b>通过实验，探究水沸腾时温度变化的特点</b>；认识汽化和液化现象，知道水的沸点与气压的关系。</p>
+  <h3>实验器材</h3>
+  <p>铁架台（带铁圈、铁夹）、酒精灯、火柴、石棉网（陶土网）、烧杯、中心有孔的纸板、温度计、秒表、水。</p>
+  <h3>实验步骤</h3>
+  <ul>
+    <li>按<b>自下而上</b>的顺序组装器材：先放酒精灯，再根据外焰高度确定铁圈高度，铁圈上放石棉网，再放烧杯。</li>
+    <li>用铁夹夹住温度计，<b>玻璃泡全部浸入水中，且不能碰到烧杯底和杯壁</b>；秒表归零。</li>
+    <li>点燃酒精灯，用<b>外焰</b>给水加热；烧杯上加盖中心有孔的纸板，减少热量散失。</li>
+    <li>当水温接近 90 ℃ 时，每隔 1 min（实验模拟用 30 s）记录一次温度，并仔细观察气泡和声音的变化。</li>
+    <li>水沸腾后继续加热 3~5 min，继续记录，验证温度是否保持不变。</li>
+    <li>用灯帽盖灭酒精灯（不能用嘴吹），观察水温下降、水不再沸腾。</li>
+    <li>根据记录的数据作温度-时间图像，得出结论。</li>
+  </ul>
+  <h3>实验现象</h3>
+  <ul>
+    <li><b>沸腾前</b>：气泡在杯底产生，上升过程中<b>由大变小</b>；水声逐渐变响（响水不开）。</li>
+    <li><b>沸腾时</b>：气泡上升过程中<b>由小变大</b>，到水面破裂；水面翻腾，冒"白气"；水声反而变小（开水不响）。</li>
+    <li><b>温度</b>：沸腾前不断升高；沸腾时继续吸热，但<b>温度保持不变</b>。</li>
+    <li>熄灭酒精灯后，水不再沸腾，温度逐渐下降。</li>
+  </ul>
+  <h3>注意事项</h3>
+  <ul>
+    <li>温度计的玻璃泡要全部浸入水中，不能碰到容器底和壁；读数时视线与液面齐平。</li>
+    <li>用酒精灯外焰加热；熄灭时用灯帽盖灭，不可用嘴吹。</li>
+    <li>纸板的作用是减少热量散失、缩短加热时间；纸板中心要有孔，让温度计穿过。</li>
+    <li>水量不宜过多（100~150 mL），加热时间不宜过长。</li>
+    <li>实验时不要用手触碰烧杯和石棉网，防止烫伤。</li>
+  </ul>
+  <h3>误差分析</h3>
+  <ul>
+    <li>测得沸点低于 100 ℃：当地气压低于标准大气压，或温度计本身不准。</li>
+    <li>测得沸点高于 100 ℃：气压高于标准大气压，或温度计不准。</li>
+    <li>沸腾段温度略有上升或下降：加热过快、散热过多（未盖纸板）。</li>
+    <li>加热时间偏长：水量过多、火焰太小、未盖纸板。</li>
+  </ul>
+  <h3>常考知识点</h3>
+  <ul>
+    <li>沸腾的条件：<b>达到沸点、继续吸热</b>；沸腾的特点：吸热但温度不变。</li>
+    <li>"白气"不是水蒸气（水蒸气无色透明、看不见），而是水蒸气遇冷液化成的小水珠。</li>
+    <li>气泡大小变化的原因；"响水不开，开水不响"的原因。</li>
+    <li>纸板的作用；温度计的使用；酒精灯的正确使用。</li>
+    <li>水的沸点与气压的关系：高原上水不到 100 ℃ 就沸腾。</li>
+  </ul>`;
+}
+
+function renderTable() {
+  const body = $('data-body');
+  $('data-title').textContent = `实验数据（${sim.rows.length} 组）`;
+  if (!sim.rows.length) { body.innerHTML = '<div class="empty">点燃酒精灯后每隔 30 s 会自动记录一次温度；也可以随时点"记录温度"。</div>'; return; }
+  const rows = sim.rows.map((r) => `<tr><td>${r.n}</td><td>${(r.t / 60).toFixed(2)}</td><td>${r.T.toFixed(1)}</td></tr>`);
+  const boilRows = sim.rows.filter((r) => Math.abs(r.T - boilPoint(sim.p)) < 0.6);
+  let concl = '';
+  if (boilRows.length >= 2) {
+    const avg = boilRows.reduce((a, r) => a + r.T, 0) / boilRows.length;
+    concl = `<b>结论：</b>水沸腾时继续吸热，但温度保持不变。沸腾阶段共记录 ${boilRows.length} 组，平均温度 <b>${avg.toFixed(1)} ℃</b>（理论沸点 ${boilPoint(sim.p).toFixed(1)} ℃，偏差 ${(avg - boilPoint(sim.p)).toFixed(1)} ℃）。`;
+  } else if (sim.rows.length >= 2) {
+    concl = `<b>分析：</b>沸腾前水温随时间不断升高（${sim.rows[0].T.toFixed(1)} ℃ → ${sim.rows[sim.rows.length - 1].T.toFixed(1)} ℃）。继续加热到沸腾，观察温度是否保持不变。`;
+  }
+  body.innerHTML = '<table><thead><tr><th>次数</th><th>时间 / min</th><th>温度 / ℃</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' + (concl ? `<p class="note">${concl}</p>` : '');
+}
+
+$('btn-csv').addEventListener('click', () => {
+  if (!sim.rows.length) return;
+  const lines = [`# 探究水沸腾时温度变化的特点  P=${sim.P}W  m=${(sim.m0 * 1000).toFixed(0)}g  p=${sim.p}kPa  纸板=${sim.cover}`, '次数,时间/min,温度/℃'];
+  for (const r of sim.rows) lines.push(`${r.n},${(r.t / 60).toFixed(2)},${r.T.toFixed(1)}`);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = '探究水沸腾时温度变化的特点.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+// —— 温度-时间图像 ——
+function niceStep(max, n) { const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+function drawFx() {
+  const cv = $('fx'), g = cv.getContext('2d'), W = 680, H = 520;
+  cv.width = W * 2; cv.height = H * 2; g.setTransform(2, 0, 0, 2, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const L = 82, R = 26, T = 26, B = 62, pw = W - L - R, ph = H - T - B;
+  const tMax = Math.max(3, Math.ceil(sim.t / 60) + 0.5), yMin = 0, yMax = 105;
+  const X = (t) => L + t / tMax * pw, Y = (v) => H - B - (v - yMin) / (yMax - yMin) * ph;
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 1; g.font = '20px sans-serif'; g.fillStyle = '#64748b';
+  const xs = niceStep(tMax, 6);
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let x = 0; x <= tMax + 1e-9; x += xs) { g.beginPath(); g.moveTo(X(x), T); g.lineTo(X(x), H - B); g.stroke(); g.fillText(x.toFixed(xs < 1 ? 1 : 0), X(x), H - B + 8); }
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let y = 0; y <= 100; y += 20) { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(W - R, Y(y)); g.stroke(); g.fillText(String(y), L - 8, Y(y)); }
+  g.strokeStyle = '#0f172a'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(L, T); g.lineTo(L, H - B); g.lineTo(W - R, H - B); g.stroke();
+  g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'bottom';
+  g.fillText('时间 / min', L + pw / 2, H - 10);
+  g.save(); g.translate(20, T + ph / 2); g.rotate(-Math.PI / 2); g.textBaseline = 'top'; g.fillText('温度 / ℃', 0, 0); g.restore();
+  const legend = [];
+  if (!sim.rows.length && sim.hist.length < 3) {
+    g.fillStyle = '#64748b'; g.font = '22px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('记录数据后自动描点', L + pw / 2, T + ph / 2);
+    $('fx-note').textContent = '水温接近 90 ℃ 后每隔 30 s 记录一次，直到水沸腾后 3~5 min，再作温度-时间图像。';
+    $('fx-legend').innerHTML = '';
+    return;
+  }
+  const tb = boilPoint(sim.p);
+  if ($('fx-mark').checked && sim.hist.length > 2) {         // 标出沸腾段
+    const segs = []; let st = null;
+    for (const s of sim.hist) { if (s.phase === 'boil') { if (st == null) st = s.t; } else if (st != null) { segs.push([st, s.t]); st = null; } }
+    if (st != null) segs.push([st, sim.t]);
+    for (const [a, b] of segs) { g.fillStyle = 'rgba(220,38,38,0.10)'; g.fillRect(X(a / 60), T, Math.max(2, X(b / 60) - X(a / 60)), ph); }
+    if (segs.length) legend.push('<span><i style="background:rgba(220,38,38,0.3)"></i>沸腾段</span>');
+  }
+  // 历史曲线
+  if (sim.hist.length > 2) {
+    g.strokeStyle = '#94a3b8'; g.lineWidth = 2;
+    g.beginPath();
+    sim.hist.forEach((s, i) => { const x = X(s.t / 60), y = Y(s.T); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+    g.stroke();
+    legend.push('<span><i style="background:#94a3b8"></i>实际温度曲线</span>');
+  }
+  // 记录点连线
+  if (sim.rows.length > 1) {
+    g.strokeStyle = '#2563eb'; g.lineWidth = 3;
+    g.beginPath();
+    sim.rows.forEach((r, i) => { const x = X(r.t / 60), y = Y(r.T); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+    g.stroke();
+    legend.push('<span><i style="background:#2563eb"></i>记录点连线</span>');
+  }
+  for (const r of sim.rows) { g.fillStyle = '#dc2626'; g.beginPath(); g.arc(X(r.t / 60), Y(r.T), 6, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }
+  legend.unshift('<span><i style="background:#dc2626"></i>记录点</span>');
+  $('fx-legend').innerHTML = legend.join('');
+  const boilRows = sim.rows.filter((r) => Math.abs(r.T - tb) < 0.6);
+  $('fx-note').innerHTML = boilRows.length >= 2
+    ? `图像上沸腾段是一条<b>水平直线</b>：水沸腾时继续吸热，温度保持在 <b>${tb.toFixed(1)} ℃</b> 不变。`
+    : `图像上沸腾前是一条上升的曲线，说明水吸热后温度升高。理论沸点为 ${tb.toFixed(1)} ℃。`;
+}
+
+/* ============================================================
+ * 6. 视角、交互、声音、主循环、自动演示
+ * ============================================================ */
+const CAMS = {
+  oblique: { p: [0.62, 0.52, 0.88], t: [0.02, 0.22, 0.02] },
+  front: { p: [0.02, 0.26, 0.88], t: [0.02, 0.22, 0.02] },
+  top: { p: [0.02, 0.95, 0.25], t: [0.02, 0.15, 0.02] },
+  beaker: { p: [0.22, 0.26, 0.30], t: [0.00, 0.18, 0.02] },
+  thermo: { p: [0.20, 0.34, 0.30], t: [0.02, 0.30, 0.02] },
+};
+let camAnim = null;
+function camPose(name) {
+  const q = new THREE.Vector3(...CAMS[name].t), p = new THREE.Vector3(...CAMS[name].p);
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);
+  return { p, q };
+}
+function setCam(name) {
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+
+// —— 3D 交互：点击酒精灯点燃/熄灭（拖动视角不算点击）——
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let downPos = null;
+canvas.addEventListener('pointerdown', (ev) => { downPos = [ev.clientX, ev.clientY]; camAnim = null; });
+canvas.addEventListener('pointerup', (ev) => {
+  if (!downPos) return;
+  const moved = Math.hypot(ev.clientX - downPos[0], ev.clientY - downPos[1]);
+  downPos = null;
+  if (moved > 5) return;
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  if (ray.intersectObject(rig.lamp, true).length) toggleLamp();
+});
+
+// —— 声音：气泡破裂的噪声，沸腾前最响、沸腾后变轻 ——
+let audio = null;
+function initAudio() {
+  if (audio) return audio;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  const ctx = new AC();
+  const buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 500; bp.Q.value = 0.7;
+  const gain = ctx.createGain(); gain.gain.value = 0;
+  src.connect(bp); bp.connect(gain); gain.connect(ctx.destination); src.start();
+  audio = { ctx, gain, bp };
+  return audio;
+}
+function updateAudio() {
+  if (!audio) return;
+  const lv = sim.sound ? soundLevel() : 0;
+  audio.gain.gain.setTargetAtTime(lv * 0.15, audio.ctx.currentTime, 0.12);
+  audio.bp.frequency.setTargetAtTime(380 + 520 * heatFrac(), audio.ctx.currentTime, 0.25);
+}
+
+// —— 实验控制 ——
+function setLamp(on) {
+  sim.lamp = on;
+  if (on) { initAudio(); if (audio && audio.ctx.state === 'suspended') audio.ctx.resume(); }
+  flashTip(on ? '酒精灯已点燃：用外焰加热石棉网' : '酒精灯已用灯帽盖灭');
+}
+function toggleLamp() { setLamp(!sim.lamp); }
+function applyParams() { syncUI(); }
+function restart() {
+  resetSim(); sim.boiled = false; sim.boilTime = 0;
+  if (audio) audio.gain.gain.setTargetAtTime(0, audio.ctx.currentTime, 0.05);
+  $('btn-demo').textContent = '自动演示'; demo = null;
+  syncUI(); stepSig = '';
+}
+function setMode(mode) {
+  sim.mode = mode;
+  const set = (P, m, p, cover) => { sim.P = P; sim.m0 = m; sim.p = p; sim.cover = cover; };
+  if (mode === 'basic') set(250, 0.150, 101.3, true);
+  else if (mode === 'plateau') set(250, 0.150, 80, true);
+  else if (mode === 'mass') set(250, 0.250, 101.3, true);
+  else if (mode === 'cover') set(250, 0.150, 101.3, false);
+  $('p-P').value = sim.P; $('p-m').value = Math.round(sim.m0 * 1000); $('p-p').value = sim.p; $('p-cover').checked = sim.cover;
+  restart();
+  flashTip(mode === 'plateau' ? `高原模式：气压 ${sim.p} kPa，沸点只有 ${boilPoint(sim.p).toFixed(1)} ℃` : (mode === 'mass' ? '水的质量改为 250 g，观察加热时间的变化' : (mode === 'cover' ? '不盖纸板：散热加快，加热时间变长' : '基础实验：标准大气压，水在 100 ℃ 沸腾')));
+}
+
+// —— 自动演示 ——
+let demo = null;
+function startDemo() {
+  if (demo) { demo = null; $('btn-demo').textContent = '自动演示'; sim.speed = 5; $('speed').value = '5'; return; }
+  restart(); demo = { stage: 0 }; $('btn-demo').textContent = '停止演示';
+}
+function demoTick() {
+  if (!demo) return;
+  const s = demo.stage;
+  if (s === 0) { setLamp(true); sim.speed = 20; $('speed').value = '20'; demo.stage = 1; }
+  else if (s === 1 && sim.T >= 88) { sim.auto = true; $('p-auto').checked = true; flashTip('演示：水温接近 90 ℃，开始每隔 30 s 记录温度'); demo.stage = 2; }
+  else if (s === 2 && sim.phase === 'boil') { flashTip('演示：水沸腾，气泡由小变大、冒白气，温度保持不变'); demo.stage = 3; demo.tb = sim.t; }
+  else if (s === 3 && sim.t - demo.tb >= 200) { setLamp(false); demo.stage = 4; }
+  else if (s === 4 && sim.t - demo.tb >= 330) { flashTip('演示结束：数据表和图像里已有完整结果'); demo = null; $('btn-demo').textContent = '自动演示'; sim.speed = 5; $('speed').value = '5'; }
+}
+
+// —— 事件绑定 ——
+document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('#modes button').forEach((x) => x.classList.toggle('active', x === b));
+  setMode(b.dataset.mode);
+}));
+$('p-P').addEventListener('input', (e) => { sim.P = +e.target.value; applyParams(); });          // 火焰可随时调，不重置
+for (const id of ['p-m', 'p-p', 'p-T0']) $(id).addEventListener('input', (e) => {
+  if (id === 'p-m') sim.m0 = +e.target.value / 1000;
+  else if (id === 'p-p') sim.p = +e.target.value;
+  else sim.T0 = +e.target.value;
+  restart();
+});
+$('p-cover').addEventListener('change', (e) => { sim.cover = e.target.checked; restart(); });
+$('p-auto').addEventListener('change', (e) => { sim.auto = e.target.checked; sim.nextAuto = Math.ceil(sim.t / 30) * 30; });
+$('btn-lamp').addEventListener('click', toggleLamp);
+$('btn-play').addEventListener('click', toggleLamp);
+$('btn-rec').addEventListener('click', () => { recordRow(); flashTip('已记录一次温度'); });
+$('btn-rec2').addEventListener('click', () => { recordRow(); flashTip('已记录一次温度'); });
+$('btn-clear').addEventListener('click', () => { sim.rows = []; sim.tableDirty = true; });
+$('btn-reset').addEventListener('click', restart);
+$('btn-restart').addEventListener('click', restart);
+$('btn-demo').addEventListener('click', startDemo);
+$('speed').addEventListener('change', (e) => { sim.speed = +e.target.value; });
+$('time').addEventListener('input', () => seek(+$('time').value));
+for (const k of ['lab', 'bubble', 'mist', 'conv']) $(`show-${k}`).addEventListener('change', (e) => { show[k] = e.target.checked; });
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+$('btn-sound').addEventListener('click', () => { sim.sound = !sim.sound; $('btn-sound').classList.toggle('on', sim.sound); initAudio(); });
+$('fx-mark').addEventListener('change', drawFx);
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  for (const name of ['thermo', 'formula', 'data', 'graph', 'principle']) $(`tab-${name}`).hidden = name !== b.dataset.tab;
+  if (b.dataset.tab === 'graph') drawFx();
+  if (b.dataset.tab === 'thermo') thermoDirty = true;
+});
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.key === 'r' || e.key === 'R') restart();
+  else if (e.key === ' ') { e.preventDefault(); toggleLamp(); }
+  else if (e.key === 'Enter') { e.preventDefault(); recordRow(); }
+});
+
+// —— 面板显隐 / 演示模式 ——
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true];
+$('btn-left').addEventListener('click', () => setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')));
+$('btn-right').addEventListener('click', () => setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')));
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+if (window.innerWidth < 860) setPanels(false, false); else if (window.innerWidth < 1180) setPanels(true, false);
+
+// —— 主循环 ——
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, liveClock = 0, thermoDirty = true;
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dtReal = Math.min(0.05, dtRaw); last = now;
+  if (sim.lamp || sim.T > T_ENV + 0.05) {                    // 点燃或水温高于室温时时间才走
+    if (sim.t < T_MAX) stepPhysics(dtReal * sim.speed);
+    else if (sim.lamp) { sim.lamp = false; flashTip('已达到时间上限 15 min，酒精灯已熄灭'); }
+  }
+  demoTick();
+  syncScene(now, dtReal);
+  updateHud();
+  renderSteps();
+  updateAudio();
+  liveClock += dtReal;
+  if (liveClock > 0.15) { liveClock = 0; updateLive(); thermoDirty = true; }
+  if (frameNo % 20 === 0) syncUI();
+  if (thermoDirty) { thermoDirty = false; drawThermo(); }
+  if (sim.tableDirty) { sim.tableDirty = false; renderTable(); drawFx(); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  mirrorClock += dtReal;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize();
+    perfWarm = 1.5; perfSlow = 0;
+  }
+}
+
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3);
+  document.documentElement.dataset.lab = JSON.stringify({
+    mode: sim.mode, lamp: sim.lamp, t: r3(sim.t), T: r3(sim.T), m: r3(sim.m), phase: sim.phase, P: sim.P, p: sim.p,
+    tb: r3(boilPoint(sim.p)), rows: sim.rows.length, boiled: !!sim.boiled, boilTime: r3(sim.boilTime || 0),
+    errs: window.__errs.length, cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect),
+    buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight], frames: frameNo, now: Math.round(performance.now()), quality: qLevel,
+  });
+}
+
+// —— 启动 ——
+function bootPose() {
+  resize();
+  const { p, q } = camPose('oblique');
+  camera.position.copy(p); controls.target.copy(q);
+}
+buildMaterials(); buildRoom(); buildStand(); buildLamp(); buildBeaker(); buildThermo(); buildWatch(); buildLabels();
+buildFormulas(); buildPrinciple();
+resetSim(); sim.boiled = false; sim.boilTime = 0;
+syncUI(); updateHud(); renderSteps();
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+drawThermo(); renderTable(); drawFx(); updateLive();
+requestAnimationFrame(frame);
+
+window.__lab = { sim, show, rig, camera, controls, renderer, scene, THREE, boilPoint, setLamp, restart };
+</script>
+  <script src="../../../assets/student-lab-mobile.js"></script>
+</body>
+</html>
