@@ -14,16 +14,59 @@
   const drawerLab = document.getElementById("drawer-lab");
   const drawerLabTitle = document.getElementById("drawer-lab-title");
   const drawerLabOpen = document.getElementById("drawer-lab-open");
-  const filters = { physics: "all", "chemistry/macro": "all", "chemistry/micro": "all" };
+  const chem39 = window.__CHEM39__ || { categories: [], experiments: [] };
+  const filters = {
+    physics: "all",
+    "physics/holo": "all",
+    "physics/astro": "all",
+    "physics/general": "all",
+    "chemistry/macro": "all",
+    "chemistry/micro": "all",
+  };
 
   const subjects = {
     physics: {
-      code: "01 / PHYSICS",
-      title: "物理",
+      code: "01 / PHYSICS · ALL",
+      title: "物理实验总览",
       english: "PHYSICS",
-      description: "从天体运行到光、电与力学，把经典原理放进可以观察、调整和操作的三维实验。",
+      description: "全息装置沙盒、天体物理模型与中学普通物理学生实验的完整目录。",
       accent: "var(--physics)",
       rgb: "157, 180, 255",
+      statValue: 36,
+      statLabel: "LAB ENTRIES",
+    },
+    "physics/holo": {
+      code: "01A / PHYSICS · HOLO",
+      title: "全息物理实验室",
+      english: "HOLO-PHYS LAB",
+      description: "42 个初高中经典装置的三维仿真实验站，覆盖力学、电磁学、光学、原子与核、热学与相对论。",
+      accent: "var(--physics)",
+      rgb: "157, 180, 255",
+      statValue: 42,
+      statLabel: "EXPERIMENT STATIONS",
+      homeCount: 42,
+    },
+    "physics/astro": {
+      code: "01B / PHYSICS · ASTRO",
+      title: "天体物理实验室",
+      english: "ASTRO PHYSICS",
+      description: "太阳系全景与 9 个高中引力模型，观察行星轨道、卫星变轨、双星与三星系统。",
+      accent: "var(--physics)",
+      rgb: "157, 180, 255",
+      statValue: 9,
+      statLabel: "GRAVITY MODELS",
+      homeCount: 9,
+    },
+    "physics/general": {
+      code: "01C / PHYSICS · GENERAL",
+      title: "普通物理实验室",
+      english: "GENERAL PHYSICS",
+      description: "34 个按中学课程组织的装置实验，覆盖力学、电磁学、光学、热学、声学与近代物理。",
+      accent: "var(--physics)",
+      rgb: "157, 180, 255",
+      statValue: 34,
+      statLabel: "STUDENT EXPERIMENTS",
+      homeCount: 34,
     },
     "chemistry/macro": {
       code: "02A / CHEMISTRY · MACRO",
@@ -44,7 +87,9 @@
   };
 
   const sectorArt = {
-    physics: "assets/art/physics-overview.png",
+    "physics/holo": "assets/art/holo-phys-lab.png",
+    "physics/astro": "assets/art/solar-system.png",
+    "physics/general": "assets/art/student-mechanics.png",
     "chemistry/macro": "assets/art/macro-overview.png",
     "chemistry/micro": "assets/art/molecule-lab.png",
   };
@@ -59,6 +104,10 @@
   const byRoute = (route) => {
     if (route === "physics") {
       return experiments.filter((item) => item.subject === "physics");
+    }
+    if (route.startsWith("physics/")) {
+      const group = route.split("/")[1];
+      return experiments.filter((item) => item.subject === "physics" && item.group === group);
     }
     if (route === "chemistry/macro" || route === "chemistry/micro") {
       const group = route.split("/")[1];
@@ -139,22 +188,98 @@
       <h1 class="page-title">${escapeHTML(config.title)}</h1>
       <p class="page-description">${escapeHTML(config.description)}</p>
       <div class="page-meta">
-        <span><strong>${String(countFor(route)).padStart(2, "0")}</strong> EXPERIMENTS</span>
+        <span><strong>${String(config.statValue ?? countFor(route)).padStart(2, "0")}</strong> ${escapeHTML(config.statLabel || "EXPERIMENTS")}</span>
         <span>独立模块 / 静态页面接入</span>
         <span>浏览器运行</span>
       </div>
     </header>`;
   }
 
+  function groupNavHTML(route) {
+    const isPhysics = route === "physics" || route.startsWith("physics/");
+    const links = isPhysics
+      ? [
+          ["physics", "全部物理"],
+          ["physics/holo", "全息物理"],
+          ["physics/astro", "天体物理"],
+          ["physics/general", "普通物理"],
+        ]
+      : [
+          ["chemistry/macro", "宏观实验"],
+          ["chemistry/micro", "微观实验"],
+        ];
+    return `<nav class="group-switch" aria-label="实验分组">
+      ${links.map(([key, label]) => {
+        const value = subjects[key]?.homeCount ?? countFor(key);
+        return `<a href="#/${key}" ${route === key ? 'aria-current="page"' : ""}>
+          <span>${label}</span><small>${String(value).padStart(2, "0")}</small>
+        </a>`;
+      }).join("")}
+    </nav>`;
+  }
+
   function renderCollection(route) {
     const allItems = byRoute(route);
     const activeTag = filters[route] || "all";
-    const visibleItems = activeTag === "all" ? allItems : allItems.filter((item) => item.tags.includes(activeTag));
+    const isMacro = route === "chemistry/macro";
+    const collection39 = isMacro
+      ? allItems.find((item) => item.id === "chemistry.macro.chem-virtual-lab")
+      : null;
+    const standaloneItems = collection39 ? allItems.filter((item) => item !== collection39) : allItems;
+    const sourceItems = collection39 ? standaloneItems : allItems;
+    const visibleItems = activeTag === "all"
+      ? sourceItems
+      : sourceItems.filter((item) => item.tags.includes(activeTag));
     app.innerHTML = `<div class="page-enter">
       ${pageHeadHTML(route)}
-      ${filtersHTML(route, allItems)}
+      ${groupNavHTML(route)}
+      ${filtersHTML(route, sourceItems)}
       <div id="experiment-results">${gridHTML(visibleItems)}</div>
+      ${collection39 ? chem39HTML(collection39) : ""}
     </div>`;
+  }
+
+  function chem39HTML(collection) {
+    if (!chem39.experiments.length) return "";
+    const groups = chem39.categories.map((category) => {
+      const items = chem39.experiments.filter((item) => item.category === category.id);
+      return `<section class="chem39-group" data-chem-cat="${escapeHTML(category.id)}">
+        <header class="chem39-group-head">
+          <h3><i style="--cat-color:${escapeHTML(category.color || "var(--macro)")}"></i>${escapeHTML(category.name)}</h3>
+          <span>${String(items.length).padStart(2, "0")}</span>
+        </header>
+        <div class="chem39-list">
+          ${items.map((item) => `<a class="chem39-item" href="#/experiment/${encodeURIComponent(collection.id)}?exp=${encodeURIComponent(item.slug)}" data-chem39-slug="${escapeHTML(item.slug)}">
+            <span class="chem39-num">${escapeHTML(item.num)}</span>
+            <span class="chem39-title">${escapeHTML(item.title)}</span>
+            <span class="chem39-arrow" aria-hidden="true">↗</span>
+          </a>`).join("")}
+        </div>
+      </section>`;
+    }).join("");
+
+    return `<section class="chem39" id="chem39-catalog">
+      <header class="catalog-head">
+        <div>
+          <p class="section-label">FULL CATALOG / 合集完整目录</p>
+          <h2>39 个化学实验</h2>
+          <p>全部来自「${escapeHTML(collection.title)}」。点击任意实验直接进入，无需先打开合集列表。</p>
+        </div>
+        <a class="button" href="#/experiment/${encodeURIComponent(collection.id)}">打开合集 <span>↗</span></a>
+      </header>
+      <div class="chem39-toolbar">
+        <div class="chem39-cats" aria-label="39 实验分类">
+          <button type="button" class="filter-chip" data-chem39-filter="all" aria-pressed="true">全部 39</button>
+          ${chem39.categories.map((cat) => `<button type="button" class="filter-chip" data-chem39-filter="${escapeHTML(cat.id)}" aria-pressed="false">${escapeHTML(cat.name)}</button>`).join("")}
+        </div>
+        <label class="chem39-search">
+          <span class="sr-only">筛选 39 实验目录</span>
+          <input id="chem39-search" type="search" placeholder="在 39 个实验中筛选…" autocomplete="off">
+        </label>
+      </div>
+      <div class="chem39-groups" id="chem39-groups">${groups}</div>
+      <p class="chem39-empty" id="chem39-empty" hidden>没有匹配的实验，换个关键词或分类试试。</p>
+    </section>`;
   }
 
   function sectorRowHTML(route, number, title, english, summary) {
@@ -162,7 +287,7 @@
     return `<a class="sector-row" href="#/${route}" style="--sector-color: ${config.accent}; --sector-rgb: ${config.rgb}">
       <span class="sector-number">${number}</span>
       <h2 class="sector-title">${title}<small>${english}</small></h2>
-      <p class="sector-summary">${summary}<span class="subflow">${String(countFor(route)).padStart(2, "0")} EXPERIMENTS</span></p>
+      <p class="sector-summary">${summary}<span class="subflow">${String(config.homeCount ?? countFor(route)).padStart(2, "0")} EXPERIMENTS</span></p>
       ${artHTML(sectorArt[route], "sector-art")}
       <span class="sector-arrow" aria-hidden="true">↗</span>
     </a>`;
@@ -195,8 +320,10 @@
         <p class="section-label">SELECT A SECTOR ↓</p>
       </div>
       <div class="sector-list">
-        ${sectorRowHTML("physics", "01", "物理", "PHYSICS", "经典实验直接陈列。光学、电学、力学、天体物理以标签区分，不增加多余层级。")}
-        ${sectorRowHTML("chemistry/macro", "02A", "化学 · 宏观", "MACROSCOPIC", "三维装置、实验器材、药品与操作流程。")}
+        ${sectorRowHTML("physics/holo", "01A", "物理 · 全息", "HOLO-PHYS LAB", "42 个经典装置实验站，参数、任务、实时图像与可拖拽器材。")}
+        ${sectorRowHTML("physics/astro", "01B", "物理 · 天体", "ASTRO PHYSICS", "太阳系全景与 9 个引力、轨道和双星模型。")}
+        ${sectorRowHTML("physics/general", "01C", "物理 · 普通", "GENERAL PHYSICS", "34 个中学课程实验：力学、电学、光学、热学与声学。")}
+        ${sectorRowHTML("chemistry/macro", "02A", "化学 · 宏观", "MACROSCOPIC", "三维装置、实验器材、药品与操作流程，并附 39 实验完整目录。")}
         ${sectorRowHTML("chemistry/micro", "02B", "化学 · 微观", "MICROSCOPIC", "分子结构、电子云、有机化学与反应机理。")}
       </div>
       <div class="home-note">
@@ -231,17 +358,19 @@
   }
 
   /* ------------------------------------------------------------ 实验室全屏 */
-  function enterLab(item) {
-    if (labFrame.dataset.id !== item.id) {
+  function enterLab(item, expSlug) {
+    const target = expSlug ? `${item.entry}#${encodeURIComponent(expSlug)}` : item.entry;
+    if (labFrame.dataset.id !== item.id || labFrame.dataset.exp !== (expSlug || "")) {
       labFrame.dataset.id = item.id;
-      labFrame.src = item.entry;
+      labFrame.dataset.exp = expSlug || "";
+      labFrame.src = target;
     }
     labFrame.title = item.title;
     lab.hidden = false;
     document.body.dataset.mode = "lab";
     drawerLab.hidden = false;
     drawerLabTitle.textContent = item.title;
-    drawerLabOpen.href = item.entry;
+    drawerLabOpen.href = target;
   }
 
   function leaveLab() {
@@ -250,17 +379,18 @@
     lab.hidden = true;
     labFrame.removeAttribute("src");
     delete labFrame.dataset.id;
+    delete labFrame.dataset.exp;
     drawerLab.hidden = true;
   }
 
-  function renderExperiment(id) {
-    const item = experiments.find((experiment) => experiment.id === id);
+  function renderExperiment(route) {
+    const item = experiments.find((experiment) => experiment.id === route.id);
     if (!item || item.status !== "ready" || !item.entry) {
       leaveLab();
       app.innerHTML = `<div class="empty-state"><span class="empty-mark">!</span><h2>实验暂不可用</h2><p>该实验尚未接入或入口文件不存在。</p></div>`;
       return;
     }
-    enterLab(item);
+    enterLab(item, route.exp);
   }
 
   function parseRoute() {
@@ -269,34 +399,50 @@
     const path = pathPart.replace(/\/+$/, "") || "home";
     const segments = path.split("/");
     if (segments[0] === "experiment") {
-      return { name: "experiment", id: decodeURIComponent(segments.slice(1).join("/")) };
+      return {
+        name: "experiment",
+        id: decodeURIComponent(segments.slice(1).join("/")),
+        exp: new URLSearchParams(queryPart).get("exp") || "",
+      };
     }
     if (path === "search") {
       return { name: "search", query: new URLSearchParams(queryPart).get("q") || "" };
     }
-    if (["home", "physics", "chemistry/macro", "chemistry/micro"].includes(path)) {
+    if (["home", "physics", "physics/holo", "physics/astro", "physics/general", "chemistry/macro", "chemistry/micro"].includes(path)) {
       return { name: path };
     }
     return { name: "not-found" };
   }
 
+  const legacyExperimentRoutes = {
+    "chemistry.macro.chlorine-preparation": "chemistry.macro.chlorine-properties",
+  };
+
   function updateChrome(route) {
+    const chromeRoute = route.name === "experiment"
+      ? (() => {
+          const item = experiments.find((experiment) => experiment.id === route.id);
+          if (!item) return route;
+          return { name: item.subject === "physics" ? `physics/${item.group}` : `chemistry/${item.group}` };
+        })()
+      : route;
+
     document.querySelectorAll("[data-route]").forEach((link) => {
-      const active = link.dataset.route === route.name;
+      const active = link.dataset.route === chromeRoute.name
+        || (chromeRoute.name === "physics" && link.dataset.route.startsWith("physics/"));
       if (active) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     });
 
-    ["physics", "chemistry/macro", "chemistry/micro"].forEach((key) => {
+    ["physics/holo", "physics/astro", "physics/general", "chemistry/macro", "chemistry/micro"].forEach((key) => {
       const element = document.getElementById(`nav-count-${key.replace("/", "-")}`);
       if (element) element.textContent = String(countFor(key)).padStart(2, "0");
     });
 
-    document.title = route.name.startsWith("chemistry/")
-      ? `${subjects[route.name].title} · Visual Experiment Platform`
-      : route.name === "physics"
-        ? "物理实验 · Visual Experiment Platform"
-        : "Visual Experiment Platform · 可视化实验库";
+    const config = subjects[route.name] || subjects[chromeRoute.name];
+    document.title = config
+      ? `${config.title} · Visual Experiment Platform`
+      : "Visual Experiment Platform · 可视化实验库";
   }
 
   /* ------------------------------------------------------------ 路由与返回 */
@@ -306,7 +452,9 @@
     const route = parseRoute();
     if (route.name === "experiment") {
       const item = experiments.find((experiment) => experiment.id === route.id);
-      if (item) return item.subject === "physics" ? "#/physics" : `#/chemistry/${item.group}`;
+      if (item) return item.subject === "physics"
+        ? `#/physics/${item.group}`
+        : `#/chemistry/${item.group}`;
     }
     return "#/home";
   }
@@ -316,22 +464,27 @@
   }
 
   function render() {
-    const route = parseRoute();
+    let route = parseRoute();
+    if (route.name === "experiment" && legacyExperimentRoutes[route.id]) {
+      const replacement = legacyExperimentRoutes[route.id];
+      location.replace(`#/experiment/${encodeURIComponent(replacement)}`);
+      route = { ...route, id: replacement };
+    }
     if (previousRoute && route.name !== previousRoute) {
       window.scrollTo({ top: 0, behavior: "auto" });
     }
     previousRoute = route.name;
-    setAccent(route.name);
+    setAccent(route.name.startsWith("physics/") ? "physics" : route.name);
     updateChrome(route);
 
     if (route.name === "experiment") {
-      renderExperiment(route.id);
+      renderExperiment(route);
       return;
     }
 
     leaveLab();
     if (route.name === "home") renderHome();
-    else if (route.name === "physics" || route.name.startsWith("chemistry/")) renderCollection(route.name);
+    else if (route.name === "physics" || route.name.startsWith("physics/") || route.name.startsWith("chemistry/")) renderCollection(route.name);
     else if (route.name === "search") {
       searchInput.value = route.query;
       renderSearch(route.query);
@@ -399,8 +552,47 @@
     }
   });
 
+  /* ------------------------------------------------------------ 39 合集目录筛选 */
+  function applyChem39Filter() {
+    const catalog = document.getElementById("chem39-catalog");
+    if (!catalog) return;
+    const active = catalog.querySelector("[data-chem39-filter][aria-pressed='true']");
+    const category = active ? active.dataset.chem39Filter : "all";
+    const input = document.getElementById("chem39-search");
+    const query = (input ? input.value : "").trim().toLocaleLowerCase("zh-CN");
+    let visible = 0;
+    catalog.querySelectorAll(".chem39-group").forEach((group) => {
+      let groupCount = 0;
+      group.querySelectorAll(".chem39-item").forEach((item) => {
+        const matchesCategory = category === "all" || group.dataset.chemCat === category;
+        const matchesQuery = !query || item.textContent.toLocaleLowerCase("zh-CN").includes(query);
+        const show = matchesCategory && matchesQuery;
+        item.hidden = !show;
+        if (show) groupCount++;
+      });
+      group.hidden = groupCount === 0;
+      visible += groupCount;
+    });
+    const empty = document.getElementById("chem39-empty");
+    if (empty) empty.hidden = visible !== 0;
+  }
+
+  app.addEventListener("input", (event) => {
+    if (event.target && event.target.id === "chem39-search") applyChem39Filter();
+  });
+
   /* ------------------------------------------------------------ 筛选与搜索 */
   app.addEventListener("click", (event) => {
+    const chemButton = event.target.closest("[data-chem39-filter]");
+    if (chemButton) {
+      const catalog = chemButton.closest("#chem39-catalog");
+      catalog.querySelectorAll("[data-chem39-filter]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button === chemButton));
+      });
+      applyChem39Filter();
+      return;
+    }
+
     const button = event.target.closest("[data-filter-tag]");
     if (!button) return;
     const route = parseRoute();
@@ -408,7 +600,11 @@
     const tag = button.dataset.filterTag;
     filters[route.name] = tag;
     const allItems = byRoute(route.name);
-    const visibleItems = tag === "all" ? allItems : allItems.filter((item) => item.tags.includes(tag));
+    const collection = route.name === "chemistry/macro"
+      ? allItems.find((item) => item.id === "chemistry.macro.chem-virtual-lab")
+      : null;
+    const sourceItems = collection ? allItems.filter((item) => item !== collection) : allItems;
+    const visibleItems = tag === "all" ? sourceItems : sourceItems.filter((item) => item.tags.includes(tag));
     app.querySelectorAll("[data-filter-tag]").forEach((chip) => {
       chip.setAttribute("aria-pressed", String(chip === button));
     });

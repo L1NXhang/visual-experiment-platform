@@ -39,24 +39,6 @@ window.__EXPERIMENTS__ = [
     "entry": "experiments/chemistry/macro/ammonia-fountain/index.html"
   },
   {
-    "id": "chemistry.macro.chlorine-preparation",
-    "title": "氯气的实验室制备",
-    "subtitle": "CHLORINE PREPARATION",
-    "subject": "chemistry",
-    "group": "macro",
-    "tags": [
-      "固液加热",
-      "除杂干燥",
-      "尾气处理"
-    ],
-    "description": "二氧化锰与浓盐酸共热制取氯气，串联饱和食盐水除杂、浓硫酸干燥、向上排空气法收集与尾气吸收。",
-    "status": "ready",
-    "art": "assets/art/chlorine-preparation.png",
-    "order": 20,
-    "directory": "experiments/chemistry/macro/chlorine-preparation",
-    "entry": "experiments/chemistry/macro/chlorine-preparation/index.html"
-  },
-  {
     "id": "chemistry.macro.chlorine-properties",
     "title": "氯气的制备与性质验证",
     "subtitle": "CHLORINE PROPERTIES",
@@ -73,6 +55,24 @@ window.__EXPERIMENTS__ = [
     "order": 30,
     "directory": "experiments/chemistry/macro/chlorine-properties",
     "entry": "experiments/chemistry/macro/chlorine-properties/index.html"
+  },
+  {
+    "id": "chemistry.macro.silver-mirror",
+    "title": "乙醛的银镜反应",
+    "subtitle": "SILVER MIRROR REACTION",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "有机化学",
+      "醛基检验",
+      "银镜反应"
+    ],
+    "description": "在洁净试管中配制银氨溶液并加入乙醛，水浴加热观察银镜生成；包含分步操作、参数调节、反应原理与微观过程。",
+    "status": "ready",
+    "art": "assets/art/silver-mirror.png",
+    "order": 35,
+    "directory": "experiments/chemistry/macro/silver-mirror",
+    "entry": "experiments/chemistry/macro/silver-mirror/index.html"
   },
   {
     "id": "chemistry.macro.feoh3-tyndall",
@@ -130,32 +130,11 @@ window.__EXPERIMENTS__ = [
     "entry": "experiments/chemistry/micro/organic-chemistry/index.html"
   },
   {
-    "id": "physics.holo-phys-lab",
-    "title": "全息物理实验室",
-    "subtitle": "HOLO-PHYS LAB",
-    "subject": "physics",
-    "group": null,
-    "tags": [
-      "力学",
-      "电磁学",
-      "光学",
-      "原子与核",
-      "热学",
-      "相对论"
-    ],
-    "description": "42 个初高中经典装置的三维仿真实验站，覆盖力学、电磁学、光学、原子与核、热学与相对论。每个实验站提供参数、预设、探究任务、知识卡、实时图像、读数与可拖拽器材，并支持数据导出。",
-    "status": "ready",
-    "art": "assets/art/holo-phys-lab.png",
-    "order": 5,
-    "directory": "experiments/physics/holo-phys-lab",
-    "entry": "experiments/physics/holo-phys-lab/index.html"
-  },
-  {
     "id": "physics.solar-system",
     "title": "太阳系全景",
     "subtitle": "SOLAR SYSTEM",
     "subject": "physics",
-    "group": null,
+    "group": "astro",
     "tags": [
       "天体物理",
       "开普勒轨道",
@@ -174,7 +153,7 @@ window.__EXPERIMENTS__ = [
     "title": "平抛运动的特点",
     "subtitle": "STUDENT LAB · 01",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -191,7 +170,7 @@ window.__EXPERIMENTS__ = [
     "title": "用打点计时器测量瞬时速度",
     "subtitle": "STUDENT LAB · 02",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -208,7 +187,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究小车速度随时间变化的规律",
     "subtitle": "STUDENT LAB · 03",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -225,7 +204,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究自由落体运动",
     "subtitle": "STUDENT LAB · 04",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -242,7 +221,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究弹簧弹力与形变量的关系",
     "subtitle": "STUDENT LAB · 05",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -259,7 +238,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究功与速度变化的关系",
     "subtitle": "STUDENT LAB · 06",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -276,7 +255,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究加速度与力、质量的关系",
     "subtitle": "STUDENT LAB · 07",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -293,7 +272,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究求合力的方法",
     "subtitle": "STUDENT LAB · 08",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -310,7 +289,7 @@ window.__EXPERIMENTS__ = [
     "title": "验证机械能守恒定律",
     "subtitle": "STUDENT LAB · 09",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -327,7 +306,7 @@ window.__EXPERIMENTS__ = [
     "title": "测量金属丝的电阻率",
     "subtitle": "STUDENT LAB · 10",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "电磁学"
@@ -344,7 +323,7 @@ window.__EXPERIMENTS__ = [
     "title": "测定电源的电动势和内阻",
     "subtitle": "STUDENT LAB · 11",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "电磁学"
@@ -361,7 +340,7 @@ window.__EXPERIMENTS__ = [
     "title": "练习使用多用电表",
     "subtitle": "STUDENT LAB · 12",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "电磁学"
@@ -378,7 +357,7 @@ window.__EXPERIMENTS__ = [
     "title": "描绘小灯泡（二极管）的伏安特性曲线",
     "subtitle": "STUDENT LAB · 13",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "电磁学"
@@ -395,7 +374,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究碰撞中的不变量（验证动量守恒）",
     "subtitle": "STUDENT LAB · 14",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -412,7 +391,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究弹簧振子的周期与哪些因素有关",
     "subtitle": "STUDENT LAB · 15",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -429,7 +408,7 @@ window.__EXPERIMENTS__ = [
     "title": "用油膜法估测油酸分子的大小",
     "subtitle": "STUDENT LAB · 16",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "热学"
@@ -446,7 +425,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究气体等温变化的规律（玻意耳定律）",
     "subtitle": "STUDENT LAB · 17",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "热学"
@@ -463,7 +442,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究光电效应的规律",
     "subtitle": "STUDENT LAB · 18",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "近代物理"
@@ -480,7 +459,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究感应电流的方向（楞次定律）",
     "subtitle": "STUDENT LAB · 19",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "电磁学"
@@ -497,7 +476,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究影响感应电动势大小的因素",
     "subtitle": "STUDENT LAB · 20",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "电磁学"
@@ -514,7 +493,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究变压器原、副线圈电压与匝数的关系",
     "subtitle": "STUDENT LAB · 21",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "电磁学"
@@ -531,7 +510,7 @@ window.__EXPERIMENTS__ = [
     "title": "用单摆测量重力加速度",
     "subtitle": "STUDENT LAB · 22",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -548,7 +527,7 @@ window.__EXPERIMENTS__ = [
     "title": "用双缝干涉测量光的波长",
     "subtitle": "STUDENT LAB · 23",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "光学"
@@ -565,7 +544,7 @@ window.__EXPERIMENTS__ = [
     "title": "测定玻璃的折射率",
     "subtitle": "STUDENT LAB · 24",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "光学"
@@ -582,7 +561,7 @@ window.__EXPERIMENTS__ = [
     "title": "观察电子束在磁场中的偏转（洛伦兹力）",
     "subtitle": "STUDENT LAB · 25",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "电磁学"
@@ -599,7 +578,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究声音的产生与传播",
     "subtitle": "STUDENT LAB · 26",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "声学"
@@ -616,7 +595,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究水沸腾时温度变化的特点",
     "subtitle": "STUDENT LAB · 27",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "热学"
@@ -633,7 +612,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究固体熔化时温度的变化规律",
     "subtitle": "STUDENT LAB · 28",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "热学"
@@ -650,7 +629,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究光的反射定律",
     "subtitle": "STUDENT LAB · 29",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "光学"
@@ -667,7 +646,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究液体内部的压强",
     "subtitle": "STUDENT LAB · 30",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -684,7 +663,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究平面镜成像的特点",
     "subtitle": "STUDENT LAB · 31",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "光学"
@@ -701,7 +680,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究凸透镜成像的规律",
     "subtitle": "STUDENT LAB · 32",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "光学"
@@ -718,7 +697,7 @@ window.__EXPERIMENTS__ = [
     "title": "测量固体和液体的密度",
     "subtitle": "STUDENT LAB · 33",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -735,7 +714,7 @@ window.__EXPERIMENTS__ = [
     "title": "探究重力的大小与质量的关系",
     "subtitle": "STUDENT LAB · 34",
     "subject": "physics",
-    "group": null,
+    "group": "general",
     "tags": [
       "学生实验",
       "力学"
@@ -746,5 +725,26 @@ window.__EXPERIMENTS__ = [
     "order": 54,
     "directory": "experiments/physics/student-34-gravity-mass",
     "entry": "experiments/physics/student-34-gravity-mass/index.html"
+  },
+  {
+    "id": "physics.holo-phys-lab",
+    "title": "全息物理实验室",
+    "subtitle": "HOLO-PHYS LAB",
+    "subject": "physics",
+    "group": "holo",
+    "tags": [
+      "力学",
+      "电磁学",
+      "光学",
+      "原子与核",
+      "热学",
+      "相对论"
+    ],
+    "description": "42 个初高中经典装置的三维仿真实验站，覆盖力学、电磁学、光学、原子与核、热学与相对论。每个实验站提供参数、预设、探究任务、知识卡、实时图像、读数与可拖拽器材，并支持数据导出。",
+    "status": "ready",
+    "art": "assets/art/holo-phys-lab.png",
+    "order": 5,
+    "directory": "experiments/physics/holo-phys-lab",
+    "entry": "experiments/physics/holo-phys-lab/index.html"
   }
 ];
