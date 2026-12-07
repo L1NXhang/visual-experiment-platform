@@ -149,5 +149,583 @@ window.__EXPERIMENTS__ = [
     "order": 10,
     "directory": "experiments/physics/solar-system",
     "entry": "experiments/physics/solar-system/index.html"
+  },
+  {
+    "id": "physics.student-01-projectile-motion",
+    "title": "平抛运动的特点",
+    "subtitle": "STUDENT LAB · 01",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "平抛运动可以分解为水平方向的匀速直线运动与竖直方向的自由落体运动。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 21,
+    "directory": "experiments/physics/student-01-projectile-motion",
+    "entry": "experiments/physics/student-01-projectile-motion/index.html"
+  },
+  {
+    "id": "physics.student-02-ticker-timer",
+    "title": "用打点计时器测量瞬时速度",
+    "subtitle": "STUDENT LAB · 02",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "使用打点计时器研究纸带运动，通过相邻计时点测量瞬时速度。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 22,
+    "directory": "experiments/physics/student-02-ticker-timer",
+    "entry": "experiments/physics/student-02-ticker-timer/index.html"
+  },
+  {
+    "id": "physics.student-03-cart-velocity",
+    "title": "探究小车速度随时间变化的规律",
+    "subtitle": "STUDENT LAB · 03",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "研究小车速度随时间变化的规律，并用 v-t 图像分析运动。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 23,
+    "directory": "experiments/physics/student-03-cart-velocity",
+    "entry": "experiments/physics/student-03-cart-velocity/index.html"
+  },
+  {
+    "id": "physics.student-04-free-fall",
+    "title": "探究自由落体运动",
+    "subtitle": "STUDENT LAB · 04",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "探究自由落体运动的快慢与规律，观察轻重物体在理想条件下的下落。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 24,
+    "directory": "experiments/physics/student-04-free-fall",
+    "entry": "experiments/physics/student-04-free-fall/index.html"
+  },
+  {
+    "id": "physics.student-05-spring-force",
+    "title": "探究弹簧弹力与形变量的关系",
+    "subtitle": "STUDENT LAB · 05",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "探究弹簧弹力与形变量的关系，验证胡克定律并绘制 F-x 图像。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 25,
+    "directory": "experiments/physics/student-05-spring-force",
+    "entry": "experiments/physics/student-05-spring-force/index.html"
+  },
+  {
+    "id": "physics.student-06-work-energy",
+    "title": "探究功与速度变化的关系",
+    "subtitle": "STUDENT LAB · 06",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "探究功与速度变化的关系，通过多组实验寻找功与动能变化的联系。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 26,
+    "directory": "experiments/physics/student-06-work-energy",
+    "entry": "experiments/physics/student-06-work-energy/index.html"
+  },
+  {
+    "id": "physics.student-07-acceleration-force-mass",
+    "title": "探究加速度与力、质量的关系",
+    "subtitle": "STUDENT LAB · 07",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "用控制变量法探究加速度与力、质量的关系。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 27,
+    "directory": "experiments/physics/student-07-acceleration-force-mass",
+    "entry": "experiments/physics/student-07-acceleration-force-mass/index.html"
+  },
+  {
+    "id": "physics.student-08-force-composition",
+    "title": "探究求合力的方法",
+    "subtitle": "STUDENT LAB · 08",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "通过两个弹簧测力计验证力的平行四边形定则。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 28,
+    "directory": "experiments/physics/student-08-force-composition",
+    "entry": "experiments/physics/student-08-force-composition/index.html"
+  },
+  {
+    "id": "physics.student-09-mechanical-energy",
+    "title": "验证机械能守恒定律",
+    "subtitle": "STUDENT LAB · 09",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "在只有重力做功的情境中验证机械能守恒定律。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 29,
+    "directory": "experiments/physics/student-09-mechanical-energy",
+    "entry": "experiments/physics/student-09-mechanical-energy/index.html"
+  },
+  {
+    "id": "physics.student-10-resistivity",
+    "title": "测量金属丝的电阻率",
+    "subtitle": "STUDENT LAB · 10",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "电磁学"
+    ],
+    "description": "测量金属丝的电阻率，练习螺旋测微器、刻度尺与伏安法的使用。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-electromagnetism.png",
+    "order": 30,
+    "directory": "experiments/physics/student-10-resistivity",
+    "entry": "experiments/physics/student-10-resistivity/index.html"
+  },
+  {
+    "id": "physics.student-11-emf-internal-resistance",
+    "title": "测定电源的电动势和内阻",
+    "subtitle": "STUDENT LAB · 11",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "电磁学"
+    ],
+    "description": "测定电源的电动势和内阻，通过路端电压与电流的关系作图求解。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-electromagnetism.png",
+    "order": 31,
+    "directory": "experiments/physics/student-11-emf-internal-resistance",
+    "entry": "experiments/physics/student-11-emf-internal-resistance/index.html"
+  },
+  {
+    "id": "physics.student-12-multimeter",
+    "title": "练习使用多用电表",
+    "subtitle": "STUDENT LAB · 12",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "电磁学"
+    ],
+    "description": "练习多用电表的选择、读数与欧姆挡调零，了解不同挡位的测量原理。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-electromagnetism.png",
+    "order": 32,
+    "directory": "experiments/physics/student-12-multimeter",
+    "entry": "experiments/physics/student-12-multimeter/index.html"
+  },
+  {
+    "id": "physics.student-13-bulb-iv-curve",
+    "title": "描绘小灯泡（二极管）的伏安特性曲线",
+    "subtitle": "STUDENT LAB · 13",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "电磁学"
+    ],
+    "description": "描绘小灯泡或二极管的伏安特性曲线，观察非线性元件的电阻变化。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-electromagnetism.png",
+    "order": 33,
+    "directory": "experiments/physics/student-13-bulb-iv-curve",
+    "entry": "experiments/physics/student-13-bulb-iv-curve/index.html"
+  },
+  {
+    "id": "physics.student-14-collision-momentum",
+    "title": "探究碰撞中的不变量（验证动量守恒）",
+    "subtitle": "STUDENT LAB · 14",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "通过多次碰撞实验记录速度与质量，寻找碰撞前后的动量守恒关系。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 34,
+    "directory": "experiments/physics/student-14-collision-momentum",
+    "entry": "experiments/physics/student-14-collision-momentum/index.html"
+  },
+  {
+    "id": "physics.student-15-spring-oscillator",
+    "title": "探究弹簧振子的周期与哪些因素有关",
+    "subtitle": "STUDENT LAB · 15",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "改变振子质量与弹簧参数，探究弹簧振子周期的影响因素。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 35,
+    "directory": "experiments/physics/student-15-spring-oscillator",
+    "entry": "experiments/physics/student-15-spring-oscillator/index.html"
+  },
+  {
+    "id": "physics.student-16-oil-film",
+    "title": "用油膜法估测油酸分子的大小",
+    "subtitle": "STUDENT LAB · 16",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "热学"
+    ],
+    "description": "用油膜法估测油酸分子的大小，并比较不同实验条件对估算结果的影响。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-thermal.png",
+    "order": 36,
+    "directory": "experiments/physics/student-16-oil-film",
+    "entry": "experiments/physics/student-16-oil-film/index.html"
+  },
+  {
+    "id": "physics.student-17-gas-isothermal",
+    "title": "探究气体等温变化的规律（玻意耳定律）",
+    "subtitle": "STUDENT LAB · 17",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "热学"
+    ],
+    "description": "在温度不变的条件下压缩气体，探究压强与体积的关系，验证玻意耳定律。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-thermal.png",
+    "order": 37,
+    "directory": "experiments/physics/student-17-gas-isothermal",
+    "entry": "experiments/physics/student-17-gas-isothermal/index.html"
+  },
+  {
+    "id": "physics.student-18-photoelectric-effect",
+    "title": "探究光电效应的规律",
+    "subtitle": "STUDENT LAB · 18",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "近代物理"
+    ],
+    "description": "用控制变量法研究光电效应，观察光源频率、强度与电压对光电流的影响。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-modern.png",
+    "order": 38,
+    "directory": "experiments/physics/student-18-photoelectric-effect",
+    "entry": "experiments/physics/student-18-photoelectric-effect/index.html"
+  },
+  {
+    "id": "physics.student-19-lenz-law",
+    "title": "探究感应电流的方向（楞次定律）",
+    "subtitle": "STUDENT LAB · 19",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "电磁学"
+    ],
+    "description": "通过磁铁插入与拔出线圈，探究感应电流方向与磁通量变化的关系。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-electromagnetism.png",
+    "order": 39,
+    "directory": "experiments/physics/student-19-lenz-law",
+    "entry": "experiments/physics/student-19-lenz-law/index.html"
+  },
+  {
+    "id": "physics.student-20-induction-emf",
+    "title": "探究影响感应电动势大小的因素",
+    "subtitle": "STUDENT LAB · 20",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "电磁学"
+    ],
+    "description": "改变磁铁运动速度与线圈匝数，探究影响感应电动势大小的因素。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-electromagnetism.png",
+    "order": 40,
+    "directory": "experiments/physics/student-20-induction-emf",
+    "entry": "experiments/physics/student-20-induction-emf/index.html"
+  },
+  {
+    "id": "physics.student-21-transformer",
+    "title": "探究变压器原、副线圈电压与匝数的关系",
+    "subtitle": "STUDENT LAB · 21",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "电磁学"
+    ],
+    "description": "探究变压器原、副线圈电压与匝数的关系，并观察互感现象。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-electromagnetism.png",
+    "order": 41,
+    "directory": "experiments/physics/student-21-transformer",
+    "entry": "experiments/physics/student-21-transformer/index.html"
+  },
+  {
+    "id": "physics.student-22-simple-pendulum",
+    "title": "用单摆测量重力加速度",
+    "subtitle": "STUDENT LAB · 22",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "用单摆测定重力加速度，研究摆长、周期与重力加速度之间的关系。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 42,
+    "directory": "experiments/physics/student-22-simple-pendulum",
+    "entry": "experiments/physics/student-22-simple-pendulum/index.html"
+  },
+  {
+    "id": "physics.student-23-double-slit",
+    "title": "用双缝干涉测量光的波长",
+    "subtitle": "STUDENT LAB · 23",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "光学"
+    ],
+    "description": "用双缝干涉测量光的波长，观察条纹间距并分析其影响因素。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-optics.png",
+    "order": 43,
+    "directory": "experiments/physics/student-23-double-slit",
+    "entry": "experiments/physics/student-23-double-slit/index.html"
+  },
+  {
+    "id": "physics.student-24-refractive-index",
+    "title": "测定玻璃的折射率",
+    "subtitle": "STUDENT LAB · 24",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "光学"
+    ],
+    "description": "用插针法测定玻璃的折射率，练习确定光路与计算折射角。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-optics.png",
+    "order": 44,
+    "directory": "experiments/physics/student-24-refractive-index",
+    "entry": "experiments/physics/student-24-refractive-index/index.html"
+  },
+  {
+    "id": "physics.student-25-electron-beam-magnetic",
+    "title": "观察电子束在磁场中的偏转（洛伦兹力）",
+    "subtitle": "STUDENT LAB · 25",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "电磁学"
+    ],
+    "description": "观察电子束在磁场中的偏转，研究洛伦兹力与电子运动轨迹。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-electromagnetism.png",
+    "order": 45,
+    "directory": "experiments/physics/student-25-electron-beam-magnetic",
+    "entry": "experiments/physics/student-25-electron-beam-magnetic/index.html"
+  },
+  {
+    "id": "physics.student-26-sound-propagation",
+    "title": "探究声音的产生与传播",
+    "subtitle": "STUDENT LAB · 26",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "声学"
+    ],
+    "description": "探究声音的产生与传播条件，观察振动、介质与声音特性之间的关系。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-sound.png",
+    "order": 46,
+    "directory": "experiments/physics/student-26-sound-propagation",
+    "entry": "experiments/physics/student-26-sound-propagation/index.html"
+  },
+  {
+    "id": "physics.student-27-water-boiling",
+    "title": "探究水沸腾时温度变化的特点",
+    "subtitle": "STUDENT LAB · 27",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "热学"
+    ],
+    "description": "观察水沸腾时的温度变化与气泡现象，理解沸点与持续吸热。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-thermal.png",
+    "order": 47,
+    "directory": "experiments/physics/student-27-water-boiling",
+    "entry": "experiments/physics/student-27-water-boiling/index.html"
+  },
+  {
+    "id": "physics.student-28-solid-melting",
+    "title": "探究固体熔化时温度的变化规律",
+    "subtitle": "STUDENT LAB · 28",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "热学"
+    ],
+    "description": "探究晶体与非晶体熔化时的温度变化规律，绘制熔化曲线。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-thermal.png",
+    "order": 48,
+    "directory": "experiments/physics/student-28-solid-melting",
+    "entry": "experiments/physics/student-28-solid-melting/index.html"
+  },
+  {
+    "id": "physics.student-29-reflection-law",
+    "title": "探究光的反射定律",
+    "subtitle": "STUDENT LAB · 29",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "光学"
+    ],
+    "description": "探究光的反射定律，验证反射角等于入射角以及三线共面关系。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-optics.png",
+    "order": 49,
+    "directory": "experiments/physics/student-29-reflection-law",
+    "entry": "experiments/physics/student-29-reflection-law/index.html"
+  },
+  {
+    "id": "physics.student-30-liquid-pressure",
+    "title": "探究液体内部的压强",
+    "subtitle": "STUDENT LAB · 30",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "探究液体内部压强与深度、密度及方向的关系。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 50,
+    "directory": "experiments/physics/student-30-liquid-pressure",
+    "entry": "experiments/physics/student-30-liquid-pressure/index.html"
+  },
+  {
+    "id": "physics.student-31-plane-mirror",
+    "title": "探究平面镜成像的特点",
+    "subtitle": "STUDENT LAB · 31",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "光学"
+    ],
+    "description": "探究平面镜成像的特点，比较像与物的大小、距离和虚实。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-optics.png",
+    "order": 51,
+    "directory": "experiments/physics/student-31-plane-mirror",
+    "entry": "experiments/physics/student-31-plane-mirror/index.html"
+  },
+  {
+    "id": "physics.student-32-convex-lens",
+    "title": "探究凸透镜成像的规律",
+    "subtitle": "STUDENT LAB · 32",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "光学"
+    ],
+    "description": "探究凸透镜成像规律，观察物距变化时像的性质与位置。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-optics.png",
+    "order": 52,
+    "directory": "experiments/physics/student-32-convex-lens",
+    "entry": "experiments/physics/student-32-convex-lens/index.html"
+  },
+  {
+    "id": "physics.student-33-density-measurement",
+    "title": "测量固体和液体的密度",
+    "subtitle": "STUDENT LAB · 33",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "用天平和量筒测量固体与液体的密度，练习质量、体积的测量与计算。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 53,
+    "directory": "experiments/physics/student-33-density-measurement",
+    "entry": "experiments/physics/student-33-density-measurement/index.html"
+  },
+  {
+    "id": "physics.student-34-gravity-mass",
+    "title": "探究重力的大小与质量的关系",
+    "subtitle": "STUDENT LAB · 34",
+    "subject": "physics",
+    "group": null,
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "探究重力大小与质量的关系，通过实验数据求重力加速度。可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 54,
+    "directory": "experiments/physics/student-34-gravity-mass",
+    "entry": "experiments/physics/student-34-gravity-mass/index.html"
   }
 ];

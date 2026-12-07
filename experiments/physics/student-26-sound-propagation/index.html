@@ -1,0 +1,1031 @@
+<!doctype html>
+<!-- Source: https://github.com/yulia02221/projectile-motion-3d @ d44e95f0 (2026-12-07); local dependencies bundled and portal return link added. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探究声音的产生与传播 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cpath d='M4 12h2M8 8v8M12 5v14M16 8v8M20 12h-2' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;grid-template-columns:320px minmax(0,1fr) 392px;grid-template-rows:56px minmax(0,1fr) 72px;position:fixed;inset:0;overflow:hidden;container-type:inline-size;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 392px}
+#app.no-right{grid-template-columns:320px minmax(0,1fr) 0}
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.badge.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#app.no-left #left,#app.no-right #right{display:none}
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{margin-bottom:11px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row .lim{font-size:11.5px;color:#b45309;margin-top:1px}
+.row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:10px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;max-width:100%;min-width:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.derive{font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:9px;padding:8px 10px;line-height:1.6;font-variant-numeric:tabular-nums}
+.derive b{color:var(--accent)}
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#topbar{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;z-index:3;pointer-events:none}
+#topbar>*{pointer-events:auto}
+#mode-tip{flex:1 1 260px;min-width:0;max-width:780px;background:#0f172acc;color:#fff;font-size:13px;padding:7px 14px;border-radius:14px;text-align:center;line-height:1.45}
+#op-tip{flex:0 0 auto;max-width:240px;font-size:12px;color:#334155;background:#ffffffcc;border-radius:9px;padding:5px 9px;line-height:1.45}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 84px;min-width:80px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:520px){#hud .cell{flex:1 1 60px;min-width:56px;padding:0 5px}#hud .cell b{font-size:13px}#hud .cell span{font-size:10.5px}}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 13px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+canvas.plot{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:10px 0 8px;font-size:12.5px;color:#475569;flex-wrap:wrap}
+.data-head:first-child{margin-top:0}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 5px;border-bottom:1px solid #eef2f6;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;white-space:nowrap}
+.empty{color:var(--muted);font-size:12.5px;padding:16px 4px;text-align:center}
+.note{font-size:12px;color:#475569;margin:8px 0 0;line-height:1.55}
+.note b{color:#0f172a}
+.principle h3{font-size:13.5px;margin:12px 0 4px}
+.principle h3:first-child{margin-top:0}
+.principle p,.principle li{font-size:12.5px;color:#334155;margin:4px 0}
+.principle ul{margin:4px 0;padding-left:18px}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 20px;font-weight:700;min-width:150px}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;color:#334155}
+.vol{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#475569;white-space:nowrap;min-width:170px}
+.vol input{flex:1}
+.status{flex:1;min-width:0;font-size:12.5px;color:#475569;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+@container (max-width:1040px){.badge{display:none}}
+@container (max-width:900px){.ghost{padding:6px 9px;font-size:12.5px}.brand h1{font-size:15px}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+  <link rel="stylesheet" href="../../../assets/student-lab-mobile.css">
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>探究声音的产生与传播</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../../index.html#/physics" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on" title="实验声音开关">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">数据面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验环节（每个环节单独一套器材）</h2>
+      <div class="chips" id="stages">
+        <button data-stage="fork" class="active">① 音叉与乒乓球</button>
+        <button data-stage="drum">② 鼓面纸屑</button>
+        <button data-stage="spk">③ 扬声器与烛焰</button>
+        <button data-stage="vacuum">④ 真空罩中的闹钟</button>
+        <button data-stage="liquid">⑤ 液体传声</button>
+      </div>
+      <div class="row" style="margin-top:10px"><div class="derive" id="stage-note"></div></div>
+    </section>
+    <section>
+      <h2>本环节参数</h2>
+      <div class="row st-fork"><div class="top"><label for="p-freq">音叉频率</label><output id="p-freq-out">440 Hz</output></div>
+        <select id="p-freq"><option value="440" selected>440 Hz（A 音）</option><option value="512">512 Hz（C 音）</option><option value="256">256 Hz（低一八度）</option></select></div>
+      <div class="row st-fork st-drum"><div class="top"><label for="p-hit">敲击力度</label><output id="p-hit-out">1.0</output></div>
+        <input type="range" id="p-hit" min="0.4" max="1.6" step="0.1" value="1.0"></div>
+      <div class="row st-spk"><div class="top"><label for="p-spfreq">扬声器音调</label><output id="p-spfreq-out">220 Hz</output></div>
+        <select id="p-spfreq"><option value="110">110 Hz（低）</option><option value="220" selected>220 Hz（中）</option><option value="440">440 Hz（高）</option></select></div>
+      <div class="row st-vacuum"><div class="top"><label for="p-press">罩内气压（相对大气压）</label><output id="p-press-out">100%</output></div>
+        <input type="range" id="p-press" min="0" max="100" step="1" value="100"><div class="lim">拖到 0% 即为真空：闹铃声完全听不见</div></div>
+      <div class="row st-liquid"><div class="top"><label for="p-liquid">传声介质</label></div>
+        <select id="p-liquid"><option value="air" selected>空气（对照组）</option><option value="water">水（液体）</option></select></div>
+      <div class="row" style="margin-top:10px"><div class="derive" id="derive"></div></div>
+    </section>
+    <section>
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="show-label" checked>器材名称标注</label>
+    </section>
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="top">俯视</button><button data-cam="close">器材特写</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="topbar">
+      <div id="mode-tip">点击下方按钮开始实验</div>
+      <div id="op-tip">鼠标左键拖动旋转视角，滚轮缩放，右键平移</div>
+    </div>
+    <div id="hud">
+      <div class="cell"><span>声源振幅</span><b id="hud-amp">0.00</b></div>
+      <div class="cell"><span>传到人耳的响度</span><b id="hud-loud">0.00</b></div>
+      <div class="cell"><span>传声介质</span><b id="hud-med">空气</b></div>
+      <div class="cell"><span>罩内气压</span><b id="hud-press">—</b></div>
+      <div class="cell"><span>声速</span><b id="hud-v">340 m/s</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="log" class="active">记录</button><button data-tab="graph">图像</button><button data-tab="formula">公式</button><button data-tab="principle">原理</button></div>
+    <div class="tab" id="tab-log">
+      <div class="data-head"><span>现象与结论记录</span><button class="mini" id="btn-csv">导出 CSV</button></div>
+      <div id="log-body"></div>
+    </div>
+    <div class="tab" id="tab-graph" hidden>
+      <div class="data-head"><span>示波器波形（声源振动）</span></div>
+      <canvas class="plot" id="plot-wave" width="720" height="220"></canvas>
+      <div class="data-head"><span>闹铃响度随罩内气压的变化（环节④）</span></div>
+      <canvas class="plot" id="plot-press" width="720" height="280"></canvas>
+      <div class="note" id="plot-note"></div>
+    </div>
+    <div class="tab" id="tab-formula" hidden></div>
+    <div class="tab principle" id="tab-principle" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-main" class="play">敲击音叉</button>
+    <button id="btn-reset" class="ibtn" title="重置本环节">重置</button>
+    <label class="vol">音量 <input type="range" id="vol" min="0" max="100" step="1" value="70"></label>
+    <div class="status" id="status"></div>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno + '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () { var el = document.getElementById('fatal'); if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; } };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const f2 = (v) => v.toFixed(2);
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) { fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。'); const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err'); throw new Error('WebGL2 unavailable'); }
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe9edf2);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.5;
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 0.15; controls.maxDistance = 6;
+const key = new THREE.DirectionalLight(0xffffff, 2.1);
+key.position.set(1.6, 3.4, 2.6); key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -1.6, right: 1.6, top: 1.4, bottom: -1.0, near: 0.5, far: 12 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+scene.add(key);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+/* ============================================================
+ * 2. 声音合成（Web Audio）
+ * ============================================================ */
+const audio = { on: true, ctx: null, master: null, bell: null, vol: 0.7 };
+function ensureAudio() {
+  if (!audio.on) return null;
+  if (!audio.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    audio.ctx = new AC();
+    audio.master = audio.ctx.createGain(); audio.master.gain.value = audio.vol;
+    audio.master.connect(audio.ctx.destination);
+  }
+  if (audio.ctx.state === 'suspended') audio.ctx.resume();
+  return audio.ctx;
+}
+function setVolume(v) { audio.vol = v; if (audio.master) audio.master.gain.value = v; }
+function clickSound(freq = 880) {
+  const ac = ensureAudio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.09);
+  o.connect(g).connect(audio.master); o.start(t); o.stop(t + 0.1);
+}
+function noiseBurst(dur, freq, q, gain) {
+  const ac = ensureAudio(); if (!ac) return;
+  const n = Math.ceil(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (n * 0.2));
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
+  const g = ac.createGain(); g.gain.value = gain;
+  src.connect(bp).connect(g).connect(audio.master); src.start();
+}
+function forkSound(freq, strength) {                     // 音叉：基频 + 非谐泛音，指数衰减
+  const ac = ensureAudio(); if (!ac) return;
+  const t = ac.currentTime, g = ac.createGain(), g2 = ac.createGain();
+  const o1 = ac.createOscillator(), o2 = ac.createOscillator();
+  o1.type = 'sine'; o1.frequency.value = freq;
+  o2.type = 'sine'; o2.frequency.value = freq * 6.27; g2.gain.value = 0.12;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.42 * strength, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 4.2);
+  o1.connect(g); o2.connect(g2).connect(g); g.connect(audio.master);
+  o1.start(t); o2.start(t); o1.stop(t + 4.3); o2.stop(t + 4.3);
+  noiseBurst(0.05, 2600, 1.5, 0.25 * strength);
+}
+// 鼓：基音 + 鼓皮的非谐泛音 + 鼓槌击打的"啪"声，各泛音衰减时间不同
+function drumSound(strength) {
+  const ac = ensureAudio(); if (!ac) return;
+  const t = ac.currentTime;
+  const partials = [[96, 0.80, 0.50], [158, 0.45, 0.26], [239, 0.28, 0.15], [377, 0.16, 0.08], [520, 0.09, 0.04]];
+  for (const [f, dur, g0] of partials) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(f * 1.15, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.06);
+    g.gain.setValueAtTime(g0 * strength, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g).connect(audio.master); o.start(t); o.stop(t + dur + 0.02);
+  }
+  noiseBurst(0.09, 650, 0.7, 0.42 * strength);          // 击打瞬态
+  noiseBurst(0.03, 3200, 1.2, 0.12 * strength);         // 鼓槌与鼓皮接触的"嗒"
+}
+let spkTone = null;
+function spkStart(freq) {
+  const ac = ensureAudio(); if (!ac) return;
+  spkStop();
+  const o = ac.createOscillator(), g = ac.createGain();
+  o.type = 'triangle'; o.frequency.value = freq; g.gain.value = 0.22;
+  o.connect(g).connect(audio.master); o.start();
+  spkTone = { o, g };
+}
+function spkStop() { if (!spkTone) return; try { spkTone.o.stop(); } catch (e) { /* 已停止 */ } spkTone = null; }
+function bellStart() {                                   // 闹铃：持续的"叮铃铃"
+  const ac = ensureAudio(); if (!ac || audio.bell) return;
+  const o = ac.createOscillator(), lfo = ac.createOscillator(), lg = ac.createGain(), g = ac.createGain(), trem = ac.createGain();
+  o.type = 'square'; o.frequency.value = 2150;
+  lfo.type = 'square'; lfo.frequency.value = 14; lg.gain.value = 0.5;
+  trem.gain.value = 0.5; lfo.connect(lg).connect(trem.gain);
+  g.gain.value = 0;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
+  o.connect(trem).connect(lp).connect(g).connect(audio.master);
+  o.start(); lfo.start();
+  audio.bell = { o, lfo, g };
+}
+function bellStop() { if (!audio.bell) return; try { audio.bell.o.stop(); audio.bell.lfo.stop(); } catch (e) { /* 已停止 */ } audio.bell = null; }
+function bellGain(v) { if (audio.bell) audio.bell.g.gain.value = 0.16 * v; }
+
+/* ============================================================
+ * 3. 场景：房间 + 桌子（器材按环节分组，桌面上只显示当前环节那一组）
+ * ============================================================ */
+const TABLE_X0 = -0.25, TABLE_X1 = 0.95, TABLE_Z0 = -0.32, TABLE_Z1 = 0.40, FLOOR_Y = -0.80;
+const mat = {};
+function buildMaterials() {
+  const wood = (seed, rgb) => canvasTexture(1024, 512, (g, W, H) => {
+    let a = seed >>> 0; const rng = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    g.fillStyle = `rgb(${rgb})`; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 110; i++) {
+      const y = rng() * H, al = 0.04 + rng() * 0.1;
+      g.strokeStyle = `rgba(${(rgb[0] * 0.55) | 0},${(rgb[1] * 0.48) | 0},${(rgb[2] * 0.42) | 0},${al})`;
+      g.lineWidth = 0.6 + rng() * 2.4;
+      g.beginPath(); g.moveTo(0, y);
+      let yy = y;
+      for (let x = 0; x <= W; x += 32) { yy += (rng() - 0.5) * 5; g.lineTo(x, yy); }
+      g.stroke();
+    }
+  });
+  mat.table = new THREE.MeshPhysicalMaterial({ map: wood(11, [176, 132, 86]), roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.35 });
+  mat.iron = new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: 0.55, metalness: 0.6 });
+  mat.steel = new THREE.MeshStandardMaterial({ color: 0xd8dde3, roughness: 0.22, metalness: 1 });
+  mat.brass = new THREE.MeshStandardMaterial({ color: 0xb8892f, roughness: 0.3, metalness: 0.85 });
+  mat.black = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.55 });
+  mat.rubber = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.9 });
+  mat.plastic = new THREE.MeshStandardMaterial({ color: 0xe5e7eb, roughness: 0.5 });
+  mat.white = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
+  mat.paper = new THREE.MeshStandardMaterial({ color: 0xe7dcc6, roughness: 0.85 });
+  mat.woodDark = new THREE.MeshStandardMaterial({ color: 0x5b3a22, roughness: 0.6 });
+  mat.red = new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.5 });
+  mat.skin = new THREE.MeshStandardMaterial({ color: 0xe9b998, roughness: 0.6 });
+  mat.cloth = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.8 });
+  mat.glass = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, roughness: 0.05, side: THREE.DoubleSide, depthWrite: false });
+  mat.water = new THREE.MeshStandardMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, roughness: 0.08, depthWrite: false });
+  mat.wall = new THREE.MeshStandardMaterial({ color: 0xd6dbe2, roughness: 0.95 });
+  mat.floor = new THREE.MeshStandardMaterial({ color: 0xaeb4bd, roughness: 0.92 });
+  mat.grey = new THREE.MeshStandardMaterial({ color: 0x8a919b, roughness: 0.5, metalness: 0.4 });
+  mat.wax = new THREE.MeshPhysicalMaterial({ color: 0xf3ead6, roughness: 0.32, clearcoat: 0.25, clearcoatRoughness: 0.4, sheen: 0.4, sheenColor: new THREE.Color(0xfff3d6) });
+  mat.waxPool = new THREE.MeshStandardMaterial({ color: 0xfdf4dc, roughness: 0.12, emissive: 0xffc98a, emissiveIntensity: 0.45 });
+  mat.wick = new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.9 });
+  mat.dish = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.08, transmission: 0.6, thickness: 0.01, transparent: true, opacity: 0.55 });
+}
+function box(w, h, d, m, shadow = true) { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); mesh.castShadow = shadow; mesh.receiveShadow = true; return mesh; }
+function cyl(r, h, m, seg = 24, shadow = true) { const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); mesh.castShadow = shadow; mesh.receiveShadow = true; return mesh; }
+function buildRoom() {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), mat.floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0.3, FLOOR_Y, 0); floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.2), mat.wall);
+  wall.position.set(0.3, FLOOR_Y + 1.6, -1.7); wall.receiveShadow = true; scene.add(wall);
+  const skirt = box(9, 0.09, 0.02, mat.grey, false); skirt.position.set(0.3, FLOOR_Y + 0.045, -1.68); scene.add(skirt);
+  const tw = TABLE_X1 - TABLE_X0, td = TABLE_Z1 - TABLE_Z0, tcx = (TABLE_X0 + TABLE_X1) / 2, tcz = (TABLE_Z0 + TABLE_Z1) / 2;
+  const top = box(tw, 0.04, td, mat.table); top.position.set(tcx, -0.02, tcz); scene.add(top);
+  for (const [x, z] of [[TABLE_X0 + 0.05, TABLE_Z0 + 0.05], [TABLE_X1 - 0.05, TABLE_Z0 + 0.05], [TABLE_X0 + 0.05, TABLE_Z1 - 0.05], [TABLE_X1 - 0.05, TABLE_Z1 - 0.05]]) {
+    const leg = box(0.045, -FLOOR_Y - 0.04, 0.045, mat.iron); leg.position.set(x, (FLOOR_Y - 0.04) / 2, z); scene.add(leg);
+  }
+}
+
+// 器材名称标签
+const LABELS = [];
+function setLabel(sp, text) {
+  const u = sp.userData; if (u.text === text) return; u.text = text;
+  const font = '600 38px "Microsoft YaHei","PingFang SC",sans-serif';
+  let g = u.c.getContext('2d'); g.font = font;
+  const w = Math.ceil(g.measureText(text).width) + 24;
+  u.c.width = w; u.c.height = 54; g = u.c.getContext('2d');
+  g.font = font; g.fillStyle = 'rgba(255,255,255,0.9)';
+  g.beginPath(); g.moveTo(10, 1); g.lineTo(w - 10, 1); g.quadraticCurveTo(w - 1, 1, w - 1, 10); g.lineTo(w - 1, 44); g.quadraticCurveTo(w - 1, 53, w - 10, 53);
+  g.lineTo(10, 53); g.quadraticCurveTo(1, 53, 1, 44); g.lineTo(1, 10); g.quadraticCurveTo(1, 1, 10, 1); g.closePath(); g.fill();
+  g.strokeStyle = u.color; g.lineWidth = 2; g.stroke();
+  g.fillStyle = u.color; g.textBaseline = 'middle'; g.fillText(text, 12, 28);
+  u.tex.needsUpdate = true;
+  sp.scale.set(u.h * w / 54, u.h, 1);
+}
+function addLabel(g, text, x, y, z, color = '#0f172a', h = 0.020) {
+  const c = document.createElement('canvas'), tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sp.renderOrder = 10; sp.userData = { c, tex, h, color, text: null };
+  setLabel(sp, text); sp.position.set(x, y, z);
+  LABELS.push(sp); g.add(sp);
+  return sp;
+}
+
+function buildAlarm(g, x, y, z, scale = 1) {
+  const a = new THREE.Group(); a.position.set(x, y, z); a.scale.setScalar(scale); g.add(a);
+  const body = cyl(0.035, 0.02, mat.red, 32); body.rotation.x = Math.PI / 2; a.add(body);
+  const face = cyl(0.03, 0.002, mat.white, 32, false); face.rotation.x = Math.PI / 2; face.position.z = 0.011; a.add(face);
+  for (const s of [-1, 1]) { const bell = new THREE.Mesh(new THREE.SphereGeometry(0.014, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat.brass); bell.position.set(s * 0.022, 0.034, 0); a.add(bell); }
+  const hammer = cyl(0.002, 0.03, mat.steel, 8, false); hammer.position.set(0, 0.045, 0); a.add(hammer);
+  for (const s of [-1, 1]) { const foot = cyl(0.004, 0.012, mat.black, 10, false); foot.position.set(s * 0.02, -0.04, 0); a.add(foot); }
+  return { g: a, hammer };
+}
+
+const R = {};
+/* —— 环节①：铁架台 + 细线 + 乒乓球 + 音叉（带共鸣箱）+ 手握橡皮锤 ——
+ * 布局要点：铁架台底座放在音叉共鸣箱的后方（z 更靠后），两者不重叠，避免闪烁；
+ * 乒乓球静止时正好贴在音叉左臂上，橡皮锤由手握着敲击右臂顶端。 */
+const FORK_X = 0.31;                 // 音叉共鸣箱中心 x
+function buildFork() {
+  const g = new THREE.Group(); scene.add(g); R.fork = g;
+  // 铁架台：底座在共鸣箱后方
+  const bx = 0.2755, bz = -0.11;
+  const base = box(0.16, 0.02, 0.10, mat.iron); base.position.set(bx, 0.01, bz + 0.045); g.add(base);
+  const rod = cyl(0.006, 0.46, mat.steel, 16); rod.position.set(bx, 0.23, bz); g.add(rod);
+  const cross = box(0.03, 0.03, 0.03, mat.iron); cross.position.set(bx, 0.42, bz); g.add(cross);
+  const arm = box(0.012, 0.012, 0.13, mat.steel); arm.position.set(bx, 0.42, bz + 0.065); g.add(arm);
+  R.ballPivot = new THREE.Vector3(bx, 0.42, 0.02); R.ballLen = 0.16;
+  const lg = new THREE.CylinderGeometry(0.0005, 0.0005, 1, 6); lg.translate(0, -0.5, 0);
+  R.ballLine = new THREE.Mesh(lg, mat.white); g.add(R.ballLine);
+  R.ball = new THREE.Mesh(new THREE.SphereGeometry(0.02, 32, 24), new THREE.MeshStandardMaterial({ color: 0xfafafa, roughness: 0.35 }));
+  R.ball.castShadow = true; g.add(R.ball);
+  // 音叉：木制共鸣箱 + 钢柄 + U 形两臂
+  const fork = new THREE.Group(); fork.position.set(FORK_X, 0, 0.02); g.add(fork); R.forkBox = fork;
+  const boxBase = box(0.12, 0.05, 0.07, mat.woodDark); boxBase.position.y = 0.025; fork.add(boxBase);
+  const handle = cyl(0.006, 0.07, mat.steel, 14); handle.position.y = 0.085; fork.add(handle);
+  const beam = box(0.030, 0.008, 0.008, mat.steel); beam.position.y = 0.124; fork.add(beam);
+  R.arms = [];
+  for (const s of [-1, 1]) { const a = box(0.007, 0.14, 0.009, mat.steel); a.position.set(s * 0.0115, 0.124 + 0.07, 0); fork.add(a); R.arms.push(a); }
+  // 手握橡皮锤：锤头朝向 -x，敲击时手带着锤挥向音叉右臂顶端
+  const hammer = new THREE.Group(); g.add(hammer); R.hammer = hammer;
+  const hh = cyl(0.005, 0.16, mat.paper, 10); hh.rotation.z = Math.PI / 2; hammer.add(hh);
+  const head = cyl(0.017, 0.04, mat.rubber, 18); head.rotation.z = Math.PI / 2; head.position.x = -0.085; hammer.add(head);
+  R.hammerRest = new THREE.Vector3(0.62, 0.017, 0.17);      // 静止：平放在桌面右侧
+  R.hammerStrike = new THREE.Vector3(FORK_X + 0.085, 0.245, 0.02);   // 敲击：锤头正好落在右臂上
+  addLabel(g, '铁架台', bx, 0.50, bz, '#334155');
+  addLabel(g, '乒乓球', bx - 0.07, 0.30, 0.02, '#1d4ed8');
+  addLabel(g, '音叉', FORK_X, 0.31, 0.02, '#1d4ed8');
+  addLabel(g, '橡皮锤（敲击音叉）', 0.62, 0.09, 0.17, '#b45309');
+}
+
+/* —— 环节②：鼓 + 鼓面纸屑 + 手握鼓槌 —— */
+function buildDrum() {
+  const g = new THREE.Group(); scene.add(g); R.drum = g;
+  const drum = new THREE.Group(); drum.position.set(0.30, 0, 0.02); g.add(drum);
+  const shell = cyl(0.11, 0.08, mat.red, 36); shell.position.y = 0.04; drum.add(shell);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.108, 0.006, 10, 40), mat.steel); rim.rotation.x = Math.PI / 2; rim.position.y = 0.08; drum.add(rim);
+  const skin = cyl(0.105, 0.003, mat.paper, 36, false); skin.position.y = 0.0815; drum.add(skin);
+  R.bits = [];
+  for (let i = 0; i < 30; i++) { const b = box(0.006, 0.001, 0.006, i % 3 ? mat.white : mat.red, false); const a = i * 2.4, rr = 0.012 + (i % 8) * 0.011; b.position.set(Math.cos(a) * rr, 0.0835, Math.sin(a) * rr); drum.add(b); R.bits.push(b); }
+  // 手握鼓槌：槌头朝向 -x，敲击时手带着槌移到鼓面上方并下击
+  const stick = new THREE.Group(); g.add(stick); R.stick = stick;
+  const sh = cyl(0.005, 0.19, mat.woodDark, 10); sh.rotation.z = Math.PI / 2; stick.add(sh);
+  const hd = new THREE.Mesh(new THREE.SphereGeometry(0.014, 20, 14), mat.woodDark); hd.position.x = -0.095; hd.castShadow = true; stick.add(hd);
+  R.stickRest = new THREE.Vector3(0.60, 0.014, 0.19);       // 静止：平放在桌面右侧
+  R.stickStrike = new THREE.Vector3(0.39, 0.126, 0.02);      // 敲击峰值时槌头（半径 14 mm）底部正好贴在鼓面上
+  R.stickStrikeRot = 0.30;                                 // 敲击时槌头略向下，落在鼓面上
+  addLabel(g, '鼓', 0.30, 0.17, -0.08, '#b91c1c');
+  addLabel(g, '鼓面纸屑（显示鼓面振动）', 0.30, 0.13, 0.13, '#1d4ed8');
+  addLabel(g, '鼓槌（敲击鼓面）', 0.60, 0.09, 0.19, '#b45309');
+}
+
+/* —— 环节③：扬声器（带电源按钮与指示灯）+ 真实蜡烛 —— */
+function buildSpk() {
+  const g = new THREE.Group(); scene.add(g); R.spk = g;
+  const s = new THREE.Group(); s.position.set(0.16, 0, 0.0); g.add(s); R.spkBox = s;
+  const cab = box(0.15, 0.22, 0.14, mat.woodDark); cab.position.y = 0.115; s.add(cab);
+  const baffle = box(0.004, 0.20, 0.12, mat.black, false); baffle.position.set(0.076, 0.115, 0); s.add(baffle);
+  const surround = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.006, 12, 40), mat.rubber); surround.rotation.y = Math.PI / 2; surround.position.set(0.078, 0.135, 0); s.add(surround);
+  const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.014, 0.032, 40, 1, true), new THREE.MeshStandardMaterial({ color: 0x2a2d33, roughness: 0.85, side: THREE.DoubleSide }));
+  cone.rotation.z = Math.PI / 2; cone.position.set(0.062, 0.135, 0); s.add(cone); R.cone = cone;
+  const dust = new THREE.Mesh(new THREE.SphereGeometry(0.014, 20, 14), mat.black); dust.position.set(0.052, 0.135, 0); dust.scale.x = 0.5; s.add(dust);
+  const btn = cyl(0.009, 0.008, mat.red, 20); btn.rotation.z = Math.PI / 2; btn.position.set(0.080, 0.035, 0.035); s.add(btn); R.spkBtn = btn;
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 16, 12), new THREE.MeshStandardMaterial({ color: 0x1f2937, emissive: 0x000000, roughness: 0.3 }));
+  led.position.set(0.079, 0.035, -0.035); s.add(led); R.spkLed = led;
+  for (const [dx, dz] of [[-0.05, -0.05], [0.05, -0.05], [-0.05, 0.05], [0.05, 0.05]]) { const f = cyl(0.008, 0.006, mat.rubber, 12, false); f.position.set(dx, 0.003, dz); s.add(f); }
+  // 蜡烛：玻璃烛碟 + 铜烛托 + 蜡体 + 熔蜡池 + 烛芯 + 三层火焰 + 暖色灯光
+  const c = new THREE.Group(); c.position.set(0.46, 0, 0.0); g.add(c); R.candle = c;
+  const dish = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.030, 0.008, 36), mat.dish); dish.position.y = 0.004; dish.castShadow = true; c.add(dish);
+  const holder = cyl(0.013, 0.016, mat.brass, 24); holder.position.y = 0.016; c.add(holder);
+  const waxH = 0.085;
+  const wax = new THREE.Mesh(new THREE.CylinderGeometry(0.0115, 0.0125, waxH, 32), mat.wax); wax.position.y = 0.024 + waxH / 2; wax.castShadow = true; c.add(wax);
+  const pool = new THREE.Mesh(new THREE.CircleGeometry(0.0112, 28), mat.waxPool); pool.rotation.x = -Math.PI / 2; pool.position.y = 0.024 + waxH + 0.0003; c.add(pool);
+  const wick = cyl(0.0009, 0.013, mat.wick, 8, false); wick.position.set(0.0006, 0.024 + waxH + 0.006, 0); wick.rotation.z = 0.14; c.add(wick);
+  const mkFlame = (r, h, color, opacity) => {
+    const pts = [];
+    for (let i = 0; i <= 18; i++) { const t = i / 18, rr = r * Math.sin(Math.PI * Math.pow(t, 0.55)) * (1 - 0.35 * t); pts.push(new THREE.Vector2(Math.max(0.0001, rr), t * h)); }
+    return new THREE.Mesh(new THREE.LatheGeometry(pts, 24), new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
+  };
+  const flame = new THREE.Group(); flame.position.set(0.0006, 0.024 + waxH + 0.012, 0); c.add(flame); R.flame = flame;
+  flame.add(mkFlame(0.0072, 0.036, 0xff7a14, 0.5));        // 外焰：橙色
+  flame.add(mkFlame(0.0050, 0.027, 0xffc93a, 0.7));        // 内焰：亮黄
+  const core = mkFlame(0.0026, 0.011, 0x5b8cff, 0.85); core.position.y = 0.0005; flame.add(core);   // 焰心：蓝色
+  const light = new THREE.PointLight(0xffa550, 0.6, 0.7, 2); light.position.set(0, 0.024 + waxH + 0.03, 0); c.add(light); R.flameLight = light;
+  addLabel(g, '扬声器', 0.16, 0.27, 0.0, '#334155');
+  addLabel(g, '电源按钮（点击开/关）', 0.16, 0.05, 0.10, '#b91c1c');
+  addLabel(g, '蜡烛', 0.46, 0.20, 0.0, '#b45309');
+}
+
+/* —— 环节④：玻璃罩 + 闹钟 + 抽气机 —— */
+function buildVacuum() {
+  const g = new THREE.Group(); scene.add(g); R.vacuum = g;
+  const plate = cyl(0.14, 0.012, mat.iron, 40); plate.position.set(0.32, 0.006, 0); g.add(plate);
+  const jar = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.20, 40, 1, true), mat.glass); jar.position.set(0.32, 0.112, 0); g.add(jar);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.105, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), mat.glass); dome.position.set(0.32, 0.212, 0); g.add(dome);
+  const knob = cyl(0.012, 0.02, mat.black, 16); knob.position.set(0.32, 0.325, 0); g.add(knob);
+  const valve = cyl(0.008, 0.03, mat.brass, 14); valve.rotation.z = Math.PI / 2; valve.position.set(0.32 - 0.15, 0.03, 0); g.add(valve);
+  R.alarm = buildAlarm(g, 0.32, 0.064, 0, 1);
+  const pump = new THREE.Group(); pump.position.set(0.72, 0, -0.06); g.add(pump);
+  const pb = box(0.20, 0.12, 0.14, mat.iron); pb.position.y = 0.06; pump.add(pb);
+  const grille = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 0.06), new THREE.MeshStandardMaterial({
+    map: canvasTexture(256, 128, (c, W, H) => { c.fillStyle = '#1b1d21'; c.fillRect(0, 0, W, H); c.fillStyle = '#4b5563'; for (let y = 10; y < H - 6; y += 12) c.fillRect(10, y, W - 20, 5); }),
+    roughness: 0.6, metalness: 0.5,
+  }));
+  grille.position.set(-0.02, 0.05, 0.0705); pump.add(grille);
+  const gaugeTex = canvasTexture(256, 256, () => {});
+  const gauge = new THREE.Mesh(new THREE.CircleGeometry(0.028, 32), new THREE.MeshBasicMaterial({ map: gaugeTex }));
+  gauge.position.set(0.06, 0.085, 0.0705); pump.add(gauge); R.gauge = { tex: gaugeTex, text: '' };
+  const hose = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.32 - 0.165, 0.03, 0), new THREE.Vector3(0.10, 0.012, 0.05), new THREE.Vector3(0.40, 0.012, 0.12), new THREE.Vector3(0.62, 0.03, 0.01),
+  ]), 40, 0.006, 10), mat.black);
+  hose.castShadow = true; g.add(hose);
+  addLabel(g, '玻璃罩', 0.32, 0.36, 0, '#334155');
+  addLabel(g, '闹钟', 0.32, 0.19, 0.11, '#b91c1c');
+  addLabel(g, '抽气机', 0.72, 0.17, -0.06, '#334155');
+  addLabel(g, '压力表', 0.78, 0.11, 0.02, '#b45309');
+}
+
+/* —— 环节⑤：水槽 + 密封盒 + 闹钟 —— */
+function buildLiquid() {
+  const g = new THREE.Group(); scene.add(g); R.liquid = g;
+  const tank = new THREE.Group(); tank.position.set(0.34, 0, 0.0); g.add(tank);
+  const tw = 0.36, th = 0.17, tdp = 0.24, wt = 0.006;
+  for (const [w, h, d, x, z] of [[tw, th, wt, 0, tdp / 2], [tw, th, wt, 0, -tdp / 2], [wt, th, tdp, tw / 2, 0], [wt, th, tdp, -tw / 2, 0]]) { const m = box(w, h, d, mat.glass, false); m.position.set(x, h / 2, z); tank.add(m); }
+  const bottom = box(tw, 0.006, tdp, mat.glass, false); bottom.position.y = 0.003; tank.add(bottom);
+  const water = box(tw - 0.012, 0.13, tdp - 0.012, mat.water, false); water.position.y = 0.006 + 0.065; tank.add(water);
+  const seal = new THREE.Group(); seal.position.set(0.34, 0.055, 0); g.add(seal);
+  const sb = box(0.12, 0.10, 0.10, mat.glass, false); sb.position.y = 0.05; seal.add(sb);
+  const lid = box(0.125, 0.008, 0.105, mat.plastic, false); lid.position.y = 0.104; seal.add(lid);
+  const cup = new THREE.Mesh(new THREE.SphereGeometry(0.022, 20, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), mat.black); cup.position.y = 0.108; seal.add(cup);
+  R.mAlarm = buildAlarm(seal, 0, 0.055, 0, 0.9);
+  addLabel(g, '水槽（水）', 0.34, 0.24, -0.13, '#334155');
+  addLabel(g, '密封盒（内有闹钟）', 0.34, 0.20, 0.13, '#1d4ed8');
+}
+
+/* ============================================================
+ * 4. 实验状态
+ * ============================================================ */
+const STAGES = ['fork', 'drum', 'spk', 'vacuum', 'liquid'];
+const ui = { stage: 'fork', freq: 440, hit: 1.0, spfreq: 220, press: 1.0, liquid: 'air' };
+const st = { amp: 0, ballPhi: 0, ballW: 0, drumAmp: 0, hitAt: -9, drumAt: -9, spkOn: false, ringing: false, t: 0, waveT: 0 };
+const logs = [];
+function addLog(op, phenom, concl) { logs.push({ op, phenom, concl }); renderLog(); }
+function sourceAmp() {
+  if (ui.stage === 'fork') return st.amp;
+  if (ui.stage === 'drum') return st.drumAmp;
+  if (ui.stage === 'spk') return st.spkOn ? 0.9 : 0;
+  if (ui.stage === 'vacuum' || ui.stage === 'liquid') return st.ringing ? 1 : 0;
+  return 0;
+}
+function loudness() {
+  if (ui.stage === 'vacuum') return st.ringing ? ui.press : 0;
+  if (ui.stage === 'liquid') return st.ringing ? (ui.liquid === 'air' ? 1 : 0.6) : 0;
+  if (ui.stage === 'spk') return st.spkOn ? 0.9 : 0;
+  return sourceAmp();
+}
+function mediumName() {
+  if (ui.stage === 'vacuum') return ui.press > 0.02 ? '空气（稀薄）' : '真空';
+  if (ui.stage === 'liquid') return ui.liquid === 'air' ? '空气' : '水';
+  return '空气';
+}
+function soundSpeed() { return ui.stage === 'liquid' && ui.liquid === 'water' ? 1500 : 340; }
+
+/* ============================================================
+ * 5. 主操作（按环节）
+ * ============================================================ */
+function mainAction() {
+  ensureAudio();
+  const s = ui.stage;
+  if (s === 'fork') {
+    st.amp = clamp(0.9 * ui.hit, 0, 1.6); st.hitAt = st.t; st.ballW = 2.6 * ui.hit;
+    forkSound(ui.freq, ui.hit);
+    addLog('用橡皮锤敲击音叉，并让发声的音叉接触悬挂的乒乓球', '乒乓球被弹开（把音叉的微小振动放大）', '发声的音叉在振动：声音由物体振动产生（转换法）');
+  } else if (s === 'drum') {
+    st.drumAmp = clamp(ui.hit, 0.3, 1.6); st.drumAt = st.t;
+    drumSound(ui.hit);
+    addLog('用鼓槌敲击鼓面', '鼓面上的纸屑跳起（把鼓面的微小振动放大）', '鼓面在振动：声音由物体振动产生（转换法）');
+  } else if (s === 'spk') {
+    st.spkOn = !st.spkOn;
+    if (st.spkOn) { spkStart(ui.spfreq); addLog('按下扬声器的电源按钮', '扬声器发出声音，前方的烛焰明显摇曳', '声音由振动产生，声波具有能量'); }
+    else { spkStop(); addLog('关闭扬声器', '烛焰恢复平静', '振动停止，发声也停止'); }
+  } else {
+    st.ringing = !st.ringing;
+    if (st.ringing) {
+      bellStart();
+      if (s === 'vacuum') addLog('让罩内的闹钟持续响铃', '能清楚听到闹铃声', '声音可以在空气中传播');
+      else addLog(ui.liquid === 'air' ? '让闹钟在空气中响铃（对照组）' : '把装着闹钟的密封盒浸入水中，让闹钟响铃', ui.liquid === 'air' ? '听到铃声' : '仍能听到铃声', ui.liquid === 'air' ? '气体可以传声' : '液体也能传声：声音的传播需要介质');
+    } else { bellStop(); addLog('停止闹铃', '铃声消失', '振动停止，发声也停止'); }
+  }
+  updateMainBtn(); syncUI();
+}
+function resetStage() {
+  st.amp = 0; st.ballPhi = 0; st.ballW = 0; st.drumAmp = 0; st.spkOn = false;
+  spkStop(); bellStop(); st.ringing = false;
+  if (ui.stage === 'vacuum') ui.press = 1;
+  for (const b of R.bits) b.position.y = 0.0835;
+  syncSliders(); updateMainBtn(); syncUI();
+}
+function updateMainBtn() {
+  const s = ui.stage;
+  $('btn-main').textContent = s === 'fork' ? '敲击音叉' : s === 'drum' ? '敲击鼓面' : s === 'spk' ? (st.spkOn ? '关闭扬声器' : '打开扬声器') : (st.ringing ? '停止闹铃' : '让闹钟响铃');
+}
+
+/* ============================================================
+ * 6. 界面
+ * ============================================================ */
+// 滑块只在切换环节/重置时同步；日常刷新不写滑块的值，否则会把用户的拖动打断
+function syncSliders() {
+  $('p-freq').value = String(ui.freq);
+  $('p-hit').value = ui.hit;
+  $('p-spfreq').value = String(ui.spfreq);
+  $('p-press').value = Math.round(ui.press * 100);
+  $('p-liquid').value = ui.liquid;
+}
+function renderLog() {
+  const b = $('log-body');
+  if (!logs.length) { b.innerHTML = '<div class="empty">还没有记录。做一次实验，这里会记下"操作 → 现象 → 结论"。</div>'; return; }
+  b.innerHTML = '<table><thead><tr><th>操作</th><th>现象</th><th>结论</th></tr></thead><tbody>' +
+    logs.map((l) => `<tr><td>${l.op}</td><td>${l.phenom}</td><td>${l.concl}</td></tr>`).join('') + '</tbody></table>' +
+    '<p class="note"><b>小结：</b>声音由物体的<b>振动</b>产生；声音的传播需要<b>介质</b>（气体、液体都能传声），<b>真空不能传声</b>。把不易观察的振动放大成容易观察的现象用的是<b>转换法</b>；真空罩实验用的是<b>科学推理法</b>。</p>';
+}
+const NOTE = {
+  fork: '<b>环节①</b>：声音是怎么产生的？用橡皮锤敲击音叉，让发声的音叉接触<b>悬挂的乒乓球</b>，乒乓球被弹开——说明音叉在<b>振动</b>。把微小振动放大成容易观察的现象，叫<b>转换法</b>。',
+  drum: '<b>环节②</b>：在鼓面上撒<b>纸屑</b>，用鼓槌敲击鼓面，纸屑跳起——说明鼓面在<b>振动</b>。同样是<b>转换法</b>（课标例 1）。',
+  spk: '<b>环节③</b>：按下扬声器的<b>电源按钮</b>，扬声器发声，前方的<b>烛焰</b>会随声音摇曳——说明声音由振动产生，且<b>声波具有能量</b>。',
+  vacuum: '<b>环节④</b>：把闹钟放进玻璃罩，逐渐抽出空气，闹铃声<b>越来越小</b>；再放气进去，铃声又变大。说明声音传播需要介质，<b>真空不能传声</b>（科学推理法）。',
+  liquid: '<b>环节⑤</b>：把闹钟装进<b>密封盒</b>再浸入水中，仍能听到铃声——说明<b>液体也能传声</b>。可先做空气对照组。',
+};
+function tipText() {
+  const s = ui.stage;
+  if (s === 'fork') return '点击"敲击音叉"：橡皮锤敲向音叉，两臂振动，乒乓球被弹开';
+  if (s === 'drum') return '点击"敲击鼓面"：鼓槌敲下，观察鼓面上的纸屑跳起';
+  if (s === 'spk') return st.spkOn ? '扬声器正在发声，烛焰随声音摇曳；再点一次按钮关闭' : '点击"打开扬声器"（或点 3D 场景里音响上的红色电源按钮），观察烛焰';
+  if (s === 'vacuum') return st.ringing ? '闹钟正在响铃：拖动"罩内气压"把空气抽出，听铃声变小；再拖回去放气' : '点击"让闹钟响铃"，然后拖动"罩内气压"抽气';
+  return st.ringing ? '闹钟正在响铃：切换"传声介质"比较空气和水中能否听到' : '点击"让闹钟响铃"';
+}
+function syncUI() {
+  for (const s of STAGES) document.querySelectorAll(`.st-${s}`).forEach((el) => { el.style.display = s === ui.stage ? '' : 'none'; });
+  $('p-freq-out').textContent = ui.freq + ' Hz';
+  $('p-hit-out').textContent = f2(ui.hit);
+  $('p-spfreq-out').textContent = ui.spfreq + ' Hz';
+  $('p-press-out').textContent = Math.round(ui.press * 100) + '%';
+  $('stage-note').innerHTML = NOTE[ui.stage];
+  const L = loudness(), med = mediumName(), v = soundSpeed();
+  let extra = '';
+  if (ui.stage === 'vacuum') extra = `<div style="margin-top:4px">当前响度 ∝ 气压：<b>${f2(ui.press)}</b>${ui.press < 0.02 ? '（真空，听不到声音）' : ''}</div>`;
+  if (ui.stage === 'liquid') extra = `<div style="margin-top:4px">${ui.liquid === 'water' ? '水中声速约 1500 m/s，比空气快得多' : '15 ℃ 空气声速约 340 m/s'}</div>`;
+  $('derive').innerHTML = `<div>声源振幅：<b>${f2(sourceAmp())}</b>　传到人耳的响度：<b>${f2(L)}</b></div>` +
+    `<div>传声介质：<b>${med}</b>　声速：<b>${v} m/s</b></div>` + extra;
+  $('mode-tip').textContent = tipText();
+  $('hud-amp').textContent = f2(sourceAmp());
+  $('hud-loud').textContent = f2(L);
+  $('hud-med').textContent = med;
+  $('hud-press').textContent = ui.stage === 'vacuum' ? Math.round(ui.press * 100) + '%' : '—';
+  $('hud-v').textContent = v + ' m/s';
+  $('status').textContent = logs.length ? `已记录 ${logs.length} 条现象` : '';
+  mirrorState();
+}
+
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#2563eb', title: '声音由振动产生', tex: String.raw`f = \dfrac{1}{T}`,
+    note: '发声的物体都在振动，振动停止发声也停止。音叉、鼓面的振动幅度很小，用乒乓球、纸屑的跳动来显示（转换法）。',
+    live: () => `音叉频率 f = ${ui.freq} Hz，周期 T = ${(1 / ui.freq * 1000).toFixed(2)} ms\n当前振幅 ${f2(sourceAmp())}` },
+  { id: 'f2', c: '#dc2626', title: '声速', tex: String.raw`v = \dfrac{s}{t}`,
+    note: '声音在介质中传播的速度叫声速，与介质种类和温度有关。15 ℃ 空气约 340 m/s，水约 1500 m/s，钢铁约 5200 m/s。',
+    live: () => `当前介质：${mediumName()}，v = ${soundSpeed()} m/s` },
+  { id: 'f3', c: '#059669', title: '声音传播需要介质', tex: String.raw`\text{气体、液体、固体都能传声，真空不能传声}`,
+    note: '真空罩实验中闹铃的响度随罩内气压减小而减小，由此推理出真空不能传声（科学推理法）。隔音玻璃就是利用两片玻璃间的真空层隔音。',
+    live: () => `罩内气压 ${Math.round(ui.press * 100)}% → 相对响度 ${f2(loudness())}` },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}${f.live ? `<div class="live" id="live-${f.id}"></div>` : ''}</div>`).join('');
+  katexReady.then((k) => { if (!k) return; for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留源码 */ } } });
+}
+function updateLive() { for (const f of FORMULAS) { if (!f.live) continue; const el = $(`live-${f.id}`), txt = f.live(); if (el.textContent !== txt) el.textContent = txt; } }
+
+function buildPrinciple() {
+  $('tab-principle').innerHTML = `
+  <h3>课程标准要求</h3>
+  <p>义务教育物理课程标准（2022 年版）2.3.1：<b>通过实验，认识声的产生和传播条件。</b></p>
+  <ul>
+    <li>例 1：在鼓面上放碎纸屑，敲击鼓面，观察纸屑的运动；敲击音叉，观察与其接触的物体的运动。了解实验中将微小变化放大的方法。</li>
+    <li>例 2：将发声器放入玻璃罩中，逐渐抽出罩内空气，会听到发声器发出的声音逐渐变小，分析导致该现象的原因。</li>
+  </ul>
+  <h3>实验目的</h3>
+  <p>认识声音的产生条件（振动）和传播条件（需要介质），会用转换法放大微小振动，会用科学推理法得出"真空不能传声"。</p>
+  <h3>五个实验环节</h3>
+  <ul>
+    <li><b>① 音叉与乒乓球</b>：用橡皮锤敲音叉，发声的音叉接触悬挂的乒乓球，乒乓球被弹开 → 音叉在振动（转换法）。</li>
+    <li><b>② 鼓面纸屑</b>：鼓面撒纸屑，用鼓槌敲击鼓面，纸屑跳起 → 鼓面在振动（转换法）。</li>
+    <li><b>③ 扬声器与烛焰</b>：打开扬声器，烛焰随声音摇曳 → 声波具有能量。</li>
+    <li><b>④ 真空罩中的闹钟</b>：抽气后铃声变小、放气后变大 → 声音传播需要介质，真空不能传声（科学推理法）。</li>
+    <li><b>⑤ 液体传声</b>：闹钟装在密封盒里浸入水中仍能听到。</li>
+  </ul>
+  <h3>注意事项（常考）</h3>
+  <ul>
+    <li>音叉要用<b>橡皮锤</b>敲击，不能用硬物敲，以免损坏音叉。</li>
+    <li>乒乓球要轻、悬挂线要长；纸屑要撒得薄而均匀。</li>
+    <li>真空罩实验要先让闹钟响起来再抽气；抽气时声音逐渐变小，要用<b>科学推理法</b>得出真空不能传声。</li>
+    <li>密封盒要密封好（用吸盘压紧），否则水进入盒内会影响实验。</li>
+  </ul>
+  <h3>误差分析</h3>
+  <ul>
+    <li>抽气机不可能把空气完全抽净，响度只能趋近于 0，需要推理。</li>
+    <li>密封盒漏气会使声音变小。</li>
+  </ul>
+  <h3>生活应用</h3>
+  <p>隔音玻璃（两片玻璃间夹真空层）、骨传导（声音经颅骨传给听觉神经）等。</p>`;
+}
+
+/* ============================================================
+ * 7. 图像
+ * ============================================================ */
+function drawWavePlot() {
+  const cv = $('plot-wave'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 1;
+  for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(W * i / 8, 0); g.lineTo(W * i / 8, H); g.stroke(); }
+  g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
+  const L = loudness();
+  g.strokeStyle = '#2563eb'; g.lineWidth = 3; g.beginPath();
+  const freq = ui.stage === 'fork' ? ui.freq : (ui.stage === 'spk' ? ui.spfreq : 60);
+  for (let x = 0; x <= W; x += 2) {
+    const ph = (x / W) * Math.PI * 2 * (freq / 110) - st.waveT * 6;
+    const y = H / 2 - Math.sin(ph) * (H / 2 - 14) * clamp(L, 0, 1.2);
+    x === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
+  }
+  g.stroke();
+  g.fillStyle = '#0f172a'; g.font = '18px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
+  g.fillText(`响度 ${f2(L)}　${mediumName()}`, 12, 10);
+}
+function drawPressPlot() {
+  const cv = $('plot-press'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  const L = 84, R2 = 26, T = 26, B = 58, pw = W - L - R2, ph = H - T - B;
+  const X = (p) => L + p * pw, Y = (l) => H - B - l * ph;
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 1; g.font = '18px sans-serif'; g.fillStyle = '#64748b';
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let p = 0; p <= 1.0001; p += 0.2) { g.beginPath(); g.moveTo(X(p), T); g.lineTo(X(p), H - B); g.stroke(); g.fillText(Math.round(p * 100) + '%', X(p), H - B + 6); }
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let l = 0; l <= 1.0001; l += 0.2) { g.beginPath(); g.moveTo(L, Y(l)); g.lineTo(W - R2, Y(l)); g.stroke(); g.fillText(l.toFixed(1), L - 8, Y(l)); }
+  g.strokeStyle = '#0f172a'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(L, T); g.lineTo(L, H - B); g.lineTo(W - R2, H - B); g.stroke();
+  g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'bottom';
+  g.fillText('罩内气压（相对大气压）', L + pw / 2, H - 8);
+  g.save(); g.translate(24, T + ph / 2); g.rotate(-Math.PI / 2); g.textBaseline = 'top'; g.fillText('闹铃相对响度', 0, 0); g.restore();
+  g.strokeStyle = '#2563eb'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(1), Y(1)); g.stroke();
+  g.fillStyle = '#dc2626'; g.beginPath(); g.arc(X(ui.press), Y(ui.press), 8, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
+  g.fillStyle = '#0f172a'; g.font = '18px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'bottom';
+  g.fillText('外推到气压为 0 时响度为 0 → 真空不能传声', L + 12, T + 26);
+  $('plot-note').innerHTML = `当前气压 <b>${Math.round(ui.press * 100)}%</b>，相对响度 <b>${f2(ui.press)}</b>。把直线外推到气压为 0，响度也为 0，由此推理出<b>真空不能传声</b>。`;
+}
+
+/* ============================================================
+ * 8. 视角、交互、主循环
+ * ============================================================ */
+const CAMS = {
+  oblique: { p: [0.86, 0.55, 1.10], t: [0.34, 0.12, 0.02] },
+  front: { p: [0.34, 0.20, 1.45], t: [0.34, 0.12, 0] },
+  top: { p: [0.34, 1.30, 0.22], t: [0.34, 0.04, 0.04] },
+  close: { p: [0.52, 0.30, 0.55], t: [0.34, 0.10, 0] },
+};
+let camAnim = null;
+function setCam(name) {
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const q = new THREE.Vector3(...CAMS[name].t); let p = new THREE.Vector3(...CAMS[name].p);
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+let downXY = null;
+canvas.addEventListener('pointerdown', (e) => { camAnim = null; downXY = [e.clientX, e.clientY]; });
+canvas.addEventListener('pointerup', (e) => {             // 点击（未拖动）时检测是否点中扬声器电源按钮
+  if (!downXY || Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 5 || ui.stage !== 'spk') return;
+  const rect = canvas.getBoundingClientRect();
+  const ray = new THREE.Raycaster();
+  ray.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), camera);
+  if (ray.intersectObjects([R.spkBtn, R.spkBox], true).length) mainAction();
+});
+
+// 切换环节：只显示该环节的器材
+function setStage(s) {
+  ui.stage = s;
+  document.querySelectorAll('#stages button').forEach((x) => x.classList.toggle('active', x.dataset.stage === s));
+  for (const k of STAGES) R[k].visible = k === s;
+  for (const sp of LABELS) sp.visible = $('show-label').checked;
+  resetStage();
+}
+document.querySelectorAll('#stages button').forEach((b) => b.addEventListener('click', () => { ensureAudio(); clickSound(700); setStage(b.dataset.stage); }));
+$('btn-main').addEventListener('click', mainAction);
+$('btn-reset').addEventListener('click', resetStage);
+$('btn-sound').addEventListener('click', () => { audio.on = !audio.on; $('btn-sound').classList.toggle('on', audio.on); if (!audio.on) { bellStop(); spkStop(); } });
+$('vol').addEventListener('input', (e) => { setVolume(+e.target.value / 100); });
+$('p-freq').addEventListener('change', (e) => { ui.freq = +e.target.value; syncUI(); });
+$('p-hit').addEventListener('input', (e) => { ui.hit = +e.target.value; syncUI(); });
+$('p-spfreq').addEventListener('change', (e) => { ui.spfreq = +e.target.value; if (st.spkOn) spkStart(ui.spfreq); syncUI(); });
+$('p-press').addEventListener('input', (e) => {
+  ui.press = +e.target.value / 100;
+  if (st.ringing) {
+    if (ui.press < 0.02) addLog('把罩内空气几乎抽尽', '闹铃声几乎听不见', '真空不能传声（科学推理法）');
+    else if (ui.press > 0.98) addLog('把空气放回罩内', '闹铃声又变大', '空气能传声：声音的传播需要介质');
+  }
+  syncUI();
+});
+$('p-liquid').addEventListener('change', (e) => { ui.liquid = e.target.value; syncUI(); });
+$('show-label').addEventListener('change', (e) => { for (const sp of LABELS) sp.visible = e.target.checked; });
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  for (const name of ['log', 'graph', 'formula', 'principle']) $(`tab-${name}`).hidden = name !== b.dataset.tab;
+  if (b.dataset.tab === 'graph') { drawWavePlot(); drawPressPlot(); }
+});
+$('btn-csv').addEventListener('click', () => {
+  if (!logs.length) return;
+  const lines = ['# 探究声音的产生与传播 现象记录', '操作,现象,结论'];
+  for (const l of logs) lines.push(`"${l.op}","${l.phenom}","${l.concl}"`);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = '声音的产生与传播.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true];
+$('btn-left').addEventListener('click', () => setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')));
+$('btn-right').addEventListener('click', () => setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')));
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+if (window.innerWidth < 820) setPanels(false, false); else if (window.innerWidth < 1100) setPanels(true, false);
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || tag === 'INPUT') return;
+  if (e.code === 'Space') { e.preventDefault(); mainAction(); }
+  else if (e.key === 'r' || e.key === 'R') { resetStage(); }
+});
+
+// —— 每帧：器材动画 ——
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, liveClock = 0, plotClock = 0;
+const _p = new THREE.Vector3();
+function animate(dt) {
+  st.t += dt; st.waveT += dt;
+  st.amp *= Math.exp(-dt / 1.6); if (st.amp < 0.003) st.amp = 0;
+  const vis = Math.min(1.2, st.amp), s = ui.stage;
+  if (s === 'fork') {
+    const j = Math.sin(st.t * 38) * 0.0018 * vis;
+    R.arms[0].position.x = -0.0115 - j; R.arms[1].position.x = 0.0115 + j;
+    R.forkBox.rotation.z = Math.sin(st.t * 38) * 0.004 * vis;
+    // 橡皮锤：从桌面右侧挥向音叉右臂顶端，敲中后收回
+    const d = st.t - st.hitAt;
+    const k = d >= 0 && d < 0.55 ? Math.exp(-Math.pow(d - 0.14, 2) * 45) : 0;
+    R.hammer.position.lerpVectors(R.hammerRest, R.hammerStrike, k);
+    // 乒乓球：被音叉弹开后摆动
+    st.ballW += -(9.8 / R.ballLen) * Math.sin(st.ballPhi) * dt;
+    st.ballW *= Math.exp(-dt * 0.5);
+    st.ballPhi += st.ballW * dt;
+    R.ball.position.set(R.ballPivot.x + R.ballLen * Math.sin(st.ballPhi), R.ballPivot.y - R.ballLen * Math.cos(st.ballPhi), R.ballPivot.z);
+    R.ballLine.position.copy(R.ballPivot); R.ballLine.scale.set(1, R.ballLen, 1); R.ballLine.rotation.z = st.ballPhi;
+  }
+  if (s === 'drum') {
+    st.drumAmp *= Math.exp(-dt / 0.6);
+    for (let i = 0; i < R.bits.length; i++) R.bits[i].position.y = 0.0835 + (st.drumAmp > 0.003 ? Math.abs(Math.sin(st.t * 26 + i)) * 0.035 * st.drumAmp : 0);
+    // 鼓槌：从桌面抬起移到鼓面上方，槌头下击鼓面后收回
+    const d = st.t - st.drumAt;
+    const k = d >= 0 && d < 0.55 ? Math.exp(-Math.pow(d - 0.14, 2) * 45) : 0;
+    R.stick.position.lerpVectors(R.stickRest, R.stickStrike, k);
+    R.stick.rotation.z = R.stickStrikeRot * k;
+  }
+  if (s === 'spk') {
+    const a = st.spkOn ? 1 : 0;
+    R.cone.position.x = 0.062 + Math.sin(st.t * 40) * 0.004 * a;
+    R.spkLed.material.emissive.setHex(a ? 0x22c55e : 0x000000);
+    R.spkBtn.position.x = 0.080 - (a ? 0.002 : 0);
+    // 火焰：无声音时轻微自然摇曳，有声音时随声音明显跳动
+    const kk = a ? 1 : 0.15;
+    R.flame.scale.y = 1 + Math.sin(st.t * 17) * 0.10 * kk + Math.sin(st.t * 31) * 0.06 * kk;
+    R.flame.scale.x = 1 + Math.sin(st.t * 23) * 0.08 * kk;
+    R.flame.rotation.z = Math.sin(st.t * 11) * 0.22 * kk;
+    R.flame.position.x = 0.0006 + Math.sin(st.t * 13) * 0.004 * kk;
+    R.flameLight.intensity = 0.55 + Math.sin(st.t * 19) * 0.12 * kk;
+  }
+  if (s === 'vacuum' || s === 'liquid') {
+    if (st.ringing) { for (const al of [R.alarm, R.mAlarm]) if (al) al.hammer.rotation.z = Math.sin(st.t * 44) * 0.35; }
+    bellGain(st.ringing ? (s === 'vacuum' ? ui.press : (ui.liquid === 'air' ? 1 : 0.6)) : 0);
+    if (s === 'vacuum') {
+      const txt = Math.round(ui.press * 100) + '%';
+      if (txt !== R.gauge.text) {
+        R.gauge.text = txt;
+        const c = R.gauge.tex.image, g = c.getContext('2d');
+        g.fillStyle = '#f8fafc'; g.beginPath(); g.arc(128, 128, 124, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#0f172a'; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 120, 0, Math.PI * 2); g.stroke();
+        g.lineWidth = 4; for (let i = 0; i <= 10; i++) { const an = Math.PI * (0.75 + i * 0.15); g.beginPath(); g.moveTo(128 + 96 * Math.cos(an), 128 + 96 * Math.sin(an)); g.lineTo(128 + 114 * Math.cos(an), 128 + 114 * Math.sin(an)); g.stroke(); }
+        const an = Math.PI * (0.75 + ui.press * 1.5);
+        g.strokeStyle = '#dc2626'; g.lineWidth = 7; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + 88 * Math.cos(an), 128 + 88 * Math.sin(an)); g.stroke();
+        g.fillStyle = '#0f172a'; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 128, 190);
+        R.gauge.tex.needsUpdate = true;
+      }
+    }
+  }
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dt = Math.min(0.05, dtRaw); last = now;
+  animate(dt);
+  liveClock += dt; if (liveClock > 0.12) { liveClock = 0; updateLive(); syncUI(); }
+  plotClock += dt; if (plotClock > 0.05 && !$('tab-graph').hidden) { plotClock = 0; drawWavePlot(); drawPressPlot(); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  mirrorClock += dt;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize();
+    perfWarm = 1.5; perfSlow = 0;
+  }
+}
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3);
+  document.documentElement.dataset.lab = JSON.stringify({
+    stage: ui.stage, amp: r3(sourceAmp()), drumAmp: r3(st.drumAmp), spkOn: st.spkOn, ringing: st.ringing,
+    press: r3(ui.press), loud: r3(loudness()), medium: mediumName(), v: soundSpeed(),
+    freq: ui.freq, hit: r3(ui.hit), spfreq: ui.spfreq, liquid: ui.liquid,
+    ballPhi: r3(st.ballPhi), hammer: R.hammer.position.toArray().map(r3), stick: R.stick.position.toArray().map(r3),
+    logs: logs.length, errs: window.__errs.length,
+    vis: { fork: R.fork.visible, drum: R.drum.visible, spk: R.spk.visible, vacuum: R.vacuum.visible, liquid: R.liquid.visible },
+    cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect), buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight],
+    frames: frameNo, now: Math.round(performance.now()), quality: qLevel, audio: !!audio.ctx,
+  });
+}
+
+// —— 启动 ——
+function bootPose() {
+  resize();
+  const q = new THREE.Vector3(...CAMS.oblique.t); const p = new THREE.Vector3(...CAMS.oblique.p);
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);
+  camera.position.copy(p); controls.target.copy(q);
+}
+buildMaterials(); buildRoom(); buildFork(); buildDrum(); buildSpk(); buildVacuum(); buildLiquid();
+buildFormulas(); buildPrinciple();
+setStage('fork');
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+updateMainBtn(); syncUI(); renderLog(); drawWavePlot(); drawPressPlot();
+requestAnimationFrame(frame);
+window.__lab = { ui, st, logs, audio, R, camera, controls, renderer, scene, THREE };
+</script>
+  <script src="../../../assets/student-lab-mobile.js"></script>
+</body>
+</html>

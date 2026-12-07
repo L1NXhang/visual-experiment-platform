@@ -1,0 +1,1297 @@
+<!doctype html>
+<!-- Source: https://github.com/yulia02221/projectile-motion-3d @ d44e95f0 (2026-12-07); local dependencies bundled and portal return link added. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探究气体等温变化的规律（玻意耳定律）· 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Ccircle cx='12' cy='12' r='5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+/* ---------- 整体布局：左参数 / 中舞台 / 右图表 ---------- */
+#app{display:grid;grid-template-columns:300px minmax(0,1fr) 356px;grid-template-rows:56px minmax(0,1fr) 64px;height:100vh;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 356px}
+#app.no-right{grid-template-columns:300px minmax(0,1fr) 0}
+#app.no-left.no-right{grid-template-columns:0 minmax(0,1fr) 0}
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-actions{display:flex;align-items:center;gap:8px}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.badge.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#app.no-left #left,#app.no-right #right{visibility:hidden;border:0}
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{margin-bottom:12px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips.col{flex-direction:column;align-items:stretch}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#334155;text-align:left}
+.chips.col button{border-radius:10px;padding:7px 12px}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.hint{font-size:12px;color:var(--muted);line-height:1.55;margin:-4px 0 10px}
+.hint.warn{color:#b45309}
+/* ---------- 舞台 ---------- */
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#mode-tip{position:absolute;top:12px;left:12px;max-width:min(560px,max(200px,calc(100% - 236px)));background:#0f172acc;color:#fff;font-size:13px;padding:7px 14px;border-radius:14px;z-index:3;text-align:left;line-height:1.45}
+@container (max-width: 620px){#howto{display:none}#mode-tip{max-width:calc(100% - 24px);font-size:12px}}
+#howto{position:absolute;top:12px;right:12px;background:#ffffffcc;backdrop-filter:blur(6px);border:1px solid #fff;border-radius:10px;padding:6px 10px;font-size:11.5px;color:#475569;line-height:1.6;z-index:3;max-width:200px}
+#labels{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+#labels .lab{position:absolute;left:0;top:0;white-space:nowrap;font-size:12px;font-weight:600;padding:3px 8px;border-radius:8px;background:#ffffffeb;border:1px solid #cbd5e1;color:#0f172a;box-shadow:0 2px 8px rgba(15,23,42,.12);font-variant-numeric:tabular-nums}
+#labels .lab.v{border-color:#0891b2;color:#0e7490}
+#labels .lab.p{border-color:#dc2626;color:#b91c1c}
+#labels .lab.g{border-color:#2563eb;color:#1d4ed8}
+#labels .lab.part{font-weight:500;font-size:11.5px;background:#f8fafcf0;color:#334155}
+#lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#lead line{stroke:#94a3b8;stroke-width:1}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:3;pointer-events:none}
+#hud .cell{flex:1 1 78px;min-width:76px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:normal;line-height:1.3}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hud .cell b.over{color:#dc2626}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+/* ---------- 右侧：图像 / 公式 / 数据 / 要点 ---------- */
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+.chart-card{border:1px solid var(--line);border-radius:12px;padding:8px 8px 4px;margin-bottom:10px;background:#fff}
+.chart-title{font-size:12.5px;font-weight:700;color:#334155;margin:0 2px 4px;display:flex;justify-content:space-between;align-items:baseline}
+.chart-title em{font-style:normal;font-weight:500;font-size:11.5px;color:var(--muted)}
+canvas.chart{display:block;width:100%;height:186px}
+.legend{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.legend .lg{display:flex;align-items:center;gap:6px;font-size:12px;color:#334155;flex-wrap:wrap}
+.legend .lg i{width:10px;height:10px;border-radius:50%;flex:none}
+.legend .lg em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+.verdict{border:1px solid var(--line);border-left:4px solid #94a3b8;border-radius:12px;padding:9px 11px;font-size:12.5px;line-height:1.6;background:#fff;color:#334155}
+.verdict.ok{border-left-color:#059669;background:#f0fdf4}
+.verdict.bad{border-left-color:#d97706;background:#fffbeb}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;color:#475569}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 5px;border-bottom:1px solid #eef2f6;text-align:right}
+th{color:var(--muted);font-weight:600}
+td.flag{color:#b45309}
+tr.sum td{font-weight:700;background:#f8fafc}
+.empty{color:var(--muted);font-size:12.5px;padding:16px 4px;text-align:center;line-height:1.7}
+.notes h3{font-size:13.5px;margin:14px 0 6px;color:#1e293b}
+.notes h3:first-child{margin-top:2px}
+.notes ol,.notes ul{margin:0;padding-left:18px;font-size:12.5px;color:#334155;line-height:1.75}
+.notes p{font-size:12.5px;color:#334155;margin:0 0 6px;line-height:1.7}
+.notes b{color:#0f172a}
+/* ---------- 底部操作条 ---------- */
+footer{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5;overflow-x:auto;scrollbar-width:thin}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:9px 20px;font-weight:700;min-width:112px}
+.play.paused{background:#0f172a}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:8px 13px;font-weight:600;color:#334155;white-space:nowrap}
+.ibtn:hover{border-color:#b7cdf9;color:#1d4ed8}
+.chk.inline{white-space:nowrap;font-size:12.5px}
+.spacer{flex:1}
+#stable-box{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:5px 12px;white-space:nowrap}
+#stable-box.wait{color:#b45309;background:#fffbeb;border-color:#fde68a}
+#stable-box .dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+#tspark{width:132px;height:40px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.speed{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap}
+@media (max-width:1180px){.brand h1{font-size:15px}#howto{display:none}}
+@media (max-width:1000px){#tspark{display:none}}
+@media (max-width:1000px){#app{grid-template-rows:56px minmax(0,1fr) 98px}footer{flex-wrap:wrap;align-content:center;row-gap:6px}.spacer{display:none}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+  <link rel="stylesheet" href="../../../assets/student-lab-mobile.css">
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>探究气体等温变化的规律（玻意耳定律）</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../../index.html#/physics" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">右侧面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验模式</h2>
+      <div class="chips col" id="modes">
+        <button data-mode="std" class="active">① 标准探究（缓慢·等温）</button>
+        <button data-mode="fast">② 快速压缩（非等温）</button>
+        <button data-mode="leak">③ 漏气（气体质量减小）</button>
+        <button data-mode="temp">④ 温度对比（两条等温线）</button>
+        <button data-mode="micro">⑤ 微观解释（分子碰撞）</button>
+      </div>
+    </section>
+    <section>
+      <h2>实验参数</h2>
+      <div class="row"><div class="top"><label for="v-target">目标体积 V（柱塞位置）</label><output id="v-out">2.00 mL</output></div>
+        <input type="range" id="v-target" min="0.8" max="3.6" step="0.01" value="2"></div>
+      <div class="hint" id="v-limit"></div>
+      <div class="row2"><label for="rate">柱塞移动速度</label>
+        <select id="rate"><option value="0.1" selected>缓慢 0.10 mL/s</option><option value="0.6">较快 0.6 mL/s</option><option value="4">很快 4 mL/s</option></select></div>
+      <div class="row"><div class="top"><label for="tenv">环境温度 t₀</label><output id="tenv-out">20 °C</output></div>
+        <input type="range" id="tenv" min="15" max="40" step="1" value="20"></div>
+    </section>
+    <section>
+      <h2>误差模拟</h2>
+      <label class="chk"><input type="checkbox" id="err-leak">柱塞 / 橡胶套漏气</label>
+      <div class="row"><div class="top"><label for="leak-k">漏气速率</label><output id="leak-out">0.020 /s</output></div>
+        <input type="range" id="leak-k" min="0.005" max="0.08" step="0.005" value="0.02"></div>
+      <label class="chk"><input type="checkbox" id="err-hand">用手握住气柱管（手向气体传热）</label>
+      <div class="row"><div class="top"><label for="dead-v">压力表细管死体积 V₀</label><output id="dead-out">0.00 mL</output></div>
+        <input type="range" id="dead-v" min="0" max="0.4" step="0.02" value="0"></div>
+      <div class="hint">死体积：压力表与空气柱之间的细管里的气体，读数时没算进体积。</div>
+    </section>
+    <section>
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="show-mol">气体分子（微观视图）</label>
+      <label class="chk"><input type="checkbox" id="show-gas" checked>空气柱（研究对象）</label>
+      <label class="chk"><input type="checkbox" id="show-guide" checked>读数辅助线与标注</label>
+      <label class="chk"><input type="checkbox" id="show-ref" checked>参考等温线</label>
+      <label class="chk"><input type="checkbox" id="show-parts">器材名称标注</label>
+    </section>
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="gauge">表盘</button><button data-cam="scale">刻度</button><button data-cam="top">俯视</button>
+      </div>
+      <div class="hint">可以直接拖动 3D 里的柱塞手柄改变体积；空白处拖动旋转视角，滚轮缩放，右键平移。</div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <svg id="lead" aria-hidden="true"></svg>
+    <div id="labels"></div>
+    <div id="mode-tip">观察：<b>缓慢</b>移动柱塞，待示数稳定后记录数据，看 p·V 是否为恒量</div>
+    <div id="howto">拖动柱塞手柄 / 滑块改变体积<br>空白处拖动旋转 · 滚轮缩放<br>空格 = 记录数据 · R = 重置</div>
+    <div id="hud">
+      <div class="cell"><span>体积 V / mL</span><b id="hud-v">2.00</b></div>
+      <div class="cell"><span>压强 p / ×10⁵ Pa</span><b id="hud-p">1.00</b></div>
+      <div class="cell"><span>p·V / ×10⁵ Pa·mL</span><b id="hud-pv">2.00</b></div>
+      <div class="cell"><span>1/V / mL⁻¹</span><b id="hud-inv">0.500</b></div>
+      <div class="cell"><span>气体温度 t / °C</span><b id="hud-t">20.0</b></div>
+      <div class="cell"><span>气体质量 m</span><b id="hud-m">100 %</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="chart" class="active">图像</button><button data-tab="formula">公式</button><button data-tab="data">数据</button><button data-tab="notes">要点</button></div>
+    <div class="tab" id="tab-chart">
+      <div class="chart-card"><div class="chart-title"><span>p–V 图像（等温线）</span><em>双曲线的一支</em></div><canvas class="chart" id="cv-pv"></canvas></div>
+      <div class="chart-card"><div class="chart-title"><span>p–1/V 图像（化曲为直）</span><em>过原点的直线</em></div><canvas class="chart" id="cv-pinv"></canvas></div>
+      <div class="legend" id="legend"></div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+    <div class="tab" id="tab-formula" hidden></div>
+    <div class="tab" id="tab-data" hidden>
+      <div class="data-head"><span>已记录 <b id="rec-n">0</b> 组数据</span><button class="mini" id="btn-csv">导出 CSV</button></div>
+      <div id="data-body"></div>
+    </div>
+    <div class="tab notes" id="tab-notes" hidden>
+      <h3>实验目的</h3>
+      <ol><li>探究一定质量的气体在温度不变时，压强与体积的关系。</li><li>学会用图像法（化曲为直）处理实验数据，得出玻意耳定律。</li></ol>
+      <h3>实验器材</h3>
+      <p>气体定律实验器（<b>压力表、气柱管、柱塞、体积标尺、橡胶套</b>）、铁架台（带铁夹）、刻度尺、润滑油（凡士林）。</p>
+      <h3>实验步骤</h3>
+      <ol><li>在柱塞上涂润滑油后插入气柱管；用橡胶套堵住气柱管下端，封闭一段<b>空气柱</b>作为研究对象。</li><li>缓慢向下压或向上拉柱塞，改变空气柱的体积。</li><li>待示数稳定后，读出体积标尺上的体积 V 和压力表上的压强 p，记录 4～6 组数据。</li><li>作 p–V 图像和 p–1/V 图像，分析得出结论。</li></ol>
+      <h3>注意事项（考试必背）</h3>
+      <ol><li><b>缓慢</b>移动柱塞，等示数稳定后再读数 —— 防止气体温度变化。</li><li><b>不要用手接触（握住）气柱管</b> —— 防止手向气体传热。</li><li>柱塞上<b>涂润滑油</b> —— 目的是防止漏气、保证气体质量不变（不只是为了减小摩擦）。</li><li>读数时<b>视线与柱塞底面相平</b>。</li><li>气柱管内外压强差不宜过大（压力表量程 2.5×10⁵ Pa）。</li><li>作图时让尽可能多的点落在直线上，其余点均匀分布在两侧，偏离太大的点舍去。</li></ol>
+      <h3>误差分析</h3>
+      <ul><li><b>漏气</b>（质量减小）→ 压缩时 p·V 逐渐减小，p–1/V 图线<b>向下弯曲</b>。</li><li><b>压缩过快 / 手握气柱管</b>（温度升高）→ p·V 变大，图线<b>向上弯曲</b>。</li><li><b>压力表细管内的气体未计入体积</b>（死体积 V₀）→ 实际体积是 V+V₀，p–1/V 图线不过原点；V–1/p 图线在纵轴上的截距为 −V₀。</li><li>体积读数误差主要来自柱塞底面与标尺不贴近 → 必须平视读数。</li></ul>
+      <h3>图像判读</h3>
+      <ul><li><b>p–V</b>：等温线是双曲线的一支；离坐标原点越远，温度越高。</li><li><b>p–1/V</b>：过原点的倾斜直线，斜率 k = pV = C；斜率越大，温度越高或气体质量越大。</li><li><b>V–1/p</b>：同样是过原点的直线，斜率为 C。</li></ul>
+      <h3>常考问答</h3>
+      <ul><li>需要测空气柱的横截面积吗？<b>不需要</b>。V = Sl，S 不变，用长度 l 代替 V 即可。</li><li>研究对象是什么？<b>橡胶套与柱塞之间封闭的那段空气柱</b>。</li><li>实验前要不要把气柱管里的空气排尽？<b>不能排尽</b>，否则没有研究对象。</li><li>各组测得的 p·V 为什么不同？<b>封闭气体的质量（和温度）不同</b>。</li><li>压力表读出的是什么压强？<b>绝对压强</b>（初始约 1.0×10⁵ Pa ≈ 1 个大气压）。</li></ul>
+    </div>
+  </aside>
+
+  <footer>
+    <button id="btn-record" class="play">记录数据</button>
+    <label class="chk inline"><input type="checkbox" id="auto-rec">自动记录</label>
+    <button id="btn-minus" class="ibtn" title="柱塞下压 0.1 mL">−0.1 mL</button>
+    <button id="btn-plus" class="ibtn" title="柱塞上拉 0.1 mL">+0.1 mL</button>
+    <button id="btn-demo" class="ibtn" title="自动走一遍标准实验并记录数据">自动演示</button>
+    <button id="btn-clear" class="ibtn">清空数据</button>
+    <button id="btn-reset" class="ibtn" title="重置实验状态 (R)">重置</button>
+    <div class="spacer"></div>
+    <div id="stable-box"><span class="dot"></span><span id="stable-text">示数已稳定，可以读数</span></div>
+    <canvas id="tspark" width="264" height="80" title="气体温度随时间变化（虚线为环境温度）"></canvas>
+    <label class="speed">时间流速
+      <select id="tscale"><option value="1" selected>1× 实时</option><option value="0.25">0.25× 慢放</option></select>
+    </label>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () {
+    var el = document.getElementById('fatal');
+    if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; }
+  };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const f2 = (v) => v.toFixed(2), f3 = (v) => v.toFixed(3);
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) {
+  fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。');
+  const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err');
+  throw new Error('WebGL2 unavailable');
+}
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe9edf2);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+// 场景单位：1 = 1 cm（真实器材尺寸）
+const camera = new THREE.PerspectiveCamera(36, 1, 1, 500);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 8; controls.maxDistance = 160;
+
+const key = new THREE.DirectionalLight(0xffffff, 2.4);
+key.position.set(70, 110, 90);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -60, right: 60, top: 70, bottom: -50, near: 20, far: 320 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5);
+fill.position.set(-60, 40, 60);
+scene.add(fill);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+  chartsDirty = true;
+}
+new ResizeObserver(resize).observe($('stage'));
+
+/* ============================================================
+ * 2. 实验常量与状态
+ * ============================================================ */
+// 体积单位 mL，压强单位 ×10⁵ Pa，长度单位 cm，温度单位 K
+const V_INIT = 2.00, P_INIT = 1.00;      // 初始状态：V = 2.00 mL，p = 1.00×10⁵ Pa（≈1 atm）
+const C0 = P_INIT * V_INIT;              // p·V 常量（20 °C、m = 1 时）= 2.00
+const T_REF = 293.15;                    // 参考温度 20 °C
+const GAMMA = 1.4;                       // 空气的比热比（快速压缩时按绝热过程算温度）
+const TAU = 0.25;                        // 气体与外界热交换的时间常数 s（玻璃管导热快）
+const S_CM2 = 0.50;                      // 气柱管横截面积 cm² → 1 mL 对应 2.00 cm 气柱长度
+const CM_PER_ML = 1 / S_CM2;
+const R_IN = Math.sqrt(S_CM2 / Math.PI); // 内半径 0.399 cm
+const R_OUT = 0.62;                      // 玻璃管外半径
+const V_MIN = 0.8, V_MAX = 3.6;          // 柱塞行程限制（mL）
+const P_MAX = 2.5;                       // 压力表量程 ×10⁵ Pa
+const Y0 = 8.4;                          // 气柱底部高度 = 体积标尺 0 刻度
+const TUBE_LEN = 10.6;                   // 气柱管内腔长度
+const PISTON_H = 1.2, ROD_LEN = 15, GAUGE_R = 3.3;
+const HAND_DT = 8;                       // 手握气柱管：气体温度升高约 8 K
+const N_MOL = 140, VBAR = 8;             // 微观视图：分子数、平均速率 cm/s（慢放）
+
+const MODES = {
+  std:   { name: '标准探究', rate: 0.1, tscale: 1, leak: false, hand: false, mol: false,
+           tip: '观察：<b>缓慢</b>移动柱塞（0.10 mL/s），待示数稳定后记录 4～6 组数据，看 p·V 是否为恒量' },
+  fast:  { name: '快速压缩', rate: 4, tscale: 0.25, leak: false, hand: false, mol: false,
+           tip: '观察：<b>快速</b>压缩气体 → 温度升高、p·V 变大，此时立刻记录的数据会偏离等温线；等温度回落、示数稳定后再记录，数据回到等温线上' },
+  leak:  { name: '漏气', rate: 0.1, tscale: 1, leak: true, hand: false, mol: false,
+           tip: '观察：压缩时气体从缝隙<b>漏出</b> → p·V 逐渐减小，p–1/V 图线向下弯曲' },
+  temp:  { name: '温度对比', rate: 0.1, tscale: 1, leak: false, hand: false, mol: false,
+           tip: '观察：改变<b>环境温度</b>后重做实验，比较两条等温线 —— 温度越高，p–1/V 斜率越大' },
+  micro: { name: '微观解释', rate: 0.1, tscale: 1, leak: false, hand: false, mol: true,
+           tip: '观察：温度不变 → 分子平均速率不变；体积减小 → 数密度增大 → 每秒撞击器壁的分子数增多 → 压强增大' },
+};
+
+const sim = {
+  mode: 'std', V: V_INIT, Vt: V_INIT, T: T_REF, Tenv: T_REF, Tsensor: T_REF,
+  m: 1, dead: 0, leak: false, leakK: 0.02, hand: false, rate: 0.1, tscale: 1,
+  p: P_INIT, stable: true, time: 0, hitsRate: 0, over: false,
+};
+const show = { mol: false, gas: true, guide: true, ref: true, parts: false };
+const data = [];            // 记录的实验数据
+let autoRec = false, demo = null, chartsDirty = true, tableDirty = true, lastRecV = null;
+
+const envT = () => sim.Tenv + (sim.hand ? HAND_DT : 0);
+const plungerY = (V) => Y0 + V * CM_PER_ML;                       // 柱塞底面高度
+const gaugeY = (V) => plungerY(V) + PISTON_H + ROD_LEN + 1.0 + GAUGE_R;
+function vMin() {                                                 // 受压力表量程限制的体积下限
+  const C = C0 * (envT() / T_REF);
+  return Math.max(V_MIN, Math.ceil((C / P_MAX - sim.dead) * 100) / 100);
+}
+
+/* ============================================================
+ * 3. 物理模型
+ * ============================================================ */
+function tick(dtReal) {
+  const dt = dtReal * sim.tscale;
+  sim.time += dt;
+  // ① 柱塞以限定的速度移向目标体积
+  const dVmax = sim.rate * dt;
+  const dV = clamp(sim.Vt - sim.V, -dVmax, dVmax);
+  if (dV !== 0) {
+    const Vold = sim.V + sim.dead, Vnew = sim.V + dV + sim.dead;
+    sim.V += dV;
+    sim.T *= Math.pow(Vold / Vnew, GAMMA - 1);                    // 体积变化瞬间按绝热过程：T·V^(γ-1) = 常量
+  }
+  // ② 气体与外界热交换（缓慢移动时温度几乎不变，快速压缩时温度明显升高）
+  sim.T += (envT() - sim.T) * (1 - Math.exp(-dt / TAU));
+  sim.Tsensor += (sim.T - sim.Tsensor) * (1 - Math.exp(-dt / 0.35));   // 温度传感器有响应延迟
+  // ③ 压强：p(V+V₀) = C₀·m·T/T_ref
+  sim.p = C0 * sim.m * (sim.T / T_REF) / (sim.V + sim.dead);
+  // ④ 漏气：压强高于大气压时气体外漏，低于大气压时外界空气漏入
+  if (sim.leak) sim.m = clamp(sim.m - sim.leakK * (sim.p - P_INIT) * dt, 0.2, 2.0);
+  // ⑤ 稳定判据：柱塞到位且气体温度与环境温度基本一致
+  sim.stable = Math.abs(sim.Vt - sim.V) < 0.002 && Math.abs(sim.T - envT()) < 0.2;
+  sim.over = sim.p > P_MAX + 1e-6;
+  // ⑥ 自动记录 / 自动演示
+  if (autoRec && sim.stable && (lastRecV == null || Math.abs(sim.V - lastRecV) >= 0.25)) record(false);
+  if (demo) {
+    const tgt = demo.steps[demo.i];
+    // 快速压缩模式：柱塞一到就立刻读数（气体还没降温），才能看到 p·V 偏离等温线
+    if (Math.abs(sim.V - tgt) < 0.003 && (sim.stable || demo.instant)) {
+      demo.hold += dtReal;
+      if (demo.hold > (demo.instant ? 0.05 : 0.35)) {
+        record(false); demo.hold = 0; demo.i++;
+        if (demo.i >= demo.steps.length) { demo = null; $('btn-demo').textContent = '自动演示'; }
+        else setTarget(demo.steps[demo.i]);
+      }
+    }
+  }
+}
+
+/* ============================================================
+ * 4. 场景搭建（真实尺寸，单位 cm）
+ * ============================================================ */
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const M = {};
+function buildMaterials() {
+  M.steel = new THREE.MeshStandardMaterial({ color: 0xd9dee4, metalness: 1, roughness: 0.16 });
+  M.steelDull = new THREE.MeshStandardMaterial({ color: 0xb4bcc5, metalness: 0.9, roughness: 0.36 });
+  M.chrome = new THREE.MeshStandardMaterial({ color: 0xeef1f4, metalness: 1, roughness: 0.06 });
+  M.brass = new THREE.MeshStandardMaterial({ color: 0xc8a04a, metalness: 1, roughness: 0.24 });
+  M.iron = new THREE.MeshStandardMaterial({ color: 0x2c3037, metalness: 0.7, roughness: 0.55 });
+  M.caseDark = new THREE.MeshStandardMaterial({ color: 0x33383f, metalness: 0.65, roughness: 0.38 });
+  M.rubber = new THREE.MeshStandardMaterial({ color: 0x17181a, metalness: 0, roughness: 0.9 });
+  M.plastic = new THREE.MeshStandardMaterial({ color: 0x24272c, metalness: 0, roughness: 0.42 });
+  M.glass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.02, transparent: true, opacity: 0.17,
+    ior: 1.5, specularIntensity: 1, envMapIntensity: 1.7, clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false, side: THREE.DoubleSide });
+  M.glassThin = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.02, transparent: true, opacity: 0.07,
+    envMapIntensity: 1.2, depthWrite: false, side: THREE.DoubleSide });
+  M.gaugeGlass = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.02, transparent: true, opacity: 0.08,
+    envMapIntensity: 1.3, clearcoat: 1, depthWrite: false });
+  M.gas = new THREE.MeshStandardMaterial({ color: 0x60a5fa, metalness: 0, roughness: 0.6, transparent: true, opacity: 0.16, depthWrite: false });
+  M.wood = new THREE.MeshPhysicalMaterial({ map: woodTexture(), roughness: 0.5, clearcoat: 0.28, clearcoatRoughness: 0.35 });
+}
+function woodTexture() {
+  return canvasTexture(1024, 512, (g, W, H) => {
+    const grd = g.createLinearGradient(0, 0, 0, H);
+    grd.addColorStop(0, '#b98a5c'); grd.addColorStop(0.5, '#c59865'); grd.addColorStop(1, '#b2814f');
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 150; i++) {
+      const y = Math.random() * H, len = W * (0.3 + Math.random() * 0.7), x = Math.random() * W - 100;
+      g.strokeStyle = `rgba(${(95 + Math.random() * 40) | 0},${(58 + Math.random() * 25) | 0},${(28 + Math.random() * 20) | 0},${0.05 + Math.random() * 0.12})`;
+      g.lineWidth = 0.6 + Math.random() * 2.4;
+      g.beginPath(); g.moveTo(x, y);
+      g.bezierCurveTo(x + len * 0.3, y + (Math.random() - 0.5) * 10, x + len * 0.6, y + (Math.random() - 0.5) * 10, x + len, y + (Math.random() - 0.5) * 8);
+      g.stroke();
+    }
+    for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(60,35,15,${Math.random() * 0.06})`; g.fillRect(Math.random() * W, Math.random() * H, 1.5, 1.5); }
+  });
+}
+// 体积标尺（印在玻璃管上）：0～4 mL，1 mL = 2.00 cm
+function volScaleTexture() {
+  return canvasTexture(400, 2048, (g, W, H) => {
+    g.clearRect(0, 0, W, H);
+    g.strokeStyle = '#0b2a6b'; g.fillStyle = '#0b2a6b'; g.lineCap = 'butt';
+    for (let i = 0; i <= 40; i++) {
+      const y = H - (i / 40) * H, major = i % 10 === 0, mid = i % 5 === 0;
+      const x0 = W * 0.26, x1 = W * (major ? 0.60 : mid ? 0.52 : 0.44);
+      g.lineWidth = major ? 12 : mid ? 8 : 5;
+      g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
+      if (major) { g.font = '700 104px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i / 10), W * 0.80, y - 6); }
+    }
+    g.lineWidth = 8; g.beginPath(); g.moveTo(W * 0.26, 0); g.lineTo(W * 0.26, H); g.stroke();
+    g.font = '700 92px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
+    g.fillText('mL', W * 0.62, 26);
+  });
+}
+// 钢直尺：0～10 cm，毫米刻度
+function rulerTexture() {
+  return canvasTexture(256, 2048, (g, W, H) => {
+    const grd = g.createLinearGradient(0, 0, W, 0);
+    grd.addColorStop(0, '#cfd5db'); grd.addColorStop(0.5, '#e6eaee'); grd.addColorStop(1, '#c6ccd3');
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(90,100,110,${Math.random() * 0.07})`; g.fillRect(Math.random() * W, Math.random() * H, 1, 20 + Math.random() * 60); }
+    g.strokeStyle = '#1b1f24'; g.fillStyle = '#1b1f24';
+    const pxPerCm = H / 12;
+    for (let i = 0; i <= 120; i++) {
+      const y = H - i * pxPerCm / 10, major = i % 10 === 0, mid = i % 5 === 0;
+      g.lineWidth = major ? 7 : mid ? 5 : 3;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(major ? W * 0.46 : mid ? W * 0.36 : W * 0.26, y); g.stroke();
+      if (major && i > 0 && i <= 100) { g.font = '700 76px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i / 10), W * 0.72, y); }
+    }
+    g.font = '700 62px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText('cm', W * 0.62, 30);
+  });
+}
+// 压力表表盘：0～2.5 ×10⁵ Pa
+function dialTexture() {
+  return canvasTexture(1024, 1024, (g, W, H) => {
+    const cx = W / 2, cy = H / 2, R = W * 0.47;
+    const grd = g.createRadialGradient(cx, cy * 0.9, R * 0.2, cx, cy, R * 1.08);
+    grd.addColorStop(0, '#ffffff'); grd.addColorStop(0.85, '#f7f5ee'); grd.addColorStop(1, '#e3dfd3');
+    g.fillStyle = grd; g.beginPath(); g.arc(cx, cy, W * 0.5, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#111'; g.fillStyle = '#111'; g.lineCap = 'butt';
+    const ang = (v) => (-135 + (v / P_MAX) * 270) * Math.PI / 180;
+    for (let i = 0; i <= 50; i++) {
+      const v = i * 0.05, a = ang(v), major = i % 10 === 0, mid = i % 5 === 0;
+      const r1 = R * 0.97, r2 = R * (major ? 0.78 : mid ? 0.84 : 0.89);
+      g.lineWidth = major ? 9 : mid ? 6 : 4;
+      g.beginPath(); g.moveTo(cx + r1 * Math.sin(a), cy - r1 * Math.cos(a)); g.lineTo(cx + r2 * Math.sin(a), cy - r2 * Math.cos(a)); g.stroke();
+      if (major) { g.font = '700 62px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(v.toFixed(1), cx + R * 0.63 * Math.sin(a), cy - R * 0.63 * Math.cos(a)); }
+    }
+    // 1 atm 标记
+    const a1 = ang(P_INIT);
+    g.fillStyle = '#d92d20'; g.beginPath();
+    g.moveTo(cx + R * 1.0 * Math.sin(a1), cy - R * 1.0 * Math.cos(a1));
+    g.lineTo(cx + R * 0.90 * Math.sin(a1 - 0.045), cy - R * 0.90 * Math.cos(a1 - 0.045));
+    g.lineTo(cx + R * 0.90 * Math.sin(a1 + 0.045), cy - R * 0.90 * Math.cos(a1 + 0.045)); g.closePath(); g.fill();
+    g.font = '700 46px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('×10⁵ Pa', cx, cy + R * 0.40);
+    g.fillStyle = '#111'; g.font = '600 42px "Microsoft YaHei", sans-serif'; g.fillText('压 力 表', cx, cy - R * 0.30);
+    g.font = '700 34px Arial, sans-serif'; g.fillStyle = '#b91c1c';
+    g.fillText('▲ 1 atm ≈ 1.0', cx, cy + R * 0.64);
+  });
+}
+function jarLabelTexture() {
+  return canvasTexture(512, 256, (g, W, H) => {
+    g.fillStyle = '#f8fafc'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#1d4ed8'; g.fillRect(0, 0, W, 46);
+    g.fillStyle = '#fff'; g.font = '700 30px "Microsoft YaHei", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('实 验 室', W / 2, 24);
+    g.fillStyle = '#0f172a'; g.font = '700 64px "Microsoft YaHei", sans-serif'; g.fillText('润滑油', W / 2, 118);
+    g.fillStyle = '#64748b'; g.font = '500 32px "Microsoft YaHei", sans-serif'; g.fillText('凡士林 · 涂柱塞', W / 2, 190);
+  });
+}
+
+let plunger, gasMesh, needle, lcd, lcdTex, guideLine, molMesh, molGeo;
+const pickables = [];
+const rimMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, side: THREE.FrontSide,
+  uniforms: { uColor: { value: new THREE.Color(0xffffff) }, uPower: { value: 2.4 }, uStrength: { value: 0.62 } },
+  vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+  fragmentShader: 'uniform vec3 uColor; uniform float uPower; uniform float uStrength; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), uPower); gl_FragColor = vec4(uColor, f * uStrength); }',
+});
+
+function addCyl(parent, r, h, mat, x, y, z, seg = 32, cast = true) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat);
+  m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; parent.add(m); return m;
+}
+function buildScene() {
+  buildMaterials();
+  // —— 房间与实验台 ——
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ color: 0xb7bcc4, roughness: 0.93 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -75; floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(500, 300), new THREE.MeshStandardMaterial({ color: 0xe6e4df, roughness: 0.95 }));
+  wall.position.set(0, 75, -32); wall.receiveShadow = true; scene.add(wall);
+  const top = new THREE.Mesh(new RoundedBoxGeometry(170, 4, 84, 4, 0.6), M.wood);
+  top.position.set(0, -2, 10); top.castShadow = top.receiveShadow = true; scene.add(top);
+  for (const [x, z] of [[-78, -26], [78, -26], [-78, 46], [78, 46]]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(5, 71, 5), M.iron);
+    leg.position.set(x, -39.5, z); leg.castShadow = true; scene.add(leg);
+  }
+
+  // —— 铁架台 ——
+  const base = new THREE.Mesh(new RoundedBoxGeometry(30, 2, 16, 4, 0.45), M.iron);
+  base.position.set(-4, 1, 0); base.castShadow = base.receiveShadow = true; scene.add(base);
+  addCyl(scene, 0.6, 28, M.steel, -13, 16, 0, 24);
+  const boss = new THREE.Mesh(new RoundedBoxGeometry(2.6, 2.6, 2.6, 3, 0.3), M.iron);
+  boss.position.set(-13, 18, 0); boss.castShadow = true; scene.add(boss);
+  addCyl(scene, 0.3, 1.8, M.steelDull, -13, 18, 1.9, 16).rotation.x = Math.PI / 2;
+  const knob = addCyl(scene, 0.75, 0.5, M.steelDull, -13, 18, 3.0, 20); knob.rotation.x = Math.PI / 2;
+  const arm = addCyl(scene, 0.34, 11.2, M.steel, -7.3, 18, 0, 20); arm.rotation.z = Math.PI / 2;
+  // 铁夹：两个环 + 连接板 + 蝶形螺钉
+  for (const y of [17.55, 18.45]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.15, 10, 40), M.steelDull);
+    ring.rotation.x = Math.PI / 2; ring.position.set(0, y, 0); ring.castShadow = true; scene.add(ring);
+  }
+  const jaw = new THREE.Mesh(new RoundedBoxGeometry(0.5, 1.5, 1.0, 2, 0.12), M.steelDull);
+  jaw.position.set(-0.95, 18, 0); jaw.castShadow = true; scene.add(jaw);
+  const wing = addCyl(scene, 0.16, 1.5, M.steel, 1.45, 18, 0, 12); wing.rotation.z = Math.PI / 2;
+  const wingHead = new THREE.Mesh(new RoundedBoxGeometry(0.25, 1.3, 0.55, 2, 0.08), M.brass);
+  wingHead.position.set(2.2, 18, 0); wingHead.castShadow = true; scene.add(wingHead);
+
+  // —— 气柱管（玻璃）——
+  const tubeH = TUBE_LEN + 0.4, tubeCY = Y0 - 0.4 + tubeH / 2;
+  const outer = new THREE.Mesh(new THREE.CylinderGeometry(R_OUT, R_OUT, tubeH, 48, 1, true), M.glass);
+  outer.position.y = tubeCY; outer.renderOrder = 3; scene.add(outer);
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(R_IN, R_IN, tubeH, 40, 1, true), M.glassThin);
+  inner.position.y = tubeCY; inner.renderOrder = 2; scene.add(inner);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(R_OUT + 0.002, R_OUT + 0.002, tubeH, 48, 1, true), rimMat);
+  rim.position.y = tubeCY; rim.renderOrder = 4; scene.add(rim);
+  const bottom = new THREE.Mesh(new THREE.CircleGeometry(R_OUT, 40), M.glass);
+  bottom.rotation.x = Math.PI / 2; bottom.position.y = Y0 - 0.4; bottom.renderOrder = 2; scene.add(bottom);
+  const floorGlass = new THREE.Mesh(new THREE.CircleGeometry(R_IN, 40), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, transparent: true, opacity: 0.3, depthWrite: false }));
+  floorGlass.rotation.x = -Math.PI / 2; floorGlass.position.y = Y0; floorGlass.renderOrder = 2; scene.add(floorGlass);
+  // 体积标尺（贴在玻璃管正面）
+  const scaleH = 4 * CM_PER_ML;
+  const scaleMat = new THREE.MeshStandardMaterial({ map: volScaleTexture(), transparent: true, depthWrite: false, roughness: 0.6, metalness: 0 });
+  const scale = new THREE.Mesh(new THREE.CylinderGeometry(R_OUT + 0.006, R_OUT + 0.006, scaleH, 32, 1, true, -0.9, 1.8), scaleMat);
+  scale.position.y = Y0 + scaleH / 2; scale.renderOrder = 5; scene.add(scale);
+  // 管口金属导套 + 锁紧螺钉
+  addCyl(scene, 0.82, 1.0, M.brass, 0, Y0 + TUBE_LEN + 0.5, 0, 32);
+  const lock = addCyl(scene, 0.18, 1.1, M.steel, 1.25, Y0 + TUBE_LEN + 0.5, 0, 12); lock.rotation.z = Math.PI / 2;
+  addCyl(scene, 0.42, 0.35, M.steelDull, 1.85, Y0 + TUBE_LEN + 0.5, 0, 16).rotation.z = Math.PI / 2;
+
+  // —— 橡胶套（密封下端）——
+  const cap = addCyl(scene, 0.74, 1.5, M.rubber, 0, Y0 - 0.85, 0, 32);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.07, 8, 32), M.rubber);
+  lip.rotation.x = Math.PI / 2; lip.position.y = Y0 - 0.1; scene.add(lip);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.74, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.rubber);
+  dome.position.y = Y0 - 1.6; dome.scale.y = 0.45; dome.castShadow = true; scene.add(dome);
+  addCyl(scene, 0.2, 0.9, M.rubber, 0, Y0 - 2.25, 0, 16);
+  cap.castShadow = true;
+
+  // —— 空气柱（研究对象）——
+  const gasGeo = new THREE.CylinderGeometry(R_IN - 0.012, R_IN - 0.012, 1, 36, 1, false);
+  gasGeo.translate(0, 0.5, 0);
+  gasMesh = new THREE.Mesh(gasGeo, M.gas);
+  gasMesh.position.y = Y0; gasMesh.renderOrder = 1; scene.add(gasMesh);
+
+  // —— 柱塞（可动）——
+  plunger = new THREE.Group(); scene.add(plunger);
+  const piston = addCyl(plunger, R_IN - 0.004, PISTON_H, M.rubber, 0, PISTON_H / 2, 0, 36);
+  pickables.push(piston);
+  for (const y of [0.32, 0.88]) {
+    const o = new THREE.Mesh(new THREE.TorusGeometry(R_IN - 0.012, 0.035, 8, 36), new THREE.MeshStandardMaterial({ color: 0x0b0c0d, roughness: 0.35 }));
+    o.rotation.x = Math.PI / 2; o.position.y = y; plunger.add(o);
+  }
+  const oil = new THREE.Mesh(new THREE.TorusGeometry(R_IN - 0.006, 0.022, 8, 36), new THREE.MeshStandardMaterial({ color: 0xf5e6b0, roughness: 0.08, metalness: 0.2, transparent: true, opacity: 0.85 }));
+  oil.rotation.x = Math.PI / 2; oil.position.y = 0.05; plunger.add(oil);          // 润滑油膜
+  const back = addCyl(plunger, R_IN - 0.03, 0.18, M.steel, 0, PISTON_H + 0.09, 0, 36); pickables.push(back);
+  const rod = addCyl(plunger, 0.28, ROD_LEN, M.steel, 0, PISTON_H + ROD_LEN / 2, 0, 24); pickables.push(rod);
+  const bar = addCyl(plunger, 0.32, 9, M.steel, 0, PISTON_H + ROD_LEN - 0.7, 0, 20); bar.rotation.z = Math.PI / 2; pickables.push(bar);
+  for (const x of [-3.3, 3.3]) { const g = addCyl(plunger, 0.45, 2.4, M.rubber, x, PISTON_H + ROD_LEN - 0.7, 0, 20); g.rotation.z = Math.PI / 2; pickables.push(g); }
+  addCyl(plunger, 0.35, 1.0, M.brass, 0, PISTON_H + ROD_LEN + 0.5, 0, 20);
+  addCyl(plunger, 0.62, 0.45, M.brass, 0, PISTON_H + ROD_LEN + 0.35, 0, 6);
+  // 压力表（装在柱塞顶端，随柱塞一起移动）
+  const gauge = new THREE.Group(); gauge.position.y = PISTON_H + ROD_LEN + 1.0 + GAUGE_R; plunger.add(gauge);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(GAUGE_R, GAUGE_R, 2.2, 64), M.caseDark);
+  body.rotation.x = Math.PI / 2; body.castShadow = true; gauge.add(body); pickables.push(body);
+  const bezel = new THREE.Mesh(new THREE.TorusGeometry(GAUGE_R - 0.05, 0.3, 16, 64), M.chrome);
+  bezel.position.z = 1.1; gauge.add(bezel);
+  const face = new THREE.Mesh(new THREE.CircleGeometry(GAUGE_R - 0.25, 64), new THREE.MeshStandardMaterial({ map: dialTexture(), roughness: 0.85, metalness: 0, envMapIntensity: 0.45 }));
+  face.position.z = 1.11; gauge.add(face);
+  const nShape = new THREE.Shape();
+  nShape.moveTo(0, -0.9); nShape.lineTo(0.15, 0); nShape.lineTo(0.05, 2.75); nShape.lineTo(-0.05, 2.75); nShape.lineTo(-0.15, 0); nShape.closePath();
+  needle = new THREE.Mesh(new THREE.ShapeGeometry(nShape), new THREE.MeshStandardMaterial({ color: 0xd92d20, roughness: 0.4, metalness: 0.1 }));
+  needle.position.z = 1.16; gauge.add(needle);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.18, 24), new THREE.MeshStandardMaterial({ color: 0x1b1d21, roughness: 0.4, metalness: 0.5 }));
+  hub.rotation.x = Math.PI / 2; hub.position.z = 1.22; gauge.add(hub);
+  const gGlass = new THREE.Mesh(new THREE.CircleGeometry(GAUGE_R - 0.2, 64), M.gaugeGlass);
+  gGlass.position.z = 1.32; gGlass.renderOrder = 6; gauge.add(gGlass);
+
+  // —— 刻度尺（钢直尺，0 刻度与气柱底部对齐）——
+  const rulerMat = new THREE.MeshStandardMaterial({ map: rulerTexture(), roughness: 0.42, metalness: 0.55 });
+  const ruler = new THREE.Mesh(new THREE.BoxGeometry(1.6, 12, 0.12), [M.steelDull, M.steelDull, M.steelDull, M.steelDull, rulerMat, M.steelDull]);
+  ruler.position.set(2.35, Y0 + 6, 0.1); ruler.castShadow = ruler.receiveShadow = true; scene.add(ruler);
+  addCyl(scene, 0.26, Y0 - 2, M.steelDull, 2.35, 2 + (Y0 - 2) / 2, -0.2, 16);
+  const clipR = new THREE.Mesh(new RoundedBoxGeometry(1.9, 0.9, 0.5, 2, 0.1), M.steelDull);
+  clipR.position.set(2.35, Y0 + 0.45, -0.05); scene.add(clipR);
+
+  // —— 温度传感器（数显 + 探针）——
+  const box = new THREE.Mesh(new RoundedBoxGeometry(5.2, 3.6, 2.0, 3, 0.25), M.plastic);
+  box.position.set(7.6, 3.8, 2.6); box.castShadow = true; scene.add(box);
+  lcdTex = canvasTexture(512, 224, (g, W, H) => { g.fillStyle = '#cfe0c8'; g.fillRect(0, 0, W, H); });
+  lcd = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 1.84), new THREE.MeshStandardMaterial({ map: lcdTex, roughness: 0.35, metalness: 0 }));
+  lcd.position.set(7.6, 4.0, 3.61); scene.add(lcd);
+  const cableCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(5.0, 2.6, 2.6), new THREE.Vector3(3.4, 2.4, 3.2), new THREE.Vector3(2.2, 4.4, 2.6),
+    new THREE.Vector3(1.7, 7.6, 2.0), new THREE.Vector3(1.35, 9.2, 1.4)]);
+  const cable = new THREE.Mesh(new THREE.TubeGeometry(cableCurve, 40, 0.11, 10), M.rubber);
+  cable.castShadow = true; scene.add(cable);
+  const probe = addCyl(scene, 0.15, 1.4, M.steel, 0.9, 9.3, 0.9, 16);
+  probe.rotation.z = Math.PI / 2; probe.rotation.y = -Math.PI / 4;
+  const pclip = new THREE.Mesh(new RoundedBoxGeometry(0.5, 0.7, 0.5, 2, 0.08), M.plastic);
+  pclip.position.set(0.52, 9.3, 0.52); pclip.rotation.y = Math.PI / 4; scene.add(pclip);
+
+  // —— 桌面小物：润滑油、坐标纸、铅笔 ——
+  const jar = addCyl(scene, 2.1, 4.2, new THREE.MeshPhysicalMaterial({ color: 0xf3f4f6, roughness: 0.35, clearcoat: 0.4 }), -22, 2.1, 6, 32);
+  jar.material = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4 });
+  const lid = addCyl(scene, 2.2, 0.9, new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.45 }), -22, 4.65, 6, 32);
+  lid.castShadow = true;
+  const lab = new THREE.Mesh(new THREE.CylinderGeometry(2.12, 2.12, 2.4, 32, 1, true, -0.9, 1.8), new THREE.MeshStandardMaterial({ map: jarLabelTexture(), roughness: 0.7 }));
+  lab.position.set(-22, 2.0, 6); scene.add(lab);
+  const paper = new THREE.Mesh(new THREE.PlaneGeometry(21, 29.7), new THREE.MeshStandardMaterial({ color: 0xfdfdf8, roughness: 0.9 }));
+  paper.rotation.x = -Math.PI / 2; paper.rotation.z = 0.12; paper.position.set(22, 0.03, 16); paper.receiveShadow = true; scene.add(paper);
+  const pencil = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 17, 6), new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.5 }));
+  pencil.rotation.z = Math.PI / 2; pencil.rotation.y = 0.5; pencil.position.set(24, 0.4, 20); pencil.castShadow = true; scene.add(pencil);
+
+  // —— 读数辅助线 ——
+  guideLine = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.035, 0.035), new THREE.MeshBasicMaterial({ color: 0x06b6d4 }));
+  guideLine.position.set(0.62 + 1.45, 0, 0.62); guideLine.renderOrder = 7; scene.add(guideLine);
+
+  // —— 气体分子（微观视图）——
+  molGeo = new THREE.SphereGeometry(0.036, 12, 8);
+  molMesh = new THREE.InstancedMesh(molGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.3, metalness: 0.1 }), N_MOL);
+  molMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  molMesh.visible = false; scene.add(molMesh);
+  initMolecules();
+}
+
+/* ---------- 分子运动（微观视图） ---------- */
+const MOL = { pos: new Float32Array(N_MOL * 3), vel: new Float32Array(N_MOL * 3), spd: new Float32Array(N_MOL), hits: 0, acc: 0, t: 0 };
+function initMolecules() {
+  const yTop = plungerY(sim.V) - 0.05, rMax = R_IN - 0.05;
+  let sum = 0;
+  for (let i = 0; i < N_MOL; i++) {
+    const r = Math.sqrt(Math.random()) * rMax, a = Math.random() * Math.PI * 2;
+    MOL.pos[i * 3] = r * Math.cos(a); MOL.pos[i * 3 + 2] = r * Math.sin(a);
+    MOL.pos[i * 3 + 1] = Y0 + 0.05 + Math.random() * (yTop - Y0 - 0.1);
+    const u = Math.random() || 0.5, v = Math.random() || 0.5;                  // 麦克斯韦速率分布的抽样
+    const s = Math.sqrt(-2 * Math.log(u)) * Math.sqrt(-2 * Math.log(v));
+    MOL.spd[i] = s; sum += s;
+    const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+    MOL.vel[i * 3] = Math.sin(ph) * Math.cos(th); MOL.vel[i * 3 + 1] = Math.cos(ph); MOL.vel[i * 3 + 2] = Math.sin(ph) * Math.sin(th);
+  }
+  const k = VBAR / (sum / N_MOL);
+  for (let i = 0; i < N_MOL; i++) MOL.spd[i] *= k;
+  const c = new THREE.Color();
+  for (let i = 0; i < N_MOL; i++) { c.setHSL(0.58, 0.85, 0.55); molMesh.setColorAt(i, c); }
+  molMesh.instanceColor.needsUpdate = true;
+}
+const _m4 = new THREE.Matrix4();
+function stepMolecules(dt) {
+  const yTop = plungerY(sim.V) - 0.04, yBot = Y0 + 0.04, rMax = R_IN - 0.045;
+  const k = Math.sqrt(sim.T / T_REF) * dt;
+  for (let i = 0; i < N_MOL; i++) {
+    const a = i * 3;
+    let x = MOL.pos[a] + MOL.vel[a] * MOL.spd[i] * k, y = MOL.pos[a + 1] + MOL.vel[a + 1] * MOL.spd[i] * k, z = MOL.pos[a + 2] + MOL.vel[a + 2] * MOL.spd[i] * k;
+    const rr = Math.hypot(x, z);
+    if (rr > rMax) {
+      const nx = x / rr, nz = z / rr, vr = MOL.vel[a] * nx + MOL.vel[a + 2] * nz;
+      if (vr > 0) { MOL.vel[a] -= 2 * vr * nx; MOL.vel[a + 2] -= 2 * vr * nz; }
+      x *= rMax / rr; z *= rMax / rr;
+    }
+    if (y > yTop) { y = yTop; if (MOL.vel[a + 1] > 0) { MOL.vel[a + 1] = -MOL.vel[a + 1]; MOL.hits++; } }
+    if (y < yBot) { y = yBot; if (MOL.vel[a + 1] < 0) MOL.vel[a + 1] = -MOL.vel[a + 1]; }
+    MOL.pos[a] = x; MOL.pos[a + 1] = y; MOL.pos[a + 2] = z;
+    _m4.makeTranslation(x, y, z); molMesh.setMatrixAt(i, _m4);
+  }
+  molMesh.instanceMatrix.needsUpdate = true;
+  MOL.acc += dt; MOL.t += dt;
+  if (MOL.t >= 0.4) { const r = MOL.hits / MOL.t; sim.hitsRate = sim.hitsRate ? sim.hitsRate * 0.6 + r * 0.4 : r; MOL.hits = 0; MOL.t = 0; }
+}
+const theoHits = () => (N_MOL / (sim.V + sim.dead)) * S_CM2 * VBAR * Math.sqrt(sim.T / T_REF) / 4;   // 单位时间撞击活塞面的分子数
+
+/* ============================================================
+ * 5. 场景同步
+ * ============================================================ */
+let lcdStr = '';
+function drawLcd(str) {
+  if (str === lcdStr) return; lcdStr = str;
+  const c = lcdTex.image, g = c.getContext('2d'), W = c.width, H = c.height;
+  g.fillStyle = '#cfe0c8'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#9db39a'; g.lineWidth = 6; g.strokeRect(3, 3, W - 6, H - 6);
+  g.fillStyle = '#1c2a1e'; g.font = '700 132px "Consolas","Courier New",monospace'; g.textAlign = 'right'; g.textBaseline = 'middle';
+  g.fillText(str, W - 130, H / 2 + 6);
+  g.font = '700 62px Arial, sans-serif'; g.textAlign = 'left'; g.fillText('°C', W - 122, H / 2 - 14);
+  g.font = '600 30px "Microsoft YaHei", sans-serif'; g.fillStyle = '#3d5240'; g.fillText('温度传感器', 18, 30);
+  lcdTex.needsUpdate = true;
+}
+const tsHist = [];
+let tsClock = 0;
+function renderState(dtReal) {
+  const V = sim.V, py = plungerY(V);
+  plunger.position.y = py;
+  needle.rotation.z = -THREE.MathUtils.degToRad(-135 + (Math.min(sim.p, P_MAX) / P_MAX) * 270);
+  gasMesh.visible = show.gas;
+  gasMesh.scale.y = Math.max(0.01, V * CM_PER_ML);
+  M.gas.opacity = clamp(0.05 + 0.11 * (2.0 / (V + sim.dead)), 0.05, 0.34);   // 气体越密，颜色越深
+  guideLine.visible = show.guide;
+  guideLine.position.y = py;
+  molMesh.visible = show.mol;
+  if (show.mol) stepMolecules(dtReal * sim.tscale);
+  drawLcd((sim.Tsensor - 273.15).toFixed(1));
+  // 读数条
+  $('hud-v').textContent = f2(V);
+  const pb = $('hud-p'); pb.textContent = f2(sim.p) + (sim.over ? ' ⚠超量程' : ''); pb.classList.toggle('over', sim.over);
+  $('hud-pv').textContent = f2(sim.p * V);
+  $('hud-inv').textContent = f3(1 / V);
+  $('hud-t').textContent = (sim.T - 273.15).toFixed(1);
+  $('hud-m').textContent = (sim.m * 100).toFixed(0) + ' %';
+  const sb = $('stable-box');
+  sb.classList.toggle('wait', !sim.stable);
+  $('stable-text').textContent = sim.stable ? '示数已稳定，可以读数' : (Math.abs(sim.Vt - sim.V) >= 0.002 ? '柱塞移动中…' : '气体温度未稳定，请等待…');
+  // 温度曲线
+  tsClock += dtReal;
+  if (tsClock > 0.25) { tsClock = 0; tsHist.push([sim.time, sim.T - 273.15, envT() - 273.15]); if (tsHist.length > 160) tsHist.shift(); drawSpark(); }
+  return { V, p: sim.p };
+}
+function drawSpark() {
+  const cv = $('tspark'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  if (tsHist.length < 2) return;
+  let lo = Infinity, hi = -Infinity;
+  for (const s of tsHist) { lo = Math.min(lo, s[1], s[2]); hi = Math.max(hi, s[1], s[2]); }
+  const pad = Math.max(0.6, (hi - lo) * 0.25); lo -= pad; hi += pad;
+  const t0 = tsHist[0][0], t1 = tsHist[tsHist.length - 1][0] || t0 + 1;
+  const X = (t) => 6 + (t - t0) / Math.max(1e-6, t1 - t0) * (W - 12), Y = (v) => H - 8 - (v - lo) / (hi - lo) * (H - 16);
+  g.setLineDash([5, 4]); g.strokeStyle = '#94a3b8'; g.lineWidth = 2; g.beginPath();
+  tsHist.forEach((s, i) => { i ? g.lineTo(X(s[0]), Y(s[2])) : g.moveTo(X(s[0]), Y(s[2])); }); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = '#dc2626'; g.lineWidth = 3; g.beginPath();
+  tsHist.forEach((s, i) => { i ? g.lineTo(X(s[0]), Y(s[1])) : g.moveTo(X(s[0]), Y(s[1])); }); g.stroke();
+  g.fillStyle = '#475569'; g.font = '20px "Microsoft YaHei", sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
+  g.fillText('t(气体) ' + (sim.T - 273.15).toFixed(1) + '°C', 8, 4);
+}
+
+/* ---------- 3D 标注（HTML 叠加，跟随投影） ---------- */
+const labels = [];
+function addLabel(cls, text, anchor, dx, dy, visible) {
+  const el = document.createElement('div'); el.className = 'lab ' + cls; el.style.display = 'none';
+  $('labels').appendChild(el);
+  const line = document.createElementNS('http://www.w3.org/2000/svg', 'line'); line.style.display = 'none';
+  $('lead').appendChild(line);
+  const L = { el, line, text, anchor, dx, dy, visible, last: '' };
+  labels.push(L); return L;
+}
+const vA = new THREE.Vector3(), pA = new THREE.Vector3();
+function buildLabels() {
+  addLabel('v', () => 'V = ' + f2(sim.V) + ' mL', () => vA.set(3.55, plungerY(sim.V), 0.62), 62, -16, () => show.guide);
+  addLabel('p', () => 'p = ' + f2(sim.p) + ' ×10⁵ Pa', () => pA.set(GAUGE_R + 0.2, gaugeY(sim.V) + 0.6, 1.2), 76, -18, () => show.guide);
+  addLabel('g', () => '空气柱（研究对象）', () => vA.set(-0.62, (Y0 + plungerY(sim.V)) / 2, 0.62), -92, 0, () => show.guide && show.gas);
+  const part = (t, a, dx, dy) => addLabel('part', () => t, typeof a === 'function' ? a : () => vA.set(...a), dx, dy, () => show.parts);
+  part('压力表', () => vA.set(-GAUGE_R, gaugeY(sim.V) + 1.2, 1.2), -64, -10);
+  part('柱塞', () => vA.set(0.62, plungerY(sim.V) + 0.6, 0.62), -76, -40);
+  part('气柱管（玻璃）', [-0.62, 16.6, 0.62], -86, 6);
+  part('体积标尺', [0.5, 13.2, 0.62], 82, 26);
+  part('橡胶套', [0.74, Y0 - 1.0, 0.3], -70, 22);
+  part('铁架台', [-13, 24, 0], -56, -18);
+  part('刻度尺', [3.15, Y0 + 10.6, 0.2], 66, -8);
+  part('温度传感器', [7.6, 5.7, 2.6], 56, -34);
+}
+function updateLabels() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  for (const L of labels) {
+    let vis = L.visible();
+    if (vis) {
+      const p = L.anchor().clone().project(camera);
+      if (p.z < -1 || p.z > 1) vis = false;
+      else {
+        const sx = (p.x * 0.5 + 0.5) * w, sy = (-p.y * 0.5 + 0.5) * h, lx = sx + L.dx, ly = sy + L.dy;
+        L.el.style.display = ''; L.line.style.display = '';
+        L.el.style.transform = `translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px) translate(-50%,-50%)`;
+        L.line.setAttribute('x1', sx.toFixed(1)); L.line.setAttribute('y1', sy.toFixed(1));
+        L.line.setAttribute('x2', lx.toFixed(1)); L.line.setAttribute('y2', ly.toFixed(1));
+        const t = L.text(); if (t !== L.last) { L.last = t; L.el.textContent = t; }
+      }
+    }
+    if (!vis) { L.el.style.display = 'none'; L.line.style.display = 'none'; }
+  }
+}
+
+/* ============================================================
+ * 6. 图像（p–V 与 p–1/V）
+ * ============================================================ */
+const PALETTE = ['#2563eb', '#d97706', '#059669', '#db2777', '#7c3aed', '#0891b2', '#dc2626'];
+function seriesList() {
+  const map = new Map();
+  for (const r of data) { if (!map.has(r.key)) map.set(r.key, { key: r.key, color: PALETTE[map.size % PALETTE.length], pts: [] }); map.get(r.key).pts.push(r); }
+  return [...map.values()];
+}
+function fitLine(pts) {                       // 最小二乘拟合 p = k·(1/V) + b
+  const n = pts.length; if (n < 2) return null;
+  let sx = 0, sy = 0, sxx = 0, sxy = 0;
+  for (const r of pts) { const x = 1 / r.V, y = r.p; sx += x; sy += y; sxx += x * x; sxy += x * y; }
+  const d = n * sxx - sx * sx; if (Math.abs(d) < 1e-12) return null;
+  const k = (n * sxy - sx * sy) / d; return { k, b: (sy - k * sx) / n };
+}
+function drawChart(cv, cfg) {
+  const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), cw = Math.round(W * dpr), ch = Math.round(H * dpr);
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const m = { l: 46, r: 12, t: 10, b: 32 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const X = (x) => m.l + (x - cfg.x0) / (cfg.x1 - cfg.x0) * pw, Y = (y) => m.t + ph - (y - cfg.y0) / (cfg.y1 - cfg.y0) * ph;
+  g.fillStyle = '#fff'; g.fillRect(m.l, m.t, pw, ph);
+  g.strokeStyle = '#eef2f6'; g.lineWidth = 1;
+  for (const t of cfg.xticks) { const x = Math.round(X(t)) + 0.5; g.beginPath(); g.moveTo(x, m.t); g.lineTo(x, m.t + ph); g.stroke(); }
+  for (const t of cfg.yticks) { const y = Math.round(Y(t)) + 0.5; g.beginPath(); g.moveTo(m.l, y); g.lineTo(m.l + pw, y); g.stroke(); }
+  g.save(); g.beginPath(); g.rect(m.l, m.t, pw, ph); g.clip();
+  if (show.ref) {                             // 参考等温线（理想：m = 1、无死体积、气体温度 = 环境温度）
+    g.setLineDash([5, 4]); g.strokeStyle = '#94a3b8'; g.lineWidth = 1.5; g.beginPath(); let started = false;
+    for (let i = 0; i <= 240; i++) {
+      const x = cfg.x0 + (cfg.x1 - cfg.x0) * i / 240, y = cfg.ref(x);
+      if (!isFinite(y) || y > cfg.y1 * 1.05 || y < cfg.y0) { started = false; continue; }
+      if (!started) { g.moveTo(X(x), Y(y)); started = true; } else g.lineTo(X(x), Y(y));
+    }
+    g.stroke(); g.setLineDash([]);
+  }
+  for (const s of cfg.series) {
+    const pts = s.pts.slice().sort((a, b) => cfg.xOf(a) - cfg.xOf(b));
+    if (cfg.fit) {
+      const f = fitLine(pts);
+      if (f) { g.strokeStyle = s.color; g.setLineDash([3, 3]); g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(cfg.x0), Y(f.k * cfg.x0 + f.b)); g.lineTo(X(cfg.x1), Y(f.k * cfg.x1 + f.b)); g.stroke(); g.setLineDash([]); }
+    }
+    g.strokeStyle = s.color; g.lineWidth = 1.6; g.beginPath();
+    pts.forEach((r, i) => { const px = X(cfg.xOf(r)), py = Y(r.p); i ? g.lineTo(px, py) : g.moveTo(px, py); }); g.stroke();
+    for (const r of pts) {
+      const px = X(cfg.xOf(r)), py = Y(r.p); g.beginPath(); g.arc(px, py, 3.4, 0, Math.PI * 2);
+      if (r.stable) { g.fillStyle = s.color; g.fill(); } else { g.fillStyle = '#fff'; g.fill(); g.strokeStyle = s.color; g.lineWidth = 1.6; g.stroke(); }
+    }
+  }
+  g.restore();
+  g.strokeStyle = '#334155'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(m.l, m.t); g.lineTo(m.l, m.t + ph); g.lineTo(m.l + pw, m.t + ph); g.stroke();
+  g.fillStyle = '#475569'; g.font = '11px "Microsoft YaHei", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
+  for (const t of cfg.xticks) g.fillText(cfg.xfmt(t), X(t), m.t + ph + 5);
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (const t of cfg.yticks) g.fillText(cfg.yfmt(t), m.l - 6, Y(t));
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = '#334155'; g.font = '11.5px "Microsoft YaHei", sans-serif';
+  g.fillText(cfg.xlabel, m.l + pw / 2, H - 4);
+  g.save(); g.translate(12, m.t + ph / 2); g.rotate(-Math.PI / 2); g.fillText(cfg.ylabel, 0, 0); g.restore();
+}
+function drawCharts() {
+  const ss = seriesList();
+  drawChart($('cv-pv'), { x0: 0, x1: 4, y0: 0, y1: 2.6, xticks: [0, 1, 2, 3, 4], yticks: [0, 0.5, 1, 1.5, 2, 2.5],
+    xfmt: (t) => t.toFixed(0), yfmt: (t) => t.toFixed(1), xlabel: 'V / mL', ylabel: 'p / ×10⁵ Pa',
+    series: ss, xOf: (r) => r.V, ref: (v) => C0 * (envT() / T_REF) / v });
+  drawChart($('cv-pinv'), { x0: 0, x1: 1.3, y0: 0, y1: 2.6, xticks: [0, 0.2, 0.4, 0.6, 0.8, 1.0, 1.2], yticks: [0, 0.5, 1, 1.5, 2, 2.5],
+    xfmt: (t) => t.toFixed(1), yfmt: (t) => t.toFixed(1), xlabel: '1/V / mL⁻¹', ylabel: 'p / ×10⁵ Pa',
+    series: ss, xOf: (r) => 1 / r.V, ref: (x) => C0 * (envT() / T_REF) * x, fit: true });
+}
+function renderLegend() {
+  const ss = seriesList(), lg = $('legend');
+  if (!ss.length) { lg.innerHTML = '<div class="empty">拖动柱塞或滑块改变体积，待示数稳定后点"记录数据"。<br>至少记录 4 组，图像才看得出规律。</div>'; $('verdict').className = 'verdict'; $('verdict').textContent = '结论：记录数据后这里会给出判断。'; return; }
+  lg.innerHTML = ss.map((s) => {
+    const f = fitLine(s.pts), pv = s.pts.map((r) => r.p * r.V), mean = pv.reduce((a, b) => a + b, 0) / pv.length;
+    return `<div class="lg"><i style="background:${s.color}"></i><span>${s.key}</span><em>n=${s.pts.length} · p·V 均值 ${mean.toFixed(3)}${f ? ` · 斜率 k=${f.k.toFixed(2)} · 截距 b=${f.b >= 0 ? '+' : ''}${f.b.toFixed(2)}` : ''}</em></div>`;
+  }).join('');
+  const s = ss[ss.length - 1], pts = s.pts, vd = $('verdict');
+  if (pts.length < 3) { vd.className = 'verdict'; vd.textContent = `结论：当前这一组只有 ${pts.length} 组数据，再记录 ${3 - pts.length} 组以上才能判断 p·V 是否恒定。`; return; }
+  const pv = pts.map((r) => r.p * r.V), mean = pv.reduce((a, b) => a + b, 0) / pv.length;
+  const spread = (Math.max(...pv) - Math.min(...pv)) / mean;
+  const n = pts.length, mx = pts.reduce((a, r) => a + r.V, 0) / n, my = mean;
+  let sxy = 0, sxx = 0, syy = 0;
+  pts.forEach((r, i) => { sxy += (r.V - mx) * (pv[i] - my); sxx += (r.V - mx) ** 2; syy += (pv[i] - my) ** 2; });
+  const corr = sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : 0;
+  if (spread < 0.03) {
+    vd.className = 'verdict ok';
+    vd.innerHTML = `<b>结论：</b>p·V 的平均值 = <b>${mean.toFixed(3)}</b> ×10⁵ Pa·mL，各组最大偏差仅 ${(spread * 100).toFixed(1)}%。在误差允许范围内 p·V 是恒量，即 <b>一定质量的某种气体，在温度不变时，压强与体积成反比</b>（玻意耳定律）。`;
+  } else if (sim.mode === 'leak' || /漏气/.test(s.key)) {
+    vd.className = 'verdict bad';
+    vd.innerHTML = `<b>异常：</b>p·V 不恒定（最大偏差 ${(spread * 100).toFixed(1)}%），且随时间逐渐减小 → <b>漏气</b>：气体质量减小，p–1/V 图线向下弯曲。`;
+  } else if (corr > 0.5) {
+    vd.className = 'verdict bad';
+    vd.innerHTML = `<b>异常：</b>p·V 随体积减小而减小（最大偏差 ${(spread * 100).toFixed(1)}%）→ 可能是<b>漏气</b>（气体质量减小）或<b>环境温度降低</b>。p–1/V 图线会向下弯曲。`;
+  } else if (corr < -0.5) {
+    vd.className = 'verdict bad';
+    vd.innerHTML = `<b>异常：</b>p·V 随体积减小而增大（最大偏差 ${(spread * 100).toFixed(1)}%）→ 气体<b>温度升高</b>了：压缩过快、用手握了气柱管，或环境温度升高。p–1/V 图线会向上弯曲。`;
+  } else {
+    vd.className = 'verdict bad';
+    vd.innerHTML = `<b>异常：</b>p·V 不恒定（最大偏差 ${(spread * 100).toFixed(1)}%），请检查操作是否规范（是否等示数稳定后再读数）。`;
+  }
+  if (sim.dead > 0) vd.innerHTML += `<br><b>补充：</b>压力表细管里还有 V₀ = ${sim.dead.toFixed(2)} mL 气体没计入体积，实际体积是 V + V₀，所以 p–1/V 图线不过原点、略向下弯。`;
+}
+
+/* ============================================================
+ * 7. 公式面板
+ * ============================================================ */
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#2563eb', title: '实验原理：控制变量法', tex: String.raw`pV = C`,
+    note: '一定质量的气体，温度不变时，压强与体积的乘积是一个常量。',
+    live: (s) => `C = p·V = ${f2(s.p)} × ${f2(s.V)} = ${f2(s.p * s.V)} ×10⁵ Pa·mL` },
+  { id: 'f2', c: '#d97706', title: '玻意耳定律', tex: String.raw`p_1V_1 = p_2V_2`,
+    note: '适用条件：一定质量的某种气体，温度保持不变；温度不太低、压强不太大。',
+    live: (s) => `p₂ = p₁V₁ / V₂ = ${f2(C0)} / ${f2(s.V)} = ${f2(C0 / s.V)} ×10⁵ Pa（压力表读数 ${f2(s.p)}）` },
+  { id: 'f3', c: '#059669', title: '体积的测量', tex: String.raw`V = S\,l`,
+    note: '气柱管是圆柱体，横截面积 S 不变，所以只需读出空气柱长度 l，不必测 S。',
+    live: (s) => `S = ${f2(S_CM2)} cm²，l = ${f2(s.V * CM_PER_ML)} cm → V = ${f2(s.V)} mL` },
+  { id: 'f4', c: '#dc2626', title: '压强的测量', tex: String.raw`1\ \mathrm{atm} \approx 1.013\times10^{5}\ \mathrm{Pa}`,
+    note: '压力表直接读出空气柱的绝对压强；初始状态约 1.0×10⁵ Pa。',
+    live: (s) => `p = ${f2(s.p)} ×10⁵ Pa ≈ ${(s.p / 1.013).toFixed(2)} atm` },
+  { id: 'f5', c: '#7c3aed', title: '图像法：化曲为直', tex: String.raw`p = C\cdot\dfrac{1}{V}`,
+    note: 'p–1/V 图像是过原点的倾斜直线，斜率 k = C = pV；p–V 图像是双曲线的一支。',
+    live: () => { const ss = seriesList(); if (!ss.length) return '记录 2 组以上数据后给出拟合结果'; const f = fitLine(ss[ss.length - 1].pts); return f ? `最新一组：斜率 k = ${f.k.toFixed(3)}，截距 b = ${f.b >= 0 ? '+' : ''}${f.b.toFixed(3)}` : '记录 2 组以上数据后给出拟合结果'; } },
+  { id: 'f6', c: '#0891b2', title: '微观解释', tex: String.raw`p \propto \dfrac{N}{V}\,\bar{v}`,
+    note: '温度不变 → 分子平均速率 v̄ 不变；体积减小 → 数密度 N/V 增大 → 单位时间撞击单位面积器壁的分子数增多 → 压强增大。',
+    live: (s) => `数密度 N/V = ${(N_MOL / (s.V + sim.dead)).toFixed(0)} /cm³\n活塞面每秒碰撞：实测 ${sim.hitsRate.toFixed(0)} 次，理论 ${theoHits().toFixed(0)} 次` },
+  { id: 'f7', c: '#64748b', title: '拓展：理想气体状态方程', tex: String.raw`pV = nRT`,
+    note: '玻意耳定律是温度不变时的特例；常量 C = nRT，温度越高 C 越大。',
+    live: () => `t₀ = ${(sim.Tenv - 273.15).toFixed(0)} °C → C = ${(C0 * envT() / T_REF).toFixed(3)} ×10⁵ Pa·mL` },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}${f.live ? `<div class="live" id="live-${f.id}"></div>` : ''}</div>`).join('');
+  katexReady.then((k) => {
+    if (!k) return;
+    for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留源码 */ } }
+  });
+}
+function updateLive(s) {
+  for (const f of FORMULAS) { if (!f.live) continue; const el = $(`live-${f.id}`), txt = f.live(s); if (el.textContent !== txt) el.textContent = txt; }
+}
+
+/* ============================================================
+ * 8. 数据表与 CSV
+ * ============================================================ */
+function recKey() {
+  const p = [MODES[sim.mode].name, Math.round(sim.Tenv - 273.15) + '°C'];
+  if (sim.dead > 0) p.push('V₀=' + sim.dead.toFixed(2));
+  if (sim.hand) p.push('手握');
+  if (sim.leak) p.push('漏气');
+  return p.join('·');
+}
+function record(silent) {
+  data.push({ n: data.length + 1, key: recKey(), V: sim.V, p: sim.p, T: sim.T - 273.15, env: sim.Tenv - 273.15, m: sim.m, stable: sim.stable, dead: sim.dead });
+  lastRecV = sim.V; tableDirty = true; chartsDirty = true;
+  if (!silent) blip(1180, 0.07, 0.06);
+}
+function renderTable() {
+  const body = $('data-body');
+  $('rec-n').textContent = data.length;
+  if (!data.length) { body.innerHTML = '<div class="empty">还没有数据。<br>改变体积 → 等示数稳定 → 点"记录数据"。</div>'; return; }
+  const pv = data.map((r) => r.p * r.V), mean = pv.reduce((a, b) => a + b, 0) / pv.length;
+  body.innerHTML = '<table><thead><tr><th>序号</th><th>V/mL</th><th>p/10⁵Pa</th><th>1/V/mL⁻¹</th><th>p·V</th><th>t/°C</th></tr></thead><tbody>' +
+    data.map((r, i) => `<tr><td>${r.n}</td><td>${f2(r.V)}</td><td>${f3(r.p)}</td><td>${f3(1 / r.V)}</td><td>${f3(pv[i])}</td><td class="${r.stable ? '' : 'flag'}">${r.T.toFixed(1)}${r.stable ? '' : ' ⚠'}</td></tr>`).join('') +
+    `<tr class="sum"><td>平均</td><td>—</td><td>—</td><td>—</td><td>${mean.toFixed(3)}</td><td>—</td></tr></tbody></table>` +
+    '<div class="hint" style="margin-top:8px">⚠ 表示读数时气体温度尚未稳定（未等示数稳定就记录），这样的数据会带来误差。</div>';
+}
+$('btn-csv').addEventListener('click', () => {
+  if (!data.length) return;
+  const head = '序号,实验组,环境温度/°C,气体温度/°C,V/mL,1/V/mL^-1,p/×10^5Pa,p·V/×10^5Pa·mL,气体质量,是否稳定';
+  const rows = data.map((r) => [r.n, r.key, r.env.toFixed(0), r.T.toFixed(2), f2(r.V), f3(1 / r.V), f3(r.p), f3(r.p * r.V), f2(r.m), r.stable ? '稳定' : '未稳定'].join(','));
+  const csv = '\uFEFF' + head + '\n' + rows.join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = '探究气体等温变化的规律-实验数据.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+/* ============================================================
+ * 9. 交互
+ * ============================================================ */
+let soundOn = true, actx = null;
+function blip(freq, dur, vol) {
+  if (!soundOn) return;
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(actx.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+    o.stop(actx.currentTime + dur);
+  } catch (e) { /* 声音失败不影响实验 */ }
+}
+function updateLimitHint() {
+  const lim = vMin(), el = $('v-limit');
+  $('v-target').min = lim;
+  el.className = 'hint' + (lim > V_MIN ? ' warn' : '');
+  el.textContent = lim > V_MIN ? `受压力表量程 2.5×10⁵ Pa 限制，当前温度下体积下限收紧为 ${lim.toFixed(2)} mL。` : `体积范围 ${V_MIN.toFixed(1)}～${V_MAX.toFixed(1)} mL（1 mL = 2.00 cm 气柱长度）。`;
+}
+function setTarget(v) {
+  sim.Vt = clamp(v, vMin(), V_MAX);
+  $('v-target').value = sim.Vt;
+  $('v-out').textContent = f2(sim.Vt) + ' mL';
+}
+function resetGas() {
+  sim.V = sim.Vt = V_INIT; sim.T = sim.Tsensor = envT(); sim.m = 1; sim.p = C0 / (V_INIT + sim.dead);
+  sim.stable = true; lastRecV = null; stopDemo();
+  setTarget(V_INIT); initMolecules();
+}
+function stopDemo() { if (demo) { demo = null; $('btn-demo').textContent = '自动演示'; } }
+function clearData() { data.length = 0; lastRecV = null; tableDirty = true; chartsDirty = true; }
+function applyMode(mode) {
+  const prev = sim.mode;
+  sim.mode = mode; const c = MODES[mode];
+  if (mode !== 'temp' && +$('tenv').value !== 20) {      // 换模式时环境温度回到标准 20 °C，避免上一模式残留
+    $('tenv').value = '20'; sim.Tenv = 20 + 273.15; $('tenv-out').textContent = '20 °C';
+  }
+  sim.rate = c.rate; sim.tscale = c.tscale; sim.leak = c.leak; sim.hand = c.hand; show.mol = c.mol;
+  $('rate').value = String(c.rate); $('tscale').value = String(c.tscale);
+  $('err-leak').checked = c.leak; $('err-hand').checked = c.hand; $('show-mol').checked = c.mol;
+  $('mode-tip').innerHTML = c.tip;
+  document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+  clearData(); resetGas(); updateLimitHint();
+  if (mode === 'micro') setCam('scale');                 // 微观解释：镜头拉近到气柱，才能看清分子碰撞
+  else if (prev === 'micro') setCam('oblique');
+}
+
+const ui = { v: $('v-target'), rate: $('rate'), tenv: $('tenv'), leakK: $('leak-k'), dead: $('dead-v'), tscale: $('tscale') };
+ui.v.addEventListener('input', () => { setTarget(+ui.v.value); stopDemo(); });
+ui.rate.addEventListener('change', () => { sim.rate = +ui.rate.value; });
+ui.tenv.addEventListener('input', () => {
+  sim.Tenv = +ui.tenv.value + 273.15; $('tenv-out').textContent = ui.tenv.value + ' °C';
+  setTarget(sim.Vt); updateLimitHint(); chartsDirty = true;
+});
+ui.leakK.addEventListener('input', () => { sim.leakK = +ui.leakK.value; $('leak-out').textContent = sim.leakK.toFixed(3) + ' /s'; });
+ui.dead.addEventListener('input', () => { sim.dead = +ui.dead.value; $('dead-out').textContent = sim.dead.toFixed(2) + ' mL'; setTarget(sim.Vt); updateLimitHint(); chartsDirty = true; });
+ui.tscale.addEventListener('change', () => { sim.tscale = +ui.tscale.value; });
+$('err-leak').addEventListener('change', (e) => { sim.leak = e.target.checked; });
+$('err-hand').addEventListener('change', (e) => { sim.hand = e.target.checked; setTarget(sim.Vt); updateLimitHint(); chartsDirty = true; });
+for (const k of ['mol', 'gas', 'guide', 'ref', 'parts']) $(`show-${k}`).addEventListener('change', (e) => { show[k] = e.target.checked; chartsDirty = true; });
+document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => applyMode(b.dataset.mode)));
+
+$('btn-record').addEventListener('click', () => record(false));
+$('auto-rec').addEventListener('change', (e) => { autoRec = e.target.checked; });
+$('btn-minus').addEventListener('click', () => { stopDemo(); setTarget(Math.round((sim.Vt - 0.1) * 100) / 100); });
+$('btn-plus').addEventListener('click', () => { stopDemo(); setTarget(Math.round((sim.Vt + 0.1) * 100) / 100); });
+$('btn-clear').addEventListener('click', clearData);
+$('btn-reset').addEventListener('click', () => { resetGas(); updateLimitHint(); });
+$('btn-demo').addEventListener('click', () => {
+  if (demo) { demo = null; $('btn-demo').textContent = '自动演示'; return; }
+  if (sim.mode !== 'temp') clearData();          // 温度对比模式保留已有曲线，才能比较两条等温线
+  resetGas();
+  demo = { steps: [2.0, 1.5, 1.0, 1.5, 2.5, 3.2], i: 0, hold: 0, instant: sim.mode === 'fast' };
+  $('btn-demo').textContent = '停止演示'; setTarget(demo.steps[0]);
+});
+$('btn-sound').addEventListener('click', () => { soundOn = !soundOn; $('btn-sound').classList.toggle('on', soundOn); });
+
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  for (const name of ['chart', 'formula', 'data', 'notes']) $(`tab-${name}`).hidden = name !== b.dataset.tab;
+  chartsDirty = true;
+});
+
+// —— 面板显隐 / 演示模式 ——
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true], userPanels = false, presenting = false;
+function autoPanels() {                                  // 窄屏：先隐藏右栏，再隐藏左栏（学生只观看）
+  if (userPanels || presenting) return;
+  const w = window.innerWidth;
+  if (w < 900) setPanels(false, false); else if (w < 1240) setPanels(true, false); else setPanels(true, true);
+}
+/* 窄窗口（<1180px）下两侧面板互斥：同时展开会把 3D 舞台挤到不足 200px 宽 */
+function fitPanels(prefer) {
+  if (window.innerWidth >= 1180) return;
+  const L = !app.classList.contains('no-left'), R = !app.classList.contains('no-right');
+  if (L && R) { if (prefer === 'right') setPanels(false, true); else setPanels(true, false); }
+}
+$('btn-left').addEventListener('click', () => { userPanels = true; presenting = false; setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')); fitPanels('left'); });
+$('btn-right').addEventListener('click', () => { userPanels = true; presenting = false; setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')); fitPanels('right'); });
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) { presenting = false; if (userPanels) setPanels(panelMemo[0], panelMemo[1]); else autoPanels(); }
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; presenting = true; setPanels(false, false); }
+});
+window.addEventListener('resize', autoPanels);
+autoPanels();
+
+// —— 视角 ——
+const CAMS = {
+  oblique: { p: [20, 27, 45], t: [0, 20, 0] },
+  front: { p: [0, 21, 52], t: [0, 20, 0] },
+  gauge: { p: [0, 1.0, 16], t: [0, 0, 0], follow: 'gauge' },
+  scale: { p: [1.2, 0, 14], t: [1.2, 0, 0], follow: 'piston' },
+  top: { p: [0, 70, 18], t: [0, 14, 0] },
+};
+let camAnim = null, follow = null;
+function camPose(name) {
+  const c = CAMS[name], q = new THREE.Vector3(...c.t), p = new THREE.Vector3(...c.p);
+  if (c.follow === 'gauge') { const y = gaugeY(sim.V); q.y = y; p.y = y + 1.5; }
+  if (c.follow === 'piston') { const y = plungerY(sim.V); q.y = y; p.y = y; }
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);
+  return { p, q, follow: c.follow || null };
+}
+function setCam(name) {
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q, follow: f } = camPose(name);
+  follow = f;
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+
+// —— 直接拖动柱塞 ——
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), dragPlane = new THREE.Plane(), hitPt = new THREE.Vector3();
+let dragging = false, dragV0 = 0, dragY0 = 0;
+function setNdc(e) { const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -(((e.clientY - r.top) / r.height) * 2 - 1)); }
+function hitPlunger(e) { setNdc(e); ray.setFromCamera(ndc, camera); return ray.intersectObjects(pickables, true).length > 0; }
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0 || !hitPlunger(e)) { camAnim = null; follow = null; return; }
+  dragging = true; controls.enabled = false; camAnim = null;
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* 忽略 */ }
+  const n = new THREE.Vector3(); camera.getWorldDirection(n); n.y = 0; n.normalize().negate();
+  dragPlane.setFromNormalAndCoplanarPoint(n, new THREE.Vector3(0, 0, 0));
+  ray.ray.intersectPlane(dragPlane, hitPt);
+  dragY0 = hitPt.y; dragV0 = sim.Vt; canvas.style.cursor = 'grabbing'; stopDemo();
+}, true);
+canvas.addEventListener('pointermove', (e) => {
+  if (dragging) {
+    setNdc(e); ray.setFromCamera(ndc, camera);
+    if (ray.ray.intersectPlane(dragPlane, hitPt)) setTarget(dragV0 + (hitPt.y - dragY0) / CM_PER_ML);
+  } else canvas.style.cursor = hitPlunger(e) ? 'grab' : '';
+});
+const endDrag = (e) => { if (dragging) { dragging = false; controls.enabled = true; canvas.style.cursor = ''; try { canvas.releasePointerCapture(e.pointerId); } catch (err) { /* 忽略 */ } } };
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.code === 'Space') { e.preventDefault(); record(false); }
+  else if (e.key === 'r' || e.key === 'R') { resetGas(); updateLimitHint(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); stopDemo(); setTarget(Math.round((sim.Vt - 0.1) * 100) / 100); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); stopDemo(); setTarget(Math.round((sim.Vt + 0.1) * 100) / 100); }
+});
+
+/* ============================================================
+ * 10. 主循环
+ * ============================================================ */
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, liveClock = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dtReal = Math.min(0.05, dtRaw); last = now;
+  tick(dtReal);
+  const st = renderState(dtReal);
+  liveClock += dtReal;
+  if (liveClock > 0.1) { liveClock = 0; updateLive(st); }
+  if (tableDirty) { tableDirty = false; renderTable(); renderLegend(); }
+  if (chartsDirty) { chartsDirty = false; drawCharts(); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  } else if (follow) {                                 // 表盘 / 刻度特写：镜头跟随柱塞
+    const y = follow === 'gauge' ? gaugeY(sim.V) : plungerY(sim.V), dy = (y - controls.target.y) * (1 - Math.exp(-dtReal * 8));
+    controls.target.y += dy; camera.position.y += dy;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  updateLabels();
+  mirrorClock += dtReal;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize();
+    perfWarm = 1.5; perfSlow = 0;
+  }
+}
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3);
+  document.documentElement.dataset.lab = JSON.stringify({
+    mode: sim.mode, V: r3(sim.V), Vt: r3(sim.Vt), p: r3(sim.p), T: r3(sim.T - 273.15), m: r3(sim.m), dead: sim.dead,
+    stable: sim.stable, over: sim.over, n: data.length, demo: !!demo, hits: r3(sim.hitsRate), errs: window.__errs.length,
+    cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect), buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight],
+    frames: frameNo, now: Math.round(performance.now()), quality: qLevel,
+  });
+}
+
+/* ============================================================
+ * 11. 启动
+ * ============================================================ */
+function bootPose() {
+  resize();
+  const { p, q } = camPose('oblique');
+  camera.position.copy(p); controls.target.copy(q);
+}
+buildScene();
+buildLabels();
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+buildFormulas();
+applyMode('std');
+renderState(0);
+updateLive({ V: sim.V, p: sim.p });
+drawCharts(); renderTable(); renderLegend();
+requestAnimationFrame(frame);
+
+window.__lab = { sim, show, data, camera, controls, renderer, scene, THREE, setTarget, record, applyMode, clearData, pickables, tick };
+</script>
+  <script src="../../../assets/student-lab-mobile.js"></script>
+</body>
+</html>

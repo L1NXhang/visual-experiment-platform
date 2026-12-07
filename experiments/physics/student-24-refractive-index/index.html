@@ -1,0 +1,1171 @@
+<!doctype html>
+<!-- Source: https://github.com/yulia02221/projectile-motion-3d @ d44e95f0 (2026-12-07); local dependencies bundled and portal return link added. -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>测定玻璃的折射率 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cpath d='M4 18 L12 6 L20 18' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;grid-template-columns:336px minmax(0,1fr) 376px;grid-template-rows:56px minmax(0,1fr) 72px;position:fixed;inset:0;overflow:hidden;container-type:inline-size;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 376px}
+#app.no-right{grid-template-columns:336px minmax(0,1fr) 0}
+#app.no-left.no-right{grid-template-columns:0 minmax(0,1fr) 0}
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.badge.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{border-right:1px solid var(--line);grid-column:1}
+#stage{grid-column:2}
+#right{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;grid-column:3}
+#app.no-left #left,#app.no-right #right{display:none}
+.panel section{padding:13px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 9px;font-weight:700}
+.row{margin-bottom:10px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row .lim{font-size:11.5px;color:#b45309;margin-top:1px}
+.row .lim:empty{display:none}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:3px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.derive{font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:9px;padding:8px 10px;line-height:1.65;font-variant-numeric:tabular-nums}
+.derive b{color:var(--accent)}.derive .warn{color:#b91c1c;font-weight:700}.derive .ok{color:#047857;font-weight:700}
+#steplist{display:flex;flex-direction:column;gap:5px}
+#steplist button{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 9px;font-size:12.5px;color:#475569}
+#steplist button i{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:#e2e8f0;color:#475569;font-style:normal;font-weight:700;display:grid;place-content:center;font-size:12px}
+#steplist button.done i{background:#bbf7d0;color:#065f46}
+#steplist button.cur{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:700}
+#steplist button.cur i{background:var(--accent);color:#fff}
+#steplist button:disabled{opacity:.5;cursor:default}
+.btnrow{display:flex;gap:6px;flex-wrap:wrap}
+.btnrow button{flex:1 1 auto;border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 8px;font-size:12.5px;color:#334155;font-weight:600}
+.btnrow button.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.howto{font-size:12px;color:#475569;line-height:1.7;margin:0;padding-left:18px}
+.howto b{color:#0f172a}
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#topbar{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;z-index:3;pointer-events:none}
+#topbar>*{pointer-events:auto}
+#mode-tip{flex:1 1 320px;min-width:0;max-width:820px;background:#0f172acc;color:#fff;font-size:13px;padding:7px 14px;border-radius:14px;line-height:1.5}
+#mode-tip b{color:#fde68a}
+#op-tip{flex:0 0 auto;max-width:250px;font-size:12px;color:#334155;background:#ffffffcc;border-radius:9px;padding:5px 9px;line-height:1.45}
+#dragtip{position:absolute;z-index:4;pointer-events:none;background:#0f172a;color:#fff;font-size:12px;padding:4px 9px;border-radius:8px;white-space:nowrap;display:none}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 92px;min-width:88px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .cell b.bad{color:#b91c1c}#hud .cell b.good{color:#047857}
+@container (max-width:560px){#hud .cell{flex:1 1 60px;min-width:56px;padding:0 5px}#hud .cell b{font-size:13px}#hud .cell span{font-size:10.5px}}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 12px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;color:#475569;gap:6px}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+#data-body{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 5px;border-bottom:1px solid #eef2f6;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+td.l,th.l{text-align:left}
+.empty{color:var(--muted);font-size:12.5px;padding:16px 4px;text-align:center}
+.note{font-size:12px;color:#475569;margin:8px 0 0;line-height:1.55}
+.note b{color:#0f172a}
+#concl{border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;border-radius:10px;padding:9px 11px;font-size:12.5px;margin-bottom:10px;line-height:1.6}
+#concl[hidden]{display:none}
+#chart,#paper2d{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px}
+.principle h3{font-size:13.5px;margin:14px 0 4px;color:#0f172a}
+.principle h3:first-child{margin-top:0}
+.principle p,.principle li{font-size:12.5px;color:#334155;margin:4px 0;line-height:1.6}
+.principle ul,.principle ol{margin:4px 0;padding-left:20px}
+.principle b{color:#0f172a}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5;min-width:0}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;min-width:176px;white-space:nowrap}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;color:#334155;white-space:nowrap}
+.ibtn.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.stepper{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;overflow:hidden}
+.stepper button{flex:0 1 auto;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px 4px 5px;font-size:12.5px;color:#475569;white-space:nowrap;min-width:0}
+.stepper button i{width:20px;height:20px;border-radius:50%;background:#e2e8f0;color:#475569;font-style:normal;font-weight:700;display:grid;place-content:center;font-size:12px;flex:0 0 auto}
+.stepper button.done i{background:#bbf7d0;color:#065f46}
+.stepper button.cur{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:700}
+.stepper button.cur i{background:var(--accent);color:#fff}
+.stepper button:disabled{opacity:.55;cursor:default}
+.speed{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+@container (max-width:1040px){.badge{display:none}}
+@container (max-width:900px){.ghost{padding:6px 9px;font-size:12.5px}}
+@container (max-width:820px){.stepper button span{display:none}.stepper button{padding:4px 5px}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+  <link rel="stylesheet" href="../../../assets/student-lab-mobile.css">
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>测定玻璃的折射率</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../../index.html#/physics" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">公式面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验模式</h2>
+      <div class="chips" id="modes">
+        <button data-mode="full" class="active">完整实验</button><button data-mode="law">折射定律探究</button><button data-mode="error">误差分析</button><button data-mode="tir">全反射</button>
+      </div>
+      <div class="derive" id="derive" style="margin-top:9px"></div>
+    </section>
+    <section id="sec-steps">
+      <h2>实验步骤</h2>
+      <div id="steplist"></div>
+    </section>
+    <section>
+      <h2>怎么操作器材</h2>
+      <ul class="howto">
+        <li><b>插大头针</b>：在白纸上<b>点击</b>即可插下一枚针（P₁→P₂→P₃→P₄）；也可以点底部主按钮自动插在标准位置。</li>
+        <li><b>量角器</b>：用来<b>量入射角 θ₁ 和折射角 θ₂</b>。先把它拖到 <b>O 点</b>（圆心对准 O、0 刻度线对准法线）读 θ₁，再拖到 <b>O′ 点</b>读 θ₂；页面会出现闪烁的目标圈指引位置。</li>
+        <li><b>拖动玻璃砖</b>可以移动它（移动后不重新画 bb′ 就是一种误差）。</li>
+        <li>入射角用左侧滑块改，或<b>拖动入射光线 AO 的端点 A</b>。</li>
+      </ul>
+    </section>
+    <section>
+      <h2>实验参数</h2>
+      <div class="row"><div class="top"><label for="p-th1">入射角 θ₁</label><output id="p-th1-out">46°</output></div>
+        <input type="range" id="p-th1" min="0" max="85" step="1" value="46"><div class="lim" id="p-th1-lim"></div></div>
+      <div class="row"><div class="top"><label for="p-n">玻璃的真实折射率 n</label><output id="p-n-out">1.50</output></div>
+        <input type="range" id="p-n" min="1.20" max="2.00" step="0.01" value="1.50"></div>
+      <div class="chips" id="th-presets"><button data-th="30">30°</button><button data-th="45">45°</button><button data-th="60">60°</button><button data-th="46">46°（视频）</button></div>
+    </section>
+    <section id="sec-error">
+      <h2>误差来源（可调）</h2>
+      <div class="row"><div class="top"><label for="p-bb">bb′ 线相对玻璃砖画偏</label><output id="p-bb-out">0.0 mm</output></div>
+        <input type="range" id="p-bb" min="-8" max="8" step="0.5" value="0"><div class="lim" id="p-bb-lim"></div></div>
+      <div class="row"><div class="top"><label for="p-p4">P₄ 位置横向偏移</label><output id="p-p4-out">0.0 mm</output></div>
+        <input type="range" id="p-p4" min="-8" max="8" step="0.5" value="0"><div class="lim" id="p-p4-lim"></div></div>
+      <div class="row"><div class="top"><label for="p-rot">玻璃砖转角</label><output id="p-rot-out">0°</output></div>
+        <input type="range" id="p-rot" min="-6" max="6" step="0.5" value="0"></div>
+      <div class="derive" id="err-out"></div>
+    </section>
+    <section id="sec-tir">
+      <h2>全反射</h2>
+      <div class="row"><div class="top"><label for="p-tir">光在玻璃内的入射角 θ</label><output id="p-tir-out">30°</output></div>
+        <input type="range" id="p-tir" min="0" max="80" step="1" value="30"></div>
+      <div class="derive" id="tir-out"></div>
+    </section>
+    <section>
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="show-label" checked>读数与标注</label>
+      <label class="chk"><input type="checkbox" id="show-ghost" checked>透过玻璃看到的针的像</label>
+      <label class="chk"><input type="checkbox" id="show-ray" checked>光路（真实折射光）</label>
+      <label class="chk"><input type="checkbox" id="hide-read">隐藏读数（自己读量角器）</label>
+      <div class="grp" style="margin-top:8px"><span>画质（画面发糊时选"高"）</span>
+        <div class="chips" id="quality"><button data-q="auto" class="active">自动</button><button data-q="high">高</button><button data-q="medium">中</button><button data-q="low">低</button></div></div>
+    </section>
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="top" class="active">俯视</button><button data-cam="oblique">斜视</button><button data-cam="look">透过玻璃砖观察</button><button data-cam="close">玻璃砖特写</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="topbar">
+      <div id="mode-tip"></div>
+      <div id="op-tip">点击白纸插针；拖动量角器、玻璃砖；空白处拖动旋转视角，滚轮缩放</div>
+    </div>
+    <div id="dragtip"></div>
+    <div id="hud">
+      <div class="cell"><span>入射角 θ₁</span><b id="hud-1">46.0°</b></div>
+      <div class="cell"><span>折射角 θ₂</span><b id="hud-2">—</b></div>
+      <div class="cell"><span>sin θ₁ / sin θ₂</span><b id="hud-3">—</b></div>
+      <div class="cell"><span>测得折射率 n</span><b id="hud-4">—</b></div>
+      <div class="cell"><span>侧移量 d</span><b id="hud-5">—</b></div>
+      <div class="cell"><span>已测组数</span><b id="hud-6">0 / 3</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="formula" class="active">公式</button><button data-tab="data">数据</button><button data-tab="paper">图纸</button><button data-tab="graph">图像</button><button data-tab="principle">考点</button></div>
+    <div class="tab" id="tab-formula"></div>
+    <div class="tab" id="tab-data" hidden>
+      <div id="concl" hidden></div>
+      <div class="data-head"><span>实验记录</span><span><button class="mini" id="btn-clear">清空</button> <button class="mini" id="btn-csv">导出 CSV</button></span></div>
+      <div id="data-body"></div>
+      <div class="note" id="data-note"></div>
+    </div>
+    <div class="tab" id="tab-paper" hidden>
+      <canvas id="paper2d" width="880" height="622"></canvas>
+      <div class="note" id="paper-note"></div>
+    </div>
+    <div class="tab" id="tab-graph" hidden>
+      <canvas id="chart" width="700" height="520"></canvas>
+      <div class="note" id="chart-note"></div>
+    </div>
+    <div class="tab principle" id="tab-principle" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">① 画 aa′、NN′、AO</button>
+    <button id="btn-auto" class="ibtn">自动演示</button>
+    <button id="btn-reset" class="ibtn" title="重置 (R)">重置</button>
+    <div class="stepper" id="stepper"></div>
+    <label class="speed">速度
+      <select id="speed"><option value="1" selected>1×</option><option value="0.5">0.5×</option><option value="2">2×</option></select>
+    </label>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () { var el = document.getElementById('fatal'); if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; } };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const DEG = Math.PI / 180;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2), f3 = (v) => v.toFixed(3);
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) { fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。'); const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err'); throw new Error('WebGL2 unavailable'); }
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));   // 像素比只跟屏幕走，画质档位不再降它（否则画面会发糊）
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe6ebf1);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.6;
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(0.6, 2.0, 1.0);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -0.5, right: 0.5, top: 0.5, bottom: -0.5, near: 0.3, far: 6 });
+key.shadow.bias = -0.0003; key.shadow.normalBias = 0.01;
+scene.add(key);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(22)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+
+/* ============================================================
+ * 2. 实验常量与几何
+ * ============================================================ */
+const PAPER = { w: 0.297, h: 0.210, y: 0.0128 };       // A4 白纸（米）
+const Z0 = -0.030, L = 0.045, BX = 0.040, BY = 0.015;   // 界面 aa′ 的 z、玻璃砖沿 z 的厚度、砖的半长与厚度
+const PIN = { p1: 0.035, p2: 0.066, p3: 0.030, p4: 0.058, len: 0.030 };
+const TIR_R = 0.045;
+const STEPS = [
+  { n: 1, name: '画界面线、法线、入射光线', btn: '① 画 aa′、NN′、AO', tip: '<b>第①步</b>：白纸已用图钉固定在木板上。在白纸上画一条直线 <b>aa′</b> 作为界面，过 aa′ 上一点 <b>O</b> 画法线 <b>NN′</b>，再过 O 画入射光线 <b>AO</b>（入射角可用左侧滑块设定，教材建议 30°～60°）。' },
+  { n: 2, name: '放玻璃砖并画 bb′', btn: '② 放玻璃砖并画 bb′', tip: '<b>第②步</b>：把长方形玻璃砖放在白纸上，使它的<b>一个长边与 aa′ 重合</b>；用直尺轻靠在玻璃砖另一长边，<b>按住直尺不动、取下玻璃砖</b>后再画直线 <b>bb′</b>（不能直接用铅笔沿玻璃砖画，会划伤光学面）。' },
+  { n: 3, name: '插 P₁、P₂', btn: '③ 插 P₁、P₂', tip: '<b>第③步</b>：在入射光线 AO 上<b>竖直</b>插上两枚大头针 <b>P₁、P₂</b>（也可在白纸上点击插针）。两针间距要适当大一些。' },
+  { n: 4, name: '透过玻璃砖观察，插 P₃', btn: '④ 插 P₃', tip: '<b>第④步</b>：在 bb′ 一侧<b>透过玻璃砖</b>观察 P₁、P₂ 的像，调整视线直到 <b>P₂ 的像挡住 P₁ 的像</b>，在这一视线上竖直插上 <b>P₃</b>，使 P₃ 挡住 P₁、P₂ 的像。（可切到"透过玻璃砖观察"视角）' },
+  { n: 5, name: '插 P₄', btn: '⑤ 插 P₄', tip: '<b>第⑤步</b>：再插 <b>P₄</b>，使 <b>P₄ 挡住 P₃ 以及 P₁、P₂ 的像</b>，即四枚针的针尖在同一条视线上。' },
+  { n: 6, name: '取走玻璃砖并连线', btn: '⑥ 取走玻璃砖并连线', tip: '<b>第⑥步</b>：移去大头针和玻璃砖，过 P₃、P₄ 作直线交 bb′ 于 <b>O′</b>（出射点），<b>连接 OO′</b>，OO′ 就是入射光线在玻璃砖内的折射光线。' },
+  { n: 7, name: '量角度、算折射率', btn: '⑦ 记录读数并计算 n', tip: '<b>第⑦步</b>：<b>量角器</b>是用来量角度的工具——先把它拖到 <b>O 点</b>（圆心对准 O、0 刻度线对准法线）量出入射角 θ₁=∠AON，再拖到 <b>O′ 点</b>量出折射角 θ₂=∠O′ON′。两处都量过后点"记录读数并计算 n"。' },
+  { n: 8, name: '改变入射角重复三次', btn: '⑧ 换入射角重测', tip: '<b>第⑧步</b>：改变入射角（教材指定 30°、45°、60° 三组），重复上述操作，最后求 <b>n 的平均值</b>。' },
+];
+const sim = {
+  mode: 'full', step: 1, th1: 46, nTrue: 1.50, tirTh: 30,
+  brickOn: false, brickZ: 0, brickRot: 0, bbOff: 0, p4dx: 0,
+  pins: { P1: null, P2: null, P3: null, P4: null }, drawn: {},
+  prot: { x: -0.105, z: 0.06, rot: 0 }, protAt: null, protDone: { O: false, Op: false }, protUsed: false,
+  measured: null, records: [], next: 'P1', playing: false, speed: 1,
+  show: { label: true, ghost: true, ray: true, hideRead: false }, quality: 'auto',
+};
+let tableDirty = true, chartDirty = true, paperDirty = true;
+
+/* ---------- 几何：由入射角与折射率算出各点 ---------- */
+const u = (th) => [Math.sin(th * DEG), Math.cos(th * DEG)];     // 光线方向 (x, z)
+function geom() {
+  const t1 = sim.th1 * DEG, t2 = Math.asin(Math.min(1, Math.sin(t1) / sim.nTrue));
+  const d1 = u(sim.th1), O = [0, Z0], Op = [L * Math.tan(t2), Z0 + L];
+  const A = [O[0] - 0.078 * d1[0], O[1] - 0.078 * d1[1]], B = [Op[0] + 0.078 * d1[0], Op[1] + 0.078 * d1[1]];
+  const s = L * Math.sin(t1 - t2) / Math.cos(t2), shift = [-s * Math.cos(t1), s * Math.sin(t1)];   // 侧移量与像的位移
+  const P1 = [O[0] - PIN.p1 * d1[0], O[1] - PIN.p1 * d1[1]], P2 = [O[0] - PIN.p2 * d1[0], O[1] - PIN.p2 * d1[1]];
+  const P3 = [Op[0] + PIN.p3 * d1[0], Op[1] + PIN.p3 * d1[1]], P4 = [Op[0] + PIN.p4 * d1[0] + sim.p4dx, Op[1] + PIN.p4 * d1[1]];
+  return { t1, t2, d1, O, Op, A, B, s, shift, P1, P2, P3, P4, P1a: [P1[0] + shift[0], P1[1] + shift[1]], P2a: [P2[0] + shift[0], P2[1] + shift[1]] };
+}
+function measureFromPins() {        // 由 P₃P₄ 连线与 bb′ 的交点求折射角（这是真实的测量值）
+  const g = geom(), p3 = sim.pins.P3, p4 = sim.pins.P4;
+  if (!p3 || !p4) return null;
+  const zb = Z0 + L + sim.bbOff, k = (zb - p3[1]) / (p4[1] - p3[1] || 1e-9);
+  const ox = p3[0] + (p4[0] - p3[0]) * k;
+  const th2 = Math.atan2(ox, zb - Z0) / DEG;
+  return { th1: sim.th1, th2, n: Math.sin(sim.th1 * DEG) / Math.sin(th2 * DEG), ox, zb };
+}
+function fmtDeg(v) { return v.toFixed(1) + '°'; }
+
+/* ============================================================
+ * 3. 贴图：白纸上的作图
+ * ============================================================ */
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+function woodTex(w, h, c1, c2, seed) {
+  return canvasTex(w, h, (g, W, H) => {
+    const grd = g.createLinearGradient(0, 0, 0, H); grd.addColorStop(0, c1); grd.addColorStop(1, c2);
+    g.fillStyle = grd; g.fillRect(0, 0, W, H);
+    let s = seed || 7; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    for (let i = 0; i < 110; i++) {
+      g.strokeStyle = `rgba(70,40,15,${0.03 + r() * 0.08})`; g.lineWidth = 1 + r() * 3;
+      g.beginPath(); let y = r() * H; g.moveTo(0, y);
+      for (let x = 0; x <= W; x += W / 8) { y += (r() - 0.5) * 16; g.lineTo(x, y); }
+      g.stroke();
+    }
+  });
+}
+const PPX = 7500;                                  // 白纸贴图：像素/米（越高近看越清晰）
+const PW = Math.round(PAPER.w * PPX), PH = Math.round(PAPER.h * PPX);
+const X = (x) => PW / 2 + x * PPX, Y = (z) => PH / 2 + z * PPX;
+function drawPaper(g, W, H, sc) {                  // sc = 1 时按 4600 px/m 画；sc<1 用于 2D 标签页
+  const px = PPX * sc;
+  const X2 = (x) => W / 2 + x * px, Y2 = (z) => H / 2 + z * px;
+  g.fillStyle = '#fdfdfb'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 1;
+  for (let i = -14; i <= 14; i++) { g.beginPath(); g.moveTo(X2(i * 0.01), 0); g.lineTo(X2(i * 0.01), H); g.stroke(); }
+  for (let i = -10; i <= 10; i++) { g.beginPath(); g.moveTo(0, Y2(i * 0.01)); g.lineTo(W, Y2(i * 0.01)); g.stroke(); }
+  const g2 = geom(), d = g2, lw = 4.4 * sc;
+  const mm = measureFromPins(), ox = mm ? mm.ox : d.Op[0], zb = mm ? mm.zb : d.Op[1];
+  const line = (a, b, col, w, dash) => { g.strokeStyle = col; g.lineWidth = w || lw; g.setLineDash(dash || []); g.beginPath(); g.moveTo(X2(a[0]), Y2(a[1])); g.lineTo(X2(b[0]), Y2(b[1])); g.stroke(); g.setLineDash([]); };
+  const txt = (p, s, col, size, dx, dy) => { g.fillStyle = col; g.font = `bold ${Math.round((size || 26) * 1.22 * sc)}px "Microsoft YaHei",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, X2(p[0]) + (dx || 0) * sc, Y2(p[1]) + (dy || 0) * sc); };
+  const dot = (p, col, r) => { g.fillStyle = col; g.beginPath(); g.arc(X2(p[0]), Y2(p[1]), (r || 4) * 1.25 * sc, 0, 7); g.fill(); };
+  const arrow = (a, b, col) => { const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2, dx = b[0] - a[0], dz = b[1] - a[1], n = Math.hypot(dx, dz) || 1, ux = dx / n, uz = dz / n, s = 0.006; g.fillStyle = col; g.beginPath(); g.moveTo(X2(mx + ux * s), Y2(mz + uz * s)); g.lineTo(X2(mx - ux * s * 0.2 - uz * s * 0.5), Y2(mz - uz * s * 0.2 + ux * s * 0.5)); g.lineTo(X2(mx - ux * s * 0.2 + uz * s * 0.5), Y2(mz - uz * s * 0.2 - ux * s * 0.5)); g.closePath(); g.fill(); };
+  const INK = '#0f172a', BLUE = '#1d4ed8', RED = '#b91c1c', GRN = '#047857';
+  const dn = sim.drawn;
+  // 界面线 aa′、bb′
+  if (dn.aa) { line([-0.135, Z0], [0.135, Z0], INK, lw); txt([-0.128, Z0], 'a', INK, 26, 0, -16); txt([0.128, Z0], 'a′', INK, 26, 0, -16); }
+  if (dn.bb) { const zb = Z0 + L + sim.bbOff; line([-0.135, zb], [0.135, zb], INK, lw); txt([-0.128, zb], 'b', INK, 26, 0, -16); txt([0.128, zb], 'b′', INK, 26, 0, -16); }
+  // 法线 NN′
+  if (dn.nn) { line([0, Z0 - 0.070], [0, Z0 + L + 0.070], '#64748b', lw * 0.8, [10 * sc, 8 * sc]); txt([0, Z0 - 0.074], 'N', '#475569', 26); txt([0, Z0 + L + 0.074], 'N′', '#475569', 26); }
+  // 入射光线 AO
+  if (dn.ao) { line(d.A, d.O, BLUE, lw); arrow(d.A, d.O, BLUE); txt([d.A[0] - 0.008, d.A[1]], 'A', BLUE, 26, -14, 0); }
+  // 真实光路（可选）
+  if (sim.show.ray && sim.brickOn) {
+    line(d.O, d.Op, '#f59e0b', lw * 0.9); line(d.Op, d.B, '#f59e0b', lw * 0.9);
+  }
+  // 玻璃内折射光线 OO′ 与出射光线 O′B（由 P₃P₄ 连线与 bb′ 的交点决定）
+  if (dn.oo) { line(d.O, [ox, zb], RED, lw); arrow(d.O, [ox, zb], RED); }
+  if (dn.ob) { line([ox, zb], [ox + 0.078 * d.d1[0], zb + 0.078 * d.d1[1]], RED, lw); arrow([ox, zb], [ox + 0.078 * d.d1[0], zb + 0.078 * d.d1[1]], RED); txt([ox + 0.078 * d.d1[0] + 0.008, zb + 0.078 * d.d1[1]], 'B', RED, 26, 14, 0); }
+  // 角度标注
+  if (dn.ao) { const r = 0.022; g.strokeStyle = BLUE; g.lineWidth = lw * 0.7; g.beginPath(); g.arc(X2(0), Y2(Z0), r * px, -Math.PI / 2 - d.t1, -Math.PI / 2); g.stroke(); txt([-(r + 0.012) * Math.sin(d.t1 / 2), Z0 - (r + 0.012) * Math.cos(d.t1 / 2)], 'θ₁', BLUE, 24); }
+  if (dn.oo) { const r = 0.020, t2 = (mm ? mm.th2 : d.t2 / DEG) * DEG; g.strokeStyle = RED; g.lineWidth = lw * 0.7; g.beginPath(); g.arc(X2(0), Y2(Z0), r * px, -Math.PI / 2, -Math.PI / 2 + t2); g.stroke(); txt([(r + 0.013) * Math.sin(t2 / 2), Z0 + (r + 0.013) * Math.cos(t2 / 2)], 'θ₂', RED, 24); }
+  // 点与针
+  dot(d.O, INK, 4); txt([0, Z0], 'O', INK, 24, -14, 14);
+  if (dn.oo) { dot([ox, zb], RED, 4); txt([ox, zb], 'O′', RED, 24, 16, 14); }
+  const pc = { P1: '#dc2626', P2: '#dc2626', P3: '#2563eb', P4: '#2563eb' };
+  for (const id of ['P1', 'P2', 'P3', 'P4']) { const p = sim.pins[id]; if (p) { dot(p, pc[id], 5); txt(p, id.replace('P', 'P'), pc[id], 24, 14, -14); } }
+  // 透过玻璃看到的像（虚影）
+  if (sim.show.ghost && sim.brickOn && sim.pins.P1 && sim.pins.P2) {
+    const a1 = [sim.pins.P1[0] + d.shift[0], sim.pins.P1[1] + d.shift[1]], a2 = [sim.pins.P2[0] + d.shift[0], sim.pins.P2[1] + d.shift[1]];
+    g.setLineDash([6 * sc, 5 * sc]); g.strokeStyle = 'rgba(220,38,38,.55)'; g.lineWidth = lw * 0.6;
+    g.beginPath(); g.moveTo(X2(a1[0]), Y2(a1[1])); g.lineTo(X2(a2[0]), Y2(a2[1])); g.stroke(); g.setLineDash([]);
+    dot(a1, 'rgba(220,38,38,.5)', 4); dot(a2, 'rgba(220,38,38,.5)', 4);
+    txt(a1, 'P₁′', 'rgba(220,38,38,.75)', 22, -16, 0); txt(a2, 'P₂′', 'rgba(220,38,38,.75)', 22, -16, 0);
+  }
+  // 玻璃砖轮廓
+  if (sim.brickOn) {
+    g.save(); g.translate(X2(0), Y2(Z0 + L / 2 + sim.brickZ)); g.rotate(sim.brickRot * DEG);
+    g.strokeStyle = 'rgba(14,116,144,.75)'; g.lineWidth = lw * 0.8; g.strokeRect(-BX * px, -L / 2 * px, 2 * BX * px, L * px);
+    g.fillStyle = 'rgba(125,211,252,.12)'; g.fillRect(-BX * px, -L / 2 * px, 2 * BX * px, L * px);
+    g.restore();
+  }
+  // 全反射模式：半圆形玻璃砖（平面界面在 z=0，玻璃在 z<0 一侧）与光路
+  if (sim.mode === 'tir') {
+    const R = TIR_R, t = sim.tirTh * DEG, C = Math.asin(1 / sim.nTrue);
+    const p0 = [-R * Math.sin(t), -R * Math.cos(t)], O = [0, 0];
+    g.fillStyle = 'rgba(125,211,252,.14)'; g.strokeStyle = 'rgba(14,116,144,.8)'; g.lineWidth = lw * 0.8;
+    g.beginPath(); g.moveTo(X2(-R), Y2(0)); g.arc(X2(0), Y2(0), R * px, Math.PI, 0, true); g.closePath(); g.fill(); g.stroke();
+    line([-0.135, 0], [0.135, 0], INK, lw); txt([-0.128, 0], 'a', INK, 26, 0, -16); txt([0.128, 0], 'a′', INK, 26, 0, -16);
+    line([0, -R - 0.02], [0, 0.075], '#64748b', lw * 0.8, [10 * sc, 8 * sc]); txt([0, -R - 0.026], 'N', '#475569', 26);
+    line(p0, O, '#f59e0b', lw); arrow(p0, O, '#f59e0b');
+    if (t < C) { const tr = Math.asin(Math.min(1, sim.nTrue * Math.sin(t))), e = [0.062 * Math.sin(tr), 0.062 * Math.cos(tr)]; line(O, e, RED, lw * 0.9); arrow(O, e, RED); }
+    else { const e = [0.055 * Math.sin(t), -0.055 * Math.cos(t)]; line(O, e, RED, lw * 0.9); arrow(O, e, RED); txt([0.03, -0.03], '全反射', RED, 28); }
+    dot(O, INK, 4); txt(O, 'O', INK, 24, -14, 14);
+    g.strokeStyle = '#f59e0b'; g.lineWidth = lw * 0.6; g.beginPath(); g.arc(X2(0), Y2(0), 0.018 * px, -Math.PI / 2 - t, -Math.PI / 2); g.stroke();
+  }
+}
+let paperCanvas = null, paperTex = null;
+function refreshPaper() {
+  if (!paperCanvas) { paperCanvas = document.createElement('canvas'); paperCanvas.width = PW; paperCanvas.height = PH; paperTex = new THREE.CanvasTexture(paperCanvas); paperTex.colorSpace = THREE.SRGBColorSpace; paperTex.anisotropy = 16; }
+  drawPaper(paperCanvas.getContext('2d'), PW, PH, 1);
+  paperTex.needsUpdate = true;
+  if (paperMesh && paperMesh.material.map !== paperTex) { paperMesh.material.map = paperTex; paperMesh.material.needsUpdate = true; }
+}
+
+/* ============================================================
+ * 4. 场景
+ * ============================================================ */
+const M = {
+  metal: new THREE.MeshStandardMaterial({ color: 0xdfe3e8, metalness: 1, roughness: 0.22 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xd9a441, metalness: 1, roughness: 0.3 }),
+  black: new THREE.MeshStandardMaterial({ color: 0x14171c, roughness: 0.55 }),
+  red: new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 }),
+  blue: new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.4 }),
+  hit: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }),
+};
+const interact = [];
+let paperMesh, brick, brickEdge, prot, ruler, pencil, pinObjs = {}, ghostObjs = {}, semi, ahit, realGlass, cheapGlass, targetO, targetOp, lbIntro, lbTO, lbTOp;
+function reg(mesh, o) { mesh.userData.ia = o; interact.push(mesh); }
+function makeLabel(color, w) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 96;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false }));
+  sp.renderOrder = 10; sp.scale.set(w || 0.15, 0.028, 1); sp.userData = { c, tex, color, text: '' };
+  return sp;
+}
+function setLabel(sp, text) {
+  if (sp.userData.text === text) return;
+  sp.userData.text = text;
+  const { c, tex, color } = sp.userData, g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+  g.font = 'bold 40px "Microsoft YaHei",sans-serif';
+  const w = Math.min(c.width - 8, g.measureText(text).width + 40), x = (c.width - w) / 2;
+  g.fillStyle = 'rgba(255,255,255,.94)'; g.strokeStyle = color; g.lineWidth = 4;
+  g.beginPath(); g.roundRect(x, 10, w, 76, 18); g.fill(); g.stroke();
+  g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, c.width / 2, 49);
+  tex.needsUpdate = true;
+}
+function addBox(parent, w, h, d, mat, x, y, z) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m; }
+
+function buildWorld() {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.MeshStandardMaterial({ color: 0xb9bec6, roughness: 0.92 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.75; floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 4), new THREE.MeshStandardMaterial({ color: 0xdde3ea, roughness: 0.95 }));
+  wall.position.set(0, 0.9, -0.95); wall.receiveShadow = true; scene.add(wall);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 1.05), new THREE.MeshPhysicalMaterial({ map: woodTex(2048, 1024, '#b98a55', '#a87a48', 11), roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.4 }));
+  top.position.y = -0.03; top.castShadow = top.receiveShadow = true; scene.add(top);
+  // 木板
+  const board = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.012, 0.25, 3, 0.003), new THREE.MeshPhysicalMaterial({ map: woodTex(1024, 512, '#d6b98f', '#c7a678', 23), roughness: 0.6, clearcoat: 0.15 }));
+  board.position.y = 0.006; board.castShadow = board.receiveShadow = true; scene.add(board);
+  // 白纸
+  paperMesh = new THREE.Mesh(new THREE.PlaneGeometry(PAPER.w, PAPER.h), new THREE.MeshStandardMaterial({ map: null, roughness: 0.9 }));
+  paperMesh.rotation.x = -Math.PI / 2; paperMesh.position.y = PAPER.y; paperMesh.receiveShadow = true; scene.add(paperMesh);
+  // 图钉（白纸四角）
+  const tackMat = [M.red, M.blue, M.brass, M.red];
+  [[-0.138, -0.095], [0.138, -0.095], [-0.138, 0.095], [0.138, 0.095]].forEach(([x, z], i) => {
+    const g = new THREE.Group(); g.position.set(x, PAPER.y, z);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.0045, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), tackMat[i]); cap.scale.y = 0.55; cap.position.y = 0.004; cap.castShadow = true; g.add(cap);
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.0006, 0.0006, 0.006, 8), M.metal); pin.position.y = 0.002; g.add(pin);
+    scene.add(g);
+  });
+  // 玻璃砖（真实玻璃：透射 + 折射）
+  const glassMat = new THREE.MeshPhysicalMaterial({ color: 0xf2fbff, metalness: 0, roughness: 0.02, transmission: 1, thickness: L, ior: 1.5, attenuationColor: new THREE.Color(0xcffafe), attenuationDistance: 0.6, envMapIntensity: 1.4 });
+  realGlass = glassMat;
+  cheapGlass = new THREE.MeshPhysicalMaterial({ color: 0xe0f7ff, metalness: 0, roughness: 0.05, transparent: true, opacity: 0.28, envMapIntensity: 1.6, clearcoat: 1, clearcoatRoughness: 0.05 });
+  brick = new THREE.Mesh(new RoundedBoxGeometry(2 * BX, BY, L, 2, 0.0008), glassMat);
+  brick.castShadow = true; scene.add(brick);
+  brickEdge = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2 * BX, BY, L)), new THREE.LineBasicMaterial({ color: 0x0e7490, transparent: true, opacity: 0.55 }));
+  brick.add(brickEdge);
+  const bhit = new THREE.Mesh(new THREE.BoxGeometry(2 * BX, BY + 0.004, L), M.hit); brick.add(bhit);
+  reg(bhit, { hint: '拖动玻璃砖（移动后不重画 bb′ 就是一种误差）', plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -(PAPER.y + BY)), onDrag: (p) => { sim.brickZ = clamp(p.z - (Z0 + L / 2), -0.03, 0.03); paperDirty = true; } });
+  // 半圆形玻璃砖（全反射模式）：平面界面在 z=0，玻璃在 z<0 一侧
+  const semiShape = new THREE.Shape(); semiShape.moveTo(-TIR_R, 0); semiShape.absarc(0, 0, TIR_R, 0, Math.PI, false); semiShape.lineTo(-TIR_R, 0);
+  const semiGeo = new THREE.ExtrudeGeometry(semiShape, { depth: BY, bevelEnabled: false, curveSegments: 48 });
+  semiGeo.rotateX(-Math.PI / 2);
+  semi = new THREE.Mesh(semiGeo, glassMat); semi.position.set(0, PAPER.y, 0); semi.visible = false; semi.castShadow = true; scene.add(semi);
+  // 量角器（可拖动）：半圆刻度盘，圆心在原点，0 刻度线沿法线
+  prot = new THREE.Group();
+  const ptex = canvasTex(1024, 512, (g, W, H) => {
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = 'rgba(254,249,195,.66)'; g.beginPath(); g.moveTo(0, H); g.arc(W / 2, H, 500, Math.PI, 0, true); g.closePath(); g.fill();
+    g.strokeStyle = '#0f172a'; g.lineWidth = 3;
+    // 刻度：0° 在左端，顺时针增大到 180°（右端），90° 在正上方（法线方向）
+    for (let a = 0; a <= 180; a += 1) { const r0 = a % 10 === 0 ? 0.86 : (a % 5 === 0 ? 0.91 : 0.95), an = a * DEG; g.beginPath(); g.moveTo(W / 2 - 500 * r0 * Math.cos(an), H - 500 * r0 * Math.sin(an)); g.lineTo(W / 2 - 500 * Math.cos(an), H - 500 * Math.sin(an)); g.stroke(); }
+    g.fillStyle = '#0f172a'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let a = 0; a <= 180; a += 10) { const an = a * DEG; g.fillText(String(a), W / 2 - 428 * Math.cos(an), H - 428 * Math.sin(an)); }
+    g.strokeStyle = '#b91c1c'; g.lineWidth = 4; g.beginPath(); g.moveTo(W / 2, 16); g.lineTo(W / 2, H); g.stroke();
+  });
+  const pplane = new THREE.Mesh(new THREE.PlaneGeometry(0.1, 0.05), new THREE.MeshBasicMaterial({ map: ptex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+  pplane.rotation.x = -Math.PI / 2; pplane.position.set(0, 0.0012, -0.025); prot.add(pplane);
+  prot.position.set(sim.prot.x, PAPER.y + 0.001, sim.prot.z); scene.add(prot);
+  const phit = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.012, 0.06), M.hit); phit.position.set(0, 0.004, -0.025); prot.add(phit);
+  reg(phit, { hint: '量角器：拖到 O 点量入射角 θ₁，拖到 O′ 点量折射角 θ₂', plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -(PAPER.y + 0.004)), onDrag: (p) => {
+    let x = clamp(p.x, -0.14, 0.14), z = clamp(p.z, -0.09, 0.09);
+    const m = measureFromPins(), ox = m ? m.ox : geom().Op[0], oz = m ? m.zb : geom().Op[1];
+    const dO = Math.hypot(x, z - Z0), dOp = Math.hypot(x - ox, z - oz);   // 靠近目标点时自动吸附
+    if (sim.drawn.ao && dO < 0.02) { x = 0; z = Z0; sim.protAt = 'O'; sim.protDone.O = true; }
+    else if (sim.drawn.oo && dOp < 0.02) { x = ox; z = oz; sim.protAt = 'Op'; sim.protDone.Op = true; }
+    else sim.protAt = null;
+    sim.prot.x = x; sim.prot.z = z; sim.protUsed = true;
+  }, onEnd: () => syncUI() });
+  // 量角器的目标位置指引圈（O 点与 O′ 点）
+  const mkTarget = (color) => {
+    const g = new THREE.Group();
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.011, 0.015, 40), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.0016; g.add(ring);
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.0024, 20), new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false }));
+    dot.rotation.x = -Math.PI / 2; dot.position.y = 0.0017; g.add(dot);
+    g.visible = false; scene.add(g); return g;
+  };
+  targetO = mkTarget(0x2563eb); targetOp = mkTarget(0xb91c1c);
+  lbIntro = makeLabel('#b45309', 0.2); lbTO = makeLabel('#2563eb', 0.2); lbTOp = makeLabel('#b91c1c', 0.2);
+  scene.add(lbIntro, lbTO, lbTOp);
+  // 入射光线端点 A（可拖动改入射角）
+  ahit = new THREE.Mesh(new THREE.SphereGeometry(0.012, 12, 8), M.hit); scene.add(ahit);
+  reg(ahit, { hint: '拖动 A 点改变入射角', plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), -PAPER.y), onDrag: (p) => {
+    const a = Math.atan2(-p.x, Z0 - p.z) / DEG; sim.th1 = clamp(Math.round(a), 0, 85);
+    if (sim.mode !== 'full') { const g = geom(); sim.pins = { P1: g.P1, P2: g.P2, P3: g.P3, P4: g.P4 }; }
+    paperDirty = chartDirty = true; syncUI();
+  } });
+  // 刻度尺（画 bb′ 时用）
+  ruler = new THREE.Group();
+  const rtex = canvasTex(1024, 128, (g, W, H) => {
+    g.fillStyle = '#f8fafc'; g.fillRect(0, 0, W, H); g.strokeStyle = '#0f172a'; g.lineWidth = 2;
+    for (let i = 0; i <= 200; i++) { const x = 12 + i * (W - 24) / 200, h = i % 10 === 0 ? 46 : (i % 5 === 0 ? 32 : 20); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); if (i % 10 === 0) { g.fillStyle = '#0f172a'; g.font = 'bold 20px sans-serif'; g.textAlign = 'center'; g.fillText(String(i / 10), x, 76); } }
+  });
+  const rb = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.0016, 0.022), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 }));
+  ruler.add(rb);
+  const rp = new THREE.Mesh(new THREE.PlaneGeometry(0.20, 0.022), new THREE.MeshBasicMaterial({ map: rtex, transparent: true }));
+  rp.rotation.x = -Math.PI / 2; rp.position.y = 0.001; ruler.add(rp);
+  ruler.position.set(0, PAPER.y + 0.0016, Z0 + L + 0.012); ruler.visible = false; scene.add(ruler);
+  // 描线笔
+  pencil = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.0032, 0.0032, 0.11, 16), new THREE.MeshStandardMaterial({ color: 0xd9a441, roughness: 0.4 }));
+  body.position.y = 0.062; body.castShadow = true; pencil.add(body);
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.0032, 0.012, 16), new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.5 }));
+  cone.rotation.x = Math.PI; cone.position.y = 0.001; pencil.add(cone);
+  pencil.position.set(-0.14, PAPER.y, Z0); pencil.rotation.z = -0.5; pencil.visible = false; scene.add(pencil);
+  // 大头针（4 枚）+ 透过玻璃看到的像
+  const headCol = { P1: 0xdc2626, P2: 0xdc2626, P3: 0x2563eb, P4: 0x2563eb };
+  for (const id of ['P1', 'P2', 'P3', 'P4']) {
+    const g = new THREE.Group();
+    const nd = new THREE.Mesh(new THREE.CylinderGeometry(0.0007, 0.0007, PIN.len, 10), M.metal); nd.position.y = PIN.len / 2; nd.castShadow = true; g.add(nd);
+    const hd = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 18, 14), new THREE.MeshStandardMaterial({ color: headCol[id], roughness: 0.35 })); hd.position.y = PIN.len; hd.castShadow = true; g.add(hd);
+    g.visible = false; scene.add(g); pinObjs[id] = g;
+    const gh = new THREE.Group();
+    const gn = new THREE.Mesh(new THREE.CylinderGeometry(0.0007, 0.0007, PIN.len, 10), new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.45 }));
+    gn.position.y = PIN.len / 2; gh.add(gn);
+    const gh2 = new THREE.Mesh(new THREE.SphereGeometry(0.0032, 18, 14), new THREE.MeshBasicMaterial({ color: 0xdc2626, transparent: true, opacity: 0.45 })); gh2.position.y = PIN.len; gh.add(gh2);
+    gh.visible = false; scene.add(gh); ghostObjs[id] = gh;
+  }
+  window.__labels = { read: makeLabel('#2563eb', 0.17), prot: makeLabel('#b45309', 0.2), note: makeLabel('#b91c1c', 0.18) };
+  scene.add(window.__labels.read, window.__labels.prot, window.__labels.note);
+}
+function placePin(id, p) { sim.pins[id] = p; paperDirty = true; syncUI(); }
+function snapToLine(p, a, b, tol) {   // 把点吸附到直线 ab 上
+  const dx = b[0] - a[0], dz = b[1] - a[1], n = dx * dx + dz * dz || 1e-12;
+  const k = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / n;
+  const q = [a[0] + dx * k, a[1] + dz * k], dist = Math.hypot(p[0] - q[0], p[1] - q[1]);
+  return dist <= (tol || 0.012) ? q : p;
+}
+function clickPaper(p) {              // 点击白纸：插下一枚针
+  const g = geom();
+  const id = sim.next; if (!id) return;
+  let q = p;
+  if (id === 'P1' || id === 'P2') q = snapToLine(p, g.A, g.O);
+  else q = snapToLine(p, g.P1a, [g.P1a[0] + g.d1[0], g.P1a[1] + g.d1[1]]);
+  sim.pins[id] = q;
+  sim.next = { P1: 'P2', P2: 'P3', P3: 'P4', P4: null }[id];
+  tone(1500, 0.06, 'square', 0.04);
+  paperDirty = true; syncUI();
+}
+
+/* ============================================================
+ * 5. 场景同步
+ * ============================================================ */
+function renderScene(dt) {
+  const g = geom(), m = measureFromPins();
+  // 玻璃砖
+  const tir = sim.mode === 'tir';
+  brick.visible = sim.brickOn && !tir;
+  brick.position.set(0, PAPER.y + BY / 2, Z0 + L / 2 + sim.brickZ);
+  brick.rotation.y = -sim.brickRot * DEG;
+  semi.visible = tir;
+  // 针与像
+  for (const id of ['P1', 'P2', 'P3', 'P4']) {
+    const p = sim.pins[id], o = pinObjs[id];
+    o.visible = !!p && !tir;
+    if (p) o.position.set(p[0], PAPER.y, p[1]);
+  }
+  const showGhost = sim.show.ghost && sim.brickOn && !tir && sim.pins.P1 && sim.pins.P2;
+  ghostObjs.P1.visible = ghostObjs.P2.visible = showGhost;
+  if (showGhost) { ghostObjs.P1.position.set(sim.pins.P1[0] + g.shift[0], PAPER.y, sim.pins.P1[1] + g.shift[1]); ghostObjs.P2.position.set(sim.pins.P2[0] + g.shift[0], PAPER.y, sim.pins.P2[1] + g.shift[1]); }
+  // 量角器
+  prot.position.set(sim.prot.x, PAPER.y + 0.001, sim.prot.z);
+  ahit.position.set(g.A[0], PAPER.y + 0.002, g.A[1]);
+  // 标签
+  const showL = sim.show.label, hid = sim.show.hideRead;
+  const lb = window.__labels;
+  lb.read.visible = showL && !hid && !tir && sim.drawn.ao;
+  if (lb.read.visible) { lb.read.position.set(-0.075, 0.06, Z0 - 0.055); setLabel(lb.read, `θ₁ = ${f1(sim.th1)}°`); }
+  const ox = m ? m.ox : g.Op[0], oz = m ? m.zb : g.Op[1];
+  const atO = sim.protAt === 'O' || Math.hypot(sim.prot.x, sim.prot.z - Z0) < 0.02;
+  const atOp = sim.protAt === 'Op' || (m && Math.hypot(sim.prot.x - ox, sim.prot.z - oz) < 0.02);
+  // 量角器读数：刻度盘读数 = 90° + 与法线的夹角
+  lb.prot.visible = showL && !hid && (atO || atOp);
+  if (lb.prot.visible) {
+    const th = atO ? sim.th1 : (m ? m.th2 : g.t2 / DEG);
+    lb.prot.position.set(sim.prot.x, 0.05, sim.prot.z);
+    setLabel(lb.prot, `刻度 ${f1(90 - th)}° → ${atO ? 'θ₁' : 'θ₂'} = ${f1(th)}°`);
+  }
+  // 量角器用途说明（第一次用到之前一直显示）
+  lbIntro.visible = showL && !sim.protUsed && !tir;
+  if (lbIntro.visible) { lbIntro.position.set(clamp(sim.prot.x, -0.085, 0.085), 0.045, sim.prot.z + 0.032); setLabel(lbIntro, '量角器：量 θ₁ 和 θ₂（可拖动）'); }
+  // 目标位置指引圈：把量角器拖到 O 点 / O′ 点
+  const pulse = 1 + 0.12 * Math.sin(performance.now() / 180);
+  const needO = sim.drawn.ao && !sim.protDone.O && !atO, needOp = sim.drawn.oo && !sim.protDone.Op && !atOp;
+  targetO.visible = needO && !tir; targetOp.visible = needOp && !tir;
+  targetO.position.set(0, PAPER.y, Z0); targetOp.position.set(ox, PAPER.y, oz);
+  targetO.scale.setScalar(pulse); targetOp.scale.setScalar(pulse);
+  lbTO.visible = targetO.visible; lbTOp.visible = targetOp.visible;
+  if (lbTO.visible) { lbTO.position.set(0.055, 0.04, Z0 - 0.03); setLabel(lbTO, '① 把量角器拖到 O 点 → 量入射角 θ₁'); }
+  if (lbTOp.visible) { lbTOp.position.set(ox + 0.07, 0.04, oz + 0.045); setLabel(lbTOp, '② 再把量角器拖到 O′ 点 → 量折射角 θ₂'); }
+  lb.note.visible = showL && !hid && !!m && sim.drawn.oo;
+  if (lb.note.visible) { lb.note.position.set(0, 0.05, Z0 + L + 0.078); setLabel(lb.note, `n = sin${f1(m.th1)}°/sin${f1(m.th2)}° = ${f3(m.n)}`); }
+  if (paperDirty) { paperDirty = false; refreshPaper(); if (!$('tab-paper').hidden) drawPaper2D(); }
+}
+function prep2D(id, w, h) {             // 让 2D 画布按屏幕像素比渲染，高分屏上不发糊
+  const c = $(id), dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+  if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+  const g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return g;
+}
+function drawPaper2D() {
+  const g = prep2D('paper2d', 880, 622);
+  drawPaper(g, 880, 622, 880 / PW);
+  $('paper-note').innerHTML = sim.drawn.oo ? '红线 OO′ 是玻璃内的折射光线，O′ 是出射点；虚线是透过玻璃看到的 P₁、P₂ 的像。' : '按步骤作图：界面线 aa′、法线 NN′、入射光线 AO、玻璃砖另一界面 bb′。';
+}
+
+/* ============================================================
+ * 6. 面板：公式 / 数据 / 图纸 / 图像 / 考点
+ * ============================================================ */
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#2563eb', title: '折射定律', tex: String.raw`n = \dfrac{\sin\theta_1}{\sin\theta_2}`,
+    note: '光从空气斜射入玻璃时，折射角小于入射角；θ₁、θ₂ 都是光线与法线的夹角（不是与界面的夹角）。',
+    live: () => { const g = geom(); return `θ₁ = ${f1(sim.th1)}°，θ₂ = ${f1(g.t2 / DEG)}°\nsin θ₁ = ${f3(Math.sin(g.t1))}，sin θ₂ = ${f3(Math.sin(g.t2))}\nn = ${f3(Math.sin(g.t1) / Math.sin(g.t2))}`; } },
+  { id: 'f2', c: '#b91c1c', title: '侧移量（两界面平行）', tex: String.raw`d = \dfrac{L\sin(\theta_1-\theta_2)}{\cos\theta_2}`,
+    note: '玻璃砖两界面平行时，出射光线与入射光线平行，只是发生侧移；L 为玻璃砖厚度。',
+    live: () => { const g = geom(); return `L = ${(L * 1000).toFixed(0)} mm\nd = ${(g.s * 1000).toFixed(2)} mm`; } },
+  { id: 'f3', c: '#059669', title: '单位圆法（无量角器时）', tex: String.raw`n = \dfrac{CC'}{DD'}`,
+    note: '以 O 为圆心画圆，与入射光线交 C、与折射光线 OO′ 交 D，过 C、D 向法线作垂线，量 CC′ 与 DD′。',
+    live: () => '以 O 为圆心、任意半径作圆，n 等于两条垂线段长度之比。' },
+  { id: 'f4', c: '#7c3aed', title: '图像法', tex: String.raw`\sin\theta_2 = \dfrac{1}{n}\sin\theta_1`,
+    note: '以 sin θ₁ 为横轴、sin θ₂ 为纵轴描点作图，得过原点的直线，斜率 k = 1/n，故 n = 1/k。',
+    live: () => { const pts = sim.records.length ? sim.records : []; return pts.length ? `已记录 ${pts.length} 组，见「图像」页` : '记录 2 组以上数据后可在「图像」页作图求 n。'; } },
+  { id: 'f5', c: '#d97706', title: '光在介质中的速度', tex: String.raw`v = \dfrac{c}{n}`,
+    note: '光从空气进入玻璃，n>1，速度变小；频率不变，波长变短。',
+    live: () => `v = 3.00×10⁸ / ${f2(sim.nTrue)} = ${(3 / sim.nTrue).toFixed(2)}×10⁸ m/s` },
+  { id: 'f6', c: '#b45309', title: '全反射临界角', tex: String.raw`\sin C = \dfrac{1}{n}`,
+    note: '光从玻璃射向空气时，入射角大于临界角 C 就发生全反射。注意：光从空气射入玻璃砖时，玻璃内的折射角恒小于 C，所以不会在第二个界面全反射。',
+    live: () => `C = arcsin(1/${f2(sim.nTrue)}) = ${f1(Math.asin(1 / sim.nTrue) / DEG)}°` },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}<div class="live" id="live-${f.id}"></div></div>`).join('');
+  katexReady.then((k) => { if (!k) return; for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留源码 */ } } });
+}
+function updateLive() { for (const f of FORMULAS) { const el = $(`live-${f.id}`), txt = f.live(); if (el.textContent !== txt) el.textContent = txt; } }
+function renderTable() {
+  const body = $('data-body');
+  if (!sim.records.length) { body.innerHTML = '<div class="empty">完成第⑦步后，这里生成实验数据。</div>'; return; }
+  const head = '<table><thead><tr><th>次数</th><th>入射角 θ₁</th><th>折射角 θ₂</th><th>sin θ₁</th><th>sin θ₂</th><th>n</th></tr></thead><tbody>';
+  const rows = sim.records.map((r, i) => `<tr><td>${i + 1}</td><td>${f1(r.th1)}°</td><td>${f1(r.th2)}°</td><td>${f3(Math.sin(r.th1 * DEG))}</td><td>${f3(Math.sin(r.th2 * DEG))}</td><td><b>${f3(r.n)}</b></td></tr>`).join('');
+  const avg = sim.records.reduce((s, r) => s + r.n, 0) / sim.records.length;
+  body.innerHTML = head + rows + `</tbody></table><div class="note"><b>n 的平均值 = ${f3(avg)}</b>（真值 ${f2(sim.nTrue)}，相对误差 ${((avg - sim.nTrue) / sim.nTrue * 100).toFixed(1)}%）</div>`;
+}
+$('btn-csv').addEventListener('click', () => {
+  if (!sim.records.length) return;
+  const csv = '\uFEFF次数,入射角θ1,折射角θ2,sinθ1,sinθ2,折射率n\n' + sim.records.map((r, i) => [i + 1, f1(r.th1), f1(r.th2), f3(Math.sin(r.th1 * DEG)), f3(Math.sin(r.th2 * DEG)), f3(r.n)].join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = '测定玻璃的折射率-实验数据.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+$('btn-clear').addEventListener('click', () => { sim.records.length = 0; tableDirty = true; syncUI(); });
+function drawChart() {
+  const g = prep2D('chart', 700, 520), W = 700, H = 520;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const pad = { l: 78, r: 26, t: 46, b: 66 }, pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+  const X = (v) => pad.l + pw * v, Y = (v) => pad.t + ph - ph * v;
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 1; g.fillStyle = '#64748b'; g.font = '20px sans-serif'; g.textAlign = 'right';
+  for (let i = 0; i <= 5; i++) { const v = i / 5, y = Y(v); g.beginPath(); g.moveTo(pad.l, y); g.lineTo(pad.l + pw, y); g.stroke(); g.fillText(v.toFixed(1), pad.l - 8, y + 7); }
+  g.textAlign = 'center';
+  for (let i = 0; i <= 5; i++) { const v = i / 5, x = X(v); g.beginPath(); g.moveTo(x, pad.t); g.lineTo(x, pad.t + ph); g.stroke(); g.fillText(v.toFixed(1), x, pad.t + ph + 26); }
+  g.strokeStyle = '#0f172a'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(pad.l, pad.t); g.lineTo(pad.l, pad.t + ph); g.lineTo(pad.l + pw, pad.t + ph); g.stroke();
+  // 理论直线 sinθ2 = sinθ1 / n
+  g.strokeStyle = '#94a3b8'; g.lineWidth = 3; g.setLineDash([8, 6]); g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(1), Y(1 / sim.nTrue)); g.stroke(); g.setLineDash([]);
+  const pts = sim.records.map((r) => [Math.sin(r.th1 * DEG), Math.sin(r.th2 * DEG)]);
+  if (pts.length >= 2) {   // 拟合直线
+    let sx = 0, sy = 0, sxx = 0, sxy = 0; pts.forEach(([x, y]) => { sx += x; sy += y; sxx += x * x; sxy += x * y; });
+    const k = (pts.length * sxy - sx * sy) / (pts.length * sxx - sx * sx || 1e-9), b = (sy - k * sx) / pts.length;
+    g.strokeStyle = '#2563eb'; g.lineWidth = 4; g.beginPath(); g.moveTo(X(0), Y(b)); g.lineTo(X(1), Y(k + b)); g.stroke();
+    g.fillStyle = '#2563eb'; g.font = 'bold 22px sans-serif'; g.textAlign = 'left';
+    g.fillText(`拟合斜率 k = ${f3(k)}，n = 1/k = ${f3(1 / k)}`, pad.l + 16, pad.t + 30);
+  }
+  pts.forEach(([x, y]) => { g.fillStyle = '#b91c1c'; g.beginPath(); g.arc(X(x), Y(y), 8, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke(); });
+  g.fillStyle = '#475569'; g.font = '20px sans-serif'; g.textAlign = 'center';
+  g.fillText('sin θ₁', pad.l + pw / 2, H - 14);
+  g.save(); g.translate(20, pad.t + ph / 2); g.rotate(-Math.PI / 2); g.fillText('sin θ₂', 0, 0); g.restore();
+  $('chart-note').innerHTML = `虚线是理论直线（斜率 1/n = ${f3(1 / sim.nTrue)}）；红点是实验数据点。记录 2 组以上会自动拟合直线，斜率 k=1/n。`;
+}
+
+/* ============================================================
+ * 7. 交互
+ * ============================================================ */
+let anims = [], queue = [], soundOn = true, actx = null;
+function tone(freq, dur, type, vol) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = type || 'sine'; o.frequency.value = freq; g.gain.setValueAtTime(vol || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur);
+  } catch (e) { /* 忽略 */ }
+}
+function click() { tone(1400, 0.05, 'square', 0.03); }
+function autoPin(id) { if (!sim.pins[id]) { const g = geom(); sim.pins[id] = g[id]; } }
+function doStep() {
+  if (sim.mode !== 'full') return;
+  const s = sim.step, g = geom();
+  if (s === 1) { sim.drawn.aa = sim.drawn.nn = sim.drawn.ao = true; sim.brickOn = false; }
+  else if (s === 2) { sim.brickOn = true; sim.drawn.bb = true; rulerFlash(); }
+  else if (s === 3) { autoPin('P1'); autoPin('P2'); sim.next = 'P3'; }
+  else if (s === 4) { autoPin('P3'); sim.next = 'P4'; }
+  else if (s === 5) { autoPin('P4'); sim.next = null; }
+  else if (s === 6) { sim.brickOn = false; sim.drawn.oo = sim.drawn.ob = true; }
+  else if (s === 7) {
+    const m = measureFromPins();
+    if (!m) { $('mode-tip').innerHTML = '<b>还不能记录</b>：先完成第⑥步连线。'; tone(220, 0.2, 'sawtooth', 0.05); return; }
+    if (!sim.protDone.O || !sim.protDone.Op) {
+      $('mode-tip').innerHTML = `<b>还不能记录</b>：量角器是用来量角度的工具——${!sim.protDone.O ? '先把它拖到 <b>O 点</b>（闪烁的蓝圈）量出入射角 θ₁' : '再把它拖到 <b>O′ 点</b>（闪烁的红圈）量出折射角 θ₂'}。`;
+      tone(220, 0.2, 'sawtooth', 0.05); return;
+    }
+    sim.measured = m; sim.records.push({ th1: m.th1, th2: m.th2, n: m.n }); tableDirty = chartDirty = true; tone(880, 0.12, 'triangle', 0.05);
+  }
+  else if (s === 8) {
+    if (sim.records.length < 3) {
+      const nx = [30, 45, 60].find((v) => !sim.records.some((r) => Math.abs(r.th1 - v) < 0.5));
+      sim.th1 = nx || sim.th1; sim.pins = { P1: null, P2: null, P3: null, P4: null }; sim.next = 'P1';
+      sim.drawn.oo = sim.drawn.ob = false; sim.brickOn = false; sim.measured = null; sim.protDone = { O: false, Op: false }; sim.protAt = null;
+      sim.prot = { x: -0.105, z: 0.06, rot: 0 }; sim.step = 2; paperDirty = chartDirty = true; syncUI(); return;
+    }
+    sim.step = 8; $('mode-tip').innerHTML = '<b>实验完成</b>：三组数据已记录，见右侧「数据」页的平均值。'; syncUI(); return;
+  }
+  tone(1200, 0.06, 'square', 0.03);
+  sim.step = Math.min(8, s + 1);
+  paperDirty = chartDirty = true; syncUI();
+}
+function rulerFlash() { anims = anims.filter((a) => a.key !== 'ruler'); ruler.visible = true; anims.push({ key: 'ruler', t: 0, dur: 2.2, done: () => { ruler.visible = false; } }); }
+function resetAll() {
+  anims = []; queue.length = 0; sim.playing = false;
+  sim.step = 1; sim.th1 = 46; sim.nTrue = 1.50; sim.brickOn = false; sim.brickZ = 0; sim.brickRot = 0; sim.bbOff = 0; sim.p4dx = 0;
+  sim.pins = { P1: null, P2: null, P3: null, P4: null }; sim.drawn = {}; sim.next = 'P1'; sim.measured = null; sim.records.length = 0;
+  sim.prot = { x: -0.105, z: 0.06, rot: 0 }; sim.protDone = { O: false, Op: false }; sim.protAt = null; sim.protUsed = false;
+  tableDirty = chartDirty = paperDirty = true; syncUI();
+}
+function setMode(m) {
+  sim.mode = m; anims = []; queue.length = 0; sim.playing = false;
+  if (m === 'full') { sim.brickOn = false; }
+  else if (m === 'law') { sim.drawn = { aa: true, nn: true, ao: true, bb: true }; sim.brickOn = true; sim.pins = { P1: geom().P1, P2: geom().P2, P3: geom().P3, P4: geom().P4 }; sim.next = null; }
+  else if (m === 'error') { sim.drawn = { aa: true, nn: true, ao: true, bb: true, oo: true, ob: true }; sim.brickOn = false; const g = geom(); sim.pins = { P1: g.P1, P2: g.P2, P3: g.P3, P4: g.P4 }; sim.next = null; }
+  else if (m === 'tir') { sim.brickOn = false; }
+  paperDirty = chartDirty = tableDirty = true; syncUI();
+}
+function autoDemo() {
+  if (sim.playing) { sim.playing = false; queue.length = 0; syncUI(); return; }
+  if (sim.mode !== 'full') setMode('full');
+  resetAll(); sim.playing = true;
+  const wait = (t, fn) => queue.push({ t, fn });
+  wait(0.8, () => doStep()); wait(1.6, () => doStep()); wait(1.6, () => doStep());
+  wait(1.8, () => { setCam('look'); doStep(); });
+  wait(2.0, () => { setCam('top'); doStep(); });
+  wait(1.8, () => doStep()); wait(1.8, () => doStep());
+  wait(1.6, () => { sim.prot = { x: 0, z: Z0, rot: 0 }; sim.protAt = 'O'; sim.protDone.O = true; sim.protUsed = true; syncUI(); });      // 量角器拖到 O 点
+  wait(1.6, () => { const m = measureFromPins(); if (m) { sim.prot = { x: m.ox, z: m.zb, rot: 0 }; sim.protAt = 'Op'; sim.protDone.Op = true; syncUI(); } });   // 再拖到 O′ 点
+  wait(1.6, () => doStep());
+  wait(2.4, () => doStep());
+  wait(2.0, () => { sim.playing = false; queue.length = 0; syncUI(); });
+  syncUI();
+}
+
+/* ---------- 界面同步 ---------- */
+function syncUI() {
+  const full = sim.mode === 'full', g = geom(), m = measureFromPins();
+  document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('active', b.dataset.mode === sim.mode));
+  $('sec-steps').style.display = full ? '' : 'none';
+  $('sec-error').style.display = sim.mode === 'error' ? '' : 'none';
+  $('sec-tir').style.display = sim.mode === 'tir' ? '' : 'none';
+  $('steplist').innerHTML = STEPS.map((x) => `<button data-step="${x.n}" class="${x.n === sim.step ? 'cur' : (x.n < sim.step ? 'done' : '')}" ${x.n > sim.step ? 'disabled' : ''}><i>${x.n}</i>${x.name}</button>`).join('');
+  $('stepper').innerHTML = STEPS.map((x) => `<button data-step="${x.n}" class="${x.n === sim.step ? 'cur' : (x.n < sim.step ? 'done' : '')}" ${x.n > sim.step ? 'disabled' : ''} title="${x.name}"><i>${x.n}</i><span>${x.name}</span></button>`).join('');
+  $('p-th1').value = sim.th1; $('p-th1-out').textContent = sim.th1 + '°';
+  $('p-th1-lim').textContent = sim.th1 < 15 ? '入射角太小：折射角更小，测角相对误差大' : (sim.th1 > 75 ? '入射角太大：反射光强、折射光弱，像不易观察' : '入射角 30°～60° 为宜');
+  $('p-n').value = sim.nTrue; $('p-n-out').textContent = f2(sim.nTrue);
+  $('p-bb').value = sim.bbOff * 1000; $('p-bb-out').textContent = f1(sim.bbOff * 1000) + ' mm';
+  $('p-bb-lim').textContent = sim.bbOff > 0.0005 ? '界面线画宽了 → 测量值偏小' : (sim.bbOff < -0.0005 ? '界面线画窄了 → 测量值偏大' : '');
+  $('p-p4').value = sim.p4dx * 1000; $('p-p4-out').textContent = f1(sim.p4dx * 1000) + ' mm';
+  $('p-rot').value = sim.brickRot; $('p-rot-out').textContent = f1(sim.brickRot) + '°';
+  $('p-tir').value = sim.tirTh; $('p-tir-out').textContent = sim.tirTh + '°';
+  for (const k of ['label', 'ghost', 'ray']) $(`show-${k}`).checked = sim.show[k];
+  $('hide-read').checked = sim.show.hideRead;
+  // 误差分析输出
+  if (m) {
+    const dn = (m.n - sim.nTrue) / sim.nTrue * 100;
+    $('err-out').innerHTML = `真值 n = <b>${f2(sim.nTrue)}</b><br>测得 θ₂ = ${f1(m.th2)}°（真实 ${f1(g.t2 / DEG)}°）<br>测得 n = <b>${f3(m.n)}</b>，偏差 <span class="${Math.abs(dn) < 1 ? 'ok' : 'warn'}">${dn >= 0 ? '+' : ''}${dn.toFixed(1)}%</span>`;
+  } else $('err-out').textContent = '先在白纸上完成作图与插针。';
+  // 全反射输出
+  const C = Math.asin(1 / sim.nTrue) / DEG;
+  $('tir-out').innerHTML = `临界角 C = arcsin(1/${f2(sim.nTrue)}) = <b>${f1(C)}°</b><br>当前入射角 θ = ${sim.tirTh}° → ${sim.tirTh < C ? `折射角 = ${f1(Math.asin(Math.min(1, sim.nTrue * Math.sin(sim.tirTh * DEG))) / DEG)}°（有折射光）` : '<span class="warn">已发生全反射</span>'}`;
+  // 提示条
+  let tip = '';
+  if (full) {
+    tip = STEPS[sim.step - 1].tip;
+    if (sim.step === 7 && (!sim.protDone.O || !sim.protDone.Op)) {
+      tip += ` <b>当前进度：${sim.protDone.O ? '① 已量出 θ₁ ✓' : '① 还没量 θ₁（把量角器拖到 O 点的蓝圈）'}；${sim.protDone.Op ? '② 已量出 θ₂ ✓' : '② 还没量 θ₂（把量角器拖到 O′ 点的红圈）'}。</b>`;
+    }
+    if (sim.step === 8) {
+      tip += sim.records.length >= 3 ? ' <b>三组数据已齐，见「数据」页平均值。</b>' : ` <b>已记录 ${sim.records.length}/3 组，点主按钮换入射角重测。</b>`;
+    }
+  } else if (sim.mode === 'law') {
+    tip = `<b>折射定律探究</b>：拖动入射角滑块，观察折射角与侧移量如何变化。θ₁ = ${sim.th1}° 时 θ₂ = ${f1(g.t2 / DEG)}°，n = ${f3(Math.sin(g.t1) / Math.sin(g.t2))}。改变 n 可以看到不同材料的折射情况。`;
+  } else if (sim.mode === 'error') {
+    tip = '<b>误差分析</b>：调节左侧"误差来源"，观察测得的 n 如何偏离真值，并判断偏差方向（画宽偏小、画窄偏大、P₄ 偏左则 θ₂ 偏大、n 偏小）。';
+  } else {
+    tip = `<b>全反射</b>：光从玻璃射向空气，入射角增大到临界角 C = ${f1(C)}° 时折射角达到 90°，再增大就发生全反射。`;
+  }
+  $('mode-tip').innerHTML = tip;
+  $('derive').innerHTML = `入射角 θ₁ = <b>${sim.th1}°</b>，真实 n = <b>${f2(sim.nTrue)}</b><br>${m ? `测得 θ₂ = <b>${f1(m.th2)}°</b>，n = <b>${f3(m.n)}</b>` : '尚未测量'}<br>下一枚针：${sim.next || '（已插完）'}`;
+  $('btn-play').textContent = full ? STEPS[sim.step - 1].btn : (sim.mode === 'law' ? '记录数据点' : '完整实验');
+  $('btn-auto').textContent = sim.playing ? '暂停演示' : '自动演示';
+  $('btn-auto').classList.toggle('on', sim.playing);
+  const ce = $('concl');
+  if (full && sim.step === 8 && sim.records.length >= 3) {
+    const avg = sim.records.reduce((s, r) => s + r.n, 0) / sim.records.length;
+    ce.hidden = false;
+    ce.innerHTML = `<b>实验结论</b>：三次测得 n 的平均值为 <b>${f3(avg)}</b>（真值 ${f2(sim.nTrue)}）。误差主要来自入射角/折射角的读数、界面线与玻璃砖面是否重合、大头针是否竖直及间距是否足够大。`;
+  } else ce.hidden = true;
+  $('data-note').innerHTML = 'n = sin θ₁ / sin θ₂；多次测量取平均值。';
+  updateHud(); updateLive();
+  if (tableDirty) { tableDirty = false; renderTable(); }
+  if (chartDirty) { chartDirty = false; drawChart(); }
+  if (paperDirty) { paperDirty = false; refreshPaper(); if (!$('tab-paper').hidden) drawPaper2D(); }
+}
+function updateHud() {
+  const g = geom(), m = measureFromPins(), hid = sim.show.hideRead || sim.mode === 'tir';
+  $('hud-1').textContent = f1(sim.th1) + '°';
+  $('hud-2').textContent = m && !hid ? f1(m.th2) + '°' : (hid ? '（自己读）' : '—');
+  $('hud-3').textContent = m && !hid ? `${f3(Math.sin(m.th1 * DEG))} / ${f3(Math.sin(m.th2 * DEG))}` : '—';
+  const nb = $('hud-4'); nb.textContent = m && !hid ? f3(m.n) : '—'; nb.className = m && Math.abs(m.n - sim.nTrue) / sim.nTrue > 0.03 ? 'bad' : 'good';
+  $('hud-5').textContent = f2(g.s * 1000) + ' mm';
+  $('hud-6').textContent = `${sim.records.length} / 3`;
+}
+
+/* ---------- 3D 直接操作 ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let drag = null;
+const tipEl = $('dragtip');
+function setRay(e) { const b = canvas.getBoundingClientRect(); ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1); ray.setFromCamera(ndc, camera); }
+const isShown = (o) => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };   // 不可见的物体（如已取走的玻璃砖）不参与拾取
+const pickList = () => ray.intersectObjects(interact, false).filter((h) => isShown(h.object));
+const paperPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -PAPER.y);
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  setRay(e);
+  const hits = pickList();
+  if (hits.length) { const ia = hits[0].object.userData.ia; drag = { ia, moved: false, x0: e.clientX, y0: e.clientY }; controls.enabled = false; camAnim = null; try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* 忽略 */ } e.preventDefault(); return; }
+  drag = { click: true, x0: e.clientX, y0: e.clientY, moved: false }; controls.enabled = false; camAnim = null;
+});
+canvas.addEventListener('pointermove', (e) => {
+  setRay(e);
+  if (drag) {
+    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 4) drag.moved = true;
+    if (drag.ia && drag.ia.plane && drag.moved) { const p = new THREE.Vector3(); if (ray.ray.intersectPlane(drag.ia.plane, p)) drag.ia.onDrag(p); }
+    return;
+  }
+  const hits = pickList(), ia = hits.length ? hits[0].object.userData.ia : null;
+  canvas.style.cursor = ia ? 'grab' : 'crosshair';
+  if (ia) { const b = canvas.getBoundingClientRect(); tipEl.textContent = ia.hint; tipEl.style.display = 'block'; tipEl.style.left = (e.clientX - b.left + 14) + 'px'; tipEl.style.top = (e.clientY - b.top + 14) + 'px'; } else tipEl.style.display = 'none';
+});
+const endDrag = (e) => {
+  if (!drag) return;
+  if (drag.click && !drag.moved && sim.mode === 'full' && sim.next) { setRay(e); const p = new THREE.Vector3(); if (ray.ray.intersectPlane(paperPlane, p) && Math.abs(p.x) < PAPER.w / 2 && Math.abs(p.z) < PAPER.h / 2) clickPaper([p.x, p.z]); }
+  if (drag.ia && drag.ia.onEnd) drag.ia.onEnd();
+  drag = null; controls.enabled = true;
+  try { canvas.releasePointerCapture(e.pointerId); } catch (_) { /* 忽略 */ }
+};
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('pointerleave', () => { tipEl.style.display = 'none'; });
+
+/* ---------- 事件绑定 ---------- */
+$('modes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setMode(b.dataset.mode); });
+const onStepClick = (e) => { const b = e.target.closest('button'); if (b && !b.disabled) { const n = +b.dataset.step; if (n <= sim.step) { anims = []; sim.step = n; paperDirty = true; syncUI(); } } };
+$('steplist').addEventListener('click', onStepClick); $('stepper').addEventListener('click', onStepClick);
+$('p-th1').addEventListener('input', (e) => { sim.th1 = +e.target.value; if (sim.mode !== 'full') { const g = geom(); sim.pins = { P1: g.P1, P2: g.P2, P3: g.P3, P4: g.P4 }; } paperDirty = chartDirty = true; syncUI(); });
+$('th-presets').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { sim.th1 = +b.dataset.th; $('p-th1').value = sim.th1; if (sim.mode !== 'full') { const g = geom(); sim.pins = { P1: g.P1, P2: g.P2, P3: g.P3, P4: g.P4 }; } paperDirty = chartDirty = true; syncUI(); } });
+$('p-n').addEventListener('input', (e) => { sim.nTrue = +e.target.value; if (sim.mode !== 'full') { const g = geom(); sim.pins = { P1: g.P1, P2: g.P2, P3: g.P3, P4: g.P4 }; } paperDirty = chartDirty = true; syncUI(); });
+$('p-bb').addEventListener('input', (e) => { sim.bbOff = +e.target.value / 1000; paperDirty = chartDirty = true; syncUI(); });
+$('p-p4').addEventListener('input', (e) => { sim.p4dx = +e.target.value / 1000; const g = geom(); if (sim.mode !== 'full') sim.pins.P4 = g.P4; paperDirty = chartDirty = true; syncUI(); });
+$('p-rot').addEventListener('input', (e) => { sim.brickRot = +e.target.value; paperDirty = true; syncUI(); });
+$('p-tir').addEventListener('input', (e) => { sim.tirTh = +e.target.value; paperDirty = true; syncUI(); });
+for (const k of ['label', 'ghost', 'ray']) $(`show-${k}`).addEventListener('change', (e) => { sim.show[k] = e.target.checked; paperDirty = true; syncUI(); });
+$('hide-read').addEventListener('change', (e) => { sim.show.hideRead = e.target.checked; syncUI(); });
+$('btn-play').addEventListener('click', () => {
+  if (sim.mode === 'law') { const m = measureFromPins(); if (m) { sim.records.push({ th1: m.th1, th2: m.th2, n: m.n }); tableDirty = chartDirty = true; tone(880, 0.12, 'triangle', 0.05); syncUI(); } return; }
+  if (sim.mode !== 'full') { setMode('full'); return; }
+  doStep();
+});
+$('btn-auto').addEventListener('click', autoDemo);
+$('btn-reset').addEventListener('click', resetAll);
+$('speed').addEventListener('change', (e) => { sim.speed = +e.target.value; });
+$('quality').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  sim.quality = b.dataset.q;
+  if (sim.quality !== 'auto') { qLevel = sim.quality; Q = QUALITY[qLevel]; key.shadow.mapSize.set(Q.shadow, Q.shadow); if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; } applyGlassMode(); resize(); }
+  document.querySelectorAll('#quality button').forEach((x) => x.classList.toggle('active', x === b));
+});
+$('btn-sound').addEventListener('click', () => { soundOn = !soundOn; $('btn-sound').classList.toggle('on', soundOn); });
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  for (const name of ['formula', 'data', 'paper', 'graph', 'principle']) $(`tab-${name}`).hidden = name !== b.dataset.tab;
+  if (b.dataset.tab === 'graph') drawChart();
+  if (b.dataset.tab === 'paper') drawPaper2D();
+});
+
+// —— 面板显隐 / 演示模式 ——
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true];
+$('btn-left').addEventListener('click', () => setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')));
+$('btn-right').addEventListener('click', () => setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')));
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+if (window.innerWidth < 860) setPanels(false, false); else if (window.innerWidth < 1180) setPanels(true, false);
+let autoNarrow = window.innerWidth < 860;
+window.addEventListener('resize', () => {
+  const w = window.innerWidth;
+  if (w < 860 && !autoNarrow) { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); autoNarrow = true; }
+  else if (w >= 1180 && autoNarrow) { setPanels(panelMemo[0], panelMemo[1]); autoNarrow = false; }
+});
+
+// —— 视角 ——
+const CAMS = {
+  top: { p: [0, 0.42, 0.008], t: [0, 0.012, 0.004] },      // 相机略偏 +z：屏幕上方 = −z（入射侧在上），右方 = +x
+  oblique: { p: [0.10, 0.26, 0.30], t: [0, 0.012, 0.0] },
+  look: { p: [0.06, 0.075, 0.20], t: [-0.02, 0.02, -0.02] },
+  close: { p: [0.03, 0.11, 0.13], t: [0, 0.02, -0.01] },
+};
+let camAnim = null;
+function camPose(name) {
+  const c = CAMS[name], q = new THREE.Vector3(...c.t), p = new THREE.Vector3(...c.p);
+  p.sub(q).multiplyScalar(Math.max(1, 0.72 / camera.aspect)).add(q);
+  return { p, q };
+}
+function setCam(name) {
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.code === 'Space') { e.preventDefault(); $('btn-play').click(); }
+  else if (e.key === 'r' || e.key === 'R') resetAll();
+});
+
+/* ============================================================
+ * 8. 主循环
+ * ============================================================ */
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, hudClock = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dt = Math.min(0.05, dtRaw) * sim.speed; last = now;
+  if (queue.length) { queue[0].t -= dt; if (queue[0].t <= 0) { const it = queue.shift(); it.fn(); } }
+  for (const a of anims.slice()) { a.t += dt; const k = Math.min(1, a.t / a.dur); if (k >= 1) { anims.splice(anims.indexOf(a), 1); if (a.done) a.done(); } }
+  renderScene(dt);
+  hudClock += dtRaw;
+  if (hudClock > 0.15) { hudClock = 0; updateHud(); updateLive(); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e); controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  mirrorClock += dtRaw;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || sim.quality !== 'auto' || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    // 只降阴影分辨率和玻璃砖的透射开销；**像素比保持不变**，否则画面会变糊
+    qLevel = qLevel === 'high' ? 'medium' : 'low'; Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    applyGlassMode();
+    resize(); perfWarm = 1.5; perfSlow = 0;
+  }
+}
+function applyGlassMode() {            // 低画质时玻璃砖改用普通半透明材质（省掉一次全屏透射渲染）
+  if (!brick) return;
+  const cheap = qLevel === 'low';
+  brick.material = cheap ? cheapGlass : realGlass;
+  if (semi) semi.material = brick.material;
+}
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3), m = measureFromPins(), g = geom();
+  document.documentElement.dataset.lab = JSON.stringify({
+    mode: sim.mode, step: sim.step, th1: sim.th1, nTrue: sim.nTrue, brickOn: sim.brickOn, pins: Object.keys(sim.pins).filter((k) => sim.pins[k]),
+    next: sim.next, th2: r3(g.t2 / DEG), n: m ? r3(m.n) : null, records: sim.records.length, prot: [r3(sim.prot.x), r3(sim.prot.z)],
+    errs: window.__errs.length, cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect),
+    buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight], frames: frameNo, quality: qLevel,
+  });
+}
+
+/* ============================================================
+ * 9. 启动
+ * ============================================================ */
+function buildPrinciple() {
+  $('tab-principle').innerHTML = `
+<h3>教材与课标要求</h3>
+<p>人教版《物理》选择性必修第一册（2019 年版）第四章「光」第 1 节「光的折射」第 2 课时「实验：测量玻璃的折射率」。课标（2017 年版 2020 年修订）选择性必修 1 主题三「光及其应用」内容要求 <b>1.3.1「通过实验，理解光的折射定律。会测量材料的折射率。」</b>、<b>1.3.2「知道光的全反射现象及其产生的条件…」</b>。属于学生必做实验（观测类）。</p>
+<h3>实验器材</h3>
+<p>长方形玻璃砖（教学常用 80×45×15 mm，<b>宽度宜在 5 cm 以上、尽可能厚</b>）、白纸、平木板、图钉四枚、大头针四枚（约 30 mm）、量角器、三角板或刻度尺、铅笔。</p>
+<h3>实验步骤</h3>
+<ol>
+<li>把白纸用图钉钉在平木板上。</li>
+<li>画一条直线 <b>aa′</b> 作为界面；过 aa′ 上一点 <b>O</b> 画法线 <b>NN′</b>，再画线段 <b>AO</b> 作为入射光线。</li>
+<li>把玻璃砖放在白纸上，使它的一个长边与 aa′ 重合；<b>用直尺轻靠另一长边，按住直尺不动、取下玻璃砖后再画 bb′</b>（不可直接用铅笔沿玻璃砖画线，会划伤光学面）。</li>
+<li>在 AO 上竖直插 <b>P₁、P₂</b>，透过玻璃砖观察，使 <b>P₂ 的像挡住 P₁ 的像</b>。</li>
+<li>插 <b>P₃</b> 使其挡住 P₁、P₂ 的像；再插 <b>P₄</b> 使其挡住 P₃ 以及 P₁、P₂ 的像。</li>
+<li>移去大头针和玻璃砖，过 P₃、P₄ 作直线交 bb′ 于 <b>O′</b>，连接 <b>OO′</b> 即玻璃内的折射光线。</li>
+<li>用量角器量出 θ₁=∠AON、θ₂=∠O′ON′，由 <b>n = sin θ₁ / sin θ₂</b> 计算。</li>
+<li>改变入射角（教材指定 <b>30°、45°、60°</b> 三组），重复操作，取平均值。</li>
+</ol>
+<h3>数据处理三法</h3>
+<ul>
+<li><b>计算法</b>：n = sin θ₁ / sin θ₂，多次测量取算术平均值。</li>
+<li><b>单位圆法</b>（无量角器）：以 O 为圆心作圆，与入射、折射光线交 C、D，过 C、D 向法线作垂线，<b>n = CC′ / DD′</b>。</li>
+<li><b>图像法</b>：以 sin θ₁ 为横轴、sin θ₂ 为纵轴描点，<b>斜率 k = 1/n</b>。</li>
+</ul>
+<h3>误差分析与易错点</h3>
+<ul>
+<li><b>入射角 30°～60° 为宜</b>：太小则折射角更小、测角相对误差大；太大则反射光强、折射光弱，P₁、P₂ 的像不易观察。<b>注意：光从空气射入玻璃砖时，玻璃内折射角恒小于临界角，不会在第二个界面发生全反射</b>。</li>
+<li><b>界面线与玻璃砖面不重合</b>：间距画得比实际<b>宽</b> → n 测量值<b>偏小</b>；画得<b>窄</b> → <b>偏大</b>。所以要用直尺靠边后取下玻璃砖再画线。</li>
+<li><b>玻璃砖位置移动或放歪</b>会引入偏差，全程不能移动。</li>
+<li><b>大头针要竖直</b>插、间距适当大；观察时眼睛正对、视线垂直纸面；<b>针尖</b>（不是针帽）在同一视线上。</li>
+<li><b>P₄ 位置偏左</b> → P₃P₄ 与 bb′ 的交点偏右 → 折射角 θ₂ 偏大 → <b>n 偏小</b>。</li>
+</ul>
+<h3>高频考点</h3>
+<ul>
+<li><b>折射定律</b>：n = sin θ₁ / sin θ₂，θ 均为光线与<b>法线</b>的夹角；光从空气斜射入玻璃，折射角小于入射角。</li>
+<li><b>两界面平行</b>：sin i₁ = n sin i₂ = sin i₁′，故出射光线与入射光线<b>平行</b>，只发生侧移；侧移量 <b>d = L·sin(θ₁−θ₂)/cos θ₂</b>。</li>
+<li><b>光在介质中速度</b> v = c/n；频率不变，波长 λ = λ₀/n。</li>
+<li><b>全反射临界角</b> sin C = 1/n，n=1.5 时 C≈41.8°；钻石 n=2.42 时 C≈24.4°。</li>
+<li><b>"挡住"的含义</b>：P₃ 必须同时挡住 P₁、P₂ 两个像；P₄ 必须挡住 P₃ 以及 P₁、P₂ 的像。</li>
+<li><b>玻璃砖形状无关</b>：n 只由入射角和折射角决定，与两个表面的形状无关，所以矩形、梯形、半圆形玻璃砖都能用插针法测出折射率，aa′、bb′ 不平行也能测；但玻璃砖<b>转动</b>会引入偏差。</li>
+<li><b>半圆形玻璃砖</b>：让入射光线过圆心 O，沿半径方向垂直射入圆弧面（不偏折），在平面界面折射；用单位圆法 n = l₁/l₃。</li>
+<li><b>色散</b>：同一介质对红光折射率最小、紫光最大；红光速度最大、临界角最大。</li>
+</ul>`;
+}
+function bootPose() { resize(); const { p, q } = camPose('top'); camera.position.copy(p); controls.target.copy(q); }
+buildWorld(); buildFormulas(); buildPrinciple();
+applyGlassMode();
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+syncUI(); renderScene(0.016);
+requestAnimationFrame(frame);
+window.__lab = {
+  sim, camera, controls, renderer, scene, THREE, geom, measureFromPins, doStep, setMode, resetAll, prot, brick, paperMesh,
+  project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera), b = canvas.getBoundingClientRect(); return [b.left + (v.x + 1) / 2 * b.width, b.top + (1 - v.y) / 2 * b.height]; },
+};
+</script>
+  <script src="../../../assets/student-lab-mobile.js"></script>
+</body>
+</html>
