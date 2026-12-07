@@ -1,0 +1,99 @@
+/* 新版 ChemLab 三维实验：窄屏布局（仅实验页引用） */
+@media (max-width: 760px) {
+  :root {
+    --gap: 8px;
+    --rail-l: min(82vw, 320px);
+    --rail-r: min(86vw, 340px);
+    --pad-l: 8px;
+    --pad-r: 8px;
+  }
+
+  #brand {
+    top: 12px;
+    left: 12px;
+    max-width: calc(100vw - 110px);
+  }
+  #brand h1 {
+    overflow: hidden;
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  #brand p,
+  #phase,
+  #speed .sp-lab { display: none; }
+
+  #topbar {
+    top: 46px;
+    left: 8px;
+    right: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    transform: none;
+  }
+  #topbar #modebar,
+  #topbar #speed {
+    padding: 2px;
+  }
+  #topbar #modebar button,
+  #topbar #speed button {
+    padding: 4px 9px;
+    font-size: 11px;
+  }
+  #topbar [data-portal-home] {
+    height: 28px;
+    min-height: 28px;
+    padding: 3px 9px;
+    font-size: 11px;
+  }
+
+  #rail-left,
+  #rail-right {
+    top: 112px;
+    bottom: 116px;
+    max-height: none;
+  }
+
+  .rail-toggle {
+    top: 46%;
+    width: 24px;
+    height: 48px;
+  }
+  #rail-left-toggle { left: 6px; }
+  #rail-right-toggle { right: 6px; }
+  body.left-open #rail-left-toggle { left: calc(min(82vw, 320px) - 28px); }
+  body.right-open #rail-right-toggle { right: calc(min(86vw, 340px) - 28px); }
+
+  #hint { display: none; }
+
+  #actions {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    max-width: none;
+    width: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  #actions::-webkit-scrollbar { display: none; }
+  #actions .agroup {
+    flex: none;
+    display: flex;
+    gap: 4px;
+  }
+  #actions .btn {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  #toast {
+    left: 12px;
+    right: 12px;
+    bottom: 86px;
+    max-width: none;
+  }
+}

@@ -64,15 +64,34 @@ window.__EXPERIMENTS__ = [
     "group": "macro",
     "tags": [
       "金属燃烧",
-      "光照爆鸣",
-      "漂白性"
+      "氯水与漂白",
+      "氯离子检验"
     ],
-    "description": "在氯气制备装置的基础上验证其化学性质，包括与钠、铜、氢气的反应以及湿润有色布条褪色。",
+    "description": "在完整氯气制备装置上验证氯气性质，包括钠、铜、铁、氢气在氯气中的燃烧，氯水成分与漂白性、次氯酸见光分解，以及氯离子检验；支持分步操作、参数调节、微观机理与自动演示。",
     "status": "ready",
     "art": "assets/art/chlorine-properties.png",
     "order": 30,
     "directory": "experiments/chemistry/macro/chlorine-properties",
     "entry": "experiments/chemistry/macro/chlorine-properties/index.html"
+  },
+  {
+    "id": "chemistry.macro.feoh3-tyndall",
+    "title": "氢氧化铁胶体与丁达尔效应",
+    "subtitle": "Fe(OH)₃ COLLOID · TYNDALL",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "胶体",
+      "丁达尔效应",
+      "物质制备",
+      "分散系"
+    ],
+    "description": "制备 Fe(OH)₃ 胶体，用激光笔观察丁达尔效应，并比较溶液、胶体与浊液在分散质粒子大小和光路表现上的差异；支持滴加、加热、激光照射与参数探究。",
+    "status": "ready",
+    "art": "assets/art/feoh3-tyndall.png",
+    "order": 40,
+    "directory": "experiments/chemistry/macro/feoh3-tyndall",
+    "entry": "experiments/chemistry/macro/feoh3-tyndall/index.html"
   },
   {
     "id": "chemistry.micro.molecule-lab",
