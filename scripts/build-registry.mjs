@@ -92,8 +92,10 @@ for (const { directory, manifestPath } of manifests) {
   if (data.subject === "chemistry" && data.group !== expectedGroup) {
     fail(manifestPath, `group 与目录不一致，应为 ${expectedGroup}`);
   }
-  if (data.subject === "physics" && data.group !== undefined) {
-    fail(manifestPath, "物理实验不需要 group 字段");
+  if (data.subject === "physics") {
+    if (!["holo", "astro", "general"].includes(data.group)) {
+      fail(manifestPath, "物理实验的 group 只能是 holo、astro 或 general");
+    }
   }
   if (!Array.isArray(data.tags) || data.tags.some((tag) => typeof tag !== "string")) {
     fail(manifestPath, "tags 必须是字符串数组");
@@ -137,7 +139,7 @@ for (const { directory, manifestPath } of manifests) {
     title: data.title,
     subtitle: typeof data.subtitle === "string" ? data.subtitle : "",
     subject: data.subject,
-    group: data.subject === "chemistry" ? data.group : null,
+    group: data.group ?? null,
     tags: [...new Set(data.tags ?? [])],
     description: data.description,
     status: data.status,

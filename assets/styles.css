@@ -180,6 +180,7 @@ body.drawer-open .drawer { transform: none; }
   letter-spacing: 0.17em;
   color: var(--ink-faint);
 }
+.nav-label-spaced { margin-top: 22px; }
 .nav-link {
   display: grid;
   grid-template-columns: 30px 1fr auto;
@@ -282,6 +283,7 @@ body.drawer-open .drawer { transform: none; }
 }
 .repo-link { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; color: var(--ink-soft); white-space: nowrap; }
 .repo-link:hover { color: var(--accent); }
+.tabs-divider { width: 1px; height: 18px; flex: none; margin: 0 5px; background: var(--line); }
 
 main { flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 clamp(24px, 4vw, 58px) 70px; }
 
@@ -330,7 +332,7 @@ body[data-mode="lab"] .ambient { display: none; }
 }
 .hero-copy { position: relative; z-index: 2; }
 .hero-title {
-  max-width: 760px;
+  max-width: 860px;
   margin: 0;
   font-family: var(--display);
   font-size: clamp(54px, 7vw, 96px);
@@ -404,6 +406,108 @@ body[data-mode="lab"] .ambient { display: none; }
 .sector-row:hover .sector-arrow { transform: translateX(5px); }
 .home-note { display: flex; justify-content: space-between; gap: 30px; padding: 34px 0 10px; color: var(--ink-faint); font-size: 11px; }
 .home-note code { color: var(--ink-soft); font-family: var(--mono); font-size: 10px; }
+
+/* ---------------------------------------------------------------- 分组切换 */
+.group-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 0 24px;
+}
+.group-switch a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+}
+.group-switch a:hover { color: var(--ink); border-color: var(--line-strong); }
+.group-switch a[aria-current="page"] {
+  color: var(--page-accent);
+  border-color: rgba(var(--page-rgb), 0.42);
+  background: rgba(var(--page-rgb), 0.09);
+}
+.group-switch small { font-family: var(--mono); font-size: 9px; opacity: 0.65; }
+
+/* ---------------------------------------------------------------- 39 实验完整目录 */
+.chem39 { padding: 74px 0 10px; }
+.catalog-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 30px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--line);
+}
+.catalog-head h2 {
+  margin: 10px 0 10px;
+  font-family: var(--display);
+  font-size: clamp(34px, 4vw, 52px);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+.catalog-head p:last-child { max-width: 650px; margin: 0; color: var(--ink-soft); font-size: 12.5px; }
+.catalog-head .button { flex: none; margin-bottom: 4px; }
+.chem39-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+.chem39-cats { display: flex; flex-wrap: wrap; gap: 7px; }
+.chem39-search {
+  position: relative;
+  margin-left: auto;
+  width: 220px;
+  flex: none;
+}
+.chem39-search input {
+  width: 100%;
+  height: 32px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  outline: none;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--ink);
+  font-size: 11px;
+}
+.chem39-search input:focus { border-color: var(--line-strong); }
+.chem39-search input::placeholder { color: var(--ink-faint); }
+.chem39-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 42px;
+}
+.chem39-group { padding: 26px 0 18px; border-bottom: 1px solid var(--line); }
+.chem39-group-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 12px; }
+.chem39-group-head h3 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 13px; font-weight: 550; }
+.chem39-group-head i { width: 6px; height: 6px; border-radius: 50%; background: var(--cat-color, var(--macro)); box-shadow: 0 0 10px var(--cat-color, var(--macro)); }
+.chem39-group-head > span { font-family: var(--mono); font-size: 9px; color: var(--ink-faint); }
+.chem39-list { display: flex; flex-direction: column; }
+.chem39-item {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  color: var(--ink-soft);
+  font-size: 12px;
+  transition: color 150ms ease, background 150ms ease, padding 150ms ease;
+}
+.chem39-item:hover { padding-left: 12px; color: var(--ink); background: rgba(255, 255, 255, 0.035); }
+.chem39-num { font-family: var(--mono); font-size: 9px; color: var(--ink-faint); }
+.chem39-arrow { color: var(--macro); opacity: 0; transform: translateX(-4px); transition: opacity 150ms ease, transform 150ms ease; }
+.chem39-item:hover .chem39-arrow { opacity: 1; transform: none; }
+.chem39-empty { padding: 40px 0; color: var(--ink-faint); text-align: center; font-size: 12px; }
 
 /* ---------------------------------------------------------------- 筛选与实验卡片 */
 .filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 0 28px; border-bottom: 1px solid var(--line); }
@@ -507,6 +611,11 @@ a.experiment-card:focus-visible .card-art img { transform: translateY(-6px) scal
   .sector-arrow { grid-column: 3; grid-row: 1; }
   .sector-art { display: none; }
   .home-note { flex-direction: column; gap: 8px; }
+  .catalog-head { flex-direction: column; align-items: flex-start; gap: 18px; }
+  .chem39-toolbar { flex-direction: column; align-items: stretch; gap: 12px; }
+  .chem39-search { width: 100%; margin-left: 0; }
+  .chem39-groups { grid-template-columns: 1fr; }
+  .chem39 { padding-top: 52px; }
   .page-head { padding: 48px 0 32px; }
   .experiment-grid { grid-template-columns: 1fr; }
   .filter-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
