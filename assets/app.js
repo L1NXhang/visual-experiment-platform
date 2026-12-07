@@ -4,8 +4,16 @@
   const experiments = Array.isArray(window.__EXPERIMENTS__) ? window.__EXPERIMENTS__ : [];
   const app = document.getElementById("app");
   const searchInput = document.getElementById("search-input");
-  const breadcrumb = document.getElementById("breadcrumb");
-  const footerCount = document.getElementById("footer-count");
+  const lab = document.getElementById("lab");
+  const labFrame = document.getElementById("lab-frame");
+  const edge = document.getElementById("edge");
+  const rail = document.getElementById("rail");
+  const drawer = document.getElementById("drawer");
+  const menuButton = document.getElementById("rail-menu");
+  const backButton = document.getElementById("rail-back");
+  const drawerLab = document.getElementById("drawer-lab");
+  const drawerLabTitle = document.getElementById("drawer-lab-title");
+  const drawerLabOpen = document.getElementById("drawer-lab-open");
   const filters = { physics: "all", "chemistry/macro": "all", "chemistry/micro": "all" };
 
   const subjects = {
@@ -16,7 +24,6 @@
       description: "从天体运行到光、电与力学，把经典原理放进可以观察、调整和操作的三维实验。",
       accent: "var(--physics)",
       rgb: "157, 180, 255",
-      breadcrumb: "01 / PHYSICS / EXPERIMENTS",
     },
     "chemistry/macro": {
       code: "02A / CHEMISTRY · MACRO",
@@ -25,7 +32,6 @@
       description: "以真实装置、器材和操作流程为核心，观察气体制备、压强变化、燃烧与物质性质。",
       accent: "var(--macro)",
       rgb: "255, 177, 124",
-      breadcrumb: "02 / CHEMISTRY / MACRO",
     },
     "chemistry/micro": {
       code: "02B / CHEMISTRY · MICRO",
@@ -34,8 +40,13 @@
       description: "进入原子、电子云、分子结构与反应机理，观察断键成键和有机化学中的微观变化。",
       accent: "var(--micro)",
       rgb: "98, 226, 194",
-      breadcrumb: "02 / CHEMISTRY / MICRO",
     },
+  };
+
+  const sectorArt = {
+    physics: "assets/art/physics-overview.png",
+    "chemistry/macro": "assets/art/macro-overview.png",
+    "chemistry/micro": "assets/art/molecule-lab.png",
   };
 
   const escapeHTML = (value) => String(value ?? "")
@@ -71,21 +82,28 @@
 
   const statusLabel = (status) => status === "ready" ? "可运行" : "待接入";
 
+  const artHTML = (src, className) => (src
+    ? `<span class="${className}"><img src="${escapeHTML(src)}" alt="" loading="lazy" width="480" height="480"></span>`
+    : "");
+
   function cardHTML(item, index) {
     const number = String(index + 1).padStart(2, "0");
     const tags = item.tags.slice(0, 3);
     const body = `
-      <div class="card-top">
-        <span class="card-index">${escapeHTML(number)} / ${escapeHTML(item.id.split(".").at(-1).toUpperCase())}</span>
-        <span class="card-status ${item.status === "ready" ? "ready" : ""}">${statusLabel(item.status)}</span>
+      <div class="card-body">
+        <div class="card-top">
+          <span class="card-index">${escapeHTML(number)} / ${escapeHTML(item.id.split(".").at(-1).toUpperCase())}</span>
+          <span class="card-status ${item.status === "ready" ? "ready" : ""}">${statusLabel(item.status)}</span>
+        </div>
+        <h3 class="card-title">${escapeHTML(item.title)}</h3>
+        ${item.subtitle ? `<p class="card-subtitle">${escapeHTML(item.subtitle)}</p>` : ""}
+        <p class="card-description">${escapeHTML(item.description)}</p>
+        <div class="card-bottom">
+          <div class="tag-list">${tags.map((tag) => `<span class="tag">${escapeHTML(tag)}</span>`).join("")}</div>
+          <span class="card-arrow" aria-hidden="true">${item.status === "ready" ? "↗" : "＋"}</span>
+        </div>
       </div>
-      <h3 class="card-title">${escapeHTML(item.title)}</h3>
-      ${item.subtitle ? `<p class="card-subtitle">${escapeHTML(item.subtitle)}</p>` : ""}
-      <p class="card-description">${escapeHTML(item.description)}</p>
-      <div class="card-bottom">
-        <div class="tag-list">${tags.map((tag) => `<span class="tag">${escapeHTML(tag)}</span>`).join("")}</div>
-        <span class="card-arrow" aria-hidden="true">${item.status === "ready" ? "↗" : "＋"}</span>
-      </div>`;
+      ${artHTML(item.art, "card-art")}`;
 
     if (item.status === "ready" && item.entry) {
       return `<a class="experiment-card" href="#/experiment/${encodeURIComponent(item.id)}" aria-label="打开实验：${escapeHTML(item.title)}">${body}</a>`;
@@ -114,17 +132,6 @@
     </div>`;
   }
 
-  function subjectSwitchHTML(active) {
-    return `<nav class="subject-switch" aria-label="化学实验分类">
-      <a href="#/chemistry/macro" ${active === "chemistry/macro" ? 'aria-current="page"' : ""}>
-        <span>宏观实验 · 装置与操作</span><span class="switch-code">MACRO ↗</span>
-      </a>
-      <a href="#/chemistry/micro" ${active === "chemistry/micro" ? 'aria-current="page"' : ""}>
-        <span>微观实验 · 分子与机理</span><span class="switch-code">MICRO ↗</span>
-      </a>
-    </nav>`;
-  }
-
   function pageHeadHTML(route) {
     const config = subjects[route];
     return `<header class="page-head">
@@ -145,17 +152,23 @@
     const visibleItems = activeTag === "all" ? allItems : allItems.filter((item) => item.tags.includes(activeTag));
     app.innerHTML = `<div class="page-enter">
       ${pageHeadHTML(route)}
-      ${route.startsWith("chemistry/") ? subjectSwitchHTML(route) : ""}
       ${filtersHTML(route, allItems)}
       <div id="experiment-results">${gridHTML(visibleItems)}</div>
-      <p class="pending-note">“待接入”表示实验资料已登记，页面源码尚未合入当前仓库。</p>
     </div>`;
   }
 
+  function sectorRowHTML(route, number, title, english, summary) {
+    const config = subjects[route];
+    return `<a class="sector-row" href="#/${route}" style="--sector-color: ${config.accent}; --sector-rgb: ${config.rgb}">
+      <span class="sector-number">${number}</span>
+      <h2 class="sector-title">${title}<small>${english}</small></h2>
+      <p class="sector-summary">${summary}<span class="subflow">${String(countFor(route)).padStart(2, "0")} EXPERIMENTS</span></p>
+      ${artHTML(sectorArt[route], "sector-art")}
+      <span class="sector-arrow" aria-hidden="true">↗</span>
+    </a>`;
+  }
+
   function renderHome() {
-    const physicsCount = countFor("physics");
-    const macroCount = countFor("chemistry/macro");
-    const microCount = countFor("chemistry/micro");
     app.innerHTML = `<div class="page-enter">
       <section class="hero">
         <div class="hero-copy">
@@ -182,24 +195,9 @@
         <p class="section-label">SELECT A SECTOR ↓</p>
       </div>
       <div class="sector-list">
-        <a class="sector-row" href="#/physics" style="--sector-color: var(--physics); --sector-rgb: var(--physics-rgb)">
-          <span class="sector-number">01</span>
-          <h2 class="sector-title">物理<small>PHYSICS</small></h2>
-          <p class="sector-summary">经典实验直接陈列。光学、电学、力学、天体物理以标签区分，不增加多余层级。<span class="subflow">${String(physicsCount).padStart(2, "0")} EXPERIMENTS / ALL TOPICS</span></p>
-          <span class="sector-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="sector-row" href="#/chemistry/macro" style="--sector-color: var(--macro); --sector-rgb: var(--macro-rgb)">
-          <span class="sector-number">02A</span>
-          <h2 class="sector-title">化学 · 宏观<small>MACROSCOPIC</small></h2>
-          <p class="sector-summary">三维装置、实验器材、药品与操作流程。<span class="subflow">${String(macroCount).padStart(2, "0")} EXPERIMENTS / APPARATUS & OPERATIONS</span></p>
-          <span class="sector-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="sector-row" href="#/chemistry/micro" style="--sector-color: var(--micro); --sector-rgb: var(--micro-rgb)">
-          <span class="sector-number">02B</span>
-          <h2 class="sector-title">化学 · 微观<small>MICROSCOPIC</small></h2>
-          <p class="sector-summary">分子结构、电子云、有机化学与反应机理。<span class="subflow">${String(microCount).padStart(2, "0")} EXPERIMENTS / MOLECULES & MECHANISMS</span></p>
-          <span class="sector-arrow" aria-hidden="true">↗</span>
-        </a>
+        ${sectorRowHTML("physics", "01", "物理", "PHYSICS", "经典实验直接陈列。光学、电学、力学、天体物理以标签区分，不增加多余层级。")}
+        ${sectorRowHTML("chemistry/macro", "02A", "化学 · 宏观", "MACROSCOPIC", "三维装置、实验器材、药品与操作流程。")}
+        ${sectorRowHTML("chemistry/micro", "02B", "化学 · 微观", "MICROSCOPIC", "分子结构、电子云、有机化学与反应机理。")}
       </div>
       <div class="home-note">
         <span>每个实验独立目录、独立清单；新增实验不需要改动首页。</span>
@@ -228,21 +226,41 @@
     </div>`;
   }
 
+  function renderNotFound() {
+    app.innerHTML = `<div class="empty-state"><span class="empty-mark">404</span><h2>没有这个页面</h2><p><a class="frame-back" href="#/home">返回平台总览 →</a></p></div>`;
+  }
+
+  /* ------------------------------------------------------------ 实验室全屏 */
+  function enterLab(item) {
+    if (labFrame.dataset.id !== item.id) {
+      labFrame.dataset.id = item.id;
+      labFrame.src = item.entry;
+    }
+    labFrame.title = item.title;
+    lab.hidden = false;
+    document.body.dataset.mode = "lab";
+    drawerLab.hidden = false;
+    drawerLabTitle.textContent = item.title;
+    drawerLabOpen.href = item.entry;
+  }
+
+  function leaveLab() {
+    if (document.body.dataset.mode !== "lab") return;
+    document.body.dataset.mode = "browse";
+    lab.hidden = true;
+    labFrame.removeAttribute("src");
+    delete labFrame.dataset.id;
+    drawerLab.hidden = true;
+  }
+
   function renderExperiment(id) {
     const item = experiments.find((experiment) => experiment.id === id);
     if (!item || item.status !== "ready" || !item.entry) {
+      leaveLab();
       app.innerHTML = `<div class="empty-state"><span class="empty-mark">!</span><h2>实验暂不可用</h2><p>该实验尚未接入或入口文件不存在。</p></div>`;
       return;
     }
-    const backRoute = item.subject === "physics" ? "physics" : `chemistry/${item.group}`;
-    app.innerHTML = `<div class="experiment-frame-page">
-      <div class="frame-toolbar">
-        <a class="frame-back" href="#/${backRoute}">← 返回实验目录</a>
-        <h1 class="frame-title">${escapeHTML(item.title)}</h1>
-        <a class="frame-open" href="${escapeHTML(item.entry)}" target="_blank" rel="noreferrer">新窗口打开 ↗</a>
-      </div>
-      <iframe class="experiment-frame" src="${escapeHTML(item.entry)}" title="${escapeHTML(item.title)}" loading="lazy"></iframe>
-    </div>`;
+    enterLab(item);
   }
 
   function parseRoute() {
@@ -273,18 +291,7 @@
       const element = document.getElementById(`nav-count-${key.replace("/", "-")}`);
       if (element) element.textContent = String(countFor(key)).padStart(2, "0");
     });
-    footerCount.textContent = `${String(experiments.length).padStart(2, "0")} EXPERIMENTS`;
 
-    const labels = {
-      home: "INDEX / OVERVIEW",
-      physics: subjects.physics.breadcrumb,
-      "chemistry/macro": subjects["chemistry/macro"].breadcrumb,
-      "chemistry/micro": subjects["chemistry/micro"].breadcrumb,
-      search: "INDEX / SEARCH",
-      experiment: "INDEX / EXPERIMENT",
-      "not-found": "404 / NOT FOUND",
-    };
-    breadcrumb.textContent = labels[route.name] || labels.home;
     document.title = route.name.startsWith("chemistry/")
       ? `${subjects[route.name].title} · Visual Experiment Platform`
       : route.name === "physics"
@@ -292,7 +299,21 @@
         : "Visual Experiment Platform · 可视化实验库";
   }
 
+  /* ------------------------------------------------------------ 路由与返回 */
   let previousRoute = "";
+
+  function parentHash() {
+    const route = parseRoute();
+    if (route.name === "experiment") {
+      const item = experiments.find((experiment) => experiment.id === route.id);
+      if (item) return item.subject === "physics" ? "#/physics" : `#/chemistry/${item.group}`;
+    }
+    return "#/home";
+  }
+
+  function goBack() {
+    location.hash = parentHash();
+  }
 
   function render() {
     const route = parseRoute();
@@ -303,17 +324,82 @@
     setAccent(route.name);
     updateChrome(route);
 
+    if (route.name === "experiment") {
+      renderExperiment(route.id);
+      return;
+    }
+
+    leaveLab();
     if (route.name === "home") renderHome();
     else if (route.name === "physics" || route.name.startsWith("chemistry/")) renderCollection(route.name);
     else if (route.name === "search") {
       searchInput.value = route.query;
       renderSearch(route.query);
-    } else if (route.name === "experiment") renderExperiment(route.id);
-    else {
-      app.innerHTML = `<div class="empty-state"><span class="empty-mark">404</span><h2>没有这个页面</h2><p><a class="frame-back" href="#/home">返回平台总览 →</a></p></div>`;
-    }
+    } else renderNotFound();
   }
 
+  /* ------------------------------------------------------------ 左边缘呼出条 */
+  let closeTimer = 0;
+
+  function openRail() {
+    window.clearTimeout(closeTimer);
+    document.body.classList.add("rail-open");
+  }
+
+  function closeAll() {
+    window.clearTimeout(closeTimer);
+    document.body.classList.remove("rail-open", "drawer-open");
+    menuButton.setAttribute("aria-expanded", "false");
+  }
+
+  function closeSoon() {
+    window.clearTimeout(closeTimer);
+    closeTimer = window.setTimeout(closeAll, 280);
+  }
+
+  document.addEventListener("pointermove", (event) => {
+    if (event.clientX <= 26) openRail();
+  });
+  rail.addEventListener("pointerenter", openRail);
+  rail.addEventListener("pointerleave", closeSoon);
+  drawer.addEventListener("pointerenter", () => window.clearTimeout(closeTimer));
+  drawer.addEventListener("pointerleave", closeSoon);
+
+  menuButton.addEventListener("pointerenter", () => {
+    openRail();
+    document.body.classList.add("drawer-open");
+    menuButton.setAttribute("aria-expanded", "true");
+  });
+  menuButton.addEventListener("click", () => {
+    const open = document.body.classList.toggle("drawer-open");
+    menuButton.setAttribute("aria-expanded", String(open));
+  });
+  backButton.addEventListener("click", goBack);
+  edge.addEventListener("click", () => {
+    document.body.classList.toggle("rail-open");
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    if (rail.contains(event.target) || drawer.contains(event.target) || event.target === edge) return;
+    closeAll();
+  });
+  drawer.addEventListener("click", (event) => {
+    if (event.target.closest("a")) closeAll();
+  });
+
+  labFrame.addEventListener("load", () => {
+    try {
+      const frameDocument = labFrame.contentWindow && labFrame.contentWindow.document;
+      if (!frameDocument) return;
+      frameDocument.addEventListener("pointermove", (event) => {
+        if (event.clientX <= 26) openRail();
+      });
+    } catch {
+      // 跨源嵌入时无法监听，忽略即可。
+    }
+  });
+
+  /* ------------------------------------------------------------ 筛选与搜索 */
   app.addEventListener("click", (event) => {
     const button = event.target.closest("[data-filter-tag]");
     if (!button) return;
@@ -338,14 +424,16 @@
   });
 
   document.addEventListener("keydown", (event) => {
+    const inField = event.target instanceof HTMLElement
+      && event.target.closest("input, textarea, select, [contenteditable]");
     if (event.key === "/" && document.activeElement !== searchInput && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      const target = event.target;
-      if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable]")) return;
+      if (inField) return;
       event.preventDefault();
       searchInput.focus();
     }
-    if (event.key === "Escape" && document.activeElement === searchInput) {
-      searchInput.blur();
+    if (event.key === "Escape") {
+      if (document.activeElement === searchInput) searchInput.blur();
+      else closeAll();
     }
   });
 
