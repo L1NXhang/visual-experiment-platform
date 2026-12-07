@@ -121,6 +121,17 @@ for (const { directory, manifestPath } of manifests) {
     fail(manifestPath, `status 为 ready，但入口文件不存在：${entry}`);
   }
 
+  let art = null;
+  if (data.art !== undefined) {
+    if (typeof data.art !== "string" || data.art.startsWith("/") || data.art.includes("..")) {
+      fail(manifestPath, "art 必须是仓库内的相对路径，例如 assets/art/solar-system.png");
+    } else if (!(await exists(path.resolve(root, data.art)))) {
+      fail(manifestPath, `art 指向的文件不存在：${data.art}`);
+    } else {
+      art = data.art;
+    }
+  }
+
   experiments.push({
     id: data.id,
     title: data.title,
@@ -130,6 +141,7 @@ for (const { directory, manifestPath } of manifests) {
     tags: [...new Set(data.tags ?? [])],
     description: data.description,
     status: data.status,
+    art,
     order: data.order ?? 999,
     directory: relativeDirectory,
     entry: data.status === "ready" ? `${relativeDirectory}/${entry}` : null,
