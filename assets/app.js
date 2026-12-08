@@ -21,6 +21,10 @@
   const holoCatalog = window.__HOLO_CATALOG__ || { categories: [], experiments: [] };
   const experimentArt = window.__EXPERIMENT_ART__?.items || {};
   const holoLaunch = (id) => `#/experiment/physics.holo-phys-lab${id ? `?exp=${encodeURIComponent(id)}` : ""}`;
+  // 旧的 39 合集深链：#/experiment/chemistry.macro.chem-virtual-lab?exp=<slug>
+  // 现在每个实验都是独立路由，自动跳转。
+  const legacyChemSlugs = new Map();
+  chem39.experiments.forEach((item) => legacyChemSlugs.set(item.slug, `chemistry.macro.${item.slug}`));
   const moleculeRoutes = {
     "chemistry/inorganic": "chemistry.micro.molecule-lab",
     "chemistry/organic": "chemistry.micro.organic-chemistry",
@@ -77,7 +81,7 @@
   };
 
   const subjects = {
-    physics: {
+    "physics": {
       code: "01 / PHYSICS WORLD",
       title: "物理世界",
       english: "PHYSICS",
@@ -86,11 +90,11 @@
       description: "从星河运转到毫末之微，从经典装置到近代物理。观察力、光、电、热如何在同一条自然法则下彼此相连。",
       accent: "var(--physics)",
       rgb: "201, 196, 184",
-      statValue: 36,
+      statValue: 45,
       statLabel: "EXPERIMENT ENTRIES",
       art: "assets/art/solar-system.png",
     },
-    chemistry: {
+    "chemistry": {
       code: "02 / CHEMISTRY WORLD",
       title: "化学世界",
       english: "CHEMISTRY",
@@ -99,7 +103,7 @@
       description: "观瓶中万象之变，探原子离合之因。由宏观反应装置走入分子、电子云与有机结构，看见物质变化的表里。",
       accent: "var(--macro)",
       rgb: "195, 154, 103",
-      statValue: 7,
+      statValue: 45,
       statLabel: "EXPERIMENT ENTRIES",
       art: "assets/art/molecule-lab.png",
     },
@@ -121,7 +125,7 @@
       title: "天体物理实验室",
       english: "ASTRO PHYSICS",
       verse: "星轨循道，寰宇可观",
-      description: "结合高中万有引力与天体运动知识，拓展太阳系行星、卫星、开普勒轨道与宇宙速度；另含 9 个引力模型，可观察卫星变轨、双星与三星系统。",
+      description: "9 个高中引力模型与太阳系全景，可观察卫星变轨、双星、三星与行星运动；另设知识导览。",
       accent: "var(--physics)",
       rgb: "201, 196, 184",
       statValue: 9,
@@ -134,12 +138,12 @@
       title: "中学物理实验室",
       english: "MIDDLE SCHOOL PHYSICS",
       verse: "动静相因，力运其常；光行有径，振而成声",
-      description: "34 个按中学课程组织的装置实验，覆盖力学、电磁学、光学、热学、声学与近代物理。",
+      description: "43 个按中学课程组织的装置实验，覆盖力学、电磁学、光学、热学、声学、近代物理与电路搭建。",
       accent: "var(--physics)",
       rgb: "201, 196, 184",
-      statValue: 34,
+      statValue: 43,
       statLabel: "SCHOOL EXPERIMENTS",
-      homeCount: 34,
+      homeCount: 43,
       art: "assets/art/student-mechanics.png",
     },
     "chemistry/macro": {
@@ -147,9 +151,12 @@
       title: "中学化学实验室",
       english: "SCHOOL CHEMISTRY",
       verse: "物遇而变，化演其形",
-      description: "以真实装置、器材和操作流程为核心，观察气体制备、压强变化、燃烧与物质性质，并收录 39 个完整实验目录。",
+      description: "43 个可独立进入的三维化学实验，覆盖气体制备、燃烧、溶液、离子检验、电化学、有机化学与反应原理；另有无机与有机分子实验室。",
       accent: "var(--macro)",
       rgb: "195, 154, 103",
+      statValue: 43,
+      statLabel: "SCHOOL EXPERIMENTS",
+      homeCount: 43,
       art: "assets/art/macro-overview.png",
     },
     "chemistry/micro": {
@@ -232,9 +239,10 @@
   const statusLabel = (status) => status === "ready" ? "可运行" : "待接入";
 
   const artHTML = (src, className, route = "", item = null) => {
-    const realArt = item && experimentArt[item.id];
-    if (realArt?.file) {
-      return `<span class="${className} real-experiment-art"><img src="${escapeHTML(realArt.file)}" alt="${escapeHTML(item.title)}器材示意" loading="lazy" width="640" height="640"></span>`;
+    const realArt = item && experimentArt[item.artKey || item.id];
+    const artFile = realArt?.file || (item?.artCover ? src : "");
+    if (artFile) {
+      return `<span class="${className} real-experiment-art"><img src="${escapeHTML(artFile)}" alt="${escapeHTML(item.title)}实验画面" loading="lazy" width="640" height="640"></span>`;
     }
     if (src === "assets/art/solar-system.png") {
       return `<span class="${className} astro-visual-art"><canvas data-astro-visual="solar" role="img" aria-label="行星、卫星与轨道运动示意"></canvas></span>`;
@@ -242,7 +250,7 @@
     if (route === "physics/general" || src === "assets/art/student-mechanics.png") {
       return `<span class="${className} astro-visual-art"><canvas data-astro-visual="pendulum" role="img" aria-label="摆动的双摆与阴影示意"></canvas></span>`;
     }
-    if (src === "assets/art/holo-phys-lab.png") {
+    if (src === "assets/art/holo-phys-lab.png" && (!item || item.id === "physics.holo-phys-lab")) {
       return `<span class="${className} chaos-pendulum-art"><canvas data-chaos-pendulum role="img" aria-label="混沌双摆与初值敏感轨迹"></canvas><small>CHAOS / 双摆初值敏感示意</small></span>`;
     }
     return src
@@ -250,13 +258,17 @@
       : "";
   };
 
-  function cardHTML(item, index) {
-    const number = String(index + 1).padStart(2, "0");
-    const tags = item.tags.slice(0, 3);
+  function cardHTML(item, index, options = {}) {
+    const inferredNo = item.id.split(".").pop().match(/^(?:student-)?(\d{2})-/)?.[1];
+    const number = String(options.no ?? item.no ?? inferredNo ?? index + 1).padStart(2, "0");
+    const tags = (item.tags || []).slice(0, 3);
+    const kicker = options.kicker || item.kicker || item.id.split(".").at(-1).toUpperCase();
+    const href = options.href || item.href || `#/experiment/${encodeURIComponent(item.id)}`;
+    const external = options.external ?? item.external ?? false;
     const body = `
       <div class="card-body">
         <div class="card-top">
-          <span class="card-index">${escapeHTML(number)} / ${escapeHTML(item.id.split(".").at(-1).toUpperCase())}</span>
+          <span class="card-index">${escapeHTML(number)} / ${escapeHTML(kicker)}</span>
           <span class="card-status ${item.status === "ready" ? "ready" : ""}">${statusLabel(item.status)}</span>
         </div>
         <h3 class="card-title">${escapeHTML(item.title)}</h3>
@@ -272,8 +284,8 @@
         ${item.status === "ready" ? '<span class="access-word" aria-hidden="true">Access</span>' : ""}
       </div>`;
 
-    if (item.status === "ready" && item.entry) {
-      return `<a class="experiment-card" href="#/experiment/${encodeURIComponent(item.id)}" aria-label="打开实验：${escapeHTML(item.title)}">${body}</a>`;
+    if (item.status === "ready" && (item.entry || item.href)) {
+      return `<a class="experiment-card" href="${escapeHTML(href)}" aria-label="打开实验：${escapeHTML(item.title)}"${external ? ' target="_blank" rel="noreferrer"' : ""}>${body}</a>`;
     }
     return `<article class="experiment-card" aria-label="${escapeHTML(item.title)}，${statusLabel(item.status)}">${body}</article>`;
   }
@@ -289,8 +301,8 @@
     return `<div class="experiment-grid">${items.map(cardHTML).join("")}</div>`;
   }
 
-  function filtersHTML(route, items) {
-    const tags = [...new Set(items.flatMap((item) => item.tags))].sort((a, b) => a.localeCompare(b, "zh-CN"));
+  function filtersHTML(route, items, orderedTags = null) {
+    const tags = orderedTags || [...new Set(items.flatMap((item) => item.tags))].sort((a, b) => a.localeCompare(b, "zh-CN"));
     const active = filters[route] || "all";
     const visibleCount = active === "all" ? items.length : items.filter((item) => item.tags.includes(active)).length;
     return `<div class="filter-bar" aria-label="按标签筛选">
@@ -313,10 +325,6 @@
           <span>独立模块 / 静态页面接入</span>
           <span>浏览器运行</span>
         </div>
-        ${route === "physics/holo" ? `<div class="holo-head-actions">
-          <a class="button button-primary" href="${holoLaunch("chaos")}">从混沌双摆开始 <span>↗</span></a>
-          <button class="button" type="button" data-scroll-target="holo-stations">查看全部 42 站 <span>↓</span></button>
-        </div>` : ""}
       </div>
       ${config.art ? `<figure class="lab-head-art">${artHTML(config.art, "lab-head-art-inner", route)}${route === "physics/holo" ? "<figcaption>从确定性方程，看见不可预测的轨迹</figcaption>" : route === "physics/astro" ? "<figcaption>从万有引力，到行星与卫星的运行</figcaption>" : ""}</figure>` : ""}
     </header>`;
@@ -495,31 +503,61 @@
     </section>`;
   }
 
+  function collectionItems(route) {
+    if (route === "physics/holo") {
+      const categoryName = new Map(holoCatalog.categories.map((cat) => [cat.id, cat.name]));
+      return holoCatalog.experiments.map((station) => ({
+        id: `holo.${station.id}`,
+        no: station.no,
+        kicker: `HOLO · ${station.id.toUpperCase()}`,
+        title: station.name,
+        subtitle: station.en,
+        description: `${station.tagline || station.en}。可调节参数、观察实时曲线与读数，并阅读原理说明。`,
+        tags: [categoryName.get(station.category) || "全息物理"],
+        status: "ready",
+        href: holoLaunch(station.id),
+        art: `assets/holo-thumbs/${station.id}.webp`,
+        artCover: true,
+      }));
+    }
+    const items = byRoute(route).slice();
+    if (route === "chemistry/macro") {
+      const schoolNo = (item) => Number(item.id.split(".").pop().match(/^(\d{2})-/)?.[1] || 0);
+      return items.map((item) => schoolNo(item) ? item : {
+        ...item,
+        tags: [...new Set([...item.tags, "拓展实验"])],
+      }).sort((a, b) => {
+        const na = schoolNo(a), nb = schoolNo(b);
+        if (na && nb) return na - nb;
+        if (na !== nb) return na ? -1 : 1;
+        return (a.order ?? 999) - (b.order ?? 999);
+      });
+    }
+    return items.sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+  }
+
+  function collectionFilterTags(route, items) {
+    if (route === "chemistry/macro") {
+      return [...chem39.categories.map((category) => category.name), "拓展实验"];
+    }
+    if (route === "physics/holo") return holoCatalog.categories.map((category) => category.name);
+    return null;
+  }
+
   function renderCollection(route) {
-    const allItems = byRoute(route);
+    const allItems = collectionItems(route);
     const activeTag = filters[route] || "all";
-    const isMacro = route === "chemistry/macro";
-    const collection39 = isMacro
-      ? allItems.find((item) => item.id === "chemistry.macro.chem-virtual-lab")
-      : null;
-    const standaloneItems = collection39 ? allItems.filter((item) => item !== collection39) : allItems;
-    const sourceItems = collection39 ? standaloneItems : allItems;
     const visibleItems = activeTag === "all"
-      ? sourceItems
-      : sourceItems.filter((item) => item.tags.includes(activeTag));
+      ? allItems
+      : allItems.filter((item) => item.tags.includes(activeTag));
     app.innerHTML = `<div class="page-enter">
       ${pageHeadHTML(route)}
-      ${groupNavHTML(route)}
-      ${filtersHTML(route, sourceItems)}
-      <div id="experiment-results">${gridHTML(visibleItems)}</div>
-      ${route === "physics/holo" ? holoGuideHTML() : ""}
+      ${filtersHTML(route, allItems, collectionFilterTags(route, allItems))}
+      <div id="experiment-results">${visibleItems.length ? `<div class="experiment-grid${route === "physics/holo" ? " holo-card-grid" : ""}">${visibleItems.map(cardHTML).join("")}</div>` : gridHTML([])}</div>
       ${route === "physics/astro" ? astroGuideHTML() : ""}
-      ${collection39 ? chem39HTML(collection39) : ""}
     </div>`;
-    if (route === "physics/holo") {
-      const categoryByTag = { 力学: "mechanics", 电磁学: "electromagnetism", 光学: "optics", 热学: "thermo", 相对论: "relativity", 原子与核: "atomic" };
-      applyHoloStationFilter(categoryByTag[activeTag] || "all", "");
-    }
+    const count = document.getElementById("filter-count");
+    if (count && route === "physics/holo") count.textContent = `${visibleItems.length} ${unit}`;
   }
 
   function chem39HTML(collection) {
@@ -914,9 +952,7 @@
 
   function labPortalHTML(route, number, summary) {
     const config = subjects[route];
-    const metric = route === "chemistry/macro"
-      ? "05 MODULES + 39 EXPERIMENTS"
-      : `${String(config.homeCount ?? countFor(route)).padStart(2, "0")} ${config.statLabel || (moleculeRoutes[route] ? "MOLECULAR LAB" : "EXPERIMENTS")}`;
+    const metric = `${String(config.homeCount ?? countFor(route)).padStart(2, "0")} ${config.statLabel || (moleculeRoutes[route] ? "MOLECULAR LAB" : "EXPERIMENTS")}`;
     const href = route === "chemistry/micro"
       ? "#/chemistry/inorganic"
       : moleculeRoutes[route]
@@ -954,12 +990,12 @@
       ? [
           ["physics/astro", "01A", "太阳系全景与 9 个引力、轨道、双星和三星模型。"],
           ["physics/holo", "01B", "42 个经典装置实验站，覆盖力学、电磁学、光学、近代物理与相对论。"],
-          ["physics/general", "01C", "34 个中学课程实验，按力学、电学、光学、热学、声学与近代物理组织。"],
+          ["physics/general", "01C", "43 个中学课程实验，按力学、电学、光学、热学、声学、近代物理与电路组织。"],
         ]
       : [
           ["chemistry/micro", "02A", "从元素、电子云与球棍模型出发，探索无机分子结构、成键与反应网络。"],
           ["chemistry/organic", "02B", "进入有机分子库，观察烷烃、烯烃、芳香烃、官能团与有机反应机理。"],
-          ["chemistry/macro", "02C", "气体制备、燃烧、胶体与离子检验，并完整收录 39 个三维化学实验。"],
+          ["chemistry/macro", "02C", "43 个可独立进入的三维化学实验，覆盖气体制备、燃烧、溶液、检验、电化学与有机化学。"],
         ];
     app.innerHTML = `<div class="page-enter world-page" style="--world-accent:${config.accent};--world-rgb:${config.rgb}">
       <section class="world-hero">
@@ -971,7 +1007,7 @@
           <p class="page-description">${escapeHTML(config.description)}</p>
           <div class="page-meta">
             <span><strong>${String(countFor(route)).padStart(2, "0")}</strong> EXPERIMENT ENTRIES</span>
-            <span>${isPhysics ? "42 STATIONS / 09 GRAVITY MODELS" : "39 CATALOG EXPERIMENTS / 02 MOLECULAR LABS"}</span>
+            <span>${isPhysics ? "42 STATIONS / 09 GRAVITY MODELS" : "43 SCHOOL EXPERIMENTS / 02 MOLECULAR LABS"}</span>
           </div>
         </div>
         <div class="world-hero-sigil" aria-hidden="true">${sigilHTML(route)}</div>
@@ -998,12 +1034,31 @@
   function renderSearch(query) {
     const normalized = query.trim().toLocaleLowerCase("zh-CN");
     const terms = normalized.split(/\s+/).filter(Boolean);
-    const results = terms.length ? experiments.filter((item) => {
+    const registryResults = terms.length ? experiments.filter((item) => {
       const haystack = [item.title, item.subtitle, item.description, item.id, ...item.tags]
         .join(" ")
         .toLocaleLowerCase("zh-CN");
       return terms.every((term) => haystack.includes(term));
     }) : [];
+    const holoResults = terms.length ? holoCatalog.experiments.flatMap((station) => {
+      const haystack = [station.name, station.en, station.tagline, station.id].join(" ").toLocaleLowerCase("zh-CN");
+      if (!terms.every((term) => haystack.includes(term))) return [];
+      const categoryName = holoCatalog.categories.find((cat) => cat.id === station.category)?.name || "全息物理";
+      return [{
+        id: `holo.${station.id}`,
+        no: station.no,
+        kicker: `HOLO · ${station.id.toUpperCase()}`,
+        title: station.name,
+        subtitle: station.en,
+        description: station.tagline,
+        tags: [categoryName],
+        status: "ready",
+        href: holoLaunch(station.id),
+        art: `assets/holo-thumbs/${station.id}.webp`,
+        artCover: true,
+      }];
+    }) : [];
+    const results = [...holoResults, ...registryResults];
 
     app.innerHTML = `<div class="page-enter">
       <header class="search-head">
@@ -1211,6 +1266,16 @@
       history.replaceState(null, "", `#/experiment/${moleculeId}?from=${encodeURIComponent(route.name)}`);
       route = { name: "experiment", id: moleculeId, exp: "", from: route.name };
     }
+    if (route.name === "experiment" && route.id === "chemistry.macro.chem-virtual-lab") {
+      const replacement = legacyChemSlugs.get(route.exp);
+      if (replacement) {
+        location.replace(`#/experiment/${encodeURIComponent(replacement)}`);
+        route = { ...route, id: replacement, exp: "" };
+      } else {
+        location.replace("#/chemistry/macro");
+        return;
+      }
+    }
     if (route.name === "experiment" && legacyExperimentRoutes[route.id]) {
       const replacement = legacyExperimentRoutes[route.id];
       location.replace(`#/experiment/${encodeURIComponent(replacement)}`);
@@ -1397,20 +1462,18 @@
     if (!filters[route.name]) return;
     const tag = button.dataset.filterTag;
     filters[route.name] = tag;
-    const allItems = byRoute(route.name);
-    const collection = route.name === "chemistry/macro"
-      ? allItems.find((item) => item.id === "chemistry.macro.chem-virtual-lab")
-      : null;
-    const sourceItems = collection ? allItems.filter((item) => item !== collection) : allItems;
-    const visibleItems = tag === "all" ? sourceItems : sourceItems.filter((item) => item.tags.includes(tag));
+    const allItems = collectionItems(route.name);
+    const visibleItems = tag === "all" ? allItems : allItems.filter((item) => item.tags.includes(tag));
     app.querySelectorAll("[data-filter-tag]").forEach((chip) => {
       chip.setAttribute("aria-pressed", String(chip === button));
     });
-    document.getElementById("experiment-results").innerHTML = gridHTML(visibleItems);
-    document.getElementById("filter-count").textContent = `${visibleItems.length} EXPERIMENTS`;
-    if (route.name === "physics/holo") {
-      const categoryByTag = { 力学: "mechanics", 电磁学: "electromagnetism", 光学: "optics", 热学: "thermo", 相对论: "relativity", 原子与核: "atomic" };
-      applyHoloStationFilter(categoryByTag[tag] || "all", "");
+    document.getElementById("experiment-results").innerHTML = visibleItems.length
+      ? `<div class="experiment-grid${route.name === "physics/holo" ? " holo-card-grid" : ""}">${visibleItems.map(cardHTML).join("")}</div>`
+      : gridHTML([]);
+    const unit = route.name === "physics/holo" ? "STATIONS" : "EXPERIMENTS";
+    document.getElementById("filter-count").textContent = `${visibleItems.length} ${unit}`;
+    if (route.name === "physics/holo" || window.innerWidth <= 760) {
+      document.getElementById("experiment-results").scrollIntoView({ behavior: "smooth", block: "start" });
     }
   });
 

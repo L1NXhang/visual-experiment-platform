@@ -17,16 +17,16 @@
   </script>
   <title>Visual Experiment Platform · 可视化实验库</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307080a'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23c3b08a'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' fill='none' stroke='%23c3b08a' stroke-width='1.3'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' fill='none' stroke='%23c3b08a' stroke-opacity='.55' stroke-width='1.3' transform='rotate(60 16 16)'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./assets/styles.css?v=20261208f">
-  <link rel="stylesheet" href="./assets/light-theme.css?v=20261208f">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261208g">
+  <link rel="stylesheet" href="./assets/light-theme.css?v=20261208g">
   <link rel="stylesheet" href="./assets/agent.css?v=20261208f">
-  <script src="./assets/experiments.js" defer></script>
-  <script src="./assets/experiment-art/manifest.js?v=20261208d" defer></script>
-  <script src="./assets/holo-catalog.js" defer></script>
+  <script src="./assets/experiments.js?v=20261208g" defer></script>
+  <script src="./assets/experiment-art/manifest.js?v=20261208g" defer></script>
+  <script src="./assets/holo-catalog.js?v=20261208g" defer></script>
   <script src="./assets/chaos-pendulum.js?v=20261208d" defer></script>
   <script src="./assets/astro-pendulum.js?v=20261208d" defer></script>
-  <script src="./assets/chem39.js" defer></script>
-  <script src="./assets/app.js?v=20261208f" defer></script>
+  <script src="./assets/chem39.js?v=20261208g" defer></script>
+  <script src="./assets/app.js?v=20261208g" defer></script>
   <script src="./assets/agent.js?v=20261208f" defer></script>
 </head>
 <body data-mode="browse">
@@ -109,17 +109,17 @@
           <a class="nav-link" href="#/physics/astro" data-route="physics/astro">
             <span class="nav-glyph">A</span>
             <span>天体物理实验室</span>
-            <span class="nav-count" id="nav-count-physics-astro">01</span>
+            <span class="nav-count" id="nav-count-physics-astro">09</span>
           </a>
           <a class="nav-link" href="#/physics/holo" data-route="physics/holo">
             <span class="nav-glyph">H</span>
             <span>全息物理实验室</span>
-            <span class="nav-count" id="nav-count-physics-holo">01</span>
+            <span class="nav-count" id="nav-count-physics-holo">42</span>
           </a>
           <a class="nav-link" href="#/physics/general" data-route="physics/general">
             <span class="nav-glyph">G</span>
             <span>中学物理实验室</span>
-            <span class="nav-count" id="nav-count-physics-general">34</span>
+            <span class="nav-count" id="nav-count-physics-general">43</span>
           </a>
         </div>
       </section>
@@ -144,7 +144,7 @@
           <a class="nav-link" href="#/chemistry/macro" data-route="chemistry/macro">
             <span class="nav-glyph">C</span>
             <span>中学化学实验室</span>
-            <span class="nav-count" id="nav-count-chemistry-macro">05</span>
+            <span class="nav-count" id="nav-count-chemistry-macro">43</span>
           </a>
         </div>
       </section>
@@ -159,18 +159,12 @@
 
   <div class="shell" id="shell">
     <header class="topbar">
-      <nav class="subject-tabs" aria-label="学科切换">
-        <a href="#/home" data-route="home">总览</a>
-        <a href="#/physics" data-route="physics">物理世界</a>
-        <a href="#/chemistry" data-route="chemistry">化学世界</a>
-        <span class="tabs-divider tabs-divider-physics" aria-hidden="true"></span>
-        <a href="#/physics/astro" data-route="physics/astro">天体</a>
+      <nav class="subject-tabs" aria-label="主导航">
+        <a href="#/home" data-route="home">首页</a>
+        <a href="#/physics/general" data-route="physics/general">物理</a>
+        <a href="#/chemistry/macro" data-route="chemistry/macro">化学</a>
         <a href="#/physics/holo" data-route="physics/holo">全息</a>
-        <a href="#/physics/general" data-route="physics/general">中学物理</a>
-        <span class="tabs-divider tabs-divider-chem" aria-hidden="true"></span>
-        <a href="#/chemistry/inorganic" data-route="chemistry/inorganic">无机</a>
-        <a href="#/chemistry/organic" data-route="chemistry/organic">有机</a>
-        <a href="#/chemistry/macro" data-route="chemistry/macro">中学化学</a>
+        <a href="#/physics/astro" data-route="physics/astro">天体</a>
       </nav>
       <label class="search-field">
         <span class="search-icon" aria-hidden="true">⌕</span>
