@@ -555,6 +555,15 @@ class APIHandler(BaseHTTPRequestHandler):
         user = self._require_user()
         self._send_json(200, {"user": public_user(user)})
 
+    def _handle_session(self) -> None:
+        """Guest-friendly probe: always 200 so page loads stay console-clean."""
+        self._rate("/api/auth/session", 240)
+        user = self._current_user()
+        self._send_json(200, {
+            "user": public_user(user) if user is not None else None,
+            "authenticated": user is not None,
+        })
+
     def _handle_progress_get(self) -> None:
         self._rate("/api/progress", 240)
         user = self._require_user()
@@ -842,6 +851,9 @@ class APIHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/auth/me" and method == "GET":
             self._handle_me()
+            return
+        if path == "/api/auth/session" and method == "GET":
+            self._handle_session()
             return
         if path == "/api/progress":
             if method == "GET":

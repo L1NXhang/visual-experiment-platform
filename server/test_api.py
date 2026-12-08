@@ -139,6 +139,23 @@ class APITestCase(unittest.TestCase):
         status, _data, _ = self.client.request("GET", "/api/auth/me")
         self.assertEqual(status, 401)
 
+    def test_session_probe_is_guest_friendly(self):
+        status, data, _ = self.client.request("GET", "/api/auth/session")
+        self.assertEqual(status, 200, data)
+        self.assertIsNone(data["user"])
+        self.assertFalse(data["authenticated"])
+
+        user, _ = self.register()
+        status, data, _ = self.client.request("GET", "/api/auth/session")
+        self.assertEqual(status, 200, data)
+        self.assertEqual(data["user"]["username"], user["username"])
+        self.assertTrue(data["authenticated"])
+
+        self.client.request("POST", "/api/auth/logout", {})
+        status, data, _ = self.client.request("GET", "/api/auth/session")
+        self.assertEqual(status, 200, data)
+        self.assertIsNone(data["user"])
+
     def test_duplicate_username_and_case_sensitive_account(self):
         user, _ = self.register()
         other = APIClient(self.port)
