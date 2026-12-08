@@ -6,10 +6,12 @@
   "description": "物理与化学可视化实验平台",
   "scripts": {
     "build:registry": "node scripts/build-registry.mjs",
+    "build:holo-catalog": "node scripts/build-holo-catalog.mjs",
+    "check:experiment-art": "node scripts/capture-experiment-art.mjs --check",
     "build:chem39": "node scripts/build-chem39.mjs",
     "build:lab-theme": "node scripts/inject-lab-theme.mjs",
     "build:experiments": "node sources/build-experiments.mjs",
-    "check": "node scripts/build-registry.mjs --check && node scripts/build-chem39.mjs --check && node scripts/inject-lab-theme.mjs --check && node --check assets/app.js",
+    "check": "node scripts/build-registry.mjs --check && node scripts/build-holo-catalog.mjs --check && node scripts/capture-experiment-art.mjs --check && node scripts/build-chem39.mjs --check && node scripts/inject-lab-theme.mjs --check && node --check assets/app.js",
     "serve": "python3 -m http.server 4173"
   },
   "engines": {

@@ -9,12 +9,26 @@
   var scriptHref = scriptSrc || "";
   var watchedFrames = new WeakSet();
 
+  function currentTheme() {
+    try {
+      return new URLSearchParams(location.search).get("vep-theme") ||
+        localStorage.getItem("vep.theme") || "dark";
+    } catch (error) { return "dark"; }
+  }
+
+  function applyTheme(doc, theme) {
+    if (!doc || !doc.documentElement) return;
+    doc.documentElement.setAttribute("data-vep-theme", "on");
+    doc.documentElement.setAttribute("data-vep-color", theme === "light" ? "light" : "dark");
+    doc.documentElement.style.colorScheme = theme === "light" ? "light" : "dark";
+  }
+
   // 39 合集使用 srcdoc 再嵌一层实验；载入后把同一主题与边缘脚本注入进去。
   function themeFrame(frame) {
     try {
       var doc = frame.contentDocument;
       if (!doc || !doc.documentElement) return;
-      doc.documentElement.setAttribute("data-vep-theme", "on");
+      applyTheme(doc, currentTheme());
       if (themeHref && !doc.getElementById("vep-lab-theme")) {
         var link = doc.createElement("link");
         link.id = "vep-lab-theme";
@@ -78,4 +92,16 @@
   }, { passive: true });
 
   document.addEventListener("pointerleave", function () { post(false); });
+
+  window.addEventListener("message", function (event) {
+    var data = event.data;
+    if (!data || data.source !== "vep-theme" || data.type !== "change") return;
+    var theme = data.theme === "light" ? "light" : "dark";
+    applyTheme(document, theme);
+    try { localStorage.setItem("vep.theme", theme); } catch (error) {}
+    scanFrames(document);
+    document.querySelectorAll("iframe").forEach(themeFrame);
+  });
+
+  applyTheme(document, currentTheme());
 })();

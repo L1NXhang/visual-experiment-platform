@@ -40,8 +40,9 @@ for (const file of files) {
   }
 })();
 </script>
-<link id="vep-lab-theme" rel="stylesheet" href="${relativeCss}?v=20261208a">
-<script id="vep-lab-theme-js" src="${relativeCss.replace(/\.css$/, ".js")}?v=20261208a" defer></script>
+<link id="vep-lab-theme" rel="stylesheet" href="${relativeCss}?v=20261208d">
+<link id="vep-light-theme" rel="stylesheet" href="${relativeCss.replace(/lab-theme\.css$/, "light-theme.css")}?v=20261208d">
+<script id="vep-lab-theme-js" src="${relativeCss.replace(/\.css$/, ".js")}?v=20261208d" defer></script>
 ${END}`;
 
   let html = await readFile(file, "utf8");

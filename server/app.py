@@ -1,0 +1,980 @@
+#!/usr/bin/env python3
+"""VEP same-origin JSON API (Python standard library + SQLite).
+
+Run directly: python3 server/app.py
+Environment: see vep-agent.env.example.  Only loopback is exposed by default;
+nginx should terminate TLS and proxy /api/ to this process.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import hmac
+import ipaddress
+import json
+import math
+import os
+import re
+import secrets
+import sqlite3
+import threading
+import time
+import urllib.parse
+from collections import defaultdict, deque
+from datetime import datetime, timezone
+from http.cookies import SimpleCookie
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any, Optional
+
+try:  # Direct execution: python3 server/app.py
+    import agent
+    from db import Database
+    from knowledge import KnowledgeBase
+except ImportError:  # Package execution: python3 -m server.app
+    from . import agent
+    from .db import Database
+    from .knowledge import KnowledgeBase
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_DB = Path(__file__).resolve().parent / "data" / "vep.db"
+MAX_BODY = 1024 * 1024
+PBKDF2_ITERATIONS = 210_000
+SESSION_SECONDS = 7 * 24 * 3600
+USERNAME_RE = re.compile(r"^[A-Za-z0-9_\u4e00-\u9fff]{3,32}$")
+STATUSES = {"not_started", "in_progress", "completed", "visited"}
+STATUS_ALIASES = {
+    "not-started": "not_started", "unstarted": "not_started", "new": "not_started",
+    "in-progress": "in_progress", "studying": "in_progress", "started": "in_progress",
+    "done": "completed", "complete": "completed", "finished": "completed",
+    "viewed": "visited",
+}
+COOKIE_NAME = "vep_session"
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def hash_password(password: str, salt_hex: str) -> str:
+    return hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), bytes.fromhex(salt_hex), PBKDF2_ITERATIONS
+    ).hex()
+
+
+def public_user(row: sqlite3.Row | dict[str, Any]) -> dict[str, Any]:
+    return {"id": row["id"], "username": row["username"]}
+
+
+class APIError(Exception):
+    def __init__(self, status: int, code: str, message: str, headers: Optional[dict[str, str]] = None):
+        super().__init__(code)
+        self.status = status
+        self.code = code
+        self.message = message
+        self.headers = headers or {}
+
+
+class RateLimiter:
+    """Process-local sliding window, keyed by peer IP and route template."""
+
+    def __init__(self, enabled: bool = True):
+        self.enabled = enabled
+        self._events: dict[tuple[str, str], deque[float]] = defaultdict(deque)
+        self._lock = threading.Lock()
+        self._last_cleanup = time.monotonic()
+
+    def check(self, ip: str, route: str, limit: int, window: int = 60) -> None:
+        if not self.enabled:
+            return
+        now = time.monotonic()
+        key = (ip, route)
+        with self._lock:
+            if now - self._last_cleanup > 300:
+                cutoff = now - 3600
+                for old_key in list(self._events):
+                    queue = self._events[old_key]
+                    while queue and queue[0] < cutoff:
+                        queue.popleft()
+                    if not queue:
+                        del self._events[old_key]
+                self._last_cleanup = now
+            queue = self._events[key]
+            cutoff = now - window
+            while queue and queue[0] <= cutoff:
+                queue.popleft()
+            if len(queue) >= limit:
+                retry_after = max(1, int(window - (now - queue[0])) + 1)
+                raise APIError(
+                    429, "RATE_LIMITED", "请求过于频繁，请稍后再试",
+                    {"Retry-After": str(retry_after)},
+                )
+            queue.append(now)
+
+
+class VEPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
+
+    def __init__(
+        self,
+        address: tuple[str, int],
+        database: Database,
+        knowledge: KnowledgeBase,
+        *,
+        public_origins: Optional[set[str]] = None,
+        rate_limit: bool = True,
+        trust_proxy: bool = False,
+        quiet: bool = False,
+    ):
+        self.database = database
+        self.knowledge = knowledge
+        self.public_origins = public_origins or set()
+        self.limiter = RateLimiter(rate_limit)
+        self.trust_proxy = trust_proxy
+        self.quiet = quiet
+        super().__init__(address, APIHandler)
+
+
+def _canonical_origin(value: str) -> str:
+    parsed = urllib.parse.urlsplit(value.strip())
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        raise ValueError("PUBLIC_ORIGIN must be an http(s) origin")
+    if parsed.username or parsed.password or parsed.path not in {"", "/"} or parsed.query or parsed.fragment:
+        raise ValueError("PUBLIC_ORIGIN must contain only scheme and host")
+    host = parsed.hostname.lower()
+    if ":" in host and not host.startswith("["):
+        host = f"[{host}]"
+    port_number = parsed.port
+    default_port = (parsed.scheme.lower() == "http" and port_number == 80) or (
+        parsed.scheme.lower() == "https" and port_number == 443
+    )
+    port = f":{port_number}" if port_number and not default_port else ""
+    return f"{parsed.scheme.lower()}://{host}{port}"
+
+
+def _load_public_origins() -> set[str]:
+    raw = os.environ.get("PUBLIC_ORIGIN", "")
+    origins = set()
+    for item in re.split(r"[,\n]", raw):
+        if item.strip():
+            origins.add(_canonical_origin(item))
+    return origins
+
+
+class APIHandler(BaseHTTPRequestHandler):
+    server_version = "VEPAPI"
+    sys_version = ""
+    protocol_version = "HTTP/1.1"
+    server: VEPServer
+
+    # ---------- low-level HTTP helpers ----------
+
+    def log_message(self, format: str, *args: Any) -> None:
+        if self.server.quiet:
+            return
+        # Do not include query strings (they can contain user questions).
+        path = urllib.parse.urlsplit(self.path).path
+        super().log_message("%s %s", self.command, path)
+
+    def _security_headers(self) -> None:
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        self.send_header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Pragma", "no-cache")
+
+    def _send_json(
+        self,
+        status: int,
+        payload: Any,
+        headers: Optional[dict[str, str]] = None,
+    ) -> None:
+        raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self._security_headers()
+        for key, value in (headers or {}).items():
+            self.send_header(key, value)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(raw)
+
+    def _error(self, error: APIError | agent.AgentError) -> None:
+        headers = getattr(error, "headers", None)
+        self._send_json(error.status, {"error": error.code, "message": error.message}, headers)
+
+    def _client_ip(self) -> str:
+        peer = self.client_address[0]
+        if self.server.trust_proxy and peer in {"127.0.0.1", "::1"}:
+            # nginx should overwrite X-Real-IP and append to X-Forwarded-For.
+            # Prefer the single overwritten value; only fall back to the first
+            # XFF hop when X-Real-IP is absent.
+            real_ip = self.headers.get("X-Real-IP", "").strip()
+            forwarded = self.headers.get("X-Forwarded-For", "")
+            candidate = real_ip or forwarded.split(",")[0].strip()
+            try:
+                if candidate:
+                    return str(ipaddress.ip_address(candidate))
+            except ValueError:
+                pass
+        return peer
+
+    def _same_origin(self) -> None:
+        if self.headers.get("Sec-Fetch-Site", "").strip().lower() == "cross-site":
+            raise APIError(403, "ORIGIN_FORBIDDEN", "跨站请求被拒绝")
+        origin = self.headers.get("Origin", "").strip()
+        referer = self.headers.get("Referer", "").strip()
+        supplied = origin
+        if not supplied and referer:
+            parsed = urllib.parse.urlsplit(referer)
+            if parsed.scheme and parsed.netloc:
+                supplied = f"{parsed.scheme}://{parsed.netloc}"
+        if not supplied:
+            # Non-browser clients (curl/tests) may omit Origin.  Browser
+            # cross-site POSTs normally send Origin; SameSite=Lax also applies.
+            return
+        try:
+            canonical = _canonical_origin(supplied)
+        except ValueError:
+            raise APIError(403, "ORIGIN_FORBIDDEN", "请求来源无效") from None
+
+        if self.server.public_origins:
+            allowed = canonical in self.server.public_origins
+        else:
+            # Without explicit configuration, compare against the Host header.
+            # The default loopback HTTP port is normalized for local dev;
+            # production HTTPS must set PUBLIC_ORIGIN explicitly.
+            parsed = urllib.parse.urlsplit(canonical)
+            host = self.headers.get("Host", "").strip().lower()
+            origin_host = parsed.netloc.lower()
+            default_port = 443 if parsed.scheme.lower() == "https" else 80
+            if parsed.port == default_port:
+                origin_host = parsed.hostname.lower()
+            allowed = bool(host) and origin_host == host
+        if not allowed:
+            raise APIError(403, "ORIGIN_FORBIDDEN", "请求来源不被允许")
+
+    def _read_json(self) -> dict[str, Any]:
+        transfer_encoding = self.headers.get("Transfer-Encoding", "")
+        if transfer_encoding and transfer_encoding.lower() != "identity":
+            self.close_connection = True
+            raise APIError(400, "UNSUPPORTED_ENCODING", "不支持分块请求体")
+        raw_length = self.headers.get("Content-Length")
+        if raw_length is None:
+            length = 0
+        else:
+            try:
+                length = int(raw_length)
+            except ValueError:
+                raise APIError(400, "INVALID_LENGTH", "Content-Length 无效") from None
+            if length < 0:
+                raise APIError(400, "INVALID_LENGTH", "Content-Length 无效")
+        if length > MAX_BODY:
+            # Drain modest overruns so the error response remains readable;
+            # never drain an attacker-sized or ongoing request indefinitely.
+            if length <= MAX_BODY + 65536:
+                remaining = length
+                while remaining > 0:
+                    chunk = self.rfile.read(min(remaining, 65536))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+            else:
+                self.close_connection = True
+            raise APIError(413, "BODY_TOO_LARGE", "JSON 请求体不能超过 1MB")
+        raw = self.rfile.read(length) if length else b""
+        if len(raw) != length:
+            raise APIError(400, "INCOMPLETE_BODY", "请求体不完整")
+        if not raw:
+            return {}
+        content_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+        if content_type and content_type != "application/json" and not content_type.endswith("+json"):
+            raise APIError(415, "UNSUPPORTED_MEDIA_TYPE", "请使用 application/json")
+        try:
+            data = json.loads(
+                raw.decode("utf-8"),
+                parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)),
+            )
+        except (UnicodeDecodeError, ValueError, RecursionError):
+            raise APIError(400, "INVALID_JSON", "请求体必须是有效且嵌套合理的 UTF-8 JSON") from None
+        if not isinstance(data, dict):
+            raise APIError(400, "INVALID_JSON", "JSON 顶层必须是对象")
+        return data
+
+    def _query(self) -> dict[str, list[str]]:
+        try:
+            return urllib.parse.parse_qs(
+                urllib.parse.urlsplit(self.path).query,
+                keep_blank_values=True,
+                max_num_fields=30,
+            )
+        except ValueError:
+            raise APIError(400, "INVALID_QUERY", "查询参数过多或格式无效") from None
+
+    def _rate(self, route: str, limit: int, window: int = 60) -> None:
+        self.server.limiter.check(self._client_ip(), f"{self.command} {route}", limit, window)
+
+    # ---------- sessions ----------
+
+    def _session_token(self) -> str:
+        cookie_header = self.headers.get("Cookie", "")
+        if not cookie_header:
+            return ""
+        cookies = SimpleCookie()
+        try:
+            cookies.load(cookie_header)
+        except Exception:
+            return ""
+        morsel = cookies.get(COOKIE_NAME)
+        return morsel.value if morsel else ""
+
+    def _current_user(self) -> Optional[sqlite3.Row]:
+        token = self._session_token()
+        if not token or len(token) > 256:
+            return None
+        token_hash = hash_token(token)
+        now = int(time.time())
+        with self.server.database.connect() as connection:
+            row = connection.execute(
+                """SELECT u.id, u.username, s.token_hash, s.expires_at
+                   FROM sessions s JOIN users u ON u.id = s.user_id
+                   WHERE s.token_hash = ?""",
+                (token_hash,),
+            ).fetchone()
+            if row is None:
+                return None
+            if row["expires_at"] <= now:
+                connection.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash,))
+                return None
+            return row
+
+    def _require_user(self) -> sqlite3.Row:
+        user = self._current_user()
+        if user is None:
+            raise APIError(401, "AUTH_REQUIRED", "请先登录")
+        return user
+
+    def _set_session_cookie(self, token: str) -> str:
+        parts = [
+            f"{COOKIE_NAME}={token}", "Path=/", "HttpOnly", "SameSite=Lax",
+            f"Max-Age={SESSION_SECONDS}",
+        ]
+        if agent.secure_cookie():
+            parts.append("Secure")
+        return "; ".join(parts)
+
+    def _clear_cookie(self) -> str:
+        secure = "; Secure" if agent.secure_cookie() else ""
+        return f"{COOKIE_NAME}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0{secure}"
+
+    def _create_session(self, user_id: int) -> str:
+        token = secrets.token_urlsafe(32)
+        now = int(time.time())
+        with self.server.database.connect() as connection:
+            connection.execute(
+                "INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)",
+                (hash_token(token), user_id, now + SESSION_SECONDS, utc_now()),
+            )
+            connection.execute("DELETE FROM sessions WHERE expires_at <= ?", (now,))
+        return token
+
+    # ---------- validation and serialization ----------
+
+    @staticmethod
+    def _username(data: dict[str, Any]) -> str:
+        value = data.get("username")
+        if not isinstance(value, str):
+            raise APIError(400, "INVALID_USERNAME", "用户名需为 3-32 位字母、数字、下划线或中文")
+        username = value
+        if not USERNAME_RE.fullmatch(username):
+            raise APIError(400, "INVALID_USERNAME", "用户名需为 3-32 位字母、数字、下划线或中文")
+        return username
+
+    @staticmethod
+    def _password(data: dict[str, Any]) -> str:
+        value = data.get("password")
+        if not isinstance(value, str) or not 8 <= len(value) <= 128:
+            raise APIError(400, "INVALID_PASSWORD", "密码长度需为 8-128 个字符")
+        return value
+
+    @staticmethod
+    def _string(value: Any, field: str, minimum: int, maximum: int) -> str:
+        if not isinstance(value, str):
+            raise APIError(400, f"INVALID_{field.upper()}", f"{field} 必须是字符串")
+        value = value.strip()
+        if not minimum <= len(value) <= maximum:
+            raise APIError(400, f"INVALID_{field.upper()}", f"{field} 长度需为 {minimum}-{maximum}")
+        return value
+
+    @staticmethod
+    def _messages(value: Any) -> list[dict[str, Any]]:
+        if not isinstance(value, list) or len(value) > 200:
+            raise APIError(400, "INVALID_MESSAGES", "messages 必须是最多 200 条消息的数组")
+        for message in value:
+            if not isinstance(message, dict):
+                raise APIError(400, "INVALID_MESSAGES", "每条消息必须是对象")
+            role = message.get("role")
+            if role is not None and role not in {"user", "assistant", "system"}:
+                raise APIError(400, "INVALID_MESSAGES", "消息 role 无效")
+            content = message.get("content", "")
+            if not isinstance(content, str) or len(content) > 50_000:
+                raise APIError(400, "INVALID_MESSAGES", "消息 content 必须是最多 50000 字的字符串")
+        return value
+
+    def _conversation_row(self, row: sqlite3.Row) -> dict[str, Any]:
+        try:
+            messages = json.loads(row["messages_json"])
+        except json.JSONDecodeError:
+            messages = []
+        return {
+            "id": row["id"],
+            "user_id": row["user_id"],
+            "title": row["title"],
+            "messages": messages,
+            "updated_at": row["updated_at"],
+        }
+
+    def _paper_row(self, row: sqlite3.Row) -> dict[str, Any]:
+        try:
+            payload = json.loads(row["payload_json"])
+        except json.JSONDecodeError:
+            payload = {"questions": []}
+        if not isinstance(payload, dict):
+            payload = {"questions": []}
+        result: dict[str, Any] = {
+            "id": row["id"],
+            "user_id": row["user_id"],
+            "title": row["title"],
+            "created_at": row["created_at"],
+            "payload": payload,
+        }
+        # Convenient flat fields for simple frontends and API consumers.
+        for key in ("questions", "sources"):
+            if key in payload:
+                result[key] = payload[key]
+        return result
+
+    def _owned_conversation(self, conversation_id: int, user_id: int) -> sqlite3.Row:
+        with self.server.database.connect() as connection:
+            row = connection.execute(
+                "SELECT * FROM conversations WHERE id=? AND user_id=?",
+                (conversation_id, user_id),
+            ).fetchone()
+        if row is None:
+            raise APIError(404, "CONVERSATION_NOT_FOUND", "对话不存在")
+        return row
+
+    def _owned_paper(self, paper_id: int, user_id: int) -> sqlite3.Row:
+        with self.server.database.connect() as connection:
+            row = connection.execute(
+                "SELECT * FROM papers WHERE id=? AND user_id=?", (paper_id, user_id)
+            ).fetchone()
+        if row is None:
+            raise APIError(404, "PAPER_NOT_FOUND", "试卷不存在")
+        return row
+
+    @staticmethod
+    def _record_id(value: str) -> int:
+        if not re.fullmatch(r"[1-9]\d{0,18}", value or ""):
+            raise APIError(404, "NOT_FOUND", "记录不存在")
+        return int(value)
+
+    # ---------- route handlers ----------
+
+    def _handle_health(self) -> None:
+        self._rate("/api/health", 240)
+        self._send_json(200, {
+            "status": "ok",
+            "service": "vep-api",
+            "knowledge_entries": len(self.server.knowledge),
+            "ai_configured": agent.configured(),
+        })
+
+    def _handle_register(self, data: dict[str, Any]) -> None:
+        self._rate("/api/auth/register", 30)
+        username = self._username(data)
+        password = self._password(data)
+        salt = secrets.token_hex(16)
+        password_hash = hash_password(password, salt)
+        try:
+            with self.server.database.connect() as connection:
+                cursor = connection.execute(
+                    "INSERT INTO users(username,password_hash,salt,created_at) VALUES(?,?,?,?)",
+                    (username, password_hash, salt, utc_now()),
+                )
+                user_id = cursor.lastrowid
+        except sqlite3.IntegrityError:
+            raise APIError(409, "USERNAME_EXISTS", "用户名已存在") from None
+        token = self._create_session(user_id)
+        user = {"id": user_id, "username": username}
+        self._send_json(
+            201, {"user": user, **user},
+            {"Set-Cookie": self._set_session_cookie(token)},
+        )
+
+    def _handle_login(self, data: dict[str, Any]) -> None:
+        self._rate("/api/auth/login", 30)
+        username = self._username(data)
+        password = self._password(data)
+        with self.server.database.connect() as connection:
+            row = connection.execute("SELECT * FROM users WHERE username=?", (username,)).fetchone()
+        valid = False
+        if row is not None:
+            candidate = hash_password(password, row["salt"])
+            valid = hmac.compare_digest(candidate, row["password_hash"])
+        else:
+            # Comparable PBKDF2 work for unknown users.
+            hash_password(password, "00" * 16)
+        if not valid:
+            raise APIError(401, "INVALID_CREDENTIALS", "用户名或密码错误")
+        token = self._create_session(row["id"])
+        user = public_user(row)
+        self._send_json(
+            200, {"user": user, **user},
+            {"Set-Cookie": self._set_session_cookie(token)},
+        )
+
+    def _handle_logout(self) -> None:
+        self._rate("/api/auth/logout", 60)
+        token = self._session_token()
+        if token:
+            with self.server.database.connect() as connection:
+                connection.execute("DELETE FROM sessions WHERE token_hash=?", (hash_token(token),))
+        self._send_json(200, {"ok": True}, {"Set-Cookie": self._clear_cookie()})
+
+    def _handle_me(self) -> None:
+        self._rate("/api/auth/me", 240)
+        user = self._require_user()
+        self._send_json(200, {"user": public_user(user)})
+
+    def _handle_progress_get(self) -> None:
+        self._rate("/api/progress", 240)
+        user = self._require_user()
+        with self.server.database.connect() as connection:
+            rows = connection.execute(
+                """SELECT experiment_id,status,progress,updated_at FROM progress
+                   WHERE user_id=? ORDER BY updated_at DESC, experiment_id ASC""",
+                (user["id"],),
+            ).fetchall()
+        items = [
+            {
+                "experiment_id": row["experiment_id"],
+                "status": row["status"],
+                "progress": row["progress"],
+                "updated_at": row["updated_at"],
+            }
+            for row in rows
+        ]
+        self._send_json(200, {"progress": items, "items": items})
+
+    def _handle_progress_put(self, data: dict[str, Any]) -> None:
+        self._rate("/api/progress", 180)
+        user = self._require_user()
+        experiment_id = data.get("experiment_id")
+        if not isinstance(experiment_id, str) or not 1 <= len(experiment_id) <= 160:
+            raise APIError(400, "INVALID_EXPERIMENT_ID", "experiment_id 需为 1-160 位字符串")
+        experiment_id = experiment_id.strip()
+        if not experiment_id or any(ord(char) < 32 for char in experiment_id):
+            raise APIError(400, "INVALID_EXPERIMENT_ID", "experiment_id 为空或包含控制字符")
+        status = data.get("status")
+        if isinstance(status, str):
+            normalized_status = status.strip().lower().replace(" ", "_")
+            status = STATUS_ALIASES.get(normalized_status, normalized_status)
+        if not isinstance(status, str) or status not in STATUSES:
+            raise APIError(
+                400, "INVALID_STATUS",
+                "status 仅支持 not_started/in_progress/completed/visited",
+            )
+        progress = data.get("progress")
+        if isinstance(progress, bool) or not isinstance(progress, (int, float)):
+            raise APIError(400, "INVALID_PROGRESS", "progress 必须是 0-100 的数字")
+        numeric_progress = float(progress)
+        if not math.isfinite(numeric_progress) or not 0 <= numeric_progress <= 100:
+            raise APIError(400, "INVALID_PROGRESS", "progress 必须是 0-100 的数字")
+        updated_at = utc_now()
+        with self.server.database.connect() as connection:
+            connection.execute(
+                """INSERT INTO progress(user_id,experiment_id,status,progress,updated_at)
+                   VALUES(?,?,?,?,?)
+                   ON CONFLICT(user_id,experiment_id) DO UPDATE SET
+                     status=excluded.status, progress=excluded.progress, updated_at=excluded.updated_at""",
+                (user["id"], experiment_id, status, float(progress), updated_at),
+            )
+        item = {
+            "experiment_id": experiment_id, "status": status,
+            "progress": float(progress), "updated_at": updated_at,
+        }
+        self._send_json(200, {"item": item, **item})
+
+    def _handle_conversations_get(self) -> None:
+        self._rate("/api/conversations", 240)
+        user = self._require_user()
+        with self.server.database.connect() as connection:
+            rows = connection.execute(
+                "SELECT * FROM conversations WHERE user_id=? ORDER BY updated_at DESC, id DESC",
+                (user["id"],),
+            ).fetchall()
+        items = [self._conversation_row(row) for row in rows]
+        self._send_json(200, {"conversations": items, "items": items})
+
+    def _handle_conversations_post(self, data: dict[str, Any]) -> None:
+        user = self._require_user()
+        self._rate("/api/conversations", 120)
+        title = self._string(data.get("title", "新对话"), "title", 1, 200)
+        messages = self._messages(data.get("messages", []))
+        encoded = json.dumps(messages, ensure_ascii=False, separators=(",", ":"))
+        updated_at = utc_now()
+        with self.server.database.connect() as connection:
+            cursor = connection.execute(
+                """INSERT INTO conversations(user_id,title,messages_json,updated_at)
+                   VALUES(?,?,?,?)""",
+                (user["id"], title, encoded, updated_at),
+            )
+            row = connection.execute(
+                "SELECT * FROM conversations WHERE id=? AND user_id=?",
+                (cursor.lastrowid, user["id"]),
+            ).fetchone()
+        record = self._conversation_row(row)
+        self._send_json(201, {"conversation": record, **record})
+
+    def _handle_conversation_get(self, record_id: int) -> None:
+        user = self._require_user()
+        self._rate("/api/conversations/<id>", 240)
+        row = self._owned_conversation(record_id, user["id"])
+        record = self._conversation_row(row)
+        self._send_json(200, {"conversation": record, **record})
+
+    def _handle_conversation_put(self, record_id: int, data: dict[str, Any]) -> None:
+        user = self._require_user()
+        self._rate("/api/conversations/<id>", 120)
+        current = self._owned_conversation(record_id, user["id"])
+        fields = []
+        values: list[Any] = []
+        if "title" in data:
+            fields.append("title=?")
+            values.append(self._string(data["title"], "title", 1, 200))
+        if "messages" in data:
+            messages = self._messages(data["messages"])
+            fields.append("messages_json=?")
+            values.append(json.dumps(messages, ensure_ascii=False, separators=(",", ":")))
+        if not fields:
+            raise APIError(400, "NOTHING_TO_UPDATE", "请提供 title 或 messages")
+        fields.append("updated_at=?")
+        updated_at = utc_now()
+        values.extend([updated_at, record_id, user["id"]])
+        with self.server.database.connect() as connection:
+            connection.execute(
+                f"UPDATE conversations SET {','.join(fields)} WHERE id=? AND user_id=?", values
+            )
+            row = connection.execute(
+                "SELECT * FROM conversations WHERE id=? AND user_id=?", (record_id, user["id"])
+            ).fetchone()
+        record = self._conversation_row(row)
+        self._send_json(200, {"conversation": record, **record})
+
+    def _handle_conversation_delete(self, record_id: int) -> None:
+        user = self._require_user()
+        self._rate("/api/conversations/<id>", 120)
+        self._owned_conversation(record_id, user["id"])
+        with self.server.database.connect() as connection:
+            connection.execute(
+                "DELETE FROM conversations WHERE id=? AND user_id=?", (record_id, user["id"])
+            )
+        self._send_json(200, {"ok": True, "deleted": record_id})
+
+    @staticmethod
+    def _paper_payload(data: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+        title_value = data.get("title")
+        payload_value: Any = data.get("paper", data.get("payload"))
+        if payload_value is None and isinstance(data.get("payload_json"), str):
+            try:
+                payload_value = json.loads(data["payload_json"])
+            except json.JSONDecodeError:
+                raise APIError(400, "INVALID_PAPER", "payload_json 不是有效 JSON") from None
+        if payload_value is None and "questions" in data:
+            payload_value = {
+                key: data[key] for key in ("title", "questions", "sources") if key in data
+            }
+        if not isinstance(payload_value, dict):
+            raise APIError(400, "INVALID_PAPER", "paper/payload 必须是对象，或直接提供 questions")
+        if title_value is None:
+            title_value = payload_value.get("title")
+        title = APIHandler._string(title_value, "title", 1, 200)
+        payload_value = dict(payload_value)
+        payload_value["title"] = title
+        if "questions" in payload_value and not isinstance(payload_value["questions"], list):
+            raise APIError(400, "INVALID_PAPER", "questions 必须是数组")
+        if len(payload_value.get("questions", [])) > 100:
+            raise APIError(400, "INVALID_PAPER", "题目数量过多")
+        return title, payload_value
+
+    def _handle_papers_get(self) -> None:
+        user = self._require_user()
+        self._rate("/api/papers", 240)
+        with self.server.database.connect() as connection:
+            rows = connection.execute(
+                "SELECT * FROM papers WHERE user_id=? ORDER BY created_at DESC, id DESC",
+                (user["id"],),
+            ).fetchall()
+        items = [self._paper_row(row) for row in rows]
+        self._send_json(200, {"papers": items, "items": items})
+
+    def _save_paper(self, user_id: int, title: str, payload: dict[str, Any]) -> dict[str, Any]:
+        encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        created_at = utc_now()
+        with self.server.database.connect() as connection:
+            cursor = connection.execute(
+                "INSERT INTO papers(user_id,title,payload_json,created_at) VALUES(?,?,?,?)",
+                (user_id, title, encoded, created_at),
+            )
+            row = connection.execute(
+                "SELECT * FROM papers WHERE id=? AND user_id=?", (cursor.lastrowid, user_id)
+            ).fetchone()
+        return self._paper_row(row)
+
+    def _handle_papers_post(self, data: dict[str, Any]) -> None:
+        user = self._require_user()
+        self._rate("/api/papers", 120)
+        title, payload = self._paper_payload(data)
+        record = self._save_paper(user["id"], title, payload)
+        self._send_json(201, {"paper": record, **record})
+
+    def _handle_paper_get(self, record_id: int) -> None:
+        user = self._require_user()
+        self._rate("/api/papers/<id>", 240)
+        row = self._owned_paper(record_id, user["id"])
+        record = self._paper_row(row)
+        self._send_json(200, {"paper": record, **record})
+
+    def _handle_paper_delete(self, record_id: int) -> None:
+        user = self._require_user()
+        self._rate("/api/papers/<id>", 120)
+        self._owned_paper(record_id, user["id"])
+        with self.server.database.connect() as connection:
+            connection.execute("DELETE FROM papers WHERE id=? AND user_id=?", (record_id, user["id"]))
+        self._send_json(200, {"ok": True, "deleted": record_id})
+
+    def _handle_knowledge(self) -> None:
+        self._rate("/api/knowledge/search", 180)
+        query_values = self._query().get("q", [""])
+        query = query_values[0].strip()
+        if len(query) > 300:
+            raise APIError(400, "INVALID_QUERY", "q 不能超过 300 个字符")
+        raw_limit = self._query().get("limit", ["6"])[0]
+        try:
+            limit = int(raw_limit)
+        except ValueError:
+            raise APIError(400, "INVALID_LIMIT", "limit 必须是 1-20 的整数") from None
+        if not 1 <= limit <= 20:
+            raise APIError(400, "INVALID_LIMIT", "limit 必须是 1-20 的整数")
+        results = self.server.knowledge.search(query, limit)
+        self._send_json(200, {
+            "query": query, "count": len(results),
+            "results": results, "items": results,
+        })
+
+    def _handle_agent_chat(self, data: dict[str, Any]) -> None:
+        # Authentication is evaluated first so the default private agent does
+        # not reveal configuration or consume upstream resources anonymously.
+        user = None
+        if not agent.guest_allowed():
+            user = self._require_user()
+        else:
+            user = self._current_user()
+        self._rate("/api/agent/chat", 12)
+        if not agent.configured():
+            raise agent.AgentError(503, "AGENT_NOT_CONFIGURED", "尚未配置 DEEPSEEK_API_KEY")
+        message = agent.validate_message(data.get("message"))
+        history = agent.validate_history(data.get("history"))
+        experiment_id = agent.validate_experiment_id(data.get("experiment_id"))
+        sources = agent.retrieve_sources(
+            self.server.knowledge, message, experiment_id=experiment_id, limit=6
+        )
+        answer = agent.answer_question(message, history, sources, experiment_id)
+        self._send_json(200, {"answer": answer, "sources": sources})
+
+    def _handle_agent_paper(self, data: dict[str, Any]) -> None:
+        user = self._require_user()
+        self._rate("/api/agent/paper", 6)
+        if not agent.configured():
+            raise agent.AgentError(503, "AGENT_NOT_CONFIGURED", "尚未配置 DEEPSEEK_API_KEY")
+        topic = agent.validate_topic(data.get("topic"))
+        experiment_id = agent.validate_experiment_id(data.get("experiment_id"))
+        question_count = agent.validate_question_count(data.get("question_count"))
+        difficulty = agent.validate_difficulty(data.get("difficulty"))
+        sources = agent.retrieve_sources(
+            self.server.knowledge, topic, experiment_id=experiment_id, limit=6
+        )
+        payload = agent.generate_paper(
+            topic, experiment_id, question_count, difficulty, sources
+        )
+        record = self._save_paper(user["id"], payload["title"], payload)
+        self._send_json(201, {"paper": record, **record})
+
+    # ---------- dispatch ----------
+
+    def _dispatch(self) -> None:
+        parsed = urllib.parse.urlsplit(self.path)
+        path = parsed.path
+        method = self.command
+        self._same_origin()
+
+        if path == "/api/health" and method == "GET":
+            self._handle_health()
+            return
+        if path == "/api/auth/register" and method == "POST":
+            self._handle_register(self._read_json())
+            return
+        if path == "/api/auth/login" and method == "POST":
+            self._handle_login(self._read_json())
+            return
+        if path == "/api/auth/logout" and method == "POST":
+            self._read_json()
+            self._handle_logout()
+            return
+        if path == "/api/auth/me" and method == "GET":
+            self._handle_me()
+            return
+        if path == "/api/progress":
+            if method == "GET":
+                self._handle_progress_get()
+                return
+            if method == "PUT":
+                self._handle_progress_put(self._read_json())
+                return
+        if path == "/api/conversations":
+            if method == "GET":
+                self._handle_conversations_get()
+                return
+            if method == "POST":
+                self._handle_conversations_post(self._read_json())
+                return
+        match = re.fullmatch(r"/api/conversations/([^/]+)", path)
+        if match:
+            if method in {"GET", "PUT", "DELETE"}:
+                self._require_user()
+            record_id = self._record_id(match.group(1))
+            if method == "GET":
+                self._handle_conversation_get(record_id)
+                return
+            if method == "PUT":
+                self._handle_conversation_put(record_id, self._read_json())
+                return
+            if method == "DELETE":
+                self._handle_conversation_delete(record_id)
+                return
+        if path == "/api/papers":
+            if method == "GET":
+                self._handle_papers_get()
+                return
+            if method == "POST":
+                self._handle_papers_post(self._read_json())
+                return
+        match = re.fullmatch(r"/api/papers/([^/]+)", path)
+        if match:
+            if method in {"GET", "DELETE"}:
+                self._require_user()
+            record_id = self._record_id(match.group(1))
+            if method == "GET":
+                self._handle_paper_get(record_id)
+                return
+            if method == "DELETE":
+                self._handle_paper_delete(record_id)
+                return
+        if path == "/api/knowledge/search" and method == "GET":
+            self._handle_knowledge()
+            return
+        if path == "/api/agent/chat" and method == "POST":
+            self._handle_agent_chat(self._read_json())
+            return
+        if path == "/api/agent/paper" and method == "POST":
+            self._handle_agent_paper(self._read_json())
+            return
+        if path.startswith("/api/"):
+            raise APIError(404, "API_NOT_FOUND", "API 路径不存在")
+        raise APIError(404, "NOT_FOUND", "未找到资源；本服务仅提供 /api/")
+
+    def _safe_handle(self) -> None:
+        try:
+            self._dispatch()
+        except (APIError, agent.AgentError) as error:
+            self._error(error)
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True
+        except Exception:
+            # Log a short server-side traceback without request headers/body.
+            import traceback
+            traceback.print_exc()
+            try:
+                raise APIError(500, "INTERNAL_ERROR", "服务器内部错误")
+            except APIError as error:
+                self._error(error)
+
+    do_GET = _safe_handle
+    do_POST = _safe_handle
+    do_PUT = _safe_handle
+    do_DELETE = _safe_handle
+
+    def do_OPTIONS(self) -> None:
+        self._send_json(405, {"error": "METHOD_NOT_ALLOWED", "message": "不支持 OPTIONS"})
+
+
+def create_server(
+    host: str = "127.0.0.1",
+    port: int = 8765,
+    db_path: str | Path = DEFAULT_DB,
+    *,
+    project_root: str | Path = PROJECT_ROOT,
+    public_origins: Optional[set[str]] = None,
+    rate_limit: bool = True,
+    trust_proxy: Optional[bool] = None,
+    quiet: bool = False,
+) -> VEPServer:
+    database = Database(db_path)
+    knowledge = KnowledgeBase(Path(project_root))
+    if public_origins is None:
+        public_origins = _load_public_origins()
+    if trust_proxy is None:
+        trust_proxy = os.environ.get("TRUST_PROXY_HEADERS", "1").strip().lower() in {
+            "1", "true", "yes", "on"
+        }
+    return VEPServer(
+        (host, port), database, knowledge,
+        public_origins=public_origins,
+        rate_limit=rate_limit,
+        trust_proxy=trust_proxy,
+        quiet=quiet,
+    )
+
+
+def main() -> None:
+    host = os.environ.get("VEP_HOST", "127.0.0.1").strip() or "127.0.0.1"
+    try:
+        port = int(os.environ.get("VEP_PORT", "8765"))
+    except ValueError:
+        raise SystemExit("VEP_PORT must be an integer") from None
+    db_path = os.environ.get("VEP_DB_PATH", str(DEFAULT_DB)).strip() or str(DEFAULT_DB)
+    if not 0 <= port <= 65535:
+        raise SystemExit("VEP_PORT must be between 0 and 65535")
+    server = create_server(host, port, db_path)
+    actual_host, actual_port = server.server_address[:2]
+    print(f"VEP API listening on http://{actual_host}:{actual_port}", flush=True)
+    print(f"Knowledge entries: {len(server.knowledge)}; DeepSeek configured: {agent.configured()}", flush=True)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

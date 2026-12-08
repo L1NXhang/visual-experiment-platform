@@ -1,0 +1,23 @@
+[Unit]
+Description=VEP same-origin Python API
+After=network.target
+
+[Service]
+Type=simple
+User=vep
+Group=vep
+WorkingDirectory=/opt/vep/server
+EnvironmentFile=/etc/vep/vep-agent.env
+ExecStart=/usr/bin/python3 /opt/vep/server/app.py
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/vep/server/data
+
+[Install]
+WantedBy=multi-user.target
