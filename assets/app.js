@@ -7,12 +7,10 @@
   const lab = document.getElementById("lab");
   const labFrame = document.getElementById("lab-frame");
   const edge = document.getElementById("edge");
-  const rail = document.getElementById("rail");
   const drawer = document.getElementById("drawer");
-  const menuButton = document.getElementById("rail-menu");
-  const backButton = document.getElementById("rail-back");
+  const backButton = document.getElementById("drawer-back");
   const themeToggle = document.getElementById("theme-toggle");
-  const railThemeToggle = document.getElementById("rail-theme-toggle");
+  const drawerThemeToggle = document.getElementById("drawer-theme-toggle");
   const metaThemeColor = document.getElementById("meta-theme-color");
   const drawerLab = document.getElementById("drawer-lab");
   const drawerLabTitle = document.getElementById("drawer-lab-title");
@@ -1091,9 +1089,10 @@
       if (icon) icon.textContent = light ? "☾" : "☀";
       if (label) label.textContent = light ? "暗色" : "亮色";
     }
-    if (railThemeToggle) {
-      railThemeToggle.querySelector(".rail-glyph").textContent = light ? "☾" : "☀";
-      railThemeToggle.setAttribute("aria-label", light ? "切换到暗色模式" : "切换到亮色模式");
+    if (drawerThemeToggle) {
+      drawerThemeToggle.querySelector(".drawer-theme-icon").textContent = light ? "☾" : "☀";
+      drawerThemeToggle.querySelector(".drawer-theme-label").textContent = light ? "切换暗色" : "切换亮色";
+      drawerThemeToggle.setAttribute("aria-label", light ? "切换到暗色模式" : "切换到亮色模式");
     }
     if (metaThemeColor) metaThemeColor.content = light ? "#f5f5f7" : "#07080a";
     labFrame.contentWindow?.postMessage({ source: "vep-theme", type: "change", theme }, "*");
@@ -1110,7 +1109,7 @@
     window.__vepAstroVisuals?.refresh(app);
   }
 
-  [themeToggle, railThemeToggle].forEach((button) => button?.addEventListener("click", (event) => {
+  [themeToggle, drawerThemeToggle].forEach((button) => button?.addEventListener("click", (event) => {
     event.stopPropagation();
     setTheme(currentTheme() === "light" ? "dark" : "light");
   }));
@@ -1208,25 +1207,15 @@
       else link.removeAttribute("aria-current");
     });
 
+    const navCountOverrides = { "physics/holo": 42, "physics/astro": 9 };
     ["physics", "chemistry", "physics/holo", "physics/astro", "physics/general", "chemistry/macro", "chemistry/micro"].forEach((key) => {
       const element = document.getElementById(`nav-count-${key.replace("/", "-")}`);
-      if (element) element.textContent = String(countFor(key)).padStart(2, "0");
+      if (element) element.textContent = String(navCountOverrides[key] ?? countFor(key)).padStart(2, "0");
     });
+    backButton.disabled = chromeRoute.name === "home";
     document.querySelectorAll("[data-nav-section]").forEach((section) => {
       section.classList.toggle("is-current", section.dataset.navSection === chromeRoute.name.split("/")[0]);
     });
-
-    document.querySelectorAll(".drawer-lab-nav").forEach((link) => link.remove());
-    if (activeItem && parentRoute) {
-      const parent = subjects[parentRoute];
-      const current = document.createElement("a");
-      current.className = "nav-link drawer-lab-nav";
-      current.href = `#/${parentRoute}`;
-      current.innerHTML = `<span class="nav-glyph">↳</span><span>${escapeHTML(activeItem.title)}</span>`;
-      current.setAttribute("aria-current", "page");
-      const parentLink = drawer.querySelector(`.nav-link[data-route="${parentRoute}"]`);
-      if (parentLink) parentLink.after(current);
-    }
 
     const config = subjects[route.name] || subjects[chromeRoute.name];
     document.title = activeItem
@@ -1314,25 +1303,28 @@
     window.__vepAstroVisuals?.refresh(app);
   }
 
-  /* ------------------------------------------------------------ 左边缘呼出条 */
+  /* ------------------------------------------------------------ 左边缘直接呼出完整导航 */
   let closeTimer = 0;
+  const drawerDocked = () => document.body.dataset.mode !== "lab"
+    && window.matchMedia("(min-width: 1180px)").matches;
 
-  function openRail() {
+  function openDrawer() {
     window.clearTimeout(closeTimer);
-    document.body.classList.add("rail-open");
+    document.body.classList.add("drawer-open");
+    edge.setAttribute("aria-expanded", "true");
   }
 
   function closeAll() {
     window.clearTimeout(closeTimer);
-    document.body.classList.remove("rail-open", "drawer-open");
-    menuButton.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("drawer-open");
+    edge.setAttribute("aria-expanded", String(drawerDocked()));
   }
 
   function closeSoon() {
     window.clearTimeout(closeTimer);
-    if (rail.matches(":hover") || drawer.matches(":hover")) return;
+    if (drawer.matches(":hover")) return;
     closeTimer = window.setTimeout(() => {
-      if (rail.matches(":hover") || drawer.matches(":hover")) return;
+      if (drawer.matches(":hover")) return;
       closeAll();
     }, 280);
   }
@@ -1340,11 +1332,7 @@
   let pointerFrame = 0;
   let lastPointer = { x: 0.5, y: 0.5 };
   document.addEventListener("pointermove", (event) => {
-    if (event.clientX <= 26) {
-      // 浏览页只有一栏：左边缘直接呼出抽屉；实验页才呼出图标条
-      if (document.body.dataset.mode === "lab") openRail();
-      else document.body.classList.add("drawer-open");
-    }
+    if (event.pointerType === "mouse" && event.clientX <= 26) openDrawer();
     if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     lastPointer = { x: event.clientX / window.innerWidth - 0.5, y: event.clientY / window.innerHeight - 0.5 };
     if (pointerFrame) return;
@@ -1354,42 +1342,37 @@
       pointerFrame = 0;
     });
   });
-  rail.addEventListener("pointerenter", openRail);
-  rail.addEventListener("pointerleave", closeSoon);
   drawer.addEventListener("pointerenter", () => window.clearTimeout(closeTimer));
   drawer.addEventListener("pointerleave", closeSoon);
-
-  menuButton.addEventListener("pointerenter", openRail);
-  menuButton.addEventListener("click", (event) => {
+  edge.addEventListener("focus", openDrawer);
+  edge.addEventListener("click", (event) => {
     event.stopPropagation();
-    window.clearTimeout(closeTimer);
-    openRail();
-    const open = document.body.classList.toggle("drawer-open");
-    menuButton.setAttribute("aria-expanded", String(open));
+    openDrawer();
   });
-  backButton.addEventListener("click", goBack);
-  edge.addEventListener("click", () => {
-    if (document.body.dataset.mode === "lab") document.body.classList.toggle("rail-open");
-    else document.body.classList.toggle("drawer-open");
+  backButton.addEventListener("click", () => {
+    goBack();
+    closeAll();
   });
+  document.getElementById("drawer-close").addEventListener("click", closeAll);
 
   document.addEventListener("pointerdown", (event) => {
-    if (rail.contains(event.target) || drawer.contains(event.target) || event.target === edge) return;
+    if (drawer.contains(event.target) || event.target === edge) return;
     closeAll();
   });
   drawer.addEventListener("click", (event) => {
     if (event.target.closest("a")) closeAll();
   });
 
-  // 实验页（含 39 合集的嵌套 srcdoc）通过 postMessage 报告左边缘悬停。
+  // 实验页通过 postMessage 报告左边缘悬停；接收端同样直接展开完整抽屉。
   window.addEventListener("message", (event) => {
     const data = event.data;
     if (!data || data.source !== "vep-lab" || data.type !== "rail") return;
-    if (data.open) openRail();
+    if (data.open) openDrawer();
     else closeSoon();
   });
 
   window.addEventListener("blur", closeSoon);
+  window.matchMedia("(min-width: 1180px)").addEventListener("change", closeAll);
 
   /* ------------------------------------------------------------ 39 合集目录筛选 */
   function applyChem39Filter() {
