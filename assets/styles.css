@@ -589,25 +589,27 @@ body[data-mode="lab"] .ambient { display: none; }
 .lab-head-art-inner img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 20px 24px rgba(0, 0, 0, 0.55)); animation: model-float 7s ease-in-out infinite; }
 @keyframes model-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 
-/* 悬停时的 ACCESS：碑刻体大写 */
+/* 悬停时的 ACCESS：只留发光文字，不加边框与底色 */
 .access-word {
   position: absolute;
   z-index: 4;
   top: 50%;
   right: 34px;
-  padding: 8px 14px 7px;
-  border: 1px solid rgba(var(--page-rgb, var(--accent-rgb)), 0.5);
-  border-radius: 999px;
-  background: rgba(10, 10, 12, 0.72);
-  backdrop-filter: blur(12px);
+  padding: 0;
+  border: 0;
+  background: none;
   font-family: var(--formal);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: 0.34em;
   text-indent: 0.34em;
   text-transform: uppercase;
   line-height: 1;
   color: var(--page-accent, var(--accent));
+  text-shadow:
+    0 0 6px rgba(var(--page-rgb, var(--accent-rgb)), 0.75),
+    0 0 18px rgba(var(--page-rgb, var(--accent-rgb)), 0.55),
+    0 0 38px rgba(var(--page-rgb, var(--accent-rgb)), 0.35);
   opacity: 0;
   pointer-events: none;
   transform: translateY(-50%) translateX(8px);
@@ -618,7 +620,11 @@ a.experiment-card:hover .access-word,
 a.experiment-card:focus-visible .access-word,
 .lab-portal:hover .access-word,
 .lab-portal:focus-visible .access-word { opacity: 1; transform: translateY(-50%); }
-.lab-portal .access-word { right: 196px; font-size: 14px; }
+/* 实验卡片：文字压在器材图正中 */
+.card-art-wrap .access-word { top: 50%; right: auto; left: 50%; transform: translate(-50%, -50%) translateY(6px); }
+a.experiment-card:hover .card-art-wrap .access-word,
+a.experiment-card:focus-visible .card-art-wrap .access-word { opacity: 1; transform: translate(-50%, -50%); }
+.lab-portal .access-word { right: 196px; font-size: 16px; }
 a.experiment-card:hover .card-art img,
 a.experiment-card:focus-visible .card-art img { opacity: 0.32; filter: blur(1px) drop-shadow(0 16px 20px rgba(0, 0, 0, 0.55)); }
 
@@ -805,6 +811,7 @@ a.experiment-card:hover, a.experiment-card:focus-visible { transform: translateY
 .tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag { padding: 3px 7px; border: 1px solid var(--line); border-radius: 3px; color: var(--ink-faint); font-size: 9px; }
 .card-arrow { font-family: var(--mono); font-size: 16px; color: var(--page-accent); }
+.card-art-wrap { position: relative; align-self: center; justify-self: center; display: grid; place-items: center; }
 .card-art { display: block; align-self: center; width: 200px; aspect-ratio: 1; }
 .card-art img {
   display: block;
@@ -1093,7 +1100,7 @@ html[data-theme="light"] .card-art.real-experiment-art { box-shadow: 0 14px 28px
   .lab-portal-copy > small { margin-top: 10px; font-size: 12px; }
   .lab-portal-art { display: none; }
   .lab-portal-arrow { grid-column: 3; grid-row: 1; }
-  .lab-portal .access-word { right: 16px; top: 30px; font-size: 11px; padding: 6px 10px 5px; }
+  .lab-portal .access-word { right: 16px; top: 30px; font-size: 11px; padding: 0; }
   .principle-grid { grid-template-columns: 1fr 1fr; }
   .principle-card { min-height: 160px; padding: 22px 18px; }
   .principle-card strong { margin-top: 18px; font-size: 21px; }
@@ -1116,7 +1123,7 @@ html[data-theme="light"] .card-art.real-experiment-art { box-shadow: 0 14px 28px
   .experiment-card { grid-template-columns: minmax(0, 1fr) 116px; min-height: 230px; padding: 22px; }
   .card-art { width: 116px; }
   .card-top { margin-bottom: 22px; }
-  .access-word { right: 16px; font-size: 11px; padding: 6px 10px 5px; }
+  .card-art-wrap .access-word { right: auto; font-size: 11px; padding: 0; }
   .drawer { width: min(286px, 84vw); }
   .holo-guide-head { display: block; padding-top: 30px; }
   .holo-range { margin-top: 20px; }
@@ -1145,6 +1152,64 @@ html[data-theme="light"] .card-art.real-experiment-art { box-shadow: 0 14px 28px
   .view-switch button { flex: 1; justify-content: center; }
 }
 
+/* ---------------------------------------------------------------- 光标氛围层
+   暗色：一束光跟随指针照亮；亮色：一片阴影被指针拖拽（见 light-theme.css）。 */
+.cursor-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 420ms ease;
+  --cx: 50vw;
+  --cy: 35vh;
+  background:
+    radial-gradient(520px circle at var(--cx) var(--cy), rgba(255, 240, 214, 0.11), rgba(195, 176, 138, 0.055) 42%, transparent 72%),
+    radial-gradient(140px circle at var(--cx) var(--cy), rgba(255, 246, 226, 0.09), transparent 70%);
+  mix-blend-mode: screen;
+}
+.cursor-fx.is-active { opacity: 1; }
+body[data-mode="lab"] .cursor-fx { display: none; }
+
+/* ---------------------------------------------------------------- 顶栏账号入口 */
+.account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 13px 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink-soft);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease, background 180ms ease;
+}
+.account-btn[hidden] { display: none !important; }
+.account-btn:hover { border-color: var(--line-strong); color: var(--ink); background: rgba(255, 255, 255, 0.07); }
+.account-avatar {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(var(--accent-rgb), 0.16);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 10px;
+  line-height: 1;
+}
+.account-btn.is-guest .account-avatar { background: rgba(255, 255, 255, 0.08); color: var(--ink-faint); }
+.account-label { max-width: 110px; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 900px) {
+  .account-btn { padding: 0 6px; }
+  .account-label { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .cursor-fx { display: none; }
 }

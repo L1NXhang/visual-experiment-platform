@@ -265,10 +265,12 @@
         <div class="card-bottom">
           <div class="tag-list">${tags.map((tag) => `<span class="tag">${escapeHTML(tag)}</span>`).join("")}</div>
           <span class="card-arrow" aria-hidden="true">${item.status === "ready" ? "↗" : "＋"}</span>
-        ${item.status === "ready" ? '<span class="access-word" aria-hidden="true">Access</span>' : ""}
         </div>
       </div>
-      ${artHTML(item.art, "card-art", item.group || "", item)}`;
+      <div class="card-art-wrap">
+        ${artHTML(item.art, "card-art", item.group || "", item)}
+        ${item.status === "ready" ? '<span class="access-word" aria-hidden="true">Access</span>' : ""}
+      </div>`;
 
     if (item.status === "ready" && item.entry) {
       return `<a class="experiment-card" href="#/experiment/${encodeURIComponent(item.id)}" aria-label="打开实验：${escapeHTML(item.title)}">${body}</a>`;
@@ -1430,4 +1432,40 @@
 
   window.addEventListener("hashchange", render);
   render();
+})();
+
+/* 光标氛围层：暗色像一束光跟随指针，亮色像一片阴影被指针拖拽。
+   亮色用更慢的跟随系数，阴影会略微滞后，形成“拖拽”的手感。 */
+(() => {
+  const fx = document.getElementById("cursor-fx");
+  if (!fx || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const isCoarse = window.matchMedia("(pointer: coarse)").matches;
+  if (isCoarse) return;
+
+  let tx = window.innerWidth * 0.5;
+  let ty = window.innerHeight * 0.35;
+  let cx = tx;
+  let cy = ty;
+  let raf = 0;
+
+  const step = () => {
+    raf = 0;
+    const light = document.documentElement.dataset.theme === "light";
+    const ease = light ? 0.11 : 0.3;
+    cx += (tx - cx) * ease;
+    cy += (ty - cy) * ease;
+    fx.style.setProperty("--cx", `${cx.toFixed(1)}px`);
+    fx.style.setProperty("--cy", `${cy.toFixed(1)}px`);
+    if (Math.abs(tx - cx) > 0.5 || Math.abs(ty - cy) > 0.5) raf = requestAnimationFrame(step);
+  };
+
+  window.addEventListener("pointermove", (event) => {
+    tx = event.clientX;
+    ty = event.clientY;
+    fx.classList.add("is-active");
+    if (!raf) raf = requestAnimationFrame(step);
+  }, { passive: true });
+
+  document.addEventListener("mouseleave", () => fx.classList.remove("is-active"));
+  window.addEventListener("blur", () => fx.classList.remove("is-active"));
 })();

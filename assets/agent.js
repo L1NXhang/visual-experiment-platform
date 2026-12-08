@@ -48,7 +48,20 @@
   const body = $("#agent-body");
   const composer = $("#agent-composer");
   const input = $("#agent-input");
+  const accountBtn = document.getElementById("account-btn");
+  const accountAvatar = document.getElementById("account-avatar");
+  const accountLabel = document.getElementById("account-label");
   const escapeHTML = (value) => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+  function syncAccountButton() {
+    if (!accountBtn) return;
+    const name = state.user?.username || "";
+    accountBtn.hidden = false;
+    accountBtn.classList.toggle("is-guest", !name);
+    accountAvatar.textContent = name ? name.slice(0, 1).toUpperCase() : "?";
+    accountLabel.textContent = name || "登录";
+    accountBtn.title = name ? `账号：${name}` : "登录 / 注册";
+  }
 
   async function api(path, options = {}) {
     const response = await fetch(`/api${path}`, {
@@ -116,6 +129,15 @@
       ${message.sources?.length ? `<details class="agent-sources"><summary>资料来源 · ${message.sources.length}</summary>${message.sources.map((s, i) => `<p><b>S${i + 1}</b> ${escapeHTML(s.title || s.id)}<small>${escapeHTML(s.source || "")}</small></p>`).join("")}</details>` : ""}
     </article>`).join("");
     body.scrollTop = body.scrollHeight;
+  }
+
+  function renderGate(feature) {
+    body.innerHTML = `<div class="agent-gate">
+      <span class="agent-welcome-mark">✦</span>
+      <h3>登录后使用${escapeHTML(feature)}</h3>
+      <p>AI 问答、生成的试卷和学习进度都会保存到你的账号；注册只需要用户名和密码。</p>
+      <button type="button" class="agent-primary" data-go-account>去登录 / 注册</button>
+    </div>`;
   }
 
   function renderPaper() {
@@ -195,9 +217,9 @@
   async function switchTab(tab) {
     state.tab = tab;
     root.querySelectorAll("[data-agent-tab]").forEach((b) => b.classList.toggle("is-on", b.dataset.agentTab === tab));
-    composer.hidden = tab !== "chat";
-    if (tab === "chat") renderMessages();
-    if (tab === "paper") renderPaper();
+    composer.hidden = tab !== "chat" || !state.user;
+    if (tab === "chat") { if (state.user) renderMessages(); else renderGate("AI 问答"); }
+    if (tab === "paper") { if (state.user) renderPaper(); else renderGate("出题组卷"); }
     if (tab === "account") await renderAccount();
     if (tab === "progress") await renderProgress();
   }
@@ -285,7 +307,10 @@
     if (event.target.closest("#paper-new")) { state.paper = null; renderPaper(); return; }
     if (event.target.closest("#agent-logout")) {
       try { await api("/auth/logout", { method: "POST", body: "{}" }); } catch {}
-      state.user = null; state.messages = []; await renderAccount(); return;
+      state.user = null; state.messages = []; state.paper = null; state.historyId = null;
+      syncAccountButton();
+      await switchTab("account");
+      return;
     }
     const authMode = event.target.closest("[data-auth-mode]");
     if (authMode) {
@@ -305,7 +330,9 @@
     try {
       const data = await api(`/auth/${mode}`, { method: "POST", body: JSON.stringify({ username: form.get("username"), password: form.get("password") }) });
       state.user = data.user;
-      await renderAccount();
+      syncAccountButton();
+      if (state.tab === "account") await renderAccount();
+      else await switchTab(state.tab);
     } catch (error) {
       event.target.insertAdjacentHTML("beforeend", `<p class="agent-error">${escapeHTML(error.message)}</p>`);
     } finally { button.disabled = false; }
@@ -331,8 +358,10 @@
     $("#agent-fab").hidden = true;
     return;
   }
+  accountBtn?.addEventListener("click", () => { openPanel(); switchTab("account"); });
   api("/auth/session").then((data) => { state.user = data.user || null; }).catch(() => {}).finally(() => {
     $("#agent-fab").hidden = false;
+    syncAccountButton();
     recordLocalVisit();
   });
 })();
