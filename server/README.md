@@ -74,6 +74,8 @@ server {
 
 `PUBLIC_ORIGIN=https://vep.example.com`。同源校验允许无 `Origin` 的 curl/非浏览器请求；浏览器跨站 `Sec-Fetch-Site: cross-site` 会被拒绝，写操作还受 SameSite=Lax Cookie 约束。不要把 8765 直接暴露公网，也不要额外添加宽松 CORS。
 
+静态资源注意 MIME：nginx 默认 `mime.types` 不含 `mjs`，`assets/vendor/katex/katex.mjs` 会以 `application/octet-stream` 返回，在 `X-Content-Type-Options: nosniff` 下浏览器会拒绝加载模块，实验页公式不渲染并报错。部署前确认 `application/javascript` 行包含 `mjs`（`grep javascript /etc/nginx/mime.types`）。
+
 ## API 契约
 
 所有响应均为 JSON；错误形如 `{"error":"CODE","message":"中文说明"}`。会话 Cookie 为 `vep_session`，HttpOnly、SameSite=Lax、Path=/，有效期 7 天；数据库仅存 SHA-256 令牌哈希。密码使用 PBKDF2-HMAC-SHA256、210000 次迭代和随机盐。
@@ -84,7 +86,8 @@ server {
 | POST `/api/auth/register` | 否 | `{username,password}`；用户名 3–32 位字母数字下划线中文，密码 8–128；201 并自动登录 |
 | POST `/api/auth/login` | 否 | 同上；成功设置 Cookie，返回 `{user}` |
 | POST `/api/auth/logout` | Cookie 可选 | 删除当前会话并清除 Cookie |
-| GET `/api/auth/me` | 是 | `{user:{id,username}}` |
+| GET `/api/auth/me` | 是 | `{user:{id,username}}`；未登录返回 401 |
+| GET `/api/auth/session` | 否 | 恒定 200：`{user:null,authenticated:false}` 或 `{user:{id,username},authenticated:true}`；前端首屏用它探测登录态，避免访客控制台 401 |
 | GET `/api/progress` | 是 | `{progress:[...]}`，仅当前用户 |
 | PUT `/api/progress` | 是 | `{experiment_id,status,progress}`；status 为 `not_started/in_progress/completed/visited`，progress 为 0–100；按用户+实验 upsert |
 | GET/POST `/api/conversations` | 是 | 列表或新建 `{title?,messages?}`；消息最多 200 条 |
