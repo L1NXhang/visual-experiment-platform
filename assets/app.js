@@ -556,8 +556,9 @@
       <div id="experiment-results">${visibleItems.length ? `<div class="experiment-grid${route === "physics/holo" ? " holo-card-grid" : ""}">${visibleItems.map(cardHTML).join("")}</div>` : gridHTML([])}</div>
       ${route === "physics/astro" ? astroGuideHTML() : ""}
     </div>`;
+    const unit = route === "physics/holo" ? "STATIONS" : "EXPERIMENTS";
     const count = document.getElementById("filter-count");
-    if (count && route === "physics/holo") count.textContent = `${visibleItems.length} ${unit}`;
+    if (count) count.textContent = `${visibleItems.length} ${unit}`;
   }
 
   function chem39HTML(collection) {
