@@ -1,0 +1,390 @@
+/* Visual Experiment Platform · 实验页统一外壳主题
+   只覆盖页面框架、面板、按钮与文字；不改变 3D 画布、实验器材与场景背景。 */
+
+html[data-vep-theme="on"] {
+  color-scheme: dark;
+  --vep-bg: #0a0c0f;
+  --vep-bg-soft: #0f1216;
+  --vep-panel: rgba(17, 20, 24, 0.86);
+  --vep-panel-solid: #111419;
+  --vep-panel-2: rgba(255, 255, 255, 0.045);
+  --vep-panel-3: rgba(255, 255, 255, 0.08);
+  --vep-ink: #ece9e2;
+  --vep-ink-soft: #b3ada2;
+  --vep-ink-faint: #7d786f;
+  --vep-line: rgba(196, 178, 148, 0.15);
+  --vep-line-soft: rgba(255, 255, 255, 0.075);
+  --vep-line-strong: rgba(196, 178, 148, 0.3);
+  --vep-accent: #c3b08a;
+  --vep-accent-rgb: 195, 176, 138;
+  --vep-accent-ink: #ddcda9;
+  --vep-accent-soft: rgba(195, 176, 138, 0.12);
+  --accent-rgb: 195, 176, 138;
+  --primary: var(--vep-accent);
+  --cyan: #c3b08a;
+  --teal: #b9b2a3;
+  --glow: rgba(195, 176, 138, 0.38);
+  --vep-ok: #7fb99a;
+  --vep-warn: #d2a86b;
+  --vep-danger: #d98b84;
+  --vep-radius: 14px;
+  --vep-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", "MiSans Regular", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --vep-mono: "SFMono-Regular", "Cascadia Code", Consolas, monospace;
+
+  /* 兼容化学实验页已有的变量名 */
+  --bg: var(--vep-bg);
+  --bg-soft: var(--vep-bg-soft);
+  --panel: var(--vep-panel);
+  --panel-solid: var(--vep-panel-solid);
+  --panel2: var(--vep-panel-2);
+  --panel-2: var(--vep-panel-2);
+  --panel3: var(--vep-panel-3);
+  --panel-3: var(--vep-panel-3);
+  --card: var(--vep-panel-solid);
+  --ink: var(--vep-ink);
+  --ink-2: var(--vep-ink-soft);
+  --ink-3: var(--vep-ink-faint);
+  --text: var(--vep-ink);
+  --muted: var(--vep-ink-soft);
+  --dim: var(--vep-ink-soft);
+  --dim2: var(--vep-ink-faint);
+  --tx: var(--vep-ink);
+  --line: var(--vep-line);
+  --line-soft: var(--vep-line-soft);
+  --line-strong: var(--vep-line-strong);
+  --accent: var(--vep-accent);
+  --accent-ink: var(--vep-accent-ink);
+  --accent-soft: var(--vep-accent-soft);
+  --ok: var(--vep-ok);
+  --shadow: 0 22px 55px -30px rgba(0, 0, 0, 0.9);
+  --sans: var(--vep-sans);
+  --font-sans: var(--vep-sans);
+  --font-ui: var(--vep-sans);
+  --bench-font: var(--vep-sans);
+  --mono: var(--vep-mono);
+}
+
+html[data-vep-theme="on"] body {
+  background: var(--vep-bg) !important;
+  color: var(--vep-ink) !important;
+  font-family: var(--vep-sans) !important;
+}
+
+html[data-vep-theme="on"] ::selection { background: rgba(195, 176, 138, 0.28); color: #fff; }
+
+/* ================= 普通物理：顶部、侧栏、底部 ================= */
+html[data-vep-theme="on"] #app > header,
+html[data-vep-theme="on"] #app > footer,
+html[data-vep-theme="on"] header:not(#brand):not(#topbar),
+html[data-vep-theme="on"] footer {
+  background: rgba(13, 15, 19, 0.94) !important;
+  border-color: var(--vep-line) !important;
+  color: var(--vep-ink) !important;
+  box-shadow: none;
+  backdrop-filter: blur(20px) saturate(135%);
+}
+html[data-vep-theme="on"] .brand h1,
+html[data-vep-theme="on"] .brand b,
+html[data-vep-theme="on"] .brand strong { color: var(--vep-ink) !important; }
+html[data-vep-theme="on"] .brand p,
+html[data-vep-theme="on"] .brand small { color: var(--vep-ink-faint) !important; }
+html[data-vep-theme="on"] .brand .logo {
+  background: linear-gradient(145deg, #8f7d5b, #c3b08a) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+html[data-vep-theme="on"] .panel,
+html[data-vep-theme="on"] #left,
+html[data-vep-theme="on"] #right {
+  background: rgba(12, 14, 18, 0.82) !important;
+  color: var(--vep-ink) !important;
+  border-color: var(--vep-line) !important;
+  backdrop-filter: blur(20px) saturate(130%);
+}
+html[data-vep-theme="on"] .panel section { border-color: var(--vep-line-soft) !important; }
+html[data-vep-theme="on"] .panel h2,
+html[data-vep-theme="on"] .data-head span { color: var(--vep-ink-faint) !important; }
+html[data-vep-theme="on"] .row label,
+html[data-vep-theme="on"] .row2 label,
+html[data-vep-theme="on"] .chk,
+html[data-vep-theme="on"] .speed,
+html[data-vep-theme="on"] .theory p,
+html[data-vep-theme="on"] .theory li,
+html[data-vep-theme="on"] .data-head { color: var(--vep-ink-soft) !important; }
+html[data-vep-theme="on"] .row output,
+html[data-vep-theme="on"] .link { color: var(--vep-accent-ink) !important; }
+
+html[data-vep-theme="on"] .ghost,
+html[data-vep-theme="on"] .mode-btn,
+html[data-vep-theme="on"] .ibtn,
+html[data-vep-theme="on"] .mini,
+html[data-vep-theme="on"] select,
+html[data-vep-theme="on"] .chips button,
+html[data-vep-theme="on"] .tabs button,
+html[data-vep-theme="on"] .views button,
+html[data-vep-theme="on"] .segbtns button {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid var(--vep-line-soft) !important;
+  color: var(--vep-ink-soft) !important;
+  border-radius: 10px;
+  box-shadow: none;
+}
+html[data-vep-theme="on"] .ghost:hover,
+html[data-vep-theme="on"] .mode-btn:hover,
+html[data-vep-theme="on"] .ibtn:hover,
+html[data-vep-theme="on"] .mini:hover,
+html[data-vep-theme="on"] .chips button:hover,
+html[data-vep-theme="on"] .tabs button:hover,
+html[data-vep-theme="on"] .views button:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--vep-line-strong) !important;
+  color: var(--vep-ink) !important;
+}
+html[data-vep-theme="on"] .mode-btn span { color: var(--vep-ink-faint) !important; }
+html[data-vep-theme="on"] .mode-btn.active,
+html[data-vep-theme="on"] .ghost.on,
+html[data-vep-theme="on"] .chips button.active,
+html[data-vep-theme="on"] .tabs button.active,
+html[data-vep-theme="on"] .segbtns button.on,
+html[data-vep-theme="on"] .views button.on {
+  background: var(--vep-accent-soft) !important;
+  border-color: rgba(195, 176, 138, 0.42) !important;
+  color: var(--vep-accent-ink) !important;
+  box-shadow: inset 0 0 0 1px rgba(195, 176, 138, 0.08);
+}
+
+html[data-vep-theme="on"] .play {
+  background: linear-gradient(180deg, #d5c6a6, #b4a17d) !important;
+  color: #17140e !important;
+  border: 1px solid rgba(236, 226, 204, 0.45) !important;
+  box-shadow: 0 10px 26px -14px rgba(195, 176, 138, 0.65) !important;
+}
+html[data-vep-theme="on"] .play:hover { background: linear-gradient(180deg, #e1d4b8, #c0ad88) !important; }
+html[data-vep-theme="on"] .play.paused {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--vep-ink) !important;
+  border-color: var(--vep-line) !important;
+  box-shadow: none !important;
+}
+
+html[data-vep-theme="on"] input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, var(--vep-accent) var(--fill), #2b2f35 var(--fill)) !important;
+}
+html[data-vep-theme="on"] input[type="range"]::-moz-range-track { background: #2b2f35 !important; }
+html[data-vep-theme="on"] input[type="range"]::-moz-range-progress { background: var(--vep-accent) !important; }
+html[data-vep-theme="on"] input[type="range"]::-webkit-slider-thumb {
+  background: #e7dfcf !important;
+  border: 2px solid var(--vep-accent) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* 舞台上的悬浮控制条：深色玻璃，但不改变画布本身 */
+html[data-vep-theme="on"] #modes,
+html[data-vep-theme="on"] #hud {
+  background: rgba(14, 16, 20, 0.82) !important;
+  border: 1px solid var(--vep-line) !important;
+  box-shadow: 0 16px 40px -22px rgba(0, 0, 0, 0.9) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+}
+html[data-vep-theme="on"] #modes button { color: var(--vep-ink-soft) !important; }
+html[data-vep-theme="on"] #modes button:hover { background: rgba(255, 255, 255, 0.07) !important; }
+html[data-vep-theme="on"] #modes button.active {
+  background: var(--vep-accent-soft) !important;
+  color: var(--vep-accent-ink) !important;
+}
+html[data-vep-theme="on"] #hud .cell,
+html[data-vep-theme="on"] #hud .legend { border-color: var(--vep-line-soft) !important; }
+html[data-vep-theme="on"] #hud .cell span { color: var(--vep-ink-faint) !important; }
+html[data-vep-theme="on"] #hud .cell b,
+html[data-vep-theme="on"] #hud .legend { color: var(--vep-ink) !important; }
+html[data-vep-theme="on"] #hint {
+  background: rgba(14, 16, 20, 0.78) !important;
+  color: var(--vep-ink-soft) !important;
+  border: 1px solid var(--vep-line-soft);
+}
+html[data-vep-theme="on"] #fatal { background: var(--vep-bg-soft) !important; color: var(--vep-ink) !important; }
+
+/* 公式、数据表格与提示卡 */
+html[data-vep-theme="on"] .fcard {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border-color: var(--vep-line-soft) !important;
+  border-left-color: var(--c, var(--vep-accent)) !important;
+  border-radius: 12px;
+}
+html[data-vep-theme="on"] .fcard h3 { color: var(--vep-ink) !important; }
+html[data-vep-theme="on"] .fcard .tex code { color: var(--vep-ink-soft) !important; }
+html[data-vep-theme="on"] .fcard p,
+html[data-vep-theme="on"] .theory h3 { color: var(--vep-ink-faint) !important; }
+html[data-vep-theme="on"] .fcard .live {
+  background: rgba(0, 0, 0, 0.22) !important;
+  border-color: var(--vep-line-soft) !important;
+  color: var(--vep-ink) !important;
+}
+html[data-vep-theme="on"] th,
+html[data-vep-theme="on"] td { border-color: var(--vep-line-soft) !important; }
+html[data-vep-theme="on"] th { background: var(--vep-panel-solid) !important; color: var(--vep-ink-faint) !important; }
+html[data-vep-theme="on"] td { color: var(--vep-ink-soft); }
+html[data-vep-theme="on"] tr.land td { background: rgba(195, 176, 138, 0.1) !important; }
+html[data-vep-theme="on"] .theory .k { background: rgba(255, 255, 255, 0.07) !important; color: var(--vep-ink); }
+html[data-vep-theme="on"] .note {
+  background: rgba(210, 168, 107, 0.1) !important;
+  border-color: rgba(210, 168, 107, 0.28) !important;
+  color: var(--vep-warn) !important;
+}
+html[data-vep-theme="on"] .summary {
+  background: rgba(127, 185, 154, 0.09) !important;
+  border-color: rgba(127, 185, 154, 0.25) !important;
+  color: #a9d3bb !important;
+}
+html[data-vep-theme="on"] .badge {
+  background: rgba(127, 185, 154, 0.1) !important;
+  border-color: rgba(127, 185, 154, 0.28) !important;
+  color: var(--vep-ok) !important;
+}
+html[data-vep-theme="on"] .empty { border-color: var(--vep-line) !important; color: var(--vep-ink-faint) !important; }
+
+/* ================= 化学 39 / 分子实验：左右玻璃栏 ================= */
+html[data-vep-theme="on"] .plate,
+html[data-vep-theme="on"] #rail-left,
+html[data-vep-theme="on"] #rail-right,
+html[data-vep-theme="on"] #info,
+html[data-vep-theme="on"] #actions,
+html[data-vep-theme="on"] #modebar,
+html[data-vep-theme="on"] #speed,
+html[data-vep-theme="on"] #phase,
+html[data-vep-theme="on"] .rail-toggle,
+html[data-vep-theme="on"] #bar {
+  background: var(--vep-panel) !important;
+  border-color: var(--vep-line-soft) !important;
+  color: var(--vep-ink) !important;
+  box-shadow: var(--vep-shadow) !important;
+  backdrop-filter: blur(20px) saturate(135%);
+}
+html[data-vep-theme="on"] #rail-left,
+html[data-vep-theme="on"] #rail-right { border-radius: 18px; }
+html[data-vep-theme="on"] #brand h1 { color: var(--vep-ink) !important; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7); }
+html[data-vep-theme="on"] #brand p { color: var(--vep-ink-soft) !important; }
+html[data-vep-theme="on"] #tabs { border-color: var(--vep-line-soft) !important; }
+html[data-vep-theme="on"] #tabs button { color: var(--vep-ink-faint) !important; }
+html[data-vep-theme="on"] #tabs button:hover { color: var(--vep-ink-soft) !important; }
+html[data-vep-theme="on"] #tabs button.on { color: var(--vep-accent-ink) !important; border-bottom-color: var(--vep-accent) !important; }
+html[data-vep-theme="on"] .tabpane { border-color: var(--vep-line-soft) !important; }
+html[data-vep-theme="on"] .sec > h3,
+html[data-vep-theme="on"] .init-seg > span { color: var(--vep-ink-faint) !important; }
+html[data-vep-theme="on"] .rows li { border-color: var(--vep-line-soft) !important; }
+html[data-vep-theme="on"] .rows .k { color: var(--vep-ink-soft) !important; }
+html[data-vep-theme="on"] .rows .v { color: var(--vep-ink) !important; }
+html[data-vep-theme="on"] .rows .v.hot { color: var(--vep-accent-ink) !important; }
+html[data-vep-theme="on"] .opt { color: var(--vep-ink-soft) !important; }
+html[data-vep-theme="on"] .opt:hover { background: rgba(255, 255, 255, 0.05) !important; }
+html[data-vep-theme="on"] .segbtns,
+html[data-vep-theme="on"] .views { background: transparent !important; }
+html[data-vep-theme="on"] .segbtns button.on { color: var(--vep-accent-ink) !important; }
+html[data-vep-theme="on"] .btn,
+html[data-vep-theme="on"] #bar button {
+  border-radius: 10px !important;
+  border: 1px solid var(--vep-line-soft) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: var(--vep-ink-soft) !important;
+  box-shadow: none !important;
+}
+html[data-vep-theme="on"] .btn:hover,
+html[data-vep-theme="on"] #bar button:hover {
+  border-color: var(--vep-line-strong) !important;
+  background: rgba(255, 255, 255, 0.085) !important;
+  color: var(--vep-ink) !important;
+}
+html[data-vep-theme="on"] .btn-primary,
+html[data-vep-theme="on"] .btn.primary,
+html[data-vep-theme="on"] #btn-demo,
+html[data-vep-theme="on"] #speed button.on,
+html[data-vep-theme="on"] #modebar button.on {
+  background: var(--vep-accent-soft) !important;
+  border-color: rgba(195, 176, 138, 0.38) !important;
+  color: var(--vep-accent-ink) !important;
+}
+html[data-vep-theme="on"] #rail-left li.on,
+html[data-vep-theme="on"] #rail-left li.sel {
+  background: var(--vep-accent-soft) !important;
+  border-color: rgba(195, 176, 138, 0.32) !important;
+}
+html[data-vep-theme="on"] #rail-left li.on i,
+html[data-vep-theme="on"] #rail-left li.on b,
+html[data-vep-theme="on"] #rail-left li.sel i,
+html[data-vep-theme="on"] #rail-left li.sel b { color: var(--vep-accent-ink) !important; }
+html[data-vep-theme="on"] #curve .lg-a { background: var(--vep-accent) !important; }
+
+/* 分子实验室 / 有机实验室的分段按钮、反应列表与主操作 */
+html[data-vep-theme="on"] .seg button.on,
+html[data-vep-theme="on"] .obtn.on,
+html[data-vep-theme="on"] #r-mode-hud .seg button.on,
+html[data-vep-theme="on"] .hud .seg button.on {
+  background: var(--vep-accent-soft) !important;
+  color: var(--vep-accent-ink) !important;
+  box-shadow: inset 0 0 0 1px rgba(195, 176, 138, 0.28) !important;
+}
+html[data-vep-theme="on"] .rp-item.on {
+  border-color: rgba(195, 176, 138, 0.4) !important;
+  background: linear-gradient(90deg, rgba(195, 176, 138, 0.12), rgba(195, 176, 138, 0.03)) !important;
+  box-shadow: inset 0 0 0 1px rgba(195, 176, 138, 0.08) !important;
+}
+html[data-vep-theme="on"] .rp-item.on:before { background: var(--vep-accent) !important; box-shadow: none !important; }
+html[data-vep-theme="on"] .rp-item.on .rp-eq,
+html[data-vep-theme="on"] .rp-need,
+html[data-vep-theme="on"] .ex-rx-eq .c { color: var(--vep-accent-ink) !important; }
+html[data-vep-theme="on"] #tab-react #r-play,
+html[data-vep-theme="on"] button.primary {
+  color: #17140e !important;
+  background: linear-gradient(180deg, #d5c6a6, #b4a17d) !important;
+  border-color: rgba(236, 226, 204, 0.4) !important;
+  box-shadow: 0 8px 22px -14px rgba(195, 176, 138, 0.6) !important;
+}
+html[data-vep-theme="on"] .lab-mark {
+  color: var(--vep-accent-ink) !important;
+  background: linear-gradient(150deg, rgba(195, 176, 138, 0.2), rgba(195, 176, 138, 0.04)) !important;
+  border-color: rgba(195, 176, 138, 0.28) !important;
+}
+html[data-vep-theme="on"] .meter { background: rgba(255, 255, 255, 0.09) !important; }
+html[data-vep-theme="on"] .meter i { background: linear-gradient(90deg, #a8946c, #d3c19b) !important; }
+html[data-vep-theme="on"] .prm-warn {
+  background: rgba(210, 168, 107, 0.1) !important;
+  border-color: rgba(210, 168, 107, 0.28) !important;
+  color: var(--vep-warn) !important;
+}
+html[data-vep-theme="on"] input:checked + .track { background: var(--vep-accent) !important; }
+html[data-vep-theme="on"] .tabpane::-webkit-scrollbar-thumb { background: rgba(195, 176, 138, 0.22); }
+
+/* 39 合集自身的目录页（直接打开时） */
+html[data-vep-theme="on"] .top {
+  background: rgba(13, 15, 19, 0.9) !important;
+  border-color: var(--vep-line) !important;
+  backdrop-filter: blur(20px);
+}
+html[data-vep-theme="on"] .chips { border-color: var(--vep-line-soft) !important; }
+html[data-vep-theme="on"] .chip {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: var(--vep-line-soft) !important;
+  color: var(--vep-ink-soft) !important;
+}
+html[data-vep-theme="on"] .chip.on { border-color: var(--vep-line-strong) !important; color: var(--vep-accent-ink) !important; }
+html[data-vep-theme="on"] .card {
+  background: var(--vep-panel) !important;
+  border-color: var(--vep-line-soft) !important;
+  border-radius: 16px !important;
+  box-shadow: var(--vep-shadow) !important;
+}
+
+/* 统一主题下不再提供会被覆盖的深浅切换 */
+html[data-vep-theme="on"] #theme-seg { display: none !important; }
+
+/* 嵌入门户时隐藏合集自己的“返回列表”条，统一使用最左侧导航返回 */
+html[data-vep-theme="on"][data-vep-embedded="on"] #stage #bar { display: none !important; }
+
+/* 全息/天体/有机等深色页：统一字体与金色强调，保留其场景和辉光 */
+html[data-vep-theme="on"] button,
+html[data-vep-theme="on"] input,
+html[data-vep-theme="on"] select { font-family: var(--vep-sans); }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-vep-theme="on"] * { scroll-behavior: auto !important; }
+}
