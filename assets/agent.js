@@ -331,7 +331,7 @@
     $("#agent-fab").hidden = true;
     return;
   }
-  api("/auth/me").then((data) => { state.user = data.user; }).catch(() => {}).finally(() => {
+  api("/auth/session").then((data) => { state.user = data.user || null; }).catch(() => {}).finally(() => {
     $("#agent-fab").hidden = false;
     recordLocalVisit();
   });
