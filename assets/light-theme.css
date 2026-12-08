@@ -48,6 +48,7 @@ html[data-theme="light"] .ambient::before {
   -webkit-mask-image: radial-gradient(120% 88% at 50% 0%, #000 30%, transparent 100%);
   mask-image: radial-gradient(120% 88% at 50% 0%, #000 30%, transparent 100%);
 }
+html[data-theme="light"] .ambient-field { opacity: 0.22; color: #0071e3; }
 html[data-theme="light"] .ambient::after { opacity: 0.085; }
 html[data-theme="light"] .topbar { background: rgba(248, 249, 251, 0.84); border-bottom-color: rgba(29, 29, 31, 0.11); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 30px -24px rgba(20, 32, 56, 0.35); }
 html[data-theme="light"] .rail,
@@ -412,6 +413,250 @@ html[data-vep-theme="on"][data-vep-color="light"] .step,
 html[data-vep-theme="on"][data-vep-color="light"] .rp-meta * { color: #666a71 !important; }
 html[data-vep-theme="on"][data-vep-color="light"] .step.on,
 html[data-vep-theme="on"][data-vep-color="light"] .rp-eq { color: #1d1d1f !important; }
+
+/* ============================================================
+   第二轮：舞台浮条、化学实验室与高对比文字
+   ============================================================ */
+html[data-vep-theme="on"][data-vep-color="light"] .back-home {
+  color: #45484e !important;
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-color: rgba(29, 29, 31, 0.12) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .back-home:hover { color: #0066cc !important; border-color: rgba(0, 113, 227, 0.32) !important; }
+
+/* 舞台上的悬浮控制条与读数条：统一浅色玻璃，避免浅字落在深底或深字落在深底 */
+html[data-vep-theme="on"][data-vep-color="light"] #modes,
+html[data-vep-theme="on"][data-vep-color="light"] #hud,
+html[data-vep-theme="on"][data-vep-color="light"] #hint,
+html[data-vep-theme="on"][data-vep-color="light"] .hud-glass {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(29, 29, 31, 0.12) !important;
+  box-shadow: 0 12px 32px -20px rgba(20, 32, 56, 0.4) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] #modes button,
+html[data-vep-theme="on"][data-vep-color="light"] #r-mode-hud .seg button,
+html[data-vep-theme="on"][data-vep-color="light"] .hud .seg button,
+html[data-vep-theme="on"][data-vep-color="light"] .hud .chk { color: #45484e !important; }
+html[data-vep-theme="on"][data-vep-color="light"] #modes button.active,
+html[data-vep-theme="on"][data-vep-color="light"] #r-mode-hud .seg button.on,
+html[data-vep-theme="on"][data-vep-color="light"] .hud .seg button.on {
+  background: rgba(0, 113, 227, 0.1) !important;
+  color: #0066cc !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 113, 227, 0.24) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] #hud .cell,
+html[data-vep-theme="on"][data-vep-color="light"] #hud .legend { border-color: rgba(29, 29, 31, 0.1) !important; }
+html[data-vep-theme="on"][data-vep-color="light"] #hud .cell span,
+html[data-vep-theme="on"][data-vep-color="light"] #hud .legend { color: #6b6e75 !important; }
+html[data-vep-theme="on"][data-vep-color="light"] #hud .cell b { color: #1d1d1f !important; }
+/* 少量实验把数值 b 直接放在面板/场景浮层里，而非 #hud .cell 中 */
+html[data-vep-theme="on"][data-vep-color="light"] .derive b,
+html[data-vep-theme="on"][data-vep-color="light"] #hud b,
+html[data-vep-theme="on"][data-vep-color="light"] #modes b { color: #1d1d1f !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .fcard b,
+html[data-vep-theme="on"][data-vep-color="light"] .theory b,
+html[data-vep-theme="on"][data-vep-color="light"] .data-card b { color: #1d1d1f !important; }
+html[data-vep-theme="on"][data-vep-color="light"] #hud .cell b.good { color: #16744a !important; }
+html[data-vep-theme="on"][data-vep-color="light"] #hud .cell b.bad { color: #c43c35 !important; }
+
+/* 主操作：可用时蓝色实底白字；不可用时灰底深字 */
+html[data-vep-theme="on"][data-vep-color="light"] .play,
+html[data-vep-theme="on"][data-vep-color="light"] button.primary,
+html[data-vep-theme="on"][data-vep-color="light"] .btn-primary {
+  background: #0071e3 !important;
+  color: #fff !important;
+  border: 1px solid #0071e3 !important;
+  box-shadow: 0 10px 24px -14px rgba(0, 113, 227, 0.65) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .play.paused {
+  background: #f1f3f6 !important;
+  color: #1d1d1f !important;
+  border-color: rgba(29, 29, 31, 0.14) !important;
+  box-shadow: none !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .play.blocked,
+html[data-vep-theme="on"][data-vep-color="light"] button.primary.blocked,
+html[data-vep-theme="on"][data-vep-color="light"] .btn-primary:disabled,
+html[data-vep-theme="on"][data-vep-color="light"] #tab-react #r-play.blocked {
+  background: #e7eaef !important;
+  color: #7a7e86 !important;
+  border-color: rgba(29, 29, 31, 0.1) !important;
+  box-shadow: none !important;
+  opacity: 1;
+}
+html[data-vep-theme="on"][data-vep-color="light"] #tab-react #r-play:not(.blocked) {
+  background: #0071e3 !important;
+  color: #fff !important;
+  border-color: #0071e3 !important;
+}
+
+/* 分子实验室：抽屉把手、浮动方程式、属性数值、物态标签与判定 */
+html[data-vep-theme="on"][data-vep-color="light"] .lab-trigger,
+html[data-vep-theme="on"][data-vep-color="light"] .lab-collapse {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #45484e !important;
+  border: 1px solid rgba(29, 29, 31, 0.13) !important;
+  box-shadow: 0 6px 18px -12px rgba(20, 32, 56, 0.35) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .lab-trigger:hover,
+html[data-vep-theme="on"][data-vep-color="light"] .lab-collapse:hover { color: #0066cc !important; border-color: rgba(0, 113, 227, 0.32) !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .lab-drawer aside {
+  background: #fff !important;
+  border-color: rgba(29, 29, 31, 0.13) !important;
+  box-shadow: 0 24px 60px -30px rgba(20, 32, 56, 0.35) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .lab-drawer aside .panel {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .lab-drawer aside .panel + .panel { border-top: 1px solid rgba(29, 29, 31, 0.1) !important; border-radius: 0; }
+html[data-vep-theme="on"][data-vep-color="light"] .kv dd,
+html[data-vep-theme="on"][data-vep-color="light"] .egrid dd,
+html[data-vep-theme="on"][data-vep-color="light"] .st-v,
+html[data-vep-theme="on"][data-vep-color="light"] .rt b,
+html[data-vep-theme="on"][data-vep-color="light"] .rbar.on span { color: #1d1d1f !important; }
+html[data-vep-theme="on"][data-vep-color="light"] #r-eq {
+  background: rgba(255, 255, 255, 0.94) !important;
+  color: #1d1d1f !important;
+  border: 1px solid rgba(29, 29, 31, 0.12) !important;
+  box-shadow: 0 10px 26px -18px rgba(20, 32, 56, 0.4) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] #r-eq sub,
+html[data-vep-theme="on"][data-vep-color="light"] #r-eq sup { color: #45484e !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .temp-scale span:nth-child(2) { color: #185fa5 !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .ph-gas { background: #eaf3fc !important; color: #185fa5 !important; border-color: #b5d4f1 !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .ph-liquid { background: #e8f7f1 !important; color: #176b52 !important; border-color: #a9ddcb !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .ph-solid { background: #f1f3f6 !important; color: #45484e !important; border-color: #d5dbe2 !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .ph-aq { background: #f1eefb !important; color: #55468f !important; border-color: #d3c9f0 !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .verdict.no,
+html[data-vep-theme="on"][data-vep-color="light"] .ex-verdict.no {
+  background: #fdeeee !important;
+  color: #8f2d28 !important;
+  border-color: #f3c9c6 !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .verdict.no b,
+html[data-vep-theme="on"][data-vep-color="light"] .verdict.no strong { color: #8f2d28 !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .verdict.ok,
+html[data-vep-theme="on"][data-vep-color="light"] .ex-verdict.ok { background: #e9f7f0 !important; color: #17633f !important; border-color: #b6e0cd !important; }
+html[data-vep-theme="on"][data-vep-color="light"] #r-info b,
+html[data-vep-theme="on"][data-vep-color="light"] #r-info h3,
+html[data-vep-theme="on"][data-vep-color="light"] #r-info .rsec > b,
+html[data-vep-theme="on"][data-vep-color="light"] .ex-rx-phen b,
+html[data-vep-theme="on"][data-vep-color="light"] .ex-h3 { color: #1d1d1f !important; }
+
+/* 有机分子实验室：列表、详情、表格、浮条全部转为浅色玻璃 */
+html[data-vep-theme="on"][data-vep-color="light"] .organic-page .org {
+  --org-text: #1d1d1f;
+  --org-text-2: #4f5258;
+  --org-text-3: #6b6e75;
+  --org-line: rgba(29, 29, 31, 0.12);
+  --org-primary: #007a66;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .organic-page .org-left,
+html[data-vep-theme="on"][data-vep-color="light"] .organic-page .org-right {
+  background: rgba(255, 255, 255, 0.86) !important;
+  border: 1px solid rgba(29, 29, 31, 0.12) !important;
+  border-radius: 16px;
+  box-shadow: 0 18px 44px -30px rgba(20, 32, 56, 0.35) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+}
+html[data-vep-theme="on"][data-vep-color="light"] .org-item {
+  background: rgba(29, 29, 31, 0.025) !important;
+  border-color: rgba(29, 29, 31, 0.09) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .org-item:hover { background: #fff !important; border-color: rgba(0, 113, 227, 0.28) !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-item.on,
+html[data-vep-theme="on"][data-vep-color="light"] .org-item[aria-selected="true"] {
+  background: linear-gradient(90deg, rgba(0, 122, 102, 0.09), rgba(0, 113, 227, 0.04)) !important;
+  border-color: rgba(0, 122, 102, 0.35) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .org-it-t { color: #1d1d1f !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-item.on .org-it-t { color: #00614f !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-it-s,
+html[data-vep-theme="on"][data-vep-color="light"] .org-empty,
+html[data-vep-theme="on"][data-vep-color="light"] .org .dim { color: #6b6e75 !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-panel { border-top-color: rgba(29, 29, 31, 0.1) !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-name { color: #1d1d1f !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-formula { color: #007a66 !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-label,
+html[data-vep-theme="on"][data-vep-color="light"] .org-kv dt { color: #6b6e75 !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-label::after { background: linear-gradient(90deg, rgba(29, 29, 31, 0.16), transparent) !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-kv dd { color: #1d1d1f !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-kv > dt,
+html[data-vep-theme="on"][data-vep-color="light"] .org-kv > dd { border-bottom-color: rgba(29, 29, 31, 0.08) !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-hint { color: rgba(29, 29, 31, 0.45) !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-hud,
+html[data-vep-theme="on"][data-vep-color="light"] .org-stage-msg {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-color: rgba(29, 29, 31, 0.12) !important;
+  color: #45484e !important;
+  box-shadow: 0 12px 30px -20px rgba(20, 32, 56, 0.4) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .org-hud .org-seg,
+html[data-vep-theme="on"][data-vep-color="light"] .org-seg {
+  background: rgba(241, 243, 246, 0.95) !important;
+  border-color: rgba(29, 29, 31, 0.1) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .org-hud .org-seg button,
+html[data-vep-theme="on"][data-vep-color="light"] .org-seg button { color: #45484e !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-hud .org-seg button.on,
+html[data-vep-theme="on"][data-vep-color="light"] .org .org-seg button.on {
+  background: rgba(0, 122, 102, 0.1) !important;
+  color: #00614f !important;
+  box-shadow: inset 0 0 0 1px rgba(0, 122, 102, 0.24) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .org-btn { color: #45484e !important; border-color: rgba(29, 29, 31, 0.14) !important; background: rgba(255, 255, 255, 0.8) !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-btn.org-primary { background: #007a66 !important; border-color: #007a66 !important; color: #fff !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-eq {
+  color: #143d35 !important;
+  background: radial-gradient(120% 160% at 50% -30%, rgba(0, 122, 102, 0.1), transparent 62%), #f4faf8 !important;
+  border-color: rgba(0, 122, 102, 0.24) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .org-group { color: #45484e !important; border-color: rgba(29, 29, 31, 0.14) !important; background: rgba(255, 255, 255, 0.7) !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-group:hover { color: #00614f !important; border-color: rgba(0, 122, 102, 0.38) !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-group.on { color: #00614f !important; background: rgba(0, 122, 102, 0.1) !important; border-color: rgba(0, 122, 102, 0.4) !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-bondtable td,
+html[data-vep-theme="on"][data-vep-color="light"] .org-bondtable th { color: #45484e !important; border-color: rgba(29, 29, 31, 0.09) !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-bondtable th { background: #f3f5f8 !important; color: #6b6e75 !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .org-stage { background: radial-gradient(70% 60% at 50% 46%, #f7f9fb 0%, #e9edf2 72%, #e3e7ed 100%) !important; }
+
+/* 39 化学目录：分类彩色文字在白底上加深，卡片改浅 */
+html[data-vep-theme="on"][data-vep-color="light"] #grid .card,
+html[data-vep-theme="on"][data-vep-color="light"] .chem-card {
+  background: linear-gradient(160deg, #fff, #f5f7fa) !important;
+  border-color: rgba(29, 29, 31, 0.11) !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 16px 36px -28px rgba(20, 32, 56, 0.32) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] #grid .num,
+html[data-vep-theme="on"][data-vep-color="light"] #grid .tag,
+html[data-vep-theme="on"][data-vep-color="light"] #grid .card h3,
+html[data-vep-theme="on"][data-vep-color="light"] #grid .card .icon {
+  color: color-mix(in srgb, var(--c, #45484e) 52%, #1d1d1f) !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] #grid .card p,
+html[data-vep-theme="on"][data-vep-color="light"] #grid .card .meta { color: #5b5e65 !important; }
+html[data-vep-theme="on"][data-vep-color="light"] .search { background: #fff !important; border-color: rgba(29, 29, 31, 0.13) !important; }
+/* 39 合集页：lab-theme 对 .card/.top 的深色规则带 !important，这里用同优先级后发覆盖 */
+html[data-vep-theme="on"][data-vep-color="light"] .top {
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(29, 29, 31, 0.1) !important;
+  color: #1d1d1f !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .chip {
+  background: rgba(247, 248, 250, 0.95) !important;
+  border-color: rgba(29, 29, 31, 0.12) !important;
+  color: #55595f !important;
+}
+html[data-vep-theme="on"][data-vep-color="light"] .chip.on { background: rgba(0, 113, 227, 0.09) !important; border-color: rgba(0, 113, 227, 0.3) !important; color: #0066cc !important; }
+html[data-vep-theme="on"][data-vep-color="light"] #grid .card {
+  background: linear-gradient(160deg, #ffffff, #f4f6f9) !important;
+  border-color: rgba(29, 29, 31, 0.11) !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 16px 36px -28px rgba(20, 32, 56, 0.32) !important;
+  color: #1d1d1f !important;
+}
+
 
 html[data-vep-theme="on"][data-vep-color="light"] .mnav-cap,
 html[data-vep-theme="on"][data-vep-color="light"] .mhead-en,

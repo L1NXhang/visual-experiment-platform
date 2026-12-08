@@ -1,0 +1,1318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>验证阿基米德原理 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cpath d='M7 4v9a5 5 0 0 0 10 0V4' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;grid-template-columns:306px minmax(0,1fr) 356px;grid-template-rows:56px minmax(0,1fr) 72px;height:100vh;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 356px}
+#app.no-right{grid-template-columns:306px minmax(0,1fr) 0}
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap}
+.hdr-actions{display:flex;align-items:center;gap:8px}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.badge.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#app.no-left #left,#app.no-right #right{visibility:hidden;border:0}
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{margin-bottom:12px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;max-width:190px}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 8px;font-size:12.5px;color:#334155;font-weight:600;line-height:1.3}
+.act:hover{background:#f8fafc}
+.act.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.act.wide{grid-column:1/-1}
+.note{font-size:12px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;margin:0 0 10px;line-height:1.45}
+.note[hidden]{display:none}
+.note.ok{color:#047857;background:#ecfdf5;border-color:#a7f3d0}
+#stage{position:relative;overflow:hidden;background:#2e3744;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#mode-tip{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(720px,calc(100% - 32px));background:#0f172ad9;color:#fff;font-size:13px;padding:8px 14px;border-radius:14px;z-index:2;text-align:center;line-height:1.5}
+#mode-tip b{color:#fde68a}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 78px;min-width:76px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hud .cell b.warn{color:#b91c1c}
+#hud .cell b.good{color:#047857}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.fcard ul{margin:6px 0 0;padding-left:18px;font-size:12.5px;color:#475569}
+.fcard li{margin:3px 0}
+.fcard li b{color:#0f172a}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;color:#475569}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:11.5px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 3px;border-bottom:1px solid #eef2f6;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+td:first-child,th:first-child{text-align:left}
+.empty{color:var(--muted);font-size:12.5px;padding:16px 4px;text-align:center}
+.concl{margin-top:10px;padding:8px 10px;border-radius:10px;background:#ecfdf5;border:1px solid #a7f3d0;font-size:12.5px;color:#065f46;line-height:1.55}
+.concl.bad{background:#fff7ed;border-color:#fed7aa;color:#9a3412}
+.kv{font-size:12px;color:#475569;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-bottom:8px;font-variant-numeric:tabular-nums;line-height:1.6}
+/* —— 验证面板：把 F浮 与 G排 直接摆在一起比较 —— */
+#verify{padding:12px 14px 10px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#f8fbff,#fff)}
+#verify .vtitle{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+#verify .vtitle b{font-size:14px}
+#verify .vtitle span{font-size:12.5px;color:#1d4ed8;font-weight:700}
+.vrow{display:grid;grid-template-columns:86px minmax(0,1fr) 58px;align-items:center;gap:8px;margin-bottom:6px;font-size:12px}
+.vrow .vlab{color:#334155;white-space:nowrap}
+.vbar{height:14px;border-radius:7px;background:#eef2f6;overflow:hidden}
+.vbar i{display:block;height:100%;width:0;border-radius:7px;transition:width .12s linear}
+#vb-f{background:linear-gradient(90deg,#60a5fa,#2563eb)}
+#vb-g{background:linear-gradient(90deg,#fb923c,#ea580c)}
+.vrow b{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.vcalc{font-size:11.5px;color:#475569;font-variant-numeric:tabular-nums;line-height:1.55;margin:2px 0 6px}
+.vcalc b{color:#0f172a}
+.vverdict{font-size:12.5px;font-weight:700;border-radius:9px;padding:6px 9px;text-align:center}
+.vverdict.idle{background:#f1f5f9;color:#64748b;font-weight:500}
+.vverdict.run{background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc}
+.vverdict.ok{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}
+.vverdict.bad{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+#vbadge{position:absolute;right:12px;bottom:74px;z-index:2;background:#ffffffeb;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:8px 12px;min-width:208px;pointer-events:none}
+#vbadge .vh{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#475569;margin-bottom:4px}
+#vbadge .vh b{color:#0f172a}
+#vbadge .vr{display:grid;grid-template-columns:34px minmax(0,1fr) 52px;align-items:center;gap:6px;font-size:12px;margin-top:3px}
+#vbadge .vr span{color:#334155;font-weight:600}
+#vbadge .vr b{text-align:right;font-variant-numeric:tabular-nums}
+#vbadge .vbar{height:10px;border-radius:5px}
+#vbadge .vok{margin-top:5px;font-size:12px;font-weight:700;text-align:center;border-radius:7px;padding:3px 6px}
+#vbadge .vok.idle{background:#f1f5f9;color:#64748b;font-weight:500}
+#vbadge .vok.run{background:#e0f2fe;color:#0369a1}
+#vbadge .vok.ok{background:#ecfdf5;color:#047857}
+#vbadge .vok.bad{background:#fef2f2;color:#b91c1c}
+#vbadge .flow{margin-top:4px;font-size:11.5px;color:#0369a1;font-weight:600;text-align:center}
+#vbadge .flow[hidden]{display:none}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 22px;font-weight:700;min-width:124px}
+.play.paused{background:#0f172a}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;color:#334155}
+.timeline{flex:1;min-width:120px}
+.tl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.speed{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+<!-- vep-lab-theme:start -->
+<script>
+(function () {
+  try {
+    var off = new URLSearchParams(location.search).get("theme") === "off";
+    document.documentElement.setAttribute("data-vep-theme", off ? "off" : "on");
+    document.documentElement.setAttribute("data-vep-embedded", window.self !== window.top ? "on" : "off");
+  } catch (error) {
+    document.documentElement.setAttribute("data-vep-theme", "on");
+  }
+})();
+</script>
+<link id="vep-lab-theme" rel="stylesheet" href="../../../assets/lab-theme.css?v=20261208f">
+<link id="vep-light-theme" rel="stylesheet" href="../../../assets/light-theme.css?v=20261208f">
+<script id="vep-lab-theme-js" src="../../../assets/lab-theme.js?v=20261208f" defer></script>
+<!-- vep-lab-theme:end -->
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>验证阿基米德原理</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../index.html#/physics/general" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">公式面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验环节</h2>
+      <div class="chips" id="steps"></div>
+    </section>
+    <section>
+      <h2>实验参数</h2>
+      <div class="row"><div class="top"><label for="p-s">物体下放距离 s</label><output id="p-s-out">0.0 cm</output></div>
+        <input type="range" id="p-s" min="0" max="12" step="0.5" value="0"></div>
+      <div class="note" id="note-s" hidden></div>
+      <div class="row2"><label for="p-obj">被测物体</label>
+        <select id="p-obj"><option value="al" selected>铝块 2.7 g/cm³</option><option value="stone">石块 2.5 g/cm³</option><option value="fe">铁块 7.9 g/cm³</option></select></div>
+      <div class="row2"><label for="p-liq">杯中液体</label>
+        <select id="p-liq"><option value="water" selected>水 1.0×10³ kg/m³</option><option value="alcohol">酒精 0.8×10³ kg/m³</option><option value="brine">浓盐水 1.2×10³ kg/m³</option></select></div>
+      <div class="note" id="note-water" hidden></div>
+    </section>
+    <section>
+      <h2>操作</h2>
+      <div class="btnrow">
+        <button class="act wide" id="btn-record">记录一组数据</button>
+        <button class="act wide" id="btn-refill">倒空小桶 · 溢水杯重新加满</button>
+        <button class="act" id="btn-clear">清空记录</button>
+        <button class="act" id="btn-g">重测 G 与 G桶</button>
+      </div>
+      <div class="note" id="note-op" hidden></div>
+    </section>
+    <section>
+      <h2>故障模拟（误差来源）</h2>
+      <div class="row2"><label for="p-full">溢水杯水量</label>
+        <select id="p-full"><option value="0" selected>装满到溢水口</option><option value="1">未装满（低 1 cm）</option></select></div>
+      <div class="row2"><label for="p-wet">物体沾水后称重</label>
+        <select id="p-wet"><option value="0" selected>无（先称重再浸入）</option><option value="1">有（先浸入再称重）</option></select></div>
+      <div class="row2"><label for="p-res">桶壁残留水</label>
+        <select id="p-res"><option value="0" selected>无（先称空桶）</option><option value="1">有（先称总重再倒水）</option></select></div>
+      <div class="note" id="note-fault" hidden></div>
+    </section>
+    <section>
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="show-depth" checked>浸入深度与 V浸 标注</label>
+      <label class="chk"><input type="checkbox" id="show-read" checked>测力计读数标注</label>
+      <label class="chk"><input type="checkbox" id="show-press">浮力产生原因（压力差箭头）</label>
+      <label class="chk"><input type="checkbox" id="show-labels">器材名称</label>
+      <label class="chk"><input type="checkbox" id="show-err" checked>模拟估读误差（±0.02 N）</label>
+    </section>
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="top">俯视</button><button data-cam="scaleA">测力计 A</button><button data-cam="scaleB">测力计 B</button><button data-cam="obj">跟随物体</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="mode-tip"></div>
+    <div id="hud">
+      <div class="cell"><span>测力计 A 示数 F示</span><b id="hud-fa">0.00 N</b></div>
+      <div class="cell"><span>浮力 F浮 = G − F示</span><b id="hud-fb">0.00 N</b></div>
+      <div class="cell"><span>测力计 B 示数 G总</span><b id="hud-gz">0.00 N</b></div>
+      <div class="cell"><span>排开液体重 G排</span><b id="hud-gp">0.00 N</b></div>
+      <div class="cell"><span>浸入体积 V浸</span><b id="hud-v">0 cm³</b></div>
+      <div class="cell"><span>已记录</span><b id="hud-n">0 组</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+    <div id="vbadge">
+      <div class="vh"><span>验证 F浮 = G排</span><b id="vg-diff">差 0.00 N</b></div>
+      <div class="vr"><span>F浮</span><div class="vbar"><i id="vg-bf"></i></div><b id="vg-f">0.00 N</b></div>
+      <div class="vr"><span>G排</span><div class="vbar"><i id="vg-bg"></i></div><b id="vg-g">0.00 N</b></div>
+      <div class="vok idle" id="vg-ok">把物体浸入液体</div>
+      <div class="flow" id="vg-flow" hidden>溢水口正在排水…</div>
+    </div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div id="verify">
+      <div class="vtitle"><b>验证：F浮 是否等于 G排</b><span>F浮 = G排 = ρ液 g V排</span></div>
+      <div class="vrow"><span class="vlab">F浮 = G − F示</span><div class="vbar"><i id="vb-f"></i></div><b id="vv-f">0.00 N</b></div>
+      <div class="vrow"><span class="vlab">G排 = G总 − G桶</span><div class="vbar"><i id="vb-g"></i></div><b id="vv-g">0.00 N</b></div>
+      <div class="vcalc" id="vcalc"></div>
+      <div class="vverdict idle" id="vverdict">把物体浸入液体，才能比较 F浮 与 G排</div>
+    </div>
+    <div class="tabs" id="tabs"><button data-tab="formula" class="active">公式</button><button data-tab="data">数据</button><button data-tab="theory">原理与考点</button></div>
+    <div class="tab" id="tab-formula"></div>
+    <div class="tab" id="tab-data" hidden>
+      <div class="data-head"><span>探究浮力与排开液体重力的关系</span><button class="mini" id="btn-csv">导出 CSV</button></div>
+      <div id="data-body"></div>
+    </div>
+    <div class="tab" id="tab-theory" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">播放探究</button>
+    <button id="btn-reset" class="ibtn" title="重置 (R)">重置</button>
+    <button id="btn-step" class="ibtn" title="跳到下一个环节 (→)">下一环节</button>
+    <div class="timeline">
+      <input type="range" id="time" min="0" max="1000" step="1" value="0" aria-label="探究进度">
+      <div class="tl"><span>环节 <b id="t-step">1</b>/6 · <b id="t-now">0.0</b> s</span><span>总时长 <b id="t-total">68.0</b> s</span></div>
+    </div>
+    <label class="speed">播放速度
+      <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </label>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () {
+    var el = document.getElementById('fatal');
+    if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; }
+  };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const rad = (d) => d * Math.PI / 180;
+const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+const V3 = THREE.Vector3;
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 2048, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) {
+  fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。');
+  const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err');
+  throw new Error('WebGL2 unavailable');
+}
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+const weakGpu = /intel|uhd|iris|mali|adreno|powervr/i.test(gpuName) && !/arc/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : (weakGpu ? 'medium' : 'high'));
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2e3744);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+
+const key = new THREE.DirectionalLight(0xfff4e6, 2.0);
+key.position.set(1.5, 2.6, 2.0);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: 0.5, far: 10 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xbfd4ff, 0.35);
+fill.position.set(-2.0, 1.2, 1.5);
+scene.add(fill);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  // 每次尺寸变化都按当前屏幕像素比重设缓冲，避免"有时清楚有时模糊"
+  const dpr = Math.min(window.devicePixelRatio || 1, Q.dpr);
+  if (renderer.getPixelRatio() !== dpr) renderer.setPixelRatio(dpr);
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+
+/* ============================================================
+ * 2. 实验常量与状态（长度：米；力：牛；体积：立方米）
+ *    坐标：桌面顶面 y = 0；溢水杯在左、溢水口朝 +x，小桶在溢水口下方
+ * ============================================================ */
+const G = 9.8;
+const TABLE = { w: 1.8, d: 0.86, t: 0.045 };
+const CUP = { x: -0.085, z: 0, R: 0.045, H: 0.15, wall: 0.0025, floor: 0.004 };      // 溢水杯：内径 9 cm、高 15 cm
+const SPOUT_Y = 0.118;                                                                // 溢水口高度（液面齐平时）
+const CUP_A = Math.PI * (CUP.R - CUP.wall) ** 2;                                       // 杯内横截面积 ≈ 61.6 cm²
+const SPOUT = { len: 0.034, r: 0.0055, tilt: 0.15 };
+const SPOUT_TIP_X = CUP.x + CUP.R - 0.002 + SPOUT.len * Math.cos(SPOUT.tilt);
+const BUCKET = { x: SPOUT_TIP_X + 0.014, z: 0, R: 0.034, H: 0.065, wall: 0.002, floor: 0.003 };   // 小桶
+const BUCKET_A = Math.PI * (BUCKET.R - BUCKET.wall) ** 2;                             // ≈ 32.2 cm²
+const HANDLE_H = 0.034;                                                               // 提梁高度
+const GB = 0.40;                                                                      // 空小桶重力
+const OBJ_A = 0.04 * 0.05;                                                            // 物体水平截面积 20 cm²（三种物体相同）
+const OBJ = {
+  al: { name: '铝块', short: '铝', rho: 2700, sx: 0.04, sy: 0.05, sz: 0.05, color: 0xd9dee4, metal: 1, rough: 0.3 },
+  stone: { name: '石块', short: '石', rho: 2500, sx: 0.04, sy: 0.06, sz: 0.05, color: 0x8d9197, metal: 0, rough: 0.92 },
+  fe: { name: '铁块', short: '铁', rho: 7900, sx: 0.04, sy: 0.025, sz: 0.05, color: 0x4b5058, metal: 1, rough: 0.5 },
+};
+const LIQ = {
+  water: { name: '水', short: '水', rho: 1000, color: 0x8fcdff, opacity: 0.44 },
+  alcohol: { name: '酒精', short: '酒精', rho: 800, color: 0xe6f2ff, opacity: 0.30 },
+  brine: { name: '浓盐水', short: '盐水', rho: 1200, color: 0xcfe8ff, opacity: 0.48 },
+};
+const SC = { w: 0.034, h: 0.16, d: 0.014, k: 0.02, zero: 0.022, hookGap: 0.03, range: 5 };   // 弹簧测力计：量程 5 N、分度值 0.1 N
+const STR = 0.035;                 // 细线长度
+const YTOP_B = 0.332;              // 测力计 B 顶端高度（固定在铁架台上）
+const NOT_FULL_GAP = 0.01;         // 未装满时液面比溢水口低 1 cm
+const WET_N = 0.05, RES_N = 0.05;  // 沾水 / 残留水带来的附加重力
+const FLOW = 2.5e-5;               // 溢水口流量上限 25 cm³/s（放慢到能看清水流）
+const MAX_REC = 9;
+
+const sim = { s: 0, obj: 'al', liq: 'water', notFull: false, wet: false, residue: false, over: 0, overT: 0, level: SPOUT_Y, V: 0, flowing: false, flowQ: 0, G: 0, Gb: 0 };
+const show = { depth: true, read: true, press: false, labels: false, err: true };
+const guide = { on: false, t: 0, step: 0, speed: 1 };
+const dyn = { a: { x: 0, v: 0 }, b: { x: 0, v: 0 } };   // 两支测力计指针的显示值（带阻尼振荡）
+const records = [];
+let freeMode = false, pending = null, lastLiq = '';
+
+/* ============================================================
+ * 3. 程序化贴图
+ * ============================================================ */
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+function woodTexture() {
+  return canvasTexture(1024, 1024, (g, W, Hh) => {
+    const gr = g.createLinearGradient(0, 0, 0, Hh);
+    gr.addColorStop(0, '#a9793f'); gr.addColorStop(0.5, '#b8874a'); gr.addColorStop(1, '#a4733b');
+    g.fillStyle = gr; g.fillRect(0, 0, W, Hh);
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 90; k++) {
+      const y = rnd() * Hh, a = 0.05 + rnd() * 0.12;
+      g.strokeStyle = `rgba(${60 + rnd() * 40 | 0},${35 + rnd() * 25 | 0},${15 + rnd() * 15 | 0},${a})`;
+      g.lineWidth = 1 + rnd() * 3.2; g.beginPath(); g.moveTo(0, y);
+      g.bezierCurveTo(W * 0.3, y + (rnd() - 0.5) * 26, W * 0.7, y + (rnd() - 0.5) * 26, W, y + (rnd() - 0.5) * 18); g.stroke();
+    }
+    for (let k = 0; k < 2600; k++) { g.fillStyle = `rgba(0,0,0,${rnd() * 0.05})`; g.fillRect(rnd() * W, rnd() * Hh, 1 + rnd() * 3, 1); }
+  });
+}
+/* 水流贴图：沿流向的明暗条纹，配合 map.offset 滚动，看起来像真的在流 */
+function streamTexture() {
+  return canvasTexture(64, 256, (g, W, Hh) => {
+    g.fillStyle = '#cfeaff'; g.fillRect(0, 0, W, Hh);
+    for (let k = 0; k < 14; k++) {
+      const y = (k / 14) * Hh, h = 6 + (k % 3) * 5;
+      g.fillStyle = k % 2 ? 'rgba(255,255,255,.85)' : 'rgba(120,190,255,.55)';
+      g.fillRect(0, y, W, h);
+    }
+  });
+}
+/* 变半径水柱：沿中心线 pts、对应半径 radii 生成管状几何（下落变细、头尾收圆，比等径 TubeGeometry 真实） */
+function taperedTube(pts, radii, seg = 10) {
+  const pos = [], nor = [], uv = [], idx = [], n = pts.length, ref = new V3(0, 0, 1);
+  for (let i = 0; i < n; i++) {
+    const p = pts[i], t = (i < n - 1 ? pts[i + 1].clone().sub(p) : p.clone().sub(pts[i - 1])).normalize();
+    const n1 = new V3().crossVectors(t, ref).normalize(), n2 = new V3().crossVectors(t, n1).normalize();
+    for (let j = 0; j <= seg; j++) {
+      const a = j / seg * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+      const nx = n1.x * c + n2.x * s, ny = n1.y * c + n2.y * s, nz = n1.z * c + n2.z * s;
+      pos.push(p.x + nx * radii[i], p.y + ny * radii[i], p.z + nz * radii[i]);
+      nor.push(nx, ny, nz); uv.push(j / seg, i / (n - 1));
+    }
+  }
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j, b = a + seg + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  return g;
+}
+/* 弹簧测力计刻度板：0 在上、5 N 在下，分度值 0.1 N */
+function scalePlateTexture() {
+  const W = 256, Hpx = 1024;
+  return canvasTexture(W, Hpx, (g) => {
+    g.fillStyle = '#fbfcfe'; g.fillRect(0, 0, W, Hpx);
+    const top = SC.zero / SC.h * Hpx, bot = (SC.zero + SC.k * SC.range) / SC.h * Hpx;
+    g.strokeStyle = '#0f172a'; g.fillStyle = '#0f172a';
+    for (let k = 0; k <= 50; k++) {
+      const y = top + (bot - top) * k / 50, major = k % 5 === 0;
+      g.lineWidth = major ? 3.2 : 1.7;
+      g.beginPath(); g.moveTo(W - (major ? 66 : 42), y); g.lineTo(W, y); g.stroke();
+      if (major) { g.font = '600 36px "Segoe UI",sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText((k / 10).toFixed(1), W - 76, y); }
+    }
+    g.font = '700 30px "Segoe UI",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', W / 2, top - 34);
+    g.strokeStyle = '#94a3b8'; g.lineWidth = 2; g.strokeRect(8, 8, W - 16, Hpx - 16);
+  });
+}
+function rulerTexture() {
+  return canvasTexture(2048, 160, (g, W, Hh) => {
+    g.fillStyle = '#dfe3e8'; g.fillRect(0, 0, W, Hh);
+    g.strokeStyle = '#1e293b'; g.fillStyle = '#1e293b'; g.font = '600 34px "Segoe UI",sans-serif'; g.textAlign = 'center';
+    for (let k = 0; k <= 300; k++) {
+      const x = 24 + k * (W - 48) / 300;
+      g.lineWidth = k % 10 === 0 ? 3 : (k % 5 === 0 ? 2 : 1.2);
+      g.beginPath(); g.moveTo(x, Hh); g.lineTo(x, Hh - (k % 10 === 0 ? 62 : (k % 5 === 0 ? 44 : 28))); g.stroke();
+      if (k % 10 === 0) g.fillText(String(k / 10), x, 62);
+    }
+    g.font = '600 26px "Segoe UI",sans-serif'; g.textAlign = 'left'; g.fillText('cm', 30, 112);
+  });
+}
+
+/* ============================================================
+ * 4. 场景搭建
+ * ============================================================ */
+const M = {};
+const appLabels = [], labelSprites = [];
+let cupLiq, cupSurf, cupMen, bucketLiq, bucketSurf, stream, objMesh, objEye, strMesh, liqLabel;
+let drops = [], immMesh, vDisLab;
+let scaleA, scaleB, standA, standB, bucketG;
+let depthG, depthV, depthTop, depthBot, depthA1, depthA2, depthLab, vLab;
+let readA, readB, pressG, upArrow, dnArrow, upLab, dnLab;
+const lineMat = (c) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
+
+function makeLabel(text, color = '#0f172a', bg = 'rgba(255,255,255,.9)') {
+  const fs = 46, c = document.createElement('canvas'), g = c.getContext('2d');
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: null, depthTest: false, transparent: true, toneMapped: false }));
+  sp.renderOrder = 30; sp.userData = { c, g, fs, color, bg, text: '' };
+  setLabelText(sp, text);
+  return sp;
+}
+function setLabelText(sp, text) {
+  const ud = sp.userData; if (ud.text === text) return; ud.text = text;
+  const { c, g, fs, color, bg } = ud;
+  g.font = `600 ${fs}px "Microsoft YaHei","PingFang SC",sans-serif`;
+  const w = Math.ceil(g.measureText(text).width) + 30, h = fs + 22;
+  c.width = w; c.height = h;
+  g.font = `600 ${fs}px "Microsoft YaHei","PingFang SC",sans-serif`;
+  g.fillStyle = bg; g.beginPath(); g.roundRect(0, 0, w, h, 14); g.fill();
+  g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2);
+  if (sp.material.map) sp.material.map.dispose();
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  sp.material.map = tex; sp.material.needsUpdate = true;
+  ud.bw = 0.022 * w / h * (ud.size || 1); ud.bh = 0.022 * (ud.size || 1);
+  sp.scale.set(ud.bw, ud.bh, 1);
+}
+function addLabel(text, pos, color) {
+  const s = makeLabel(text, color); s.position.copy(pos); s.visible = false; scene.add(s); appLabels.push(s); labelSprites.push(s); return s;
+}
+/* 标注随相机距离缩放，近景特写时不会撑满画面 */
+const _lp = new V3();
+function scaleLabels() {
+  for (const s of labelSprites) {
+    if (!s.visible) continue;
+    s.getWorldPosition(_lp);
+    const k = clamp(camera.position.distanceTo(_lp) / 0.95, 0.42, 1.15);
+    s.scale.set(s.userData.bw * k, s.userData.bh * k, 1);
+  }
+}
+function unitBox(mat) { return new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat); }
+function setBar(mesh, x0, y0, x1, y1, z, w) {
+  const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy);
+  if (len < 1e-4) { mesh.visible = false; return; }
+  mesh.visible = true; mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, z); mesh.rotation.z = Math.atan2(dy, dx); mesh.scale.set(len, w, w);
+}
+function setDim(group, vMesh, a1, a2, x, yA, yB, z) {
+  const lo = Math.min(yA, yB), hi = Math.max(yA, yB);
+  if (hi - lo < 0.012) { group.visible = false; return false; }
+  group.visible = true;
+  setBar(vMesh, x, lo, x, hi, z, 0.0014);
+  a1.position.set(x, hi - 0.0065, z); a1.rotation.z = 0;
+  a2.position.set(x, lo + 0.0065, z); a2.rotation.z = Math.PI;
+  return true;
+}
+function setArm(mesh, a, b) {
+  const d = new V3().subVectors(b, a), len = d.length();
+  mesh.position.copy(a).addScaledVector(d, 0.5);
+  mesh.scale.set(1, len, 1);
+  mesh.quaternion.setFromUnitVectors(new V3(0, 1, 0), d.normalize());
+}
+
+function buildRoom() {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshStandardMaterial({ color: 0x353c47, roughness: 0.94 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.78; floor.receiveShadow = true; scene.add(floor);
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x3f4957, roughness: 0.95 });
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.4), wallMat); back.position.set(0, 0.9, -1.5); back.receiveShadow = true; scene.add(back);
+  const left = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.4), wallMat); left.rotation.y = Math.PI / 2; left.position.set(-2.6, 0.9, 0); scene.add(left);
+}
+function buildTable() {
+  const wood = new THREE.MeshPhysicalMaterial({ map: woodTexture(), roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.35 });
+  const top = new THREE.Mesh(new RoundedBoxGeometry(TABLE.w, TABLE.t, TABLE.d, 3, 0.006), wood);
+  top.position.y = -TABLE.t / 2; top.castShadow = top.receiveShadow = true; scene.add(top);
+  const iron = new THREE.MeshStandardMaterial({ color: 0x23272e, roughness: 0.5, metalness: 0.7 });
+  for (const [x, z] of [[-0.8, -0.36], [0.8, -0.36], [-0.8, 0.36], [0.8, 0.36]]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.74, 0.05), iron);
+    leg.position.set(x, -0.37 - TABLE.t, z); leg.castShadow = true; scene.add(leg);
+  }
+  const apron = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.07, 0.03), iron); apron.position.set(0, -TABLE.t - 0.04, 0.36); scene.add(apron);
+  // 钢直尺（平放在桌面左前方）
+  const r = new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.0012, 0.03), new THREE.MeshStandardMaterial({ map: rulerTexture(), roughness: 0.32, metalness: 0.85 }));
+  r.position.set(-0.42, 0.0008, 0.30); r.rotation.y = 0.06; r.castShadow = r.receiveShadow = true; scene.add(r);
+}
+function glassMat(opacity = 0.22) {
+  return new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.05, metalness: 0, transparent: true, opacity, envMapIntensity: 2.0, side: THREE.DoubleSide, depthWrite: false });
+}
+
+/* ---------- 溢水杯 ---------- */
+function buildCup() {
+  const glass = glassMat(0.2);
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(CUP.R, CUP.R, CUP.H, 56, 1, true), glass);
+  wall.position.set(CUP.x, CUP.H / 2, CUP.z); wall.renderOrder = 5; scene.add(wall);
+  // 杯底：只画朝上的面（朝下的面与桌面共面会 z-fighting 闪烁），并整体抬高 0.5 mm
+  const bottomGlass = glassMat(0.2); bottomGlass.side = THREE.FrontSide;
+  const bottom = new THREE.Mesh(new THREE.CylinderGeometry(CUP.R, CUP.R, CUP.floor - 0.0005, 56), bottomGlass);
+  bottom.position.set(CUP.x, (CUP.floor + 0.0005) / 2, CUP.z); bottom.renderOrder = 5; scene.add(bottom);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(CUP.R, 0.0022, 10, 56), glassMat(0.5));
+  rim.rotation.x = Math.PI / 2; rim.position.set(CUP.x, CUP.H, CUP.z); rim.renderOrder = 6; scene.add(rim);
+  // 溢水口：一段略向下倾斜的玻璃小管
+  const dir = new V3(Math.cos(SPOUT.tilt), -Math.sin(SPOUT.tilt), 0);
+  const p0 = new V3(CUP.x + CUP.R - 0.002, SPOUT_Y + SPOUT.r + 0.001, CUP.z);
+  const sp = new THREE.Mesh(new THREE.CylinderGeometry(SPOUT.r, SPOUT.r, SPOUT.len, 24, 1, true), glassMat(0.34));
+  sp.position.copy(p0).addScaledVector(dir, SPOUT.len / 2);
+  sp.rotation.z = -(Math.PI / 2 + SPOUT.tilt); sp.renderOrder = 6; scene.add(sp);
+  const tipRing = new THREE.Mesh(new THREE.TorusGeometry(SPOUT.r, 0.0009, 8, 24), glassMat(0.5));
+  tipRing.position.copy(p0).addScaledVector(dir, SPOUT.len); tipRing.rotation.y = Math.PI / 2; tipRing.renderOrder = 6; scene.add(tipRing);
+  M.spoutTip = p0.clone().addScaledVector(dir, SPOUT.len);
+  // 杯中液体
+  const liqMat = new THREE.MeshStandardMaterial({ color: LIQ.water.color, transparent: true, opacity: LIQ.water.opacity, roughness: 0.08, metalness: 0, depthWrite: false, side: THREE.DoubleSide });
+  cupLiq = new THREE.Mesh(new THREE.CylinderGeometry(CUP.R - CUP.wall, CUP.R - CUP.wall, 1, 56, 1, true), liqMat);
+  cupLiq.position.set(CUP.x, 0, CUP.z); cupLiq.renderOrder = 3; scene.add(cupLiq);
+  const surfMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, roughness: 0.05, metalness: 0, depthWrite: false });
+  cupSurf = new THREE.Mesh(new THREE.CircleGeometry(CUP.R - CUP.wall, 56), surfMat);
+  cupSurf.rotation.x = -Math.PI / 2; cupSurf.position.set(CUP.x, SPOUT_Y, CUP.z); cupSurf.renderOrder = 4; scene.add(cupSurf);
+  cupMen = new THREE.Mesh(new THREE.TorusGeometry(CUP.R - CUP.wall - 0.0008, 0.0013, 8, 56), surfMat);
+  cupMen.rotation.x = Math.PI / 2; cupMen.position.set(CUP.x, SPOUT_Y + 0.0004, CUP.z); cupMen.renderOrder = 4; scene.add(cupMen);
+  M.liqCur = { color: new THREE.Color(LIQ.water.color), opacity: LIQ.water.opacity };
+  M.surf = surfMat;
+}
+
+/* ---------- 小桶 ---------- */
+function buildBucket() {
+  bucketG = new THREE.Group(); scene.add(bucketG);
+  const plastic = new THREE.MeshPhysicalMaterial({ color: 0xf4f7fb, roughness: 0.25, metalness: 0, transparent: true, opacity: 0.42, envMapIntensity: 1.6, side: THREE.DoubleSide, depthWrite: false });
+  const wall = new THREE.Mesh(new THREE.CylinderGeometry(BUCKET.R, BUCKET.R * 0.92, BUCKET.H, 48, 1, true), plastic);
+  wall.position.y = BUCKET.H / 2; wall.renderOrder = 5; bucketG.add(wall);
+  const bottom = new THREE.Mesh(new THREE.CylinderGeometry(BUCKET.R * 0.92, BUCKET.R * 0.92, BUCKET.floor, 48), plastic);
+  bottom.position.y = BUCKET.floor / 2; bottom.renderOrder = 5; bucketG.add(bottom);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(BUCKET.R, 0.0016, 8, 48), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 }));
+  rim.rotation.x = Math.PI / 2; rim.position.y = BUCKET.H; rim.renderOrder = 6; bucketG.add(rim);
+  const steel = new THREE.MeshStandardMaterial({ color: 0xdfe4ea, roughness: 0.25, metalness: 1 });
+  const handle = new THREE.Mesh(new THREE.TorusGeometry(BUCKET.R, 0.0011, 8, 32, Math.PI), steel);
+  handle.rotation.y = Math.PI / 2; handle.position.y = BUCKET.H; bucketG.add(handle);
+  const liqMat = new THREE.MeshStandardMaterial({ color: LIQ.water.color, transparent: true, opacity: 0.5, roughness: 0.08, metalness: 0, depthWrite: false, side: THREE.DoubleSide });
+  bucketLiq = new THREE.Mesh(new THREE.CylinderGeometry(BUCKET.R - BUCKET.wall, BUCKET.R * 0.92 - BUCKET.wall, 1, 48, 1, true), liqMat);
+  bucketLiq.position.y = BUCKET.floor; bucketLiq.renderOrder = 3; bucketG.add(bucketLiq);
+  bucketSurf = new THREE.Mesh(new THREE.CircleGeometry(BUCKET.R - BUCKET.wall, 48), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, roughness: 0.05, depthWrite: false }));
+  bucketSurf.rotation.x = -Math.PI / 2; bucketSurf.renderOrder = 4; bucketG.add(bucketSurf);
+  // 溢出的水流：带滚动条纹的细水柱 + 落点水花
+  const stTex = streamTexture(); stTex.wrapS = stTex.wrapT = THREE.RepeatWrapping; stTex.repeat.set(1, 3);
+  M.streamTex = stTex;
+  stream = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0xffffff, map: stTex, transparent: true, opacity: 0.9, roughness: 0.08, metalness: 0, depthWrite: false, emissive: 0x38bdf8, emissiveIntensity: 0.18, side: THREE.DoubleSide }));
+  stream.renderOrder = 4; stream.visible = false; scene.add(stream);
+  const dropMat = new THREE.MeshStandardMaterial({ color: 0xd6ecff, transparent: true, opacity: 0.85, roughness: 0.1, depthWrite: false });
+  for (let k = 0; k < 8; k++) { const d = new THREE.Mesh(new THREE.SphereGeometry(0.0027, 10, 8), dropMat); d.visible = false; d.renderOrder = 4; d.userData.ph = k / 8; d.userData.a = k * 0.785; scene.add(d); drops.push(d); }
+  // 落点涟漪：一圈向外扩散并淡出的水纹
+  const ripple = new THREE.Mesh(new THREE.RingGeometry(0.74, 1, 36), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+  ripple.rotation.x = -Math.PI / 2; ripple.renderOrder = 6; ripple.visible = false; scene.add(ripple); M.ripple = ripple;
+  // 小桶刻度环：每 20 cm³ 一道
+  M.gradRings = [];
+  for (let v = 20; v <= 100; v += 20) {
+    const h = BUCKET.floor + (v * 1e-6) / BUCKET_A, r = BUCKET.R * (0.92 + 0.08 * h / BUCKET.H) + 0.0006;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0005, 6, 40), new THREE.MeshBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.55, toneMapped: false }));
+    ring.rotation.x = Math.PI / 2; ring.position.y = h; ring.renderOrder = 6; bucketG.add(ring); M.gradRings.push(ring);
+  }
+}
+
+/* ---------- 被测物体 + 细线 ---------- */
+function buildObject() {
+  objMesh = new THREE.Mesh(new RoundedBoxGeometry(1, 1, 1, 3, 0.06), new THREE.MeshStandardMaterial({ color: OBJ.al.color, roughness: OBJ.al.rough, metalness: OBJ.al.metal }));
+  objMesh.castShadow = true; objMesh.receiveShadow = true; scene.add(objMesh);
+  objEye = new THREE.Mesh(new THREE.TorusGeometry(0.0038, 0.0011, 10, 24), new THREE.MeshStandardMaterial({ color: 0xdfe4ea, roughness: 0.3, metalness: 1 }));
+  scene.add(objEye);
+  strMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.0009, 0.0009, 1, 10), new THREE.MeshStandardMaterial({ color: 0x2b2f36, roughness: 0.8 }));
+  scene.add(strMesh);
+  // 物体浸入部分的高亮：浸多少，就排多少。polygonOffset 把它稳稳推到物体表面之前，避免与物体表面共面闪烁
+  immMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.4, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  immMesh.renderOrder = 8; immMesh.visible = false; scene.add(immMesh);
+}
+
+/* ---------- 弹簧测力计 ---------- */
+function makeScale() {
+  const g = new THREE.Group(); scene.add(g);
+  const steel = new THREE.MeshStandardMaterial({ color: 0xdfe4ea, roughness: 0.25, metalness: 1 });
+  const body = new THREE.Mesh(new RoundedBoxGeometry(SC.w, SC.h, SC.d, 2, 0.003), new THREE.MeshStandardMaterial({ color: 0xf1eee4, roughness: 0.42 }));
+  body.position.y = -SC.h / 2; body.castShadow = true; g.add(body);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(SC.w - 0.006, SC.h - 0.008), new THREE.MeshBasicMaterial({ map: scalePlateTexture(), toneMapped: false }));
+  plate.position.set(0, -SC.h / 2, SC.d / 2 + 0.0006); g.add(plate);
+  const slot = new THREE.Mesh(new THREE.BoxGeometry(0.004, SC.k * SC.range + 0.012, 0.0008), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 }));
+  slot.position.set(SC.w / 2 - 0.008, -SC.zero - SC.k * SC.range / 2, SC.d / 2 + 0.0012); g.add(slot);
+  const ptr = new THREE.Mesh(new THREE.BoxGeometry(SC.w - 0.006, 0.0024, 0.0018), new THREE.MeshBasicMaterial({ color: 0xdc2626, toneMapped: false }));
+  ptr.position.set(0, -SC.zero, SC.d / 2 + 0.002); g.add(ptr);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0075, 0.0014, 8, 24), steel); ring.position.y = 0.0075; g.add(ring);
+  const hookG = new THREE.Group(); g.add(hookG);
+  // 挂钩：直杆 → 圆弧弯钩（问号形）→ 钩尖小球。钩底正好在挂钩轴线上，绳子和物体挂在钩底
+  const R = 0.0055, yc = -SC.h - SC.hookGap + R;                 // 圆弧圆心高度：钩底 = -SC.h - SC.hookGap
+  const shankLen = -SC.h - (yc + R);
+  const shank = new THREE.Mesh(new THREE.CylinderGeometry(0.0017, 0.0017, shankLen, 12), steel); shank.position.y = -SC.h - shankLen / 2; hookG.add(shank);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.0036, 0.0042, 16), steel); collar.position.y = -SC.h - 0.0021; hookG.add(collar);
+  const hp = [];
+  for (let i = 0; i <= 28; i++) { const a = Math.PI / 2 - (i / 28) * Math.PI * 1.45; hp.push(new V3(R * Math.cos(a), yc + R * Math.sin(a), 0)); }
+  const hook = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hp), 48, 0.0017, 12, false), steel); hookG.add(hook);
+  const tipBall = new THREE.Mesh(new THREE.SphereGeometry(0.0024, 14, 10), steel); tipBall.position.copy(hp[hp.length - 1]); hookG.add(tipBall);
+  return { g, ptr, hookG };
+}
+function buildScales() { scaleA = makeScale(); scaleB = makeScale(); scaleB.g.position.set(BUCKET.x, YTOP_B, 0); }
+
+/* ---------- 铁架台 ---------- */
+function buildStand(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z); scene.add(g);
+  const iron = new THREE.MeshStandardMaterial({ color: 0x1f2329, roughness: 0.55, metalness: 0.75 });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xdde2e8, roughness: 0.18, metalness: 1 });
+  const base = new THREE.Mesh(new RoundedBoxGeometry(0.10, 0.016, 0.17, 2, 0.004), iron);
+  base.position.y = 0.008; base.castShadow = base.receiveShadow = true; g.add(base);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.62, 20), chrome);
+  rod.position.y = 0.31; rod.castShadow = true; g.add(rod);
+  const clampG = new THREE.Group(); g.add(clampG);
+  const boss = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.03, 0.026), iron); clampG.add(boss);
+  const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.02, 14), chrome); knob.rotation.z = Math.PI / 2; knob.position.x = -0.02; clampG.add(knob);
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.0038, 0.0038, 1, 12), chrome); clampG.add(arm);
+  const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.012, 0.018), iron); clampG.add(jaw);
+  return { g, clampG, arm, jaw, x, z };
+}
+function buildStands() { standA = buildStand(CUP.x - 0.035, -0.15); standB = buildStand(BUCKET.x + 0.075, -0.15); }
+
+/* ---------- 标注 ---------- */
+function buildAnno() {
+  const blue = lineMat(0x2563eb), red = lineMat(0xdc2626), slate = lineMat(0x334155), green = lineMat(0x059669), orange = lineMat(0xea580c);
+  depthG = new THREE.Group(); scene.add(depthG);
+  depthV = unitBox(blue); depthTop = unitBox(slate); depthBot = unitBox(slate);
+  depthA1 = new THREE.Mesh(new THREE.ConeGeometry(0.0045, 0.013, 12), blue); depthA2 = depthA1.clone();
+  depthLab = makeLabel('d = 0.0 cm', '#1d4ed8', 'rgba(255,255,255,.92)'); depthLab.renderOrder = 32;
+  vLab = makeLabel('V浸 = 0 cm³', '#1d4ed8', 'rgba(255,255,255,.92)'); vLab.renderOrder = 32; vLab.userData.size = 0.85;
+  depthG.add(depthV, depthTop, depthBot, depthA1, depthA2, depthLab, vLab);
+  readA = makeLabel('F示 = 0.00 N', '#b91c1c', 'rgba(255,255,255,.92)'); readA.renderOrder = 32; scene.add(readA);
+  readB = makeLabel('G总 = 0.00 N', '#b91c1c', 'rgba(255,255,255,.92)'); readB.renderOrder = 32; scene.add(readB);
+  pressG = new THREE.Group(); scene.add(pressG);
+  const mk = (c) => { const g = new THREE.Group(); const s = new THREE.Mesh(new THREE.CylinderGeometry(0.0028, 0.0028, 1, 12), c); s.position.y = 0.5; const hd = new THREE.Mesh(new THREE.ConeGeometry(0.007, 0.016, 14), c); hd.position.y = 1; g.add(s, hd); g.userData = { s, hd }; return g; };
+  upArrow = mk(green); dnArrow = mk(orange); pressG.add(upArrow, dnArrow);
+  upLab = makeLabel('F向上 = 0.00 N', '#047857', 'rgba(255,255,255,.92)'); upLab.renderOrder = 32; upLab.userData.size = 0.8;
+  dnLab = makeLabel('F向下 = 0.00 N', '#c2410c', 'rgba(255,255,255,.92)'); dnLab.renderOrder = 32; dnLab.userData.size = 0.8;
+  pressG.add(upLab, dnLab);
+  vDisLab = makeLabel('V排 = 0 cm³', '#c2410c', 'rgba(255,255,255,.92)'); vDisLab.renderOrder = 32; vDisLab.userData.size = 0.85; scene.add(vDisLab);
+  labelSprites.push(depthLab, vLab, readA, readB, upLab, dnLab, vDisLab);
+}
+
+/* ============================================================
+ * 5. 物理模型
+ * ============================================================ */
+const objSpec = () => OBJ[sim.obj];
+const objH = () => objSpec().sy;
+const objVol = () => objSpec().sx * objSpec().sy * objSpec().sz;
+const Gtrue = () => objSpec().rho * objVol() * G;
+const Gmeas = () => Gtrue() + (sim.wet ? WET_N : 0);          // 称得的物重（沾水则偏大）
+const Gbmeas = () => GB + (sim.residue ? RES_N : 0);          // 称得的空桶重（残留水则偏大）
+const objBottomY = () => SPOUT_Y + 0.02 - sim.s / 100;        // s = 0 时物体底部在液面上方 2 cm
+const gapNow = () => (sim.notFull ? NOT_FULL_GAP : 0);
+const L0 = () => SPOUT_Y - gapNow();
+const Vcup0 = () => CUP_A * (L0() - CUP.floor);
+/* 求解溢水杯：液面高度 L、浸入体积 V、溢出体积 over（只增不减） */
+function solveWater() {
+  const objB = objBottomY(), H = objH(), gap = gapNow(), k = OBJ_A / CUP_A, Vfull = OBJ_A * H;
+  let over = sim.over;
+  let W = Vcup0() - over;                                       // 杯中现有水量
+  let V = OBJ_A * Math.max(0, CUP.floor + W / CUP_A - objB) / (1 - k);
+  if (V > Vfull) V = Vfull;
+  let L = CUP.floor + (W + V) / CUP_A;
+  if (L > SPOUT_Y) {                                            // 液面升到溢水口，多余的水溢出
+    L = SPOUT_Y;
+    V = OBJ_A * clamp(SPOUT_Y - objB, 0, H);
+    const t = Math.max(0, V - CUP_A * gap);
+    if (t > over) { over = t; W = Vcup0() - over; }
+  }
+  return { over, L, V };
+}
+function FA() { return (sim.V > 0 ? Gtrue() : Gmeas()) - LIQ[sim.liq].rho * G * sim.V; }   // 测力计 A 示数
+function FB() { return GB + LIQ[sim.liq].rho * G * sim.over; }                            // 测力计 B 示数
+function Fbuoy() { return Gmeas() - FA(); }
+function Gdisp() { return FB() - Gbmeas(); }
+function dImm() { return clamp(sim.level - objBottomY(), 0, objH()); }
+function cupShort() { return SPOUT_Y - sim.level; }   // 液面比溢水口低多少（>0 说明杯里的水不够满）
+function Fup() { return LIQ[sim.liq].rho * G * Math.max(0, sim.level - objBottomY()) * OBJ_A; }
+function Fdown() { return LIQ[sim.liq].rho * G * Math.max(0, sim.level - objBottomY() - objH()) * OBJ_A; }
+function stepSpring(s, target, dt) {
+  const w = 2 * Math.PI * 2.2, z = 0.34, sub = Math.max(4, Math.ceil(dt / 0.02)), h = dt / sub;
+  for (let k = 0; k < sub; k++) { const a = -w * w * (s.x - target) - 2 * z * w * s.v; s.v += a * h; s.x += s.v * h; }
+}
+function stable() {
+  return !sim.flowing && Math.abs(dyn.a.x - FA()) < 0.006 && Math.abs(dyn.a.v) < 0.03 && Math.abs(dyn.b.x - FB()) < 0.006 && Math.abs(dyn.b.v) < 0.03;
+}
+function measure(v, seed) {
+  if (!show.err) return v;
+  const r = Math.sin(seed * 12.9898 + 78.233) * 43758.5453, u = r - Math.floor(r);
+  return v + (u - 0.5) * 0.04;
+}
+function resetWater() { sim.over = 0; sim.overT = 0; sim.flowQ = 0; M.stHead = 0; M.stTail = 0; }
+
+/* ============================================================
+ * 6. 记录与数据表
+ * ============================================================ */
+let tableDirty = true;
+function addRecord() {
+  if (records.length >= MAX_REC) return;
+  const n = records.length + 1;
+  const rec = {
+    obj: sim.obj, liq: sim.liq, s: sim.s, d: dImm(), V: sim.V,
+    G: Gmeas(), FA: FA(), Fb: Fbuoy(), Gb: Gbmeas(), Gz: FB(), Gp: Gdisp(),
+  };
+  rec.FAm = measure(rec.FA, n * 3 + 1); rec.Gzm = measure(rec.Gz, n * 3 + 2);
+  rec.Fbm = rec.G - rec.FAm; rec.Gpm = rec.Gzm - rec.Gb;
+  records.push(rec); tableDirty = true;
+}
+function clearRecords() { records.length = 0; pending = null; tableDirty = true; }
+function requestRecord() {
+  if (records.length >= MAX_REC) { flash(`记录已满 ${MAX_REC} 组，可先清空再重新记录。`); return; }
+  if (sim.V <= 0) { flash('物体还没浸入液体：测力计 A 的示数就是物重 G，此时没有浮力，也没有水溢出。请把物体往下放。'); return; }
+  if (cupShort() > 0.0005) flash('注意：溢水杯的液面还没回到溢水口，排开的水有一部分用来填满这段空间，测得的 G排 会偏小。重新测量请先点「倒空小桶 · 溢水杯重新加满」。');
+  if (stable()) { addRecord(); return; }
+  pending = { t: 0 };
+}
+function maxDev() {
+  if (!records.length) return 0;
+  return Math.max(...records.map((r) => Math.abs(r.Fbm - r.Gpm)));
+}
+function renderTable() {
+  const body = $('data-body');
+  if (!records.length) {
+    body.innerHTML = '<div class="empty">把物体放到指定深度，等溢水停止、测力计示数稳定后点「记录一组数据」，每次实验记录一行。三个环节各做 1 组。</div>';
+    return;
+  }
+  const rows = records.map((r, k) => `<tr><td>${k + 1}</td><td>${OBJ[r.obj].short}·${LIQ[r.liq].short}</td><td>${(r.d * 100).toFixed(1)}</td><td>${(r.V * 1e6).toFixed(0)}</td><td>${r.FAm.toFixed(2)}</td><td>${r.Fbm.toFixed(2)}</td><td>${r.Gzm.toFixed(2)}</td><td>${r.Gpm.toFixed(2)}</td></tr>`).join('');
+  const dev = maxDev(), ok = records.length >= 3 && dev <= 0.06;
+  body.innerHTML = `<div class="kv">已测：物重 <b>G = ${Gmeas().toFixed(2)} N</b>（${OBJ[sim.obj].name}）　空桶重 <b>G桶 = ${Gbmeas().toFixed(2)} N</b></div>` +
+    '<table><thead><tr><th>序号</th><th>物·液</th><th>d/cm</th><th>V浸/cm³</th><th>F示/N</th><th>F浮/N</th><th>G总/N</th><th>G排/N</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+    `<div class="concl${ok ? '' : ' bad'}">${records.length < 3 ? '再补做 ' + (3 - records.length) + ' 组（换不同的浸入深度、不同的物体或液体），让结论具有普遍性。'
+      : (dev <= 0.06 ? `F浮 与 G排 的最大偏差只有 ${dev.toFixed(2)} N → <b>浸在液体中的物体受到向上的浮力，浮力的大小等于它排开的液体所受的重力</b>，这就是阿基米德原理。`
+        : `F浮 与 G排 相差 ${dev.toFixed(2)} N，超出读数误差范围：检查溢水杯是否装满、物体是否沾水、空桶是否残留水。`)}</div>`;
+}
+$('btn-csv').addEventListener('click', () => {
+  if (!records.length) return;
+  const csv = '\uFEFF序号,物体,液体,下放距离s/cm,浸入深度d/cm,浸入体积V浸/cm³,物重G/N,测力计A示数F示/N,浮力F浮/N,空桶重G桶/N,测力计B示数G总/N,排开液体重G排/N\n' +
+    records.map((r, k) => [k + 1, OBJ[r.obj].name, LIQ[r.liq].name, r.s.toFixed(1), (r.d * 100).toFixed(1), (r.V * 1e6).toFixed(0), r.G.toFixed(2), r.FAm.toFixed(2), r.Fbm.toFixed(2), r.Gb.toFixed(2), r.Gzm.toFixed(2), r.Gpm.toFixed(2)].join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = '验证阿基米德原理-实验数据.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+/* ============================================================
+ * 7. 探究环节与时间线
+ * ============================================================ */
+const STEPS = [
+  { name: '提出问题', dur: 7, cam: 'oblique',
+    tip: '<b>实验目的</b>：探究浸在液体中的物体受到的浮力，跟它<b>排开液体的重力</b>有什么关系（验证阿基米德原理）。<br><b>思路</b>：用<b>称重法</b>测浮力 F浮 = G − F示，用<b>溢水法</b>测排开液体的重力 G排 = G总 − G桶，再看两者是否相等。',
+    enter() { sim.obj = 'al'; sim.liq = 'water'; sim.notFull = false; sim.wet = false; sim.residue = false; sim.s = 0; resetWater(); show.labels = false; if (this.cam) setCam(this.cam); },
+    track(t) { sim.s = 4 * ease(t / 4); } },
+  { name: '① 测空桶重', dur: 7, cam: 'scaleB',
+    tip: '<b>第 1 步</b>：用测力计 B 测出<b>空小桶</b>的重力 G桶 = 0.40 N。<br><b>目的</b>：G排 = G总 − G桶，桶重必须先测；<b>顺序不能颠倒</b>——先称空桶，再去接水，否则桶壁沾水会让 G桶 偏大、G排 偏小。',
+    enter() { sim.s = 0; resetWater(); show.labels = true; if (this.cam) setCam(this.cam); },
+    track() {} },
+  { name: '② 测物重', dur: 7, cam: 'scaleA',
+    tip: '<b>第 2 步</b>：用测力计 A 测出铝块在<b>空气中</b>的重力 G = 2.65 N。<br><b>目的</b>：F浮 = G − F示 里的 G 就是它；<b>必须先称再浸</b>，物体沾水后再称会让 G 偏大、F浮 偏大。',
+    enter() { sim.s = 0; resetWater(); show.labels = true; if (this.cam) setCam(this.cam); },
+    track() {} },
+  { name: '③ 浸入·接水·读数', dur: 11, cam: 'oblique',
+    tip: '<b>第 3 步</b>：把铝块<b>缓慢</b>下放，让它的一部分浸入装满水的溢水杯，用小桶接住溢出的水；<b>等水不再流出、示数稳定</b>后读出 F示 和 G总。<br><b>目的</b>：得到第一组 F浮 与 G排，看右侧验证面板里两者是否相等。<b>注意</b>：物体不碰杯底杯壁，溢水杯必须装满到溢水口。',
+    enter() { show.labels = false; sim.s = 0; resetWater(); if (this.cam) setCam(this.cam); },
+    track(t) { sim.s = 4 * ease((t - 1) / 2.5); },
+    events: [{ t: 8.5, fn() { requestRecord(); } }] },
+  { name: '④ 改变浸入体积', dur: 10, cam: 'oblique',
+    tip: '<b>第 4 步</b>：液体和物体不变，把物体<b>再往下放</b>，浸入体积变大、溢出的水变多：<b>A 的示数更小、B 的示数更大</b>。<br><b>目的</b>：换一组 V排 再测，看 F浮 与 G排 是否<b>同步变化</b>——多次实验是为了让结论具有普遍性。',
+    enter() { show.labels = false; sim.s = 4; if (this.cam) setCam(this.cam); },
+    track(t) { sim.s = 4 + 2 * ease((t - 1) / 2.5); },
+    events: [{ t: 7.5, fn() { requestRecord(); } }] },
+  { name: '⑤ 完全浸没', dur: 12, cam: 'oblique',
+    tip: '<b>第 5 步</b>：继续下放直到<b>完全浸没</b>，再往下放时<b>浸入体积不再变化，A、B 的示数也不再变化</b>。<br><b>目的</b>：验证浸没后浮力与深度无关，并得到第三组数据。',
+    enter() { show.labels = false; sim.s = 6; if (this.cam) setCam(this.cam); },
+    track(t) { sim.s = t < 8 ? 6 + 2 * ease((t - 1) / 2.5) : 8 + 3 * ease((t - 8) / 2.2); },
+    events: [{ t: 6.5, fn() { requestRecord(); } }] },
+  { name: '⑥ 分析·结论', dur: 8, cam: 'oblique',
+    tip: '<b>结论</b>：三组数据里 F浮 与 G排 都相等（最大偏差 0.02 N，在读数误差内）→ <b>浸在液体中的物体受到向上的浮力，浮力的大小等于它排开的液体所受的重力</b>：F浮 = G排 = ρ液 g V排。阿基米德原理对液体和气体都适用。',
+    enter() { show.labels = false; sim.s = 11; if (this.cam) setCam(this.cam); },
+    track() {} },
+];
+const TOTAL = STEPS.reduce((s, x) => s + x.dur, 0);
+function stepAt(T) { let acc = 0; for (let k = 0; k < STEPS.length; k++) { if (T < acc + STEPS[k].dur || k === STEPS.length - 1) return { k, lt: Math.min(STEPS[k].dur, T - acc) }; acc += STEPS[k].dur; } return { k: 0, lt: 0 }; }
+function seek(T) {
+  T = clamp(T, 0, TOTAL - 1e-6);
+  freeMode = false; clearRecords();
+  let acc = 0;
+  for (let k = 0; k < STEPS.length; k++) {
+    if (acc > T) break;
+    const st = STEPS[k], lt = Math.min(st.dur, T - acc);
+    st.enter(); st.track(lt);
+    for (const ev of (st.events || [])) if (ev.t <= lt) ev.fn();
+    guide.step = k; acc += st.dur;
+  }
+  guide.t = T; syncUI();
+}
+function applyGuide() {
+  const { k, lt } = stepAt(guide.t), st = STEPS[k];
+  if (guide.step !== k) { guide.step = k; st.enter(); }
+  const before = records.length;
+  st.track(lt);
+  for (const ev of (st.events || [])) if (ev.t <= lt && records.length === before && !ev.done && !pending) { ev.fn(); ev.done = true; }
+  syncUI();
+}
+function jumpStep(k) {
+  guide.on = false; freeMode = false; for (const s of STEPS) for (const ev of (s.events || [])) ev.done = false;
+  clearRecords(); guide.step = k; STEPS[k].enter(); STEPS[k].track(0);
+  guide.t = STEPS.slice(0, k).reduce((s, x) => s + x.dur, 0);
+  syncUI(); updatePlayBtn();
+}
+
+/* ============================================================
+ * 8. 公式 / 数据 / 原理面板
+ * ============================================================ */
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#2563eb', title: '称重法测浮力', tex: String.raw`F_{\text{浮}} = G - F_{\text{示}}`,
+    note: 'G 是物体在空气中时测力计 A 的示数，F示 是物体浸在液体中时的示数。示数越小，说明浮力越大。',
+    live: () => `F浮 = ${Gmeas().toFixed(2)} − ${FA().toFixed(2)} = ${Fbuoy().toFixed(2)} N` },
+  { id: 'f2', c: '#0891b2', title: '排开液体的重力', tex: String.raw`G_{\text{排}} = G_{\text{总}} - G_{\text{桶}}`,
+    note: 'G总 是小桶和排开液体的总重（测力计 B 的示数），G桶 是空小桶的重力。',
+    live: () => `G排 = ${FB().toFixed(2)} − ${Gbmeas().toFixed(2)} = ${Gdisp().toFixed(2)} N` },
+  { id: 'f3', c: '#ea580c', title: '阿基米德原理', tex: String.raw`F_{\text{浮}} = G_{\text{排}} = \rho_{\text{液}}\, g\, V_{\text{排}}`,
+    note: '浸在液体中的物体受到向上的浮力，浮力的大小等于它排开的液体所受的重力。ρ液 是液体密度，V排 是排开液体的体积。',
+    live: () => `F浮 = ${Fbuoy().toFixed(2)} N　G排 = ${Gdisp().toFixed(2)} N　差 ${Math.abs(Fbuoy() - Gdisp()).toFixed(2)} N` },
+  { id: 'f4', c: '#7c3aed', title: '浸多少，排多少', tex: String.raw`V_{\text{排}} = V_{\text{浸}}`,
+    note: '物体浸在液体中的体积，就等于它排开液体的体积。浸没时 V排 = V物；部分浸入时 V排 < V物。',
+    live: () => `V浸 = ${(sim.V * 1e6).toFixed(0)} cm³（物体总体积 ${(objVol() * 1e6).toFixed(0)} cm³）` },
+  { id: 'f5', c: '#059669', title: '浮力产生的原因：压力差', tex: String.raw`F_{\text{浮}} = F_{\text{向上}} - F_{\text{向下}}`,
+    note: '液体对物体上下表面的压力不同：下表面更深、压强更大，向上的压力大于向下的压力，差值就是浮力。',
+    live: () => `F向上 = ${Fup().toFixed(2)} N　F向下 = ${Fdown().toFixed(2)} N` },
+  { id: 'f6', c: '#b45309', title: '误差分析', tex: String.raw`\left| F_{\text{浮}} - G_{\text{排}} \right| \le 0.05\ \text{N}`,
+    note: '溢水杯没装满 → G排 偏小；物体沾水后再称重 → G 偏大、F浮 偏大；先称桶和水的总重再称空桶 → G桶 偏大、G排 偏小。',
+    live: () => `当前偏差 ${Math.abs(Fbuoy() - Gdisp()).toFixed(2)} N` },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}${f.live ? `<div class="live" id="live-${f.id}"></div>` : ''}</div>`).join('');
+  katexReady.then((k) => {
+    if (!k) return;
+    for (const f of FORMULAS) { const el = $(`tex-${f.id}`); if (el) { try { el.innerHTML = k.renderToString(f.tex, { throwOnError: false, displayMode: true }); } catch (e) { /* 保留 TeX 源码 */ } } }
+  });
+}
+function updateLive() { for (const f of FORMULAS) if (f.live) { const el = $(`live-${f.id}`); if (el) el.textContent = f.live(); } }
+/* 验证面板：把"称重法测出的 F浮"和"溢水法测出的 G排"并排比较，差值、条形图、结论一次看清 */
+function updateVerify() {
+  const f = Fbuoy(), g = Gdisp(), dev = Math.abs(f - g), maxv = Math.max(1.2, f, g, 0.01), idle = sim.V <= 0, run = sim.flowing, ok = !idle && !run && dev <= 0.05;
+  const state = idle ? 'idle' : (run ? 'run' : (ok ? 'ok' : 'bad'));
+  $('vb-f').style.width = (f / maxv * 100).toFixed(1) + '%'; $('vb-g').style.width = (g / maxv * 100).toFixed(1) + '%';
+  $('vv-f').textContent = f.toFixed(2) + ' N'; $('vv-g').textContent = g.toFixed(2) + ' N';
+  $('vcalc').innerHTML = `① 称重法：F浮 = G − F示 = ${Gmeas().toFixed(2)} − ${FA().toFixed(2)} = <b>${f.toFixed(2)} N</b><br>② 溢水法：G排 = G总 − G桶 = ${FB().toFixed(2)} − ${Gbmeas().toFixed(2)} = <b>${g.toFixed(2)} N</b><br>③ 理论值：ρ液 g V排 = ${LIQ[sim.liq].rho} × 9.8 × ${(sim.V * 1e6).toFixed(0)}×10⁻⁶ = <b>${(LIQ[sim.liq].rho * G * sim.V).toFixed(2)} N</b>`;
+  const vd = $('vverdict');
+  vd.className = 'vverdict ' + state;
+  vd.innerHTML = idle ? '把物体浸入液体，才能比较 F浮 与 G排' : (run ? '⏳ 溢水口正在排水… 等水不再流出、示数稳定后再比较' : (ok ? `✓ 验证通过：F浮 = G排（差 ${dev.toFixed(2)} N，在读数误差内）` : `✗ F浮 与 G排 相差 ${dev.toFixed(2)} N，验证不通过`));
+  $('vg-f').textContent = f.toFixed(2) + ' N'; $('vg-g').textContent = g.toFixed(2) + ' N';
+  $('vg-bf').style.width = (f / maxv * 100).toFixed(1) + '%'; $('vg-bg').style.width = (g / maxv * 100).toFixed(1) + '%';
+  $('vg-diff').textContent = '差 ' + dev.toFixed(2) + ' N';
+  const vk = $('vg-ok');
+  vk.className = 'vok ' + state;
+  vk.textContent = idle ? '把物体浸入液体' : (run ? '⏳ 排水进行中' : (ok ? '✓ F浮 = G排 成立' : '✗ 两者不相等'));
+  const fl = $('vg-flow');
+  fl.hidden = !sim.flowing;
+  if (sim.flowing) fl.textContent = `溢水口正在排水… 已排出 ${(sim.over * 1e6).toFixed(0)} cm³`;
+}
+const THEORY = [
+  { c: '#2563eb', t: '两个"差"就是本实验的核心', items: ['<b>称重法测浮力</b>：F浮 = G − F示（G 是物体在空气中的示数，F示 是浸在液体中的示数）；', '<b>溢水杯 + 小桶测排开液体的重力</b>：G排 = G总 − G桶（G总 是桶和排开液体的总重）；', '比较两个差值：F浮 ≈ G排 → 阿基米德原理。'] },
+  { c: '#ea580c', t: '实验顺序不能颠倒', items: ['正确顺序：①先称<b>空小桶</b>的重力 G桶 → ②称<b>物体</b>的重力 G → ③把物体浸入<b>装满水</b>的溢水杯，读 F示，同时用小桶接水 → ④称<b>桶和排开水的总重</b> G总；', '若先称总重再倒水称空桶：桶壁残留水使 G桶 偏大 → G排 <b>偏小</b>；', '若先浸入再称物重：物体沾水使 G 偏大 → F浮 <b>偏大</b>。'] },
+  { c: '#0891b2', t: '三个必须注意的操作', items: ['<b>溢水杯必须装满到溢水口</b>（水面与溢水口齐平）：否则排开的水先填满溢水口以下的空间，收集到的水偏少，G排 <b>偏小</b>，出现 F浮 > G排；', '物体<b>不能碰到杯底和杯壁</b>，下放要<b>缓慢</b>，防止水溅出；', '<b>等水不再流出、测力计示数稳定后再读数</b>；读数时视线与指针齐平。'] },
+  { c: '#059669', t: '多次实验的目的', items: ['换用<b>不同的物体</b>（铝块、石块、铁块）、<b>不同的液体</b>（水、酒精、浓盐水）、<b>改变浸入的体积</b>（部分浸入 → 完全浸没）重复实验；', '目的是<b>避免实验的偶然性，使结论具有普遍性</b>，不是"减小误差"。'] },
+  { c: '#7c3aed', t: '结论与适用范围', items: ['<b>阿基米德原理</b>：浸在液体中的物体受到向上的浮力，浮力的大小等于它排开的液体所受的重力；', 'F浮 = G排 = ρ液 g V排，<b>只与液体密度和排开体积有关</b>，与物体的密度、质量、形状、浸没后的深度都无关；', '对<b>液体和气体</b>都适用；漂浮、悬浮、下沉的物体都成立；', '物体沉底仍受浮力，只有下表面与容器底<b>密合</b>（如桥墩）时才不受浮力。'] },
+  { c: '#b91c1c', t: '阅卷最容易扣分的地方', items: ['结论必须写全"等于它<b>排开的液体所受的重力</b>"，只写"等于排开液体的质量/体积"要扣分；', '公式里的密度是<b>液体</b>的密度 ρ液，不是物体的密度；', '<b>浸没后</b>再往下放，V排 不变，浮力不变；部分浸入时 V排 < V物；', 'V排 的单位要换成 m³（1 cm³ = 10⁻⁶ m³），直接用 cm³ 代入会差 10⁶ 倍。'] },
+  { c: '#334155', t: '装置改进', items: ['把测力计<b>固定在铁架台上</b>（本实验就是这样）：示数稳定、便于读数；', '用<b>两支测力计</b>同时测：A 的示数逐渐变小、B 的示数逐渐变大，且<b>变化量相等</b>，可以同步观察；', '也可用电子秤代替测力计 B：溢水杯放在电子秤上，物体浸入后电子秤示数不变（等于排开水的重力）。'] },
+];
+function buildTheory() {
+  $('tab-theory').innerHTML = THEORY.map((s) => `<div class="fcard" style="--c:${s.c}"><h3>${s.t}</h3><ul>${s.items.map((i) => `<li>${i}</li>`).join('')}</ul></div>`).join('');
+}
+
+/* ============================================================
+ * 9. 界面绑定
+ * ============================================================ */
+const ui = { s: $('p-s'), obj: $('p-obj'), liq: $('p-liq'), full: $('p-full'), wet: $('p-wet'), res: $('p-res'), speed: $('speed'), time: $('time'), play: $('btn-play') };
+const FREE_TIP = '自由探究中：可任意下放物体、换物体、换液体，也可以打开故障模拟看看误差从哪来。点「播放探究」可重新按步骤演示。';
+function free() { freeMode = true; if (guide.on) { guide.on = false; updatePlayBtn(); } for (const s of STEPS) for (const ev of (s.events || [])) ev.done = false; }
+let flashT = 0;
+function flash(msg) { const el = $('note-op'); el.textContent = msg; el.hidden = false; flashT = 6; }
+function syncUI() {
+  ui.s.value = sim.s; $('p-s-out').textContent = sim.s.toFixed(1) + ' cm';
+  ui.obj.value = sim.obj; ui.liq.value = sim.liq; ui.full.value = sim.notFull ? '1' : '0'; ui.wet.value = sim.wet ? '1' : '0'; ui.res.value = sim.residue ? '1' : '0';
+  $('show-depth').checked = show.depth; $('show-read').checked = show.read; $('show-press').checked = show.press; $('show-labels').checked = show.labels; $('show-err').checked = show.err;
+  const ns = $('note-s');
+  ns.hidden = !(sim.s <= 2 || sim.s >= 11.5);
+  ns.textContent = sim.s <= 2 ? '物体还在空气中：测力计 A 的示数就是物重 G，此时没有浮力，也没有水溢出。'
+    : '已到下限：再往下放物体就要碰到杯底了（实验中物体不能碰杯底）。';
+  const nf = $('note-fault');
+  const faults = [];
+  if (sim.notFull) faults.push('溢水杯未装满：排开的水先填满溢水口以下的空间，收集到的水偏少 → G排 偏小，出现 F浮 > G排。');
+  if (sim.wet) faults.push('物体沾水后再称重：G 偏大 0.05 N → F浮 偏大。');
+  if (sim.residue) faults.push('桶壁残留水后再称空桶：G桶 偏大 0.05 N → G排 偏小。');
+  nf.hidden = !faults.length; nf.textContent = faults.join(' ');
+  document.querySelectorAll('#steps button').forEach((b) => b.classList.toggle('active', !freeMode && +b.dataset.k === guide.step));
+  $('t-step').textContent = guide.step + 1; $('t-now').textContent = guide.t.toFixed(1); $('t-total').textContent = TOTAL.toFixed(1);
+  ui.time.value = Math.round(guide.t / TOTAL * 1000);
+  $('mode-tip').innerHTML = freeMode ? FREE_TIP : `<b>${STEPS[guide.step].name}</b>　${STEPS[guide.step].tip}`;
+  tableDirty = true;
+}
+function updatePlayBtn() {
+  ui.play.classList.toggle('paused', guide.on);
+  ui.play.textContent = guide.on ? '暂停' : (guide.t > 0.05 && guide.t < TOTAL - 0.1 ? '继续探究' : '播放探究');
+}
+function togglePlay() {
+  if (guide.on) { guide.on = false; updatePlayBtn(); return; }
+  if (guide.t > TOTAL - 0.1 || guide.t < 0.05) { for (const s of STEPS) for (const ev of (s.events || [])) ev.done = false; seek(0); }
+  freeMode = false; guide.on = true; updatePlayBtn();
+}
+function nextStep() { const k = Math.min(STEPS.length - 1, guide.step + 1); jumpStep(k); }
+
+ui.s.addEventListener('input', () => { free(); sim.s = +ui.s.value; syncUI(); });
+ui.obj.addEventListener('change', () => { free(); sim.obj = ui.obj.value; sim.s = 0; resetWater(); syncUI(); flash(`已换用${OBJ[sim.obj].name}：物体提到空气中，溢水杯重新加满、小桶已倒空。`); });
+ui.liq.addEventListener('change', () => { free(); sim.liq = ui.liq.value; sim.s = 0; resetWater(); syncUI(); flash(`已换成${LIQ[sim.liq].name}：物体提到空气中，溢水杯重新加满、小桶已倒空。`); });
+ui.full.addEventListener('change', () => { free(); sim.notFull = ui.full.value === '1'; resetWater(); syncUI(); });
+ui.wet.addEventListener('change', () => { free(); sim.wet = ui.wet.value === '1'; syncUI(); });
+ui.res.addEventListener('change', () => { free(); sim.residue = ui.res.value === '1'; syncUI(); });
+ui.speed.addEventListener('change', () => { guide.speed = +ui.speed.value; });
+$('btn-record').addEventListener('click', () => { free(); requestRecord(); syncUI(); });
+$('btn-clear').addEventListener('click', () => { clearRecords(); syncUI(); });
+$('btn-refill').addEventListener('click', () => { free(); resetWater(); syncUI(); flash('已倒空小桶，并把溢水杯重新加满到溢水口。'); });
+$('btn-g').addEventListener('click', () => { free(); syncUI(); flash(`已在空气中重测：G = ${Gmeas().toFixed(2)} N，G桶 = ${Gbmeas().toFixed(2)} N。`); });
+for (const k of ['depth', 'read', 'press', 'labels', 'err']) $(`show-${k}`).addEventListener('change', (e) => {
+  show[k] = e.target.checked;
+  if (k === 'err') records.forEach((r, n) => { r.FAm = measure(r.FA, (n + 1) * 3 + 1); r.Gzm = measure(r.Gz, (n + 1) * 3 + 2); r.Fbm = r.G - r.FAm; r.Gpm = r.Gzm - r.Gb; });
+  syncUI();
+});
+ui.play.addEventListener('click', togglePlay);
+$('btn-reset').addEventListener('click', () => { guide.on = false; freeMode = false; for (const s of STEPS) for (const ev of (s.events || [])) ev.done = false; clearRecords(); STEPS[0].enter(); STEPS[0].track(0); guide.t = 0; guide.step = 0; syncUI(); updatePlayBtn(); });
+$('btn-step').addEventListener('click', nextStep);
+ui.time.addEventListener('input', () => { guide.on = false; for (const s of STEPS) for (const ev of (s.events || [])) ev.done = false; seek(ui.time.value / 1000 * TOTAL); updatePlayBtn(); });
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  for (const name of ['formula', 'data', 'theory']) $(`tab-${name}`).hidden = name !== b.dataset.tab;
+});
+const stepsBox = $('steps');
+STEPS.forEach((s, k) => { const b = document.createElement('button'); b.dataset.k = k; b.textContent = s.name; b.addEventListener('click', () => jumpStep(k)); stepsBox.appendChild(b); });
+{ const fb = document.createElement('button'); fb.textContent = '自由探究'; fb.dataset.k = -1; fb.addEventListener('click', () => { free(); syncUI(); }); stepsBox.appendChild(fb); }
+
+// 面板显隐 / 演示模式
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true], panelUser = false;
+$('btn-left').addEventListener('click', () => { panelUser = true; setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')); });
+$('btn-right').addEventListener('click', () => { panelUser = true; setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')); });
+$('btn-present').addEventListener('click', () => {
+  panelUser = true;
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+function autoPanels() {
+  if (panelUser) return;
+  if (window.innerWidth < 860) setPanels(false, false); else if (window.innerWidth < 1180) setPanels(true, false); else setPanels(true, true);
+}
+autoPanels();
+let lastW = window.innerWidth;
+window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - lastW) > 40) { lastW = window.innerWidth; autoPanels(); } });
+
+/* ============================================================
+ * 10. 相机
+ * ============================================================ */
+const CAMS = {
+  oblique: { p: [0.23, 0.43, 0.88], t: [0.0, 0.26, 0] },
+  front: { p: [0.0, 0.27, 1.15], t: [0.0, 0.25, 0] },
+  top: { p: [0.0, 1.05, 0.22], t: [0.0, 0.12, 0] },
+  scaleA: { p: [CUP.x + 0.20, 0.42, 0.40], t: [CUP.x, 0.36, 0] },
+  scaleB: { p: [BUCKET.x + 0.20, 0.30, 0.40], t: [BUCKET.x, 0.22, 0] },
+  obj: { p: [0, 0, 0], t: [0, 0, 0] },
+};
+let camAnim = null, camName = 'oblique';
+const objPos = new V3(CUP.x, 0.2, 0);
+function camPose(name) {
+  const c = CAMS[name], q = new V3(...c.t), p = new V3(...c.p);
+  if (name === 'obj') { p.set(objPos.x + 0.16, objPos.y + 0.10, objPos.z + 0.46); q.set(objPos.x + 0.02, objPos.y + 0.02, objPos.z); }
+  p.sub(q).multiplyScalar(Math.max(1, 0.72 / camera.aspect)).add(q);
+  return { p, q };
+}
+function setCam(name) {
+  camName = name;
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+canvas.addEventListener('pointerdown', () => { camAnim = null; });
+
+/* ============================================================
+ * 11. 逐帧渲染
+ * ============================================================ */
+function renderState(dt) {
+  // —— 水与浸入体积 ——
+  const o = solveWater();
+  sim.overT = Math.max(sim.over, o.over);
+  sim.over = Math.min(sim.overT, sim.over + FLOW * dt);
+  sim.flowing = sim.over < sim.overT - 2e-7;
+  sim.V = o.V;
+  sim.level = Math.min(SPOUT_Y, CUP.floor + (Vcup0() - sim.over + o.V) / CUP_A);
+  const liqH = Math.max(1e-4, sim.level - CUP.floor);
+  cupLiq.scale.y = liqH; cupLiq.position.y = CUP.floor + liqH / 2;
+  cupSurf.position.y = sim.level; cupMen.position.y = sim.level + 0.0004;
+  // 杯中液体颜色
+  const L = LIQ[sim.liq], k = 1 - Math.exp(-dt * 8);
+  M.liqCur.color.lerp(new THREE.Color(L.color), k); M.liqCur.opacity += (L.opacity - M.liqCur.opacity) * k;
+  cupLiq.material.color.copy(M.liqCur.color); cupLiq.material.opacity = M.liqCur.opacity;
+  cupSurf.material.color.copy(M.liqCur.color).lerp(new THREE.Color(0xffffff), 0.5); cupSurf.material.opacity = clamp(M.liqCur.opacity + 0.12, 0.2, 0.75);
+  M.surf.opacity = cupSurf.material.opacity;
+  bucketLiq.material.color.copy(M.liqCur.color); bucketSurf.material.color.copy(cupSurf.material.color);
+  setLabelText(liqLabel, L.name);
+
+  // —— 测力计指针（带阻尼）——
+  stepSpring(dyn.a, FA(), dt); stepSpring(dyn.b, FB(), dt);
+  const fa = dyn.a.x, fb = dyn.b.x;
+
+  // —— 物体、细线、测力计 A ——
+  const spec = objSpec(), H = spec.sy, objB = objBottomY();
+  objMesh.scale.set(spec.sx, spec.sy, spec.sz);
+  objMesh.position.set(CUP.x, objB + H / 2, CUP.z);
+  objMesh.material.color.set(spec.color); objMesh.material.metalness = spec.metal; objMesh.material.roughness = spec.rough;
+  objPos.set(CUP.x, objB + H / 2, CUP.z);
+  objEye.position.set(CUP.x, objB + H + 0.0035, CUP.z);
+  const attachA = objB + H + 0.007 + STR;
+  const yTopA = attachA + SC.h + SC.hookGap + SC.k * fa;
+  scaleA.g.position.set(CUP.x, yTopA, CUP.z);
+  scaleA.ptr.position.y = -SC.zero - SC.k * fa;
+  scaleA.hookG.position.y = -SC.k * fa;
+  strMesh.position.set(CUP.x, objB + H + 0.007 + STR / 2, CUP.z); strMesh.scale.set(1, STR, 1);
+  // 铁架台 A 的夹子跟随测力计
+  const jawA = new V3(CUP.x, yTopA + 0.008, CUP.z), bossA = new V3(standA.x, yTopA + 0.008, standA.z);
+  standA.clampG.position.copy(bossA); standA.jaw.position.copy(jawA).sub(bossA); setArm(standA.arm, new V3(0, 0, 0), jawA.clone().sub(bossA));
+
+  // —— 小桶、测力计 B ——
+  const hookBY = YTOP_B - SC.h - SC.hookGap - SC.k * fb;
+  const rimB = hookBY - HANDLE_H;
+  bucketG.position.set(BUCKET.x, rimB - BUCKET.H, BUCKET.z);
+  scaleB.ptr.position.y = -SC.zero - SC.k * fb;
+  scaleB.hookG.position.y = -SC.k * fb;
+  const jawB = new V3(BUCKET.x, YTOP_B + 0.008, BUCKET.z), bossB = new V3(standB.x, YTOP_B + 0.008, standB.z);
+  standB.clampG.position.copy(bossB); standB.jaw.position.copy(jawB).sub(bossB); setArm(standB.arm, new V3(0, 0, 0), jawB.clone().sub(bossB));
+  const bwH = Math.max(1e-4, sim.over / BUCKET_A);
+  bucketLiq.scale.y = bwH; bucketLiq.position.y = BUCKET.floor + bwH / 2;
+  bucketSurf.position.y = BUCKET.floor + bwH; bucketSurf.visible = sim.over > 2e-7;
+  // 溢出的水流：流量缓入缓出 → 水柱从溢水口"长"下来；停水后尾端脱离下落；下落变细 + 轻微摆动 + 落点水花与涟漪
+  const tip = M.spoutTip, yLand = rimB - BUCKET.H + BUCKET.floor + bwH, x0 = tip.x + 0.004, y0 = tip.y - 0.004;
+  sim.flowQ = clamp(sim.flowQ + ((sim.flowing ? 1 : 0) - sim.flowQ) * (1 - Math.exp(-dt / 0.09)), 0, 1);
+  if (sim.flowQ > 0.03) { M.stTail = 0; M.stHead = Math.min(1, (M.stHead || 0) + dt / 0.2); }
+  else { M.stTail = Math.min(1, (M.stTail || 0) + dt / 0.14); if (M.stTail >= 1) M.stHead = 0; }
+  const stTail = M.stTail || 0, stHead = M.stHead || 0, stOn = stHead - stTail > 0.03, tm = performance.now() / 1000;
+  stream.visible = stOn;
+  if (stOn) {
+    const pts = [], rad = [], N = 26, rBase = 0.0052 * Math.sqrt(0.3 + 0.7 * sim.flowQ);
+    for (let i = 0; i <= N; i++) {
+      const u = stTail + (stHead - stTail) * (i / N);
+      pts.push(new V3(x0 + 0.012 * u + 0.0007 * Math.sin(tm * 9 + u * 7) * u, y0 - (y0 - yLand) * u * u, CUP.z + 0.0006 * Math.cos(tm * 7.3 + u * 5) * u));
+      let r = rBase * (1 - 0.32 * u);
+      if (stHead < 1) r *= Math.min(1, (stHead - u) / 0.08 + 0.2);     // 前端收圆
+      if (stTail > 0) r *= Math.min(1, (u - stTail) / 0.1 + 0.2);      // 尾端收圆
+      rad.push(Math.max(0.0005, r));
+    }
+    stream.geometry.dispose(); stream.geometry = taperedTube(pts, rad, 10);
+    M.streamTex.offset.y -= dt * (0.8 + 2.4 * sim.flowQ);
+  }
+  const splash = sim.flowQ > 0.05 && stHead >= 1;
+  for (const d of drops) {
+    d.visible = splash;
+    if (!splash) continue;
+    const u = (d.userData.ph = (d.userData.ph + dt * 2.2) % 1), ang = d.userData.a;
+    d.position.set(x0 + 0.012 + Math.cos(ang) * 0.017 * u, yLand + 0.002 + 0.02 * (4 * u * (1 - u)), CUP.z + Math.sin(ang) * 0.017 * u);
+    d.scale.setScalar((1 - 0.45 * u) * (0.45 + 0.55 * sim.flowQ));
+  }
+  const rp = M.ripple;
+  rp.visible = splash;
+  if (splash) {
+    const u = (M.ripT = ((M.ripT || 0) + dt * 2.6) % 1);
+    rp.position.set(x0 + 0.012, yLand + 0.0012, CUP.z);
+    rp.scale.setScalar(0.004 + 0.017 * u);
+    rp.material.opacity = 0.6 * (1 - u) * sim.flowQ;
+  }
+  // 排开的水：小桶上的 V排 标注
+  const vocm = sim.over * 1e6;
+  vDisLab.visible = show.depth && vocm > 0.5;
+  if (vDisLab.visible) {
+    setLabelText(vDisLab, `V排 = ${vocm.toFixed(0)} cm³`);
+    vDisLab.position.set(BUCKET.x + 0.092, yLand + 0.012, BUCKET.z + 0.02);
+  }
+  // 物体浸入部分高亮：浸多少、排多少
+  const immH = clamp(sim.level - objB, 0, H);
+  immMesh.visible = show.depth && immH > 0.0005;
+  if (immMesh.visible) { immMesh.scale.set(spec.sx + 0.003, immH + 0.0012, spec.sz + 0.003); immMesh.position.set(CUP.x, objB + immH / 2, CUP.z); }
+
+  // —— 标注 ——
+  const d = dImm(), vcm = sim.V * 1e6;
+  depthG.visible = show.depth && d > 0.0005;
+  if (depthG.visible) {
+    const x = CUP.x - 0.075, z = 0.035;
+    setBar(depthTop, CUP.x - 0.05, sim.level, CUP.x - 0.115, sim.level, z, 0.0012);
+    setBar(depthBot, CUP.x - 0.05, objB, CUP.x - 0.115, objB, z, 0.0012);
+    if (setDim(depthG, depthV, depthA1, depthA2, x, sim.level, objB, z)) {
+      setLabelText(depthLab, `d = ${(d * 100).toFixed(1)} cm`);
+      depthLab.position.set(x - 0.062, (sim.level + objB) / 2 + 0.016, z);
+      setLabelText(vLab, `V浸 = ${vcm.toFixed(0)} cm³`);
+      vLab.position.set(x - 0.062, (sim.level + objB) / 2 - 0.018, z);
+    }
+  }
+  readA.visible = show.read; readB.visible = show.read;
+  if (show.read) {
+    setLabelText(readA, `F示 = ${fa.toFixed(2)} N`);
+    readA.position.set(CUP.x - 0.105, yTopA - SC.zero - SC.k * fa, CUP.z + 0.02);
+    setLabelText(readB, `G总 = ${fb.toFixed(2)} N`);
+    readB.position.set(BUCKET.x + 0.105, YTOP_B - SC.zero - SC.k * fb, BUCKET.z + 0.02);
+  }
+  // 压力差箭头
+  const fu = Fup(), fd = Fdown();
+  pressG.visible = show.press && sim.V > 0;
+  if (pressG.visible) {
+    const z = CUP.z + spec.sz / 2 + 0.014, lenU = clamp(0.016 + 0.03 * fu, 0.02, 0.085), lenD = clamp(0.016 + 0.03 * fd, 0.02, 0.085);
+    upArrow.position.set(CUP.x, objB, z); upArrow.userData.s.scale.y = lenU; upArrow.userData.s.position.y = lenU / 2; upArrow.userData.hd.position.y = lenU;
+    dnArrow.position.set(CUP.x, objB + H, z); dnArrow.rotation.z = Math.PI; dnArrow.userData.s.scale.y = lenD; dnArrow.userData.s.position.y = lenD / 2; dnArrow.userData.hd.position.y = lenD;
+    dnArrow.visible = fd > 1e-4;
+    setLabelText(upLab, `F向上 = ${fu.toFixed(2)} N`); upLab.position.set(CUP.x, objB - 0.022, z + 0.01);
+    setLabelText(dnLab, `F向下 = ${fd.toFixed(2)} N`); dnLab.position.set(CUP.x, objB + H + 0.03, z + 0.01); dnLab.visible = fd > 1e-4;
+  }
+}
+
+let last = performance.now(), frameNo = 0, mirrorClock = 0, liveClock = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dtReal = Math.min(0.25, dtRaw); last = now;
+  if (guide.on) {
+    guide.t += dtReal * guide.speed;
+    if (guide.t >= TOTAL - 0.05) { guide.t = TOTAL - 0.05; guide.on = false; updatePlayBtn(); }
+  }
+  if (flashT > 0) { flashT -= dtReal; if (flashT <= 0) $('note-op').hidden = true; }
+  renderState(dtReal);
+  if (guide.on) applyGuide();          // 记录事件在渲染之后触发，读到的是当帧的状态
+  if (pending) { pending.t += dtReal; if (stable() || pending.t > 6) { pending = null; addRecord(); } }
+  for (const s of appLabels) s.visible = show.labels;
+  if (show.labels) appLabels[2].position.set(objPos.x, objPos.y + objH() / 2 + 0.03, objPos.z + 0.04);
+  scaleLabels();
+  // HUD
+  $('hud-fa').textContent = dyn.a.x.toFixed(2) + ' N';
+  $('hud-fb').textContent = Fbuoy().toFixed(2) + ' N';
+  $('hud-gz').textContent = dyn.b.x.toFixed(2) + ' N';
+  $('hud-gp').textContent = Gdisp().toFixed(2) + ' N';
+  $('hud-v').textContent = (sim.V * 1e6).toFixed(0) + ' cm³';
+  $('hud-n').textContent = records.length + ' 组';
+  liveClock += dtReal;
+  if (liveClock > 0.1) {
+    liveClock = 0; updateLive(); updateVerify();
+    const nw = $('note-water'), sh = cupShort();
+    nw.hidden = !(sh > 0.0005 && sim.over > 2e-6);
+    if (!nw.hidden) nw.textContent = `溢水杯里的水已经少了：溢出的 ${(sim.over * 1e6).toFixed(0)} cm³ 在小桶里，液面比溢水口低 ${(sh * 100).toFixed(1)} cm。此时再浸入物体，排开的水会先填满这段空间，测得的 G排 偏小。重新测量请先点「倒空小桶 · 溢水杯重新加满」。`;
+  }
+  if (tableDirty) { tableDirty = false; renderTable(); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  } else if (camName === 'obj') {
+    const { p, q } = camPose('obj');
+    if (camera.position.distanceToSquared(p) < 4e-10) { camera.position.copy(p); controls.target.copy(q); }   // 到位后停稳，避免镜头无限微动
+    else { camera.position.lerp(p, 0.06); controls.target.lerp(q, 0.06); }
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  mirrorClock += dtRaw;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+/* 画质只在开机时按显卡定一次；运行中绝不自动切换分辨率（那会让画面"有时清楚有时模糊"）。
+   只有帧率低到几乎不可用（<4 fps，连续 3 个采样窗口）时才兜底降一档，且只降一次。 */
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 30) return;
+  const median = perfBuf.sort((a, b) => a - b)[15]; perfBuf = [];
+  perfSlow = median > 0.25 ? perfSlow + 1 : 0;
+  if (perfSlow >= 3 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize(); perfWarm = 3; perfSlow = 0;
+  }
+}
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3);
+  document.documentElement.dataset.lab = JSON.stringify({
+    s: sim.s, obj: sim.obj, liq: sim.liq, notFull: sim.notFull, wet: sim.wet, residue: sim.residue,
+    over: r3(sim.over * 1e6), overT: r3(sim.overT * 1e6), level: r3(sim.level * 100), V: r3(sim.V * 1e6), d: r3(dImm() * 100),
+    FA: r3(FA()), FB: r3(FB()), Fb: r3(Fbuoy()), Gp: r3(Gdisp()), G: r3(Gmeas()), Gb: r3(Gbmeas()),
+    flowing: sim.flowing, stable: stable(), step: guide.step, t: r3(guide.t), playing: guide.on, records: records.length,
+    errs: window.__errs.length, cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect),
+    buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight], frames: frameNo, quality: qLevel,
+  });
+}
+
+/* ============================================================
+ * 12. 启动
+ * ============================================================ */
+function bootPose() { resize(); const { p, q } = camPose(camName); camera.position.copy(p); controls.target.copy(q); }
+buildRoom(); buildTable(); buildCup(); buildBucket(); buildObject(); buildScales(); buildStands(); buildAnno();
+addLabel('弹簧测力计 A（测物体）', new V3(CUP.x - 0.10, 0.58, 0.02));
+addLabel('弹簧测力计 B（测小桶）', new V3(BUCKET.x + 0.11, 0.40, 0.02));
+addLabel('被测物体', new V3(), '#b91c1c');
+addLabel('溢水杯', new V3(CUP.x - 0.09, 0.19, 0.03));
+addLabel('小桶', new V3(BUCKET.x + 0.08, 0.03, 0.03));
+addLabel('铁架台', new V3(standA.x, 0.66, standA.z), '#334155');
+addLabel('细线', new V3(CUP.x + 0.035, 0.30, 0.02), '#334155');
+liqLabel = makeLabel('水', '#0f172a', 'rgba(255,255,255,.85)'); liqLabel.position.set(CUP.x, 0.05, 0.05); liqLabel.visible = false; scene.add(liqLabel); appLabels.push(liqLabel); labelSprites.push(liqLabel);
+STEPS[0].enter(); STEPS[0].track(0); guide.step = 0; guide.t = 0;
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+buildFormulas(); buildTheory();
+renderState(0.016); dyn.a.x = FA(); dyn.b.x = FB(); dyn.a.v = dyn.b.v = 0;
+syncUI(); updatePlayBtn(); updateLive(); updateVerify();
+requestAnimationFrame(frame);
+window.__lab = { sim, show, guide, records, dyn, camera, controls, renderer, scene, THREE };
+</script>
+</body>
+</html>

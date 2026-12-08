@@ -727,6 +727,165 @@ window.__EXPERIMENTS__ = [
     "entry": "experiments/physics/student-34-gravity-mass/index.html"
   },
   {
+    "id": "physics.circuit-lab",
+    "title": "电路实验室",
+    "subtitle": "CIRCUIT LAB",
+    "subject": "physics",
+    "group": "general",
+    "tags": [
+      "电路搭建",
+      "欧姆定律",
+      "串并联"
+    ],
+    "description": "面向初高中电路实验，可拖拽元件搭建串/并联电路，观察电流电压、故障诊断与 3D 元件。",
+    "status": "ready",
+    "art": "assets/art/student-electromagnetism.png",
+    "order": 55,
+    "directory": "experiments/physics/circuit-lab",
+    "entry": "experiments/physics/circuit-lab/index.html"
+  },
+  {
+    "id": "physics.student-35-buoyancy-factors",
+    "title": "探究浮力大小与哪些因素有关",
+    "subtitle": "STUDENT LAB · 35",
+    "subject": "physics",
+    "group": "general",
+    "tags": [
+      "学生实验",
+      "力学",
+      "浮力"
+    ],
+    "description": "用弹簧测力计和液体槽探究浮力与排开液体体积、液体密度的关系，理解阿基米德原理的实验基础。 可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 55,
+    "directory": "experiments/physics/student-35-buoyancy-factors",
+    "entry": "experiments/physics/student-35-buoyancy-factors/index.html"
+  },
+  {
+    "id": "physics.student-36-two-force-balance",
+    "title": "探究二力平衡的条件",
+    "subtitle": "STUDENT LAB · 36",
+    "subject": "physics",
+    "group": "general",
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "通过改变两个力的大小、方向与作用线，探究二力平衡所需满足的条件。 可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 56,
+    "directory": "experiments/physics/student-36-two-force-balance",
+    "entry": "experiments/physics/student-36-two-force-balance/index.html"
+  },
+  {
+    "id": "physics.student-37-centripetal-force",
+    "title": "探究向心力大小与哪些因素有关",
+    "subtitle": "STUDENT LAB · 37",
+    "subject": "physics",
+    "group": "general",
+    "tags": [
+      "学生实验",
+      "力学",
+      "圆周运动"
+    ],
+    "description": "用控制变量法研究向心力与质量、半径和角速度的关系，观察向心力传感器的实时读数。 可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 57,
+    "directory": "experiments/physics/student-37-centripetal-force",
+    "entry": "experiments/physics/student-37-centripetal-force/index.html"
+  },
+  {
+    "id": "physics.student-38-friction-factors",
+    "title": "探究影响滑动摩擦力大小的因素",
+    "subtitle": "STUDENT LAB · 38",
+    "subject": "physics",
+    "group": "general",
+    "tags": [
+      "学生实验",
+      "力学"
+    ],
+    "description": "改变压力与接触面粗糙程度，测量滑动摩擦力，验证控制变量法。 可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 58,
+    "directory": "experiments/physics/student-38-friction-factors",
+    "entry": "experiments/physics/student-38-friction-factors/index.html"
+  },
+  {
+    "id": "physics.student-39-resistance-motion",
+    "title": "阻力对物体运动的影响",
+    "subtitle": "STUDENT LAB · 39",
+    "subject": "physics",
+    "group": "general",
+    "tags": [
+      "学生实验",
+      "力学",
+      "牛顿第一定律"
+    ],
+    "description": "让小车从斜面同一高度滑下，比较不同阻力水平面上的滑行距离，推理牛顿第一定律。 可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 59,
+    "directory": "experiments/physics/student-39-resistance-motion",
+    "entry": "experiments/physics/student-39-resistance-motion/index.html"
+  },
+  {
+    "id": "physics.student-40-atmospheric-pressure",
+    "title": "大气压强的存在与测量",
+    "subtitle": "STUDENT LAB · 40",
+    "subject": "physics",
+    "group": "general",
+    "tags": [
+      "学生实验",
+      "压强"
+    ],
+    "description": "通过覆杯、吸盘与托里拆利实验认识大气压的存在，并学习测量大气压强。 可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 60,
+    "directory": "experiments/physics/student-40-atmospheric-pressure",
+    "entry": "experiments/physics/student-40-atmospheric-pressure/index.html"
+  },
+  {
+    "id": "physics.student-41-archimedes-principle",
+    "title": "验证阿基米德原理",
+    "subtitle": "STUDENT LAB · 41",
+    "subject": "physics",
+    "group": "general",
+    "tags": [
+      "学生实验",
+      "力学",
+      "浮力"
+    ],
+    "description": "用称重法测量浮力并收集排开液体，比较浮力与排开液体所受重力，验证阿基米德原理。 可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 61,
+    "directory": "experiments/physics/student-41-archimedes-principle",
+    "entry": "experiments/physics/student-41-archimedes-principle/index.html"
+  },
+  {
+    "id": "physics.student-42-lever-balance",
+    "title": "探究杠杆的平衡条件",
+    "subtitle": "STUDENT LAB · 42",
+    "subject": "physics",
+    "group": "general",
+    "tags": [
+      "学生实验",
+      "力学",
+      "简单机械"
+    ],
+    "description": "在杠杆不同位置悬挂钩码并改变力臂，归纳杠杆平衡条件 F₁L₁ = F₂L₂。 可在三维场景中操作器材、调节条件，并结合实时读数、图像与公式理解规律。",
+    "status": "ready",
+    "art": "assets/art/student-mechanics.png",
+    "order": 62,
+    "directory": "experiments/physics/student-42-lever-balance",
+    "entry": "experiments/physics/student-42-lever-balance/index.html"
+  },
+  {
     "id": "physics.holo-phys-lab",
     "title": "全息物理实验室",
     "subtitle": "HOLO-PHYS LAB",
