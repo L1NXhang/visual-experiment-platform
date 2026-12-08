@@ -3,15 +3,15 @@
    仅覆盖 UI 表面与文字，不对 WebGL 画布做反色。 */
 html[data-theme="light"] {
   color-scheme: light;
-  --bg: #f5f5f7;
-  --bg-soft: #fbfbfd;
-  --panel: rgba(255, 255, 255, 0.76);
-  --panel-hover: rgba(255, 255, 255, 0.94);
+  --bg: #eceef2;
+  --bg-soft: #f6f7f9;
+  --panel: rgba(255, 255, 255, 0.82);
+  --panel-hover: rgba(255, 255, 255, 0.96);
   --ink: #1d1d1f;
-  --ink-soft: #515154;
-  --ink-faint: #76767b;
-  --line: rgba(29, 29, 31, 0.1);
-  --line-strong: rgba(0, 113, 227, 0.28);
+  --ink-soft: #4a4a4f;
+  --ink-faint: #6b6b71;
+  --line: rgba(29, 29, 31, 0.13);
+  --line-strong: rgba(0, 113, 227, 0.32);
   --accent: #0071e3;
   --accent-rgb: 0, 113, 227;
   --physics: #34343a;
@@ -20,22 +20,38 @@ html[data-theme="light"] {
   --macro-rgb: 154, 100, 31;
   --micro: #5b5770;
   --micro-rgb: 91, 87, 112;
-  --glass: linear-gradient(150deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.62) 62%);
-  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-  --glass-shadow: 0 24px 60px -34px rgba(35, 42, 55, 0.25);
+  --glass: linear-gradient(160deg, #ffffff 0%, #fafbfc 52%, #f1f3f7 100%);
+  --glass-edge: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+  --glass-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.07),
+    0 14px 30px -20px rgba(20, 32, 56, 0.3),
+    0 34px 64px -44px rgba(20, 32, 56, 0.28);
 }
 
 html[data-theme="light"] body { background: var(--bg); }
 html[data-theme="light"] .ambient {
   background:
-    radial-gradient(62% 44% at 88% -4%, rgba(0, 113, 227, 0.075), transparent 72%),
-    radial-gradient(48% 40% at 6% 102%, rgba(90, 140, 200, 0.06), transparent 72%),
-    linear-gradient(180deg, #fbfbfd 0%, #f5f5f7 46%, #f2f2f5 100%);
+    radial-gradient(66% 46% at 88% -6%, rgba(0, 113, 227, 0.1), transparent 72%),
+    radial-gradient(52% 42% at 4% 104%, rgba(64, 104, 168, 0.09), transparent 72%),
+    radial-gradient(40% 32% at 50% 42%, rgba(255, 255, 255, 0.55), transparent 76%),
+    linear-gradient(180deg, #f4f5f8 0%, #eceef2 46%, #e3e6ec 100%);
 }
-html[data-theme="light"] .ambient::after { opacity: 0.045; }
-html[data-theme="light"] .topbar { background: rgba(251, 251, 253, 0.78); border-bottom-color: rgba(29, 29, 31, 0.09); }
+/* 细网格纹路：越靠近顶部越明显，向下淡出，避免整页发白 */
+html[data-theme="light"] .ambient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(29, 29, 31, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(29, 29, 31, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(120% 88% at 50% 0%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(120% 88% at 50% 0%, #000 30%, transparent 100%);
+}
+html[data-theme="light"] .ambient::after { opacity: 0.085; }
+html[data-theme="light"] .topbar { background: rgba(248, 249, 251, 0.84); border-bottom-color: rgba(29, 29, 31, 0.11); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7), 0 10px 30px -24px rgba(20, 32, 56, 0.35); }
 html[data-theme="light"] .rail,
-html[data-theme="light"] .drawer { background: rgba(250, 250, 252, 0.9); border-color: rgba(29, 29, 31, 0.1); box-shadow: 18px 0 50px -35px rgba(20, 30, 45, 0.35); }
+html[data-theme="light"] .drawer { background: rgba(250, 250, 252, 0.92); border-color: rgba(29, 29, 31, 0.12); box-shadow: 18px 0 50px -35px rgba(20, 30, 45, 0.4); }
 html[data-theme="light"] .brand-mark { color: #1d1d1f; }
 html[data-theme="light"] .brand-copy span { color: #86868b; }
 html[data-theme="light"] .nav-section { border-top-color: rgba(29, 29, 31, 0.09); }
@@ -68,6 +84,7 @@ html[data-theme="light"] .filter-chip[aria-pressed="true"] { color: #0066cc; bor
 html[data-theme="light"] .group-switch { background: rgba(255, 255, 255, 0.58); border-color: rgba(29, 29, 31, 0.08); }
 html[data-theme="light"] .group-switch a[aria-current="page"] { background: #fff; color: #0066cc; box-shadow: 0 3px 12px rgba(30, 40, 55, 0.09); }
 
+/* 卡片：白底 + 细斜纹 + 分层阴影，避免整片惨白 */
 html[data-theme="light"] .world-portal,
 html[data-theme="light"] .lab-portal,
 html[data-theme="light"] .principle-card,
@@ -79,9 +96,15 @@ html[data-theme="light"] .holo-how article,
 html[data-theme="light"] .astro-topic,
 html[data-theme="light"] .astro-model-note,
 html[data-theme="light"] .chem39-item {
-  border-color: rgba(29, 29, 31, 0.09);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.58));
-  box-shadow: 0 18px 45px -34px rgba(30, 40, 55, 0.28), inset 0 1px 0 #fff;
+  border-color: rgba(29, 29, 31, 0.13);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M-2 12L12 -2M-2 2L2 -2M8 12L12 8' stroke='%231d1d1f' stroke-opacity='.028' stroke-width='1'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #ffffff 0%, #fbfcfd 48%, #f1f3f7 100%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 1px 2px rgba(16, 24, 40, 0.07),
+    0 14px 30px -20px rgba(20, 32, 56, 0.3),
+    0 34px 64px -44px rgba(20, 32, 56, 0.28);
 }
 html[data-theme="light"] .world-portal:hover,
 html[data-theme="light"] .lab-portal:hover,
@@ -89,11 +112,18 @@ html[data-theme="light"] .principle-card:hover,
 html[data-theme="light"] .experiment-card:hover,
 html[data-theme="light"] .holo-domain:hover,
 html[data-theme="light"] .holo-station-link:hover {
-  border-color: rgba(0, 113, 227, 0.24);
-  background: #fff;
-  box-shadow: 0 26px 55px -32px rgba(30, 55, 90, 0.28), 0 0 0 1px rgba(0, 113, 227, 0.035);
+  border-color: rgba(0, 113, 227, 0.34);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Cpath d='M-2 12L12 -2M-2 2L2 -2M8 12L12 8' stroke='%230071e3' stroke-opacity='.05' stroke-width='1'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #ffffff 0%, #fdfdfe 55%, #f4f7fb 100%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 1px 2px rgba(16, 24, 40, 0.08),
+    0 22px 44px -24px rgba(16, 40, 80, 0.34),
+    0 0 0 4px rgba(0, 113, 227, 0.06);
 }
-html[data-theme="light"] .world-portal::before { background: radial-gradient(62% 52% at 78% 20%, rgba(0, 113, 227, 0.08), transparent 70%); }
+html[data-theme="light"] .world-portal::before { background: radial-gradient(62% 52% at 78% 20%, rgba(0, 113, 227, 0.1), transparent 70%); }
+html[data-theme="light"] .world-portal::after { box-shadow: 0 0 18px rgba(0, 113, 227, 0.55); }
 html[data-theme="light"] .world-title,
 html[data-theme="light"] .lab-portal-copy strong,
 html[data-theme="light"] .card-title { color: #1d1d1f; }
@@ -143,18 +173,38 @@ html[data-theme="light"] .chem39-cat,
 html[data-theme="light"] .chem39-open,
 html[data-theme="light"] .chem39-num { color: #86868b; }
 html[data-theme="light"] .chem39-item:hover { background: #fff; border-color: rgba(0, 113, 227, 0.24); }
-html[data-theme="light"] .drawer-lab { border-color: rgba(29, 29, 31, 0.1); }
+html[data-theme="light"] .drawer-lab { border-color: rgba(29, 29, 31, 0.12); }
 html[data-theme="light"] .drawer-lab-title { color: #1d1d1f; }
+
+/* 亮色下的光标氛围：指针拖着一片柔和阴影，而不是被光照亮 */
+html[data-theme="light"] .cursor-fx {
+  mix-blend-mode: multiply;
+  background:
+    radial-gradient(520px circle at calc(var(--cx) + 24px) calc(var(--cy) + 34px), rgba(24, 38, 68, 0.16), rgba(24, 38, 68, 0.07) 46%, transparent 76%);
+}
+/* ACCESS：亮色下用蓝色辉光 + 极淡暗晕保证可读 */
+html[data-theme="light"] .access-word {
+  color: #0066cc;
+  text-shadow:
+    0 0 6px rgba(0, 113, 227, 0.5),
+    0 0 18px rgba(0, 113, 227, 0.4),
+    0 0 34px rgba(0, 113, 227, 0.25),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+}
+html[data-theme="light"] .account-btn { background: rgba(255, 255, 255, 0.72); border-color: rgba(29, 29, 31, 0.14); color: #4a4a4f; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06); }
+html[data-theme="light"] .account-btn:hover { background: #fff; border-color: rgba(0, 113, 227, 0.35); color: #0066cc; }
+html[data-theme="light"] .account-avatar { background: rgba(0, 113, 227, 0.1); color: #0071e3; }
+html[data-theme="light"] .account-btn.is-guest .account-avatar { background: rgba(29, 29, 31, 0.07); color: #6b6b71; }
 
 /* 实验页统一主题：通过 data-vep-color 切换，不改 WebGL 画布。 */
 html[data-vep-theme="on"][data-vep-color="light"] {
   color-scheme: light;
-  --vep-bg: #f3f4f7;
-  --vep-bg-soft: #f8f9fb;
-  --vep-panel: rgba(255, 255, 255, 0.9);
+  --vep-bg: #e8ebf0;
+  --vep-bg-soft: #f4f6f9;
+  --vep-panel: rgba(255, 255, 255, 0.94);
   --vep-panel-solid: #ffffff;
-  --vep-panel-2: rgba(245, 246, 248, 0.9);
-  --vep-panel-3: rgba(235, 238, 242, 0.95);
+  --vep-panel-2: rgba(246, 247, 250, 0.94);
+  --vep-panel-3: rgba(233, 236, 241, 0.96);
   --vep-ink: #1d1d1f;
   --vep-ink-soft: #4f5258;
   --vep-ink-faint: #74777e;
@@ -173,16 +223,16 @@ html[data-vep-theme="on"][data-vep-color="light"] {
   --vep-ok: #16744a;
   --vep-warn: #9a641f;
   --vep-danger: #c43c35;
-  --shadow: 0 18px 45px -30px rgba(30, 40, 55, 0.3);
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.07), 0 16px 38px -28px rgba(20, 32, 56, 0.38);
   --text-1: #1d1d1f;
-  --text-2: #4f5258;
-  --text-3: #74777e;
-  --surface-1: rgba(255, 255, 255, 0.86);
-  --surface-2: rgba(0, 113, 227, 0.07);
-  --surface-glass: rgba(255, 255, 255, 0.92);
-  --bg-1: #f3f4f7;
-  --bg-2: rgba(245, 246, 248, 0.9);
-  --stroke-2: rgba(29, 29, 31, 0.11);
+  --text-2: #4a4d53;
+  --text-3: #6b6e75;
+  --surface-1: rgba(255, 255, 255, 0.9);
+  --surface-2: rgba(0, 113, 227, 0.08);
+  --surface-glass: rgba(255, 255, 255, 0.94);
+  --bg-1: #e8ebf0;
+  --bg-2: rgba(246, 247, 250, 0.94);
+  --stroke-2: rgba(29, 29, 31, 0.13);
 }
 html[data-vep-theme="on"][data-vep-color="light"] body { background: var(--vep-bg) !important; color: var(--vep-ink) !important; }
 html[data-vep-theme="on"][data-vep-color="light"] #app > header,
@@ -195,10 +245,10 @@ html[data-vep-theme="on"][data-vep-color="light"] #right,
 html[data-vep-theme="on"][data-vep-color="light"] #phase,
 html[data-vep-theme="on"][data-vep-color="light"] .rail-toggle,
 html[data-vep-theme="on"][data-vep-color="light"] #bar {
-  background: rgba(255, 255, 255, 0.92) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
   border-color: var(--vep-line) !important;
   color: var(--vep-ink) !important;
-  box-shadow: 0 14px 38px -30px rgba(30, 40, 55, 0.35) !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.07), 0 16px 38px -28px rgba(20, 32, 56, 0.38) !important;
 }
 html[data-vep-theme="on"][data-vep-color="light"] .panel h1,
 html[data-vep-theme="on"][data-vep-color="light"] .panel h2,
