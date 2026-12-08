@@ -306,7 +306,7 @@ body[data-mode="lab"].drawer-open .drawer { transform: none; }
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 16px;
   height: 68px;
   padding: 0 clamp(20px, 4vw, 58px);
   background: linear-gradient(180deg, rgba(12, 12, 15, 0.72), rgba(9, 9, 11, 0.52));
@@ -334,7 +334,8 @@ body[data-mode="lab"].drawer-open .drawer { transform: none; }
 .search-field {
   position: relative;
   margin-left: auto;
-  width: min(340px, 40vw);
+  width: min(280px, 30vw);
+  flex: none;
   display: flex;
   align-items: center;
   height: 36px;
@@ -367,17 +368,10 @@ body[data-mode="lab"].drawer-open .drawer { transform: none; }
   font-family: var(--mono);
   font-size: 9px;
 }
-.repo-link { font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; color: var(--ink-soft); white-space: nowrap; }
+.repo-link { flex: none; font-family: var(--mono); font-size: 10px; letter-spacing: 0.08em; color: var(--ink-soft); white-space: nowrap; }
 .repo-link:hover { color: var(--accent); }
 .tabs-divider { width: 1px; height: 18px; flex: none; margin: 0 5px; background: var(--line); }
-body[data-route="home"] .subject-tabs [data-route^="physics/"],
-body[data-route="home"] .subject-tabs [data-route^="chemistry/"],
-body[data-route="home"] .tabs-divider-physics,
-body[data-route="home"] .tabs-divider-chem { display: none; }
-body[data-subject="physics"] .subject-tabs [data-route^="chemistry/"],
-body[data-subject="physics"] .tabs-divider-chem { display: none; }
-body[data-subject="chemistry"] .subject-tabs [data-route^="physics/"],
-body[data-subject="chemistry"] .tabs-divider-physics { display: none; }
+/* 顶部只保留五个固定入口，不再按学科隐藏其它目的地。 */
 
 main { flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; padding: 0 clamp(24px, 4vw, 58px) 70px; }
 
@@ -866,7 +860,8 @@ a.experiment-card:hover, a.experiment-card:focus-visible { transform: translateY
 a.experiment-card:hover .card-art img,
 a.experiment-card:focus-visible .card-art img { transform: translateY(-6px) scale(1.04); }
 .card-art.real-experiment-art {
-  width: 184px;
+  width: 100%;
+  max-width: 184px;
   border-radius: 14px;
   overflow: hidden;
   align-self: center;
@@ -1018,8 +1013,10 @@ html[data-theme="light"] .card-art.real-experiment-art { box-shadow: 0 14px 28px
 /* 天体物理：高中知识到太阳系的导览 */
 .theme-toggle {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 7px;
+  white-space: nowrap;
   min-height: 36px;
   padding: 7px 11px;
   border: 1px solid var(--line);
@@ -1087,7 +1084,7 @@ html[data-theme="light"] .card-art.real-experiment-art { box-shadow: 0 14px 28px
   .lab-head { grid-template-columns: minmax(0, 1fr) 190px; }
   .lab-head-art { width: 180px; height: 180px; }
   .experiment-card { grid-template-columns: minmax(0, 1fr) 160px; }
-  .card-art { width: 160px; }
+  .card-art, .card-art.real-experiment-art { width: 100%; max-width: 160px; }
   .holo-domain-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .holo-station-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .holo-guide-head { grid-template-columns: minmax(0, 1fr) 240px; gap: 24px; }
@@ -1107,7 +1104,8 @@ html[data-theme="light"] .card-art.real-experiment-art { box-shadow: 0 14px 28px
   .search-field:not(:focus-within) input { width: 0; padding: 0; opacity: 0; }
   .search-field:focus-within input { opacity: 1; }
   .search-icon { padding-left: 9px; }
-  .search-field kbd, .repo-link { display: none; }
+  .search-field kbd, .repo-link, .theme-label { display: none; }
+  .theme-toggle { width: 36px; justify-content: center; padding: 7px; }
   main { padding: 0 18px 50px; }
   .hero { min-height: 0; padding: 54px 0 44px; }
   .hero-title { font-size: clamp(50px, 15vw, 70px); }
@@ -1162,8 +1160,8 @@ html[data-theme="light"] .card-art.real-experiment-art { box-shadow: 0 14px 28px
   .filter-bar::-webkit-scrollbar { display: none; }
   .filter-chip { flex: none; }
   .filter-count { display: none; }
-  .experiment-card { grid-template-columns: minmax(0, 1fr) 116px; min-height: 230px; padding: 22px; }
-  .card-art { width: 116px; }
+  .experiment-card { grid-template-columns: minmax(0, 1fr) 116px; min-height: 230px; padding: 22px; gap: 14px; }
+  .card-art, .card-art.real-experiment-art { width: 100%; max-width: 116px; }
   .card-top { margin-bottom: 22px; }
   .card-art-wrap .access-word { right: auto; font-size: 11px; padding: 0; }
   .drawer { width: min(286px, 84vw); }

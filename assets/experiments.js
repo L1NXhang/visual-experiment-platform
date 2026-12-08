@@ -1,26 +1,6 @@
 // 此文件由 scripts/build-registry.mjs 自动生成，请勿手动编辑。
 window.__EXPERIMENTS__ = [
   {
-    "id": "chemistry.macro.chem-virtual-lab",
-    "title": "化学三维虚拟实验室",
-    "subtitle": "39 EXPERIMENTS · 3D LAB",
-    "subject": "chemistry",
-    "group": "macro",
-    "tags": [
-      "气体制备与性质",
-      "酸碱盐与离子检验",
-      "电化学",
-      "有机化学",
-      "反应原理"
-    ],
-    "description": "39 个交互式三维实验的单文件离线版，覆盖基本操作与定量、气体制备与性质、金属与非金属化合物、酸碱盐与离子检验、电化学、有机化学与反应原理；支持分类筛选、搜索与上一个/下一个切换。",
-    "status": "ready",
-    "art": "assets/art/chem-virtual-lab.png",
-    "order": 5,
-    "directory": "experiments/chemistry/macro/chem-virtual-lab",
-    "entry": "experiments/chemistry/macro/chem-virtual-lab/index.html"
-  },
-  {
     "id": "chemistry.macro.ammonia-fountain",
     "title": "氨气的喷泉实验",
     "subtitle": "AMMONIA FOUNTAIN",
@@ -92,6 +72,669 @@ window.__EXPERIMENTS__ = [
     "order": 40,
     "directory": "experiments/chemistry/macro/feoh3-tyndall",
     "entry": "experiments/chemistry/macro/feoh3-tyndall/index.html"
+  },
+  {
+    "id": "chemistry.macro.01-air-oxygen-content",
+    "title": "测定空气中氧气的含量",
+    "subtitle": "CHEMISTRY LAB · 01",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "基本操作与定量"
+    ],
+    "description": "用红磷燃烧消耗密闭集气瓶中的氧气，通过进水体积测定空气中氧气的体积分数。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-01-air-oxygen-content.webp",
+    "order": 101,
+    "directory": "experiments/chemistry/macro/chem-01-air-oxygen-content",
+    "entry": "experiments/chemistry/macro/chem-01-air-oxygen-content/index.html"
+  },
+  {
+    "id": "chemistry.macro.02-o2-preparation",
+    "title": "氧气的实验室制取",
+    "subtitle": "CHEMISTRY LAB · 02",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "气体制备与性质"
+    ],
+    "description": "加热高锰酸钾（或氯酸钾与二氧化锰）制取氧气，练习气体发生、收集与验满操作。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-02-o2-preparation.webp",
+    "order": 102,
+    "directory": "experiments/chemistry/macro/chem-02-o2-preparation",
+    "entry": "experiments/chemistry/macro/chem-02-o2-preparation/index.html"
+  },
+  {
+    "id": "chemistry.macro.03-water-electrolysis",
+    "title": "水的电解实验",
+    "subtitle": "CHEMISTRY LAB · 03",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "电化学"
+    ],
+    "description": "电解水观察两极气泡与气体体积比，检验氢气和氧气，认识水的组成。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-03-water-electrolysis.webp",
+    "order": 103,
+    "directory": "experiments/chemistry/macro/chem-03-water-electrolysis",
+    "entry": "experiments/chemistry/macro/chem-03-water-electrolysis/index.html"
+  },
+  {
+    "id": "chemistry.macro.04-water-filtration",
+    "title": "水的净化 · 过滤与活性炭吸附",
+    "subtitle": "CHEMISTRY LAB · 04",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "基本操作与定量"
+    ],
+    "description": "用沉淀、过滤与活性炭吸附净化天然水，比较各步骤对杂质与颜色的去除效果。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-04-water-filtration.webp",
+    "order": 104,
+    "directory": "experiments/chemistry/macro/chem-04-water-filtration",
+    "entry": "experiments/chemistry/macro/chem-04-water-filtration/index.html"
+  },
+  {
+    "id": "chemistry.macro.05-mass-conservation",
+    "title": "验证质量守恒定律",
+    "subtitle": "CHEMISTRY LAB · 05",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "基本操作与定量"
+    ],
+    "description": "在密闭装置中完成化学反应并称量反应前后总质量，验证质量守恒定律。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-05-mass-conservation.webp",
+    "order": 105,
+    "directory": "experiments/chemistry/macro/chem-05-mass-conservation",
+    "entry": "experiments/chemistry/macro/chem-05-mass-conservation/index.html"
+  },
+  {
+    "id": "chemistry.macro.06-co2-preparation",
+    "title": "二氧化碳的实验室制取",
+    "subtitle": "CHEMISTRY LAB · 06",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "气体制备与性质"
+    ],
+    "description": "用大理石与稀盐酸制取二氧化碳，练习向上排空气法收集、验满与检验。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-06-co2-preparation.webp",
+    "order": 106,
+    "directory": "experiments/chemistry/macro/chem-06-co2-preparation",
+    "entry": "experiments/chemistry/macro/chem-06-co2-preparation/index.html"
+  },
+  {
+    "id": "chemistry.macro.07-co2-candle-stairs",
+    "title": "阶梯蜡烛实验",
+    "subtitle": "CHEMISTRY LAB · 07",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "气体制备与性质"
+    ],
+    "description": "将二氧化碳沿烧杯壁倒入阶梯蜡烛，观察蜡烛自下而上熄灭，认识其密度与不助燃性。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-07-co2-candle-stairs.webp",
+    "order": 107,
+    "directory": "experiments/chemistry/macro/chem-07-co2-candle-stairs",
+    "entry": "experiments/chemistry/macro/chem-07-co2-candle-stairs/index.html"
+  },
+  {
+    "id": "chemistry.macro.08-co-reduce-oxide",
+    "title": "一氧化碳还原氧化铁 / 氧化铜",
+    "subtitle": "CHEMISTRY LAB · 08",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "金属及其化合物"
+    ],
+    "description": "用一氧化碳还原氧化铁或氧化铜，观察固体颜色变化与尾气处理，认识还原性。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-08-co-reduce-oxide.webp",
+    "order": 108,
+    "directory": "experiments/chemistry/macro/chem-08-co-reduce-oxide",
+    "entry": "experiments/chemistry/macro/chem-08-co-reduce-oxide/index.html"
+  },
+  {
+    "id": "chemistry.macro.09-combustion-conditions",
+    "title": "燃烧条件的探究",
+    "subtitle": "CHEMISTRY LAB · 09",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "反应原理"
+    ],
+    "description": "通过控制可燃物、氧气与温度三个条件，探究燃烧发生的条件与灭火原理。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-09-combustion-conditions.webp",
+    "order": 109,
+    "directory": "experiments/chemistry/macro/chem-09-combustion-conditions",
+    "entry": "experiments/chemistry/macro/chem-09-combustion-conditions/index.html"
+  },
+  {
+    "id": "chemistry.macro.10-metal-activity",
+    "title": "金属活动性顺序的探究",
+    "subtitle": "CHEMISTRY LAB · 10",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "金属及其化合物"
+    ],
+    "description": "将金属放入酸与盐溶液中，比较反应剧烈程度，归纳金属活动性顺序。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-10-metal-activity.webp",
+    "order": 110,
+    "directory": "experiments/chemistry/macro/chem-10-metal-activity",
+    "entry": "experiments/chemistry/macro/chem-10-metal-activity/index.html"
+  },
+  {
+    "id": "chemistry.macro.11-iron-rusting",
+    "title": "铁钉锈蚀条件的探究",
+    "subtitle": "CHEMISTRY LAB · 11",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "金属及其化合物"
+    ],
+    "description": "设置接触水、空气与干燥剂的对照实验，探究铁生锈的条件与防护方法。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-11-iron-rusting.webp",
+    "order": 111,
+    "directory": "experiments/chemistry/macro/chem-11-iron-rusting",
+    "entry": "experiments/chemistry/macro/chem-11-iron-rusting/index.html"
+  },
+  {
+    "id": "chemistry.macro.12-solution-mass-fraction",
+    "title": "配制一定溶质质量分数的溶液",
+    "subtitle": "CHEMISTRY LAB · 12",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "基本操作与定量"
+    ],
+    "description": "称量溶质与溶剂，配制一定溶质质量分数的溶液，练习计算、称量与溶解。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-12-solution-mass-fraction.webp",
+    "order": 112,
+    "directory": "experiments/chemistry/macro/chem-12-solution-mass-fraction",
+    "entry": "experiments/chemistry/macro/chem-12-solution-mass-fraction/index.html"
+  },
+  {
+    "id": "chemistry.macro.13-neutralization-phenolphthalein",
+    "title": "中和反应",
+    "subtitle": "CHEMISTRY LAB · 13",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "酸碱盐与离子检验"
+    ],
+    "description": "在滴有酚酞的碱液中逐滴加入酸，观察颜色突变，认识中和反应与滴定终点。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-13-neutralization-phenolphthalein.webp",
+    "order": 113,
+    "directory": "experiments/chemistry/macro/chem-13-neutralization-phenolphthalein",
+    "entry": "experiments/chemistry/macro/chem-13-neutralization-phenolphthalein/index.html"
+  },
+  {
+    "id": "chemistry.macro.14-acid-base-properties",
+    "title": "酸、碱的化学性质",
+    "subtitle": "CHEMISTRY LAB · 14",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "酸碱盐与离子检验"
+    ],
+    "description": "用指示剂、金属、金属氧化物与盐检验酸和碱的通性，归纳反应规律。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-14-acid-base-properties.webp",
+    "order": 114,
+    "directory": "experiments/chemistry/macro/chem-14-acid-base-properties",
+    "entry": "experiments/chemistry/macro/chem-14-acid-base-properties/index.html"
+  },
+  {
+    "id": "chemistry.macro.15-carbonate-test",
+    "title": "碳酸盐的检验",
+    "subtitle": "CHEMISTRY LAB · 15",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "酸碱盐与离子检验"
+    ],
+    "description": "向碳酸盐中加入稀盐酸，将产生的气体通入澄清石灰水，学习碳酸根的检验。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-15-carbonate-test.webp",
+    "order": 115,
+    "directory": "experiments/chemistry/macro/chem-15-carbonate-test",
+    "entry": "experiments/chemistry/macro/chem-15-carbonate-test/index.html"
+  },
+  {
+    "id": "chemistry.macro.16-ion-tests",
+    "title": "常见阴离子的检验",
+    "subtitle": "CHEMISTRY LAB · 16",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "酸碱盐与离子检验"
+    ],
+    "description": "用特征沉淀与颜色反应检验氯离子、硫酸根、铵根等常见阴离子与离子。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-16-ion-tests.webp",
+    "order": 116,
+    "directory": "experiments/chemistry/macro/chem-16-ion-tests",
+    "entry": "experiments/chemistry/macro/chem-16-ion-tests/index.html"
+  },
+  {
+    "id": "chemistry.macro.17-sodium-properties",
+    "title": "钠的性质",
+    "subtitle": "CHEMISTRY LAB · 17",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "金属及其化合物"
+    ],
+    "description": "观察钠的保存、切面与在水中的反应，认识钠的活泼性及产物检验。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-17-sodium-properties.webp",
+    "order": 117,
+    "directory": "experiments/chemistry/macro/chem-17-sodium-properties",
+    "entry": "experiments/chemistry/macro/chem-17-sodium-properties/index.html"
+  },
+  {
+    "id": "chemistry.macro.18-na2o2-water",
+    "title": "Na₂O₂ 与水反应",
+    "subtitle": "CHEMISTRY LAB · 18",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "金属及其化合物"
+    ],
+    "description": "观察过氧化钠与水反应放出氧气并放热，认识过氧化物的强氧化性。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-18-na2o2-water.webp",
+    "order": 118,
+    "directory": "experiments/chemistry/macro/chem-18-na2o2-water",
+    "entry": "experiments/chemistry/macro/chem-18-na2o2-water/index.html"
+  },
+  {
+    "id": "chemistry.macro.19-na2co3-nahco3",
+    "title": "Na₂CO₃ 与 NaHCO₃ 的性质对比",
+    "subtitle": "CHEMISTRY LAB · 19",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "酸碱盐与离子检验"
+    ],
+    "description": "比较碳酸钠与碳酸氢钠的溶解性、热稳定性及与酸反应的快慢。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-19-na2co3-nahco3.webp",
+    "order": 119,
+    "directory": "experiments/chemistry/macro/chem-19-na2co3-nahco3",
+    "entry": "experiments/chemistry/macro/chem-19-na2co3-nahco3/index.html"
+  },
+  {
+    "id": "chemistry.macro.20-chlorine-water",
+    "title": "氯水成分与漂白性",
+    "subtitle": "CHEMISTRY LAB · 20",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "非金属及其化合物"
+    ],
+    "description": "观察氯水的颜色、漂白与酸性，区分氯气、氯水及次氯酸的作用。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-20-chlorine-water.webp",
+    "order": 120,
+    "directory": "experiments/chemistry/macro/chem-20-chlorine-water",
+    "entry": "experiments/chemistry/macro/chem-20-chlorine-water/index.html"
+  },
+  {
+    "id": "chemistry.macro.21-molar-solution",
+    "title": "配制一定物质的量浓度的溶液",
+    "subtitle": "CHEMISTRY LAB · 21",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "基本操作与定量"
+    ],
+    "description": "用容量瓶配制一定物质的量浓度的溶液，练习转移、洗涤、定容与摇匀。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-21-molar-solution.webp",
+    "order": 121,
+    "directory": "experiments/chemistry/macro/chem-21-molar-solution",
+    "entry": "experiments/chemistry/macro/chem-21-molar-solution/index.html"
+  },
+  {
+    "id": "chemistry.macro.22-feoh2-preparation",
+    "title": "Fe(OH)₂ 的制备与氧化",
+    "subtitle": "CHEMISTRY LAB · 22",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "金属及其化合物"
+    ],
+    "description": "在隔绝空气的条件下制备氢氧化亚铁，观察白色絮状沉淀迅速变灰绿直至红褐。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-22-feoh2-preparation.webp",
+    "order": 122,
+    "directory": "experiments/chemistry/macro/chem-22-feoh2-preparation",
+    "entry": "experiments/chemistry/macro/chem-22-feoh2-preparation/index.html"
+  },
+  {
+    "id": "chemistry.macro.23-fe2-fe3",
+    "title": "Fe²⁺ / Fe³⁺ 的检验与相互转化",
+    "subtitle": "CHEMISTRY LAB · 23",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "金属及其化合物"
+    ],
+    "description": "用氧化剂与还原剂实现 Fe²⁺ 与 Fe³⁺ 的相互转化，并用 KSCN 检验 Fe³⁺。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-23-fe2-fe3.webp",
+    "order": 123,
+    "directory": "experiments/chemistry/macro/chem-23-fe2-fe3",
+    "entry": "experiments/chemistry/macro/chem-23-fe2-fe3/index.html"
+  },
+  {
+    "id": "chemistry.macro.24-so2-properties",
+    "title": "SO₂ 的性质：漂白性与还原性",
+    "subtitle": "CHEMISTRY LAB · 24",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "非金属及其化合物"
+    ],
+    "description": "观察二氧化硫的漂白、还原性与酸性氧化物性质，比较其与氯水漂白的不同。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-24-so2-properties.webp",
+    "order": 124,
+    "directory": "experiments/chemistry/macro/chem-24-so2-properties",
+    "entry": "experiments/chemistry/macro/chem-24-so2-properties/index.html"
+  },
+  {
+    "id": "chemistry.macro.25-conc-h2so4",
+    "title": "浓硫酸的特性",
+    "subtitle": "CHEMISTRY LAB · 25",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "非金属及其化合物"
+    ],
+    "description": "通过脱水、吸水与强氧化实验认识浓硫酸的特性及安全操作。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-25-conc-h2so4.webp",
+    "order": 125,
+    "directory": "experiments/chemistry/macro/chem-25-conc-h2so4",
+    "entry": "experiments/chemistry/macro/chem-25-conc-h2so4/index.html"
+  },
+  {
+    "id": "chemistry.macro.26-nh3-preparation",
+    "title": "氨的实验室制取",
+    "subtitle": "CHEMISTRY LAB · 26",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "气体制备与性质"
+    ],
+    "description": "加热氯化铵与熟石灰制取氨气，练习向下排空气法收集与验满。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-26-nh3-preparation.webp",
+    "order": 126,
+    "directory": "experiments/chemistry/macro/chem-26-nh3-preparation",
+    "entry": "experiments/chemistry/macro/chem-26-nh3-preparation/index.html"
+  },
+  {
+    "id": "chemistry.macro.27-fountain",
+    "title": "喷泉实验",
+    "subtitle": "CHEMISTRY LAB · 27",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "气体制备与性质"
+    ],
+    "description": "利用氨气极易溶于水形成喷泉，观察指示剂颜色变化，认识气体溶解性与压强差。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-27-fountain.webp",
+    "order": 127,
+    "directory": "experiments/chemistry/macro/chem-27-fountain",
+    "entry": "experiments/chemistry/macro/chem-27-fountain/index.html"
+  },
+  {
+    "id": "chemistry.macro.28-galvanic-cell",
+    "title": "原电池（Cu-Zn-稀硫酸）",
+    "subtitle": "CHEMISTRY LAB · 28",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "电化学"
+    ],
+    "description": "用铜片、锌片与稀硫酸搭建原电池，观察电流、气泡与电极反应。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-28-galvanic-cell.webp",
+    "order": 128,
+    "directory": "experiments/chemistry/macro/chem-28-galvanic-cell",
+    "entry": "experiments/chemistry/macro/chem-28-galvanic-cell/index.html"
+  },
+  {
+    "id": "chemistry.macro.29-methane-chlorination",
+    "title": "甲烷的取代反应",
+    "subtitle": "CHEMISTRY LAB · 29",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "有机化学"
+    ],
+    "description": "在光照条件下观察甲烷与氯气的取代反应，认识烷烃的卤代与产物多样性。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-29-methane-chlorination.webp",
+    "order": 129,
+    "directory": "experiments/chemistry/macro/chem-29-methane-chlorination",
+    "entry": "experiments/chemistry/macro/chem-29-methane-chlorination/index.html"
+  },
+  {
+    "id": "chemistry.macro.30-ethanol-oxidation",
+    "title": "乙醇的催化氧化",
+    "subtitle": "CHEMISTRY LAB · 30",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "有机化学"
+    ],
+    "description": "将灼热铜丝插入乙醇，观察刺激性气味与铜丝颜色变化，认识乙醇的催化氧化。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-30-ethanol-oxidation.webp",
+    "order": 130,
+    "directory": "experiments/chemistry/macro/chem-30-ethanol-oxidation",
+    "entry": "experiments/chemistry/macro/chem-30-ethanol-oxidation/index.html"
+  },
+  {
+    "id": "chemistry.macro.31-esterification",
+    "title": "乙酸的酯化反应",
+    "subtitle": "CHEMISTRY LAB · 31",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "有机化学"
+    ],
+    "description": "在浓硫酸催化下加热乙酸与乙醇，收集并闻乙酸乙酯，认识酯化反应与可逆性。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-31-esterification.webp",
+    "order": 131,
+    "directory": "experiments/chemistry/macro/chem-31-esterification",
+    "entry": "experiments/chemistry/macro/chem-31-esterification/index.html"
+  },
+  {
+    "id": "chemistry.macro.32-glucose-test",
+    "title": "葡萄糖的检验",
+    "subtitle": "CHEMISTRY LAB · 32",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "有机化学"
+    ],
+    "description": "用新制氢氧化铜（或银氨溶液）检验葡萄糖的还原性，观察砖红色沉淀（或银镜）。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-32-glucose-test.webp",
+    "order": 132,
+    "directory": "experiments/chemistry/macro/chem-32-glucose-test",
+    "entry": "experiments/chemistry/macro/chem-32-glucose-test/index.html"
+  },
+  {
+    "id": "chemistry.macro.33-neutralization-enthalpy",
+    "title": "中和反应反应热的测定",
+    "subtitle": "CHEMISTRY LAB · 33",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "基本操作与定量"
+    ],
+    "description": "用简易量热计测定酸碱中和过程的温度变化，计算中和反应的反应热。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-33-neutralization-enthalpy.webp",
+    "order": 133,
+    "directory": "experiments/chemistry/macro/chem-33-neutralization-enthalpy",
+    "entry": "experiments/chemistry/macro/chem-33-neutralization-enthalpy/index.html"
+  },
+  {
+    "id": "chemistry.macro.34-reaction-rate",
+    "title": "反应速率影响因素定量探究",
+    "subtitle": "CHEMISTRY LAB · 34",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "反应原理"
+    ],
+    "description": "改变浓度、温度与催化剂，定量比较反应速率，探究影响速率的因素。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-34-reaction-rate.webp",
+    "order": 134,
+    "directory": "experiments/chemistry/macro/chem-34-reaction-rate",
+    "entry": "experiments/chemistry/macro/chem-34-reaction-rate/index.html"
+  },
+  {
+    "id": "chemistry.macro.35-equilibrium-shift",
+    "title": "化学平衡移动探究",
+    "subtitle": "CHEMISTRY LAB · 35",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "反应原理"
+    ],
+    "description": "改变浓度与温度观察平衡体系颜色变化，理解勒夏特列原理与平衡移动。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-35-equilibrium-shift.webp",
+    "order": 135,
+    "directory": "experiments/chemistry/macro/chem-35-equilibrium-shift",
+    "entry": "experiments/chemistry/macro/chem-35-equilibrium-shift/index.html"
+  },
+  {
+    "id": "chemistry.macro.36-cucl2-electrolysis",
+    "title": "电解 CuCl₂ 溶液（电解池）",
+    "subtitle": "CHEMISTRY LAB · 36",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "电化学"
+    ],
+    "description": "电解氯化铜溶液，观察阴极析出铜与阳极产生氯气，认识电解池工作原理。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-36-cucl2-electrolysis.webp",
+    "order": 136,
+    "directory": "experiments/chemistry/macro/chem-36-cucl2-electrolysis",
+    "entry": "experiments/chemistry/macro/chem-36-cucl2-electrolysis/index.html"
+  },
+  {
+    "id": "chemistry.macro.37-coordination",
+    "title": "配合物的形成",
+    "subtitle": "CHEMISTRY LAB · 37",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "酸碱盐与离子检验"
+    ],
+    "description": "向铜盐或铁盐溶液中加入配体，观察配合物形成时的颜色与沉淀变化。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-37-coordination.webp",
+    "order": 137,
+    "directory": "experiments/chemistry/macro/chem-37-coordination",
+    "entry": "experiments/chemistry/macro/chem-37-coordination/index.html"
+  },
+  {
+    "id": "chemistry.macro.38-silver-mirror",
+    "title": "乙醛的银镜反应",
+    "subtitle": "CHEMISTRY LAB · 38",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "有机化学"
+    ],
+    "description": "乙醛与银氨溶液水浴加热，观察试管内壁生成银镜，认识醛基的还原性。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-38-silver-mirror.webp",
+    "order": 138,
+    "directory": "experiments/chemistry/macro/chem-38-silver-mirror",
+    "entry": "experiments/chemistry/macro/chem-38-silver-mirror/index.html"
+  },
+  {
+    "id": "chemistry.macro.39-functional-groups",
+    "title": "官能团检验汇总",
+    "subtitle": "CHEMISTRY LAB · 39",
+    "subject": "chemistry",
+    "group": "macro",
+    "tags": [
+      "学生实验",
+      "有机化学"
+    ],
+    "description": "用多种特征反应检验碳碳双键、醛基、羧基等官能团，建立结构与性质的联系。",
+    "status": "ready",
+    "art": "assets/experiment-art/chem-39-functional-groups.webp",
+    "order": 139,
+    "directory": "experiments/chemistry/macro/chem-39-functional-groups",
+    "entry": "experiments/chemistry/macro/chem-39-functional-groups/index.html"
   },
   {
     "id": "chemistry.micro.molecule-lab",
