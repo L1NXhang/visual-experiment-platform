@@ -17,8 +17,8 @@
   </script>
   <title>Visual Experiment Platform · 可视化实验库</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307080a'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23c3b08a'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' fill='none' stroke='%23c3b08a' stroke-width='1.3'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' fill='none' stroke='%23c3b08a' stroke-opacity='.55' stroke-width='1.3' transform='rotate(60 16 16)'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./assets/styles.css?v=20261208g">
-  <link rel="stylesheet" href="./assets/light-theme.css?v=20261208g">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261208h">
+  <link rel="stylesheet" href="./assets/light-theme.css?v=20261208h">
   <link rel="stylesheet" href="./assets/agent.css?v=20261208f">
   <script src="./assets/experiments.js?v=20261208g" defer></script>
   <script src="./assets/experiment-art/manifest.js?v=20261208g" defer></script>
@@ -26,7 +26,7 @@
   <script src="./assets/chaos-pendulum.js?v=20261208d" defer></script>
   <script src="./assets/astro-pendulum.js?v=20261208d" defer></script>
   <script src="./assets/chem39.js?v=20261208g" defer></script>
-  <script src="./assets/app.js?v=20261208g" defer></script>
+  <script src="./assets/app.js?v=20261208h" defer></script>
   <script src="./assets/agent.js?v=20261208f" defer></script>
 </head>
 <body data-mode="browse">
@@ -57,27 +57,8 @@
   </div>
   <div class="cursor-fx" id="cursor-fx" aria-hidden="true"></div>
 
-  <!-- 左边缘感应区：鼠标移到最左侧呼出操作条 -->
-  <div class="edge" id="edge" aria-hidden="true"></div>
-
-  <nav class="rail" id="rail" aria-label="快捷操作">
-    <button class="rail-btn" type="button" id="rail-menu" aria-expanded="false" aria-controls="drawer" title="呼出导航">
-      <span class="rail-glyph">≡</span>
-      <span class="rail-text">导航</span>
-    </button>
-    <button class="rail-btn" type="button" id="rail-back" title="返回上一级">
-      <span class="rail-glyph">←</span>
-      <span class="rail-text">上一级</span>
-    </button>
-    <a class="rail-btn" href="#/home" title="回到主界面">
-      <span class="rail-glyph">⌂</span>
-      <span class="rail-text">主界面</span>
-    </a>
-    <button class="rail-btn" type="button" id="rail-theme-toggle" title="切换亮色 / 暗色">
-      <span class="rail-glyph">☀</span>
-      <span class="rail-text">日夜</span>
-    </button>
-  </nav>
+  <!-- 左边缘：悬停或点击直接展开完整导航 -->
+  <button class="edge" id="edge" type="button" aria-label="展开实验导航" aria-controls="drawer" aria-expanded="false"></button>
 
   <aside class="drawer" id="drawer" aria-label="实验学科导航">
     <a class="brand" href="#/home" aria-label="Visual Experiment Platform 首页">
@@ -92,6 +73,17 @@
         <span>PLATFORM / 可视化实验平台</span>
       </span>
     </a>
+    <button class="drawer-close" id="drawer-close" type="button" aria-label="关闭导航">×</button>
+
+    <div class="drawer-quick-actions" aria-label="快捷操作">
+      <button class="drawer-quick-btn" type="button" id="drawer-back" title="返回上一级">
+        <span aria-hidden="true">←</span> 返回上一级
+      </button>
+      <button class="drawer-quick-btn" type="button" id="drawer-theme-toggle" title="切换亮色 / 暗色">
+        <span class="drawer-theme-icon" aria-hidden="true">☀</span>
+        <span class="drawer-theme-label">切换日夜</span>
+      </button>
+    </div>
 
     <nav class="main-nav" aria-label="页面导航">
       <a class="nav-link nav-overview" href="#/home" data-route="home">
