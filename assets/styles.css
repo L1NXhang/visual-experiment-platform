@@ -137,6 +137,8 @@ body.rail-open .edge::after { width: 10px; opacity: 1; }
   transition: transform 260ms var(--ease);
 }
 body.rail-open .rail { transform: none; }
+/* 导航只保留一栏：浏览页面用左侧大抽屉，图标条只在实验全屏页出现 */
+body:not([data-mode="lab"]) .rail { display: none; }
 .rail-btn {
   width: 44px;
   min-height: 44px;
@@ -165,7 +167,7 @@ body.rail-open .rail { transform: none; }
 
 .drawer {
   position: fixed;
-  inset: 0 auto 0 var(--rail);
+  inset: 0 auto 0 0;
   z-index: 41;
   width: var(--drawer);
   display: flex;
@@ -175,10 +177,18 @@ body.rail-open .rail { transform: none; }
   backdrop-filter: blur(26px) saturate(150%);
   border-right: 1px solid var(--line);
   overflow-y: auto;
-  transform: translateX(-135%);
+  transform: translateX(-105%);
   transition: transform 280ms var(--ease);
 }
 body.drawer-open .drawer { transform: none; }
+/* 实验全屏页：抽屉让出图标条的位置，隐藏时必须完全移出视口 */
+body[data-mode="lab"] .drawer { left: var(--rail); transform: translateX(-135%); }
+body[data-mode="lab"].drawer-open .drawer { transform: none; }
+/* 宽屏浏览页：抽屉常驻，正文整体右移，不再被遮住 */
+@media (min-width: 1180px) {
+  body:not([data-mode="lab"]) .drawer { transform: none; }
+  body:not([data-mode="lab"]) .shell { padding-left: var(--drawer); }
+}
 
 .brand { display: flex; gap: 12px; align-items: center; padding: 0 6px 30px; }
 .brand-mark { width: 38px; height: 38px; flex: none; color: var(--accent); }
@@ -211,7 +221,7 @@ body.drawer-open .drawer { transform: none; }
 .nav-section.is-current > .nav-section-head .nav-index { color: var(--page-accent, var(--accent)); }
 .nav-section-links { display: flex; flex-direction: column; gap: 2px; }
 .nav-section-links .nav-link { min-height: 39px; padding-top: 7px; padding-bottom: 7px; font-size: 12.5px; }
-.nav-section-links .nav-index { font-size: 8px; }
+.nav-section-links .nav-glyph { font-size: 10px; }
 .nav-dot { width: 5px; height: 5px; border: 1px solid var(--ink-faint); border-radius: 50%; opacity: 0.65; }
 .nav-section-links .nav-link[aria-current="page"] .nav-dot { border-color: var(--accent); background: var(--accent); box-shadow: 0 0 8px rgba(var(--accent-rgb), 0.5); }
 .nav-separator { height: 1px; margin: 12px 10px; background: var(--line); }
@@ -243,6 +253,10 @@ body.drawer-open .drawer { transform: none; }
   background: rgba(var(--accent-rgb), 0.075);
 }
 .nav-index { font-family: var(--mono); font-size: 9px; color: var(--ink-faint); letter-spacing: 0.06em; }
+.nav-glyph { font-family: var(--mono); font-size: 12px; line-height: 1; color: var(--ink-faint); }
+.nav-link[aria-current="page"] .nav-glyph,
+.nav-section-head[aria-current="page"] .nav-glyph,
+.nav-section.is-current > .nav-section-head .nav-glyph { color: var(--page-accent, var(--accent)); }
 .nav-world i { margin-left: 5px; font-family: var(--mono); font-style: normal; font-size: 7px; letter-spacing: 0.1em; color: var(--ink-faint); }
 .nav-link[aria-current="page"] .nav-index { color: var(--accent); }
 .nav-count { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); }
