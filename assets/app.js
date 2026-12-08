@@ -1166,7 +1166,7 @@
       const current = document.createElement("a");
       current.className = "nav-link drawer-lab-nav";
       current.href = `#/${parentRoute}`;
-      current.innerHTML = `<span class="nav-index">↳</span><span>${escapeHTML(activeItem.title)}</span>`;
+      current.innerHTML = `<span class="nav-glyph">↳</span><span>${escapeHTML(activeItem.title)}</span>`;
       current.setAttribute("aria-current", "page");
       const parentLink = drawer.querySelector(`.nav-link[data-route="${parentRoute}"]`);
       if (parentLink) parentLink.after(current);
@@ -1274,7 +1274,11 @@
   let pointerFrame = 0;
   let lastPointer = { x: 0.5, y: 0.5 };
   document.addEventListener("pointermove", (event) => {
-    if (event.clientX <= 26) openRail();
+    if (event.clientX <= 26) {
+      // 浏览页只有一栏：左边缘直接呼出抽屉；实验页才呼出图标条
+      if (document.body.dataset.mode === "lab") openRail();
+      else document.body.classList.add("drawer-open");
+    }
     if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     lastPointer = { x: event.clientX / window.innerWidth - 0.5, y: event.clientY / window.innerHeight - 0.5 };
     if (pointerFrame) return;
@@ -1299,7 +1303,8 @@
   });
   backButton.addEventListener("click", goBack);
   edge.addEventListener("click", () => {
-    document.body.classList.toggle("rail-open");
+    if (document.body.dataset.mode === "lab") document.body.classList.toggle("rail-open");
+    else document.body.classList.toggle("drawer-open");
   });
 
   document.addEventListener("pointerdown", (event) => {
