@@ -123,6 +123,22 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;
 } }
 </script>
   <link rel="stylesheet" href="../../../assets/student-lab-mobile.css">
+<!-- vep-lab-theme:start -->
+<script>
+(function () {
+  try {
+    var off = new URLSearchParams(location.search).get("theme") === "off";
+    document.documentElement.setAttribute("data-vep-theme", off ? "off" : "on");
+    document.documentElement.setAttribute("data-vep-embedded", window.self !== window.top ? "on" : "off");
+  } catch (error) {
+    document.documentElement.setAttribute("data-vep-theme", "on");
+  }
+})();
+</script>
+<link id="vep-lab-theme" rel="stylesheet" href="../../../assets/lab-theme.css?v=20261208d">
+<link id="vep-light-theme" rel="stylesheet" href="../../../assets/light-theme.css?v=20261208d">
+<script id="vep-lab-theme-js" src="../../../assets/lab-theme.js?v=20261208d" defer></script>
+<!-- vep-lab-theme:end -->
 </head>
 <body>
 <div id="app" class="boot">

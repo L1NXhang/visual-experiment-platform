@@ -3,14 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#08100f">
+  <meta name="theme-color" content="#07080a" id="meta-theme-color">
   <meta name="description" content="Visual Experiment Platform：物理与化学可视化实验库。">
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("vep.theme");
+        if (theme !== "light" && theme !== "dark") theme = "dark";
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch (error) { document.documentElement.dataset.theme = "dark"; }
+    })();
+  </script>
   <title>Visual Experiment Platform · 可视化实验库</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2308100f'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e9f2df'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' fill='none' stroke='%2363e6be' stroke-width='1.5'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' fill='none' stroke='%238da9ff' stroke-width='1.5' transform='rotate(60 16 16)'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./assets/styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307080a'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23c3b08a'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' fill='none' stroke='%23c3b08a' stroke-width='1.3'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='5' fill='none' stroke='%23c3b08a' stroke-opacity='.55' stroke-width='1.3' transform='rotate(60 16 16)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./assets/styles.css?v=20261208d">
+  <link rel="stylesheet" href="./assets/light-theme.css?v=20261208d">
+  <link rel="stylesheet" href="./assets/agent.css?v=20261208d">
   <script src="./assets/experiments.js" defer></script>
+  <script src="./assets/experiment-art/manifest.js?v=20261208d" defer></script>
+  <script src="./assets/holo-catalog.js" defer></script>
+  <script src="./assets/chaos-pendulum.js?v=20261208d" defer></script>
+  <script src="./assets/astro-pendulum.js?v=20261208d" defer></script>
   <script src="./assets/chem39.js" defer></script>
-  <script src="./assets/app.js" defer></script>
+  <script src="./assets/app.js?v=20261208d" defer></script>
+  <script src="./assets/agent.js?v=20261208d" defer></script>
 </head>
 <body data-mode="browse">
   <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -33,34 +50,42 @@
       <span class="rail-glyph">⌂</span>
       <span class="rail-text">主界面</span>
     </a>
-    <a class="rail-btn rail-subject" href="#/physics" data-route="physics" title="物理世界">
+    <button class="rail-btn" type="button" id="rail-theme-toggle" title="切换亮色 / 暗色">
+      <span class="rail-glyph">☀</span>
+      <span class="rail-text">日夜</span>
+    </button>
+    <a class="rail-btn rail-subject" href="#/physics" data-route="physics" title="物理世界总览">
       <span class="rail-glyph">π</span>
-      <span class="rail-text">物理世界</span>
+      <span class="rail-text">物理</span>
     </a>
-    <a class="rail-btn rail-subject" href="#/chemistry" data-route="chemistry" title="化学世界">
+    <a class="rail-btn rail-subject" href="#/chemistry" data-route="chemistry" title="化学世界总览">
       <span class="rail-glyph">⚛</span>
-      <span class="rail-text">化学世界</span>
+      <span class="rail-text">化学</span>
     </a>
     <span class="rail-sep" aria-hidden="true"></span>
-    <a class="rail-btn rail-subject" href="#/physics/holo" data-route="physics/holo" title="全息物理实验室">
-      <span class="rail-glyph">H</span>
-      <span class="rail-text">全息</span>
-    </a>
     <a class="rail-btn rail-subject" href="#/physics/astro" data-route="physics/astro" title="天体物理实验室">
       <span class="rail-glyph">A</span>
       <span class="rail-text">天体</span>
     </a>
-    <a class="rail-btn rail-subject" href="#/physics/general" data-route="physics/general" title="普通物理实验室">
+    <a class="rail-btn rail-subject" href="#/physics/holo" data-route="physics/holo" title="全息物理实验室">
+      <span class="rail-glyph">H</span>
+      <span class="rail-text">全息</span>
+    </a>
+    <a class="rail-btn rail-subject" href="#/physics/general" data-route="physics/general" title="中学物理实验室">
       <span class="rail-glyph">G</span>
-      <span class="rail-text">普通</span>
+      <span class="rail-text">中学物理</span>
     </a>
-    <a class="rail-btn rail-subject" href="#/chemistry/macro" data-route="chemistry/macro" title="化学 · 宏观实验">
-      <span class="rail-glyph">02A</span>
-      <span class="rail-text">化学宏观</span>
+    <a class="rail-btn rail-subject" href="#/chemistry/inorganic" data-route="chemistry/inorganic" title="无机分子实验室">
+      <span class="rail-glyph">In</span>
+      <span class="rail-text">无机</span>
     </a>
-    <a class="rail-btn rail-subject" href="#/chemistry/micro" data-route="chemistry/micro" title="化学 · 微观实验">
-      <span class="rail-glyph">02B</span>
-      <span class="rail-text">化学微观</span>
+    <a class="rail-btn rail-subject" href="#/chemistry/organic" data-route="chemistry/organic" title="有机分子实验室">
+      <span class="rail-glyph">Or</span>
+      <span class="rail-text">有机</span>
+    </a>
+    <a class="rail-btn rail-subject" href="#/chemistry/macro" data-route="chemistry/macro" title="中学化学实验室">
+      <span class="rail-glyph">C</span>
+      <span class="rail-text">中学化学</span>
     </a>
   </nav>
 
@@ -78,54 +103,62 @@
       </span>
     </a>
 
-    <nav class="main-nav">
-      <div class="nav-group">
-        <p class="nav-label">INDEX / 实验目录</p>
-        <a class="nav-link" href="#/home" data-route="home">
-          <span class="nav-index">00</span>
-          <span>平台总览</span>
-        </a>
-      </div>
-      <div class="nav-group">
-        <p class="nav-label">WORLDS / 两大世界</p>
-        <a class="nav-link nav-world" href="#/physics" data-route="physics">
+    <nav class="main-nav" aria-label="页面导航">
+      <a class="nav-link nav-overview" href="#/home" data-route="home">
+        <span class="nav-index">00</span>
+        <span>平台总览</span>
+        <span class="nav-overview-mark" aria-hidden="true">⌂</span>
+      </a>
+
+      <section class="nav-section" data-nav-section="physics">
+        <a class="nav-section-head" href="#/physics" data-route="physics">
           <span class="nav-index">01</span>
-          <span>物理世界 <i>PHYSICS</i></span>
+          <strong>物理世界</strong>
           <span class="nav-count" id="nav-count-physics">0</span>
         </a>
-        <a class="nav-link nav-world" href="#/chemistry" data-route="chemistry">
+        <div class="nav-section-links">
+          <a class="nav-link" href="#/physics/astro" data-route="physics/astro">
+            <span class="nav-index">01A</span>
+            <span>天体物理实验室</span>
+            <span class="nav-count" id="nav-count-physics-astro">01</span>
+          </a>
+          <a class="nav-link" href="#/physics/holo" data-route="physics/holo">
+            <span class="nav-index">01B</span>
+            <span>全息物理实验室</span>
+            <span class="nav-count" id="nav-count-physics-holo">01</span>
+          </a>
+          <a class="nav-link" href="#/physics/general" data-route="physics/general">
+            <span class="nav-index">01C</span>
+            <span>中学物理实验室</span>
+            <span class="nav-count" id="nav-count-physics-general">34</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="nav-section" data-nav-section="chemistry">
+        <a class="nav-section-head" href="#/chemistry" data-route="chemistry">
           <span class="nav-index">02</span>
-          <span>化学世界 <i>CHEMISTRY</i></span>
+          <strong>化学世界</strong>
           <span class="nav-count" id="nav-count-chemistry">0</span>
         </a>
-        <p class="nav-label nav-label-spaced">PHYSICS / 物理实验室</p>
-        <a class="nav-link" href="#/physics/holo" data-route="physics/holo">
-          <span class="nav-index">01A</span>
-          <span>全息物理实验室</span>
-          <span class="nav-count" id="nav-count-physics-holo">0</span>
-        </a>
-        <a class="nav-link" href="#/physics/astro" data-route="physics/astro">
-          <span class="nav-index">01B</span>
-          <span>天体物理实验室</span>
-          <span class="nav-count" id="nav-count-physics-astro">0</span>
-        </a>
-        <a class="nav-link" href="#/physics/general" data-route="physics/general">
-          <span class="nav-index">01C</span>
-          <span>普通物理实验室</span>
-          <span class="nav-count" id="nav-count-physics-general">0</span>
-        </a>
-        <p class="nav-label nav-label-spaced">CHEMISTRY / 化学实验室</p>
-        <a class="nav-link" href="#/chemistry/macro" data-route="chemistry/macro">
-          <span class="nav-index">02A</span>
-          <span>宏观化学实验</span>
-          <span class="nav-count" id="nav-count-chemistry-macro">0</span>
-        </a>
-        <a class="nav-link" href="#/chemistry/micro" data-route="chemistry/micro">
-          <span class="nav-index">02B</span>
-          <span>微观分子实验</span>
-          <span class="nav-count" id="nav-count-chemistry-micro">0</span>
-        </a>
-      </div>
+        <div class="nav-section-links">
+          <a class="nav-link" href="#/chemistry/inorganic" data-route="chemistry/inorganic">
+            <span class="nav-index">02A</span>
+            <span>无机分子实验室</span>
+            <span class="nav-dot" title="直接进入实验室"></span>
+          </a>
+          <a class="nav-link" href="#/chemistry/organic" data-route="chemistry/organic">
+            <span class="nav-index">02B</span>
+            <span>有机分子实验室</span>
+            <span class="nav-dot" title="直接进入实验室"></span>
+          </a>
+          <a class="nav-link" href="#/chemistry/macro" data-route="chemistry/macro">
+            <span class="nav-index">02C</span>
+            <span>中学化学实验室</span>
+            <span class="nav-count" id="nav-count-chemistry-macro">05</span>
+          </a>
+        </div>
+      </section>
     </nav>
 
     <div class="drawer-lab" id="drawer-lab" hidden>
@@ -142,12 +175,13 @@
         <a href="#/physics" data-route="physics">物理世界</a>
         <a href="#/chemistry" data-route="chemistry">化学世界</a>
         <span class="tabs-divider tabs-divider-physics" aria-hidden="true"></span>
-        <a href="#/physics/holo" data-route="physics/holo">全息</a>
         <a href="#/physics/astro" data-route="physics/astro">天体</a>
-        <a href="#/physics/general" data-route="physics/general">普通</a>
+        <a href="#/physics/holo" data-route="physics/holo">全息</a>
+        <a href="#/physics/general" data-route="physics/general">中学物理</a>
         <span class="tabs-divider tabs-divider-chem" aria-hidden="true"></span>
-        <a href="#/chemistry/macro" data-route="chemistry/macro">宏观</a>
-        <a href="#/chemistry/micro" data-route="chemistry/micro">微观</a>
+        <a href="#/chemistry/inorganic" data-route="chemistry/inorganic">无机</a>
+        <a href="#/chemistry/organic" data-route="chemistry/organic">有机</a>
+        <a href="#/chemistry/macro" data-route="chemistry/macro">中学化学</a>
       </nav>
       <label class="search-field">
         <span class="search-icon" aria-hidden="true">⌕</span>
@@ -155,6 +189,10 @@
         <input id="search-input" type="search" placeholder="搜索实验、原理或标签" autocomplete="off">
         <kbd aria-hidden="true">/</kbd>
       </label>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换到亮色模式" title="切换亮色 / 暗色">
+        <span class="theme-icon" aria-hidden="true">☀</span>
+        <span class="theme-label">亮色</span>
+      </button>
       <a class="repo-link" href="https://github.com/L1NXhang/visual-experiment-platform" target="_blank" rel="noreferrer">
         GitHub <span aria-hidden="true">↗</span>
       </a>
@@ -170,8 +208,10 @@
     <iframe class="lab-frame" id="lab-frame" title="实验"></iframe>
   </div>
 
+  <div id="agent-root"></div>
+
   <noscript>
-    <div class="noscript">
+  <div class="noscript">
       本平台的实验目录需要启用 JavaScript。实验源码位于仓库的 <code>experiments/</code> 目录。
     </div>
   </noscript>

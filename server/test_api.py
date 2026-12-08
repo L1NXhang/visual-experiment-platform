@@ -1,0 +1,467 @@
+"""End-to-end stdlib HTTP tests.  No network or DeepSeek access is used."""
+
+from __future__ import annotations
+
+import contextlib
+import http.client
+import json
+import os
+import sqlite3
+import tempfile
+import threading
+import unittest
+import urllib.parse
+import uuid
+from pathlib import Path
+from unittest import mock
+
+# Keep imports valid both for `python -m unittest discover -s server` and
+# `python server/test_api.py`.
+import sys
+SERVER_DIR = Path(__file__).resolve().parent
+if str(SERVER_DIR) not in sys.path:
+    sys.path.insert(0, str(SERVER_DIR))
+
+import agent  # noqa: E402
+import app as vep_app  # noqa: E402
+from knowledge import KnowledgeBase  # noqa: E402
+
+
+class APIClient:
+    def __init__(self, port: int):
+        self.port = port
+        self.cookie = ""
+
+    def request(self, method: str, path: str, body=None, *, headers=None, raw=None):
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        request_headers = {"Host": f"127.0.0.1:{self.port}"}
+        if self.cookie:
+            request_headers["Cookie"] = self.cookie
+        if headers:
+            request_headers.update(headers)
+        payload = raw
+        if body is not None:
+            payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            request_headers.setdefault("Content-Type", "application/json")
+        connection.request(method, path, body=payload, headers=request_headers)
+        response = connection.getresponse()
+        data = response.read()
+        response_headers = {key.lower(): value for key, value in response.getheaders()}
+        if "set-cookie" in response_headers:
+            self.cookie = response_headers["set-cookie"].split(";", 1)[0]
+        try:
+            parsed = json.loads(data.decode("utf-8")) if data else None
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            parsed = data
+        status = response.status
+        connection.close()
+        return status, parsed, response_headers
+
+
+class APITestCase(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        test_data = SERVER_DIR / "data"
+        test_data.mkdir(parents=True, exist_ok=True)
+        cls.temp_dir = tempfile.TemporaryDirectory(prefix="test-", dir=test_data)
+        cls.db_path = Path(cls.temp_dir.name) / "test.db"
+        cls.server = vep_app.create_server(
+            "127.0.0.1", 0, cls.db_path, rate_limit=False, quiet=True,
+            public_origins=set(),
+        )
+        cls.port = cls.server.server_address[1]
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=5)
+        cls.temp_dir.cleanup()
+
+    def setUp(self):
+        # Never let a developer's real shell configuration reach the network
+        # or change cookie/guest behavior during tests.
+        self.env_patcher = mock.patch.dict(os.environ, {
+            "DEEPSEEK_API_KEY": "", "AGENT_ALLOW_GUESTS": "0", "COOKIE_SECURE": "0",
+        }, clear=False)
+        self.env_patcher.start()
+        self.addCleanup(self.env_patcher.stop)
+        self.client = APIClient(self.port)
+        self._username = f"u{uuid.uuid4().hex[:12]}"
+
+    def register(self, client=None, username=None, password="password123"):
+        client = client or self.client
+        username = username or self._username
+        status, data, headers = client.request("POST", "/api/auth/register", {
+            "username": username, "password": password,
+        })
+        self.assertEqual(status, 201, data)
+        return data["user"], headers
+
+    def login(self, client, username, password="password123"):
+        status, data, _headers = client.request("POST", "/api/auth/login", {
+            "username": username, "password": password,
+        })
+        self.assertEqual(status, 200, data)
+        return data
+
+    def test_health_and_security_headers(self):
+        status, data, headers = self.client.request("GET", "/api/health")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["status"], "ok")
+        self.assertGreater(data["knowledge_entries"], 100)
+        self.assertEqual(headers["x-content-type-options"], "nosniff")
+        self.assertEqual(headers["x-frame-options"], "DENY")
+        self.assertIn("no-store", headers["cache-control"])
+
+    def test_register_me_logout_and_password_storage(self):
+        user, headers = self.register()
+        self.assertNotIn("password", user)
+        self.assertIn("HttpOnly", headers["set-cookie"])
+        self.assertIn("SameSite=Lax", headers["set-cookie"])
+        self.assertIn("Path=/", headers["set-cookie"])
+        status, data, _ = self.client.request("GET", "/api/auth/me")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["user"]["username"], user["username"])
+
+        with contextlib.closing(sqlite3.connect(self.db_path)) as connection:
+            row = connection.execute(
+                "SELECT password_hash,salt FROM users WHERE id=?", (user["id"],)
+            ).fetchone()
+        self.assertNotEqual(row[0], "password123")
+        self.assertEqual(len(row[1]), 32)
+        self.assertEqual(len(row[0]), 64)
+
+        status, data, _ = self.client.request("POST", "/api/auth/logout", {})
+        self.assertEqual(status, 200)
+        status, _data, _ = self.client.request("GET", "/api/auth/me")
+        self.assertEqual(status, 401)
+
+    def test_duplicate_username_and_case_sensitive_account(self):
+        user, _ = self.register()
+        other = APIClient(self.port)
+        status, data, _ = other.request("POST", "/api/auth/register", {
+            "username": user["username"], "password": "password123",
+        })
+        self.assertEqual(status, 409)
+        self.assertEqual(data["error"], "USERNAME_EXISTS")
+
+    def test_wrong_password_and_invalid_login(self):
+        user, _ = self.register()
+        client = APIClient(self.port)
+        status, data, _ = client.request("POST", "/api/auth/login", {
+            "username": user["username"], "password": "wrong-password",
+        })
+        self.assertEqual(status, 401)
+        self.assertEqual(data["error"], "INVALID_CREDENTIALS")
+        status, _data, _ = client.request("GET", "/api/auth/me")
+        self.assertEqual(status, 401)
+
+    def test_input_validation(self):
+        cases = [
+            ("ab", "password123", 400, "INVALID_USERNAME"),
+            ("bad name", "password123", 400, "INVALID_USERNAME"),
+            ("valid_name", "short", 400, "INVALID_PASSWORD"),
+            ("valid_name", "x" * 129, 400, "INVALID_PASSWORD"),
+        ]
+        for username, password, expected_status, code in cases:
+            status, data, _ = self.client.request("POST", "/api/auth/register", {
+                "username": username, "password": password,
+            })
+            self.assertEqual(status, expected_status, (username, data))
+            self.assertEqual(data["error"], code)
+        status, data, _ = self.client.request(
+            "POST", "/api/auth/register", raw=b'{"username": "abc",'
+        )
+        self.assertEqual(status, 400)
+        self.assertEqual(data["error"], "INVALID_JSON")
+
+    def test_unauthorized_private_routes(self):
+        for method, path in [
+            ("GET", "/api/progress"), ("PUT", "/api/progress"),
+            ("GET", "/api/conversations"), ("POST", "/api/conversations"),
+            ("GET", "/api/conversations/1"), ("PUT", "/api/conversations/1"),
+            ("DELETE", "/api/conversations/1"),
+            ("GET", "/api/papers"), ("POST", "/api/papers"),
+            ("GET", "/api/papers/1"), ("DELETE", "/api/papers/1"),
+            ("GET", "/api/auth/me"),
+        ]:
+            status, data, _ = self.client.request(method, path, {})
+            self.assertEqual(status, 401, (method, path, status, data))
+            self.assertEqual(data["error"], "AUTH_REQUIRED")
+
+    def test_progress_upsert_and_persistence(self):
+        self.register()
+        payload = {
+            "experiment_id": "physics.student-01-projectile-motion",
+            "status": "in_progress", "progress": 35.5,
+        }
+        status, data, _ = self.client.request("PUT", "/api/progress", payload)
+        self.assertEqual(status, 200, data)
+        self.assertEqual(data["item"]["progress"], 35.5)
+        payload.update(status="completed", progress=100)
+        status, _data, _ = self.client.request("PUT", "/api/progress", payload)
+        self.assertEqual(status, 200)
+        status, data, _ = self.client.request("GET", "/api/progress")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(data["progress"]), 1)
+        self.assertEqual(data["progress"][0]["status"], "completed")
+        self.assertEqual(data["progress"][0]["progress"], 100)
+
+        for bad in [
+            {"experiment_id": "", "status": "completed", "progress": 1},
+            {"experiment_id": "ok-id", "status": "bad", "progress": 1},
+            {"experiment_id": "ok-id", "status": "completed", "progress": 101},
+            {"experiment_id": "ok-id", "status": "completed", "progress": True},
+            {"experiment_id": "ok-id", "status": "completed", "progress": "10"},
+        ]:
+            status, data, _ = self.client.request("PUT", "/api/progress", bad)
+            self.assertEqual(status, 400, (bad, data))
+
+    def test_conversation_crud_and_reload(self):
+        self.register()
+        messages = [{"role": "user", "content": "什么是平抛？"}, {"role": "assistant", "content": "分解研究。"}]
+        status, data, _ = self.client.request("POST", "/api/conversations", {
+            "title": "平抛问答", "messages": messages,
+        })
+        self.assertEqual(status, 201, data)
+        conversation_id = data["conversation"]["id"]
+        status, data, _ = self.client.request("GET", f"/api/conversations/{conversation_id}")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["conversation"]["messages"], messages)
+
+        new_messages = messages + [{"role": "user", "content": "继续"}]
+        status, data, _ = self.client.request("PUT", f"/api/conversations/{conversation_id}", {
+            "title": "修改后的标题", "messages": new_messages,
+        })
+        self.assertEqual(status, 200, data)
+        self.assertEqual(data["conversation"]["title"], "修改后的标题")
+        self.assertEqual(len(data["conversation"]["messages"]), 3)
+        status, data, _ = self.client.request("GET", "/api/conversations")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(data["conversations"]), 1)
+
+        status, _data, _ = self.client.request("DELETE", f"/api/conversations/{conversation_id}")
+        self.assertEqual(status, 200)
+        status, _data, _ = self.client.request("GET", f"/api/conversations/{conversation_id}")
+        self.assertEqual(status, 404)
+
+    def test_paper_crud_and_payload_persistence(self):
+        self.register()
+        paper = {
+            "title": "平抛练习",
+            "questions": [{
+                "type": "single_choice", "stem": "平抛水平方向是什么运动？",
+                "options": ["匀速直线", "自由落体"], "answer": "A",
+                "explanation": "水平方向不受力。",
+            }],
+        }
+        status, data, _ = self.client.request("POST", "/api/papers", paper)
+        self.assertEqual(status, 201, data)
+        paper_id = data["paper"]["id"]
+        self.assertEqual(data["paper"]["questions"][0]["answer"], "A")
+        status, data, _ = self.client.request("GET", f"/api/papers/{paper_id}")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["paper"]["payload"]["questions"][0]["stem"], paper["questions"][0]["stem"])
+        status, data, _ = self.client.request("GET", "/api/papers")
+        self.assertEqual(len(data["papers"]), 1)
+        status, _data, _ = self.client.request("DELETE", f"/api/papers/{paper_id}")
+        self.assertEqual(status, 200)
+        status, _data, _ = self.client.request("GET", f"/api/papers/{paper_id}")
+        self.assertEqual(status, 404)
+
+    def test_user_isolation_for_all_resources(self):
+        user_a, _ = self.register()
+        progress = {
+            "experiment_id": "shared-exp", "status": "completed", "progress": 88,
+        }
+        self.client.request("PUT", "/api/progress", progress)
+        _status, conversation, _ = self.client.request("POST", "/api/conversations", {
+            "title": "A 私有", "messages": [{"role": "user", "content": "secret-a"}],
+        })
+        _status, paper, _ = self.client.request("POST", "/api/papers", {
+            "title": "A 试卷", "questions": [{"stem": "secret question", "answer": "A"}],
+        })
+        conversation_id = conversation["conversation"]["id"]
+        paper_id = paper["paper"]["id"]
+
+        client_b = APIClient(self.port)
+        user_b, _ = self.register(client_b, username=f"b{uuid.uuid4().hex[:12]}")
+        self.assertNotEqual(user_a["id"], user_b["id"])
+        status, data, _ = client_b.request("GET", "/api/progress")
+        self.assertEqual(status, 200)
+        self.assertEqual(data["progress"], [])
+        status, data, _ = client_b.request("GET", "/api/conversations")
+        self.assertEqual(data["conversations"], [])
+        status, data, _ = client_b.request("GET", "/api/papers")
+        self.assertEqual(data["papers"], [])
+
+        for method, path, body in [
+            ("GET", f"/api/conversations/{conversation_id}", None),
+            ("PUT", f"/api/conversations/{conversation_id}", {"title": "hijack"}),
+            ("DELETE", f"/api/conversations/{conversation_id}", None),
+            ("GET", f"/api/papers/{paper_id}", None),
+            ("DELETE", f"/api/papers/{paper_id}", None),
+        ]:
+            status, data, _ = client_b.request(method, path, body)
+            self.assertEqual(status, 404, (method, path, status, data))
+
+        # A's records remain unchanged after B's attempts.
+        status, data, _ = self.client.request("GET", f"/api/conversations/{conversation_id}")
+        self.assertEqual(data["conversation"]["title"], "A 私有")
+        status, data, _ = self.client.request("GET", f"/api/papers/{paper_id}")
+        self.assertEqual(data["paper"]["title"], "A 试卷")
+
+    def test_knowledge_search_real_sources(self):
+        query = urllib.parse.urlencode({"q": "平抛运动", "limit": 5})
+        status, data, _ = self.client.request("GET", f"/api/knowledge/search?{query}")
+        self.assertEqual(status, 200, data)
+        self.assertGreaterEqual(data["count"], 1)
+        first = data["results"][0]
+        self.assertIn("平抛", first["title"])
+        self.assertEqual(first["source_type"], "experiment_json")
+        self.assertTrue(first["summary"])
+        self.assertTrue(first["source"].endswith("experiment.json"))
+        for key in ("id", "title", "summary", "source"):
+            self.assertIn(key, first)
+
+        query = urllib.parse.urlencode({"q": "氨气喷泉", "limit": 3})
+        status, data, _ = self.client.request("GET", f"/api/knowledge/search?{query}")
+        self.assertEqual(status, 200)
+        self.assertTrue(any("氨" in item["title"] for item in data["results"]))
+
+        query = urllib.parse.urlencode({"q": "光电效应", "limit": 10})
+        status, data, _ = self.client.request("GET", f"/api/knowledge/search?{query}")
+        self.assertEqual(status, 200)
+        self.assertTrue(any(item["id"].startswith("holo.") for item in data["results"]))
+
+        status, _data, _ = self.client.request("GET", "/api/knowledge/search?limit=100")
+        self.assertEqual(status, 400)
+
+    def test_agent_not_configured_and_requires_login(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            with mock.patch.dict(os.environ, {"DEEPSEEK_API_KEY": ""}):
+                status, data, _ = self.client.request("POST", "/api/agent/chat", {"message": "你好"})
+                self.assertEqual(status, 401)
+                self.register()
+                status, data, _ = self.client.request("POST", "/api/agent/chat", {"message": "你好"})
+                self.assertEqual(status, 503)
+                self.assertEqual(data["error"], "AGENT_NOT_CONFIGURED")
+                status, data, _ = self.client.request("POST", "/api/agent/paper", {"topic": "平抛运动"})
+                self.assertEqual(status, 503)
+                self.assertEqual(data["error"], "AGENT_NOT_CONFIGURED")
+
+    def test_agent_chat_with_mocked_upstream(self):
+        self.register()
+        answer = "平抛可分解为水平匀速与竖直自由落体 [S1]。\n资料来源：[S1]"
+        with mock.patch.dict(os.environ, {"DEEPSEEK_API_KEY": "test-not-a-real-key"}), \
+             mock.patch.object(agent, "chat_completion", return_value=answer) as completion:
+            status, data, _ = self.client.request("POST", "/api/agent/chat", {
+                "message": "平抛运动有什么特点？",
+                "experiment_id": "physics.student-01-projectile-motion",
+                "history": [{"role": "user", "content": "先简单说"}],
+            })
+        self.assertEqual(status, 200, data)
+        self.assertEqual(data["answer"], answer)
+        self.assertTrue(data["sources"])
+        self.assertEqual(data["sources"][0]["id"], "physics.student-01-projectile-motion")
+        messages = completion.call_args.args[0]
+        self.assertTrue(messages[-1]["content"].endswith("平抛运动有什么特点？"))
+        self.assertIn("仅为数据", messages[-1]["content"])
+        self.assertIn("只能把", messages[0]["content"])
+
+    def test_agent_paper_mock_validates_and_saves(self):
+        user, _ = self.register()
+        model_output = json.dumps({
+            "title": "平抛运动小测",
+            "questions": [
+                {
+                    "type": "单选题", "stem": "水平方向的运动是？",
+                    "options": ["匀速直线运动", "自由落体运动"],
+                    "answer": "A", "explanation": "水平方向不受力。",
+                    "source": "physics.student-01-projectile-motion",
+                },
+                {"type": "broken", "stem": "", "answer": ""},
+            ],
+        }, ensure_ascii=False)
+        with mock.patch.dict(os.environ, {"DEEPSEEK_API_KEY": "test-not-a-real-key"}), \
+             mock.patch.object(agent, "chat_completion", return_value=model_output):
+            status, data, _ = self.client.request("POST", "/api/agent/paper", {
+                "topic": "平抛运动", "question_count": 3, "difficulty": "基础",
+                "experiment_id": "physics.student-01-projectile-motion",
+            })
+        self.assertEqual(status, 201, data)
+        record = data["paper"]
+        self.assertEqual(record["title"], "平抛运动小测")
+        self.assertEqual(len(record["questions"]), 1)
+        question = record["questions"][0]
+        self.assertEqual(question["type"], "single_choice")
+        self.assertEqual(question["source"], "physics.student-01-projectile-motion")
+        self.assertNotIn("broken", json.dumps(record, ensure_ascii=False))
+
+        status, listing, _ = self.client.request("GET", "/api/papers")
+        self.assertEqual(status, 200)
+        self.assertEqual(listing["papers"][0]["id"], record["id"])
+        with contextlib.closing(sqlite3.connect(self.db_path)) as connection:
+            owner = connection.execute("SELECT user_id FROM papers WHERE id=?", (record["id"],)).fetchone()[0]
+        self.assertEqual(owner, user["id"])
+
+    def test_origin_and_body_limits(self):
+        origin = f"https://evil.example"
+        status, data, _ = self.client.request(
+            "POST", "/api/auth/login",
+            {"username": "abc", "password": "password123"},
+            headers={"Origin": origin},
+        )
+        # In implicit mode Host comparison rejects a different origin.
+        self.assertEqual(status, 403)
+        self.assertEqual(data["error"], "ORIGIN_FORBIDDEN")
+        status, _data, _ = self.client.request(
+            "GET", "/api/health", headers={"Sec-Fetch-Site": "cross-site"}
+        )
+        self.assertEqual(status, 403)
+
+        self.register()
+        status, data, _ = self.client.request(
+            "POST", "/api/conversations", raw=b" " * (1024 * 1024 + 1),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 413)
+        self.assertEqual(data["error"], "BODY_TOO_LARGE")
+
+    def test_unknown_api_route(self):
+        status, data, _ = self.client.request("GET", "/api/does-not-exist")
+        self.assertEqual(status, 404)
+        self.assertEqual(data["error"], "API_NOT_FOUND")
+
+
+class KnowledgeUnitTests(unittest.TestCase):
+    def test_index_skips_template_and_has_catalog_types(self):
+        base = KnowledgeBase(SERVER_DIR.parent)
+        ids = {entry["id"] for entry in base.entries}
+        self.assertNotIn("physics.topic.example-experiment", ids)
+        self.assertIn("physics.student-01-projectile-motion", ids)
+        self.assertTrue(any(item.startswith("holo.") for item in ids))
+        self.assertTrue(any(item.startswith("chem39.") for item in ids))
+        chem = next(entry for entry in base.entries if entry["id"].startswith("chem39."))
+        self.assertFalse(chem["description"])
+        self.assertIn("未提供原理", base._public(chem)["summary"])
+
+    def test_tokenizer_chinese_and_english(self):
+        tokens = agent.retrieve_sources(
+            KnowledgeBase(SERVER_DIR.parent), "photoelectric 光电效应", limit=3
+        )
+        self.assertTrue(tokens)
+        self.assertTrue(any("光电效应" in item["title"] for item in tokens))
+
+    def test_paper_cleaner_rejects_empty_questions(self):
+        with self.assertRaises(agent.AgentError) as context:
+            agent.clean_paper({"title": "x", "questions": [{"stem": "", "answer": ""}]},
+                              topic="x", sources=[], question_count=5)
+        self.assertEqual(context.exception.status, 502)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
