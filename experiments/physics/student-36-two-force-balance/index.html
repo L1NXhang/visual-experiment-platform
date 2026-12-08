@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探究二力平衡的条件 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cpath d='M3 12h6M15 12h6' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Crect x='9.5' y='8' width='5' height='8' rx='1' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;grid-template-columns:320px minmax(0,1fr) 380px;grid-template-rows:56px minmax(0,1fr) 72px;position:fixed;inset:0;overflow:hidden;container-type:inline-size;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 380px}
+#app.no-right{grid-template-columns:320px minmax(0,1fr) 0}
+#app.no-left.no-right{grid-template-columns:0 minmax(0,1fr) 0}
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;white-space:nowrap}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{grid-column:1;border-right:1px solid var(--line)}
+#stage{grid-column:2}
+#right{grid-column:3;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#app.no-left #left,#app.no-right #right{display:none}
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{margin-bottom:11px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row .lim{font-size:11.5px;color:#b45309;margin-top:1px}
+.row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:10px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;max-width:100%;min-width:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.derive{font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:9px;padding:8px 10px;line-height:1.6;font-variant-numeric:tabular-nums}
+.derive b{color:var(--accent)}
+#steps{margin:0;padding:0;list-style:none;counter-reset:st}
+#steps li{counter-increment:st;position:relative;padding:6px 8px 6px 30px;border-radius:8px;font-size:12.5px;line-height:1.45;color:#475569}
+#steps li::before{content:counter(st);position:absolute;left:8px;top:7px;width:16px;height:16px;border-radius:50%;background:#e2e8f0;color:#475569;font-size:11px;font-weight:700;display:grid;place-content:center}
+#steps li.done{color:#94a3b8}
+#steps li.done::before{background:#bbf7d0;color:#166534}
+#steps li.active{background:var(--accent-soft);color:#1d4ed8;font-weight:600}
+#steps li.active::before{background:var(--accent);color:#fff}
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#guide{position:absolute;top:10px;left:12px;right:12px;background:#fffffff0;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:14px;box-shadow:var(--shadow);padding:8px 12px;z-index:3}
+#guide .bar{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+#guide .bar i{flex:1;height:6px;border-radius:3px;background:#e2e8f0;position:relative;overflow:hidden}
+#guide .bar i b{position:absolute;inset:0;width:0;background:var(--accent);border-radius:3px;transition:width .3s}
+#guide .bar span{font-size:12px;color:var(--muted);white-space:nowrap}
+#guide .now{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#guide .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-content:center;font-size:14px}
+#guide .txt{flex:1 1 220px;min-width:0;font-size:13px;line-height:1.45;color:#0f172a}
+#guide .txt b{color:var(--accent)}
+#guide .go{flex:none;border:0;background:var(--accent);color:#fff;border-radius:10px;padding:8px 14px;font-weight:700;font-size:13px;white-space:nowrap;box-shadow:0 3px 10px rgba(37,99,235,.3)}
+#guide .go:disabled{background:#94a3b8;box-shadow:none;cursor:not-allowed}
+#phenom{margin-top:7px;background:#0b1220;color:#93c5fd;font-size:13px;font-weight:700;padding:6px 12px;border-radius:9px;text-align:center;line-height:1.5}
+#phenom b{color:#fbbf24}
+#op-tip{position:absolute;top:96px;right:12px;max-width:210px;font-size:12px;color:#334155;background:#ffffffcc;border-radius:9px;padding:5px 9px;line-height:1.45;z-index:2}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 80px;min-width:76px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+.lab3d{position:absolute;transform:translate(-50%,-50%);background:#0f172ad9;color:#e2e8f0;font-size:12px;padding:2px 8px;border-radius:6px;pointer-events:none;white-space:nowrap;z-index:2;border:1px solid #475569}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 13px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;font-size:12.5px;color:#475569}
+.data-head:first-child{margin-top:0}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 4px;border-bottom:1px solid #eef2f6;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+.empty{color:var(--muted);font-size:12.5px;padding:14px 4px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+.note{font-size:12px;color:#475569;margin:8px 0 0;line-height:1.6}
+.note b{color:#0f172a}
+canvas.gauge{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.principle h3{font-size:13.5px;margin:12px 0 4px}
+.principle h3:first-child{margin-top:0}
+.principle p,.principle li{font-size:12.5px;color:#334155;margin:4px 0}
+.principle ul{margin:4px 0;padding-left:18px}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;min-width:120px}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;font-weight:600;color:#334155;white-space:nowrap}
+.ibtn.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.foot-note{flex:1;min-width:120px;font-size:12.5px;color:#475569;line-height:1.5}
+.foot-note b{color:var(--text)}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+@container (max-width:1040px){.badge{display:none}#op-tip{display:none}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+<!-- vep-lab-theme:start -->
+<script>
+(function () {
+  try {
+    var off = new URLSearchParams(location.search).get("theme") === "off";
+    document.documentElement.setAttribute("data-vep-theme", off ? "off" : "on");
+    document.documentElement.setAttribute("data-vep-embedded", window.self !== window.top ? "on" : "off");
+  } catch (error) {
+    document.documentElement.setAttribute("data-vep-theme", "on");
+  }
+})();
+</script>
+<link id="vep-lab-theme" rel="stylesheet" href="../../../assets/lab-theme.css?v=20261208f">
+<link id="vep-light-theme" rel="stylesheet" href="../../../assets/light-theme.css?v=20261208f">
+<script id="vep-lab-theme-js" src="../../../assets/lab-theme.js?v=20261208f" defer></script>
+<!-- vep-lab-theme:end -->
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>探究二力平衡的条件</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../index.html#/physics/general" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">公式面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验模式</h2>
+      <div class="chips" id="modes"><button data-mode="basic" class="active">基础探究</button><button data-mode="free">自由操作</button></div>
+      <div class="row" style="margin-top:10px"><div class="derive" id="derive"></div></div>
+    </section>
+    <section>
+      <h2>实验步骤</h2>
+      <ol id="steps">
+        <li data-step="1">组装器材：两滑轮等高，细绳跨过滑轮，两端各挂 2 个钩码，绳中点系小卡片</li>
+        <li data-step="2">改变力的大小：右侧加到 3 个钩码，观察卡片是否平衡</li>
+        <li data-step="3">恢复等大：把卡片扭转 30° 后释放，观察卡片怎样运动</li>
+        <li data-step="4">用剪刀把卡片剪成两半，观察两半卡片怎样运动</li>
+        <li data-step="5">分析数据，得出结论</li>
+      </ol>
+    </section>
+    <section>
+      <h2>实验操作</h2>
+      <div class="row"><div class="top"><label for="p-l">左侧钩码个数</label><output id="p-l-out">2 个</output></div>
+        <input type="range" id="p-l" min="1" max="5" step="1" value="2"><div class="lim">每个钩码 50 g，拉力 F₁ = n·0.49 N</div></div>
+      <div class="row"><div class="top"><label for="p-r">右侧钩码个数</label><output id="p-r-out">2 个</output></div>
+        <input type="range" id="p-r" min="1" max="5" step="1" value="2"><div class="lim">每个钩码 50 g，拉力 F₂ = n·0.49 N</div></div>
+      <div class="row"><div class="top"><label for="p-th">卡片扭转角</label><output id="p-th-out">0°</output></div>
+        <input type="range" id="p-th" min="0" max="60" step="1" value="0"><div class="lim">扭转后两个拉力不在同一直线上</div></div>
+      <div class="row2"><label for="p-cut">卡片状态</label>
+        <select id="p-cut"><option value="0" selected>完整（未剪开）</option><option value="1">已剪成两半</option></select></div>
+      <label class="chk"><input type="checkbox" id="p-arrow" checked>显示两个拉力的示意图</label>
+      <label class="chk"><input type="checkbox" id="p-lab" checked>显示部件名称</label>
+    </section>
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="top">俯视</button><button data-cam="card">卡片特写</button><button data-cam="full">全景</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="guide">
+      <div class="bar"><span>实验进度</span><i><b id="guide-bar"></b></i><span id="guide-pct">0%</span></div>
+      <div class="now">
+        <div class="num" id="guide-num">1</div>
+        <div class="txt" id="guide-txt"></div>
+        <button class="go" id="guide-go">下一步</button>
+      </div>
+      <div id="phenom"></div>
+    </div>
+    <div id="op-tip">左键拖动旋转视角，滚轮缩放，右键平移</div>
+    <div id="hud">
+      <div class="cell"><span>左侧拉力 F₁</span><b id="hud-f1">0.98 N</b></div>
+      <div class="cell"><span>右侧拉力 F₂</span><b id="hud-f2">0.98 N</b></div>
+      <div class="cell"><span>合力</span><b id="hud-net">0.00 N</b></div>
+      <div class="cell"><span>卡片状态</span><b id="hud-st">静止</b></div>
+      <div class="cell"><span>扭转角</span><b id="hud-th">0°</b></div>
+      <div class="cell"><span>已记录</span><b id="hud-rows">0 组</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="plot" class="active">图像</button><button data-tab="data">数据</button><button data-tab="formula">公式</button><button data-tab="principle">原理</button></div>
+    <div class="tab" id="tab-plot">
+      <canvas class="gauge" id="cv-schem" width="680" height="470"></canvas>
+      <canvas class="gauge" id="cv-ff" width="680" height="340"></canvas>
+      <div class="note" id="plot-note"></div>
+    </div>
+    <div class="tab" id="tab-data" hidden>
+      <div class="data-head"><span>实验记录</span><span><button class="mini" id="btn-clear">清空数据</button> <button class="mini" id="btn-csv">导出 CSV</button></span></div>
+      <div id="data-body"></div>
+      <div id="data-concl"></div>
+    </div>
+    <div class="tab" id="tab-formula" hidden></div>
+    <div class="tab principle" id="tab-principle" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">释放卡片</button>
+    <button id="btn-reset" class="ibtn">重置</button>
+    <button id="btn-rec" class="ibtn">记录数据</button>
+    <button id="btn-cut" class="ibtn">剪开卡片</button>
+    <div class="foot-note" id="foot-note"></div>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () { var el = document.getElementById('fatal'); if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; } };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const f2 = (v) => v.toFixed(2);
+function setHTML(id, html) { const el = $(id); if (el && el.__h !== html) { el.__h = html; el.innerHTML = html; } }
+function setText(id, txt) { const el = $(id); if (el && el.__t !== txt) { el.__t = txt; el.textContent = txt; } }
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) { fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。'); const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; throw new Error('WebGL2 unavailable'); }
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf3f0e8);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.75;
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.14;        // 阻尼调大，拖动更跟手
+controls.rotateSpeed = 0.95;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 0.15;
+controls.maxDistance = 4;
+const key = new THREE.DirectionalLight(0xfffaf0, 2.7);
+key.position.set(0.8, 2.6, 2.2);
+key.target.position.set(0, 0.15, 0); scene.add(key.target);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -0.9, right: 0.9, top: 0.9, bottom: -0.9, near: 0.5, far: 8 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xeaf2ff, 0.9);     // 补光，让暗部不发闷
+fill.position.set(-1.4, 1.6, 1.8);
+scene.add(fill);
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+function makeRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const sound = { on: true, ctx: null };
+function ensureAudio() {
+  if (!sound.on) return null;
+  if (!sound.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) sound.ctx = new AC(); }
+  if (sound.ctx && sound.ctx.state === 'suspended') sound.ctx.resume();
+  return sound.ctx;
+}
+function clickSound(freq = 880, dur = 0.09) {
+  const ac = ensureAudio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+
+/* ============================================================
+ * 2. 物理模型
+ *    细绳跨过两个定滑轮，两端各挂钩码，绳中点系小卡片。
+ *    钩码质量 m = 50 g，拉力 T = n·m·g；卡片质量 2 g，重力可忽略。
+ *    卡片加速度 a = (m₁ − m₂)g / (m₁ + m₂ + m卡)
+ * ============================================================ */
+const G = 9.8, M_HOOK = 0.05, M_CARD = 0.002, PY = 0.30, PX = 0.22, PR = 0.02, H0 = 0.12, XMAX = 0.10;
+const sim = {
+  mode: 'basic', nL: 2, nR: 2, theta: 0, omega: 0, cut: false, held: true,
+  x: 0, v: 0, hx: [0, 0], hv: [0, 0], arrows: true, labels: true,
+  rows: [], lastNote: '', tableDirty: true, done: {},
+};
+const D2R = Math.PI / 180;
+const tension = (n) => n * M_HOOK * G;
+const netForce = () => tension(sim.nL) - tension(sim.nR);
+const accel = () => (sim.nR - sim.nL) * M_HOOK * G / ((sim.nL + sim.nR) * M_HOOK + M_CARD);   // 正值 = 向右（右侧钩码重时卡片右移）
+function stateText() {
+  if (sim.cut) return '已剪开';
+  if (sim.held) return '被手扶住';
+  if (Math.abs(sim.theta) > 0.5) return '转动中';
+  if (Math.abs(sim.v) > 1e-4 || Math.abs(sim.x) > 1e-4) return Math.abs(sim.x) >= XMAX - 1e-4 ? '撞到滑轮' : '加速运动';
+  return '静止';
+}
+function balanced() { return !sim.cut && sim.nL === sim.nR && Math.abs(sim.theta) < 0.5 && !sim.held && Math.abs(sim.x) < 1e-4; }
+
+/* ============================================================
+ * 3. 场景与器材
+ * ============================================================ */
+const mat = {};
+const rig = { card: null, cardL: null, cardR: null, wL: [], wR: [], seg: [], arcs: [], f1: null, f2: null };
+function buildMaterials() {
+  const wood = (seed, rgb) => canvasTexture(1024, 512, (g, W, H) => {
+    const rng = makeRng(seed);
+    g.fillStyle = `rgb(${rgb})`; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 110; i++) {
+      const y = rng() * H, a = 0.04 + rng() * 0.1;
+      g.strokeStyle = `rgba(${(rgb[0] * 0.55) | 0},${(rgb[1] * 0.48) | 0},${(rgb[2] * 0.42) | 0},${a})`;
+      g.lineWidth = 0.6 + rng() * 2.4;
+      g.beginPath(); g.moveTo(0, y);
+      let yy = y;
+      for (let x = 0; x <= W; x += 32) { yy += (rng() - 0.5) * 5; g.lineTo(x, yy); }
+      g.stroke();
+    }
+  });
+  mat.table = new THREE.MeshPhysicalMaterial({ map: wood(11, [206, 168, 122]), roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.25 });
+  mat.tableEdge = new THREE.MeshPhysicalMaterial({ map: wood(23, [186, 148, 104]), roughness: 0.5, clearcoat: 0.3 });
+  mat.iron = new THREE.MeshPhysicalMaterial({ color: 0x3b4a5e, roughness: 0.42, metalness: 0.45, clearcoat: 0.4 });   // 喷塑蓝灰底座
+  mat.steel = new THREE.MeshStandardMaterial({ color: 0xe2e6ea, roughness: 0.18, metalness: 1 });
+  mat.brass = new THREE.MeshStandardMaterial({ color: 0xd4ac52, roughness: 0.24, metalness: 1 });
+  mat.bakelite = new THREE.MeshStandardMaterial({ color: 0x23262b, roughness: 0.4, metalness: 0.1 });
+  mat.plastic = new THREE.MeshStandardMaterial({ color: 0x2f5d9e, roughness: 0.42, metalness: 0.05 });
+  mat.wall = new THREE.MeshStandardMaterial({ color: 0xe6e2d8, roughness: 0.95 });
+  mat.floor = new THREE.MeshStandardMaterial({ color: 0xd4cfc3, roughness: 0.92 });
+  mat.string = new THREE.MeshStandardMaterial({ color: 0xc9bfae, roughness: 0.75 });
+  mat.card = new THREE.MeshStandardMaterial({ color: 0xfdfcf8, roughness: 0.85, side: THREE.DoubleSide });
+  mat.pulley = new THREE.MeshPhysicalMaterial({ color: 0x2b3440, roughness: 0.28, metalness: 0.35, clearcoat: 0.6 });
+  mat.red = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+  mat.white = new THREE.MeshPhysicalMaterial({ color: 0xeef1f4, roughness: 0.35, metalness: 0.2, clearcoat: 0.3 });
+  mat.rubber = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.9 });
+}
+function box(w, h, d, m, shadow = true) { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); mesh.castShadow = shadow; mesh.receiveShadow = true; return mesh; }
+function cyl(r, h, m, seg = 24, shadow = true) { const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); mesh.castShadow = shadow; mesh.receiveShadow = true; return mesh; }
+
+function buildRoom() {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), mat.floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.80, 0); floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.2), mat.wall);
+  wall.position.set(0, 0.8, -1.2); wall.receiveShadow = true; scene.add(wall);
+  const skirt = box(9, 0.12, 0.02, mat.white, false); skirt.position.set(0, -0.74, -1.19); scene.add(skirt);
+  // 实验桌：浅色木纹台面 + 封边 + 钢架
+  const top = box(1.6, 0.035, 0.9, mat.table); top.position.set(0, -0.0225, 0.05); scene.add(top);
+  const edge = box(1.62, 0.045, 0.92, mat.tableEdge); edge.position.set(0, -0.026, 0.05); edge.scale.set(1.004, 1, 1.004); scene.add(edge);
+  const apron = box(1.5, 0.06, 0.8, mat.white); apron.position.set(0, -0.07, 0.05); scene.add(apron);
+  for (const [x, z] of [[-0.72, -0.34], [-0.72, 0.44], [0.72, -0.34], [0.72, 0.44]]) {
+    const leg = box(0.045, 0.72, 0.045, mat.white); leg.position.set(x, -0.44, z); scene.add(leg);
+    const foot = cyl(0.03, 0.02, mat.rubber || mat.bakelite, 16); foot.position.set(x, -0.79, z); scene.add(foot);
+  }
+  // 墙面挂一块浅色实验板，避免背景空旷
+  const board = box(1.2, 0.7, 0.01, mat.white, false); board.position.set(0, 0.75, -1.185); scene.add(board);
+}
+function buildDevice() {
+  // —— 两个铁架台 + 定滑轮 ——
+  for (const s of [-1, 1]) {
+    const base = box(0.14, 0.018, 0.17, mat.iron); base.position.set(s * (PX + 0.075), 0.009, -0.02); scene.add(base);
+    const baseTop = box(0.13, 0.004, 0.16, mat.steel, false); baseTop.position.set(s * (PX + 0.075), 0.019, -0.02); scene.add(baseTop);
+    for (const [dx, dz] of [[-0.055, -0.07], [0.055, -0.07], [-0.055, 0.07], [0.055, 0.07]]) { const ft = cyl(0.012, 0.006, mat.rubber, 14); ft.position.set(s * (PX + 0.075) + dx, 0.003, -0.02 + dz); scene.add(ft); }
+    const rod = cyl(0.0065, 0.44, mat.steel, 20); rod.position.set(s * (PX + 0.075), 0.22, -0.05); scene.add(rod);
+    const cap = cyl(0.008, 0.008, mat.brass, 16); cap.position.set(s * (PX + 0.075), 0.444, -0.05); scene.add(cap);
+    const boss = box(0.034, 0.034, 0.055, mat.iron); boss.position.set(s * (PX + 0.075), PY, -0.035); scene.add(boss);
+    const screw = cyl(0.005, 0.02, mat.brass, 12); screw.rotation.z = Math.PI / 2; screw.position.set(s * (PX + 0.075) + s * 0.02, PY, -0.035); scene.add(screw);
+    const arm = cyl(0.0055, 0.075, mat.steel, 14); arm.rotation.x = Math.PI / 2; arm.position.set(s * PX, PY, -0.012); scene.add(arm);
+    const fork = box(0.012, 0.012, 0.022, mat.steel); fork.position.set(s * PX, PY, -0.006); scene.add(fork);
+    // 滑轮：带轮缘的轮盘 + 轮槽 + 铜轴
+    const wheel = cyl(PR, 0.007, mat.pulley, 40); wheel.rotation.x = Math.PI / 2; wheel.position.set(s * PX, PY, 0); scene.add(wheel);
+    for (const z of [-0.004, 0.004]) { const fl = cyl(PR + 0.003, 0.0016, mat.pulley, 40); fl.rotation.x = Math.PI / 2; fl.position.set(s * PX, PY, z); scene.add(fl); }
+    const groove = new THREE.Mesh(new THREE.TorusGeometry(PR, 0.0018, 10, 40), mat.steel); groove.position.set(s * PX, PY, 0); scene.add(groove);
+    const hub = cyl(0.0065, 0.013, mat.brass, 20); hub.rotation.x = Math.PI / 2; hub.position.set(s * PX, PY, 0); scene.add(hub);
+  }
+  // —— 细绳：4 段直线 + 跨在滑轮上的圆弧 ——
+  for (let i = 0; i < 4; i++) { const m = cyl(0.0014, 1, mat.string, 10); scene.add(m); rig.seg.push(m); }
+  for (const s of [-1, 1]) {
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(PR, 0.0014, 8, 24, Math.PI / 2), mat.string);
+    arc.position.set(s * PX, PY, 0); arc.rotation.z = s > 0 ? 0 : Math.PI / 2; scene.add(arc); rig.arcs.push(arc);
+  }
+  // —— 小卡片（完整 + 剪开后的两半）——
+  const mk = (w) => { const g = new THREE.BoxGeometry(w, 0.045, 0.0016); return g; };
+  rig.card = new THREE.Group(); scene.add(rig.card);
+  const full = new THREE.Mesh(mk(0.07), mat.card); full.castShadow = true; rig.card.add(full); rig.cardFull = full;
+  for (const s of [-1, 1]) { const hole = cyl(0.0032, 0.0022, mat.iron, 20); hole.rotation.x = Math.PI / 2; hole.position.set(s * 0.03, 0, 0); rig.card.add(hole); }
+  rig.cardL = new THREE.Mesh(mk(0.034), mat.card); rig.cardR = new THREE.Mesh(mk(0.034), mat.card);
+  rig.cardL.castShadow = rig.cardR.castShadow = true; scene.add(rig.cardL, rig.cardR);
+  for (const [m, s] of [[rig.cardL, -1], [rig.cardR, 1]]) { const hole = cyl(0.0032, 0.0022, mat.iron, 20); hole.rotation.x = Math.PI / 2; hole.position.set(s * 0.012, 0, 0); m.add(hole); }
+  // —— 钩码（每侧最多 5 个）：黄铜圆柱 + 颈部 + 挂钩 ——
+  for (const side of ['wL', 'wR']) {
+    for (let i = 0; i < 5; i++) {
+      const g = new THREE.Group();
+      const body = cyl(0.0115, 0.018, mat.brass, 32); body.position.y = -0.011; g.add(body);
+      const cham = cyl(0.0105, 0.002, mat.brass, 32); cham.position.y = -0.001; g.add(cham);
+      const neck = cyl(0.0042, 0.007, mat.brass, 16); neck.position.y = 0.0015; g.add(neck);
+      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.0042, 0.0012, 10, 20, Math.PI * 1.4), mat.brass); hook.position.y = 0.0045; g.add(hook);
+      scene.add(g); rig[side].push(g);
+    }
+  }
+  // —— 拉力示意图箭头 ——
+  rig.f1 = new THREE.ArrowHelper(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(), 0.06, 0x2563eb, 0.016, 0.01); scene.add(rig.f1);
+  rig.f2 = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.06, 0xdc2626, 0.016, 0.01); scene.add(rig.f2);
+  // —— 桌面小器材：剪刀 ——
+  const sc = new THREE.Group(); sc.position.set(0.32, 0.004, 0.26); sc.rotation.y = 0.4; scene.add(sc);
+  for (const s of [-1, 1]) {
+    const blade = box(0.085, 0.002, 0.008, mat.steel); blade.position.set(0.03, 0, s * 0.004); blade.rotation.y = s * 0.08; sc.add(blade);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0035, 8, 20), mat.red); handle.rotation.x = Math.PI / 2; handle.position.set(-0.03, 0, s * 0.016); sc.add(handle);
+  }
+  const pivot = cyl(0.003, 0.004, mat.iron, 12); pivot.position.set(0, 0, 0); sc.add(pivot);
+}
+function placeSeg(mesh, a, b) {
+  const d = b.clone().sub(a), len = d.length();
+  mesh.position.copy(a).addScaledVector(d, 0.5);
+  mesh.scale.set(1, len, 1);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+}
+function syncScene() {
+  const yTop = PY + PR;                                  // 水平绳的高度（滑轮顶）
+  const xL = -PX - PR, xR = PX + PR;                     // 竖直绳的位置（滑轮外沿）
+  // 卡片（完整或两半）
+  const cy = yTop - 0.0;
+  rig.card.visible = !sim.cut; rig.cardL.visible = rig.cardR.visible = sim.cut;
+  rig.card.position.set(sim.x, cy, 0); rig.card.rotation.y = sim.theta * D2R;
+  if (sim.cut) {
+    rig.cardL.position.set(sim.x - 0.035 + sim.hx[0], cy, 0); rig.cardR.position.set(sim.x + 0.035 + sim.hx[1], cy, 0);
+  }
+  // 卡片两端的孔位置
+  const c = Math.cos(sim.theta * D2R), s = Math.sin(sim.theta * D2R);
+  const holeL = sim.cut ? new THREE.Vector3(sim.x - 0.047 + sim.hx[0], cy, 0) : new THREE.Vector3(sim.x - 0.03 * c, cy, 0.03 * s);
+  const holeR = sim.cut ? new THREE.Vector3(sim.x + 0.047 + sim.hx[1], cy, 0) : new THREE.Vector3(sim.x + 0.03 * c, cy, -0.03 * s);
+  // 钩码位置：左侧上升量 = 卡片右移量
+  const yL = PY - H0 + sim.x + (sim.cut ? sim.hx[0] : 0), yR = PY - H0 - sim.x - (sim.cut ? sim.hx[1] : 0);
+  for (let i = 0; i < 5; i++) {
+    const a = rig.wL[i], b = rig.wR[i];
+    a.visible = i < sim.nL; b.visible = i < sim.nR;
+    a.position.set(xL, yL - i * 0.022, 0); b.position.set(xR, yR - i * 0.022, 0);
+  }
+  // 细绳四段
+  const topL = new THREE.Vector3(xL, PY, 0), topR = new THREE.Vector3(xR, PY, 0);
+  const pL = new THREE.Vector3(-PX, yTop, 0), pR = new THREE.Vector3(PX, yTop, 0);
+  placeSeg(rig.seg[0], new THREE.Vector3(xL, yL + 0.006, 0), topL);
+  placeSeg(rig.seg[1], pL, holeL);
+  placeSeg(rig.seg[2], holeR, pR);
+  placeSeg(rig.seg[3], topR, new THREE.Vector3(xR, yR + 0.006, 0));
+  rig.arcs[0].position.set(-PX, PY, 0); rig.arcs[1].position.set(PX, PY, 0);
+  // 拉力箭头
+  const show = sim.arrows && !sim.cut;
+  rig.f1.visible = rig.f2.visible = show;
+  if (show) {
+    const l1 = 0.035 + sim.nL * 0.012, l2 = 0.035 + sim.nR * 0.012;
+    rig.f1.position.copy(holeL); rig.f1.setDirection(new THREE.Vector3(-1, 0, 0)); rig.f1.setLength(l1, 0.016, 0.01);
+    rig.f2.position.copy(holeR); rig.f2.setDirection(new THREE.Vector3(1, 0, 0)); rig.f2.setLength(l2, 0.016, 0.01);
+  }
+}
+function tickPhysics(dt) {
+  if (sim.held) { sim.v = 0; sim.omega = 0; return; }
+  if (!sim.cut) {
+    const a = accel();
+    sim.v += a * dt; sim.x += sim.v * dt;
+    if (sim.x > XMAX) { sim.x = XMAX; sim.v = 0; }
+    if (sim.x < -XMAX) { sim.x = -XMAX; sim.v = 0; }
+    if (Math.abs(sim.theta) > 0.01 || Math.abs(sim.omega) > 0.01) {
+      // 两个拉力不在同一直线上 → 力矩使卡片转回
+      const K = 60, C = 2.2;
+      sim.omega += (-K * Math.sin(sim.theta * D2R) - C * sim.omega) * dt;
+      sim.theta += sim.omega * dt;
+      if (Math.abs(sim.theta) < 0.4 && Math.abs(sim.omega) < 2) { sim.theta = 0; sim.omega = 0; }
+    }
+  } else {
+    // 剪开后：两半卡片各自被自己的钩码拉向滑轮
+    for (let i = 0; i < 2; i++) {
+      const dir = i === 0 ? -1 : 1, n = i === 0 ? sim.nL : sim.nR;
+      if (Math.abs(sim.hx[i]) < XMAX) { sim.hv[i] += dir * 9.8 * n * M_HOOK / (n * M_HOOK + 0.001) * dt * 0.6; sim.hx[i] += sim.hv[i] * dt; if (Math.abs(sim.hx[i]) > XMAX) { sim.hx[i] = dir * XMAX; sim.hv[i] = 0; } }
+    }
+  }
+}
+
+/* ============================================================
+ * 4. 数据、图像、公式
+ * ============================================================ */
+function recordRow(note, tag) {
+  sim.rows.push({ nL: sim.nL, nR: sim.nR, F1: tension(sim.nL), F2: tension(sim.nR), th: sim.theta, cut: sim.cut, st: stateText(), tag: tag || '' });
+  sim.lastNote = note || `已记录：F₁ = ${f2(tension(sim.nL))} N，F₂ = ${f2(tension(sim.nR))} N，卡片${stateText()}`;
+  clickSound(900); sim.tableDirty = true; syncUI();
+}
+function renderData() {
+  const body = $('data-body');
+  if (!sim.rows.length) body.innerHTML = '<div class="empty">点"记录数据"或按引导步骤操作，这里会列出每次实验的钩码个数、拉力和卡片状态。</div>';
+  else {
+    const rows = sim.rows.map((r, k) => `<tr><td>${k + 1}</td><td>${r.tag || '—'}</td><td>${r.nL}</td><td>${r.nR}</td><td>${f2(r.F1)}</td><td>${f2(r.F2)}</td><td>${r.st}</td></tr>`).join('');
+    body.innerHTML = '<table><thead><tr><th>次</th><th>实验</th><th>左/个</th><th>右/个</th><th>F₁/N</th><th>F₂/N</th><th>卡片</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  const c = $('data-concl');
+  if (sim.rows.length < 2) { c.innerHTML = '<p class="note">记录 2 组以上数据后，这里给出分析结论。</p>'; return; }
+  c.innerHTML = `<p class="note"><b>分析：</b><br>` +
+    `① <b>力的大小</b>：F₁ = F₂ 时卡片静止；F₁ ≠ F₂ 时卡片向力大的一侧加速运动 → 两个力必须<b>等大</b>。<br>` +
+    `② <b>力的方向</b>：细绳跨过滑轮，一端向左拉、一端向右拉，方向相反 → 两个力必须<b>反向</b>。<br>` +
+    `③ <b>是否共线</b>：把卡片扭转一个角度后释放，卡片会转动，直到两个拉力在同一直线上才静止 → 两个力必须<b>共线</b>。<br>` +
+    `④ <b>是否同体</b>：把卡片剪成两半，两半各自被拉向滑轮 → 两个力必须作用在<b>同一物体</b>上。</p>` +
+    `<p class="note"><b>结论（二力平衡的条件）：</b>作用在<b>同一物体</b>上的两个力，大小<b>相等</b>、方向<b>相反</b>、作用在<b>同一条直线</b>上，这两个力就互相平衡。简称：<b>同体、等大、反向、共线</b>。</p>`;
+}
+function drawSchematic() {
+  const cv = $('cv-schem'); if (!cv) return;
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const S = 560, ox = W / 2, oy = H - 60;
+  const X = (x) => ox + x * S, Y = (y) => oy - y * S;
+  g.fillStyle = '#b98a56'; g.fillRect(0, oy, W, H - oy);
+  g.fillStyle = '#1f2937'; g.font = '600 16px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const s of [-1, 1]) {
+    g.fillStyle = '#64748b'; g.fillRect(X(s * (PX + 0.075)) - 30, Y(0.012), 60, 8);
+    g.fillStyle = '#94a3b8'; g.fillRect(X(s * (PX + 0.075)) - 3, Y(PY + 0.03), 6, (PY + 0.03) * S);
+    g.fillStyle = '#1f2937'; g.beginPath(); g.arc(X(s * PX), Y(PY), PR * S, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#c9a24c'; g.beginPath(); g.arc(X(s * PX), Y(PY), 5, 0, Math.PI * 2); g.fill();
+  }
+  const yTop = PY + PR, xL = -PX - PR, xR = PX + PR;
+  const yL = PY - H0 + sim.x + (sim.cut ? sim.hx[0] : 0), yR = PY - H0 - sim.x - (sim.cut ? sim.hx[1] : 0);
+  g.strokeStyle = '#a8a29e'; g.lineWidth = 2.5;
+  g.beginPath(); g.moveTo(X(xL), Y(yL)); g.lineTo(X(xL), Y(PY)); g.lineTo(X(-PX), Y(yTop)); g.lineTo(X(sim.x - 0.03), Y(yTop)); g.stroke();
+  g.beginPath(); g.moveTo(X(sim.x + 0.03), Y(yTop)); g.lineTo(X(PX), Y(yTop)); g.lineTo(X(xR), Y(PY)); g.lineTo(X(xR), Y(yR)); g.stroke();
+  for (const [n, x, y] of [[sim.nL, xL, yL], [sim.nR, xR, yR]]) for (let i = 0; i < n; i++) { g.fillStyle = '#c9a24c'; g.fillRect(X(x) - 11, Y(y - i * 0.022) - 2, 22, 14); g.strokeStyle = '#785c1e'; g.lineWidth = 1; g.strokeRect(X(x) - 11, Y(y - i * 0.022) - 2, 22, 14); }
+  // 卡片
+  const c = Math.cos(sim.theta * D2R), s = Math.sin(sim.theta * D2R);
+  g.save(); g.translate(X(sim.x), Y(yTop)); g.rotate(-sim.theta * D2R);
+  if (!sim.cut) { g.fillStyle = '#f8f6f0'; g.strokeStyle = '#64748b'; g.lineWidth = 2; g.fillRect(-0.035 * S, -10, 0.07 * S, 20); g.strokeRect(-0.035 * S, -10, 0.07 * S, 20); }
+  else { g.fillStyle = '#f8f6f0'; g.strokeStyle = '#64748b'; g.lineWidth = 2; for (const d of [-1, 1]) { const xx = (d * 0.035 + (d < 0 ? sim.hx[0] : sim.hx[1])) * S; g.fillRect(xx - 0.017 * S, -10, 0.034 * S, 20); g.strokeRect(xx - 0.017 * S, -10, 0.034 * S, 20); } }
+  g.restore();
+  // 拉力箭头
+  if (sim.arrows && !sim.cut) {
+    const l1 = (0.035 + sim.nL * 0.012) * S, l2 = (0.035 + sim.nR * 0.012) * S;
+    const arrow = (x0, y0, len, dir, col, txt) => {
+      g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 3.5;
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + dir * len, y0); g.stroke();
+      g.beginPath(); g.moveTo(x0 + dir * (len + 12), y0); g.lineTo(x0 + dir * len, y0 - 7); g.lineTo(x0 + dir * len, y0 + 7); g.closePath(); g.fill();
+      g.font = '700 17px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText(txt, x0 + dir * (len / 2), y0 - 10);
+    };
+    arrow(X(sim.x - 0.03 * c), Y(yTop) - 0, l1, -1, '#2563eb', `F₁=${f2(tension(sim.nL))}N`);
+    arrow(X(sim.x + 0.03 * c), Y(yTop) - 0, l2, 1, '#dc2626', `F₂=${f2(tension(sim.nR))}N`);
+  }
+  g.fillStyle = '#0f172a'; g.font = '600 18px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
+  g.fillText(`原理示意图（正视）　卡片：${stateText()}`, 16, 12);
+  g.fillStyle = '#475569'; g.font = '600 15px sans-serif'; g.textBaseline = 'bottom';
+  g.fillText('定滑轮', X(-PX), Y(PY + 0.05)); g.fillText('定滑轮', X(PX), Y(PY + 0.05));
+  g.fillText(`钩码 ${sim.nL} 个`, X(xL), oy + 40); g.fillText(`钩码 ${sim.nR} 个`, X(xR), oy + 40);
+}
+function drawFF() {
+  const cv = $('cv-ff'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const x0 = 66, y0 = H - 52, w = W - 96, h = H - 96, mx = 2.6;
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 1;
+  for (let i = 0; i <= 6; i++) { const y = y0 - h * i / 6; g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + w, y); g.stroke(); }
+  for (let i = 0; i <= 6; i++) { const x = x0 + w * i / 6; g.beginPath(); g.moveTo(x, y0 - h); g.lineTo(x, y0); g.stroke(); }
+  g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0 - h); g.lineTo(x0, y0); g.lineTo(x0 + w, y0); g.stroke();
+  const X = (v) => x0 + v / mx * w, Y = (v) => y0 - v / mx * h;
+  g.strokeStyle = '#94a3b8'; g.lineWidth = 2.5; g.setLineDash([7, 5]); g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(mx), Y(mx)); g.stroke(); g.setLineDash([]);
+  for (const r of sim.rows) { g.fillStyle = r.st === '静止' ? '#16a34a' : '#dc2626'; g.beginPath(); g.arc(X(r.F1), Y(r.F2), 5, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#64748b'; g.font = '13px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let i = 0; i <= 6; i++) g.fillText((mx * i / 6).toFixed(1), X(mx * i / 6), y0 + 6);
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let i = 0; i <= 6; i++) g.fillText((mx * i / 6).toFixed(1), x0 - 8, Y(mx * i / 6));
+  g.fillStyle = '#0f172a'; g.font = '600 18px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText('F₁ / N', x0 + w / 2, y0 + 26);
+  g.save(); g.translate(22, y0 - h / 2); g.rotate(-Math.PI / 2); g.fillText('F₂ / N', 0, 0); g.restore();
+  g.fillStyle = '#64748b'; g.font = '600 18px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('F₁–F₂ 图像（虚线为 F₁ = F₂）', x0, 10);
+  $('plot-note').innerHTML = `<b>怎么读：</b><b>绿点</b>是卡片静止（平衡）的数据，<b>红点</b>是卡片运动（不平衡）的数据。<b>只有落在虚线 F₁ = F₂ 上的点才是平衡的</b>——说明两个力必须等大。`;
+}
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#2563eb', title: '二力平衡的条件', tex: String.raw`\text{同体、等大、反向、共线}`,
+    note: '作用在同一物体上的两个力，大小相等、方向相反、作用在同一条直线上，这两个力就互相平衡。',
+    live: () => `当前：F₁ = ${f2(tension(sim.nL))} N，F₂ = ${f2(tension(sim.nR))} N，${sim.nL === sim.nR ? '等大 ✓' : '不等大 ✗'}；${Math.abs(sim.theta) < 0.5 ? '共线 ✓' : '不共线 ✗'}；${sim.cut ? '不同体 ✗' : '同体 ✓'}` },
+  { id: 'f2', c: '#dc2626', title: '两个拉力', tex: String.raw`F_1 = n_1 m g,\qquad F_2 = n_2 m g`,
+    note: '钩码通过细绳和定滑轮拉卡片，绳的拉力等于所挂钩码的重力。每个钩码质量 m = 50 g。',
+    live: () => `F₁ = ${sim.nL} × 0.05 × 9.8 = ${f2(tension(sim.nL))} N\nF₂ = ${sim.nR} × 0.05 × 9.8 = ${f2(tension(sim.nR))} N` },
+  { id: 'f3', c: '#059669', title: '合力', tex: String.raw`F_{\text{合}} = F_1 - F_2`,
+    note: '两个拉力方向相反，合力等于两个拉力之差，方向指向拉力大的一侧。',
+    live: () => `F合 = ${f2(tension(sim.nL))} − ${f2(tension(sim.nR))} = ${f2(netForce())} N（${netForce() > 0 ? '向左' : netForce() < 0 ? '向右' : '为零'}）` },
+  { id: 'f4', c: '#7c3aed', title: '卡片的加速度', tex: String.raw`a = \dfrac{(m_2 - m_1)g}{m_1 + m_2 + m_{\text{卡}}}`,
+    note: '两侧钩码质量不等时，卡片和钩码一起做匀加速运动，方向指向钩码较重的一侧。',
+    live: () => `a = (${f2(sim.nR * M_HOOK)} − ${f2(sim.nL * M_HOOK)}) × 9.8 / (${f2(sim.nL * M_HOOK)} + ${f2(sim.nR * M_HOOK)} + 0.002) = ${f2(accel())} m/s²（${accel() > 0 ? '向右' : accel() < 0 ? '向左' : '为零'}）` },
+  { id: 'f5', c: '#b45309', title: '卡片的重力', tex: String.raw`G_{\text{卡}} = m_{\text{卡}} g \ll F`,
+    note: '卡片质量只有 2 g，重力约 0.02 N，远小于拉力，所以可以忽略卡片重力对实验的影响。',
+    live: () => `G卡 = 0.002 × 9.8 = 0.0196 N，拉力 F ≈ ${f2(tension(sim.nL))} N，相差约 ${Math.round(tension(sim.nL) / 0.0196)} 倍` },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}${f.live ? `<div class="live" id="live-${f.id}"></div>` : ''}</div>`).join('');
+  katexReady.then((k) => { if (!k) return; for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留源码 */ } } });
+}
+function updateLive() { for (const f of FORMULAS) { if (!f.live) continue; const el = $(`live-${f.id}`), txt = f.live(); if (el && el.textContent !== txt) el.textContent = txt; } }
+function buildPrinciple() {
+  $('tab-principle').innerHTML = `
+  <h3>实验目的</h3>
+  <p>探究二力平衡的条件：作用在同一物体上的两个力，满足什么条件时才能互相平衡。</p>
+  <h3>实验器材</h3>
+  <p>小卡片（或小车）、细绳、两个定滑轮、钩码（每个 50 g）、铁架台、剪刀。</p>
+  <h3>实验原理</h3>
+  <p>细绳跨过两个定滑轮，两端各挂钩码，绳的中点系一张小卡片。钩码通过细绳对卡片产生两个拉力，<b>拉力大小等于钩码的重力</b>（F = nmg）。用<b>控制变量法</b>分别改变两个力的大小、方向、作用点和是否共线，观察卡片是否平衡。</p>
+  <h3>操作步骤</h3>
+  <ul>
+    <li>在两支架的滑轮上跨一根细绳，绳的两端分别挂 2 个钩码，绳的中点系一张小卡片，观察卡片是否静止。</li>
+    <li>改变一侧钩码的个数（改变力的大小），观察卡片是否平衡。</li>
+    <li>两侧钩码恢复相同，把小卡片转过一个角度后释放，观察卡片怎样运动（验证是否共线）。</li>
+    <li>用剪刀把小卡片剪成两半，观察两半卡片怎样运动（验证是否同体）。</li>
+  </ul>
+  <h3>注意事项（考试常考）</h3>
+  <ul>
+    <li><b>小卡片要轻</b>：卡片重力远小于拉力，才能忽略卡片重力对实验的影响。</li>
+    <li><b>两个滑轮要在同一高度</b>：保证两个拉力在同一条直线上。</li>
+    <li>细绳要<b>水平</b>（与桌面平行），不能倾斜。</li>
+    <li>改变钩码个数后，要等卡片<b>静止</b>后再读数、记录。</li>
+    <li>扭转卡片时，只能转卡片，<b>不能移动滑轮和细绳</b>。</li>
+    <li>实验用<b>控制变量法</b>：每次只改变一个条件。</li>
+    <li>若用小车代替卡片，桌面要光滑（减小摩擦力对实验的影响）。</li>
+  </ul>
+  <h3>考点链接</h3>
+  <ul>
+    <li>二力平衡的四个条件：<b>同体、等大、反向、共线</b>。</li>
+    <li>卡片静止时，两个拉力是一对平衡力；卡片运动时不是。</li>
+    <li>剪开卡片后两半各自运动 → 两个力必须作用在同一物体上。</li>
+    <li>扭转卡片后卡片会转回 → 两个力必须作用在同一直线上。</li>
+    <li>平衡力与相互作用力的区别：平衡力作用在同一物体上，相互作用力作用在两个物体上。</li>
+  </ul>
+  <h3>模型假设</h3>
+  <ul>
+    <li>滑轮光滑、细绳不可伸长，绳的拉力处处相等。</li>
+    <li>卡片质量 2 g，重力忽略；钩码每个 50 g。</li>
+  </ul>`;
+}
+
+/* ============================================================
+ * 5. 交互与主循环
+ * ============================================================ */
+const CAMS = {
+  oblique: { p: [0.46, 0.56, 1.22], t: [0.0, 0.24, 0.0] },
+  front: { p: [0.0, 0.26, 1.28], t: [0.0, 0.24, 0.0] },
+  top: { p: [0.0, 1.15, 0.22], t: [0.0, 0.15, 0.0] },
+  card: { p: [0.12, 0.46, 0.42], t: [0.0, 0.31, 0.0] },
+  full: { p: [0.40, 0.66, 1.45], t: [0.0, 0.22, 0.0] },
+};
+let camAnim = null;
+function camPose(name) {
+  const c = CAMS[name] || CAMS.oblique, q = new THREE.Vector3(...c.t), p = new THREE.Vector3(...c.p);
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);
+  return { p, q };
+}
+function setCam(name) {
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+function stepNow() {
+  const d = sim.done;
+  if (!d.s1) return 1;
+  if (!d.s2) return 2;
+  if (!d.s3) return 3;
+  if (!d.s4) return 4;
+  return 5;
+}
+const STEP_TXT = {
+  1: () => `<b>第 1 步　组装器材</b>：两个定滑轮等高，细绳跨过滑轮，两端各挂 <b>2 个钩码</b>，绳的中点系小卡片。点右侧按钮释放卡片，观察它是否静止。`,
+  2: () => `<b>第 2 步　改变力的大小</b>：把右侧钩码加到 <b>3 个</b>（左侧仍是 2 个），点右侧按钮释放卡片，观察卡片向哪边运动。`,
+  3: () => `<b>第 3 步　验证是否共线</b>：两侧钩码恢复相同，把卡片<b>扭转 30°</b>后释放，观察卡片怎样运动。`,
+  4: () => `<b>第 4 步　验证是否同体</b>：用剪刀把卡片<b>剪成两半</b>，观察两半卡片怎样运动。`,
+  5: () => `<b>第 5 步　得出结论</b>：在"数据"页查看实验记录和结论。二力平衡的条件是<b>同体、等大、反向、共线</b>。`,
+};
+const STEP_BTN = { 1: () => '释放卡片', 2: () => '右侧加到 3 个并释放', 3: () => '扭转 30° 并释放', 4: () => '剪开卡片', 5: () => '查看结论' };
+let stepShown = -1;
+function syncSteps() {
+  if (sim.mode !== 'basic') {
+    setText('guide-num', '★');
+    setHTML('guide-txt', `<b>自由操作</b>：自由改变左右钩码个数、卡片扭转角、是否剪开，点"释放卡片"观察现象，随时点"记录数据"。`);
+    setText('guide-go', sim.held ? '释放卡片' : '重新扶住');
+    $('guide-go').disabled = false;
+    $('guide-bar').style.width = '0%'; setText('guide-pct', '0%');
+    return;
+  }
+  const s = stepNow();
+  setText('guide-num', String(s));
+  setHTML('guide-txt', STEP_TXT[s]());
+  setText('guide-go', STEP_BTN[s]());
+  $('guide-go').disabled = false;
+  const pct = s === 1 ? 0 : s === 2 ? 20 : s === 3 ? 40 : s === 4 ? 60 : 100;
+  $('guide-bar').style.width = pct + '%'; setText('guide-pct', pct + '%');
+  if (s === stepShown) return;
+  stepShown = s;
+  document.querySelectorAll('#steps li').forEach((li) => { const k = +li.dataset.step; li.classList.toggle('active', k === s); li.classList.toggle('done', k < s); });
+}
+function release() { sim.held = false; sim.v = 0; sim.omega = 0; sim.hx = [0, 0]; sim.hv = [0, 0]; clickSound(700); }
+function doStep() {
+  ensureAudio();
+  if (sim.mode !== 'basic') { sim.held = !sim.held; if (sim.held) { sim.x = 0; sim.theta = 0; } clickSound(700); syncScene(); syncUI(); return; }
+  const s = stepNow();
+  if (s === 1) { sim.nL = 2; sim.nR = 2; sim.theta = 0; sim.cut = false; sim.x = 0; release(); sim.done.s1 = 1; sim.lastNote = '两侧各 2 个钩码，卡片静止——两个拉力平衡。'; }
+  else if (s === 2) { sim.nL = 2; sim.nR = 3; sim.theta = 0; sim.cut = false; sim.x = 0; release(); sim.done.s2 = 1; sim.lastNote = '右侧 3 个钩码，F₂ > F₁，卡片向右加速运动——不平衡。'; }
+  else if (s === 3) { sim.nL = 2; sim.nR = 2; sim.cut = false; sim.x = 0; sim.theta = 30; release(); sim.done.s3 = 1; sim.lastNote = '卡片扭转 30°，两个拉力不在同一直线上，卡片转动直到共线。'; }
+  else if (s === 4) { sim.nL = 2; sim.nR = 2; sim.theta = 0; sim.x = 0; sim.cut = true; release(); sim.done.s4 = 1; sim.lastNote = '卡片剪成两半，两半各自被拉向滑轮——不同体，不平衡。'; }
+  else { openTab('data'); return; }
+  $('p-l').value = String(sim.nL); $('p-r').value = String(sim.nR); $('p-th').value = String(Math.round(sim.theta)); $('p-cut').value = sim.cut ? '1' : '0';
+  $('btn-play').textContent = sim.held ? '释放卡片' : '扶住卡片';
+  syncScene(); syncUI();
+}
+function syncUI() {
+  setText('p-l-out', sim.nL + ' 个'); setText('p-r-out', sim.nR + ' 个');
+  setText('p-th-out', Math.round(Math.abs(sim.theta)) + '°');
+  const st = stateText();
+  setHTML('derive', `左侧拉力 F₁ = ${sim.nL} × 0.49 = <b>${f2(tension(sim.nL))} N</b>（向左）<br>` +
+    `右侧拉力 F₂ = ${sim.nR} × 0.49 = <b>${f2(tension(sim.nR))} N</b>（向右）<br>` +
+    `合力 F合 = <b>${f2(netForce())} N</b>　卡片扭转 <b>${Math.round(Math.abs(sim.theta))}°</b><br>` +
+    `卡片状态：<b>${st}</b>${balanced() ? '（二力平衡）' : ''}` +
+    (sim.lastNote ? `<div style="color:#b45309;margin-top:4px">${sim.lastNote}</div>` : ''));
+  setHTML('foot-note', `${sim.held ? '卡片被手扶住' : '卡片已释放'}　${sim.cut ? '卡片已剪开' : '卡片完整'}　${balanced() ? '<b>二力平衡</b>' : '不平衡'}`);
+  const ph = sim.cut ? '现象：卡片被剪成两半，<b>两半各自被拉向滑轮</b>——两个力作用在不同物体上，不能平衡（说明必须<b>同体</b>）'
+    : sim.held ? '现象：卡片被手扶住，点"释放卡片"观察'
+    : Math.abs(sim.theta) > 0.5 ? `现象：两个拉力<b>不在同一直线</b>上，卡片在力矩作用下<b>转动</b>，直到两力共线才静止（说明必须<b>共线</b>）`
+    : sim.nL !== sim.nR ? `现象：F₁ = ${f2(tension(sim.nL))} N，F₂ = ${f2(tension(sim.nR))} N，<b>两个拉力不等大</b>，卡片向${sim.nL > sim.nR ? '左' : '右'}加速运动（说明必须<b>等大</b>）`
+    : Math.abs(sim.x) > 1e-4 ? '现象：卡片正在运动，尚未静止'
+    : `现象：F₁ = F₂ = <b>${f2(tension(sim.nL))} N</b>，方向相反、在同一直线上、作用在同一卡片上，卡片<b>静止</b>——二力平衡`;
+  setHTML('phenom', ph);
+  syncSteps();
+}
+function updateHud() {
+  setText('hud-f1', f2(tension(sim.nL)) + ' N'); setText('hud-f2', f2(tension(sim.nR)) + ' N');
+  setText('hud-net', f2(netForce()) + ' N'); setText('hud-st', stateText());
+  setText('hud-th', Math.round(Math.abs(sim.theta)) + '°'); setText('hud-rows', sim.rows.length + ' 组');
+}
+function refresh() { syncScene(); syncUI(); sim.tableDirty = true; }
+
+$('p-l').addEventListener('input', (e) => { sim.nL = +e.target.value; sim.x = 0; sim.v = 0; refresh(); });
+$('p-r').addEventListener('input', (e) => { sim.nR = +e.target.value; sim.x = 0; sim.v = 0; refresh(); });
+$('p-th').addEventListener('input', (e) => { sim.theta = +e.target.value; sim.omega = 0; refresh(); });
+$('p-cut').addEventListener('change', (e) => { sim.cut = e.target.value === '1'; sim.x = 0; sim.hx = [0, 0]; sim.hv = [0, 0]; refresh(); });
+$('p-arrow').addEventListener('change', (e) => { sim.arrows = e.target.checked; refresh(); });
+$('p-lab').addEventListener('change', (e) => { sim.labels = e.target.checked; });
+document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => {
+  sim.mode = b.dataset.mode; sim.rows = []; sim.done = {}; sim.nL = 2; sim.nR = 2; sim.theta = 0; sim.cut = false; sim.x = 0; sim.held = true; sim.hx = [0, 0]; sim.hv = [0, 0];
+  document.querySelectorAll('#modes button').forEach((x) => x.classList.toggle('active', x === b));
+  $('p-l').value = '2'; $('p-r').value = '2'; $('p-th').value = '0'; $('p-cut').value = '0'; $('btn-play').textContent = '释放卡片';
+  sim.lastNote = sim.mode === 'basic' ? '基础探究：按引导步骤操作。' : '自由操作：自由改变条件，观察现象。';
+  refresh();
+}));
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+$('btn-sound').addEventListener('click', () => { sound.on = !sound.on; $('btn-sound').classList.toggle('on', sound.on); });
+$('guide-go').addEventListener('click', doStep);
+$('btn-play').addEventListener('click', () => {
+  ensureAudio();
+  if (sim.held) { release(); sim.lastNote = '卡片已释放。'; } else { sim.held = true; sim.x = 0; sim.v = 0; sim.theta = 0; sim.omega = 0; sim.hx = [0, 0]; sim.hv = [0, 0]; clickSound(520); sim.lastNote = '卡片已扶住，回到初始位置。'; }
+  $('btn-play').textContent = sim.held ? '释放卡片' : '扶住卡片';
+  refresh();
+});
+$('btn-reset').addEventListener('click', () => { sim.rows = []; sim.done = {}; sim.nL = 2; sim.nR = 2; sim.theta = 0; sim.cut = false; sim.x = 0; sim.v = 0; sim.held = true; sim.hx = [0, 0]; sim.hv = [0, 0]; $('p-l').value = '2'; $('p-r').value = '2'; $('p-th').value = '0'; $('p-cut').value = '0'; $('btn-play').textContent = '释放卡片'; sim.lastNote = '已重置。'; refresh(); });
+$('btn-rec').addEventListener('click', () => { ensureAudio(); recordRow(); });
+$('btn-cut').addEventListener('click', () => { ensureAudio(); sim.cut = !sim.cut; sim.x = 0; sim.hx = [0, 0]; sim.hv = [0, 0]; $('p-cut').value = sim.cut ? '1' : '0'; clickSound(sim.cut ? 1200 : 700); sim.lastNote = sim.cut ? '卡片已剪成两半。' : '卡片已恢复完整。'; refresh(); });
+$('btn-clear').addEventListener('click', () => { ensureAudio(); sim.rows = []; sim.lastNote = '数据已清空。'; sim.tableDirty = true; syncUI(); });
+$('btn-csv').addEventListener('click', () => {
+  if (!sim.rows.length) return;
+  const lines = ['# 探究二力平衡的条件', '次数,实验,左钩码/个,右钩码/个,F1/N,F2/N,卡片状态'];
+  sim.rows.forEach((r, i) => lines.push(`${i + 1},${r.tag || ''},${r.nL},${r.nR},${f2(r.F1)},${f2(r.F2)},${r.st}`));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = '二力平衡实验数据.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+function openTab(name) {
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x.dataset.tab === name));
+  for (const n of ['plot', 'data', 'formula', 'principle']) $(`tab-${n}`).hidden = n !== name;
+  if (name === 'plot') { drawSchematic(); drawFF(); }
+}
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) openTab(b.dataset.tab); });
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.code === 'Space') { e.preventDefault(); $('btn-play').click(); }
+  else if (e.key === 'r' || e.key === 'R') { $('btn-reset').click(); }
+});
+// —— 3D 部件名称标签 ——
+const labels = [];
+function addLabel(text, x, y, z) { const el = document.createElement('div'); el.className = 'lab3d'; el.textContent = text; $('stage').appendChild(el); labels.push({ el, p: new THREE.Vector3(x, y, z) }); }
+function buildLabels() {
+  addLabel('定滑轮', -PX, PY + 0.055, 0); addLabel('定滑轮', PX, PY + 0.055, 0);
+  addLabel('小卡片', 0, PY + 0.085, 0);
+  addLabel('铁架台', -(PX + 0.075), 0.44, -0.05); addLabel('铁架台', PX + 0.075, 0.44, -0.05);
+  addLabel('钩码', -(PX + PR) - 0.05, 0.10, 0); addLabel('钩码', PX + PR + 0.05, 0.10, 0);
+}
+const _v = new THREE.Vector3();
+function syncLabels() {
+  const show = sim.labels, r = canvas.getBoundingClientRect(), st = $('stage').getBoundingClientRect();
+  for (const L of labels) {
+    if (!show) { L.el.style.display = 'none'; continue; }
+    _v.copy(L.p).project(camera);
+    if (_v.z > 1 || _v.z < -1) { L.el.style.display = 'none'; continue; }
+    L.el.style.display = 'block';
+    L.el.style.left = ((_v.x + 1) / 2 * r.width + r.left - st.left) + 'px';
+    L.el.style.top = ((1 - _v.y) / 2 * r.height + r.top - st.top) + 'px';
+  }
+}
+// —— 面板显隐 / 演示模式 ——
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true];
+$('btn-left').addEventListener('click', () => setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')));
+$('btn-right').addEventListener('click', () => setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')));
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+if (window.innerWidth < 860) setPanels(false, false); else if (window.innerWidth < 1180) setPanels(true, false);
+
+// —— 主循环 ——
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, physAcc = 0, plotKey = '';
+function stepPhysics(dtReal) {                       // 固定步长积分：帧率低时运动仍然真实流畅
+  physAcc += dtReal;
+  const h = 1 / 240;
+  let n = 0;
+  while (physAcc >= h && n < 120) { tickPhysics(h); physAcc -= h; n++; }
+  if (n >= 120) physAcc = 0;
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000); last = now;
+  if (!sim.held) { stepPhysics(Math.min(0.1, dtRaw)); syncScene(); }
+  updateHud(); syncUI(); updateLive();
+  // 2D 图像只在状态变化时重绘，避免每帧占用 CPU 造成卡顿
+  const key = `${sim.x.toFixed(4)}|${sim.theta.toFixed(2)}|${sim.nL}|${sim.nR}|${sim.cut}|${sim.held}|${sim.rows.length}|${sim.arrows}|${sim.hx[0].toFixed(3)}|${sim.hx[1].toFixed(3)}`;
+  if (key !== plotKey) { plotKey = key; if (!$('tab-plot').hidden) { drawSchematic(); drawFF(); } }
+  if (sim.tableDirty) { sim.tableDirty = false; renderData(); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  syncLabels();
+  mirrorClock += dtRaw;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize(); perfWarm = 1.5; perfSlow = 0;
+  }
+}
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3);
+  document.documentElement.dataset.lab = JSON.stringify({
+    mode: sim.mode, nL: sim.nL, nR: sim.nR, theta: r3(sim.theta), x: r3(sim.x), cut: sim.cut, held: sim.held,
+    F1: r3(tension(sim.nL)), F2: r3(tension(sim.nR)), st: stateText(), balanced: balanced(),
+    rows: sim.rows.length, step: stepNow(), errs: window.__errs.length, cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect),
+    buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight], frames: frameNo, now: Math.round(performance.now()), quality: qLevel,
+  });
+}
+function bootPose() { resize(); const { p, q } = camPose('oblique'); camera.position.copy(p); controls.target.copy(q); }
+buildMaterials(); buildRoom(); buildDevice(); buildLabels();
+buildFormulas(); buildPrinciple();
+syncScene(); syncUI(); renderData(); drawSchematic(); drawFF();
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+updateHud(); updateLive();
+requestAnimationFrame(frame);
+window.__lab = { sim, rig, camera, controls, renderer, scene, THREE, tension, accel, syncScene, stateText, balanced };
+</script>
+</body>
+</html>

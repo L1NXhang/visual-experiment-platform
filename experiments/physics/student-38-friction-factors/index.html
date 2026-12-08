@@ -1,0 +1,1131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探究影响滑动摩擦力大小的因素 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cpath d='M4 15h16M6 15v-4h8v4' stroke='%23fff' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;grid-template-columns:312px minmax(0,1fr) 372px;grid-template-rows:56px minmax(0,1fr) 72px;position:fixed;inset:0;overflow:hidden;container-type:inline-size;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 372px}
+#app.no-right{grid-template-columns:312px minmax(0,1fr) 0}
+#app.boot{transition:none}
+#app.no-left #left,#app.no-right #right{display:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.badge.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{border-right:1px solid var(--line)}
+#right{border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{margin-bottom:11px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row .lim{font-size:11.5px;color:#b45309;margin-top:1px}
+.row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:10px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;max-width:100%;min-width:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.derive{font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:9px;padding:8px 10px;line-height:1.6;font-variant-numeric:tabular-nums}
+.derive b{color:var(--accent)}
+.ops{display:flex;gap:8px;flex-wrap:wrap}
+.ops button{flex:1 1 auto;border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;font-size:13px;font-weight:600;color:#334155}
+.ops button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.ops button:disabled{opacity:.45;cursor:not-allowed}
+#steps{list-style:none;margin:0;padding:0;font-size:12.5px}
+#steps li{padding:6px 8px;border-radius:8px;margin-bottom:4px;color:#64748b;background:#f8fafc}
+#steps li.done{color:#047857;background:#ecfdf5}
+#steps li.cur{color:#0f172a;background:var(--accent-soft);border:1px solid #b7cdf9}
+#steps li b{display:flex;align-items:center;gap:7px;font-weight:600}
+#steps li b i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e2e8f0;color:#475569;font-size:11.5px;flex:0 0 auto}
+#steps li.cur b i{background:var(--accent);color:#fff}
+#steps li.done b i{background:#10b981;color:#fff}
+#steps li span{display:block;margin:3px 0 0 27px;font-size:12px;line-height:1.45}
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#topbar{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;z-index:3;pointer-events:none}
+#topbar>*{pointer-events:auto}
+#mode-tip{flex:1 1 240px;min-width:0;max-width:760px;background:#0f172acc;color:#fff;font-size:13px;padding:7px 14px;border-radius:14px;text-align:center;line-height:1.45}
+#op-tip{position:absolute;right:12px;bottom:76px;font-size:12px;color:#334155;background:#ffffffcc;border-radius:9px;padding:5px 9px;z-index:2;max-width:260px;line-height:1.45}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 84px;min-width:80px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px;overflow:hidden}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:520px){#hud .cell{flex:1 1 62px;min-width:60px;padding:0 5px}#hud .cell b{font-size:12.5px}#hud .cell span{font-size:10px}}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 13px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12.5px;color:#475569}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 4px;border-bottom:1px solid #eef2f6;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+.empty{color:var(--muted);font-size:12.5px;padding:16px 4px;text-align:center}
+.note{font-size:12px;color:#475569;margin:8px 0 0;line-height:1.55}
+.note b{color:#0f172a}
+#view{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px}
+#fx{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#475569;margin:8px 0 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.principle h3{font-size:13.5px;margin:12px 0 4px}
+.principle h3:first-child{margin-top:0}
+.principle p,.principle li{font-size:12.5px;color:#334155;margin:4px 0}
+.principle ul{margin:4px 0;padding-left:18px}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;min-width:118px}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;color:#334155}
+.ibtn:disabled{opacity:.45;cursor:not-allowed}
+.timeline{flex:1;min-width:120px}
+.tl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.speed{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+@container (max-width:1040px){.badge{display:none}}
+@container (max-width:900px){.ghost{padding:6px 9px;font-size:12.5px}.brand h1{font-size:15px}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+<!-- vep-lab-theme:start -->
+<script>
+(function () {
+  try {
+    var off = new URLSearchParams(location.search).get("theme") === "off";
+    document.documentElement.setAttribute("data-vep-theme", off ? "off" : "on");
+    document.documentElement.setAttribute("data-vep-embedded", window.self !== window.top ? "on" : "off");
+  } catch (error) {
+    document.documentElement.setAttribute("data-vep-theme", "on");
+  }
+})();
+</script>
+<link id="vep-lab-theme" rel="stylesheet" href="../../../assets/lab-theme.css?v=20261208f">
+<link id="vep-light-theme" rel="stylesheet" href="../../../assets/light-theme.css?v=20261208f">
+<script id="vep-lab-theme-js" src="../../../assets/lab-theme.js?v=20261208f" defer></script>
+<!-- vep-lab-theme:end -->
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>探究影响滑动摩擦力大小的因素</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../index.html#/physics/general" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">公式面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验步骤（照着做）</h2>
+      <ol id="steps"></ol>
+      <div class="ops" style="margin-top:8px">
+        <button id="btn-demo" class="primary">自动演示</button>
+        <button id="btn-restart">重新开始</button>
+      </div>
+    </section>
+    <section>
+      <h2>实验模式</h2>
+      <div class="chips" id="modes">
+        <button data-mode="basic" class="active">基础实验</button><button data-mode="normal">压力</button><button data-mode="surface">接触面</button><button data-mode="area">接触面积</button><button data-mode="speed">运动速度</button>
+      </div>
+      <div class="row" style="margin-top:10px"><div class="derive" id="derive"></div></div>
+    </section>
+    <section>
+      <h2>实验参数（控制变量）</h2>
+      <div class="row2"><label for="p-surf">接触面</label>
+        <select id="p-surf"><option value="wood" selected>木板（较光滑）</option><option value="cotton">棉布</option><option value="towel">毛巾（较粗糙）</option><option value="sand">砂纸（最粗糙）</option></select></div>
+      <div class="row"><div class="top"><label for="p-w">木块上的砝码个数</label><output id="p-w-out">0 个</output></div>
+        <input type="range" id="p-w" min="0" max="3" step="1" value="0"><div class="lim">每个砝码 50 g，加砝码增大压力</div></div>
+      <div class="row2"><label for="p-orient">木块放置方式（接触面积）</label>
+        <select id="p-orient"><option value="flat" selected>平放（50 cm²）</option><option value="side">侧放（30 cm²）</option><option value="up">竖放（15 cm²）</option></select></div>
+      <div class="row"><div class="top"><label for="p-v">匀速拉动速度</label><output id="p-v-out">10 cm/s</output></div>
+        <input type="range" id="p-v" min="2" max="20" step="1" value="10"></div>
+      <label class="chk"><input type="checkbox" id="p-ideal">理想读数（关闭估读误差）</label>
+    </section>
+    <section>
+      <h2>操作</h2>
+      <div class="ops">
+        <button id="btn-pull" class="primary">匀速拉动</button>
+        <button id="btn-rec">记录数据</button>
+        <button id="btn-reset2">木块归位</button>
+        <button id="btn-clear">清空数据</button>
+      </div>
+      <div class="lim" style="margin-top:6px">"匀速拉动"会自动以恒定速度拉测力计；也可以直接拖动 3D 里的拉环手动拉（很难拉匀速）</div>
+    </section>
+    <section>
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="show-force" checked>受力分析箭头</label>
+      <label class="chk"><input type="checkbox" id="show-lab" checked>仪器名称与读数标注</label>
+      <label class="chk"><input type="checkbox" id="show-spring" checked>弹簧（显示伸长）</label>
+    </section>
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="top">俯视</button><button data-cam="scale">测力计特写</button><button data-cam="block">木块特写</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="topbar"><div id="mode-tip">用弹簧测力计水平匀速拉动木块，待示数稳定后读数</div></div>
+    <div id="op-tip">拖动测力计的拉环可以手动拉木块；左键拖动旋转视角，滚轮缩放</div>
+    <div id="hud">
+      <div class="cell"><span>测力计示数 F</span><b id="hud-F">0.00 N</b></div>
+      <div class="cell"><span>摩擦力 f</span><b id="hud-f">0.00 N</b></div>
+      <div class="cell"><span>压力 N</span><b id="hud-N">1.96 N</b></div>
+      <div class="cell"><span>木块状态</span><b id="hud-state">静止</b></div>
+      <div class="cell"><span>木块速度</span><b id="hud-v">0.0 cm/s</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="view" class="active">测力计</button><button data-tab="formula">公式</button><button data-tab="data">数据</button><button data-tab="graph">图像</button><button data-tab="principle">原理</button></div>
+    <div class="tab" id="tab-view">
+      <canvas id="view" width="680" height="420"></canvas>
+      <div class="note" id="view-note"></div>
+    </div>
+    <div class="tab" id="tab-formula" hidden></div>
+    <div class="tab" id="tab-data" hidden>
+      <div class="data-head"><span id="data-title">实验数据</span><button class="mini" id="btn-csv">导出 CSV</button></div>
+      <div id="data-body"></div>
+    </div>
+    <div class="tab" id="tab-graph" hidden>
+      <div class="data-head"><span>摩擦力-压力图像</span><label class="chk" style="padding:0"><input type="checkbox" id="fx-fit" checked>拟合直线</label></div>
+      <canvas id="fx" width="680" height="520"></canvas>
+      <div class="legend" id="fx-legend"></div>
+      <div class="note" id="fx-note"></div>
+    </div>
+    <div class="tab principle" id="tab-principle" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">匀速拉动</button>
+    <button id="btn-rec2" class="ibtn">记录</button>
+    <button id="btn-reset" class="ibtn" title="木块归位 (R)">归位</button>
+    <div class="timeline">
+      <input type="range" id="time" min="0" max="100" step="0.5" value="0" aria-label="拉环位置">
+      <div class="tl"><span>拉环位置 <b id="t-now">0.0</b> cm</span><span>手动拉：拖滑块或 3D 拉环</span></div>
+    </div>
+    <label class="speed">速度
+      <select id="speed"><option value="0.02">2 cm/s</option><option value="0.05">5 cm/s</option><option value="0.10" selected>10 cm/s</option><option value="0.15">15 cm/s</option><option value="0.20">20 cm/s</option></select>
+    </label>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () {
+    var el = document.getElementById('fatal');
+    if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; }
+  };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const f2 = (v) => v.toFixed(2);
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+function makeRng(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function gauss(rng) { const u = Math.max(1e-12, rng()), v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) {
+  fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。');
+  const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err');
+  throw new Error('WebGL2 unavailable');
+}
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe8edf3);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 0.15;
+controls.maxDistance = 4;
+
+const key = new THREE.DirectionalLight(0xffffff, 1.9);
+key.position.set(0.7, 2.2, 1.5);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -1.0, right: 1.0, top: 1.0, bottom: -1.0, near: 0.5, far: 8 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+scene.add(key);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+/* ============================================================
+ * 2. 物理模型：弹簧测力计拉木块
+ *    静止时 静摩擦力 = 拉力（直到最大静摩擦力 μs·N）
+ *    滑动时 滑动摩擦力 f = μ·N，方向与相对运动相反；a = (F − f)/m
+ *    匀速拉动时 F = f（二力平衡），此时测力计示数就是滑动摩擦力
+ * ============================================================ */
+const G = 9.8;
+const SURF = {
+  wood: { name: '木板', mu: 0.30, mus: 0.38 },
+  cotton: { name: '棉布', mu: 0.42, mus: 0.52 },
+  towel: { name: '毛巾', mu: 0.55, mus: 0.68 },
+  sand: { name: '砂纸', mu: 0.75, mus: 0.92 },
+};
+const ORIENT = {
+  flat: { name: '平放', area: 50, dims: [0.10, 0.03, 0.05] },
+  side: { name: '侧放', area: 30, dims: [0.10, 0.05, 0.03] },
+  up: { name: '竖放', area: 15, dims: [0.03, 0.05, 0.10] },
+};
+const M_BLOCK = 0.20, M_W = 0.05;          // 木块、砝码质量 kg
+const K_SPRING = 100;                      // 测力计弹簧劲度系数 N/m
+const C_DAMP = 6;                          // 测力计弹簧内阻尼 N·s/m（真实测力计有阻尼，木块才能平稳跟随）
+const L_NAT = 0.30;                        // 测力计挂钩到拉环的自然长度 m
+const HOOK = 0.12;                         // 木块中心到前端挂钩的距离 m
+const X_START = 0.16, X_END = 0.52;        // 木块在木板上的起止位置 m
+const BOARD_X0 = 0.06, BOARD_X1 = 0.62;    // 木板两端
+const SIGMA_READ = 0.03;                   // 测力计估读误差 N
+
+const sim = {
+  mode: 'basic', surf: 'wood', nW: 0, orient: 'flat', vPull: 0.10, ideal: false, timeScale: 1,
+  xBlock: X_START, vBlock: 0, xRing: X_START + HOOK + L_NAT, F: 0, f: 0, N: M_BLOCK * G,
+  moving: false, auto: false, reached: false, vRing: 0, rows: [], tableDirty: true, seed: 20261206,
+};
+const show = { force: true, lab: true, spring: true };
+
+const massOf = () => M_BLOCK + sim.nW * M_W;
+const normalOf = () => massOf() * G;
+const muOf = () => SURF[sim.surf].mu;
+const fSlideOf = () => muOf() * normalOf();
+const fMaxOf = () => SURF[sim.surf].mus * normalOf();
+const ringMin = () => sim.xBlock + HOOK + L_NAT;
+
+function stepPhysics(dt) {
+  let remain = dt;
+  while (remain > 1e-9) {
+    const h = Math.min(0.002, remain); remain -= h;
+    const ext = clamp(sim.xRing - (sim.xBlock + HOOK) - L_NAT, 0, 0.08);   // 弹簧伸长量
+    const F = Math.max(0, K_SPRING * ext + C_DAMP * (sim.vRing - sim.vBlock));   // 弹簧弹力 + 内阻尼（伸长速率 = 拉环速度 − 木块速度）
+    const N = normalOf(), fmax = fMaxOf(), fs = fSlideOf();
+    if (Math.abs(sim.vBlock) < 1e-5 && F <= fmax) {                          // 静止：静摩擦力与拉力平衡
+      sim.vBlock = 0; sim.f = F; sim.moving = false;
+    } else {                                                                 // 滑动：滑动摩擦力恒定
+      sim.f = fs * (sim.vBlock >= 0 ? 1 : -1);
+      const a = (F - sim.f) / massOf();
+      sim.vBlock += a * h; sim.xBlock += sim.vBlock * h; sim.moving = true;
+    }
+    sim.F = F; sim.N = N;
+    if (sim.xBlock >= X_END) { sim.xBlock = X_END; sim.vBlock = 0; sim.auto = false; sim.moving = false; sim.reached = true; }
+    if (sim.xBlock < X_START) { sim.xBlock = X_START; sim.vBlock = Math.max(0, sim.vBlock); }
+  }
+}
+function resetBlock(anim) {
+  if (anim && Math.abs(sim.xBlock - X_START) > 0.005) {            // 平滑滑回起点，而不是瞬移
+    resetAnim = { from: sim.xBlock, t: 0, dur: 0.4 };
+    sim.auto = false; sim.vBlock = 0; sim.moving = false; sim.reached = false;
+    return;
+  }
+  resetAnim = null;
+  sim.xBlock = X_START; sim.vBlock = 0; sim.xRing = ringMin(); sim.auto = false; sim.moving = false; sim.reached = false;
+  sim.F = 0; sim.f = 0; sim.N = normalOf();
+}
+let resetAnim = null;
+function readForce() {                   // 测力计读数：分度值 0.2 N，估读到 0.1 N
+  if (sim.ideal) return Math.round(sim.F * 100) / 100;
+  const rng = makeRng(sim.seed ^ Math.round(sim.xRing * 2000));
+  return Math.round((sim.F + SIGMA_READ * gauss(rng)) * 100) / 100;
+}
+const isSteady = () => sim.moving && Math.abs(sim.vBlock) > 0.015 && Math.abs(sim.F - sim.f) < 0.05 && Math.abs(sim.vBlock - sim.vRing) < 0.015;   // 木块与拉环同速 = 匀速直线运动
+function recordRow() {
+  if (!isSteady()) { flashTip('示数还不稳定：要让木块做匀速直线运动（点"匀速拉动"），待示数稳定后再记录'); return; }
+  const last = sim.rows[sim.rows.length - 1];
+  const N = normalOf(), area = ORIENT[sim.orient].area;
+  if (last && last.surf === sim.surf && last.nW === sim.nW && last.orient === sim.orient && Math.abs(last.v - Math.abs(sim.vBlock)) < 0.004) { flashTip('这组条件已经记录过了，换一个条件再记录'); return; }
+  const F = readForce();
+  sim.rows.push({ n: sim.rows.length + 1, N, surf: sim.surf, surfName: SURF[sim.surf].name, nW: sim.nW, orient: sim.orient, area, v: Math.abs(sim.vBlock), F, f: F });
+  sim.tableDirty = true;
+  flashTip(`已记录：压力 ${N.toFixed(2)} N，${SURF[sim.surf].name}，${ORIENT[sim.orient].name}，示数 ${F.toFixed(2)} N`);
+}
+/* ============================================================
+ * 3. 场景搭建：长木板（可换接触面）、木块与砝码、弹簧测力计、受力箭头
+ * ============================================================ */
+const mat = {};
+const rig = { labels: {}, arrows: {}, weights: [] };
+const BOARD_T = 0.02;                      // 木板厚度
+const BLOCK_Y = BOARD_T;                   // 木块底面高度
+
+function buildMaterials() {
+  const wood = (seed, rgb) => canvasTexture(1024, 512, (g, W, H) => {
+    const rng = makeRng(seed);
+    g.fillStyle = `rgb(${rgb})`; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 110; i++) {
+      const y = rng() * H, a = 0.04 + rng() * 0.1;
+      g.strokeStyle = `rgba(${(rgb[0] * 0.55) | 0},${(rgb[1] * 0.48) | 0},${(rgb[2] * 0.42) | 0},${a})`;
+      g.lineWidth = 0.6 + rng() * 2.4;
+      g.beginPath(); g.moveTo(0, y);
+      let yy = y;
+      for (let x = 0; x <= W; x += 32) { yy += (rng() - 0.5) * 5; g.lineTo(x, yy); }
+      g.stroke();
+    }
+  });
+  mat.table = new THREE.MeshPhysicalMaterial({ map: wood(151, [152, 114, 76]), roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.4 });
+  mat.iron = new THREE.MeshStandardMaterial({ color: 0x2f333a, roughness: 0.42, metalness: 0.7 });
+  mat.steel = new THREE.MeshStandardMaterial({ color: 0xd8dde3, roughness: 0.25, metalness: 1 });
+  mat.brass = new THREE.MeshStandardMaterial({ color: 0xb8860b, roughness: 0.35, metalness: 0.9 });
+  mat.block = new THREE.MeshStandardMaterial({ map: wood(177, [104, 66, 38]), roughness: 0.62 });   // 深胡桃色，与浅色木板明显区分
+  mat.wall = new THREE.MeshStandardMaterial({ color: 0xcdd5de, roughness: 0.95 });
+  mat.floor = new THREE.MeshStandardMaterial({ color: 0xd8dee6, roughness: 0.92 });
+  mat.red = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
+  mat.string = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.9 });
+  // 四种接触面
+  const surfTex = (kind) => canvasTexture(1024, 256, (g, W, H) => {
+    const rng = makeRng(kind.length * 97 + 3);
+    if (kind === 'wood') {
+      g.fillStyle = '#e9d3a8'; g.fillRect(0, 0, W, H);                       // 浅松木色，与深色木块拉开对比
+      for (let i = 0; i < 90; i++) { const y = rng() * H; g.strokeStyle = `rgba(150,110,60,${0.08 + rng() * 0.12})`; g.lineWidth = 1 + rng() * 3; g.beginPath(); g.moveTo(0, y); let yy = y; for (let x = 0; x <= W; x += 32) { yy += (rng() - 0.5) * 4; g.lineTo(x, yy); } g.stroke(); }
+    } else if (kind === 'cotton') {            // 棉布：细密的经纬线
+      g.fillStyle = '#e6e2d6'; g.fillRect(0, 0, W, H);
+      g.strokeStyle = 'rgba(150,140,120,0.35)'; g.lineWidth = 1;
+      for (let x = 0; x < W; x += 6) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+      for (let y = 0; y < H; y += 6) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    } else if (kind === 'towel') {            // 毛巾：毛绒
+      g.fillStyle = '#7fb2c9'; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 5200; i++) { const x = rng() * W, y = rng() * H, l = 3 + rng() * 6, a = rng() * 6.28; g.strokeStyle = `rgba(${200 + rng() * 50 | 0},${225 + rng() * 30 | 0},240,${0.25 + rng() * 0.35})`; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    } else {                                  // 砂纸：颗粒
+      g.fillStyle = '#8a7a66'; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 9000; i++) { const x = rng() * W, y = rng() * H, r = 0.8 + rng() * 2.2; g.fillStyle = `rgba(${40 + rng() * 90 | 0},${35 + rng() * 80 | 0},${30 + rng() * 70 | 0},${0.35 + rng() * 0.5})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    }
+  });
+  mat.surf = { wood: surfTex('wood'), cotton: surfTex('cotton'), towel: surfTex('towel'), sand: surfTex('sand') };
+  mat.surfMat = new THREE.MeshStandardMaterial({ map: mat.surf.wood, roughness: 0.8 });
+}
+function box(w, h, d, m, shadow = true) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  mesh.castShadow = shadow; mesh.receiveShadow = true;
+  return mesh;
+}
+function cyl(r, h, m, seg = 24, shadow = true, open = false) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg, 1, open), m);
+  mesh.castShadow = shadow; mesh.receiveShadow = true;
+  return mesh;
+}
+function makeLabel(h = 0.02) {
+  const c = document.createElement('canvas'), tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sp.renderOrder = 10; sp.userData = { c, tex, h, text: null };
+  scene.add(sp);
+  return sp;
+}
+function setLabel(sp, text) {
+  const u = sp.userData; if (u.text === text) return; u.text = text;
+  const font = '600 40px "Microsoft YaHei","PingFang SC",sans-serif';
+  let g = u.c.getContext('2d'); g.font = font;
+  const w = Math.ceil(g.measureText(text).width) + 26;
+  u.c.width = w; u.c.height = 58; g = u.c.getContext('2d');
+  g.font = font; g.fillStyle = 'rgba(255,255,255,0.94)';
+  g.beginPath(); g.moveTo(12, 1); g.lineTo(w - 12, 1); g.quadraticCurveTo(w - 1, 1, w - 1, 12); g.lineTo(w - 1, 46); g.quadraticCurveTo(w - 1, 57, w - 12, 57);
+  g.lineTo(12, 57); g.quadraticCurveTo(1, 57, 1, 46); g.lineTo(1, 12); g.quadraticCurveTo(1, 1, 12, 1); g.closePath(); g.fill();
+  g.strokeStyle = '#2563eb'; g.lineWidth = 3; g.stroke();
+  g.fillStyle = '#1d4ed8'; g.textBaseline = 'middle'; g.fillText(text, 13, 30);
+  u.tex.needsUpdate = true;
+  sp.scale.set(u.h * w / 58, u.h, 1);
+}
+function setSeg(mesh, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], len = Math.max(1e-6, Math.hypot(dx, dy, dz));
+  mesh.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+  mesh.scale.set(1, len, 1);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx / len, dy / len, dz / len));
+}
+
+function buildRoom() {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), mat.floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0.4, -0.80, 0); floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.2), mat.wall);
+  wall.position.set(0.4, 0.8, -1.7); wall.receiveShadow = true; scene.add(wall);
+  const top = box(1.10, 0.04, 0.62, mat.table); top.position.set(0.36, -0.02, 0); scene.add(top);
+  for (const [x, z] of [[-0.14, -0.26], [0.86, -0.26], [-0.14, 0.26], [0.86, 0.26]]) {
+    const leg = box(0.045, 0.76, 0.045, mat.iron); leg.position.set(x, -0.42, z); scene.add(leg);
+  }
+}
+
+// 长木板：侧面是木色，顶面是可更换的接触面
+function buildBoard() {
+  const len = BOARD_X1 - BOARD_X0, cx = (BOARD_X0 + BOARD_X1) / 2;
+  const side = new THREE.MeshStandardMaterial({ color: 0xd9b784, roughness: 0.75 });
+  const board = new THREE.Mesh(new THREE.BoxGeometry(len, BOARD_T, 0.14), [side, side, mat.surfMat, side, side, side]);
+  board.position.set(cx, BOARD_T / 2, 0); board.castShadow = true; board.receiveShadow = true; scene.add(board);
+  rig.board = board;
+}
+
+// 木块（三种放置方式）+ 挂钩 + 砝码
+function buildBlock() {
+  rig.block = box(0.10, 0.03, 0.05, mat.block); scene.add(rig.block);
+  rig.hook = new THREE.Mesh(new THREE.TorusGeometry(0.004, 0.0011, 8, 20), mat.steel); scene.add(rig.hook);
+  rig.weights = [];
+  for (let i = 0; i < 3; i++) {
+    const w = cyl(0.013, 0.012, mat.brass, 24); scene.add(w); rig.weights.push(w);
+  }
+}
+
+// 弹簧测力计：外壳（带刻度）+ 指针 + 弹簧 + 拉杆 + 挂钩 + 拉环
+function buildScale() {
+  const g = new THREE.Group(); scene.add(g); rig.scale = g;
+  rig.body = box(0.20, 0.014, 0.046, new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.3 }), true);
+  g.add(rig.body);
+  const tex = canvasTexture(1024, 128, (c, W, H) => {
+    c.fillStyle = '#f8fafc'; c.fillRect(0, 0, W, H);
+    c.strokeStyle = '#0f172a'; c.fillStyle = '#0f172a'; c.font = '34px sans-serif'; c.textAlign = 'center';
+    for (let i = 0; i <= 25; i++) {                       // 0~5 N，每格 0.2 N
+      const x = W * 0.08 + (W * 0.84) * i / 25, long = i % 5 === 0;
+      c.lineWidth = long ? 4 : 2;
+      c.beginPath(); c.moveTo(x, H * 0.5); c.lineTo(x, H * (long ? 0.98 : 0.82)); c.stroke();
+      if (long) c.fillText(String(i / 5), x, H * 0.42);
+    }
+    c.font = '26px sans-serif'; c.textAlign = 'left'; c.fillText('N', W * 0.02, H * 0.42);
+  });
+  rig.face = new THREE.Mesh(new THREE.PlaneGeometry(0.19, 0.04), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5 }));
+  rig.face.rotation.x = -Math.PI / 2; g.add(rig.face);
+  rig.pointer = box(0.003, 0.004, 0.044, mat.red, false); g.add(rig.pointer);
+  rig.rod = cyl(0.0016, 1, mat.steel, 10, false); g.add(rig.rod);
+  rig.spring = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 1, 16, 1, true), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.9, wireframe: true }));
+  g.add(rig.spring);
+  rig.scaleHook = new THREE.Mesh(new THREE.TorusGeometry(0.0045, 0.0012, 8, 20, Math.PI * 1.4), mat.steel); g.add(rig.scaleHook);
+  rig.ring = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0018, 10, 28), mat.steel); rig.ring.rotation.x = Math.PI / 2; g.add(rig.ring);
+  rig.string = cyl(0.0009, 1, mat.string, 8, false); scene.add(rig.string);
+}
+
+// 受力分析箭头：拉力 F、摩擦力 f、支持力 N、重力 G
+function buildArrows() {
+  const mk = (color) => { const a = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.05, color, 0.012, 0.007); scene.add(a); return a; };
+  rig.arrows = { F: mk(0xdc2626), f: mk(0x2563eb), N: mk(0x059669), G: mk(0x7c3aed) };
+  rig.labels = { board: makeLabel(), block: makeLabel(), scale: makeLabel(), w: makeLabel(), F: makeLabel(0.016), f: makeLabel(0.016), N: makeLabel(0.016), G: makeLabel(0.016) };
+}
+
+// —— 每帧：把状态画到场景 ——
+function syncScene() {
+  const d = ORIENT[sim.orient].dims, bx = sim.xBlock, by = BLOCK_Y + d[1] / 2;
+  rig.block.scale.set(d[0] / 0.10, d[1] / 0.03, d[2] / 0.05);
+  rig.block.position.set(bx, by, 0);
+  const hy = BLOCK_Y + 0.015;                                   // 挂钩高度（测力计水平）
+  const xBlockHook = bx + d[0] / 2 + 0.006, xHook = bx + HOOK;
+  rig.hook.position.set(xBlockHook, hy, 0); rig.hook.rotation.y = Math.PI / 2;
+  rig.weights.forEach((w, i) => { w.visible = i < sim.nW; w.position.set(bx, BLOCK_Y + d[1] + 0.006 + i * 0.0125, 0); });
+  // 测力计
+  const xRing = sim.xRing, xBody = xRing - 0.10, xFront = xRing - 0.20;
+  rig.body.position.set(xBody, hy, 0); rig.face.position.set(xBody, hy + 0.0072, 0);
+  const xPtr = xFront + 0.016 + clamp(sim.F / 5, 0, 1) * 0.168;
+  rig.pointer.position.set(xPtr, hy + 0.0085, 0);
+  setSeg(rig.rod, [xHook, hy, 0], [xFront, hy, 0]);
+  const ext = clamp(sim.xRing - xHook - L_NAT, 0, 0.08);
+  rig.spring.visible = show.spring;
+  setSeg(rig.spring, [xFront, hy, 0], [xFront + 0.012 + ext * 1.2, hy, 0]);
+  rig.scaleHook.position.set(xHook, hy, 0); rig.scaleHook.rotation.z = Math.PI / 2;
+  rig.ring.position.set(xRing + 0.011, hy, 0);
+  setSeg(rig.string, [xBlockHook + 0.004, hy, 0], [xHook - 0.004, hy, 0]);
+  // 接触面
+  mat.surfMat.map = mat.surf[sim.surf]; mat.surfMat.needsUpdate = true;
+  // 受力箭头
+  const A = rig.arrows, on = show.force, k = 0.022;              // 1 N → 2.2 cm
+  const setA = (a, dir, val, y) => {
+    a.visible = on && val > 0.02;
+    if (!a.visible) return;
+    a.position.set(bx, y, 0.03);
+    a.setDirection(new THREE.Vector3(dir[0], dir[1], 0));
+    const len = clamp(val * k, 0.012, 0.12);
+    a.setLength(len, Math.min(0.014, len * 0.4), Math.min(0.008, len * 0.25));
+  };
+  setA(A.F, [1, 0], sim.F, by);
+  setA(A.f, [-1, 0], Math.abs(sim.f), by);
+  setA(A.N, [0, 1], sim.N, by);
+  setA(A.G, [0, -1], sim.N, by);
+  // 标注
+  const L = rig.labels, lab = show.lab;
+  L.board.visible = L.block.visible = L.scale.visible = L.w.visible = lab;
+  if (lab) {
+    setLabel(L.board, `长木板（接触面：${SURF[sim.surf].name}）`); L.board.position.set((BOARD_X0 + BOARD_X1) / 2, 0.012, 0.10);
+    setLabel(L.block, `木块 ${ORIENT[sim.orient].name}`); L.block.position.set(bx, BLOCK_Y + d[1] + sim.nW * 0.0125 + 0.045, 0);
+    setLabel(L.scale, `弹簧测力计 ${sim.F.toFixed(2)} N`); L.scale.position.set(xBody, hy + 0.05, 0);
+    setLabel(L.w, sim.nW ? `砝码 ${sim.nW} 个（${(sim.nW * M_W * 1000).toFixed(0)} g）` : '未加砝码'); L.w.visible = lab && sim.nW > 0;
+    L.w.position.set(bx, BLOCK_Y + d[1] + sim.nW * 0.0125 + 0.02, -0.05);
+  }
+  const fo = show.force;
+  L.F.visible = fo && sim.F > 0.05; L.f.visible = fo && Math.abs(sim.f) > 0.05; L.N.visible = fo; L.G.visible = fo;
+  if (L.F.visible) { setLabel(L.F, `F = ${sim.F.toFixed(2)} N`); L.F.position.set(bx + clamp(sim.F * k, 0.012, 0.12) + 0.03, by + 0.02, 0.03); }
+  if (L.f.visible) { setLabel(L.f, `f = ${Math.abs(sim.f).toFixed(2)} N`); L.f.position.set(bx - clamp(Math.abs(sim.f) * k, 0.012, 0.12) - 0.03, by + 0.02, 0.03); }
+  if (L.N.visible) { setLabel(L.N, `N = ${sim.N.toFixed(2)} N`); L.N.position.set(bx - 0.035, by + clamp(sim.N * k, 0.012, 0.12) + 0.02, 0.03); }
+  if (L.G.visible) { setLabel(L.G, `G = ${(massOf() * G).toFixed(2)} N`); L.G.position.set(bx - 0.035, by - clamp(sim.N * k, 0.012, 0.12) - 0.02, 0.03); }
+}
+/* ============================================================
+ * 4. 界面：步骤向导、读数条、参数、公式、原理、测力计视图、数据表、图像
+ * ============================================================ */
+let tipFlash = null, tipFlashAt = 0;
+function flashTip(t) { tipFlash = t; tipFlashAt = performance.now(); }
+const pair = (pred) => {                     // 在记录里找出一对满足条件的行
+  for (let i = 0; i < sim.rows.length; i++) for (let j = i + 1; j < sim.rows.length; j++) {
+    const a = sim.rows[i], b = sim.rows[j];
+    if (pred(a, b) || pred(b, a)) return [a, b];
+  }
+  return null;
+};
+const sameBase = (a, b) => a.surf === b.surf && a.orient === b.orient && Math.abs(a.v - b.v) < 0.004;
+const condNormal = () => pair((a, b) => sameBase(a, b) && a.nW < b.nW);
+const condSurf = () => pair((a, b) => a.nW === b.nW && a.orient === b.orient && Math.abs(a.v - b.v) < 0.004 && SURF[a.surf].mu < SURF[b.surf].mu);
+const condArea = () => pair((a, b) => a.nW === b.nW && a.surf === b.surf && Math.abs(a.v - b.v) < 0.004 && a.area !== b.area);
+const condSpeed = () => pair((a, b) => a.nW === b.nW && a.surf === b.surf && a.orient === b.orient && Math.abs(a.v - b.v) >= 0.004);
+const STEPS = [
+  { t: '检查测力计并调零', d: '使用前检查弹簧测力计指针是否指在零刻度线上（已调好）', done: () => true },
+  { t: '匀速拉动并记录', d: '点"匀速拉动"，木块做匀速直线运动后示数稳定，此时拉力 = 滑动摩擦力，点"记录数据"', done: () => sim.rows.length >= 1 },
+  { t: '改变压力', d: '在木块上加砝码（压力增大），其他条件不变，匀速拉动并记录', done: () => !!condNormal() },
+  { t: '改变接触面', d: '保持压力不变，把接触面换成棉布/毛巾/砂纸，匀速拉动并记录', done: () => !!condSurf() },
+  { t: '改变接触面积', d: '保持压力和接触面不变，把木块侧放或竖放，匀速拉动并记录', done: () => !!condArea() },
+  { t: '改变运动速度', d: '保持其他条件不变，改变拉动速度，匀速拉动并记录', done: () => !!condSpeed() },
+  { t: '归纳结论', d: '在"数据"页看自动归纳的结论，在"图像"页看摩擦力-压力图像', done: () => !!condNormal() && !!condSurf() && !!condArea() && !!condSpeed() },
+];
+let stepSig = '';
+function renderSteps() {
+  const cur = STEPS.findIndex((s) => !s.done());
+  const sig = STEPS.map((s) => (s.done() ? 1 : 0)).join('') + sim.rows.length;
+  if (sig === stepSig) return;
+  stepSig = sig;
+  $('steps').innerHTML = STEPS.map((s, i) => `<li class="${s.done() ? 'done' : (i === cur ? 'cur' : '')}"><b><i>${i + 1}</i>${s.t}</b>${i === cur ? `<span>${s.d}</span>` : ''}</li>`).join('');
+}
+function tipText() {
+  if (tipFlash && performance.now() - tipFlashAt < 2800) return tipFlash;
+  const cur = STEPS.findIndex((s) => !s.done());
+  if (cur >= 0) return `步骤 ${cur + 1}：${STEPS[cur].d}`;
+  return '全部步骤完成：可在"数据""图像"页看结论';
+}
+function updateHud() {
+  $('hud-F').textContent = sim.F.toFixed(2) + ' N';
+  $('hud-f').textContent = Math.abs(sim.f).toFixed(2) + ' N';
+  $('hud-N').textContent = sim.N.toFixed(2) + ' N';
+  $('hud-state').textContent = sim.reached ? '已到木板右端' : (sim.moving ? (isSteady() ? '匀速直线运动' : '变速运动') : (sim.F > 0.02 ? '静止（静摩擦）' : '静止'));
+  $('hud-v').textContent = (Math.abs(sim.vBlock) * 100).toFixed(1) + ' cm/s';
+  $('t-now').textContent = ((sim.xRing - (X_START + HOOK + L_NAT)) * 100).toFixed(1);
+  $('time').value = ((sim.xRing - (X_START + HOOK + L_NAT)) * 100).toFixed(1);
+  $('btn-pull').textContent = sim.auto ? '停止拉动' : '匀速拉动';
+  $('btn-play').textContent = sim.auto ? '停止拉动' : '匀速拉动';
+  const tip = tipText();
+  if ($('mode-tip').textContent !== tip) $('mode-tip').textContent = tip;
+}
+function syncUI() {
+  $('p-w-out').textContent = sim.nW + ' 个';
+  $('p-v-out').textContent = (sim.vPull * 100).toFixed(0) + ' cm/s';
+  $('p-w').value = sim.nW; $('p-v').value = sim.vPull * 100;
+  $('p-surf').value = sim.surf; $('p-orient').value = sim.orient; $('speed').value = String(sim.vPull);
+  const N = normalOf(), fs = fSlideOf(), fm = fMaxOf();
+  $('derive').innerHTML =
+    `压力 N = (m<sub>木</sub> + n·m<sub>砝码</sub>)g = <b>${N.toFixed(2)} N</b><br>` +
+    `滑动摩擦力 f = μN = ${muOf().toFixed(2)} × ${N.toFixed(2)} = <b>${fs.toFixed(2)} N</b><br>` +
+    `最大静摩擦力 f<sub>max</sub> = μ<sub>s</sub>N = ${SURF[sim.surf].mus.toFixed(2)} × ${N.toFixed(2)} = ${fm.toFixed(2)} N<br>` +
+    `接触面：${SURF[sim.surf].name}，${ORIENT[sim.orient].name}（${ORIENT[sim.orient].area} cm²），速度 ${(sim.vPull * 100).toFixed(0)} cm/s`;
+}
+
+// —— 测力计视图：0~5 N，分度值 0.2 N ——
+function drawView() {
+  const cv = $('view'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  const x0 = 60, x1 = W - 60, y = 150;
+  g.fillStyle = '#1e293b'; g.beginPath(); g.roundRect(x0 - 24, y - 62, x1 - x0 + 48, 124, 18); g.fill();
+  g.fillStyle = '#f8fafc'; g.fillRect(x0 - 10, y - 46, x1 - x0 + 20, 92);
+  g.strokeStyle = '#0f172a'; g.fillStyle = '#0f172a'; g.font = '26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let i = 0; i <= 25; i++) {
+    const x = x0 + (x1 - x0) * i / 25, long = i % 5 === 0;
+    g.lineWidth = long ? 3 : 1.6;
+    g.beginPath(); g.moveTo(x, y + 8); g.lineTo(x, y + (long ? 34 : 22)); g.stroke();
+    if (long) g.fillText(String(i / 5), x, y + 36);
+  }
+  g.textAlign = 'left'; g.font = '24px sans-serif'; g.fillText('N', x0 - 6, y - 40);
+  const xp = x0 + (x1 - x0) * clamp(sim.F / 5, 0, 1);
+  g.fillStyle = '#dc2626'; g.fillRect(xp - 3, y - 44, 6, 88);
+  g.beginPath(); g.moveTo(xp, y - 46); g.lineTo(xp - 12, y - 66); g.lineTo(xp + 12, y - 66); g.closePath(); g.fill();
+  g.fillStyle = '#0f172a'; g.font = '700 44px "Microsoft YaHei",sans-serif'; g.textAlign = 'center';
+  g.fillText(`${sim.F.toFixed(2)} N`, W / 2, 250);
+  g.font = '26px "Microsoft YaHei",sans-serif'; g.fillStyle = '#475569';
+  const st = sim.reached ? '木块已到木板右端，点"木块归位"' : (sim.moving ? (isSteady() ? '匀速直线运动：拉力 = 滑动摩擦力，示数稳定，可以记录' : '变速运动：示数不稳定，不能记录') : (sim.F > 0.02 ? '静止：拉力 = 静摩擦力（拉力小于最大静摩擦力）' : '未拉动'));
+  g.fillText(st, W / 2, 312);
+  g.fillStyle = '#b91c1c'; g.font = '600 24px "Microsoft YaHei",sans-serif';
+  g.fillText(`最大静摩擦力 ${fMaxOf().toFixed(2)} N，滑动摩擦力 ${fSlideOf().toFixed(2)} N`, W / 2, 356);
+  $('view-note').innerHTML = `测力计分度值 0.2 N，<b>估读到 0.1 N</b>；读数时视线要与指针齐平。拉动的瞬间示数会先升到最大静摩擦力，再回落到滑动摩擦力。`;
+}
+
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#2563eb', title: '二力平衡：匀速时拉力 = 摩擦力', tex: String.raw`F = f \quad (\text{匀速直线运动})`,
+    note: '木块做匀速直线运动时，拉力和摩擦力是一对平衡力，大小相等。所以测力计的示数就是滑动摩擦力的大小。',
+    live: () => `F = ${sim.F.toFixed(2)} N，f = ${Math.abs(sim.f).toFixed(2)} N${isSteady() ? '（匀速，F = f）' : '（未匀速，F ≠ f）'}` },
+  { id: 'f2', c: '#059669', title: '滑动摩擦力', tex: String.raw`f = \mu N`,
+    note: '滑动摩擦力的大小与压力 N 成正比，μ 是动摩擦因数，只与接触面的材料和粗糙程度有关，与接触面积、运动速度无关。',
+    live: () => `μ = ${muOf().toFixed(2)}（${SURF[sim.surf].name}），N = ${sim.N.toFixed(2)} N\nf = ${fSlideOf().toFixed(2)} N` },
+  { id: 'f3', c: '#d97706', title: '压力', tex: String.raw`N = (m_{\text{木}} + n\,m_{\text{砝码}})\,g`,
+    note: '木块对木板的压力等于木块和砝码的总重力。加砝码可以增大压力。',
+    live: () => `m = ${(M_BLOCK * 1000).toFixed(0)} g + ${sim.nW} × ${(M_W * 1000).toFixed(0)} g = ${(massOf() * 1000).toFixed(0)} g\nN = ${(massOf() * 1000).toFixed(0)}×10⁻³ × 9.8 = ${sim.N.toFixed(2)} N` },
+  { id: 'f4', c: '#7c3aed', title: '最大静摩擦力', tex: String.raw`f_{\max} = \mu_s N > f = \mu N`,
+    note: '静摩擦力随拉力增大而增大；拉力超过最大静摩擦力后木块开始滑动，摩擦力突然变为恒定的滑动摩擦力。所以拉动瞬间示数先升后降。',
+    live: () => `f_max = ${fMaxOf().toFixed(2)} N，f = ${fSlideOf().toFixed(2)} N\n当前拉力 ${sim.F.toFixed(2)} N${sim.F > fMaxOf() ? ' > f_max，木块滑动' : ' ≤ f_max，木块静止'}` },
+  { id: 'f5', c: '#dc2626', title: '控制变量法', tex: String.raw`\text{探究一个因素时，其他因素保持不变}`,
+    note: '探究压力时保持接触面、面积、速度不变；探究接触面时保持压力不变；探究面积或速度时同理。',
+    live: () => `当前：${SURF[sim.surf].name}、${ORIENT[sim.orient].name}、${(sim.vPull * 100).toFixed(0)} cm/s、${sim.nW} 个砝码` },
+  { id: 'f6', c: '#0f766e', title: '增大与减小摩擦', tex: String.raw`\text{增大：增大压力、增大粗糙程度}`,
+    note: '增大摩擦：增大压力、增大接触面粗糙程度；减小摩擦：减小压力、使接触面更光滑、用滚动代替滑动、加润滑油。',
+    live: () => `本实验的摩擦因数：木板 0.30 < 棉布 0.42 < 毛巾 0.55 < 砂纸 0.75` },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}${f.live ? `<div class="live" id="live-${f.id}"></div>` : ''}</div>`).join('');
+  katexReady.then((k) => {
+    if (!k) return;
+    for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留源码 */ } }
+  });
+}
+function updateLive() {
+  for (const f of FORMULAS) { if (!f.live) continue; const el = $(`live-${f.id}`), txt = f.live(); if (el.innerHTML !== txt) el.innerHTML = txt; }
+}
+
+function buildPrinciple() {
+  $('tab-principle').innerHTML = `
+  <h3>实验目的</h3>
+  <p>探究影响滑动摩擦力大小的因素。</p>
+  <h3>课标要求</h3>
+  <p>《义务教育物理课程标准（2022 年版）》"运动和力"主题：<b>通过实验，探究影响滑动摩擦力大小的因素</b>；知道摩擦力的存在，了解增大和减小摩擦的方法。</p>
+  <h3>实验器材</h3>
+  <p>弹簧测力计、木块、长木板、棉布、毛巾、砂纸、钩码（砝码）、细绳。</p>
+  <h3>实验原理</h3>
+  <p>用弹簧测力计<b>水平匀速</b>拉动木块，此时木块做匀速直线运动，拉力与滑动摩擦力是一对平衡力，<b>拉力大小等于滑动摩擦力大小</b>。采用<b>控制变量法</b>分别研究压力、接触面粗糙程度、接触面积、运动速度对滑动摩擦力的影响。</p>
+  <h3>实验步骤</h3>
+  <ul>
+    <li>检查弹簧测力计指针是否指零（调零），把木块放在长木板上，用细绳把木块挂钩与测力计挂钩相连。</li>
+    <li>沿水平方向<b>匀速</b>拉动弹簧测力计，待示数稳定后读数并记录，得到滑动摩擦力 f。</li>
+    <li>木块归位，在木块上加 1 个、2 个砝码（增大压力），重复上述步骤。</li>
+    <li>保持压力不变，在木板上铺棉布、毛巾或砂纸（改变接触面粗糙程度），重复实验。</li>
+    <li>保持压力和接触面不变，把木块侧放或竖放（改变接触面积），重复实验。</li>
+    <li>保持其他条件不变，改变拉动速度，重复实验。</li>
+    <li>分析数据，归纳结论。</li>
+  </ul>
+  <h3>实验结论</h3>
+  <ul>
+    <li>压力越大，滑动摩擦力越大。</li>
+    <li>接触面越粗糙，滑动摩擦力越大。</li>
+    <li>滑动摩擦力的大小<b>与接触面积无关</b>。</li>
+    <li>滑动摩擦力的大小<b>与运动速度无关</b>。</li>
+  </ul>
+  <h3>注意事项</h3>
+  <ul>
+    <li>必须<b>水平匀速</b>拉动木块，示数稳定后再读数。</li>
+    <li>弹簧测力计要保持水平，拉力方向与木块运动方向一致。</li>
+    <li>读数时视线与指针齐平；测力计分度值 0.2 N，估读到 0.1 N。</li>
+    <li>实验前要检查测力计是否调零；木块要轻拿轻放，避免磨损接触面。</li>
+  </ul>
+  <h3>误差分析</h3>
+  <ul>
+    <li>很难做到严格匀速，拉力忽大忽小，示数不稳定，读数有误差。</li>
+    <li>测力计本身有重量，拉动时容易倾斜，使示数偏大。</li>
+    <li>测力计未调零会产生系统误差；木板表面不均匀也会影响结果。</li>
+  </ul>
+  <h3>常考知识点</h3>
+  <ul>
+    <li>为什么必须匀速拉动：匀速时拉力与摩擦力平衡，示数才等于摩擦力。</li>
+    <li>滑动摩擦力与压力、接触面粗糙程度有关，与接触面积、速度无关。</li>
+    <li>拉动瞬间示数<b>先升后降</b>：最大静摩擦力大于滑动摩擦力。</li>
+    <li>增大摩擦的方法：增大压力、增大粗糙程度；减小摩擦：加润滑油、用滚动代替滑动。</li>
+    <li>摩擦力的方向与相对运动方向相反；静摩擦力与拉力平衡。</li>
+  </ul>`;
+}
+
+function renderTable() {
+  const body = $('data-body');
+  $('data-title').textContent = `实验数据（${sim.rows.length} 组）`;
+  if (!sim.rows.length) { body.innerHTML = '<div class="empty">点"匀速拉动"，待木块做匀速直线运动、示数稳定后点"记录数据"。</div>'; return; }
+  const rows = sim.rows.map((r) => `<tr><td>${r.n}</td><td>${r.N.toFixed(2)}</td><td>${r.surfName}</td><td>${r.area}</td><td>${(r.v * 100).toFixed(0)}</td><td>${r.F.toFixed(2)}</td></tr>`);
+  const out = [];
+  const pN = condNormal(), pS = condSurf(), pA = condArea(), pV = condSpeed();
+  if (pN) { const [a, b] = pN; out.push(`压力 ${a.N.toFixed(2)} N → f = ${a.f.toFixed(2)} N；压力 ${b.N.toFixed(2)} N → f = ${b.f.toFixed(2)} N：<b>压力越大，滑动摩擦力越大</b>。`); }
+  if (pS) { const [a, b] = pS; out.push(`${a.surfName} f = ${a.f.toFixed(2)} N；${b.surfName} f = ${b.f.toFixed(2)} N：<b>接触面越粗糙，滑动摩擦力越大</b>。`); }
+  if (pA) { const [a, b] = pA; out.push(`接触面积 ${a.area} cm² f = ${a.f.toFixed(2)} N；${b.area} cm² f = ${b.f.toFixed(2)} N：<b>滑动摩擦力与接触面积无关</b>。`); }
+  if (pV) { const [a, b] = pV; out.push(`速度 ${(a.v * 100).toFixed(0)} cm/s f = ${a.f.toFixed(2)} N；${(b.v * 100).toFixed(0)} cm/s f = ${b.f.toFixed(2)} N：<b>滑动摩擦力与运动速度无关</b>。`); }
+  body.innerHTML = '<table><thead><tr><th>次数</th><th>压力/N</th><th>接触面</th><th>面积/cm²</th><th>速度</th><th>示数 F/N</th></tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
+    (out.length ? `<p class="note"><b>结论：</b><br>${out.join('<br>')}</p>` : '<p class="note">继续改变条件并记录，才能归纳出结论。</p>');
+}
+$('btn-csv').addEventListener('click', () => {
+  if (!sim.rows.length) return;
+  const lines = ['# 探究影响滑动摩擦力大小的因素', '次数,压力/N,接触面,面积/cm²,速度/(cm/s),示数F/N,摩擦力f/N'];
+  for (const r of sim.rows) lines.push(`${r.n},${r.N.toFixed(2)},${r.surfName},${r.area},${(r.v * 100).toFixed(0)},${r.F.toFixed(2)},${r.f.toFixed(2)}`);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = '探究影响滑动摩擦力大小的因素.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+// —— 摩擦力-压力图像：斜率 = μ ——
+function niceStep(max, n) { const raw = max / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
+function drawFx() {
+  const cv = $('fx'), g = cv.getContext('2d'), W = 680, H = 520;
+  cv.width = W * 2; cv.height = H * 2; g.setTransform(2, 0, 0, 2, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const L = 82, R = 26, T = 26, B = 62, pw = W - L - R, ph = H - T - B;
+  const xMax = 4, yMax = 3;
+  const X = (x) => L + x / xMax * pw, Y = (y) => H - B - y / yMax * ph;
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 1; g.font = '20px sans-serif'; g.fillStyle = '#64748b';
+  const xs = niceStep(xMax, 8), ys = niceStep(yMax, 6);
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let x = 0; x <= xMax + 1e-9; x += xs) { g.beginPath(); g.moveTo(X(x), T); g.lineTo(X(x), H - B); g.stroke(); g.fillText(x.toFixed(1), X(x), H - B + 8); }
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let y = 0; y <= yMax + 1e-9; y += ys) { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(W - R, Y(y)); g.stroke(); g.fillText(y.toFixed(1), L - 8, Y(y)); }
+  g.strokeStyle = '#0f172a'; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(L, T); g.lineTo(L, H - B); g.lineTo(W - R, H - B); g.stroke();
+  g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'bottom';
+  g.fillText('压力 N / N', L + pw / 2, H - 10);
+  g.save(); g.translate(20, T + ph / 2); g.rotate(-Math.PI / 2); g.textBaseline = 'top'; g.fillText('滑动摩擦力 f / N', 0, 0); g.restore();
+  if (!sim.rows.length) {
+    g.fillStyle = '#64748b'; g.font = '22px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('记录数据后自动描点', L + pw / 2, T + ph / 2);
+    $('fx-note').textContent = '同一接触面下改变压力，测出对应的滑动摩擦力，作 f-N 图像：若成正比，图像是过原点的直线，斜率就是动摩擦因数 μ。';
+    $('fx-legend').innerHTML = '';
+    return;
+  }
+  const COLORS = { wood: '#b45309', cotton: '#2563eb', towel: '#0891b2', sand: '#dc2626' };
+  const legend = [];
+  const groups = {};
+  for (const r of sim.rows) { (groups[r.surf] = groups[r.surf] || []).push(r); }
+  for (const k of Object.keys(groups)) {
+    const pts = groups[k].slice().sort((a, b) => a.N - b.N);
+    if ($('fx-fit').checked && pts.length >= 2) {
+      let sx = 0, sy = 0, sxx = 0, sxy = 0;
+      for (const p of pts) { sx += p.N; sy += p.f; sxx += p.N * p.N; sxy += p.N * p.f; }
+      const n = pts.length, den = n * sxx - sx * sx;
+      if (den > 1e-9) {
+        const kk = (n * sxy - sx * sy) / den, bb = (sy - kk * sx) / n;
+        g.strokeStyle = COLORS[k]; g.lineWidth = 2.5;
+        g.beginPath(); g.moveTo(X(0), Y(bb)); g.lineTo(X(xMax), Y(bb + kk * xMax)); g.stroke();
+        legend.push(`<span><i style="background:${COLORS[k]}"></i>${SURF[k].name}：斜率 μ = ${kk.toFixed(2)}（理论 ${SURF[k].mu.toFixed(2)}）</span>`);
+      }
+    }
+    for (const p of pts) { g.fillStyle = COLORS[k]; g.beginPath(); g.arc(X(p.N), Y(p.f), 7, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }
+  }
+  $('fx-legend').innerHTML = legend.join('');
+  $('fx-note').innerHTML = '同一接触面的点落在一条过原点的直线上，说明<b>滑动摩擦力与压力成正比</b>；直线越陡，接触面越粗糙（斜率 = 动摩擦因数 μ）。';
+}
+
+/* ============================================================
+ * 6. 视角、交互、匀速拉动、自动演示、主循环
+ * ============================================================ */
+const CAMS = {
+  oblique: { p: [0.52, 0.42, 0.72], t: [0.36, 0.06, 0.0] },
+  front: { p: [0.36, 0.10, 0.80], t: [0.36, 0.06, 0.0] },
+  top: { p: [0.36, 0.85, 0.20], t: [0.36, 0.03, 0.0] },
+  scale: { p: [0.52, 0.22, 0.26], t: [0.42, 0.04, 0.0] },
+  block: { p: [0.30, 0.20, 0.24], t: [0.20, 0.05, 0.0] },
+};
+let camAnim = null;
+function camPose(name) {
+  const q = new THREE.Vector3(...CAMS[name].t), p = new THREE.Vector3(...CAMS[name].p);
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);
+  return { p, q };
+}
+function setCam(name) {
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+
+// —— 3D 交互：拖动测力计的拉环（手动拉木块）——
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), hitP = new THREE.Vector3();
+const planeRing = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.035);
+let drag = null, downPos = null;
+function pointerNdc(ev) { const r = canvas.getBoundingClientRect(); ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1); }
+canvas.addEventListener('pointerdown', (ev) => {
+  downPos = [ev.clientX, ev.clientY]; camAnim = null;
+  pointerNdc(ev); ray.setFromCamera(ndc, camera);
+  if (ray.intersectObject(rig.ring, true).length || ray.intersectObject(rig.body, true).length) {
+    drag = { off: sim.xRing - (() => { const r = canvas.getBoundingClientRect(); return r.left; })() };
+    pointerNdc(ev); ray.setFromCamera(ndc, camera);
+    if (ray.ray.intersectPlane(planeRing, hitP)) drag.off = sim.xRing - hitP.x; else drag = null;
+    if (drag) { controls.enabled = false; sim.auto = false; try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* 合成事件 */ } }
+  }
+});
+canvas.addEventListener('pointermove', (ev) => {
+  if (!drag) return;
+  pointerNdc(ev); ray.setFromCamera(ndc, camera);
+  if (ray.ray.intersectPlane(planeRing, hitP)) sim.xRing = hitP.x + drag.off;
+});
+function endDrag() { if (drag) { drag = null; controls.enabled = true; } }
+canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+
+// —— 实验控制 ——
+let viewDirty = true;
+function markDirty() { viewDirty = true; syncUI(); }
+function startPull() {
+  if (resetAnim) return;
+  if (sim.reached || sim.xBlock >= X_END - 0.01) { resetBlock(true); flashTip('木块已到右端，先滑回起点'); return; }
+  sim.auto = !sim.auto;
+  flashTip(sim.auto ? `以 ${(sim.vPull * 100).toFixed(0)} cm/s 匀速拉动木块…` : '已停止拉动');
+}
+function setMode(mode) {
+  sim.mode = mode;
+  const set = (surf, nW, orient, v) => { sim.surf = surf; sim.nW = nW; sim.orient = orient; sim.vPull = v; };
+  if (mode === 'normal') set('wood', 1, 'flat', 0.10);
+  else if (mode === 'surface') set('towel', 0, 'flat', 0.10);
+  else if (mode === 'area') set('wood', 0, 'side', 0.10);
+  else if (mode === 'speed') set('wood', 0, 'flat', 0.15);
+  else set('wood', 0, 'flat', 0.10);
+  resetBlock(true); markDirty();
+  flashTip({ basic: '基础实验：木板、不加砝码、平放、10 cm/s', normal: '探究压力：加 1 个砝码，再与 0 个、2 个比较', surface: '探究接触面：换成毛巾，再与木板、砂纸比较', area: '探究接触面积：木块侧放，再与平放比较', speed: '探究速度：15 cm/s，再与 10 cm/s 比较' }[mode]);
+}
+// —— 自动演示：把四组对照实验各测一次 ——
+const DEMO = [
+  { tip: '演示 1：木板、不加砝码、平放，匀速拉动木块', set: () => { sim.surf = 'wood'; sim.nW = 0; sim.orient = 'flat'; sim.vPull = 0.10; } },
+  { tip: '演示 2：加 1 个砝码，增大压力', set: () => { sim.nW = 1; } },
+  { tip: '演示 3：加 2 个砝码，压力更大', set: () => { sim.nW = 2; } },
+  { tip: '演示 4：压力不变，接触面换成毛巾（更粗糙）', set: () => { sim.nW = 0; sim.surf = 'towel'; } },
+  { tip: '演示 5：接触面换成砂纸（最粗糙）', set: () => { sim.surf = 'sand'; } },
+  { tip: '演示 6：木块侧放，改变接触面积', set: () => { sim.surf = 'wood'; sim.orient = 'side'; } },
+  { tip: '演示 7：改变拉动速度（15 cm/s）', set: () => { sim.orient = 'flat'; sim.vPull = 0.15; } },
+];
+let demo = null;
+function startDemo() {
+  if (demo) { demo = null; sim.auto = false; sim.timeScale = 1; $('btn-demo').textContent = '自动演示'; return; }
+  sim.rows = []; sim.tableDirty = true; demo = { i: 0, phase: 0, t: 0, st: 0 }; sim.timeScale = 2; $('btn-demo').textContent = '停止演示';
+}
+function demoTick(dt) {                    // 用物理时钟计时，帧率再低也不会与物理脱节
+  if (!demo) return;
+  demo.t += dt;
+  const d = DEMO[demo.i];
+  if (demo.phase === 0) { resetBlock(true); d.set(); markDirty(); flashTip(d.tip); demo.phase = 1; demo.t = 0; }
+  else if (demo.phase === 1 && demo.t > 0.7) { sim.auto = true; demo.phase = 2; demo.t = 0; demo.st = 0; }
+  else if (demo.phase === 2) {
+    demo.st = isSteady() ? (demo.st || 0) + dt : 0;           // 示数连续稳定 0.6 s 才记录
+    if (demo.st > 0.6 || sim.reached || demo.t > 12) { recordRow(); demo.phase = 3; demo.t = 0; demo.st = 0; }
+  }
+  else if (demo.phase === 3 && demo.t > 0.8) {
+    demo.i++; demo.phase = 0;
+    if (demo.i >= DEMO.length) { flashTip('演示结束：7 组数据已记录，可在"数据""图像"页看结论'); demo = null; $('btn-demo').textContent = '自动演示'; sim.auto = false; sim.timeScale = 1; }
+  }
+}
+
+// —— 事件绑定 ——
+document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('#modes button').forEach((x) => x.classList.toggle('active', x === b));
+  setMode(b.dataset.mode);
+}));
+$('p-surf').addEventListener('change', (e) => { sim.surf = e.target.value; resetBlock(true); markDirty(); });
+$('p-orient').addEventListener('change', (e) => { sim.orient = e.target.value; resetBlock(true); markDirty(); });
+$('p-w').addEventListener('input', (e) => { sim.nW = +e.target.value; resetBlock(true); markDirty(); });
+$('p-v').addEventListener('input', (e) => { sim.vPull = +e.target.value / 100; markDirty(); });
+$('speed').addEventListener('change', (e) => { sim.vPull = +e.target.value; markDirty(); });
+$('p-ideal').addEventListener('change', (e) => { sim.ideal = e.target.checked; });
+$('btn-pull').addEventListener('click', startPull);
+$('btn-play').addEventListener('click', startPull);
+$('btn-rec').addEventListener('click', recordRow);
+$('btn-rec2').addEventListener('click', recordRow);
+$('btn-reset').addEventListener('click', () => { resetBlock(true); markDirty(); flashTip('木块已归位'); });
+$('btn-reset2').addEventListener('click', () => { resetBlock(true); markDirty(); flashTip('木块已归位'); });
+$('btn-clear').addEventListener('click', () => { sim.rows = []; sim.tableDirty = true; stepSig = ''; });
+$('btn-restart').addEventListener('click', () => { sim.rows = []; sim.tableDirty = true; demo = null; $('btn-demo').textContent = '自动演示'; setMode('basic'); stepSig = ''; });
+$('btn-demo').addEventListener('click', startDemo);
+$('time').addEventListener('input', (e) => { sim.auto = false; sim.xRing = X_START + HOOK + L_NAT + (+e.target.value) / 100; });
+for (const k of ['force', 'lab', 'spring']) $(`show-${k}`).addEventListener('change', (e) => { show[k] = e.target.checked; });
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+$('fx-fit').addEventListener('change', drawFx);
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  for (const name of ['view', 'formula', 'data', 'graph', 'principle']) $(`tab-${name}`).hidden = name !== b.dataset.tab;
+  if (b.dataset.tab === 'graph') drawFx();
+  if (b.dataset.tab === 'view') viewDirty = true;
+});
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.key === 'r' || e.key === 'R') { resetBlock(); markDirty(); }
+  else if (e.key === 'Enter') { e.preventDefault(); recordRow(); }
+  else if (e.key === ' ') { e.preventDefault(); startPull(); }
+});
+
+// —— 面板显隐 / 演示模式 ——
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true];
+$('btn-left').addEventListener('click', () => setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')));
+$('btn-right').addEventListener('click', () => setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')));
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+if (window.innerWidth < 860) setPanels(false, false); else if (window.innerWidth < 1180) setPanels(true, false);
+
+// —— 主循环 ——
+// 推进 dt 秒：拉环匀速前进 → 弹簧伸长 → 木块受力运动 → 演示脚本
+function advance(dt) {
+  const dts = dt * sim.timeScale;                                // 演示时可以整体加速
+  if (resetAnim) {                                              // 木块平滑滑回起点
+    resetAnim.t += dts;
+    const k = Math.min(1, resetAnim.t / resetAnim.dur), e = k * k * (3 - 2 * k);
+    sim.xBlock = resetAnim.from + (X_START - resetAnim.from) * e;
+    sim.xRing = sim.xBlock + HOOK + L_NAT;
+    sim.F = 0; sim.f = 0; sim.vBlock = 0; sim.vRing = 0; sim.moving = false;
+    if (k >= 1) { resetAnim = null; sim.xBlock = X_START; sim.xRing = ringMin(); sim.N = normalOf(); }
+    demoTick(dts);
+    return;
+  }
+  const prevRing = sim.xRing;                                  // 必须取自增之前的位置，否则差分恒为 0
+  if (sim.auto) sim.xRing += sim.vPull * dts;
+  sim.xRing = clamp(sim.xRing, ringMin(), X_END + HOOK + L_NAT + 0.06);
+  if (dts > 1e-4) sim.vRing = sim.vRing * 0.7 + ((sim.xRing - prevRing) / dts) * 0.3;   // 拉环速度（平滑），用于判断木块是否匀速
+  stepPhysics(dts);
+  demoTick(dts);
+}
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, liveClock = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dtReal = Math.min(0.05, dtRaw); last = now;
+  advance(dtReal);
+  syncScene();
+  updateHud();
+  renderSteps();
+  viewDirty = true;
+  drawView();
+  liveClock += dtReal;
+  if (liveClock > 0.15) { liveClock = 0; updateLive(); }
+  if (sim.tableDirty) { sim.tableDirty = false; renderTable(); drawFx(); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  mirrorClock += dtReal;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize();
+    perfWarm = 1.5; perfSlow = 0;
+  }
+}
+
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3);
+  document.documentElement.dataset.lab = JSON.stringify({
+    mode: sim.mode, surf: sim.surf, nW: sim.nW, orient: sim.orient, vPull: sim.vPull, auto: sim.auto,
+    xBlock: r3(sim.xBlock), xRing: r3(sim.xRing), F: r3(sim.F), f: r3(sim.f), N: r3(sim.N), vBlock: r3(sim.vBlock),
+    moving: sim.moving, steady: isSteady(), reached: sim.reached, rows: sim.rows.length,
+    errs: window.__errs.length, cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect),
+    buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight], frames: frameNo, now: Math.round(performance.now()), quality: qLevel,
+  });
+}
+
+// —— 启动 ——
+function bootPose() {
+  resize();
+  const { p, q } = camPose('oblique');
+  camera.position.copy(p); controls.target.copy(q);
+}
+buildMaterials(); buildRoom(); buildBoard(); buildBlock(); buildScale(); buildArrows();
+buildFormulas(); buildPrinciple();
+resetBlock(); syncUI(); updateHud(); renderSteps();
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+drawView(); renderTable(); drawFx(); updateLive();
+requestAnimationFrame(frame);
+
+window.__lab = { sim, show, rig, camera, controls, renderer, scene, THREE, stepPhysics, advance, resetBlock, recordRow, startPull, setMode, isSteady, startDemo, SURF, ORIENT };
+</script>
+</body>
+</html>

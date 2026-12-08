@@ -109,6 +109,9 @@ html[data-theme="light"] .agent-error { color: #a5342e; background: #fff0ef; bor
 html[data-theme="light"] .agent-gate { background: rgba(0,113,227,.05); border-color: rgba(0,113,227,.28); }
 html[data-theme="light"] .agent-gate p { color: #5b5e65; }
 
+/* 实验全屏页底部有播放控制条，助手按钮上移避免遮挡 */
+body[data-mode="lab"] #agent-root { bottom: 84px; }
+
 @media (max-width: 760px) {
   #agent-root { right: 14px; bottom: 14px; }
   .agent-fab { min-width: 0; width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 15px; }

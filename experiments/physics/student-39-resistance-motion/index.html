@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>阻力对物体运动的影响（牛顿第一定律） · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cpath d='M3 18 L10 10 L21 18' stroke='%23fff' stroke-width='2' fill='none'/%3E%3Crect x='11' y='12' width='6' height='4' rx='1' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;grid-template-columns:320px minmax(0,1fr) 392px;grid-template-rows:56px minmax(0,1fr) 72px;position:fixed;inset:0;overflow:hidden;container-type:inline-size;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 392px}
+#app.no-right{grid-template-columns:320px minmax(0,1fr) 0}
+#app.no-left.no-right{grid-template-columns:0 minmax(0,1fr) 0}   /* 演示模式：两侧都隐藏时中间列占满全宽 */
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;white-space:nowrap}
+.badge.err{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{grid-column:1;border-right:1px solid var(--line)}
+#stage{grid-column:2}   /* 显式指定列：两侧面板隐藏时舞台不会被挤到第一列 */
+#right{grid-column:3;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#app.no-left #left,#app.no-right #right{display:none}
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.row{margin-bottom:11px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.row .lim{font-size:11.5px;color:#b45309;margin-top:1px}
+.row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:10px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;max-width:100%;min-width:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 11px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.derive{font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:9px;padding:8px 10px;line-height:1.6;font-variant-numeric:tabular-nums}
+.derive b{color:var(--accent)}
+.derive .ok{color:#047857;font-weight:700}
+.derive .bad{color:#b45309;font-weight:700}
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#topbar{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;z-index:3;pointer-events:none}
+#topbar>*{pointer-events:auto}
+#mode-tip{flex:1 1 260px;min-width:0;max-width:800px;background:#0f172acc;color:#fff;font-size:13px;padding:7px 14px;border-radius:14px;text-align:center;line-height:1.45}
+#op-tip{flex:0 0 auto;max-width:250px;font-size:12px;color:#334155;background:#ffffffcc;border-radius:9px;padding:5px 9px;line-height:1.45}
+#hud{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:7px 4px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 84px;min-width:80px;padding:0 8px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#hud .cell b{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container (max-width:520px){#hud .cell{flex:1 1 60px;min-width:56px;padding:0 5px}#hud .cell b{font-size:13px}#hud .cell span{font-size:10.5px}}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 13px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+canvas.plot{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#475569;margin:2px 0 8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:10px 0 8px;font-size:12.5px;color:#475569;flex-wrap:wrap}
+.data-head:first-child{margin-top:0}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 5px;border-bottom:1px solid #eef2f6;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+tr.sum td{background:#f8fafc;font-weight:700}
+.empty{color:var(--muted);font-size:12.5px;padding:16px 4px;text-align:center}
+.note{font-size:12px;color:#475569;margin:8px 0 0;line-height:1.55}
+.note b{color:#0f172a}
+.principle h3{font-size:13.5px;margin:12px 0 4px}
+.principle h3:first-child{margin-top:0}
+.principle p,.principle li{font-size:12.5px;color:#334155;margin:4px 0}
+.principle ul{margin:4px 0;padding-left:18px}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 20px;font-weight:700;min-width:140px}
+.play.paused{background:#0f172a}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 14px;font-weight:600;color:#334155}
+.timeline{flex:1;min-width:120px}
+.tl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.speed{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#475569;white-space:nowrap}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+@container (max-width:1040px){.badge{display:none}}
+@container (max-width:900px){.ghost{padding:6px 9px;font-size:12.5px}.brand h1{font-size:15px}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+<!-- vep-lab-theme:start -->
+<script>
+(function () {
+  try {
+    var off = new URLSearchParams(location.search).get("theme") === "off";
+    document.documentElement.setAttribute("data-vep-theme", off ? "off" : "on");
+    document.documentElement.setAttribute("data-vep-embedded", window.self !== window.top ? "on" : "off");
+  } catch (error) {
+    document.documentElement.setAttribute("data-vep-theme", "on");
+  }
+})();
+</script>
+<link id="vep-lab-theme" rel="stylesheet" href="../../../assets/lab-theme.css?v=20261208f">
+<link id="vep-light-theme" rel="stylesheet" href="../../../assets/light-theme.css?v=20261208f">
+<script id="vep-lab-theme-js" src="../../../assets/lab-theme.js?v=20261208f" defer></script>
+<!-- vep-lab-theme:end -->
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>阻力对物体运动的影响（牛顿第一定律）</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../index.html#/physics/general" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">数据面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验环节</h2>
+      <div class="chips" id="stages">
+        <button data-stage="setup" class="active">① 安装器材</button>
+        <button data-stage="run">② 释放小车</button>
+        <button data-stage="repeat">③ 换材料重复</button>
+        <button data-stage="ideal">④ 推理：无阻力</button>
+        <button data-stage="inertia">⑤ 惯性演示</button>
+      </div>
+      <div class="row" style="margin-top:10px"><div class="derive" id="stage-note"></div></div>
+    </section>
+    <section>
+      <h2>实验条件</h2>
+      <div class="row"><div class="top"><label for="p-mat">水平面材料（改变阻力）</label></div>
+        <select id="p-mat"><option value="towel">毛巾（阻力最大）</option><option value="cloth">棉布</option><option value="wood" selected>木板</option><option value="glass">玻璃板（阻力最小）</option></select></div>
+      <div class="row"><div class="top"><label for="p-theta">斜面倾角（同一高度释放）</label><output id="p-theta-out">20°</output></div>
+        <input type="range" id="p-theta" min="12" max="30" step="1" value="20"><div class="lim">改变倾角会改变小车到达水平面时的速度</div></div>
+      <div class="row"><div class="top"><label for="p-mass">小车质量</label><output id="p-mass-out">200 g</output></div>
+        <input type="range" id="p-mass" min="100" max="500" step="50" value="200"><div class="lim">质量大惯性大，但阻力也大，滑行距离与质量无关</div></div>
+      <label class="chk"><input type="checkbox" id="p-ideal">理想情况：水平面完全没有阻力</label>
+      <label class="chk"><input type="checkbox" id="p-block">车上放一块木块（演示惯性）</label>
+      <div class="row" style="margin-top:10px"><div class="derive" id="derive"></div></div>
+    </section>
+    <section>
+      <h2>显示</h2>
+      <div class="row2"><label for="p-pr">渲染精度</label>
+        <select id="p-pr"><option value="1">标准 1×</option><option value="2">高清 2×</option><option value="3" selected>超清 3×（默认）</option></select></div>
+      <label class="chk"><input type="checkbox" id="show-vec" checked>速度与阻力矢量</label>
+      <label class="chk"><input type="checkbox" id="show-label" checked>器材名称标注</label>
+    </section>
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="top">俯视</button><button data-cam="car">跟随小车</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="topbar">
+      <div id="mode-tip">点击"释放小车"开始实验</div>
+      <div id="op-tip">鼠标左键拖动旋转视角，滚轮缩放，右键平移</div>
+    </div>
+    <div id="hud">
+      <div class="cell"><span>时间 t</span><b id="hud-t">0.000 s</b></div>
+      <div class="cell"><span>小车速度 v</span><b id="hud-v">0.00 m/s</b></div>
+      <div class="cell"><span>到达水平面速度 v₀</span><b id="hud-v0">—</b></div>
+      <div class="cell"><span>水平面滑行距离</span><b id="hud-s">0.00 cm</b></div>
+      <div class="cell"><span>所受阻力</span><b id="hud-f">—</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="data" class="active">数据</button><button data-tab="graph">图像</button><button data-tab="formula">公式</button><button data-tab="principle">原理</button></div>
+    <div class="tab" id="tab-data">
+      <div class="data-head"><span>实验数据记录</span><button class="mini" id="btn-csv">导出 CSV</button></div>
+      <div id="data-body"></div>
+    </div>
+    <div class="tab" id="tab-graph" hidden>
+      <div class="data-head"><span>速度-时间图像（阻力越大，速度减小越快）</span></div>
+      <canvas class="plot" id="plot-vt" width="720" height="300"></canvas>
+      <div class="legend" id="plot-legend"></div>
+      <div class="data-head"><span>滑行距离对比</span></div>
+      <canvas class="plot" id="plot-bar" width="720" height="260"></canvas>
+      <div class="note" id="plot-note"></div>
+    </div>
+    <div class="tab" id="tab-formula" hidden></div>
+    <div class="tab principle" id="tab-principle" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-play" class="play">释放小车</button>
+    <button id="btn-reset" class="ibtn" title="重置 (R)">重置</button>
+    <button id="btn-step" class="ibtn" title="前进 0.05 s (→)">单步</button>
+    <div class="timeline">
+      <input type="range" id="time" min="0" max="1000" step="1" value="0" aria-label="时间轴">
+      <div class="tl"><span>t = <b id="t-now">0.000</b> s</span><span>总时间 = <b id="t-total">0.000</b> s</span></div>
+    </div>
+    <div class="status" id="status"></div>
+    <label class="speed">播放速度
+      <select id="speed"><option value="0.25">0.25× 慢放</option><option value="0.5">0.5×</option><option value="1" selected>1× 实时</option><option value="2">2×</option></select>
+    </label>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno + '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () { var el = document.getElementById('fatal'); if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; } };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const f2 = (v) => v.toFixed(2), f3 = (v) => v.toFixed(3);
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+
+const QUALITY = { low: { shadow: 1024 }, medium: { shadow: 2048 }, high: { shadow: 4096 } };
+// 渲染精度：像素比 = 用户选择（1×/2×/3×）与屏幕原生像素比中的较大者，默认 2× 超采样
+const renderPR = { v: 3 };   // 默认超清 3× 超采样
+function effPR() { const d = window.devicePixelRatio || 1; return Math.max(renderPR.v, Math.min(d, 3)); }
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) { fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。'); const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; b.classList.add('err'); throw new Error('WebGL2 unavailable'); }
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : 'high';      // 默认始终用高清档；帧率持续过低时再自动降档
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(effPR());
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe9edf2);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 0.15; controls.maxDistance = 8;
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(1.4, 3.4, 2.6); key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -2.4, right: 2.4, top: 1.6, bottom: -1.2, near: 0.5, far: 12 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+scene.add(key);
+
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+/* ============================================================
+ * 2. 物理模型
+ *    斜面：a₁ = g(sinθ − μ₁cosθ)，由静止滑下 L → v₀ = √(2a₁L)
+ *    水平面：阻力 f = μ₂mg，减速度 a₂ = μ₂g，滑行距离 s = v₀²/(2a₂)
+ *    惯性：小车撞挡板突然停止，车上木块以当时速度继续向前滑行
+ * ============================================================ */
+const G = 9.8;
+const RAMP_L = 0.50;                 // 斜面长度 m
+const MU_RAMP = 0.05;                // 斜面摩擦系数（较光滑）
+const BOARD_L = 1.60;                // 水平木板长度 m
+const CAR_L = 0.10, CAR_W = 0.06, CAR_H = 0.028, WHEEL_R = 0.012;
+const BLOCK_MU = 0.25;               // 木块与车面/板面间的摩擦系数
+const MATS = {
+  towel: { name: '毛巾', mu: 0.60, color: 0xb91c1c, note: '最粗糙，阻力最大' },
+  cloth: { name: '棉布', mu: 0.35, color: 0xe7dcc6, note: '较粗糙' },
+  wood: { name: '木板', mu: 0.18, color: 0xb98a55, note: '较光滑' },
+  glass: { name: '玻璃板', mu: 0.10, color: 0xcfe9e2, note: '最光滑，阻力最小' },
+};
+const ui = { stage: 'setup', mat: 'wood', theta: 20, mass: 0.200, ideal: false, block: false };
+const show = { vec: true, label: true };
+const runs = [];
+
+// 由参数求出本次实验的运动学量
+function kinematics() {
+  const th = THREE.MathUtils.degToRad(ui.theta);
+  const a1 = G * (Math.sin(th) - MU_RAMP * Math.cos(th));
+  const t1 = Math.sqrt(2 * RAMP_L / a1);
+  const v0 = a1 * t1;                                   // 到达水平面时的速度
+  const mu2 = ui.ideal ? 0 : MATS[ui.mat].mu;
+  const a2 = mu2 * G;
+  // 水平面上：匀减速到停止，或匀速（无阻力），或撞上挡板
+  const xStop = BOARD_L - CAR_L / 2;                     // 小车中心能到达的最远位置（挡板前）
+  let s, t2, vEnd, hitBoard = false;
+  if (mu2 === 0) { s = xStop; t2 = xStop / v0; vEnd = v0; hitBoard = true; }
+  else {
+    const sFree = v0 * v0 / (2 * a2);
+    if (sFree >= xStop) { s = xStop; t2 = (v0 - Math.sqrt(v0 * v0 - 2 * a2 * xStop)) / a2; vEnd = v0 - a2 * t2; hitBoard = true; }
+    else { s = sFree; t2 = v0 / a2; vEnd = 0; }
+  }
+  // 木块：小车撞挡板后以 vEnd 继续向前滑行
+  const blockS = ui.block && hitBoard ? vEnd * vEnd / (2 * BLOCK_MU * G) : 0;
+  const blockT = ui.block && hitBoard ? vEnd / (BLOCK_MU * G) : 0;
+  return { th, a1, t1, v0, mu2, a2, s, t2, vEnd, hitBoard, blockS, blockT, T: t1 + t2 + blockT + 0.3 };
+}
+// 小车在时刻 t 的状态：返回 {onRamp, d, v}（onRamp 时 d 为沿斜面下滑的距离）
+function carAt(k, t) {
+  if (t <= k.t1) return { onRamp: true, d: 0.5 * k.a1 * t * t, v: k.a1 * t };
+  const u = Math.min(t - k.t1, k.t2);
+  return { onRamp: false, d: k.v0 * u - 0.5 * k.a2 * u * u, v: Math.max(0, k.v0 - k.a2 * u) };
+}
+
+/* ============================================================
+ * 3. 场景与器材
+ * ============================================================ */
+const FLOOR_Y = -0.80;
+const TABLE_X0 = -0.75, TABLE_X1 = 1.85, TABLE_Z0 = -0.30, TABLE_Z1 = 0.30;
+const mat = {};
+function buildMaterials() {
+  const wood = (seed, rgb, TW = 2048, TH = 1024) => canvasTexture(TW, TH, (g, W, H) => {
+    let a = seed >>> 0; const rng = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    g.fillStyle = `rgb(${rgb})`; g.fillRect(0, 0, W, H);
+    const lines = Math.round(110 * W / 1024);              // 贴图越大木纹越密，保持相同的观感
+    for (let i = 0; i < lines; i++) {
+      const y = rng() * H, al = 0.04 + rng() * 0.1;
+      g.strokeStyle = `rgba(${(rgb[0] * 0.55) | 0},${(rgb[1] * 0.48) | 0},${(rgb[2] * 0.42) | 0},${al})`;
+      g.lineWidth = 1 + rng() * 3.5;
+      g.beginPath(); g.moveTo(0, y);
+      let yy = y;
+      for (let x = 0; x <= W; x += 48) { yy += (rng() - 0.5) * 7; g.lineTo(x, yy); }
+      g.stroke();
+    }
+  });
+  mat.table = new THREE.MeshPhysicalMaterial({ map: wood(11, [176, 132, 86], 4096, 2048), roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.35 });
+  mat.board = new THREE.MeshStandardMaterial({ map: wood(23, [185, 138, 85], 4096, 1024), roughness: 0.55 });
+  mat.wood = new THREE.MeshStandardMaterial({ map: wood(31, [208, 168, 112], 4096, 1024), roughness: 0.45 });   // 水平面上的"木板"表面层
+  mat.iron = new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: 0.55, metalness: 0.6 });
+  mat.steel = new THREE.MeshStandardMaterial({ color: 0xd8dde3, roughness: 0.22, metalness: 1 });
+  mat.rubber = new THREE.MeshStandardMaterial({ color: 0x14161a, roughness: 0.85 });
+  mat.car = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35, metalness: 0.35 });
+  mat.block = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.6 });
+  mat.wall = new THREE.MeshStandardMaterial({ color: 0xd6dbe2, roughness: 0.95 });
+  mat.floor = new THREE.MeshStandardMaterial({ color: 0xaeb4bd, roughness: 0.92 });
+  mat.grey = new THREE.MeshStandardMaterial({ color: 0x8a919b, roughness: 0.5, metalness: 0.4 });
+  // 四种水平面材料：毛巾（绒面）、棉布（织物）、木板（木纹）、玻璃板（光滑反光）
+  mat.towel = new THREE.MeshStandardMaterial({
+    map: canvasTexture(1024, 1024, (g, W, H) => {
+      g.fillStyle = '#b91c1c'; g.fillRect(0, 0, W, H);
+      let s = 7; const r = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+      for (let i = 0; i < 36000; i++) { g.fillStyle = `rgba(${200 + r() * 55 | 0},${40 + r() * 60 | 0},${40 + r() * 60 | 0},${0.25 + r() * 0.5})`; g.fillRect(r() * W, r() * H, 2, 2 + r() * 4); }
+    }), roughness: 0.98,
+  });
+  mat.cloth = new THREE.MeshStandardMaterial({
+    map: canvasTexture(1024, 1024, (g, W, H) => {
+      g.fillStyle = '#e7dcc6'; g.fillRect(0, 0, W, H);
+      g.strokeStyle = 'rgba(120,100,70,.22)'; g.lineWidth = 1.5;
+      for (let i = 0; i < W; i += 6) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, H); g.stroke(); }
+      for (let j = 0; j < H; j += 6) { g.beginPath(); g.moveTo(0, j); g.lineTo(W, j); g.stroke(); }
+    }), roughness: 0.9,
+  });
+  mat.glass = new THREE.MeshPhysicalMaterial({ color: 0xd8efe9, roughness: 0.03, metalness: 0, transmission: 0.55, thickness: 0.01, transparent: true, opacity: 0.85, clearcoat: 1, clearcoatRoughness: 0.02 });
+}
+function box(w, h, d, m, shadow = true) { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); mesh.castShadow = shadow; mesh.receiveShadow = true; return mesh; }
+function cyl(r, h, m, seg = 24, shadow = true) { const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); mesh.castShadow = shadow; mesh.receiveShadow = true; return mesh; }
+
+const LABELS = [];
+function setLabel(sp, text) {
+  const u = sp.userData; if (u.text === text) return; u.text = text;
+  const font = '600 76px "Microsoft YaHei","PingFang SC",sans-serif';
+  let g = u.c.getContext('2d'); g.font = font;
+  const w = Math.ceil(g.measureText(text).width) + 48;
+  u.c.width = w; u.c.height = 108; g = u.c.getContext('2d');
+  g.font = font; g.fillStyle = 'rgba(255,255,255,0.92)';
+  g.beginPath(); g.moveTo(20, 2); g.lineTo(w - 20, 2); g.quadraticCurveTo(w - 2, 2, w - 2, 20); g.lineTo(w - 2, 88); g.quadraticCurveTo(w - 2, 106, w - 20, 106);
+  g.lineTo(20, 106); g.quadraticCurveTo(2, 106, 2, 88); g.lineTo(2, 20); g.quadraticCurveTo(2, 2, 20, 2); g.closePath(); g.fill();
+  g.strokeStyle = u.color; g.lineWidth = 4; g.stroke();
+  g.fillStyle = u.color; g.textBaseline = 'middle'; g.fillText(text, 24, 56);
+  u.tex.needsUpdate = true;
+  sp.scale.set(u.h * w / 108, u.h, 1);
+}
+function addLabel(text, x, y, z, color = '#0f172a', h = 0.020) {
+  const c = document.createElement('canvas'), tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sp.renderOrder = 10; sp.userData = { c, tex, h, color, text: null };
+  setLabel(sp, text); sp.position.set(x, y, z);
+  LABELS.push(sp); scene.add(sp);
+  return sp;
+}
+
+const R = {};
+function buildRoom() {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), mat.floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0.5, FLOOR_Y, 0); floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(12, 3.2), mat.wall);
+  wall.position.set(0.5, FLOOR_Y + 1.6, -1.7); wall.receiveShadow = true; scene.add(wall);
+  const skirt = box(12, 0.09, 0.02, mat.grey, false); skirt.position.set(0.5, FLOOR_Y + 0.045, -1.68); scene.add(skirt);
+  const tw = TABLE_X1 - TABLE_X0, td = TABLE_Z1 - TABLE_Z0;
+  const top = box(tw, 0.04, td, mat.table); top.position.set((TABLE_X0 + TABLE_X1) / 2, -0.02, 0); scene.add(top);
+  for (const [x, z] of [[TABLE_X0 + 0.06, TABLE_Z0 + 0.06], [TABLE_X1 - 0.06, TABLE_Z0 + 0.06], [TABLE_X0 + 0.06, TABLE_Z1 - 0.06], [TABLE_X1 - 0.06, TABLE_Z1 - 0.06]]) {
+    const leg = box(0.05, -FLOOR_Y - 0.04, 0.05, mat.iron); leg.position.set(x, (FLOOR_Y - 0.04) / 2, z); scene.add(leg);
+  }
+}
+
+function buildApparatus() {
+  // 水平木板 + 表面材料层
+  const board = box(BOARD_L, 0.02, 0.14, mat.board); board.position.set(BOARD_L / 2, 0.01, 0); scene.add(board);
+  const surf = box(BOARD_L - 0.004, 0.002, 0.132, mat.towel, false); surf.position.set(BOARD_L / 2, 0.021, 0); scene.add(surf); R.surf = surf;
+  // 挡板
+  const stop = box(0.012, 0.06, 0.14, mat.iron); stop.position.set(BOARD_L + 0.006, 0.05, 0); scene.add(stop);
+  // 斜面：一块长板，上表面过原点，与水平木板表面平齐（板体厚度在表面以下，不会高出水平面）
+  const ramp = new THREE.Group(); scene.add(ramp); R.ramp = ramp;
+  const plate = box(RAMP_L, 0.02, 0.14, mat.board); plate.position.set(-RAMP_L / 2, -0.01, 0); ramp.add(plate);
+  // 斜面支架：两根竖直钢杆 + 底座，顶端顶在斜面底面（不穿过斜面），随倾角自动调整高度
+  R.supports = [];
+  for (const frac of [0.94, 0.46]) {
+    const g = new THREE.Group(); scene.add(g);
+    const base = box(0.07, 0.008, 0.11, mat.iron); base.position.y = 0.004; g.add(base);
+    const rod = cyl(0.006, 1, mat.steel, 16); g.add(rod);
+    R.supports.push({ g, rod, frac });
+  }
+  // 小车：车身 + 四个轮子 + 车轴
+  const car = new THREE.Group(); scene.add(car); R.car = car;
+  const body = box(CAR_L, CAR_H, CAR_W, mat.car); body.position.y = WHEEL_R + CAR_H / 2; car.add(body);
+  R.wheels = [];
+  for (const [x, z] of [[-CAR_L / 2 + 0.018, CAR_W / 2 + 0.004], [CAR_L / 2 - 0.018, CAR_W / 2 + 0.004], [-CAR_L / 2 + 0.018, -CAR_W / 2 - 0.004], [CAR_L / 2 - 0.018, -CAR_W / 2 - 0.004]]) {
+    const w = cyl(WHEEL_R, 0.008, mat.rubber, 20); w.rotation.x = Math.PI / 2; w.position.set(x, WHEEL_R, z); car.add(w); R.wheels.push(w);
+  }
+  // 车上的木块（惯性演示）
+  const blk = box(0.04, 0.03, 0.04, mat.block); scene.add(blk); R.block = blk;
+  // 刻度尺：钢直尺，沿水平木板
+  const rulerTex = canvasTexture(4096, 192, (c, W, H) => {
+    c.fillStyle = '#eef1f5'; c.fillRect(0, 0, W, H); c.strokeStyle = '#0f172a'; c.fillStyle = '#0f172a'; c.textBaseline = 'middle';
+    for (let cm = 0; cm <= 160; cm++) { const x = 40 + cm * (W - 80) / 160; c.lineWidth = cm % 10 === 0 ? 4 : 2; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, cm % 10 === 0 ? 88 : (cm % 5 === 0 ? 64 : 40)); c.stroke(); if (cm % 10 === 0) { c.font = '44px sans-serif'; c.fillText(String(cm), x - 16, 136); } }
+  });
+  const ruler = box(BOARD_L, 0.003, 0.026, mat.steel); ruler.position.set(BOARD_L / 2, 0.0015, 0.095); scene.add(ruler);
+  const rface = new THREE.Mesh(new THREE.PlaneGeometry(BOARD_L, 0.026), new THREE.MeshStandardMaterial({ map: rulerTex, metalness: 0.4, roughness: 0.45 }));
+  rface.rotation.x = -Math.PI / 2; rface.position.set(BOARD_L / 2, 0.0032, 0.095); scene.add(rface);
+  // 速度与阻力矢量
+  R.vArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.1, 0x16a34a, 0.02, 0.011); scene.add(R.vArrow);
+  R.fArrow = new THREE.ArrowHelper(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(), 0.1, 0xdc2626, 0.02, 0.011); scene.add(R.fArrow);
+  addLabel('斜面', -0.25, 0.28, 0.10, '#334155');
+  addLabel('小车', -0.05, 0.16, 0.10, '#1d4ed8');
+  addLabel('水平木板', 0.80, 0.06, -0.11, '#334155');
+  addLabel('刻度尺', 0.80, 0.05, 0.13, '#334155');
+  addLabel('挡板', BOARD_L + 0.02, 0.12, 0.10, '#334155');
+  R.surfLabel = addLabel('毛巾（阻力最大）', 0.40, 0.08, -0.11, '#b91c1c');
+  R.blockLabel = addLabel('木块', 0.10, 0.13, 0.10, '#b45309');
+}
+
+// —— 参数变化时同步：斜面倾角、表面材料、木块 ——
+function syncParams() {
+  const th = THREE.MathUtils.degToRad(ui.theta);
+  R.ramp.rotation.z = -th;                                   // 绕上表面低端（原点）抬起
+  R.ramp.position.set(0, 0.022, 0);                          // 上表面与水平面的材料层平齐
+  for (const s of R.supports) {                              // 支架顶端顶在斜面底面
+    const d = RAMP_L * s.frac;
+    const x = -d * Math.cos(th) - 0.02 * Math.sin(th), y = d * Math.sin(th) + 0.022 - 0.02 * Math.cos(th);
+    s.g.position.set(x, 0, 0);
+    s.rod.scale.y = Math.max(0.01, y); s.rod.position.y = y / 2;
+  }
+  R.surf.material = mat[ui.mat];
+  R.surf.visible = !ui.ideal;
+  setLabel(R.surfLabel, ui.ideal ? '理想：水平面完全没有阻力' : `${MATS[ui.mat].name}（${MATS[ui.mat].note}）`);
+  R.block.visible = ui.block; R.blockLabel.visible = ui.block && show.label;
+  for (const sp of LABELS) sp.visible = show.label;
+}
+
+// —— 每帧：小车位置、轮子转动、矢量、木块 ——
+function syncScene(t) {
+  const k = R.k, s = carAt(k, t);
+  let x, y, rot;
+  if (s.onRamp) {                                    // 斜面上：轮子底部始终贴着斜面上表面
+    const th = k.th, topX = -RAMP_L * Math.cos(th), topY = 0.022 + RAMP_L * Math.sin(th);
+    const d = s.d;
+    x = topX + d * Math.cos(th); y = topY - d * Math.sin(th); rot = -th;
+  } else { x = s.d; y = 0.022; rot = 0; }             // 水平面上：轮子底部贴着材料层表面
+  R.car.position.set(x, y, 0); R.car.rotation.z = rot;
+  const dist = s.onRamp ? s.d : RAMP_L + s.d;
+  for (const w of R.wheels) w.rotation.y = -dist / WHEEL_R;      // 轮子纯滚动
+  // 速度与阻力矢量
+  R.vArrow.visible = show.vec && s.v > 0.02;
+  if (R.vArrow.visible) { R.vArrow.position.set(x, y + 0.07, 0.05); R.vArrow.setDirection(new THREE.Vector3(Math.cos(rot), Math.sin(rot), 0)); R.vArrow.setLength(clamp(s.v * 0.12, 0.03, 0.30), 0.02, 0.011); }
+  const onFlat = !s.onRamp && t < k.t1 + k.t2;
+  R.fArrow.visible = show.vec && onFlat && k.a2 > 0;
+  if (R.fArrow.visible) { R.fArrow.position.set(x, y + 0.05, -0.05); R.fArrow.setDirection(new THREE.Vector3(-1, 0, 0)); R.fArrow.setLength(clamp(k.a2 * 0.05, 0.03, 0.25), 0.02, 0.011); }
+  // 木块：撞挡板前随车运动，撞板后以当时速度继续向前滑行（惯性）
+  if (ui.block) {
+    const tb = k.t1 + k.t2;
+    if (!k.hitBoard || t <= tb) { R.block.position.set(x + 0.01, y + WHEEL_R + CAR_H + 0.015, 0); R.block.rotation.z = rot; }   // 随车一起运动（未撞挡板时木块始终在车上）
+    else {                                              // 小车撞上挡板突然停止，木块由于惯性继续向前滑行
+      const u = Math.min(t - tb, k.blockT);
+      R.block.position.set(BOARD_L - CAR_L / 2 + 0.01 + k.vEnd * u - 0.5 * BLOCK_MU * G * u * u, 0.022 + 0.015, 0);
+      R.block.rotation.z = 0;
+    }
+  }
+}
+
+/* ============================================================
+ * 4. 界面
+ * ============================================================ */
+const NOTE = {
+  setup: '<b>环节①</b>：水平木板连接在斜面底端，在木板上铺上不同的材料（毛巾、棉布、木板、玻璃板）来<b>改变阻力大小</b>。小车每次都从斜面<b>同一高度由静止滑下</b>，保证到达水平面时速度相同（控制变量法）。',
+  run: '<b>环节②</b>：释放小车，观察它在水平面上滑行的距离。阻力越大，速度减小得越快，滑行距离越短。',
+  repeat: '<b>环节③</b>：换用不同材料重复实验（只改变水平面的粗糙程度），比较滑行距离，得出"阻力越小，小车运动得越远"的结论。',
+  ideal: '<b>环节④</b>：<b>科学推理</b>：如果水平面完全没有阻力，小车将以恒定速度一直运动下去 → 牛顿第一定律：一切物体在没有受到力的作用时，总保持静止状态或匀速直线运动状态。',
+  inertia: '<b>环节⑤</b>：在小车上放一块木块，让小车撞上挡板突然停止——木块会继续向前滑出，说明物体有<b>惯性</b>（保持原来运动状态不变的性质）。惯性大小只与质量有关。',
+};
+function tipText() {
+  const k = R.k;
+  if (sim.phase === 'ready') {
+    if (ui.stage === 'setup') return '选择水平面材料和斜面倾角，然后点击"释放小车"';
+    if (ui.stage === 'ideal') return ui.ideal ? '已勾选"无阻力"：释放后小车将一直匀速直线运动下去' : '勾选"理想情况：水平面完全没有阻力"再释放小车';
+    if (ui.stage === 'inertia') return ui.block ? '已放上木块、换成玻璃板并把斜面调陡到 28°：释放小车，观察它撞上挡板后木块继续向前滑出' : '勾选"车上放一块木块"，再释放小车';
+    return `当前材料：${ui.ideal ? '无阻力（理想）' : MATS[ui.mat].name}。点击"释放小车"`;
+  }
+  if (sim.phase === 'done') {
+    if (ui.ideal) return '没有阻力时小车一直匀速运动下去——这就是牛顿第一定律的推理结论';
+    if (ui.block && k.hitBoard) return `小车撞上挡板后木块继续向前滑行 ${(k.blockS * 100).toFixed(1)} cm：物体保持原来运动状态的性质叫惯性`;
+    if (ui.block && !k.hitBoard) return '这次小车在撞到挡板前就停下了，木块没有滑出。把斜面调陡或换更光滑的材料，让小车能撞上挡板';
+    return `本次滑行距离 ${(k.s * 100).toFixed(1)} cm。换个材料再试一次，比较滑行距离`;
+  }
+  return '小车运动中：观察速度变化和滑行距离';
+}
+function updatePlayBtn() { const b = $('btn-play'); b.classList.toggle('paused', sim.playing); b.textContent = sim.playing ? '暂停' : (sim.phase === 'ready' ? '释放小车' : (sim.phase === 'done' ? '重新释放' : '继续')); }
+function syncUI() {
+  const k = R.k;
+  $('p-mat').value = ui.mat; $('p-theta').value = ui.theta; $('p-theta-out').textContent = ui.theta + '°';
+  $('p-mass').value = Math.round(ui.mass * 1000); $('p-mass-out').textContent = Math.round(ui.mass * 1000) + ' g';
+  $('p-ideal').checked = ui.ideal; $('p-block').checked = ui.block;
+  $('stage-note').innerHTML = NOTE[ui.stage];
+  const f = k.mu2 * ui.mass * G;
+  $('derive').innerHTML = `<div>斜面上：a₁ = g(sinθ − μ₁cosθ) = <b>${f2(k.a1)} m/s²</b></div>` +
+    `<div>到达水平面速度 v₀ = <b>${f2(k.v0)} m/s</b>（同一高度释放 → v₀ 相同）</div>` +
+    `<div>水平面阻力 f = μmg = <b>${f3(f)} N</b>${ui.ideal ? '（理想情况：阻力为 0）' : `，减速度 a₂ = μg = <b>${f2(k.a2)} m/s²</b>`}</div>` +
+    `<div>滑行距离 s = v₀²/(2a₂) = <b>${ui.ideal ? '无限远（匀速）' : (k.s * 100).toFixed(1) + ' cm'}</b>${k.hitBoard && !ui.ideal ? '（撞到挡板）' : ''}</div>` +
+    `<div style="margin-top:4px" class="ok">${ui.ideal ? '✔ 推理：不受力时保持匀速直线运动' : (MATS[ui.mat].mu > 0.3 ? '阻力大 → 速度减小快 → 滑行短' : '阻力小 → 速度减小慢 → 滑行远')}</div>`;
+  $('mode-tip').textContent = tipText();
+  const s = carAt(k, sim.t);
+  $('hud-t').textContent = f3(sim.t) + ' s';
+  $('hud-v').textContent = f2(s.v) + ' m/s';
+  $('hud-v0').textContent = f2(k.v0) + ' m/s';
+  $('hud-s').textContent = (s.onRamp ? 0 : s.d * 100).toFixed(1) + ' cm';
+  $('hud-f').textContent = ui.ideal ? '0 N' : f3(f) + ' N';
+  $('t-now').textContent = f3(sim.t); $('t-total').textContent = f3(k.T);
+  $('status').textContent = runs.length ? `已记录 ${runs.length} 组实验` : '';
+  updatePlayBtn();
+  mirrorState();
+}
+function renderTable() {
+  const b = $('data-body');
+  if (!runs.length) { b.innerHTML = '<div class="empty">还没有数据。释放小车并等它停下后，这里会记录本次实验。</div>'; return; }
+  b.innerHTML = '<table><thead><tr><th>次数</th><th>水平面材料</th><th>阻力/N</th><th>v₀/(m·s⁻¹)</th><th>滑行距离/cm</th><th>速度减小</th></tr></thead><tbody>' +
+    runs.map((r, i) => `<tr><td>${i + 1}</td><td>${r.mat}</td><td>${r.f.toFixed(3)}</td><td>${f2(r.v0)}</td><td>${(r.s * 100).toFixed(1)}</td><td>${r.ideal ? '不变' : (r.a2 > 3 ? '很快' : r.a2 > 1.5 ? '较快' : '较慢')}</td></tr>`).join('') +
+    '</tbody></table>' +
+    '<p class="note"><b>结论：</b>小车从同一高度由静止滑下，到达水平面时速度相同；<b>水平面越光滑，阻力越小，小车速度减小得越慢，滑行距离越远</b>。</p>' +
+    '<p class="note"><b>推理：</b>如果水平面完全没有阻力，小车将以恒定速度一直运动下去 → <b>牛顿第一定律</b>：一切物体在没有受到力的作用时，总保持静止状态或匀速直线运动状态。</p>';
+}
+$('btn-csv').addEventListener('click', () => {
+  if (!runs.length) return;
+  const lines = ['# 阻力对物体运动的影响（牛顿第一定律）', '次数,水平面材料,阻力/N,v0/(m/s),滑行距离/cm,减速度/(m/s2)'];
+  runs.forEach((r, i) => lines.push(`${i + 1},${r.mat},${r.f.toFixed(4)},${r.v0.toFixed(3)},${(r.s * 100).toFixed(2)},${r.a2.toFixed(3)}`));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = '阻力对物体运动的影响.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+
+// —— 图像：v-t 曲线 + 滑行距离柱状图 ——
+const COLORS = { towel: '#dc2626', cloth: '#d97706', wood: '#059669', glass: '#2563eb', ideal: '#7c3aed' };
+function drawPlots() {
+  const cv = $('plot-vt'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H);
+  const L = 70, R2 = 24, T = 20, B = 52, pw = W - L - R2, ph = H - T - B;
+  const all = runs.length ? runs : [{ mat: ui.mat, ideal: ui.ideal, v0: R.k.v0, a2: R.k.a2, t1: R.k.t1, t2: R.k.t2, s: R.k.s }];
+  const tMax = Math.max(0.6, ...all.map((r) => r.t1 + Math.min(r.t2, 3))), vMax = Math.max(0.5, ...all.map((r) => r.v0)) * 1.15;
+  const X = (t) => L + t / tMax * pw, Y = (v) => H - B - v / vMax * ph;
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 1; g.font = '18px sans-serif'; g.fillStyle = '#64748b';
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let i = 0; i <= 5; i++) { const t = tMax * i / 5; g.beginPath(); g.moveTo(X(t), T); g.lineTo(X(t), H - B); g.stroke(); g.fillText(t.toFixed(2), X(t), H - B + 6); }
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) { const v = vMax * i / 4; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R2, Y(v)); g.stroke(); g.fillText(v.toFixed(2), L - 6, Y(v)); }
+  g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.beginPath(); g.moveTo(L, T); g.lineTo(L, H - B); g.lineTo(W - R2, H - B); g.stroke();
+  g.fillStyle = '#0f172a'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillText('时间 t / s', L + pw / 2, H - 6);
+  g.save(); g.translate(20, T + ph / 2); g.rotate(-Math.PI / 2); g.textBaseline = 'top'; g.fillText('速度 v / (m·s⁻¹)', 0, 0); g.restore();
+  const seen = new Set();
+  all.forEach((r) => {
+    const key = r.ideal ? 'ideal' : r.mat; if (seen.has(key)) return; seen.add(key);
+    g.strokeStyle = COLORS[key] || '#2563eb'; g.lineWidth = 3; g.beginPath();
+    const tEnd = Math.min(r.t1 + r.t2, tMax);
+    for (let t = 0; t <= tEnd; t += 0.01) {
+      const v = t <= r.t1 ? r.v0 * t / r.t1 : Math.max(0, r.v0 - r.a2 * (t - r.t1));
+      t === 0 ? g.moveTo(X(t), Y(v)) : g.lineTo(X(t), Y(v));
+    }
+    g.stroke();
+  });
+  $('plot-legend').innerHTML = [...seen].map((k) => `<span><i style="background:${COLORS[k] || '#2563eb'}"></i>${k === 'ideal' ? '无阻力（理想）' : MATS[k].name}</span>`).join('');
+  // 柱状图
+  const cb = $('plot-bar'), g2 = cb.getContext('2d'), W2 = cb.width, H2 = cb.height;
+  g2.clearRect(0, 0, W2, H2);
+  const bars = runs.length ? runs : [{ mat: ui.mat, ideal: ui.ideal, s: R.k.s }];
+  const sMax = Math.max(0.2, ...bars.map((r) => Math.min(r.s, BOARD_L))) * 1.2;
+  const bw = Math.min(90, (W2 - 80) / bars.length - 16);
+  g2.strokeStyle = '#0f172a'; g2.lineWidth = 2; g2.beginPath(); g2.moveTo(60, 20); g2.lineTo(60, H2 - 46); g2.lineTo(W2 - 20, H2 - 46); g2.stroke();
+  g2.fillStyle = '#64748b'; g2.font = '18px sans-serif'; g2.textAlign = 'right'; g2.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) { const v = sMax * i / 4; g2.fillText((v * 100).toFixed(0), 52, H2 - 46 - (H2 - 66) * i / 4); }
+  bars.forEach((r, i) => {
+    const key = r.ideal ? 'ideal' : r.mat, h = Math.min(r.s, BOARD_L) / sMax * (H2 - 66), x = 80 + i * (bw + 16);
+    g2.fillStyle = COLORS[key] || '#2563eb'; g2.fillRect(x, H2 - 46 - h, bw, h);
+    g2.fillStyle = '#0f172a'; g2.textAlign = 'center'; g2.textBaseline = 'bottom';
+    g2.fillText((r.s * 100).toFixed(1) + ' cm', x + bw / 2, H2 - 48 - h);
+    g2.fillText(key === 'ideal' ? '无阻力' : MATS[key].name, x + bw / 2, H2 - 24);
+  });
+  $('plot-note').innerHTML = '阻力越小，速度减小得越慢（v-t 图线越平缓），滑行距离越远；无阻力时速度保持不变。';
+}
+
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#2563eb', title: '牛顿第一定律', tex: String.raw`\text{不受力时，总保持静止或匀速直线运动}`,
+    note: '力不是维持物体运动的原因，而是改变物体运动状态的原因。这一定律是在实验基础上经科学推理得出的，不能用实验直接验证。',
+    live: () => (ui.ideal ? '当前为理想无阻力：小车保持匀速直线运动' : '勾选"无阻力"可以看到推理的结论') },
+  { id: 'f2', c: '#dc2626', title: '水平面上的阻力与减速度', tex: String.raw`f = \mu m g,\quad a = \dfrac{f}{m} = \mu g`,
+    note: '水平面越粗糙，动摩擦因数 μ 越大，阻力越大，速度减小得越快。注意减速度与质量无关，所以滑行距离与小车质量无关。',
+    live: () => `μ = ${R.k.mu2.toFixed(2)}，f = ${(R.k.mu2 * ui.mass * G).toFixed(3)} N，a = ${f2(R.k.a2)} m/s²` },
+  { id: 'f3', c: '#d97706', title: '滑行距离', tex: String.raw`s = \dfrac{v_0^2}{2\mu g}`,
+    note: '小车以速度 v₀ 滑上水平面，匀减速到停止，滑行距离与 v₀² 成正比、与阻力成反比。',
+    live: () => `v₀ = ${f2(R.k.v0)} m/s，s = ${ui.ideal ? '无限远' : (R.k.s * 100).toFixed(1) + ' cm'}` },
+  { id: 'f4', c: '#059669', title: '斜面下滑（保证初速度相同）', tex: String.raw`v_0 = \sqrt{2 a_1 L},\quad a_1 = g(\sin\theta - \mu_1\cos\theta)`,
+    note: '让小车每次从斜面同一高度由静止滑下，才能保证到达水平面时的速度相同，这是控制变量法的要求。',
+    live: () => `θ = ${ui.theta}°，a₁ = ${f2(R.k.a1)} m/s²，v₀ = ${f2(R.k.v0)} m/s` },
+  { id: 'f5', c: '#7c3aed', title: '惯性', tex: String.raw`\text{惯性大小只与质量有关}`,
+    note: '物体保持原来运动状态不变的性质叫惯性。小车撞挡板突然停止时，车上的木块由于惯性继续向前运动。',
+    live: () => (ui.block ? `小车撞板后木块继续滑行 ${(R.k.blockS * 100).toFixed(1)} cm` : '勾选"车上放一块木块"可以演示') },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}${f.live ? `<div class="live" id="live-${f.id}"></div>` : ''}</div>`).join('');
+  katexReady.then((k) => { if (!k) return; for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留源码 */ } } });
+}
+function updateLive() { for (const f of FORMULAS) { if (!f.live) continue; const el = $(`live-${f.id}`), txt = f.live(); if (el.textContent !== txt) el.textContent = txt; } }
+
+function buildPrinciple() {
+  $('tab-principle').innerHTML = `
+  <h3>课程标准要求</h3>
+  <p>义务教育物理课程标准（2022 年版）2.2.5：<b>通过实验和科学推理，认识牛顿第一定律</b>。能运用物体的惯性解释自然界和生活中的有关现象。例 6：了解伽利略在探究与物体惯性有关问题时采用的思想实验，体会科学推理在科学研究中的作用。例 7：能运用惯性解释汽车急刹车、转弯时车内的现象，讨论系安全带的必要性。</p>
+  <h3>实验目的</h3>
+  <p>探究阻力对物体运动的影响，为得出牛顿第一定律做铺垫。</p>
+  <h3>实验器材</h3>
+  <p>小车、斜面、水平木板、毛巾、棉布、玻璃板、刻度尺、挡板、木块。</p>
+  <h3>操作步骤</h3>
+  <ul>
+    <li><b>① 安装器材</b>：水平木板连接在斜面底端，在木板上铺上毛巾，让小车从斜面顶端由静止滑下，观察滑行距离。</li>
+    <li><b>② 换材料重复</b>：去掉毛巾依次换成棉布、木板、玻璃板，每次都让小车从斜面<b>同一高度由静止</b>滑下，记录滑行距离。</li>
+    <li><b>③ 推理</b>：分析数据，推理"如果完全没有阻力，小车将一直匀速运动下去"。</li>
+    <li><b>④ 惯性演示</b>：在小车上放木块，让小车撞上挡板突然停止，观察木块继续向前运动。</li>
+  </ul>
+  <h3>实验结论</h3>
+  <ul>
+    <li>水平面越光滑，小车受到的阻力越小，速度减小得越慢，滑行距离越远。</li>
+    <li><b>牛顿第一定律</b>：一切物体在没有受到力的作用时，总保持静止状态或匀速直线运动状态。</li>
+    <li>力不是维持运动的原因，而是改变物体运动状态的原因。</li>
+  </ul>
+  <h3>研究方法</h3>
+  <ul>
+    <li><b>控制变量法</b>：同一小车、同一斜面、同一高度由静止释放，保证到达水平面时速度相同。</li>
+    <li><b>转换法</b>：用水平面的粗糙程度表示阻力大小；用滑行距离表示速度减小的快慢。</li>
+    <li><b>科学推理法</b>：实验只能做到阻力很小，结论需要推理得出。</li>
+  </ul>
+  <h3>注意事项（常考）</h3>
+  <ul>
+    <li>必须让小车从斜面<b>同一高度由静止</b>滑下，保证到达水平面时速度相同。</li>
+    <li>斜面要<b>固定</b>，不能晃动；斜面底端与水平面要平滑连接。</li>
+    <li>只改变水平面的粗糙程度，其它条件（同一小车、同一斜面、同一高度）都不变。</li>
+    <li>小车到达水平面后继续向前运动是因为<b>惯性</b>，不是因为受到向前的力。</li>
+    <li>惯性大小只与<b>质量</b>有关，与速度无关；滑行距离与质量无关（阻力也随质量增大）。</li>
+  </ul>
+  <h3>误差分析</h3>
+  <ul>
+    <li>释放高度不完全相同、斜面与水平面连接处不平滑，都会使初速度有差别。</li>
+    <li>空气阻力、小车轮轴摩擦也会影响滑行距离。</li>
+  </ul>`;
+}
+
+/* ============================================================
+ * 5. 仿真状态与时间推进
+ * ============================================================ */
+const sim = { t: 0, phase: 'ready', playing: false, stepTo: null, speed: 1, dirty: true };
+function resetSim() { sim.phase = 'ready'; sim.t = 0; sim.stepTo = null; sim.playing = false; sim.dirty = true; updatePlayBtn(); }
+function refresh() { R.k = kinematics(); syncParams(); resetSim(); syncUI(); updateLive(); drawPlots(); }
+function tick(dtReal) {
+  if (!sim.playing) return;
+  const k = R.k, dt = dtReal * sim.speed;
+  let t1 = sim.t + dt, stopped = false;
+  if (sim.stepTo != null && t1 >= sim.stepTo - 1e-9) { t1 = sim.stepTo; sim.stepTo = null; stopped = true; }
+  sim.t = Math.min(t1, k.T);
+  if (sim.phase === 'ready') sim.phase = 'run';
+  if (sim.t >= k.T - 1e-9) {
+    sim.t = k.T; sim.phase = 'done'; stopped = true;
+    runs.push({ mat: ui.mat, ideal: ui.ideal, v0: k.v0, s: k.s, a2: k.a2, f: k.mu2 * ui.mass * G, t1: k.t1, t2: k.t2 });
+    renderTable(); sim.dirty = true;
+  }
+  if (stopped) { sim.playing = false; updatePlayBtn(); }
+}
+
+/* ============================================================
+ * 6. 视角、交互、主循环
+ * ============================================================ */
+const CAMS = {
+  oblique: { p: [0.70, 0.90, 2.45], t: [0.55, 0.08, 0] },     // 斜面、小车、整块木板和刻度尺都完整入镜
+  front: { p: [0.55, 0.24, 2.60], t: [0.55, 0.08, 0] },
+  top: { p: [0.55, 2.60, 0.05], t: [0.55, 0, 0.02] },
+};
+let camAnim = null, uiCam = 'oblique';
+function camPose(name) {
+  let p, q;
+  if (name === 'car') { const c = R.car.position; q = new THREE.Vector3(c.x, c.y + 0.03, 0); p = q.clone().add(new THREE.Vector3(0.25, 0.25, 0.75)); }
+  else { q = new THREE.Vector3(...CAMS[name].t); p = new THREE.Vector3(...CAMS[name].p); }
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);
+  return { p, q };
+}
+function setCam(name) {
+  uiCam = name;
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+canvas.addEventListener('pointerdown', () => { camAnim = null; if (uiCam === 'car') uiCam = 'free'; });
+
+document.querySelectorAll('#stages button').forEach((b) => b.addEventListener('click', () => {
+  ui.stage = b.dataset.stage;
+  document.querySelectorAll('#stages button').forEach((x) => x.classList.toggle('active', x === b));
+  if (ui.stage === 'ideal') ui.ideal = true;
+  if (ui.stage === 'inertia') { ui.block = true; ui.mat = 'glass'; ui.theta = 28; ui.ideal = false; }   // 玻璃板 + 较陡的斜面，保证小车能撞到挡板
+  if (ui.stage !== 'ideal' && ui.stage !== 'inertia') ui.ideal = false;
+  refresh();
+}));
+$('p-mat').addEventListener('change', (e) => { ui.mat = e.target.value; refresh(); });
+$('p-theta').addEventListener('input', (e) => { ui.theta = +e.target.value; refresh(); });
+$('p-mass').addEventListener('input', (e) => { ui.mass = +e.target.value / 1000; refresh(); });
+$('p-ideal').addEventListener('change', (e) => { ui.ideal = e.target.checked; refresh(); });
+$('p-block').addEventListener('change', (e) => { ui.block = e.target.checked; refresh(); });
+$('p-pr').addEventListener('change', (e) => { renderPR.v = +e.target.value; renderer.setPixelRatio(effPR()); resize(); });
+for (const k of ['vec', 'label']) $(`show-${k}`).addEventListener('change', (e) => { show[k] = e.target.checked; syncParams(); });
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+$('speed').addEventListener('change', (e) => { sim.speed = +e.target.value; });
+function togglePlay() {
+  if (sim.playing) { sim.playing = false; sim.stepTo = null; }
+  else { if (sim.phase === 'done') resetSim(); sim.playing = true; }
+  updatePlayBtn();
+}
+function stepOnce() {
+  if (sim.phase === 'done') resetSim();
+  sim.stepTo = Math.min((Math.floor(sim.t / 0.05 + 1e-9) + 1) * 0.05, R.k.T); sim.playing = true; updatePlayBtn();
+}
+$('btn-play').addEventListener('click', togglePlay);
+$('btn-reset').addEventListener('click', resetSim);
+$('btn-step').addEventListener('click', stepOnce);
+$('time').addEventListener('input', () => {
+  sim.playing = false; sim.stepTo = null;
+  sim.t = $('time').value / 1000 * R.k.T;
+  sim.phase = sim.t >= R.k.T - 1e-9 ? 'done' : (sim.t > 0 ? 'run' : 'ready');
+  sim.dirty = true; updatePlayBtn();
+});
+$('tabs').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x === b));
+  for (const name of ['data', 'graph', 'formula', 'principle']) $(`tab-${name}`).hidden = name !== b.dataset.tab;
+  if (b.dataset.tab === 'graph') drawPlots();
+});
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'r' || e.key === 'R') { resetSim(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); stepOnce(); }
+});
+
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true];
+$('btn-left').addEventListener('click', () => setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')));
+$('btn-right').addEventListener('click', () => setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')));
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+if (window.innerWidth < 820) setPanels(false, false); else if (window.innerWidth < 1100) setPanels(true, false);
+
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, liveClock = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000), dt = Math.min(0.05, dtRaw); last = now;
+  tick(dt);
+  syncScene(sim.t);
+  $('time').value = Math.round(sim.t / R.k.T * 1000);
+  liveClock += dt; if (liveClock > 0.1) { liveClock = 0; syncUI(); updateLive(); }
+  if (sim.dirty) { sim.dirty = false; renderTable(); drawPlots(); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  } else if (uiCam === 'car') {
+    const { p, q } = camPose('car');
+    camera.position.lerp(p, 0.12); controls.target.lerp(q, 0.12);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  mirrorClock += dt;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 15 ? perfSlow + 1 : 0;          // 低于 15 帧/秒才算卡顿（清晰度优先）
+  if (perfSlow >= 3 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(effPR());
+    resize();
+    perfWarm = 1.5; perfSlow = 0;
+  }
+}
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(4), k = R.k, s = carAt(k, sim.t);
+  document.documentElement.dataset.lab = JSON.stringify({
+    stage: ui.stage, phase: sim.phase, playing: sim.playing, t: r3(sim.t), T: r3(k.T),
+    mat: ui.mat, ideal: ui.ideal, block: ui.block, theta: ui.theta, mass: r3(ui.mass),
+    a1: r3(k.a1), v0: r3(k.v0), mu2: r3(k.mu2), a2: r3(k.a2), s: r3(k.s), hitBoard: k.hitBoard, blockS: r3(k.blockS),
+    onRamp: s.onRamp, v: r3(s.v), carX: r3(R.car.position.x), carY: r3(R.car.position.y), blockX: r3(R.block.position.x),
+    runs: runs.length, errs: window.__errs.length, cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect),
+    buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight], frames: frameNo, now: Math.round(performance.now()), quality: qLevel,
+  });
+}
+
+// —— 启动 ——
+function bootPose() {
+  resize();
+  const { p, q } = camPose('oblique');
+  camera.position.copy(p); controls.target.copy(q);
+}
+buildMaterials(); buildRoom(); buildApparatus();
+buildFormulas(); buildPrinciple();
+R.k = kinematics(); syncParams(); syncUI(); renderTable(); drawPlots();
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+requestAnimationFrame(frame);
+window.__lab = { ui, sim, runs, R, kinematics, camera, controls, renderer, scene, THREE };
+</script>
+</body>
+</html>

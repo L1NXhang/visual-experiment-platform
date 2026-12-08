@@ -18,9 +18,12 @@
 
   function applyTheme(doc, theme) {
     if (!doc || !doc.documentElement) return;
+    var next = theme === "light" ? "light" : "dark";
     doc.documentElement.setAttribute("data-vep-theme", "on");
-    doc.documentElement.setAttribute("data-vep-color", theme === "light" ? "light" : "dark");
-    doc.documentElement.style.colorScheme = theme === "light" ? "light" : "dark";
+    doc.documentElement.setAttribute("data-vep-color", next);
+    doc.documentElement.style.colorScheme = next;
+    // 部分实验在初始化时读取主题；确保延迟执行的脚本也能读到正确值。
+    try { doc.defaultView.localStorage.setItem("vep.theme", next); } catch (error) {}
   }
 
   // 39 合集使用 srcdoc 再嵌一层实验；载入后把同一主题与边缘脚本注入进去。

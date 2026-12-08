@@ -1,0 +1,1362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>探究杠杆的平衡条件 · 3D 交互物理实验</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%232563eb'/%3E%3Cpath d='M3 15L21 9' stroke='%23fff' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M12 12l-2 7h4z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../../assets/vendor/katex/katex.min.css">
+<style>
+:root{--bg:#e8edf3;--panel:#fffffff2;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#2563eb;--accent-soft:#dbe7ff;--shadow:0 8px 28px rgba(15,23,42,.12)}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.5 "Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans SC","Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{display:grid;grid-template-columns:328px minmax(0,1fr) 392px;grid-template-rows:56px minmax(0,1fr) 72px;position:fixed;inset:0;overflow:hidden;container-type:inline-size;transition:grid-template-columns .25s ease}
+#app.no-left{grid-template-columns:0 minmax(0,1fr) 392px}
+#app.no-right{grid-template-columns:328px minmax(0,1fr) 0}
+#app.no-left.no-right{grid-template-columns:0 minmax(0,1fr) 0}
+#app.boot{transition:none}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 18px;background:#fff;border-bottom:1px solid var(--line);z-index:5;min-width:0}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 auto}
+.brand h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.badge{font-size:12px;padding:4px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;white-space:nowrap}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:13px;color:#334155;white-space:nowrap}
+.ghost.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.panel{background:var(--panel);overflow-y:auto;overflow-x:hidden;min-width:0;scrollbar-width:thin}
+#left{grid-column:1;border-right:1px solid var(--line)}
+#stage{grid-column:2}
+#right{grid-column:3;border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+#app.no-left #left,#app.no-right #right{display:none}
+.panel section{padding:14px 16px;border-bottom:1px solid #eef2f6}
+.panel h2{font-size:12px;letter-spacing:1.5px;color:var(--muted);margin:0 0 10px;font-weight:700}
+.sub{font-size:12px;color:#0f172a;font-weight:700;margin:12px 0 6px;padding-left:8px;border-left:3px solid var(--accent)}
+.sub:first-child{margin-top:0}
+.row{margin-bottom:11px}
+.row .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px;gap:8px}
+.row label{font-size:13px;color:#334155}
+.row output{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}
+.row .lim{font-size:11.5px;color:#b45309;margin-top:1px;line-height:1.45}
+.row.off{opacity:.42;pointer-events:none}
+.row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:10px}
+.row2 label{font-size:13px;color:#334155;white-space:nowrap}
+select{border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;max-width:100%;min-width:0}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.chk{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;color:#334155}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12.5px;color:#334155}
+.chips button.active{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8;font-weight:600}
+.derive{font-size:12.5px;color:#334155;background:#f1f5f9;border-radius:9px;padding:8px 10px;line-height:1.65;font-variant-numeric:tabular-nums}
+.derive b{color:var(--accent)}
+.derive .warn{color:#b45309}
+.fullbtn{width:100%;border:1px solid #b7cdf9;background:var(--accent-soft);color:#1d4ed8;border-radius:9px;padding:6px 10px;font-size:12.5px;font-weight:600;margin-top:2px}
+.fullbtn:hover{background:#cfe0ff}
+#steps{margin:0;padding:0;list-style:none;counter-reset:st}
+#steps li{counter-increment:st;position:relative;padding:6px 8px 6px 30px;border-radius:8px;font-size:12.5px;line-height:1.45;color:#475569}
+#steps li::before{content:counter(st);position:absolute;left:8px;top:7px;width:16px;height:16px;border-radius:50%;background:#e2e8f0;color:#475569;font-size:11px;font-weight:700;display:grid;place-content:center}
+#steps li.done{color:#94a3b8}
+#steps li.done::before{background:#bbf7d0;color:#166534}
+#steps li.active{background:var(--accent-soft);color:#1d4ed8;font-weight:600}
+#steps li.active::before{background:var(--accent);color:#fff}
+#stage{position:relative;overflow:hidden;background:#dfe5ec;container-type:inline-size}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#guide{position:absolute;top:8px;left:10px;right:10px;background:#fffffff0;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:6px 10px;z-index:3}
+#guide .bar{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+#guide .bar i{flex:1;height:5px;border-radius:3px;background:#e2e8f0;position:relative;overflow:hidden}
+#guide .bar i b{position:absolute;inset:0;width:0;background:var(--accent);border-radius:3px;transition:width .3s}
+#guide .bar span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+#guide .now{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#guide .num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-content:center;font-size:12.5px}
+#guide .txt{flex:1 1 240px;min-width:0;font-size:12.5px;line-height:1.4;color:#0f172a}
+#guide .txt b{color:var(--accent)}
+#guide .go{flex:none;border:0;background:var(--accent);color:#fff;border-radius:9px;padding:6px 12px;font-weight:700;font-size:12.5px;white-space:nowrap;box-shadow:0 3px 10px rgba(37,99,235,.3)}
+#guide .go:disabled{background:#94a3b8;box-shadow:none;cursor:not-allowed}
+#phenom{margin-top:5px;background:#0b1220;color:#93c5fd;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:8px;text-align:center;line-height:1.45}
+#phenom b{color:#fbbf24}
+#op-tip{position:absolute;top:92px;right:10px;max-width:200px;font-size:11.5px;color:#334155;background:#ffffffcc;border-radius:9px;padding:4px 8px;line-height:1.45;z-index:2}
+#hud{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;align-items:center;gap:5px 0;background:#ffffffd9;backdrop-filter:blur(8px);border:1px solid #fff;border-radius:12px;box-shadow:var(--shadow);padding:6px 2px;z-index:2;pointer-events:none}
+#hud .cell{flex:1 1 70px;min-width:64px;padding:0 6px;border-left:1px solid #e2e8f0;display:flex;flex-direction:column;gap:1px}
+#hud .cell:first-child{border-left:0}
+#hud .cell span{font-size:11px;color:var(--muted);white-space:nowrap}
+#hud .cell b{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#hud .cell.blue b{color:#2563eb}#hud .cell.red b{color:#dc2626}
+#fatal{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;background:#f8fafc;z-index:9;padding:24px}
+#fatal[hidden]{display:none}
+.lab3d{position:absolute;transform:translate(-50%,-50%);background:#0f172ad9;color:#e2e8f0;font-size:12px;padding:2px 8px;border-radius:6px;pointer-events:none;white-space:nowrap;z-index:2;border:1px solid #475569}
+.lab3d.arm{background:#ffffffeb;color:#0f172a;font-weight:700;font-variant-numeric:tabular-nums}
+.lab3d.arm.blue{border-color:#2563eb;color:#1d4ed8}
+.lab3d.arm.red{border-color:#dc2626;color:#b91c1c}
+.tabs{display:flex;gap:4px;padding:10px 12px 0;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:transparent;padding:8px 13px;border-radius:9px 9px 0 0;font-weight:600;color:#475569}
+.tabs button.active{background:var(--accent-soft);color:#1d4ed8}
+.tab{flex:1;overflow-y:auto;padding:12px 14px}
+.tab[hidden]{display:none}
+.fcard{border:1px solid var(--line);border-left:4px solid var(--c,#64748b);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:#fff}
+.fcard h3{margin:0 0 6px;font-size:13.5px}
+.fcard .tex{overflow-x:auto;padding:2px 0}
+.fcard p{margin:6px 0 0;font-size:12.5px;color:#475569}
+.fcard .live{margin-top:8px;padding:6px 8px;border-radius:8px;background:#f1f5f9;font-size:12.5px;font-variant-numeric:tabular-nums;white-space:pre-wrap}
+.data-head{display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;font-size:12.5px;color:#475569}
+.data-head:first-child{margin-top:0}
+.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+th,td{padding:4px 3px;border-bottom:1px solid #eef2f6;text-align:right;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+td:first-child,th:first-child{text-align:center}
+.empty{color:var(--muted);font-size:12.5px;padding:14px 4px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+.note{font-size:12px;color:#475569;margin:8px 0 0;line-height:1.6}
+.note b{color:#0f172a}
+canvas.gauge{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.principle h3{font-size:13.5px;margin:12px 0 4px}
+.principle h3:first-child{margin-top:0}
+.principle p,.principle li{font-size:12.5px;color:#334155;margin:4px 0}
+.principle ul{margin:4px 0;padding-left:18px}
+footer{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 18px;background:#fff;border-top:1px solid var(--line);z-index:5}
+.play{border:0;background:var(--accent);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;min-width:112px;white-space:nowrap}
+.ibtn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 12px;font-weight:600;color:#334155;white-space:nowrap}
+.ibtn.on{background:var(--accent-soft);border-color:#b7cdf9;color:#1d4ed8}
+.foot-note{flex:1;min-width:120px;font-size:12.5px;color:#475569;line-height:1.5}
+.foot-note b{color:var(--text)}
+@media (max-width:1180px){.brand h1{font-size:15px}}
+@container (max-width:1040px){.badge{display:none}#op-tip{display:none}}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "../../../assets/vendor/three/three.module.js",
+  "three/addons/": "../../../assets/vendor/three/addons/"
+} }
+</script>
+<!-- vep-lab-theme:start -->
+<script>
+(function () {
+  try {
+    var off = new URLSearchParams(location.search).get("theme") === "off";
+    document.documentElement.setAttribute("data-vep-theme", off ? "off" : "on");
+    document.documentElement.setAttribute("data-vep-embedded", window.self !== window.top ? "on" : "off");
+  } catch (error) {
+    document.documentElement.setAttribute("data-vep-theme", "on");
+  }
+})();
+</script>
+<link id="vep-lab-theme" rel="stylesheet" href="../../../assets/lab-theme.css?v=20261208f">
+<link id="vep-light-theme" rel="stylesheet" href="../../../assets/light-theme.css?v=20261208f">
+<script id="vep-lab-theme-js" src="../../../assets/lab-theme.js?v=20261208f" defer></script>
+<!-- vep-lab-theme:end -->
+</head>
+<body>
+<div id="app" class="boot">
+  <header>
+    <div class="brand"><h1>探究杠杆的平衡条件</h1><span id="gl-badge" class="badge">WebGL2 检测中…</span></div>
+    <div class="hdr-actions"><a class="ghost portal-back" href="../../../index.html#/physics/general" target="_top" style="text-decoration:none">返回平台</a>
+      <button id="btn-sound" class="ghost on">声音</button>
+      <button id="btn-left" class="ghost on">参数面板</button>
+      <button id="btn-right" class="ghost on">公式面板</button>
+      <button id="btn-present" class="ghost">演示模式</button>
+    </div>
+  </header>
+
+  <aside id="left" class="panel">
+    <section>
+      <h2>实验模式</h2>
+      <div class="chips" id="modes"><button data-mode="basic" class="active">基础探究</button><button data-mode="free">自由操作</button><button data-mode="arm">力臂探究</button></div>
+      <div class="row" style="margin:10px 0 0"><div class="derive" id="derive"></div></div>
+    </section>
+    <section>
+      <h2>实验步骤</h2>
+      <ol id="steps"></ol>
+    </section>
+    <section>
+      <h2>器材调节</h2>
+      <div class="sub">平衡螺母（实验前调平用）</div>
+      <div class="row"><div class="top"><label for="p-nl">左平衡螺母外移</label><output id="p-nl-out">20.0 mm</output></div>
+        <input type="range" id="p-nl" min="4" max="44" step="0.5" value="20"></div>
+      <div class="row"><div class="top"><label for="p-nr">右平衡螺母外移</label><output id="p-nr-out">26.0 mm</output></div>
+        <input type="range" id="p-nr" min="4" max="44" step="0.5" value="26"><div class="lim" id="nut-tip"></div></div>
+      <div class="sub">支点位置</div>
+      <div class="row" id="row-xo"><div class="top"><label for="p-xo">支点偏离杠杆中点</label><output id="p-xo-out">0 格</output></div>
+        <input type="range" id="p-xo" min="-3" max="3" step="1" value="0"><div class="lim" id="xo-tip">支点在中点可消除杠杆自重的影响（仅自由操作可调）</div></div>
+      <div class="sub">左侧钩码（阻力 F₁）</div>
+      <div class="row"><div class="top"><label for="p-cl">钩码个数</label><output id="p-cl-out">0 个</output></div>
+        <input type="range" id="p-cl" min="0" max="5" step="1" value="0"><div class="lim">每个钩码 50 g，重力 0.49 N</div></div>
+      <div class="row"><div class="top"><label for="p-kl">悬挂位置（支点左侧第几格）</label><output id="p-kl-out">3 格</output></div>
+        <input type="range" id="p-kl" min="1" max="6" step="1" value="3"></div>
+      <div class="sub">右侧（动力 F₂）</div>
+      <label class="chk"><input type="checkbox" id="p-spr">用弹簧测力计代替右侧钩码</label>
+      <div class="row" id="row-cr"><div class="top"><label for="p-cr">钩码个数</label><output id="p-cr-out">0 个</output></div>
+        <input type="range" id="p-cr" min="0" max="5" step="1" value="0"></div>
+      <div class="row"><div class="top"><label for="p-kr">悬挂位置（支点右侧第几格）</label><output id="p-kr-out">3 格</output></div>
+        <input type="range" id="p-kr" min="1" max="6" step="1" value="3"></div>
+      <div id="spr-box">
+        <div class="row2"><label for="p-attach">弹簧测力计接法</label>
+          <select id="p-attach">
+            <option value="rd" selected>右侧 · 竖直向下拉（与钩码异侧）</option>
+            <option value="lu">左侧 · 竖直向上拉（与钩码同侧）</option>
+          </select></div>
+        <div class="row"><div class="top"><label for="p-phi">偏离竖直方向的角度</label><output id="p-phi-out">0° 竖直</output></div>
+          <input type="range" id="p-phi" min="-60" max="60" step="1" value="0"><div class="lim">斜拉时力臂 = 格数 × 5 cm × cos φ</div></div>
+        <div class="row"><div class="top"><label for="p-fs">弹簧测力计拉力</label><output id="p-fs-out">0.00 N</output></div>
+          <input type="range" id="p-fs" min="0" max="5" step="0.01" value="0"><div class="lim">量程 0～5 N，分度值 0.2 N</div></div>
+        <button class="fullbtn" id="btn-autobal">自动调到平衡（读出示数）</button>
+      </div>
+    </section>
+    <section>
+      <h2>显示</h2>
+      <label class="chk"><input type="checkbox" id="p-arm" checked>显示力臂 l₁、l₂ 标注</label>
+      <label class="chk"><input type="checkbox" id="p-arrow" checked>显示力的示意图</label>
+      <label class="chk"><input type="checkbox" id="p-lab" checked>显示部件名称</label>
+    </section>
+    <section>
+      <h2>视角</h2>
+      <div class="chips" id="cam-presets">
+        <button data-cam="oblique" class="active">斜视</button><button data-cam="front">正视</button><button data-cam="top">俯视</button><button data-cam="bar">杠杆特写</button><button data-cam="full">全景</button>
+      </div>
+    </section>
+  </aside>
+
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="guide">
+      <div class="bar"><span>实验进度</span><i><b id="guide-bar"></b></i><span id="guide-pct">0%</span></div>
+      <div class="now">
+        <div class="num" id="guide-num">1</div>
+        <div class="txt" id="guide-txt"></div>
+        <button class="go" id="guide-go">下一步</button>
+      </div>
+      <div id="phenom"></div>
+    </div>
+    <div id="op-tip">左键拖动旋转视角，滚轮缩放，右键平移</div>
+    <div id="hud">
+      <div class="cell blue"><span>阻力 F₁</span><b id="hud-f1">0.00 N</b></div>
+      <div class="cell blue"><span>阻力臂 l₁</span><b id="hud-l1">0.0 cm</b></div>
+      <div class="cell blue"><span>F₁l₁</span><b id="hud-m1">0.0</b></div>
+      <div class="cell red"><span>动力 F₂</span><b id="hud-f2">0.00 N</b></div>
+      <div class="cell red"><span>动力臂 l₂</span><b id="hud-l2">0.0 cm</b></div>
+      <div class="cell red"><span>F₂l₂</span><b id="hud-m2">0.0</b></div>
+      <div class="cell"><span>杠杆状态</span><b id="hud-st">—</b></div>
+      <div class="cell"><span>倾角</span><b id="hud-th">0.0°</b></div>
+    </div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="right" class="panel">
+    <div class="tabs" id="tabs"><button data-tab="plot" class="active">图像</button><button data-tab="data">数据</button><button data-tab="formula">公式</button><button data-tab="principle">原理</button></div>
+    <div class="tab" id="tab-plot">
+      <canvas class="gauge" id="cv-schem" width="760" height="500"></canvas>
+      <canvas class="gauge" id="cv-mm" width="760" height="360"></canvas>
+      <div class="note" id="plot-note"></div>
+    </div>
+    <div class="tab" id="tab-data" hidden>
+      <div class="data-head"><span>实验记录（力臂单位 cm，乘积单位 N·cm）</span><span><button class="mini" id="btn-clear">清空</button> <button class="mini" id="btn-csv">导出 CSV</button></span></div>
+      <div id="data-body"></div>
+      <div id="data-concl"></div>
+    </div>
+    <div class="tab" id="tab-formula" hidden></div>
+    <div class="tab principle" id="tab-principle" hidden></div>
+  </aside>
+
+  <footer>
+    <button id="btn-rec" class="play">记录数据</button>
+    <button id="btn-level" class="ibtn" title="把两个平衡螺母调成对称">自动调平</button>
+    <button id="btn-reset" class="ibtn">重置</button>
+    <div class="foot-note" id="foot-note"></div>
+  </footer>
+</div>
+
+<script>
+  window.__errs = [];
+  window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || '')); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.addEventListener('unhandledrejection', function (e) { window.__errs.push('rejection: ' + ((e.reason && e.reason.message) || e.reason)); document.documentElement.dataset.errs = JSON.stringify(window.__errs.slice(-6)); });
+  window.__labFatal = function () { var el = document.getElementById('fatal'); if (el.hidden) { el.hidden = false; el.innerHTML = '<b>3D 引擎加载失败</b><span>请检查网络后刷新页面（需要访问 jsDelivr CDN）。</span>'; } };
+</script>
+
+<script type="module" onerror="window.__labFatal()">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ============================================================
+ * 1. 基础设施
+ * ============================================================ */
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const f2 = (v) => v.toFixed(2);
+function setHTML(id, html) { const el = $(id); if (el && el.__h !== html) { el.__h = html; el.innerHTML = html; } }
+function setText(id, txt) { const el = $(id); if (el && el.__t !== txt) { el.__t = txt; el.textContent = txt; } }
+const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
+
+const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
+const qParam = new URLSearchParams(location.search).get('q');
+const qForced = !!QUALITY[qParam];
+const canvas = $('gl');
+const gl = canvas.getContext('webgl2', { antialias: qParam !== 'low', alpha: false, powerPreference: 'high-performance' });
+if (!gl) { fatal('当前浏览器或显卡不支持 WebGL2。请使用新版 Chrome / Edge / Firefox，并确认已开启硬件加速。'); const b = $('gl-badge'); b.textContent = 'WebGL2 不可用'; throw new Error('WebGL2 unavailable'); }
+const renderer = new THREE.WebGLRenderer({ canvas, context: gl, antialias: qParam !== 'low' });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const dbgInfo = gl.getExtension('WEBGL_debug_renderer_info');
+const gpuName = dbgInfo ? String(gl.getParameter(dbgInfo.UNMASKED_RENDERER_WEBGL)) : '';
+const lowSpec = /swiftshader|llvmpipe|software|basic render/i.test(gpuName);
+let qLevel = QUALITY[qParam] ? qParam : (lowSpec ? 'low' : 'high');
+let Q = QUALITY[qLevel];
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf3f0e8);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.75;
+const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 60);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.14;
+controls.rotateSpeed = 0.95;
+controls.maxPolarAngle = Math.PI * 0.495;
+controls.minDistance = 0.2;
+controls.maxDistance = 4.5;
+const key = new THREE.DirectionalLight(0xfffaf0, 2.7);
+key.position.set(0.9, 2.7, 2.2);
+key.target.position.set(0, 0.2, 0); scene.add(key.target);
+key.castShadow = true;
+key.shadow.mapSize.set(Q.shadow, Q.shadow);
+Object.assign(key.shadow.camera, { left: -1.0, right: 1.0, top: 1.0, bottom: -1.0, near: 0.5, far: 9 });
+key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xeaf2ff, 0.9);
+fill.position.set(-1.5, 1.7, 1.8);
+scene.add(fill);
+function resize() {
+  const st = $('stage'), w = st.clientWidth, h = st.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.fov = clamp(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(23)) / camera.aspect) * 180 / Math.PI, 28, 62);
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe($('stage'));
+function canvasTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+function makeRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const sound = { on: true, ctx: null };
+function ensureAudio() {
+  if (!sound.on) return null;
+  if (!sound.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) sound.ctx = new AC(); }
+  if (sound.ctx && sound.ctx.state === 'suspended') sound.ctx.resume();
+  return sound.ctx;
+}
+function clickSound(freq = 880, dur = 0.09, vol = 0.08) {
+  const ac = ensureAudio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'triangle'; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function thudSound(v) {                                  // 杠杆撞到限位柱的闷响
+  const ac = ensureAudio(); if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'sine'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.14);
+  g.gain.setValueAtTime(Math.min(0.16, 0.04 + v * 0.03), t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.16);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + 0.18);
+}
+
+/* ============================================================
+ * 2. 物理模型（全部用国际单位：米、千克、秒）
+ *    杠杆绕支点 O 转动，转角 θ>0 表示逆时针（右端上升）。
+ *    杠杆上各点用"杠杆系"坐标 (x, y)：x 为相对支点的水平距离，
+ *    y 为相对支点的竖直距离（钩码挂点在 y = -H_HOOK）。
+ *    竖直向下的力 F 作用在 (x, y) 时，对 O 的力矩 τ = -F (x cosθ - y sinθ)。
+ *    力臂 = 支点到力的作用线的垂直距离；杠杆水平时等于 |x|。
+ * ============================================================ */
+const D2R = Math.PI / 180;
+const G = 9.8;
+const M_HOOK = 0.05;                 // 每个钩码 50 g
+const CELL = 0.05;                   // 杠杆每格 5 cm
+const L_BAR = 0.60, BAR_H = 0.040, BAR_T = 0.008;   // 杠杆长 60 cm、宽 4 cm、厚 0.8 cm
+const M_BAR = 0.06;                  // 杠杆质量 60 g
+const M_NUT = 0.012;                 // 平衡螺母 12 g
+const NUT_MIN = 0.004, NUT_MAX = 0.044, NUT_STEP = 0.0005;   // 螺母离杠杆端面的距离
+const E_OFF = 0.014;                 // 支点孔在杠杆中线上方 14 mm（杠杆重心低于支点，静止时能自己回正）
+const H_HOOK = E_OFF + BAR_H / 2;    // 钩码挂点相对支点的竖直偏移 0.034 m
+const PIVOT_Y = 0.30;                // 支点离桌面高度
+const TH_MAX = 28 * D2R;             // 限位柱允许的最大转角
+const LEVEL_TOL = 1.5 * D2R;         // "水平位置"的判定容差
+const N_MAX = 5, K_MAX = 6, HOOK_GAP = 0.022;
+const S_MAX = 5;                     // 弹簧测力计量程 5 N
+const BAL_TOP = 0.216, PTR_Y0 = 0.163, PTR_PER_N = 0.02119;   // 弹簧测力计几何
+const ZETA = 1.0, C0 = 0.002;        // 阻尼比（临界阻尼）与支点基础摩擦
+const POST_X = 0.032, ARM_Y = 0.238;  // 限位柱位置与刀口臂高度
+const POST_TOP = PIVOT_Y - POST_X * Math.sin(TH_MAX) - H_HOOK * Math.cos(TH_MAX);   // 限位柱顶端：杠杆转到 TH_MAX 时正好碰到
+
+const sim = {
+  mode: 'basic',
+  xO: 0,                             // 支点偏离杠杆中点的格数（-3~3）
+  nL: 0, kL: 3, nR: 0, kR: 3,        // 左右钩码个数与格数
+  dL: 0.014, dR: 0.026,              // 左右平衡螺母外移距离（米）
+  // 弹簧测力计：side = +1 右侧 / -1 左侧；dir = -1 竖直向下拉（与钩码异侧）/ +1 竖直向上拉（与钩码同侧）
+  spring: { on: false, k: 3, phi: 0, F: 0, side: 1, dir: -1 },
+  theta: 0, omega: 0, restT: 0,
+  rows: [], done: {}, lastNote: '', tableDirty: true, pendingRec: 0,
+  arms: true, arrows: true, labels: true,
+};
+
+const F1 = () => sim.nL * M_HOOK * G;
+const F2 = () => (sim.spring.on ? sim.spring.F : sim.nR * M_HOOK * G);
+const l1 = () => sim.nL > 0 ? sim.kL * CELL : 0;
+const l2 = () => (sim.spring.on ? sim.spring.k * CELL * Math.cos(sim.spring.phi * D2R) : (sim.nR > 0 ? sim.kR * CELL : 0));
+
+/** 杠杆自重 + 两个平衡螺母在水平位置产生的力矩（正值 = 逆时针 = 左端下沉） */
+function extraTorqueLevel() {
+  const xO = sim.xO * CELL;
+  return M_BAR * G * xO - M_NUT * G * (sim.dR - sim.dL - 2 * xO);
+}
+/** 任意倾角下的合力矩（逆时针为正，θ>0 表示右端上升） */
+function torque() {
+  const c = Math.cos(sim.theta), s = Math.sin(sim.theta), xO = sim.xO * CELL;
+  let tau = M_BAR * G * (xO * c - E_OFF * s);
+  tau += -M_NUT * G * ((-(L_BAR / 2 + sim.dL) - xO) * c + E_OFF * s);
+  tau += -M_NUT * G * (((L_BAR / 2 + sim.dR) - xO) * c + E_OFF * s);
+  tau += -F1() * (-sim.kL * CELL * c + H_HOOK * s);
+  tau += -(sim.nR * M_HOOK * G) * (sim.kR * CELL * c + H_HOOK * s);   // 右侧钩码（用弹簧测力计时 nR = 0）
+  if (sim.spring.on) {
+    // 弹簧测力计：拉力方向 dir·(sinφ, cosφ)，对支点的力矩 = dir·F·x_s·cos(θ + dir·φ)
+    const sp = sim.spring, xs = sp.side * sp.k * CELL, phi = sp.phi * D2R;
+    tau += sp.dir * sp.F * xs * Math.cos(sim.theta + sp.dir * phi);
+  }
+  return tau;
+}
+function inertia() {
+  const xO = sim.xO * CELL;
+  let I = M_BAR * (L_BAR * L_BAR / 12 + xO * xO + E_OFF * E_OFF);
+  const a = -(L_BAR / 2 + sim.dL) - xO, b = (L_BAR / 2 + sim.dR) - xO;
+  I += M_NUT * (a * a + E_OFF * E_OFF) + M_NUT * (b * b + E_OFF * E_OFF);
+  I += sim.nL * M_HOOK * (Math.pow(sim.kL * CELL, 2) + H_HOOK * H_HOOK);
+  I += sim.nR * M_HOOK * (Math.pow(sim.kR * CELL, 2) + H_HOOK * H_HOOK);
+  return I;
+}
+/** 让杠杆在水平位置平衡所需的弹簧测力计拉力 */
+function springBalanceForce() {
+  const sp = sim.spring, c = Math.cos(sp.phi * D2R);
+  const den = sp.dir * sp.side * sp.k * CELL * c;
+  if (Math.abs(den) < 1e-6) return S_MAX;
+  const need = -(extraTorqueLevel() + F1() * sim.kL * CELL - sim.nR * M_HOOK * G * sim.kR * CELL) / den;
+  return clamp(need, 0, S_MAX);
+}
+function atLimit() { return Math.abs(sim.theta) >= TH_MAX - 1e-4; }
+/** 平衡：杠杆静止且没有被限位柱挡住（静止或匀速转动都算平衡） */
+function isBalanced() { return sim.restT > 0.35 && !atLimit(); }
+function isLevel() { return isBalanced() && Math.abs(sim.theta) < LEVEL_TOL; }
+function stateText() {
+  if (Math.abs(sim.omega) > 0.03) return '转动中';
+  if (sim.restT < 0.35) return '即将静止';
+  if (atLimit()) return sim.theta > 0 ? '左端下沉到底' : '右端下沉到底';
+  return Math.abs(sim.theta) < LEVEL_TOL ? '水平平衡' : '平衡（倾斜）';
+}
+function tipText() {                                    // "左高左调，右高右调"
+  if (sim.nL || sim.nR || sim.spring.on) return '';
+  const tau = extraTorqueLevel();                      // 正 = 逆时针 = 左端下沉
+  if (Math.abs(tau) < 1e-6) return '两个螺母对称，杠杆可在水平位置平衡。';
+  return tau > 0 ? '杠杆左端下沉 → 把平衡螺母向右调（左螺母内移或右螺母外移）' : '杠杆右端下沉 → 把平衡螺母向左调（右螺母内移或左螺母外移）';
+}
+
+/* ============================================================
+ * 3. 场景与器材
+ * ============================================================ */
+const mat = {};
+const rig = { wL: [], wR: [], armL: null, armR: null, dropL: null, dropR: null };
+function buildMaterials() {
+  const wood = (seed, rgb) => canvasTexture(1024, 512, (g, W, H) => {
+    const rng = makeRng(seed);
+    g.fillStyle = `rgb(${rgb})`; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 110; i++) {
+      const y = rng() * H, a = 0.04 + rng() * 0.1;
+      g.strokeStyle = `rgba(${(rgb[0] * 0.55) | 0},${(rgb[1] * 0.48) | 0},${(rgb[2] * 0.42) | 0},${a})`;
+      g.lineWidth = 0.6 + rng() * 2.4;
+      g.beginPath(); g.moveTo(0, y);
+      let yy = y;
+      for (let x = 0; x <= W; x += 32) { yy += (rng() - 0.5) * 5; g.lineTo(x, yy); }
+      g.stroke();
+    }
+  });
+  mat.table = new THREE.MeshPhysicalMaterial({ map: wood(11, [206, 168, 122]), roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.25 });
+  mat.tableEdge = new THREE.MeshPhysicalMaterial({ map: wood(23, [186, 148, 104]), roughness: 0.5, clearcoat: 0.3 });
+  mat.iron = new THREE.MeshPhysicalMaterial({ color: 0x3b4a5e, roughness: 0.42, metalness: 0.45, clearcoat: 0.4 });   // 喷塑蓝灰底座
+  mat.steel = new THREE.MeshStandardMaterial({ color: 0xe2e6ea, roughness: 0.18, metalness: 1 });
+  mat.brass = new THREE.MeshStandardMaterial({ color: 0xd4ac52, roughness: 0.24, metalness: 1 });
+  mat.bakelite = new THREE.MeshStandardMaterial({ color: 0x23262b, roughness: 0.4, metalness: 0.1 });
+  mat.wall = new THREE.MeshStandardMaterial({ color: 0xe6e2d8, roughness: 0.95 });
+  mat.floor = new THREE.MeshStandardMaterial({ color: 0xd4cfc3, roughness: 0.92 });
+  mat.rubber = new THREE.MeshStandardMaterial({ color: 0x1c1d20, roughness: 0.9 });
+  mat.white = new THREE.MeshPhysicalMaterial({ color: 0xeef1f4, roughness: 0.35, metalness: 0.2, clearcoat: 0.3 });
+  mat.red = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+  mat.ivory = new THREE.MeshPhysicalMaterial({ color: 0xf1ede2, roughness: 0.38, clearcoat: 0.35, clearcoatRoughness: 0.3 });
+  mat.blue = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 });
+  mat.hole = new THREE.MeshStandardMaterial({ color: 0x2a2118, roughness: 0.8 });
+  // 杠杆：浅色木条 + 正面刻度贴图（每格 5 cm，两侧各 6 格）
+  const PX = 4096 / L_BAR;                             // 贴图上每米像素数
+  const barTex = canvasTexture(4096, 272, (g, W, H) => {
+    const rng = makeRng(77);
+    g.fillStyle = '#ecdcb6'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 90; i++) {
+      const y = rng() * H;
+      g.strokeStyle = `rgba(150,112,58,${0.05 + rng() * 0.09})`;
+      g.lineWidth = 1 + rng() * 3;
+      g.beginPath(); g.moveTo(0, y);
+      let yy = y;
+      for (let x = 0; x <= W; x += 40) { yy += (rng() - 0.5) * 4; g.lineTo(x, yy); }
+      g.stroke();
+    }
+    const cx = W / 2;
+    g.strokeStyle = '#1f2937'; g.fillStyle = '#1f2937';
+    for (let mm = -300; mm <= 300; mm += 10) {
+      const x = Math.round(cx + mm / 1000 * PX) + 0.5, major = mm % 50 === 0;
+      g.lineWidth = major ? 5 : 2.5;
+      g.beginPath(); g.moveTo(x, H); g.lineTo(x, H - (major ? 96 : 52)); g.stroke();
+    }
+    g.font = 'bold 60px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let k = -6; k <= 6; k++) g.fillText(String(Math.abs(k)), cx + k * CELL * PX, H - 138);
+    g.font = 'bold 30px sans-serif'; g.fillStyle = '#64748b';
+    g.fillText('cm', cx + 6.35 * CELL * PX, H - 138);
+    g.fillStyle = '#1f2937'; g.font = 'bold 28px sans-serif';
+    g.fillText('F₁', cx - 3.5 * CELL * PX, 34); g.fillText('F₂', cx + 3.5 * CELL * PX, 34);
+    // 支点孔（比中线高 E_OFF）
+    const py = H / 2 - E_OFF * PX;
+    g.fillStyle = '#b08a3c'; g.beginPath(); g.arc(cx, py, 27, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#2a2118'; g.beginPath(); g.arc(cx, py, 12, 0, Math.PI * 2); g.fill();
+  });
+  mat.barSide = new THREE.MeshPhysicalMaterial({ color: 0xe6d3a8, roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.5 });
+  mat.barFront = new THREE.MeshPhysicalMaterial({ map: barTex, roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.5 });
+  // 弹簧测力计刻度面板：0 在上、5 N 在下，分度值 0.2 N
+  mat.scale = new THREE.MeshStandardMaterial({ map: canvasTexture(200, 1024, (g, W, H) => {
+    g.fillStyle = '#f8f5ea'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#111827'; g.fillStyle = '#111827';
+    for (let i = 0; i <= 50; i++) {
+      const y = Math.round(60 + i / 50 * 904) + 0.5, major = i % 10 === 0, mid = i % 5 === 0;
+      g.lineWidth = major ? 6 : (mid ? 4 : 2.5);
+      g.beginPath(); g.moveTo(0, y); g.lineTo(major ? 74 : (mid ? 52 : 34), y); g.stroke();
+      if (major) { g.font = 'bold 62px sans-serif'; g.textAlign = 'right'; g.textBaseline = 'middle'; g.fillText(String(i / 10), W - 12, y); }
+    }
+    g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('N', W / 2, H - 24);
+  }), roughness: 0.6 });
+  // 桌面刻度尺
+  mat.ruler = new THREE.MeshStandardMaterial({ map: canvasTexture(2048, 128, (g, W, H) => {
+    g.fillStyle = '#f4f1e6'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#1e293b'; g.fillStyle = '#1e293b'; g.font = 'bold 30px sans-serif'; g.textAlign = 'center';
+    for (let i = 0; i <= 300; i++) {
+      const x = 30 + i * (W - 60) / 300;
+      g.lineWidth = i % 10 === 0 ? 4 : (i % 5 === 0 ? 2.5 : 1.5);
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, i % 10 === 0 ? 50 : (i % 5 === 0 ? 36 : 24)); g.stroke();
+      if (i % 10 === 0) g.fillText(String(i / 10), x, 96);
+    }
+  }), roughness: 0.7 });
+}
+function box(w, h, d, m, shadow = true) { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); mesh.castShadow = shadow; mesh.receiveShadow = true; return mesh; }
+function cyl(r, h, m, seg = 24, shadow = true) { const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); mesh.castShadow = shadow; mesh.receiveShadow = true; return mesh; }
+
+function buildRoom() {
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), mat.floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.80, 0); floor.receiveShadow = true; scene.add(floor);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(9, 3.2), mat.wall);
+  wall.position.set(0, 0.8, -1.2); wall.receiveShadow = true; scene.add(wall);
+  const skirt = box(9, 0.12, 0.02, mat.white, false); skirt.position.set(0, -0.74, -1.19); scene.add(skirt);
+  const top = box(1.7, 0.035, 0.9, mat.table); top.position.set(0, -0.0225, 0.05); scene.add(top);
+  const edge = box(1.72, 0.045, 0.92, mat.tableEdge); edge.position.set(0, -0.026, 0.05); edge.scale.set(1.004, 1, 1.004); scene.add(edge);
+  const apron = box(1.6, 0.06, 0.8, mat.white); apron.position.set(0, -0.07, 0.05); scene.add(apron);
+  for (const [x, z] of [[-0.77, -0.34], [-0.77, 0.44], [0.77, -0.34], [0.77, 0.44]]) {
+    const leg = box(0.045, 0.72, 0.045, mat.white); leg.position.set(x, -0.44, z); scene.add(leg);
+    const foot = cyl(0.03, 0.02, mat.rubber, 16); foot.position.set(x, -0.79, z); scene.add(foot);
+  }
+  const board = box(1.4, 0.75, 0.01, mat.white, false); board.position.set(0, 0.78, -1.185); scene.add(board);
+  // 桌面小物：钩码盒 + 刻度尺
+  const tray = box(0.20, 0.014, 0.12, mat.bakelite); tray.position.set(-0.62, 0.007, 0.30); scene.add(tray);
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) {
+    const b = cyl(0.0115, 0.018, mat.brass, 28); b.position.set(-0.62 - 0.075 + i * 0.03, 0.023, 0.30 - 0.026 + j * 0.052); scene.add(b);
+  }
+  const ruler = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.01875), mat.ruler);
+  ruler.rotation.x = -Math.PI / 2; ruler.position.set(0.36, 0.0012, 0.34); ruler.receiveShadow = true; scene.add(ruler);
+  const rulerBody = box(0.30, 0.002, 0.01875, mat.ivory, false); rulerBody.position.set(0.36, 0.0002, 0.34); scene.add(rulerBody);
+}
+
+function buildStand() {
+  // —— 杠杆支架：底座 + 立杆 + 十字夹 + 刀口臂 + 刀口 + 两个限位柱（固定在 x = 0）——
+  const base = box(0.22, 0.02, 0.22, mat.iron); base.position.set(0, 0.01, -0.06); scene.add(base);
+  const plate = box(0.20, 0.004, 0.20, mat.steel, false); plate.position.set(0, 0.022, -0.06); scene.add(plate);
+  for (const [dx, dz] of [[-0.09, -0.09], [0.09, -0.09], [-0.09, 0.09], [0.09, 0.09]]) { const ft = cyl(0.013, 0.006, mat.rubber, 14); ft.position.set(dx, 0.003, -0.06 + dz); scene.add(ft); }
+  const rod = cyl(0.0075, 0.47, mat.steel, 24); rod.position.set(0, 0.02 + 0.235, -0.13); scene.add(rod);
+  const cap = cyl(0.009, 0.01, mat.brass, 18); cap.position.set(0, 0.495, -0.13); scene.add(cap);
+  const boss = box(0.04, 0.04, 0.06, mat.iron); boss.position.set(0, ARM_Y, -0.115); scene.add(boss);
+  const screw = cyl(0.006, 0.026, mat.brass, 14); screw.rotation.z = Math.PI / 2; screw.position.set(0.03, ARM_Y, -0.115); scene.add(screw);
+  const knob = cyl(0.011, 0.008, mat.brass, 18); knob.rotation.z = Math.PI / 2; knob.position.set(0.045, ARM_Y, -0.115); scene.add(knob);
+  const arm = cyl(0.0065, 0.16, mat.steel, 18); arm.rotation.x = Math.PI / 2; arm.position.set(0, ARM_Y, -0.055); scene.add(arm);
+  const holder = box(0.085, 0.012, 0.034, mat.iron); holder.position.set(0, ARM_Y, 0.004); scene.add(holder);
+  // 刀口座 + 刀口：三角棱柱，尖端朝上、棱线沿 z 方向，顶端正好在支点高度
+  const block = box(0.034, 0.272 - ARM_Y, 0.03, mat.iron); block.position.set(0, (0.272 + ARM_Y) / 2, 0); scene.add(block);
+  const kr = 0.0187;                                   // 棱柱外接圆半径：顶点高 1.5r = 0.028 m
+  const knife = new THREE.Mesh(new THREE.CylinderGeometry(kr, kr, 0.03, 3), mat.steel);
+  knife.rotation.x = -Math.PI / 2; knife.position.set(0, PIVOT_Y - kr, 0); knife.castShadow = true; scene.add(knife);
+  for (const s of [-1, 1]) {
+    const post = cyl(0.003, POST_TOP - ARM_Y, mat.steel, 12); post.position.set(s * POST_X, (POST_TOP + ARM_Y) / 2, -0.0095); scene.add(post);
+    const tip = cyl(0.0042, 0.004, mat.rubber, 12); tip.position.set(s * POST_X, POST_TOP - 0.002, -0.0095); scene.add(tip);
+  }
+}
+
+function buildLever() {
+  rig.lever = new THREE.Group(); rig.lever.position.set(0, PIVOT_Y, 0); scene.add(rig.lever);
+  rig.bar = new THREE.Group(); rig.lever.add(rig.bar);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(L_BAR, BAR_H, BAR_T), [mat.barSide, mat.barSide, mat.barSide, mat.barSide, mat.barFront, mat.barSide]);
+  bar.castShadow = true; bar.receiveShadow = true; rig.bar.add(bar);
+  // 螺杆（两端各伸出一段，供平衡螺母移动）
+  for (const s of [-1, 1]) {
+    const rod = cyl(0.003, 0.05, mat.steel, 14); rod.rotation.z = Math.PI / 2; rod.position.set(s * (L_BAR / 2 + 0.025), 0, 0); rig.bar.add(rod);
+    const end = cyl(0.0045, 0.004, mat.brass, 14); end.rotation.z = Math.PI / 2; end.position.set(s * (L_BAR / 2 + 0.052), 0, 0); rig.bar.add(end);
+  }
+  // 每格一个挂孔
+  for (let k = -K_MAX; k <= K_MAX; k++) {
+    if (k === 0) continue;
+    const h = cyl(0.0028, BAR_T + 0.002, mat.hole, 12, false); h.rotation.x = Math.PI / 2; h.position.set(k * CELL, -BAR_H / 2 + 0.006, 0); rig.bar.add(h);
+  }
+  // 支点铜套（在杠杆系原点，即比中线高 6 mm）
+  const bush = new THREE.Mesh(new THREE.TorusGeometry(0.0075, 0.0022, 10, 28), mat.brass); rig.lever.add(bush);
+  // 平衡螺母（六角螺母）
+  for (const key of ['nutL', 'nutR']) {
+    const g = new THREE.Group();
+    const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.0095, 0.0095, 0.011, 6), mat.brass); nut.rotation.z = Math.PI / 2; nut.castShadow = true; g.add(nut);
+    const lock = cyl(0.0062, 0.004, mat.steel, 14); lock.rotation.z = Math.PI / 2; g.add(lock);
+    rig.lever.add(g); rig[key] = g;
+  }
+}
+
+function buildWeights() {
+  for (const side of ['wL', 'wR']) {
+    for (let i = 0; i < N_MAX; i++) {
+      const g = new THREE.Group();
+      const body = cyl(0.0115, 0.018, mat.brass, 32); body.position.y = -0.011; g.add(body);
+      const cham = cyl(0.0105, 0.002, mat.brass, 32); cham.position.y = -0.001; g.add(cham);
+      const neck = cyl(0.0042, 0.007, mat.brass, 16); neck.position.y = 0.0015; g.add(neck);
+      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.0042, 0.0012, 10, 20, Math.PI * 1.4), mat.brass); hook.position.y = 0.0045; g.add(hook);
+      scene.add(g); rig[side].push(g);
+    }
+  }
+}
+
+function buildSpring() {
+  rig.spring = new THREE.Group(); rig.spring.visible = false; scene.add(rig.spring);
+  const hook = new THREE.Mesh(new THREE.TorusGeometry(0.0042, 0.0012, 10, 20, Math.PI * 1.4), mat.steel); hook.position.y = 0.0045; rig.spring.add(hook);
+  const rod = cyl(0.0018, 0.03, mat.steel, 12); rod.position.y = 0.022; rig.spring.add(rod);
+  const shell = cyl(0.013, 0.15, mat.ivory, 32); shell.position.y = 0.11; rig.spring.add(shell);
+  const rimB = cyl(0.0145, 0.006, mat.blue, 32); rimB.position.y = 0.038; rig.spring.add(rimB);
+  const rimT = cyl(0.0145, 0.006, mat.blue, 32); rimT.position.y = 0.182; rig.spring.add(rimT);
+  const plate = new THREE.Mesh(new THREE.PlaneGeometry(0.018, 0.12), mat.scale); plate.position.set(0, 0.11, 0.0136); rig.spring.add(plate);
+  rig.ptr = box(0.021, 0.0032, 0.002, mat.red, false); rig.ptr.position.set(0, PTR_Y0, 0.0148); rig.spring.add(rig.ptr);
+  const top = cyl(0.003, 0.016, mat.steel, 12); top.position.y = 0.193; rig.spring.add(top);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.0085, 0.0022, 10, 28), mat.steel); ring.position.y = BAL_TOP - 0.0085; rig.spring.add(ring);
+  // 弹簧测力计支架（跟着测力计移动）
+  rig.sprStand = new THREE.Group(); rig.sprStand.visible = false; scene.add(rig.sprStand);
+  const base = box(0.15, 0.018, 0.15, mat.iron); base.position.set(0, 0.009, 0); rig.sprStand.add(base);
+  const plate2 = box(0.135, 0.004, 0.135, mat.steel, false); plate2.position.set(0, 0.02, 0); rig.sprStand.add(plate2);
+  for (const [dx, dz] of [[-0.06, -0.06], [0.06, -0.06], [-0.06, 0.06], [0.06, 0.06]]) { const ft = cyl(0.012, 0.006, mat.rubber, 14); ft.position.set(dx, 0.003, dz); rig.sprStand.add(ft); }
+  const rod2 = cyl(0.0065, 0.60, mat.steel, 22); rod2.position.set(0, 0.018 + 0.30, 0); rig.sprStand.add(rod2);
+  const cap2 = cyl(0.008, 0.008, mat.brass, 16); cap2.position.set(0, 0.622, 0); rig.sprStand.add(cap2);
+  rig.sprBoss = new THREE.Group(); rig.sprStand.add(rig.sprBoss);
+  const b2 = box(0.036, 0.036, 0.05, mat.iron); rig.sprBoss.add(b2);
+  const s2 = cyl(0.0055, 0.022, mat.brass, 12); s2.rotation.z = Math.PI / 2; s2.position.set(0.026, 0, 0); rig.sprBoss.add(s2);
+  const k2 = cyl(0.010, 0.007, mat.brass, 16); k2.rotation.z = Math.PI / 2; k2.position.set(0.039, 0, 0); rig.sprBoss.add(k2);
+  rig.sprArm = cyl(0.0055, 1, mat.steel, 14); scene.add(rig.sprArm); rig.sprArm.visible = false;
+  rig.sprClamp = box(0.016, 0.016, 0.03, mat.iron); scene.add(rig.sprClamp); rig.sprClamp.visible = false;
+}
+
+function buildMarks() {
+  // 力臂标注条 + 力的作用线
+  const mk = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, emissive: color, emissiveIntensity: 0.25 });
+  rig.armL = cyl(0.0022, 1, mk(0x2563eb), 10, false); rig.armR = cyl(0.0022, 1, mk(0xdc2626), 10, false);
+  rig.dropL = cyl(0.0012, 1, mk(0x2563eb), 8, false); rig.dropR = cyl(0.0012, 1, mk(0xdc2626), 8, false);
+  scene.add(rig.armL, rig.armR, rig.dropL, rig.dropR);
+  rig.f1 = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(), 0.06, 0x2563eb, 0.018, 0.011); scene.add(rig.f1);
+  rig.f2 = new THREE.ArrowHelper(new THREE.Vector3(0, -1, 0), new THREE.Vector3(), 0.06, 0xdc2626, 0.018, 0.011); scene.add(rig.f2);
+}
+
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
+function placeSeg(mesh, a, b) {
+  const d = _b.copy(b).sub(a), len = d.length();
+  if (len < 1e-5) { mesh.visible = false; return; }
+  mesh.position.copy(a).addScaledVector(d, 0.5);
+  mesh.scale.set(1, len, 1);
+  mesh.quaternion.setFromUnitVectors(_up, d.normalize());
+}
+/** 杠杆系坐标 (x, y) → 世界坐标 */
+function leverToWorld(x, y) {
+  const c = Math.cos(sim.theta), s = Math.sin(sim.theta);
+  return new THREE.Vector3(x * c - y * s, PIVOT_Y + x * s + y * c, 0);
+}
+const hookWorld = (side, k) => leverToWorld(side * k * CELL, -H_HOOK);
+
+function syncScene() {
+  rig.lever.rotation.z = sim.theta;
+  rig.bar.position.set(-sim.xO * CELL, -E_OFF, 0);
+  rig.nutL.position.set(-(L_BAR / 2 + sim.dL), -E_OFF, 0);
+  rig.nutR.position.set(L_BAR / 2 + sim.dR, -E_OFF, 0);
+  // 钩码
+  const pL = hookWorld(-1, sim.kL), pR = hookWorld(1, sim.kR);
+  for (let i = 0; i < N_MAX; i++) {
+    const a = rig.wL[i], b = rig.wR[i];
+    a.visible = i < sim.nL; b.visible = i < sim.nR && !sim.spring.on;
+    a.position.set(pL.x, pL.y - i * HOOK_GAP, 0); b.position.set(pR.x, pR.y - i * HOOK_GAP, 0);
+  }
+  // 弹簧测力计与它的支架（dir=+1 向上拉：测力计在杠杆上方；dir=-1 向下拉：测力计在杠杆下方）
+  const spr = sim.spring;
+  rig.spring.visible = rig.sprStand.visible = rig.sprArm.visible = rig.sprClamp.visible = spr.on;
+  let pS = null, u = null;
+  if (spr.on) {
+    const phi = spr.phi * D2R, d = spr.dir;
+    pS = hookWorld(spr.side, spr.k);
+    u = new THREE.Vector3(Math.sin(phi), d * Math.cos(phi), 0);       // 拉力方向
+    rig.spring.position.copy(pS);
+    rig.spring.rotation.z = d > 0 ? -phi : Math.PI + phi;             // 让测力计本体沿拉力方向伸出
+    rig.ptr.position.y = PTR_Y0 - spr.F * PTR_PER_N;
+    const top = pS.clone().addScaledVector(u, BAL_TOP);
+    rig.sprStand.position.set(top.x + (spr.side > 0 ? 0.09 : -0.09), 0, -0.09);
+    rig.sprBoss.position.y = top.y;
+    placeSeg(rig.sprArm, new THREE.Vector3(top.x + (spr.side > 0 ? 0.09 : -0.09), top.y, -0.09), new THREE.Vector3(top.x, top.y, 0));
+    rig.sprClamp.position.set(top.x, top.y, 0);
+  }
+  // 力臂标注：支点 → 力的作用线的垂足
+  const O = new THREE.Vector3(0, PIVOT_Y, 0.03);
+  const showL = sim.arms && sim.nL > 0, showR = sim.arms && (spr.on || sim.nR > 0);
+  rig.armL.visible = rig.dropL.visible = showL; rig.armR.visible = rig.dropR.visible = showR;
+  let qL = null, qR = null;
+  if (showL) {
+    qL = new THREE.Vector3(pL.x, PIVOT_Y, 0.03);
+    placeSeg(rig.armL, O, qL);
+    placeSeg(rig.dropL, qL, new THREE.Vector3(pL.x, pL.y, 0.03));
+  }
+  if (showR) {
+    const p = spr.on ? pS : pR;
+    if (spr.on) {                                           // 斜拉：力臂是支点到作用线的垂线
+      const OP = _a.copy(O).sub(p), foot = p.clone().addScaledVector(u, OP.dot(u));
+      qR = new THREE.Vector3(foot.x, foot.y, 0.03);
+    } else qR = new THREE.Vector3(p.x, PIVOT_Y, 0.03);
+    placeSeg(rig.armR, O, qR);
+    placeSeg(rig.dropR, qR, new THREE.Vector3(p.x, p.y, 0.03));
+  }
+  rig.armL.visible = showL && rig.armL.scale.y > 1e-4; rig.armR.visible = showR && rig.armR.scale.y > 1e-4;
+  rig.qL = qL; rig.qR = qR; rig.pL = pL; rig.pR = pR; rig.pS = pS; rig.u = u;
+  // 力的示意图
+  rig.f1.visible = sim.arrows && sim.nL > 0;
+  rig.f2.visible = sim.arrows && (spr.on || sim.nR > 0);
+  if (rig.f1.visible) { rig.f1.position.copy(pL); rig.f1.setDirection(new THREE.Vector3(0, -1, 0)); rig.f1.setLength(0.035 + sim.nL * 0.014, 0.018, 0.011); }
+  if (rig.f2.visible) {
+    const len = 0.035 + (spr.on ? spr.F / 0.49 : sim.nR) * 0.014;
+    rig.f2.position.copy(spr.on ? pS : pR);
+    rig.f2.setDirection(spr.on ? u.clone() : new THREE.Vector3(0, -1, 0));
+    rig.f2.setLength(len, 0.018, 0.011);
+  }
+}
+
+function tickPhysics(dt) {
+  const I = inertia();
+  const kRest = G * ((M_BAR + 2 * M_NUT) * E_OFF + (sim.nL + sim.nR) * M_HOOK * H_HOOK);
+  const C = C0 + 2 * ZETA * Math.sqrt(Math.max(kRest, 1e-5) * I);   // 支点摩擦 + 空气阻尼（临界阻尼，不长时间摆动）
+  sim.omega += (torque() - C * sim.omega) / I * dt;
+  sim.theta += sim.omega * dt;
+  if (sim.theta > TH_MAX) { sim.theta = TH_MAX; if (sim.omega > 0) bounce(); }
+  else if (sim.theta < -TH_MAX) { sim.theta = -TH_MAX; if (sim.omega < 0) bounce(); }
+  if (Math.abs(sim.omega) < 0.015) sim.restT += dt; else sim.restT = 0;
+}
+function bounce() {
+  const v = Math.abs(sim.omega);
+  if (v > 0.5) thudSound(v);
+  sim.omega = -0.2 * sim.omega;
+  if (Math.abs(sim.omega) < 0.25) sim.omega = 0;
+}
+
+/* ============================================================
+ * 4. 数据、图像、公式
+ * ============================================================ */
+function recordRow(note, tag) {
+  sim.rows.push({
+    nL: sim.nL, kL: sim.kL, nR: sim.nR, kR: sim.kR, spr: sim.spring.on, kS: sim.spring.k, phi: sim.spring.phi, FS: sim.spring.F,
+    F1: F1(), l1: l1(), F2: F2(), l2: l2(), st: stateText(), tag: tag || '',
+  });
+  sim.lastNote = note || `已记录：F₁l₁ = ${f2(F1() * l1() * 100)} N·cm，F₂l₂ = ${f2(F2() * l2() * 100)} N·cm，杠杆${stateText()}`;
+  clickSound(900); sim.tableDirty = true; syncUI();
+}
+function renderData() {
+  const body = $('data-body');
+  if (!sim.rows.length) { body.innerHTML = '<div class="empty">让杠杆在水平位置平衡后点"记录数据"，这里会列出每次实验的 F₁、l₁、F₂、l₂ 和它们的乘积。</div>'; }
+  else {
+    const rows = sim.rows.map((r, k) => `<tr><td>${k + 1}</td><td>${f2(r.F1)}</td><td>${f2(r.l1 * 100)}</td><td>${f2(r.F2)}</td><td>${f2(r.l2 * 100)}</td><td><b>${f2(r.F1 * r.l1 * 100)}</b></td><td><b>${f2(r.F2 * r.l2 * 100)}</b></td><td>${r.st}</td></tr>`).join('');
+    body.innerHTML = '<table><thead><tr><th>次</th><th>F₁/N</th><th>l₁/cm</th><th>F₂/N</th><th>l₂/cm</th><th>F₁l₁</th><th>F₂l₂</th><th>状态</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  const c = $('data-concl');
+  const ok = sim.rows.filter((r) => r.st === '水平平衡');
+  if (ok.length < 2) { c.innerHTML = '<p class="note">记录 2 组以上"水平平衡"的数据后，这里给出分析结论。</p>'; return; }
+  const m1 = ok.map((r) => r.F1 * r.l1 * 100), m2 = ok.map((r) => r.F2 * r.l2 * 100);
+  const same = m1.every((v, i) => Math.abs(v - m2[i]) < 0.05);
+  c.innerHTML = `<p class="note"><b>分析：</b><br>` +
+    ok.map((r, i) => `第 ${i + 1} 组：F₁l₁ = ${f2(r.F1)} × ${f2(r.l1 * 100)} = <b>${f2(m1[i])}</b> N·cm，F₂l₂ = ${f2(r.F2)} × ${f2(r.l2 * 100)} = <b>${f2(m2[i])}</b> N·cm`).join('<br>') +
+    `<br>${same ? '每一组都有 <b>F₁l₁ = F₂l₂</b>。' : '存在 F₁l₁ ≠ F₂l₂ 的组，说明数据有误或杠杆没有真正平衡。'}</p>` +
+    `<p class="note"><b>结论（杠杆的平衡条件）：</b><br>动力 × 动力臂 = 阻力 × 阻力臂，即 <b>F₁l₁ = F₂l₂</b>。<br>` +
+    `力臂越长，用的力越小——这就是杠杆"省力"或"费力"的道理。</p>`;
+}
+function drawSchematic() {
+  const cv = $('cv-schem'); if (!cv) return;
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const S = 520, ox = W / 2, oy = 262;
+  const X = (x) => ox + x * S, Y = (y) => oy - (y - PIVOT_Y) * S;
+  const th = sim.theta, c = Math.cos(th), s = Math.sin(th);
+  const LP = (x, y) => [X(x * c - y * s), Y(PIVOT_Y + x * s + y * c)];
+  // 桌面
+  g.fillStyle = '#b98a56'; g.fillRect(0, Y(0), W, H - Y(0));
+  g.fillStyle = '#a67c47'; g.fillRect(0, Y(0), W, 5);
+  // 支架
+  g.fillStyle = '#475569'; g.fillRect(X(-0.11), Y(0.02), 0.22 * S, 0.02 * S);
+  g.fillStyle = '#94a3b8'; g.fillRect(X(-0.0075), Y(0.49), 0.015 * S, 0.47 * S);
+  g.fillStyle = '#64748b'; g.fillRect(X(-0.042), Y(ARM_Y + 0.006), 0.084 * S, 0.012 * S);
+  g.fillStyle = '#475569'; g.fillRect(X(-0.017), Y(0.272), 0.034 * S, (0.272 - ARM_Y) * S);
+  g.fillStyle = '#cbd5e1'; g.beginPath(); g.moveTo(X(0), Y(PIVOT_Y)); g.lineTo(X(-0.0162), Y(0.272)); g.lineTo(X(0.0162), Y(0.272)); g.closePath(); g.fill();
+  g.fillStyle = '#64748b'; for (const d of [-1, 1]) g.fillRect(X(d * POST_X) - 2, Y(POST_TOP), 4, (POST_TOP - ARM_Y) * S);
+  // 杠杆
+  g.save(); g.translate(X(0), Y(PIVOT_Y)); g.rotate(-th);
+  const bx = -sim.xO * CELL, by = -E_OFF;
+  g.fillStyle = '#ecdcb6'; g.strokeStyle = '#8b6f3c'; g.lineWidth = 1.5;
+  g.fillRect((bx - L_BAR / 2) * S, (-by - BAR_H / 2) * S, L_BAR * S, BAR_H * S);
+  g.strokeRect((bx - L_BAR / 2) * S, (-by - BAR_H / 2) * S, L_BAR * S, BAR_H * S);
+  g.strokeStyle = '#1f2937'; g.lineWidth = 1.2; g.fillStyle = '#1f2937'; g.font = '600 12px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let k = -K_MAX; k <= K_MAX; k++) {
+    const x = (bx + k * CELL) * S;
+    g.beginPath(); g.moveTo(x, (-by - BAR_H / 2) * S); g.lineTo(x, (-by - BAR_H / 2) * S + 7); g.stroke();
+    if (k !== 0) g.fillText(String(Math.abs(k)), x, (-by + BAR_H / 2) * S - 6);
+  }
+  g.fillStyle = '#b08a3c'; g.beginPath(); g.arc(0, 0, 4.5, 0, Math.PI * 2); g.fill();
+  // 螺杆与平衡螺母
+  g.strokeStyle = '#94a3b8'; g.lineWidth = 3;
+  for (const d of [-1, 1]) { g.beginPath(); g.moveTo((bx + d * L_BAR / 2) * S, -by * S); g.lineTo((bx + d * (L_BAR / 2 + 0.05)) * S, -by * S); g.stroke(); }
+  g.fillStyle = '#c9a24c'; g.strokeStyle = '#785c1e'; g.lineWidth = 1;
+  for (const [d, dd] of [[-1, sim.dL], [1, sim.dR]]) {
+    const x = (bx + d * (L_BAR / 2 + dd)) * S;
+    g.fillRect(x - 5, -by * S - 7, 10, 14); g.strokeRect(x - 5, -by * S - 7, 10, 14);
+  }
+  g.restore();
+  // 钩码
+  const drawHook = (side, n, k) => {
+    const [hx, hy] = LP(side * k * CELL, -H_HOOK);
+    for (let i = 0; i < n; i++) {
+      const y = hy + i * HOOK_GAP * S;
+      g.fillStyle = '#c9a24c'; g.strokeStyle = '#785c1e'; g.lineWidth = 1.2;
+      g.fillRect(hx - 8, y + 2, 16, 10); g.strokeRect(hx - 8, y + 2, 16, 10);
+      g.beginPath(); g.moveTo(hx, y - 2); g.lineTo(hx, y + 3); g.stroke();
+    }
+  };
+  drawHook(-1, sim.nL, sim.kL);
+  if (!sim.spring.on) drawHook(1, sim.nR, sim.kR);
+  // 弹簧测力计（dir=+1 向上拉：本体在杠杆上方；dir=-1 向下拉：本体在杠杆下方）
+  const sp = sim.spring, sPhi = sp.phi * D2R, sDir = sp.dir;
+  const sHook = sp.on ? LP(sp.side * sp.k * CELL, -H_HOOK) : null;
+  const sU = sp.on ? [Math.sin(sPhi), -sDir * Math.cos(sPhi)] : null;      // 拉力方向（画布坐标，y 向下）
+  if (sp.on) {
+    g.save(); g.translate(sHook[0], sHook[1]); g.rotate(sDir > 0 ? sPhi : Math.PI - sPhi);
+    g.strokeStyle = '#94a3b8'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -0.03 * S); g.stroke();
+    g.fillStyle = '#f1ede2'; g.strokeStyle = '#64748b'; g.lineWidth = 1.5;
+    g.fillRect(-8, -0.185 * S, 16, 0.155 * S); g.strokeRect(-8, -0.185 * S, 16, 0.155 * S);
+    g.fillStyle = '#2563eb'; g.fillRect(-9, -0.185 * S, 18, 4); g.fillRect(-9, -0.035 * S, 18, 4);
+    g.strokeStyle = '#94a3b8'; g.beginPath(); g.moveTo(0, -0.185 * S); g.lineTo(0, -BAL_TOP * S); g.stroke();
+    const py = -PTR_Y0 * S + sp.F * PTR_PER_N * S;
+    g.fillStyle = '#dc2626'; g.fillRect(-9, py - 1.5, 18, 3);
+    g.restore();
+  }
+  // 力臂标注
+  const armMark = (px, col, label) => {
+    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 2;
+    const yy = Y(PIVOT_Y + 0.05);
+    g.setLineDash([5, 4]); g.beginPath(); g.moveTo(X(0), yy); g.lineTo(px, yy); g.stroke();
+    g.setLineDash([]); g.beginPath(); g.moveTo(X(0), yy - 7); g.lineTo(X(0), yy + 7); g.stroke();
+    g.beginPath(); g.moveTo(px, yy - 7); g.lineTo(px, yy + 7); g.stroke();
+    g.font = '700 15px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom';
+    g.fillText(label, (X(0) + px) / 2, yy - 4);
+  };
+  if (sim.arms && sim.nL > 0) { const [px] = LP(-sim.kL * CELL, -H_HOOK); armMark(px, '#2563eb', `l₁ = ${f2(sim.kL * CELL * 100)} cm`); }
+  if (sim.arms && sim.nR > 0 && !sp.on) { const [px] = LP(sim.kR * CELL, -H_HOOK); armMark(px, '#dc2626', `l₂ = ${f2(sim.kR * CELL * 100)} cm`); }
+  if (sim.arms && sp.on) {
+    // 力臂 = 支点到力的作用线的垂线
+    const [px, py] = sHook, dd = (X(0) - px) * sU[0] + (Y(PIVOT_Y) - py) * sU[1];
+    const fx = px + sU[0] * dd, fy = py + sU[1] * dd;
+    g.strokeStyle = '#dc2626'; g.fillStyle = '#dc2626'; g.lineWidth = 2; g.setLineDash([5, 4]);
+    g.beginPath(); g.moveTo(X(0), Y(PIVOT_Y)); g.lineTo(fx, fy); g.stroke(); g.setLineDash([]);
+    g.beginPath(); g.arc(fx, fy, 3.5, 0, Math.PI * 2); g.fill();
+    g.font = '700 15px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom';
+    g.fillText(`l₂ = ${f2(l2() * 100)} cm`, (X(0) + fx) / 2 + 16, (Y(PIVOT_Y) + fy) / 2 - 6);
+  }
+  // 力的示意图
+  const arrow = (x0, y0, dx, dy, len, col, txt) => {
+    g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 3.5;
+    const x1 = x0 + dx * len, y1 = y0 + dy * len;
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    g.beginPath(); g.moveTo(x1 + dx * 11, y1 + dy * 11); g.lineTo(x1 - dy * 6, y1 + dx * 6); g.lineTo(x1 + dy * 6, y1 - dx * 6); g.closePath(); g.fill();
+    g.font = '700 15px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(txt, x1 + dx * 26, y1 + dy * 14);
+  };
+  if (sim.arrows && sim.nL > 0) { const [px, py] = LP(-sim.kL * CELL, -H_HOOK); arrow(px, py, 0, 1, 26 + sim.nL * 12, '#2563eb', `F₁=${f2(F1())}N`); }
+  if (sim.arrows && sp.on) arrow(sHook[0], sHook[1], sU[0], sU[1], 26 + sp.F / 0.49 * 12, '#dc2626', `F₂=${f2(F2())}N`);
+  else if (sim.arrows && sim.nR > 0) { const [px, py] = LP(sim.kR * CELL, -H_HOOK); arrow(px, py, 0, 1, 26 + sim.nR * 12, '#dc2626', `F₂=${f2(F2())}N`); }
+  g.fillStyle = '#0f172a'; g.font = '600 17px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top';
+  g.fillText(`原理示意图（正视）　杠杆：${stateText()}`, 14, 12);
+  g.fillStyle = '#64748b'; g.font = '600 13px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
+  g.fillText('支架', X(0), Y(0.02) + 5); g.fillText('支点 O', X(0) + 26, Y(PIVOT_Y) - 20);
+  g.fillText(`左螺母 ${f2(sim.dL * 1000)} mm`, X(-(L_BAR / 2 + sim.dL)), Y(0.02) + 22);
+  g.fillText(`右螺母 ${f2(sim.dR * 1000)} mm`, X(L_BAR / 2 + sim.dR), Y(0.02) + 22);
+}
+function drawMM() {
+  const cv = $('cv-mm'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  g.clearRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  const x0 = 68, y0 = H - 52, w = W - 100, h = H - 96, mx = 30;
+  g.strokeStyle = '#e2e8f0'; g.lineWidth = 1;
+  for (let i = 0; i <= 6; i++) { const y = y0 - h * i / 6; g.beginPath(); g.moveTo(x0, y); g.lineTo(x0 + w, y); g.stroke(); }
+  for (let i = 0; i <= 6; i++) { const x = x0 + w * i / 6; g.beginPath(); g.moveTo(x, y0 - h); g.lineTo(x, y0); g.stroke(); }
+  g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, y0 - h); g.lineTo(x0, y0); g.lineTo(x0 + w, y0); g.stroke();
+  const X = (v) => x0 + v / mx * w, Y = (v) => y0 - v / mx * h;
+  g.strokeStyle = '#94a3b8'; g.lineWidth = 2.5; g.setLineDash([7, 5]); g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(mx), Y(mx)); g.stroke(); g.setLineDash([]);
+  for (const r of sim.rows) {
+    const ok = r.st === '水平平衡';
+    g.fillStyle = ok ? '#16a34a' : '#dc2626';
+    g.beginPath(); g.arc(X(r.F1 * r.l1 * 100), Y(r.F2 * r.l2 * 100), 5.5, 0, Math.PI * 2); g.fill();
+  }
+  g.fillStyle = '#64748b'; g.font = '13px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let i = 0; i <= 6; i++) g.fillText((mx * i / 6).toFixed(0), X(mx * i / 6), y0 + 6);
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let i = 0; i <= 6; i++) g.fillText((mx * i / 6).toFixed(0), x0 - 8, Y(mx * i / 6));
+  g.fillStyle = '#0f172a'; g.font = '600 15px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText('F₁l₁ / (N·cm)', x0 + w / 2, y0 + 26);
+  g.save(); g.translate(22, y0 - h / 2); g.rotate(-Math.PI / 2); g.fillText('F₂l₂ / (N·cm)', 0, 0); g.restore();
+  g.fillStyle = '#64748b'; g.font = '600 16px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText('F₁l₁ – F₂l₂ 图像（虚线为 F₁l₁ = F₂l₂）', x0, 10);
+  $('plot-note').innerHTML = `<b>怎么读：</b><b>绿点</b>是杠杆水平平衡的数据，<b>红点</b>是不平衡的数据。<b>只有落在虚线上的点才是平衡的</b>——说明动力与动力臂的乘积必须等于阻力与阻力臂的乘积。`;
+}
+const katexReady = import('../../../assets/vendor/katex/katex.mjs').then((m) => m.default).catch(() => null);
+const FORMULAS = [
+  { id: 'f1', c: '#2563eb', title: '杠杆的平衡条件', tex: String.raw`F_1 l_1 = F_2 l_2`,
+    note: '动力 × 动力臂 = 阻力 × 阻力臂。力臂越长，用的力越小。',
+    live: () => `F₁l₁ = ${f2(F1())} × ${f2(l1() * 100)} = ${f2(F1() * l1() * 100)} N·cm\nF₂l₂ = ${f2(F2())} × ${f2(l2() * 100)} = ${f2(F2() * l2() * 100)} N·cm\n${Math.abs(F1() * l1() - F2() * l2()) < 1e-4 ? '两者相等 ✓' : '两者不等 ✗'}` },
+  { id: 'f2', c: '#dc2626', title: '钩码的重力', tex: String.raw`F = n m g`,
+    note: '每个钩码质量 m = 50 g，重力 0.49 N。n 个钩码对杠杆的拉力就是 n·m·g。',
+    live: () => `F₁ = ${sim.nL} × 0.05 × 9.8 = ${f2(F1())} N\nF₂ = ${sim.spring.on ? '弹簧测力计示数' : sim.nR + ' × 0.05 × 9.8'} = ${f2(F2())} N` },
+  { id: 'f3', c: '#059669', title: '力臂的定义', tex: String.raw`l = \text{支点到力的作用线的距离}`,
+    note: '力臂不是"支点到作用点的距离"，而是到力的作用线的垂直距离。杠杆在水平位置时，力的作用线竖直，力臂正好等于支点到作用点的距离，可以直接从杠杆刻度上读出。',
+    live: () => `l₁ = ${sim.kL} 格 × 5 cm = ${f2(sim.kL * 5)} cm\nl₂ = ${sim.spring.on ? `${sim.spring.k} 格 × 5 cm × cos${Math.abs(sim.spring.phi)}° = ${f2(l2() * 100)} cm` : `${sim.kR} 格 × 5 cm = ${f2(sim.kR * 5)} cm`}` },
+  { id: 'f4', c: '#7c3aed', title: '斜拉时的力臂', tex: String.raw`l_2' = l_2 \cos\varphi,\qquad F_2' = \dfrac{F_1 l_1}{l_2 \cos\varphi}`,
+    note: '弹簧测力计斜拉时，动力臂变小；阻力与阻力臂不变，所以拉力必须变大。',
+    live: () => sim.spring.on
+      ? `l₂' = ${f2(sim.spring.k * 5)} × cos${Math.abs(sim.spring.phi)}° = ${f2(l2() * 100)} cm\n平衡所需拉力 F₂' = ${f2(F1() * l1() / Math.max(l2(), 1e-6))} N`
+      : '打开"用弹簧测力计代替右侧钩码"后可以看到斜拉的效果。' },
+  { id: 'f5', c: '#b45309', title: '力矩与转动', tex: String.raw`M = F l,\qquad \alpha = \dfrac{M}{I}`,
+    note: '力与力臂的乘积叫力矩。合力矩不为零时杠杆加速转动，合力矩为零时杠杆处于平衡状态。',
+    live: () => `水平时：M左 = ${f2(F1() * l1() * 100)} N·cm，M右 = ${f2(F2() * l2() * 100)} N·cm\n杠杆自重与平衡螺母的附加力矩 = ${f2(extraTorqueLevel() * 100)} N·cm\n当前合力矩 M = ${f2(torque() * 100)} N·cm，转动惯量 I = ${f2(inertia() * 1e4)}×10⁻⁴ kg·m²` },
+  { id: 'f6', c: '#0891b2', title: '杠杆自重的影响', tex: String.raw`M_{\text{自重}} = m_{\text{杆}} g \cdot x_O`,
+    note: '支点不在杠杆中点时，杠杆自重对支点有力矩，平衡螺母调不平。所以实验要把支点选在杠杆中点。',
+    live: () => `支点偏离中点 ${sim.xO} 格 → 自重力矩 = 0.06 × 9.8 × ${f2(Math.abs(sim.xO) * 5)} cm = ${f2(M_BAR * G * sim.xO * CELL * 100)} N·cm` },
+];
+function buildFormulas() {
+  $('tab-formula').innerHTML = FORMULAS.map((f) => `<div class="fcard" style="--c:${f.c}"><h3>${f.title}</h3><div class="tex" id="tex-${f.id}"><code>${f.tex}</code></div>${f.note ? `<p>${f.note}</p>` : ''}${f.live ? `<div class="live" id="live-${f.id}"></div>` : ''}</div>`).join('');
+  katexReady.then((k) => { if (!k) return; for (const f of FORMULAS) { try { k.render(f.tex, $(`tex-${f.id}`), { displayMode: true, throwOnError: false }); } catch (e) { /* 保留源码 */ } } });
+}
+function updateLive() { for (const f of FORMULAS) { if (!f.live) continue; const el = $(`live-${f.id}`), txt = f.live(); if (el && el.textContent !== txt) el.textContent = txt; } }
+function buildPrinciple() {
+  $('tab-principle').innerHTML = `
+  <h3>实验目的</h3>
+  <p>探究杠杆的平衡条件：动力、动力臂、阻力、阻力臂之间满足什么关系时杠杆才能平衡。</p>
+  <h3>实验器材</h3>
+  <p>杠杆（带刻度，两端有平衡螺母）、杠杆支架（铁架台 + 刀口 + 限位柱）、钩码（每个 50 g）、弹簧测力计（量程 0～5 N）、刻度尺。</p>
+  <h3>实验原理</h3>
+  <p>杠杆在力的作用下可以绕固定点转动，这个固定点叫<b>支点</b>。使杠杆转动的力叫<b>动力</b>，阻碍杠杆转动的力叫<b>阻力</b>。从支点到力的作用线的距离叫<b>力臂</b>。实验时在支点两侧挂钩码，用钩码的重力作为动力和阻力，从杠杆刻度上读出力臂，找出平衡时的定量关系。</p>
+  <h3>操作步骤</h3>
+  <ul>
+    <li>把杠杆支在支架上，<b>调节平衡螺母</b>，使杠杆在水平位置平衡。</li>
+    <li>在支点两侧挂上不同数量的钩码，移动钩码位置，使杠杆重新在水平位置平衡。</li>
+    <li>读出动力 F₁、动力臂 l₁、阻力 F₂、阻力臂 l₂，记入表格。</li>
+    <li>改变钩码的个数和位置，重复实验 3～4 次。</li>
+    <li>比较各次实验的 F₁l₁ 与 F₂l₂，得出结论。</li>
+  </ul>
+  <h3>注意事项（考试常考）</h3>
+  <ul>
+    <li><b>实验前先调平</b>：左高左调、右高右调；调平之后实验过程中<b>不能再动平衡螺母</b>。</li>
+    <li><b>支点选在杠杆中点</b>：消除杠杆自重对实验的影响。</li>
+    <li><b>让杠杆在水平位置平衡</b>：目的是<b>便于测量力臂</b>（此时力臂等于支点到作用点的距离，可直接从杠杆刻度读出）。</li>
+    <li><b>多次实验的目的</b>：避免偶然性，寻找普遍规律。</li>
+    <li><b>如何多次实验</b>：改变钩码个数（改变力的大小）、改变钩码位置（改变力臂）。</li>
+    <li><b>用弹簧测力计时要竖直拉动</b>：斜拉时实际力臂小于从杠杆上读出的距离，示数会偏大。</li>
+    <li>读数时要等杠杆<b>静止</b>后再读；杠杆静止或匀速转动都属于平衡状态。</li>
+    <li>快速判断：比较"左钩码数 × 左格数"与"右钩码数 × 右格数"，相等则平衡，否则哪边大哪边下沉。</li>
+  </ul>
+  <h3>考点链接</h3>
+  <ul>
+    <li>杠杆的五要素：支点、动力、动力臂、阻力、阻力臂。</li>
+    <li>杠杆平衡条件 F₁l₁ = F₂l₂ 的变形：F₁/F₂ = l₂/l₁（力与力臂成反比）。</li>
+    <li>若实验时杠杆一端下沉，说明该端"力 × 力臂"较大。</li>
+    <li>若支点不在杠杆中点，杠杆自重会产生附加力矩，无法用平衡螺母调平。</li>
+    <li>动力臂 > 阻力臂时省力（省力杠杆），反之费力。</li>
+  </ul>
+  <h3>模型假设</h3>
+  <ul>
+    <li>杠杆质量 60 g，重心在几何中心；支点孔比杠杆中线高 6 mm。</li>
+    <li>平衡螺母每个 12 g，可沿螺杆在 4～44 mm 范围内移动。</li>
+    <li>钩码每个 50 g，悬挂在杠杆下沿的挂孔上，始终竖直下垂。</li>
+    <li>支点摩擦与空气阻尼用等效阻尼系数表示；限位柱限制转角不超过 28°。</li>
+    <li>弹簧测力计质量忽略，拉力方向由"与竖直方向夹角"确定。</li>
+  </ul>`;
+}
+
+/* ============================================================
+ * 5. 交互与主循环
+ * ============================================================ */
+const CAMS = {
+  oblique: { p: [0.58, 0.74, 1.46], t: [0.0, 0.31, 0.0] },
+  front: { p: [0.0, 0.34, 1.50], t: [0.0, 0.31, 0.0] },
+  top: { p: [0.0, 1.40, 0.26], t: [0.0, 0.22, 0.0] },
+  bar: { p: [0.18, 0.50, 0.72], t: [0.0, 0.30, 0.0] },
+  full: { p: [0.66, 0.86, 1.72], t: [0.05, 0.27, 0.0] },
+};
+let camAnim = null;
+function camPose(name) {
+  const c = CAMS[name] || CAMS.oblique, q = new THREE.Vector3(...c.t), p = new THREE.Vector3(...c.p);
+  p.sub(q).multiplyScalar(Math.max(1, 0.7065 / camera.aspect)).add(q);
+  return { p, q };
+}
+function setCam(name) {
+  document.querySelectorAll('#cam-presets button').forEach((b) => b.classList.toggle('active', b.dataset.cam === name));
+  const { p, q } = camPose(name);
+  camAnim = { t0: performance.now(), dur: 650, p0: camera.position.clone(), q0: controls.target.clone(), p1: p, q1: q };
+}
+
+const STEPS = {
+  basic: [
+    { s: '调节平衡螺母，使杠杆在水平位置平衡',
+      t: '<b>第 1 步　调节平衡螺母</b>：现在杠杆右端下沉（倾斜约 7°）。按<b>左高左调、右高右调</b>，把右侧平衡螺母向内调（或左侧向外调），直到杠杆在<b>水平位置</b>平衡。',
+      b: '自动调平', a: () => { sim.dR = sim.dL; } },
+    { s: '第一次实验：两侧各挂 2 个钩码在第 3 格',
+      t: '<b>第 2 步　第一次实验</b>：在支点左侧第 3 格挂 2 个钩码，右侧第 3 格也挂 2 个钩码。观察杠杆是否水平平衡，然后记录数据。',
+      b: '挂上钩码并记录', a: () => { sim.nL = 2; sim.kL = 3; sim.nR = 2; sim.kR = 3; sim.pendingRec = 1; } },
+    { s: '改变力的大小：右侧加到 3 个钩码',
+      t: '<b>第 3 步　改变力的大小</b>：把右侧钩码加到 <b>3 个</b>，位置不动（仍在第 3 格）。观察杠杆怎样运动。',
+      b: '右侧加到 3 个', a: () => { sim.nL = 2; sim.kL = 3; sim.nR = 3; sim.kR = 3; } },
+    { s: '改变力臂：右侧钩码移到第 2 格',
+      t: '<b>第 4 步　改变力臂</b>：把右侧钩码移到<b>第 2 格</b>，使杠杆重新在水平位置平衡。记录第二组数据。',
+      b: '移到第 2 格并记录', a: () => { sim.nL = 2; sim.kL = 3; sim.nR = 3; sim.kR = 2; sim.pendingRec = 1; } },
+    { s: '再测一组：左 1 个@第 6 格，右 2 个@第 3 格',
+      t: '<b>第 5 步　再测一组</b>：左侧第 6 格挂 1 个钩码，右侧第 3 格挂 2 个钩码。力变小了，力臂变大了。记录第三组数据。',
+      b: '挂这一组并记录', a: () => { sim.nL = 1; sim.kL = 6; sim.nR = 2; sim.kR = 3; sim.pendingRec = 1; } },
+    { s: '分析数据，得出结论 F₁l₁ = F₂l₂',
+      t: '<b>第 6 步　得出结论</b>：在"数据"页查看三组实验记录。杠杆的平衡条件是 <b>F₁l₁ = F₂l₂</b>。',
+      b: '查看结论', a: () => openTab('data') },
+  ],
+  arm: [
+    { s: '竖直向下拉（与钩码异侧），调到平衡并读数',
+      t: '<b>第 1 步　竖直向下拉</b>：左侧第 3 格挂 2 个钩码（阻力 F₁ = 0.98 N，l₁ = 15 cm）；右侧用弹簧测力计在第 3 格<b>竖直向下</b>拉（与钩码异侧）。点"自动调到平衡"，读出弹簧测力计的示数。',
+      b: '竖直拉并调到平衡', a: () => { setAttach('rd'); sim.nL = 2; sim.kL = 3; sim.spring.on = true; sim.spring.k = 3; sim.spring.phi = 0; sim.spring.F = springBalanceForce(); } },
+    { s: '斜拉 30°，观察动力臂变小、示数变大',
+      t: '<b>第 2 步　斜拉 30°</b>：钩码不动，把弹簧测力计改成<b>斜拉 30°</b>。注意<b>动力臂 l₂ 变小了</b>。再调到平衡，看示数怎么变。',
+      b: '斜拉 30° 并调到平衡', a: () => { sim.spring.phi = 30; sim.spring.F = springBalanceForce(); } },
+    { s: '移到第 2 格，动力臂更小、示数更大',
+      t: '<b>第 3 步　改变悬挂位置</b>：把弹簧测力计移到<b>第 2 格</b>，仍然斜拉 30°。动力臂更小，示数更大。',
+      b: '移到第 2 格并调到平衡', a: () => { sim.spring.k = 2; sim.spring.phi = 30; sim.spring.F = springBalanceForce(); } },
+    { s: '得出结论：力臂是到力的作用线的距离',
+      t: '<b>第 4 步　得出结论</b>：力臂是<b>支点到力的作用线的距离</b>，不是支点到力的作用点的距离。斜拉时力臂变小，所以拉力变大。也可以在左栏把接法改成"左侧 · 竖直向上拉"，结论同样成立。',
+      b: '查看结论', a: () => openTab('data') },
+  ],
+};
+const FREE_TXT = '<b>自由操作</b>：自由调节平衡螺母、支点位置、钩码个数与位置，也可以用弹簧测力计斜拉。观察现象，随时点"记录数据"。';
+function stepNow() {
+  const d = sim.done;
+  if (sim.mode === 'arm') { if (!d.a1) return 1; if (!d.a2) return 2; if (!d.a3) return 3; return 4; }
+  if (sim.mode === 'basic') { if (!d.s1) return 1; if (!d.s2) return 2; if (!d.s3) return 3; if (!d.s4) return 4; if (!d.s5) return 5; return 6; }
+  return 0;
+}
+function checkProgress() {
+  const d = sim.done;
+  if (sim.mode === 'basic') {
+    if (!d.s1 && sim.nL === 0 && sim.nR === 0 && !sim.spring.on && isLevel()) d.s1 = 1;
+    if (!d.s2 && sim.rows.length >= 1) d.s2 = 1;
+    if (!d.s3 && sim.nL === 2 && sim.kL === 3 && sim.nR === 3 && sim.kR === 3 && atLimit()) d.s3 = 1;
+    if (!d.s4 && sim.rows.length >= 2) d.s4 = 1;
+    if (!d.s5 && sim.rows.length >= 3) d.s5 = 1;
+  } else if (sim.mode === 'arm') {
+    const s = sim.spring;
+    if (!d.a1 && s.on && s.k === 3 && Math.abs(s.phi) < 0.5 && isLevel()) d.a1 = 1;
+    if (!d.a2 && s.on && s.k === 3 && Math.abs(s.phi - 30) < 0.5 && isLevel()) d.a2 = 1;
+    if (!d.a3 && s.on && s.k === 2 && Math.abs(s.phi - 30) < 0.5 && isLevel()) d.a3 = 1;
+  }
+}
+let stepShown = -2, stepsMode = '';
+function syncSteps() {
+  const list = STEPS[sim.mode] ? STEPS[sim.mode] : null;
+  if (sim.mode !== stepsMode) {
+    stepsMode = sim.mode; stepShown = -2;
+    $('steps').innerHTML = list ? list.map((s) => `<li>${s.s}</li>`).join('') : '<li>自由调节各器材，观察现象并记录数据</li>';
+  }
+  if (!list) {
+    setText('guide-num', '★'); setHTML('guide-txt', FREE_TXT); setText('guide-go', '记录数据');
+    $('guide-bar').style.width = '0%'; setText('guide-pct', '自由');
+    document.querySelectorAll('#steps li').forEach((li) => { li.classList.remove('active', 'done'); });
+    return;
+  }
+  const s = stepNow(), cur = list[s - 1];
+  setText('guide-num', String(s)); setHTML('guide-txt', cur.t); setText('guide-go', cur.b);
+  const pct = Math.round((s - 1) / list.length * 100);
+  $('guide-bar').style.width = pct + '%'; setText('guide-pct', pct + '%');
+  if (s === stepShown) return;
+  stepShown = s;
+  document.querySelectorAll('#steps li').forEach((li, i) => { li.classList.toggle('active', i === s - 1); li.classList.toggle('done', i < s - 1); });
+}
+function doStep() {
+  ensureAudio();
+  const list = STEPS[sim.mode];
+  if (!list) { recordRow(); return; }
+  const s = stepNow();
+  list[s - 1].a();
+  clickSound(760);
+  syncInputs(); syncScene(); syncUI();
+  if (sim.mode === 'arm' && s <= 3) sim.lastNote = `弹簧测力计示数 F₂ = ${f2(sim.spring.F)} N，动力臂 l₂ = ${f2(l2() * 100)} cm。`;
+  if (sim.mode === 'basic' && s === 1) sim.lastNote = '两个平衡螺母对称，杠杆在水平位置平衡。';
+  if (sim.mode === 'basic' && s === 3) sim.lastNote = '右侧 3 个钩码 > 左侧 2 个，右端下沉到底——不平衡。';
+  syncUI();
+}
+function setAttach(v) {                                // 弹簧测力计接法：rd = 右侧向下拉，lu = 左侧向上拉
+  const s = sim.spring;
+  s.side = v === 'lu' ? -1 : 1; s.dir = v === 'lu' ? 1 : -1;
+}
+function syncInputs() {
+  $('p-nl').value = String(sim.dL * 1000); $('p-nr').value = String(sim.dR * 1000);
+  $('p-xo').value = String(sim.xO);
+  $('p-cl').value = String(sim.nL); $('p-kl').value = String(sim.kL);
+  $('p-cr').value = String(sim.nR); $('p-kr').value = String(sim.spring.on ? sim.spring.k : sim.kR);
+  $('p-spr').checked = sim.spring.on;
+  $('p-attach').value = sim.spring.dir > 0 ? 'lu' : 'rd';
+  $('p-phi').value = String(sim.spring.phi); $('p-fs').value = String(sim.spring.F);
+  $('row-xo').classList.toggle('off', sim.mode !== 'free');
+  $('row-cr').classList.toggle('off', sim.spring.on);
+  $('spr-box').style.display = sim.spring.on ? '' : 'none';
+}
+function syncUI() {
+  setText('p-nl-out', f2(sim.dL * 1000) + ' mm'); setText('p-nr-out', f2(sim.dR * 1000) + ' mm');
+  setText('p-xo-out', (sim.xO > 0 ? '+' : '') + sim.xO + ' 格');
+  setText('p-cl-out', sim.nL + ' 个'); setText('p-kl-out', sim.kL + ' 格');
+  setText('p-cr-out', sim.nR + ' 个');
+  const s = sim.spring;
+  setText('p-kr-out', (s.on ? s.k : sim.kR) + ' 格');
+  setText('p-phi-out', s.phi === 0 ? `0° ${s.dir > 0 ? '竖直向上' : '竖直向下'}` : `偏离竖直 ${Math.abs(s.phi)}°`);
+  setText('p-fs-out', f2(s.F) + ' N');
+  setText('nut-tip', tipText());
+  const m1 = F1() * l1() * 100, m2 = F2() * l2() * 100, ex = extraTorqueLevel() * 100;
+  const sideTxt = s.on ? (s.side > 0 ? '右侧' : '左侧') + (s.dir > 0 ? '向上拉' : '向下拉') : sim.nR + ' 个钩码';
+  setHTML('derive',
+    `左侧：F₁ = ${sim.nL} × 0.49 = <b>${f2(F1())} N</b>，l₁ = ${sim.nL ? sim.kL + ' 格 = ' + f2(l1() * 100) + ' cm' : '—'}，F₁l₁ = <b>${f2(m1)}</b> N·cm<br>` +
+    `右侧：F₂ = <b>${f2(F2())} N</b>（${sideTxt}），l₂ = ${(s.on || sim.nR) ? f2(l2() * 100) + ' cm' : '—'}，F₂l₂ = <b>${f2(m2)}</b> N·cm<br>` +
+    (Math.abs(ex) > 0.005 ? `<span class="warn">杠杆自重与平衡螺母的附加力矩 = ${f2(ex)} N·cm${sim.xO !== 0 ? '（支点不在中点，自重产生了力矩）' : ''}</span><br>` : '') +
+    `杠杆状态：<b>${stateText()}</b>${isLevel() ? '（F₁l₁ = F₂l₂）' : ''}` +
+    (sim.lastNote ? `<div style="color:#b45309;margin-top:4px">${sim.lastNote}</div>` : ''));
+  setHTML('foot-note', `F₁l₁ = <b>${f2(m1)}</b> N·cm　F₂l₂ = <b>${f2(m2)}</b> N·cm　${isLevel() ? '<b>杠杆水平平衡</b>' : '杠杆' + stateText()}`);
+  let ph2;
+  if (Math.abs(sim.omega) > 0.03) ph2 = `现象：合力矩不为零，杠杆<b>加速转动</b>（${sim.omega > 0 ? '左端下沉' : '右端下沉'}）`;
+  else if (atLimit()) ph2 = `现象：<b>${sim.theta > 0 ? '左' : '右'}端下沉到底</b>，被限位柱挡住——两侧"力 × 力臂"不相等，<b>不平衡</b>`;
+  else if (isLevel()) ph2 = `现象：F₁l₁ = ${f2(m1)} N·cm = F₂l₂ = ${f2(m2)} N·cm，杠杆<b>静止在水平位置</b>——杠杆平衡`;
+  else if (isBalanced()) ph2 = `现象：杠杆<b>静止</b>但不在水平位置——杠杆处于平衡状态，但力臂不便测量，需要重新调平`;
+  else ph2 = '现象：杠杆正在停下来，稍等片刻';
+  setHTML('phenom', ph2);
+  syncSteps();
+}
+function updateHud() {
+  setText('hud-f1', f2(F1()) + ' N'); setText('hud-l1', f2(l1() * 100) + ' cm'); setText('hud-m1', f2(F1() * l1() * 100));
+  setText('hud-f2', f2(F2()) + ' N'); setText('hud-l2', f2(l2() * 100) + ' cm'); setText('hud-m2', f2(F2() * l2() * 100));
+  setText('hud-st', stateText()); setText('hud-th', (sim.theta / D2R).toFixed(1) + '°');
+}
+function refresh() { syncScene(); syncUI(); sim.tableDirty = true; }
+
+function applyMode(mode) {
+  sim.mode = mode; sim.rows = []; sim.done = {}; sim.lastNote = ''; sim.pendingRec = 0;
+  sim.xO = 0; sim.theta = 0; sim.omega = 0; sim.restT = 0;
+  sim.spring.side = 1; sim.spring.dir = -1; sim.spring.phi = 0; sim.spring.k = 3;
+  if (mode === 'basic') { sim.nL = 0; sim.kL = 3; sim.nR = 0; sim.kR = 3; sim.dL = 0.014; sim.dR = 0.026; sim.spring.on = false; }
+  else if (mode === 'free') { sim.nL = 2; sim.kL = 3; sim.nR = 2; sim.kR = 3; sim.dL = 0.020; sim.dR = 0.020; sim.spring.on = false; }
+  else { sim.nL = 2; sim.kL = 3; sim.nR = 0; sim.kR = 3; sim.dL = 0.020; sim.dR = 0.020; sim.spring.on = true; sim.spring.F = 0; }
+  sim.lastNote = mode === 'basic' ? '基础探究：按引导步骤操作。' : mode === 'free' ? '自由操作：自由改变条件，观察现象。' : '力臂探究：探究力臂与拉力方向的关系。';
+  document.querySelectorAll('#modes button').forEach((x) => x.classList.toggle('active', x.dataset.mode === mode));
+  syncInputs(); refresh();
+}
+
+$('p-nl').addEventListener('input', (e) => { sim.dL = +e.target.value / 1000; clickSound(620, 0.05, 0.04); refresh(); });
+$('p-nr').addEventListener('input', (e) => { sim.dR = +e.target.value / 1000; clickSound(620, 0.05, 0.04); refresh(); });
+$('p-xo').addEventListener('input', (e) => { sim.xO = +e.target.value; clickSound(540, 0.06, 0.05); refresh(); });
+$('p-cl').addEventListener('input', (e) => { sim.nL = +e.target.value; clickSound(700, 0.07); refresh(); });
+$('p-kl').addEventListener('input', (e) => { sim.kL = +e.target.value; clickSound(700, 0.07); refresh(); });
+$('p-cr').addEventListener('input', (e) => { sim.nR = +e.target.value; clickSound(700, 0.07); refresh(); });
+$('p-kr').addEventListener('input', (e) => { if (sim.spring.on) sim.spring.k = +e.target.value; else sim.kR = +e.target.value; clickSound(700, 0.07); refresh(); });
+$('p-spr').addEventListener('change', (e) => { sim.spring.on = e.target.checked; if (sim.spring.on) { sim.nR = 0; sim.spring.F = springBalanceForce(); } syncInputs(); refresh(); });
+$('p-attach').addEventListener('change', (e) => { setAttach(e.target.value); sim.spring.F = springBalanceForce(); clickSound(640); syncInputs(); refresh(); });
+$('p-phi').addEventListener('input', (e) => { sim.spring.phi = +e.target.value; clickSound(560, 0.05, 0.04); refresh(); });
+$('p-fs').addEventListener('input', (e) => { sim.spring.F = +e.target.value; refresh(); });
+$('btn-autobal').addEventListener('click', () => { ensureAudio(); sim.spring.F = springBalanceForce(); clickSound(880); sim.lastNote = `已调到平衡：弹簧测力计示数 F₂ = ${f2(sim.spring.F)} N，动力臂 l₂ = ${f2(l2() * 100)} cm。`; syncInputs(); refresh(); });
+$('p-arm').addEventListener('change', (e) => { sim.arms = e.target.checked; refresh(); });
+$('p-arrow').addEventListener('change', (e) => { sim.arrows = e.target.checked; refresh(); });
+$('p-lab').addEventListener('change', (e) => { sim.labels = e.target.checked; });
+document.querySelectorAll('#modes button').forEach((b) => b.addEventListener('click', () => applyMode(b.dataset.mode)));
+document.querySelectorAll('#cam-presets button').forEach((b) => b.addEventListener('click', () => setCam(b.dataset.cam)));
+$('btn-sound').addEventListener('click', () => { sound.on = !sound.on; $('btn-sound').classList.toggle('on', sound.on); });
+$('guide-go').addEventListener('click', doStep);
+$('btn-rec').addEventListener('click', () => { ensureAudio(); recordRow(); });
+$('btn-level').addEventListener('click', () => { ensureAudio(); sim.dL = 0.020; sim.dR = 0.020; clickSound(700); sim.lastNote = '已把两个平衡螺母调成对称（各外移 20 mm）。'; syncInputs(); refresh(); });
+$('btn-reset').addEventListener('click', () => { applyMode(sim.mode); });
+$('btn-clear').addEventListener('click', () => { ensureAudio(); sim.rows = []; sim.lastNote = '数据已清空。'; sim.tableDirty = true; syncUI(); });
+$('btn-csv').addEventListener('click', () => {
+  if (!sim.rows.length) return;
+  const lines = ['# 探究杠杆的平衡条件', '次数,F1/N,l1/cm,F2/N,l2/cm,F1l1/(N·cm),F2l2/(N·cm),杠杆状态'];
+  sim.rows.forEach((r, i) => lines.push(`${i + 1},${f2(r.F1)},${f2(r.l1 * 100)},${f2(r.F2)},${f2(r.l2 * 100)},${f2(r.F1 * r.l1 * 100)},${f2(r.F2 * r.l2 * 100)},${r.st}`));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+  a.download = '杠杆平衡条件实验数据.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+});
+function openTab(name) {
+  document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('active', x.dataset.tab === name));
+  for (const n of ['plot', 'data', 'formula', 'principle']) $(`tab-${n}`).hidden = n !== name;
+  if (name === 'plot') { drawSchematic(); drawMM(); }
+  if (name === 'data') sim.tableDirty = true;
+}
+$('tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) openTab(b.dataset.tab); });
+window.addEventListener('keydown', (e) => {
+  const tag = e.target.tagName;
+  if (tag === 'BUTTON' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type !== 'range')) return;
+  if (e.code === 'Space') { e.preventDefault(); $('guide-go').click(); }
+  else if (e.key === 'r' || e.key === 'R') { $('btn-reset').click(); }
+});
+
+// —— 3D 部件名称标签 ——
+const labels = [];
+function addLabel(text, pos, vis, cls) {
+  const el = document.createElement('div'); el.className = 'lab3d' + (cls ? ' ' + cls : ''); el.textContent = text;
+  $('stage').appendChild(el); labels.push({ el, pos, vis, cls: cls || '' });
+}
+function buildLabels() {
+  addLabel('杠杆（带刻度）', () => [0, PIVOT_Y + 0.09, 0], () => sim.labels);
+  addLabel('支点 O', () => [0, PIVOT_Y + 0.052, 0.02], () => sim.labels);
+  addLabel('平衡螺母', () => [-(L_BAR / 2 + sim.dL) - sim.xO * CELL, PIVOT_Y + 0.05, 0], () => sim.labels);
+  addLabel('平衡螺母', () => [(L_BAR / 2 + sim.dR) - sim.xO * CELL, PIVOT_Y + 0.05, 0], () => sim.labels);
+  addLabel('钩码', () => [rig.pL ? rig.pL.x - 0.05 : 0, rig.pL ? rig.pL.y - 0.035 : 0, 0], () => sim.labels && sim.nL > 0);
+  addLabel('钩码', () => [rig.pR ? rig.pR.x + 0.05 : 0, rig.pR ? rig.pR.y - 0.035 : 0, 0], () => sim.labels && sim.nR > 0 && !sim.spring.on);
+  addLabel('铁架台', () => [0, 0.535, -0.13], () => sim.labels);
+  addLabel('限位柱', () => [POST_X + 0.03, POST_TOP, -0.01], () => sim.labels);
+  addLabel('弹簧测力计', () => (rig.pS && rig.u) ? [rig.pS.x + rig.u.x * 0.13 + (sim.spring.side > 0 ? 0.065 : -0.065), rig.pS.y + rig.u.y * 0.13, 0] : [0, 0, 0], () => sim.labels && sim.spring.on);
+  addLabel('l₁', () => rig.qL ? [rig.qL.x / 2, PIVOT_Y + 0.022, 0.03] : [0, 0, 0], () => sim.arms && !!rig.qL, 'arm blue');
+  addLabel('l₂', () => rig.qR ? [rig.qR.x / 2, (PIVOT_Y + rig.qR.y) / 2 + 0.022, 0.03] : [0, 0, 0], () => sim.arms && !!rig.qR, 'arm red');
+}
+const _v = new THREE.Vector3();
+function syncLabels() {
+  const r = canvas.getBoundingClientRect(), st = $('stage').getBoundingClientRect();
+  for (const L of labels) {
+    if (!L.vis()) { L.el.style.display = 'none'; continue; }
+    const p = L.pos();
+    _v.set(p[0], p[1], p[2]).project(camera);
+    if (_v.z > 1 || _v.z < -1) { L.el.style.display = 'none'; continue; }
+    L.el.style.display = 'block';
+    L.el.style.left = ((_v.x + 1) / 2 * r.width + r.left - st.left) + 'px';
+    L.el.style.top = ((1 - _v.y) / 2 * r.height + r.top - st.top) + 'px';
+  }
+}
+
+// —— 面板显隐 / 演示模式 ——
+const app = $('app');
+function setPanels(left, right) {
+  app.classList.toggle('no-left', !left); app.classList.toggle('no-right', !right);
+  $('btn-left').classList.toggle('on', left); $('btn-right').classList.toggle('on', right);
+  const present = !left && !right;
+  $('btn-present').classList.toggle('on', present);
+  $('btn-present').textContent = present ? '退出演示' : '演示模式';
+}
+let panelMemo = [true, true];
+$('btn-left').addEventListener('click', () => setPanels(app.classList.contains('no-left'), !app.classList.contains('no-right')));
+$('btn-right').addEventListener('click', () => setPanels(!app.classList.contains('no-left'), app.classList.contains('no-right')));
+$('btn-present').addEventListener('click', () => {
+  const present = app.classList.contains('no-left') && app.classList.contains('no-right');
+  if (present) setPanels(panelMemo[0], panelMemo[1]);
+  else { panelMemo = [!app.classList.contains('no-left'), !app.classList.contains('no-right')]; setPanels(false, false); }
+});
+if (window.innerWidth < 860) setPanels(false, false); else if (window.innerWidth < 1180) setPanels(true, false);
+
+// —— 主循环 ——
+const ease = (k) => k * k * (3 - 2 * k);
+let last = performance.now(), frameNo = 0, mirrorClock = 0, physAcc = 0, plotKey = '';
+function stepPhysics(dtReal) {                       // 固定步长积分：帧率低时运动仍然真实
+  physAcc += dtReal;
+  const h = 1 / 240;
+  let n = 0;
+  while (physAcc >= h && n < 120) { tickPhysics(h); physAcc -= h; n++; }
+  if (n >= 120) physAcc = 0;
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  frameNo++;
+  const dtRaw = Math.max(0, (now - last) / 1000); last = now;
+  stepPhysics(Math.min(0.1, dtRaw));
+  syncScene();
+  checkProgress();
+  if (sim.pendingRec && isLevel()) { sim.pendingRec = 0; recordRow(); }
+  updateHud(); syncUI(); updateLive();
+  const key = `${sim.theta.toFixed(4)}|${sim.xO}|${sim.nL}|${sim.kL}|${sim.nR}|${sim.kR}|${sim.dL}|${sim.dR}|${sim.spring.on}|${sim.spring.k}|${sim.spring.phi}|${sim.spring.F}|${sim.rows.length}|${sim.arrows}|${sim.arms}`;
+  if (key !== plotKey) { plotKey = key; if (!$('tab-plot').hidden) { drawSchematic(); drawMM(); } }
+  if (sim.tableDirty) { sim.tableDirty = false; renderData(); }
+  if (camAnim) {
+    const k = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(k);
+    camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+    controls.target.lerpVectors(camAnim.q0, camAnim.q1, e);
+    if (k >= 1) camAnim = null;
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  syncLabels();
+  mirrorClock += dtRaw;
+  if (mirrorClock > 0.2) { mirrorClock = 0; mirrorState(); }
+  adaptQuality(dtRaw);
+}
+let perfWarm = 0, perfBuf = [], perfSlow = 0;
+function adaptQuality(dt) {
+  if (qForced || document.visibilityState !== 'visible') return;
+  if (perfWarm < 3) { perfWarm += dt; perfBuf.length = 0; return; }
+  perfBuf.push(dt);
+  if (perfBuf.length < 45) return;
+  const median = perfBuf.sort((a, b) => a - b)[22]; perfBuf = [];
+  perfSlow = median > 1 / 24 ? perfSlow + 1 : 0;
+  if (perfSlow >= 2 && qLevel !== 'low') {
+    qLevel = qLevel === 'high' ? 'medium' : 'low';
+    Q = QUALITY[qLevel];
+    key.shadow.mapSize.set(Q.shadow, Q.shadow);
+    if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, Q.dpr));
+    resize(); perfWarm = 1.5; perfSlow = 0;
+  }
+}
+function mirrorState() {
+  const c = renderer.domElement, r3 = (v) => +v.toFixed(3);
+  document.documentElement.dataset.lab = JSON.stringify({
+    mode: sim.mode, xO: sim.xO, nL: sim.nL, kL: sim.kL, nR: sim.nR, kR: sim.kR, dL: r3(sim.dL), dR: r3(sim.dR),
+    spr: sim.spring.on, kS: sim.spring.k, phi: sim.spring.phi, FS: r3(sim.spring.F), side: sim.spring.side, dir: sim.spring.dir,
+    theta: r3(sim.theta / D2R), omega: r3(sim.omega), F1: r3(F1()), l1: r3(l1()), F2: r3(F2()), l2: r3(l2()),
+    m1: r3(F1() * l1() * 100), m2: r3(F2() * l2() * 100), extra: r3(extraTorqueLevel() * 100),
+    st: stateText(), balanced: isBalanced(), level: isLevel(), rows: sim.rows.length, step: stepNow(),
+    errs: window.__errs.length, cam: camera.position.toArray().map(r3), aspect: r3(camera.aspect),
+    buf: [c.width, c.height], css: [c.clientWidth, c.clientHeight], frames: frameNo, now: Math.round(performance.now()), quality: qLevel,
+  });
+}
+function bootPose() { resize(); const { p, q } = camPose('oblique'); camera.position.copy(p); controls.target.copy(q); }
+buildMaterials(); buildRoom(); buildStand(); buildLever(); buildWeights(); buildSpring(); buildMarks(); buildLabels();
+buildFormulas(); buildPrinciple();
+sim.lastNote = '基础探究：按引导步骤操作。';
+syncInputs(); syncScene(); syncUI(); renderData(); drawSchematic(); drawMM();
+bootPose();
+requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('boot'); bootPose(); }));
+$('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
+updateHud(); updateLive();
+requestAnimationFrame(frame);
+window.__lab = { sim, rig, camera, controls, renderer, scene, THREE, F1, F2, l1, l2, torque, inertia, stateText, isLevel, isBalanced, springBalanceForce, syncScene, applyMode };
+</script>
+</body>
+</html>
