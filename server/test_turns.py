@@ -156,6 +156,28 @@ class TurnStoreTest(unittest.TestCase):
         self.assertEqual(outcomes.count("TURN_NOT_RETRYABLE"), 1, outcomes)
         self.assertEqual(len(calls), 1)
 
+    def test_retry_while_another_turn_is_active_keeps_failed_state(self):
+        failed, _ = turns.submit_turn(
+            self.db, 1, 10,
+            {"message": "先失败的一轮", "client_request_id": "failed-before-active"},
+            lambda *_args: (_ for _ in ()).throw(RuntimeError("offline")),
+        )
+        with self.db.connect() as c:
+            c.execute(
+                """INSERT INTO agent_turns(id,conversation_id,client_request_id,request_fingerprint,
+                       state,attempts,created_at,updated_at)
+                   VALUES('other-active',10,'other-active-request','x','running',1,'now','now')"""
+            )
+        with self.assertRaises(turns.TurnError) as ctx:
+            turns.retry_turn(
+                self.db, 1, failed["id"],
+                lambda *_args: {"answer": "不应执行", "sources": []},
+            )
+        self.assertEqual(ctx.exception.code, "TURN_IN_PROGRESS")
+        persisted = turns.get_turn(self.db, 1, failed["id"])
+        self.assertEqual(persisted["state"], "failed")
+        self.assertEqual(persisted["attempts"], 1)
+
     def test_legacy_import_is_repeatable_and_preserves_sources(self):
         old = [
             {"role": "user", "content": "旧问题"},

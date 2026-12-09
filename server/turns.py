@@ -255,7 +255,16 @@ def _execute(database, row_id: str, answer_fn, context: dict[str, Any] | None = 
             (conversation_id, row_id),
         ).fetchone()
         if active is not None:
-            raise TurnError(409, "TURN_IN_PROGRESS", "当前对话已有另一轮正在回答")
+            # Defensive race fallback.  Do not raise before the execution
+            # try/except: that would leave the just-claimed turn pending.
+            connection.execute(
+                """UPDATE agent_turns SET state='failed',error_code='TURN_IN_PROGRESS',
+                       error_message='另一轮正在回答，请稍后重试本轮',updated_at=?
+                   WHERE id=?""",
+                (now(), row_id),
+            )
+            failed = connection.execute("SELECT * FROM agent_turns WHERE id=?", (row_id,)).fetchone()
+            return serialize_turn(connection, failed)
         history = _history(connection, conversation_id)
         message = ""
         user_message = _message(connection, row["user_message_id"]) or {}
@@ -433,6 +442,14 @@ def retry_turn(database, user_id: int, turn_id: str, answer_fn: Callable,
                 raise TurnError(409, "TURN_NOT_RETRYABLE", "只有失败或超时的轮次可以重试")
             if row["attempts"] >= 3:
                 raise TurnError(409, "TURN_RETRY_LIMIT", "已达到最大重试次数，请新建对话")
+            other_active = connection.execute(
+                """SELECT id FROM agent_turns
+                   WHERE conversation_id=? AND state IN ('pending','running') AND id<>?
+                   LIMIT 1""",
+                (conversation_id, turn_id),
+            ).fetchone()
+            if other_active is not None:
+                raise TurnError(409, "TURN_IN_PROGRESS", "当前对话还有另一轮正在回答，请等待完成后再重试")
             claimed = connection.execute(
                 """UPDATE agent_turns
                    SET attempts=attempts+1,state='pending',error_code=NULL,
