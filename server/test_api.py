@@ -115,6 +115,8 @@ class APITestCase(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(data["status"], "ok")
         self.assertGreater(data["knowledge_entries"], 100)
+        self.assertEqual(data["capabilities"], 2)
+        self.assertNotIn("DEEPSEEK", json.dumps(data))
         self.assertEqual(headers["x-content-type-options"], "nosniff")
         self.assertEqual(headers["x-frame-options"], "DENY")
         self.assertIn("no-store", headers["cache-control"])

@@ -571,6 +571,7 @@ class APIHandler(BaseHTTPRequestHandler):
             "knowledge_entries": len(self.server.knowledge),
             "ai_configured": agent.configured(),
             "features": _public_features(),
+            "capabilities": len(lab_runs.capabilities(PROJECT_ROOT)),
         })
 
     def _handle_register(self, data: dict[str, Any]) -> None:

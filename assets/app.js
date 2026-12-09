@@ -921,13 +921,18 @@
           <h1>今天你想学点什么？</h1>
           <p class="learning-lead">从一个问题出发，让原理、实验与数据互相印证。</p>
           <form class="learning-ask" id="learning-ask-form">
-            <label class="sr-only" for="learning-question">输入你的学习问题</label>
-            <textarea id="learning-question" rows="2" maxlength="4000" placeholder="例如：为什么探究加速度与力的关系时，小车质量要保持不变？"></textarea>
-            <button class="button button-primary" type="submit">开始学习 <span>↗</span></button>
+            <label class="sr-only" for="learning-question">${cloud ? "输入你的学习问题" : "搜索实验、原理或标签"}</label>
+            <textarea id="learning-question" rows="2" maxlength="4000" placeholder="${cloud ? "例如：为什么探究加速度与力的关系时，小车质量要保持不变？" : "搜索实验、原理或标签，例如：牛顿第二定律"}"></textarea>
+            <button class="button button-primary" type="submit">${cloud ? "开始学习" : "搜索实验"} <span>↗</span></button>
           </form>
           <div class="learning-actions">
+            ${cloud ? `
             <button type="button" class="learning-action" data-learning-action="principle"><span>✦</span><strong>问实验原理</strong><small>结合真实实验资料解释</small></button>
-            <button type="button" class="learning-action" data-learning-action="paper"><span>▤</span><strong>用题库组卷</strong><small>${cloud ? "按条件生成标准练习卷" : "服务器版可用"}</small></button>
+            <button type="button" class="learning-action" data-learning-action="paper"><span>▤</span><strong>用题库组卷</strong><small>按条件生成标准练习卷</small></button>
+            ` : `
+            <a class="learning-action" href="#/physics/holo"><span>✦</span><strong>全息物理</strong><small>42 个交互实验站</small></a>
+            <a class="learning-action" href="#/chemistry/macro"><span>▤</span><strong>化学实验</strong><small>中学化学与分子实验室</small></a>
+            `}
             <a class="learning-action" href="#/physics/general"><span>⌁</span><strong>探索实验</strong><small>从 90 个实验入口开始</small></a>
           </div>
           <p class="learning-session-note" id="learning-session-note">${cloud ? "登录后保存对话、试卷与实验进度" : "当前为静态演示版，可自由浏览全部实验"}</p>
@@ -935,8 +940,8 @@
         <div class="learning-hero-art" aria-hidden="true">${sigilHTML("origin")}</div>
       </section>
       <section class="learning-shortcuts" aria-label="学习入口">
-        <a href="#/learn" data-learning-route="learn"><span>01 / CONTINUE</span><strong>我的学习</strong><small>对话、试卷与实验进度</small><b>→</b></a>
-        <a href="#/learn/conversations" data-learning-route="conversations"><span>02 / DIALOGUES</span><strong>最近对话</strong><small>接着上次的问题继续</small><b>→</b></a>
+        ${cloud ? `<a href="#/learn" data-learning-route="learn"><span>01 / CONTINUE</span><strong>我的学习</strong><small>对话、试卷与实验进度</small><b>→</b></a>
+        <a href="#/learn/conversations" data-learning-route="conversations"><span>02 / DIALOGUES</span><strong>最近对话</strong><small>接着上次的问题继续</small><b>→</b></a>` : ""}
         <a href="#/chemistry/macro"><span>03 / LAB LIBRARY</span><strong>实验库</strong><small>物理、化学、全息与天体</small><b>→</b></a>
       </section>
     </div>`;
@@ -1151,7 +1156,7 @@
 
   let labPanelPromise = null;
   function attachLabPanel(item, expSlug) {
-    if (!item.capability) {
+    if (window.VEPAgentClient?.isPages || !item.capability) {
       window.VEPLabBridge?.detach();
       return;
     }
@@ -1273,6 +1278,9 @@
       ? "physics"
       : chromeRoute.name.startsWith("chemistry") ? "chemistry" : "home";
 
+    document.querySelectorAll(".server-only-nav").forEach((link) => {
+      link.hidden = Boolean(window.VEPAgentClient?.isPages);
+    });
     document.querySelectorAll("[data-route]").forEach((link) => {
       const active = link.dataset.route === chromeRoute.name;
       if (active) link.setAttribute("aria-current", "page");
