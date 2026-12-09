@@ -227,10 +227,10 @@
   - `rule` TR-16.1: 每个 AC 有独立证据，所有 rule 通过，无 actionable finding；敏感路径、密钥、越权和数据库备份检查通过。
   - `rubric` TR-16.2: 教学工作台整体体验；scale 1-5；阈值>=4；独立评审结合三条路径与桌面/手机证据。
 - **Completion Evidence**:
-  - PR #34/#35/#37/#38/#39 已合并；最终 main `096369c0d21be8e30c8d28aca6dcb6d37717215d`。remediation issue #36 记录首轮发现、修复和证据。
-  - Python **94 项通过**，`npm run check` 与 `npm run test:lab` 通过；标准库 trace 行执行率 turns 89%、lab_runs 89%、learning_progress 93%、lab_agent 84%、question_bank 80%、paper_export 92%（行覆盖，非分支覆盖）。
+  - PR #34/#35/#37/#38/#39/#41 已合并；最终运行时 main `9f7052acf7107426b36a7a0501dea171eceb0497`。remediation issue #36 记录首轮发现、修复和证据；PR #41 进一步闭环旧 completed 继承、confirmed action 复用、空 request ID、旧重复键迁移和乱序重试边界。
+  - Python **98 项通过**，`npm run check` 与 `npm run test:lab` 通过；标准库 trace 行执行率 turns 89%、lab_runs 89%、learning_progress 93%、lab_agent 84%、question_bank 80%、paper_export 92%（行覆盖，非分支覆盖）。
   - 本地与生产 Chromium 验证小车/M6 配置、运行、读数、保存；小车连续两次运行使用不同 action，run 均绑定原 conversation/turn，run_count=2；换号不显示旧对话；Pages 真实环境 0 `/api`、0 pageerror、无云端入口，390px 无横向溢出。
-  - 生产备份 `/var/backups/vep-pre-review-fix-20261209-180341.db`（600）及静态/后端 tar；`PRAGMA integrity_check=ok`，索引 `idx_runs_action_once`、`idx_lab_actions_user_request` 已建立。最终仅保留真实用户 `zhanglin`，conversations=1、papers=1、progress=5、legacy messages=4，测试账号及 run/action 已清理。
+  - 生产备份 `/var/backups/vep-pre-review-fix-20261209-180341.db`（600）、`/var/backups/vep-pre-final-edge-20261209-204155.db`（600）及静态/后端 tar；`PRAGMA integrity_check=ok`，索引 `idx_runs_action_once`、`idx_lab_actions_user_request` 已建立。最终仅保留真实用户 `zhanglin`，conversations=1、papers=1、progress=5、legacy messages=4，测试账号及 run/action 已清理。
   - 敏感静态路径 404，私有导出未登录 401，密钥模式扫描 0 命中；health 仅含 `ai_configured:true` 与 `capabilities:2`。真实 DeepSeek **普通问答**线上验证 completed、6 sources 并持久化；不代表结构化工具编排已验证。
   - 独立视觉评审首轮 3/5，整改后复评 **4/5**，达到 AC-12 阈值；截图在 `Desktop/VEP-P3/`，P1 在 `Desktop/VEP-Agent-P1/`。
 - **External Acceptance Gaps**:
