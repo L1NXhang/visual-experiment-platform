@@ -178,6 +178,34 @@ class TurnStoreTest(unittest.TestCase):
         self.assertEqual(persisted["state"], "failed")
         self.assertEqual(persisted["attempts"], 1)
 
+    def test_superseded_failed_turn_cannot_append_late_answer(self):
+        first, _ = turns.submit_turn(
+            self.db, 1, 10,
+            {"message": "第一轮失败", "client_request_id": "first-failed-turn"},
+            lambda *_args: (_ for _ in ()).throw(RuntimeError("offline")),
+        )
+        second, _ = self.submit(request_id="second-completed-turn", message="第二轮成功")
+        with self.assertRaises(turns.TurnError) as ctx:
+            turns.retry_turn(self.db, 1, first["id"], lambda *_args: {"answer": "迟到回答", "sources": []})
+        self.assertEqual(ctx.exception.code, "TURN_SUPERSEDED")
+        unchanged = turns.get_turn(self.db, 1, first["id"])
+        self.assertEqual(unchanged["state"], "failed")
+        self.assertEqual(unchanged["attempts"], 1)
+        with self.db.connect() as c:
+            roles = [r[0] for r in c.execute("SELECT role FROM conversation_messages ORDER BY seq")]
+        self.assertEqual(roles, ["user", "user", "assistant"])
+        # Missing message IDs on later rows must not bypass ordering.
+        with self.db.connect() as c:
+            c.execute("UPDATE agent_turns SET user_message_id=NULL WHERE id=?", (second["id"],))
+        with self.assertRaises(turns.TurnError) as ctx:
+            turns.retry_turn(self.db, 1, first["id"], lambda *_args: {"answer": "另一迟到回答", "sources": []})
+        self.assertEqual(ctx.exception.code, "TURN_SUPERSEDED")
+        # The newest failed turn remains retryable.
+        with self.db.connect() as c:
+            c.execute("UPDATE agent_turns SET state='failed' WHERE id=?", (second["id"],))
+        retried = turns.retry_turn(self.db, 1, second["id"], lambda *_args: {"answer": "最新轮恢复", "sources": []})
+        self.assertEqual(retried["state"], "completed")
+
     def test_legacy_import_is_repeatable_and_preserves_sources(self):
         old = [
             {"role": "user", "content": "旧问题"},

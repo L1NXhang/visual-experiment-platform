@@ -69,6 +69,26 @@ class ProgressEventTest(unittest.TestCase):
             legacy = c.execute("SELECT status FROM progress WHERE experiment_id='physics.solar-system'").fetchone()[0]
         self.assertEqual(legacy, "visited")
 
+    def test_legacy_completion_is_inherited_by_first_visited_but_not_after_reset(self):
+        with self.db.connect() as c:
+            c.execute("INSERT INTO progress(user_id,experiment_id,status,progress,updated_at) "
+                      "VALUES(1,'physics.solar-system','completed',100,'2026-12-02')")
+        item, _ = lp.record_event(self.db, 1, self.event("visit-legacy-complete", "visited", ""))
+        self.assertEqual(item["status"], "completed")
+        self.assertEqual(item["completion_source"], "legacy")
+
+        # Simulate a row written by the older build before this fix.
+        with self.db.connect() as c:
+            c.execute("UPDATE progress_states SET status='visited',completion_source='' "
+                      "WHERE user_id=1 AND experiment_id='physics.solar-system' AND variant_id=''")
+        items = {(i["experiment_id"], i["variant_id"]): i for i in lp.list_states(self.db, 1)}
+        self.assertEqual(items[("physics.solar-system", "")]["status"], "completed")
+
+        lp.record_event(self.db, 1, self.event("reset-legacy-complete", "completion_reset", ""))
+        lp.record_event(self.db, 1, self.event("visit-after-reset", "visited", ""))
+        items = {(i["experiment_id"], i["variant_id"]): i for i in lp.list_states(self.db, 1)}
+        self.assertNotEqual(items[("physics.solar-system", "")]["status"], "completed")
+
     def test_run_evidence_must_belong_to_user(self):
         event = self.event("run-evidence-1", "run_succeeded", "M6")
         event["payload"] = {"run_id": "someone-elses-run"}

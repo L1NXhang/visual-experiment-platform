@@ -193,6 +193,29 @@ class LabRunsTest(unittest.TestCase):
         with self.assertRaises(lab_runs.LabError):
             lab_runs.get_run(self.db, 2, run["id"])
 
+    def test_confirmed_action_is_not_reused_and_missing_request_id_is_null(self):
+        first = self.propose()
+        self.confirm(first)
+        second = self.propose(client_request_id="fresh-after-confirm")
+        self.assertNotEqual(second["id"], first["id"])
+        self.assertEqual(second["state"], "proposed")
+
+        with self.db.connect() as c:
+            c.execute("UPDATE lab_actions SET client_request_id='' WHERE id=?", (second["id"],))
+        omitted_one = lab_runs.create_action(self.db, 1, {
+            "experiment_id": CART, "params": self.cart_params,
+            "client_request_id": "",
+        }, ROOT)
+        omitted_two = lab_runs.create_action(self.db, 1, {
+            "experiment_id": CART, "params": {**self.cart_params, "seed": 20261208},
+        }, ROOT)
+        self.assertNotEqual(omitted_one["id"], omitted_two["id"])
+        with self.db.connect() as c:
+            blanks = c.execute("SELECT COUNT(*) FROM lab_actions WHERE client_request_id=''").fetchone()[0]
+            nulls = c.execute("SELECT COUNT(*) FROM lab_actions WHERE client_request_id IS NULL").fetchone()[0]
+        self.assertEqual(blanks, 0)
+        self.assertGreaterEqual(nulls, 2)
+
     def test_expired_same_body_action_is_not_reused_by_a_new_request(self):
         expired = self.propose(client_request_id="expiring-same-body")
         with self.db.connect() as c:
@@ -236,6 +259,33 @@ class LabRunsTest(unittest.TestCase):
         with self.db.connect() as c:
             self.assertEqual(c.execute("SELECT COUNT(*) FROM experiment_runs WHERE action_id=?",
                                        (action["id"],)).fetchone()[0], 1)
+
+    def test_request_key_migration_avoids_existing_replacement_collision(self):
+        import lab_runs as module
+        with self.db.connect() as c:
+            c.execute("DROP INDEX IF EXISTS idx_lab_actions_user_request")
+            for action_id, created in (("olddup", "2026-01-01"), ("newdup", "2026-01-02"),
+                                       ("dup-request-olddup", "2026-01-03")):
+                c.execute(
+                    """INSERT INTO lab_actions(id,user_id,conversation_id,experiment_id,variant_id,
+                           action_type,params_json,request_fingerprint,state,expires_at,created_at,updated_at,
+                           client_request_id)
+                       VALUES(?,1,10,?,'','configure_and_run','{}','f','proposed',
+                           '2999-01-01T00:00:00+00:00',?,?,'dup-request')""",
+                    (action_id, CART, created, created),
+                )
+            # The third row is the pre-existing replacement key; give it its
+            # own request id so only olddup/newdup are duplicates.
+            c.execute("UPDATE lab_actions SET client_request_id='occupied' WHERE id='dup-request-olddup'")
+            c.execute("UPDATE lab_actions SET client_request_id='dup-request' WHERE id='olddup'")
+            c.execute("UPDATE lab_actions SET client_request_id='dup-request' WHERE id='newdup'")
+        with self.db.connect() as c:
+            module.ensure_schema(c)
+            ids = {row[0] for row in c.execute("SELECT id FROM lab_actions")}
+            keys = [row[0] for row in c.execute("SELECT client_request_id FROM lab_actions ORDER BY id")]
+        self.assertEqual(len(ids), 3)
+        self.assertEqual(len([key for key in keys if key == 'dup-request']), 1)
+        self.assertEqual(len([key for key in keys if key and key.startswith('dup-request-olddup')]), 1)
 
     def test_legacy_run_table_is_upgraded_without_deleting_rows(self):
         with self.db.connect() as c:

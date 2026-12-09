@@ -126,6 +126,27 @@ def record_event(database, user_id: int, data: dict[str, Any]) -> tuple[dict[str
         run_count = state["run_count"] if state else 0
         completed = bool(state and state["status"] == "completed")
         completion_source = state["completion_source"] if state else ""
+        latest_completion = c.execute(
+            """SELECT kind FROM progress_events
+               WHERE user_id=? AND experiment_id=? AND variant_id=?
+                 AND kind IN ('completion_confirmed','completion_reset')
+               ORDER BY id DESC LIMIT 1""",
+            (user_id, event["experiment_id"], event["variant_id"]),
+        ).fetchone()
+        if (not event["variant_id"]
+                and (latest_completion is None or latest_completion["kind"] != "completion_reset")
+                and event["kind"] != "completion_reset"):
+            # Legacy completion must survive the first parent-level event in
+            # the new event-sourced table, including rows written by an older
+            # build that failed to inherit it.  The latest explicit completion
+            # decision remains authoritative across later visited events.
+            legacy = c.execute(
+                "SELECT status FROM progress WHERE user_id=? AND experiment_id=?",
+                (user_id, event["experiment_id"]),
+            ).fetchone()
+            if legacy is not None and legacy["status"] == "completed":
+                completed = True
+                completion_source = completion_source or "legacy"
         if event["kind"] == "run_succeeded":
             run_count += 1
         elif event["kind"] == "completion_confirmed":
@@ -199,11 +220,28 @@ def list_states(database, user_id: int) -> list[dict[str, Any]]:
                WHERE user_id=? ORDER BY updated_at DESC, experiment_id ASC""",
             (user_id,),
         ).fetchall()
+        completion_decisions = {}
+        for event in c.execute(
+            """SELECT experiment_id,variant_id,kind FROM progress_events
+               WHERE user_id=? AND kind IN ('completion_confirmed','completion_reset')
+               ORDER BY id DESC""",
+            (user_id,),
+        ):
+            completion_decisions.setdefault(
+                (event["experiment_id"], event["variant_id"]), event["kind"]
+            )
     items = [_public(row) for row in rows]
     seen = {(item["experiment_id"], item["variant_id"]) for item in items}
     for row in legacy_rows:
         key = (row["experiment_id"], "")
         if key in seen:
+            existing = next((item for item in items if (item["experiment_id"], item["variant_id"]) == key), None)
+            if (existing is not None and row["status"] == "completed"
+                    and existing["status"] != "completed"
+                    and completion_decisions.get(key) != "completion_reset"):
+                existing["status"] = "completed"
+                existing["progress"] = 100.0
+                existing["completion_source"] = existing["completion_source"] or "legacy"
             continue
         status = row["status"]
         items.append({
