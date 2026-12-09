@@ -15,6 +15,8 @@ python3 -m unittest discover -s server -p 'test_*.py'
 
 可用环境变量：`VEP_HOST`、`VEP_PORT`、`VEP_DB_PATH`、`PUBLIC_ORIGIN`（逗号分隔，如 `https://vep.example.com`）、`COOKIE_SECURE`、`TRUST_PROXY_HEADERS`、`DEEPSEEK_API_KEY`、`DEEPSEEK_BASE_URL`、`DEEPSEEK_MODEL`、`AGENT_ALLOW_GUESTS`。默认不允许游客调用 Agent，生产 HTTPS 应设 `COOKIE_SECURE=1` 并明确设置 `PUBLIC_ORIGIN`。
 
+题库组卷默认仅对 `VEP_QUESTION_BANK_USERS`（逗号分隔的用户名）开放；`VEP_QUESTION_BANK_ENABLED=1` 可对全部已登录用户开放。`VEP_QUESTION_BANK_SYNTHETIC_ONLY` 默认 `1`，仅用于提示当前是原创合成夹具；收到真实授权题源后应由部署负责人改为 `0`。该开关不替代审核/许可校验。题库表在启动时以新增表、索引和冻结触发器创建，不给旧 `papers` 表加列；旧 AI 卷保留原模式并可预览、导出。Word 导出依赖 `requirements.txt` 中固定的 `python-docx==1.2.0`。
+
 未配置 `DEEPSEEK_API_KEY` 时，问答与组卷返回 `503 {"error":"AGENT_NOT_CONFIGURED"}`。密钥只从服务端环境变量读取，不写入前端、数据库、日志或 Git；真实 `.env`、`data/`、`*.db` 均已被 `server/.gitignore` 忽略。
 
 ## systemd

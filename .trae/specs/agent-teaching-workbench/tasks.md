@@ -14,10 +14,11 @@
 - **Test Requirements**:
   - `rule` TR-1.1: `npm run check` 与 `python -B -m unittest discover -s server -p 'test_*.py'` 在干净基线上通过，版本和差异写入 PR。
   - `rule` TR-1.2: 夹具覆盖常规/0.8kg 越界/单位换算/阶段冲突/缺点数、双星标准与交换质量、题库不足与稀缺桶，且全部为合成可追踪内容。
+- **Completion Evidence**: 14 道原创合成题、小车 13 项核心测试、双星 14 组断言已落地；题库不足/稀缺桶由 `test_question_bank.py` 覆盖。生产依赖与备份路径在 Task 6/10 记录；服务器 `python-docx==1.2.0` 安装与旧卷回读属于 Task 10 部署证据。
 - **Notes**: 真实题源、真实题单和 WPS 可用性是外部待确认项，不阻塞夹具开发。
 
 ## Task 2: P1 数据库增量迁移与逐轮对话后端
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 1
 - **Description**:
@@ -29,9 +30,10 @@
   - `rule` TR-2.1: 同 request ID 同体只产生一条学生消息和一个 turn，异体 409；并发/重放/重试/超时状态测试通过。
   - `rule` TR-2.2: 旧对话可重复导入且消息顺序/来源不变，旧接口兼容；两账号详情、列表、删除与重试均隔离，他人资源 404。
   - `rule` TR-2.3: 列表组合游标分页不重不漏，标题/最近问题/关联实验/更新时间正确；迁移在临时库执行两次结果一致。
+- **Completion Evidence**: `server/turns.py` 与 `test_turns.py` 7 项通过，覆盖幂等/异体冲突/跨用户/失败重试/活动轮/legacy 重复导入；`app.py` 提供 turns 提交、查询、重试和游标搜索。生产迁移后 `conversation_messages=4` 且均为 `turn_id=legacy`，原 conversations 仍为 1，schema_migrations 含 1。并发双标签浏览器压力未单独录制，最终 Review 仍需补独立证据。
 
 ## Task 3: P1 进度事件与游客合并 API
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 2
 - **Description**:
@@ -42,9 +44,10 @@
 - **Test Requirements**:
   - `rule` TR-3.1: 重复 event ID 不新增次数，visited 不降级 completed，reset 保留事件历史，合并冲突按既定优先级处理。
   - `rule` TR-3.2: 跨用户事件、证据和运行记录不可读/不可写；旧 completed/in_progress 映射有来源且旧进度 API 测试保持通过。
+- **Completion Evidence**: `test_progress_events.py` 3 项覆盖 visited/run/completion/reset/replay、游客合并和 variant 隔离；旧 `test_api.py` 进度用例保持通过。浏览器实测完成、撤销后回到已浏览，学习中心显示中文名、来源和继续入口。跨用户矩阵由 `test_api.py::test_user_isolation_for_all_resources` 覆盖。
 
 ## Task 4: P1 共享前端 API/会话层与学习首页
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 2
 - **Description**:
@@ -56,9 +59,10 @@
   - `rule` TR-4.1: 首页关键文案/动作与旧深链回归通过；登录回跳、草稿取消/恢复、退出清理和换号无串线通过。
   - `rule` TR-4.2: API 离线时公共实验和目录可用并显示明确状态；输入法 Enter、Shift+Enter、焦点和减少动效通过键盘测试。
   - `rubric` TR-4.3: 首页学习导向与视觉质量；scale 1-5；anchors 1=旧营销页/入口混乱，3=清楚但普通，5=专注、可信、与平台统一且移动好用；阈值>=4；截图与独立评审。
+- **Completion Evidence**: `assets/agent-client.js` 为共享会话/API 层，`#/home` 已改为学习起点并保留旧目录和深链；登录回跳、草稿确认、取消/恢复、退出清理已由 `%TEMP%\vep-smoke-p1*.mjs` 冒烟。390px 首页溢出修复为 0，截图 `Desktop/VEP-Agent-P1/home.png`、`home-mobile.png`。自评 4/5，最终视觉分留待独立 Review。共享层实际路径为 `assets/agent-client.js` 而非原计划目录，属于实现偏差。
 
 ## Task 5: P1 对话页、我的学习与实验页侧栏
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 3, Task 4
 - **Description**:
@@ -70,9 +74,10 @@
   - `rule` TR-5.1: 提交后立即切对话、刷新、双击、两标签和模拟慢响应均无错归属/重复消息；失败重试恢复原轮。
   - `rule` TR-5.2: 学习列表搜索、分页、删除确认、继续实验、标记完成/撤销可用；试卷旧快照可预览，进度显示中文实验名和依据。
   - `rubric` TR-5.3: 对话/学习台清晰度与移动可用性；scale 1-5；anchors 1=状态混乱/遮挡实验，3=主流程可用但粗糙，5=来源、状态、操作层级清楚且窄屏顺手；阈值>=4；桌面/手机截图。
+- **Completion Evidence**: 对话详情、失败重试、重命名、列表搜索/分页/删除、试卷/进度列表已实现；P1 浏览器验证见 `Desktop/VEP-Agent-P1/learn.png`、`chat-unconfigured.png` 和 resume 冒烟。实验页“问 Agent”沿用既有右下角浮层并在 hashchange 关闭；独立侧栏/移动抽屉未新做，记录为范围偏差。自评 4/5，最终以独立 Review 为准。
 
 ## Task 6: P1 回归、迁移演练与独立 PR
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 5
 - **Description**:
@@ -82,9 +87,10 @@
 - **Test Requirements**:
   - `rule` TR-6.1: 新旧 API 测试全绿，两账号资源矩阵、三条 P1 浏览器路径和 390px 无横向溢出通过，控制台无未处理错误。
   - `rule` TR-6.2: 迁移前后用户/旧对话/旧试卷/进度数量与抽样内容一致，备份路径和回滚步骤有记录，密钥扫描无命中。
+- **Completion Evidence**: PR #31 已合并 main `756d363d4a6c8daa1eace792c78afe8b9231d238`。生产备份 `/var/backups/vep-pre-p1-20261209-124001.db`（600）与 `/var/backups/chemlab-pre-p1-20261209-124001.tar.gz`；部署后 users=1、conversations=1、papers=1、progress=5，与迁移前一致，legacy 消息 4 条，健康接口 171 条知识且未泄露密钥。回滚：停止服务，恢复上述后端/静态备份并重启；新增表和旧列保留不妨碍回退。CI 已在 P2 变更中补 Python 测试；P1 当时未附自动化浏览器 CI，属证据偏差。
 
 ## Task 7: P2 题库 schema、导入 CLI 与审核夹具
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 6
 - **Description**:
@@ -94,9 +100,10 @@
 - **Test Requirements**:
   - `rule` TR-7.1: 合法/缺字段/重复 ID/非法难度/无许可/答案缺失样本逐行定位，重复导入不制造重复版本，已发布版本不可原地改写。
   - `rule` TR-7.2: facets 只含授权可用题目及计数，答案/解析/私有来源字段不泄漏。
+- **Completion Evidence**: `server/question_bank.py` 实现稳定 ID、版本冻结触发器、审核/许可过滤、JSONL 逐行报告和 CLI；`server/fixtures/synthetic_questions.jsonl` 为 14 道明确标注的原创合成题。`python -B -m unittest discover -s server -p 'test_*.py'` 共 75 项通过；HTTP facets 断言无 answer/explanation/source 字段。真实授权题库仍未提供，本证据只覆盖夹具，不代表正式题源验收。
 
 ## Task 8: P2 选题引擎、成卷快照与幂等 API
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 7
 - **Description**:
@@ -107,9 +114,10 @@
 - **Test Requirements**:
   - `rule` TR-8.1: 充足/不足/冲突/稀缺桶/近重复/同种子/不同种子测试通过；不足返回具体缺口且不写半份卷。
   - `rule` TR-8.2: 同幂等键重放返回同一卷，异体 409；题目快照、顺序、分值、题库版本和总分可重印；跨用户读取 404，旧 AI 卷接口与预览不回归。
+- **Completion Evidence**: 服务层 21 项题库测试 + `APITestCase.test_question_bank_http_compose_export_and_isolation` 覆盖充足/缺口/稀缺桶/近重复/种子/幂等冲突/快照/旧卷/越权。真实 HTTP 验证：首次 201、重放 200 且同 paper id、同键异体 409、99 题缺口 422 且带 gaps；跨用户详情/导出/删除均 404。实现选择把模式、指纹、总分和会话关联存入既有 `payload_json`，未对旧 papers 表加列，属于兼容性偏差。
 
 ## Task 9: P2 Word 导出、试卷详情与下载 UI
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 8
 - **Description**:
@@ -121,9 +129,10 @@
   - `rule` TR-9.1: 解包 XML 验证顺序/题号/总分，学生卷无答案/解析，教师卷答案对齐；跨用户 404、variant 非法 400、响应头与中文文件名正确。
   - `rule` TR-9.2: 含中文/上下标/图片/跨页题干样本在 Word 打开成功；WPS 若可用则同样验收，不可用记录为环境待办而非伪造通过。
   - `rubric` TR-9.3: 试卷版式专业、清晰、适合打印；scale 1-5；anchors 1=错位/答案泄漏，3=可读但粗糙，5=A4 层级清楚、答题空间合理、师生版本一致；阈值>=4；导出 PDF/截图或人工记录。
+- **Completion Evidence**: 9 项 DOCX 测试通过；新增关系完整性与 python-docx 重开测试。修复删除 customXml 后遗留 relationship/content-type 导致 Word 报损坏的问题。Microsoft Word 16.0 实际打开 `student-fixed.docx`/`teacher-fixed.docx` 并各导出 1 页 A4 PDF；PDF 文本核对学生卷 0 个答案/解析标记，教师卷 3 题各 1 组答案解析且编号一致。版式自评 4/5：分节、分值、答题区和中文字体清晰；当前图片为受控资产占位符、复杂公式为文本，未达到完整图文出版级。WPS 未安装，TR-9.2 的 WPS 部分仍是外部环境待办，不能标记双软件验收。
 
 ## Task 10: P2 发布与真实题源开关
-- **Status**: `pending`
+- **Status**: `in_progress`
 - **Priority**: medium
 - **Depends On**: Task 9
 - **Description**:

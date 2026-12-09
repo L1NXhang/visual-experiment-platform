@@ -12,6 +12,8 @@ import threading
 import unittest
 import urllib.parse
 import uuid
+import zipfile
+import io
 from pathlib import Path
 from unittest import mock
 
@@ -24,6 +26,7 @@ if str(SERVER_DIR) not in sys.path:
 
 import agent  # noqa: E402
 import app as vep_app  # noqa: E402
+import question_bank  # noqa: E402
 from knowledge import KnowledgeBase  # noqa: E402
 
 
@@ -288,6 +291,131 @@ class APITestCase(unittest.TestCase):
         self.assertEqual(status, 200)
         status, _data, _ = self.client.request("GET", f"/api/papers/{paper_id}")
         self.assertEqual(status, 404)
+
+    def test_question_bank_http_compose_export_and_isolation(self):
+        user, _ = self.register()
+        username = user["username"]
+        with mock.patch.dict(os.environ, {"VEP_QUESTION_BANK_USERS": username}, clear=False):
+            status, data, _ = self.client.request("GET", "/api/question-bank/facets")
+            self.assertEqual(status, 200, data)
+            self.assertEqual(data["total"], 0)
+
+            with self.server.database.connect() as connection:
+                report = question_bank.import_jsonl(
+                    connection,
+                    SERVER_DIR / "fixtures" / "synthetic_questions.jsonl",
+                    source_name="http-test-fixture",
+                )
+            self.assertEqual(report["added"], 14, report)
+            status, data, _ = self.client.request("GET", "/api/question-bank/facets")
+            self.assertEqual(status, 200, data)
+            self.assertEqual(data["total"], 14)
+            self.assertTrue(data["synthetic_only"])
+            facet_text = json.dumps(data)
+            self.assertNotIn('"answer"', facet_text)
+            self.assertNotIn('"explanation"', facet_text)
+            self.assertNotIn('"source"', facet_text)
+
+            criteria = {
+                "subject": "物理", "count": 3, "seed": "http-seed",
+                "client_request_id": "http-compose-1", "title": "HTTP 合成验证卷",
+            }
+            status, first, _ = self.client.request("POST", "/api/papers/compose", criteria)
+            self.assertEqual(status, 201, first)
+            paper_id = first["paper"]["id"]
+            self.assertEqual(first["paper"]["mode"], "question_bank")
+            self.assertEqual(first["paper"]["question_count"], 3)
+            self.assertGreater(first["paper"]["totalScore"], 0)
+            self.assertEqual(
+                first["paper"]["totalScore"],
+                sum(item["points"] for item in first["paper"]["items"]),
+            )
+            self.assertEqual(len(first["paper"]["items"]), 3)
+
+            status, replay, _ = self.client.request("POST", "/api/papers/compose", criteria)
+            self.assertEqual(status, 200, replay)
+            self.assertEqual(replay["paper"]["id"], paper_id)
+            status, conflict, _ = self.client.request(
+                "POST", "/api/papers/compose", {**criteria, "count": 2}
+            )
+            # Fingerprint conflict takes precedence over feasibility.
+            self.assertEqual(status, 409, conflict)
+            self.assertEqual(conflict["code"], "REQUEST_ID_CONFLICT")
+
+            status, insufficient, _ = self.client.request("POST", "/api/papers/compose", {
+                "subject": "物理", "count": 99, "client_request_id": "http-gap",
+            })
+            self.assertEqual(status, 422, insufficient)
+            self.assertEqual(insufficient["code"], "INSUFFICIENT_QUESTIONS")
+            self.assertTrue(insufficient["details"]["gaps"])
+
+            status, detail, _ = self.client.request("GET", f"/api/papers/{paper_id}")
+            self.assertEqual(status, 200, detail)
+            self.assertEqual(len(detail["paper"]["items"]), 3)
+            self.assertEqual(detail["paper"]["payload"]["mode"], "question_bank")
+
+            documents = {}
+            for variant in ("student", "teacher"):
+                status, raw, headers = self.client.request(
+                    "GET", f"/api/papers/{paper_id}/export.docx?variant={variant}"
+                )
+                self.assertEqual(status, 200, raw[:200] if isinstance(raw, bytes) else raw)
+                self.assertIn("wordprocessingml.document", headers["content-type"])
+                self.assertIn("attachment", headers["content-disposition"])
+                self.assertIn("filename*=UTF-8''", headers["content-disposition"])
+                self.assertEqual(headers["cache-control"], "private, no-store")
+                self.assertTrue(raw.startswith(b"PK"))
+                with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                    xml = archive.read("word/document.xml").decode("utf-8")
+                    self.assertIn("HTTP 合成验证卷", xml)
+                    if variant == "student":
+                        self.assertNotIn("参考答案", xml)
+                        self.assertNotIn("解析：", xml)
+                    else:
+                        self.assertIn("参考答案与解析", xml)
+                documents[variant] = raw
+
+            status, invalid, _ = self.client.request(
+                "GET", f"/api/papers/{paper_id}/export.docx?variant=admin"
+            )
+            self.assertEqual(status, 400, invalid)
+            self.assertEqual(invalid["code"], "INVALID_VARIANT")
+
+            other = APIClient(self.port)
+            other_name = f"b{uuid.uuid4().hex[:12]}"
+            self.register(other, username=other_name)
+            with mock.patch.dict(os.environ, {"VEP_QUESTION_BANK_USERS": f"{username},{other_name}"}, clear=False):
+                for method, path, body in [
+                    ("GET", f"/api/papers/{paper_id}", None),
+                    ("GET", f"/api/papers/{paper_id}/export.docx?variant=student", None),
+                    ("DELETE", f"/api/papers/{paper_id}", None),
+                ]:
+                    status, data, _ = other.request(method, path, body)
+                    self.assertEqual(status, 404, (method, path, status, data))
+
+        # Outside the allowlist, composition and bank export are disabled,
+        # while the existing owned AI paper flow still works.
+        status, data, _ = self.client.request("GET", "/api/question-bank/facets")
+        self.assertEqual(status, 403, data)
+        status, data, _ = self.client.request("POST", "/api/papers/compose", criteria)
+        self.assertEqual(status, 403, data)
+        status, data, _ = self.client.request(
+            "GET", f"/api/papers/{paper_id}/export.docx?variant=student"
+        )
+        self.assertEqual(status, 403, data)
+
+    def test_question_bank_disabled_for_guest_and_ai_paper_compatible(self):
+        status, data, _ = self.client.request("GET", "/api/question-bank/facets")
+        self.assertEqual(status, 401, data)
+        paper = {"title": "旧 AI 卷", "questions": [{"stem": "旧题", "answer": "A"}]}
+        self.register()
+        status, created, _ = self.client.request("POST", "/api/papers", paper)
+        self.assertEqual(status, 201, created)
+        paper_id = created["paper"]["id"]
+        status, detail, _ = self.client.request("GET", f"/api/papers/{paper_id}")
+        self.assertEqual(status, 200, detail)
+        self.assertEqual(detail["paper"]["mode"], "legacy")
+        self.assertEqual(detail["paper"]["questions"][0]["answer"], "A")
 
     def test_user_isolation_for_all_resources(self):
         user_a, _ = self.register()

@@ -1213,7 +1213,10 @@
     }
     if (path === "learn" || path.startsWith("learn/")) {
       const id = segments.length > 2 ? decodeURIComponent(segments.slice(2).join("/")) : "";
-      return { name: segments.length > 1 ? `learn/${segments[1]}` : "learn", id };
+      return {
+        name: segments.length > 1 ? `learn/${segments[1]}` : "learn", id,
+        compose: query.get("compose") === "1",
+      };
     }
     if (["home", "physics", "physics/holo", "physics/astro", "physics/general", "chemistry", "chemistry/macro", "chemistry/micro", "chemistry/inorganic", "chemistry/organic"].includes(path)) {
       return { name: path, tag: query.get("tag") || "" };
@@ -1537,7 +1540,26 @@
   });
 
   window.addEventListener("hashchange", render);
-  render();
+  const initialClient = window.VEPAgentClient;
+  if (initialClient && !initialClient.isPages && initialClient.state.status === "loading") {
+    let settled = false;
+    const release = () => {
+      if (settled) return;
+      settled = true;
+      render();
+    };
+    let unsubscribe = () => {};
+    unsubscribe = initialClient.subscribe((state) => {
+      if (state.status === "loading") return;
+      unsubscribe();
+      release();
+    });
+    // Public pages must never wait indefinitely for a stalled API probe.
+    setTimeout(release, 2500);
+    render();
+  } else {
+    render();
+  }
 })();
 
 /* 光标氛围层：暗色像一束光跟随指针，亮色像一片阴影被指针拖拽。
