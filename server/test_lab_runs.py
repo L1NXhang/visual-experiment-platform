@@ -141,11 +141,18 @@ class LabRunsTest(unittest.TestCase):
         self.assertEqual(used["state"], "used")
         self.assertEqual(used["run_id"], run["id"])
         with self.assertRaises(lab_runs.LabError) as ctx:
-            lab_runs.record_run(self.db, 1, {
-                "run_id": "run-0001", "experiment_id": CART,
-                "params": {**self.cart_params, "cartMass": 0.25}, "result": {},
-            }, ROOT)
+            self.receipt(confirmed, revision=2)
         self.assertEqual(ctx.exception.code, "RUN_ID_CONFLICT")
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            self.receipt(confirmed, run_id="run-second-use")
+        self.assertEqual(ctx.exception.code, "ACTION_NOT_CONFIRMED")
+        fresh = self.confirm(self.propose(
+            client_request_id="fresh-action", params={**self.cart_params, "seed": 20261207}
+        ))
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            self.receipt(fresh, run_id="run-changed-params",
+                         params={**self.cart_params, "cartMass": 0.25})
+        self.assertEqual(ctx.exception.code, "ACTION_PARAMS_MISMATCH")
 
     def test_run_rejects_stale_revision_changed_params_bad_numbers_and_foreign_resources(self):
         action = self.confirm(self.propose())

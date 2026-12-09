@@ -479,7 +479,8 @@ class APITestCase(unittest.TestCase):
         status, replay, _ = self.client.request("POST", "/api/lab/runs", {
             "run_id": "http-run-1", "action_id": action_id,
             "experiment_id": "physics.student-07-acceleration-force-mass",
-            "revision": 0, "params": full_params, "result": {},
+            "session_id": "http-session-1", "revision": 1,
+            "params": full_params, "result": {},
         })
         self.assertEqual(status, 200, replay)
         self.assertTrue(replay["replayed"])

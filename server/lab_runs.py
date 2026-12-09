@@ -397,6 +397,8 @@ def record_run(database, user_id: int, data: dict[str, Any], project_root: Path)
     if status not in RUN_STATES:
         raise LabError(400, "INVALID_RUN_STATUS", "运行状态无效")
     params = validate_params(capability, data.get("params", {}), apply_defaults=True)
+    if not action_id and revision is None:
+        raise LabError(400, "MISSING_REVISION", "运行回执必须绑定当前实验 revision")
     result = _json_object(data.get("result", {}), "result")
     measurements = _finite_measurements(data.get("measurements", result), "measurements")
     if data.get("provenance") not in {None, "client_simulation", "client_report"}:
@@ -408,8 +410,16 @@ def record_run(database, user_id: int, data: dict[str, Any], project_root: Path)
             "SELECT * FROM experiment_runs WHERE id=? AND user_id=?", (run_id, user_id)
         ).fetchone()
         if existing:
-            if existing["experiment_id"] != experiment_id or existing["params_json"] != canonical(params):
-                raise LabError(409, "RUN_ID_CONFLICT", "同一 runId 对应不同实验或参数")
+            same_binding = (
+                existing["experiment_id"] == experiment_id
+                and existing["variant_id"] == variant_id
+                and existing["params_json"] == canonical(params)
+                and (existing["action_id"] if "action_id" in existing.keys() else None) == action_id
+                and (existing["session_id"] if "session_id" in existing.keys() else None) == session_id
+                and existing["revision"] == revision
+            )
+            if not same_binding:
+                raise LabError(409, "RUN_ID_CONFLICT", "同一 runId 对应不同实验、参数或会话绑定")
             return serialize_run(existing), True
         foreign = connection.execute("SELECT user_id FROM experiment_runs WHERE id=?", (run_id,)).fetchone()
         if foreign:
