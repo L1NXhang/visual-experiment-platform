@@ -228,20 +228,21 @@ def _append_message(connection, conversation_id: int, role: str, content: dict[s
 
 
 def _answer(answer_fn, message: str, history: list[dict[str, str]],
-            experiment_id: str) -> tuple[str, list[dict[str, Any]]]:
+            experiment_id: str) -> tuple[str, list[dict[str, Any]], dict[str, Any] | None]:
     result = answer_fn(message, history, experiment_id)
     if isinstance(result, str):
-        return result, []
+        return result, [], None
     answer = result.get("answer", "")
     sources = result.get("sources", [])
+    action = result.get("action")
     if not isinstance(answer, str) or not answer.strip():
         raise TurnError(502, "AGENT_INVALID_RESPONSE", "AI 返回了空答案")
     if not isinstance(sources, list):
         sources = []
-    return answer, sources[:10]
+    return answer, sources[:10], action if isinstance(action, dict) else None
 
 
-def _execute(database, row_id: str, answer_fn) -> dict[str, Any]:
+def _execute(database, row_id: str, answer_fn, context: dict[str, Any] | None = None) -> dict[str, Any]:
     with database.connect() as connection:
         row = connection.execute("SELECT * FROM agent_turns WHERE id=?", (row_id,)).fetchone()
         if row is None:
@@ -256,7 +257,15 @@ def _execute(database, row_id: str, answer_fn) -> dict[str, Any]:
             (now(), row_id),
         )
     try:
-        answer, sources = _answer(answer_fn, message, history, row["experiment_id"])
+        answer_call = answer_fn
+        if context is not None:
+            try:
+                accepts_context = len(__import__("inspect").signature(answer_fn).parameters) >= 4
+            except (TypeError, ValueError):
+                accepts_context = False
+            if accepts_context:
+                answer_call = lambda text, messages, exp: answer_fn(text, messages, exp, context)
+        answer, sources, action = _answer(answer_call, message, history, row["experiment_id"])
     except Exception as error:
         code = getattr(error, "code", "AGENT_UNAVAILABLE")
         safe_message = getattr(error, "message", "回答暂时失败，请重试")
@@ -276,6 +285,8 @@ def _execute(database, row_id: str, answer_fn) -> dict[str, Any]:
 
     created_at = now()
     assistant = {"role": "assistant", "content": answer, "sources": sources}
+    if action:
+        assistant["lab_action"] = action
     with database.connect() as connection:
         assistant_id = _append_message(
             connection, conversation_id, "assistant", assistant, row_id, created_at
@@ -373,10 +384,15 @@ def submit_turn(database, user_id: int, conversation_id: int, data: dict[str, An
                 )
         if replay:
             return get_turn(database, user_id, turn_id), True
-        return _execute(database, turn_id, answer_fn), False
+        return _execute(database, turn_id, answer_fn, {
+            "user_id": user_id, "conversation_id": conversation_id, "turn_id": turn_id,
+            "variant_id": submission["variant_id"],
+            "client_request_id": submission["client_request_id"],
+        }), False
 
 
-def retry_turn(database, user_id: int, turn_id: str, answer_fn: Callable) -> dict[str, Any]:
+def retry_turn(database, user_id: int, turn_id: str, answer_fn: Callable,
+               context: dict[str, Any] | None = None) -> dict[str, Any]:
     with database.connect() as connection:
         row = _turn(connection, turn_id, user_id)
         if row["state"] not in {"failed", "timeout"}:
@@ -390,7 +406,11 @@ def retry_turn(database, user_id: int, turn_id: str, answer_fn: Callable) -> dic
                 "UPDATE agent_turns SET attempts=attempts+1,state='pending',updated_at=? WHERE id=?",
                 (now(), turn_id),
             )
-        return _execute(database, turn_id, answer_fn)
+        retry_context = context or {
+            "user_id": user_id, "conversation_id": conversation_id, "turn_id": turn_id,
+            "variant_id": row["variant_id"], "client_request_id": row["client_request_id"],
+        }
+        return _execute(database, turn_id, answer_fn, retry_context)
 
 
 def conversation_messages(database, conversation) -> list[dict[str, Any]]:

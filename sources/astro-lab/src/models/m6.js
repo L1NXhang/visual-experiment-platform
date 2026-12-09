@@ -3,17 +3,23 @@
 // 两颗星绕共同质心做匀速圆周运动：角速度相同、轨道半径与质量成反比。
 //  G(m₁+m₂) = ω²(r₁+r₂)³ ，r₁/r₂ = m₂/m₁。
 
-import { G, AU, GM_SUN, DAY, num, label, dashed, solid, dot, arrow } from './kit.js';
+import { DAY, num, label, dashed, solid, dot, arrow } from './kit.js';
+import { computeBinaryOrbit, BINARY_PHYSICAL_CONSTANTS } from '../physics/binaryOrbit.js';
 
+const { G, AU, SOLAR_MASS_KG: MSUN } = BINARY_PHYSICAL_CONSTANTS;
 const YR = 365.25 * DAY;
-const MSUN = GM_SUN / G;
 
+// 模型边界负责把现有控件字段 d 映射为契约字段 distance；不在数值核心里猜单位。
+// 旧字段 r1/r2/w/T 仅供绘制与格式化读数使用，单位分别为 m、m、rad/s、s。
 function orbit(s) {
-  const m1 = s.m1 * MSUN, m2 = s.m2 * MSUN;
-  const d = s.d * AU;
-  const r1 = (d * m2) / (m1 + m2), r2 = (d * m1) / (m1 + m2);
-  const w = Math.sqrt((G * (m1 + m2)) / d ** 3);
-  return { r1, r2, w, T: (2 * Math.PI) / w };
+  const o = computeBinaryOrbit({ m1: s.m1, m2: s.m2, distance: s.d });
+  return {
+    ...o,
+    r1: o.radius1M,
+    r2: o.radius2M,
+    w: o.angularVelocity,
+    T: o.period,
+  };
 }
 
 export default {
@@ -50,10 +56,10 @@ export default {
     const o = orbit(s);
     const dt = Math.min(0.05, Math.max(0, t - (s._prevT ?? t)));
     s._prevT = t;
-    const Td = Math.min(20, Math.max(1.2, 5 * (o.T / YR))); // 画面周期（秒）
+    const Td = Math.min(20, Math.max(1.2, 5 * (o.period / YR))); // 画面周期（秒），不是物理周期
     s._ph += (dt * 2 * Math.PI) / Td;
 
-    const S = (0.42 * Math.min(w, h)) / (s.d * AU);
+    const S = (0.42 * Math.min(w, h)) / o.distanceM;
     const cx = w * 0.5, cy = h * 0.53;
     const R1 = o.r1 * S, R2 = o.r2 * S;
 
@@ -102,13 +108,13 @@ export default {
   readouts(s) {
     const o = orbit(s);
     return [
-      { k: '恒星 ① 轨道半径 r₁', v: `${num(o.r1 / AU, 4)} au`, hi: true },
-      { k: '恒星 ② 轨道半径 r₂', v: `${num(o.r2 / AU, 4)} au`, hi: true },
-      { k: '半径之比 r₁ / r₂', v: `${num(o.r1 / o.r2, 4)} = m₂ / m₁` },
-      { k: '周期 T（两星相同）', v: `${num(o.T / YR, 4)} 年` },
-      { k: '角速度 ω', v: `${num((2 * Math.PI) / (o.T / YR), 4)} rad/年` },
-      { k: '总质量 m₁ + m₂', v: `${num(s.m1 + s.m2, 2)} M☉` },
-      { k: '质心到 ① 的距离', v: `${num((o.r1 / AU) / s.d, 4)} × d` },
+      { k: '恒星 ① 轨道半径 r₁', v: `${num(o.radius1, 4)} au`, hi: true },
+      { k: '恒星 ② 轨道半径 r₂', v: `${num(o.radius2, 4)} au`, hi: true },
+      { k: '半径之比 r₁ / r₂', v: `${num(o.radiusRatio, 4)} = m₂ / m₁` },
+      { k: '周期 T（两星相同）', v: `${num(o.period / YR, 4)} 年` },
+      { k: '角速度 ω', v: `${num(o.angularVelocity * YR, 4)} rad/年` },
+      { k: '总质量 m₁ + m₂', v: `${num(o.totalMass, 2)} M☉` },
+      { k: '质心到 ① 的距离', v: `${num(o.radius1 / o.distance, 4)} × d` },
     ];
   },
 };

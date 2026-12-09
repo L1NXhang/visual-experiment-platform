@@ -3,6 +3,7 @@
   "use strict";
   const isPages = /github\.io$/i.test(location.hostname);
   const listeners = new Set();
+  let probeSequence = 0;
   const state = {
     user: null,
     status: isPages ? "offline" : "loading", // loading | guest | ready | offline
@@ -40,8 +41,10 @@
 
   async function probe() {
     if (isPages) return state;
+    const sequence = ++probeSequence;
     try {
       const data = await api("/auth/session");
+      if (sequence !== probeSequence) return state;
       state.user = data.user || null;
       state.status = state.user ? "ready" : "guest";
       const features = data.features || {};
@@ -50,11 +53,13 @@
       }
       try {
         const health = await api("/health");
+        if (sequence !== probeSequence) return state;
         if (health.features && typeof health.features === "object") {
           state.features = { ...state.features, ...health.features };
         }
       } catch {}
     } catch (error) {
+      if (sequence !== probeSequence) return state;
       state.user = null;
       state.status = error.status ? "guest" : "offline";
     }
@@ -63,6 +68,7 @@
   }
 
   async function login(mode, username, password) {
+    probeSequence += 1; // invalidate an older session probe still in flight
     const data = await api(`/auth/${mode}`, {
       method: "POST", body: JSON.stringify({ username, password }),
     });
@@ -76,6 +82,7 @@
   }
 
   async function logout() {
+    probeSequence += 1;
     try { await api("/auth/logout", { method: "POST", body: "{}" }); } catch {}
     state.user = null;
     state.status = "guest";

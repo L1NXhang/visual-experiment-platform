@@ -1,0 +1,315 @@
+/** Portal-host control card for the two reviewed lab pilots. */
+import { LabHost } from './host.js';
+
+const CART = 'physics.student-07-acceleration-force-mass';
+const BINARY = 'physics.solar-system';
+const registry = () => window.__EXPERIMENTS__ || [];
+if (!document.getElementById('vep-lab-panel-css')) {
+  const link = document.createElement('link');
+  link.id = 'vep-lab-panel-css';
+  link.rel = 'stylesheet';
+  link.href = new URL('./lab-panel.css', import.meta.url).href;
+  document.head.appendChild(link);
+}
+const esc = (value) => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
+function capabilityFor(experimentId, variantId) {
+  const item = registry().find((entry) => entry.id === experimentId);
+  const capability = item?.capability;
+  if (!capability) return null;
+  if ((capability.variantId || '') !== (variantId || '')) return null;
+  return capability;
+}
+
+function fieldHTML(name, definition, value) {
+  const id = `lab-param-${name}`;
+  const common = `id="${id}" name="${name}" data-lab-param="${name}"`;
+  if (definition.enum) {
+    const values = definition.enum;
+    const labels = definition.enumLabels || {};
+    return `<label for="${id}">${esc(definition.label || name)}<select ${common}>${values.map((entry) => `<option value="${esc(entry)}" ${entry === value ? 'selected' : ''}>${esc(labels[entry] || entry)}</option>`).join('')}</select></label>`;
+  }
+  return `<label for="${id}">${esc(definition.label || name)} <small>${esc(definition.unit || '')}</small><input ${common} type="number" value="${esc(value)}" min="${esc(definition.min)}" max="${esc(definition.max)}" step="${esc(definition.step || 'any')}"></label>`;
+}
+
+function formatMeasurement(item) {
+  if (item == null) return '—';
+  const value = typeof item === 'object' ? item.value : item;
+  if (value == null) return '数据不足';
+  if (typeof value === 'number') {
+    if (Math.abs(value) >= 1e5 || Math.abs(value) < 1e-3) return value.toExponential(4);
+    return String(Number(value.toFixed(5)));
+  }
+  return String(value);
+}
+
+class LabPanelController {
+  constructor() {
+    this.host = null;
+    this.experimentId = '';
+    this.variantId = '';
+    this.capability = null;
+    this.run = null;
+    this.action = null;
+    this.lastParams = null;
+    this.token = 0;
+    this.progressSent = new Set();
+    this.root = document.createElement('section');
+    this.root.id = 'vep-lab-panel';
+    this.root.className = 'vep-lab-panel';
+    this.root.hidden = true;
+    this.root.setAttribute('aria-label', '受控实验运行面板');
+    document.body.appendChild(this.root);
+    document.addEventListener('click', (event) => {
+      if (event.target.closest('[data-lab-toggle]')) this.toggle();
+      if (event.target.closest('[data-lab-run]')) this.applyAndRun();
+      if (event.target.closest('[data-lab-close]')) this.setOpen(false);
+    });
+  }
+
+  client() { return window.VEPAgentClient; }
+
+  attach({ frame, experimentId, variantId }) {
+    const capability = capabilityFor(experimentId, variantId);
+    this.detach();
+    this.experimentId = experimentId;
+    this.variantId = variantId || '';
+    this.capability = capability;
+    this.run = null;
+    this.action = null;
+    this.lastParams = null;
+    this.token += 1;
+    if (!capability) { this.root.hidden = true; return; }
+    this.root.hidden = false;
+    this.root.classList.remove('is-open');
+    this.renderShell('正在连接实验桥…');
+    this.host = new LabHost({
+      frame, experimentId, variantId: this.variantId,
+      onEvent: (event) => {
+        if (event.type === 'READY') this.showReadyForm();
+      },
+      onSecurityEvent: (event) => console.warn('lab bridge rejected message', event.reason),
+    });
+    this.host.attach();
+    if (this.host.ready) this.showReadyForm();
+    setTimeout(() => {
+      if (this.host?.ready) this.showReadyForm();
+      else if (this.host && !this.root.querySelector('[data-lab-run]')) {
+        this.renderShell('实验桥连接较慢，仍可使用原实验页面。', true);
+      }
+    }, 12000);
+  }
+
+  showReadyForm() {
+    if (!this.host) return;
+    this.capability = capabilityFor(this.experimentId, this.variantId);
+    if (!this.capability) {
+      this.renderShell('注册表能力信息未加载，仍可使用原实验页面。', true);
+      return;
+    }
+    if (!this.root.querySelector('[data-lab-run]')) this.renderForm();
+  }
+
+  detach() {
+    this.token += 1;
+    this.host?.detach({ cancel: true });
+    this.host = null;
+    this.capability = null;
+    this.root.hidden = true;
+    this.root.classList.remove('is-open');
+  }
+
+  toggle() { this.setOpen(!this.root.classList.contains('is-open')); }
+  setOpen(open) {
+    this.root.classList.toggle('is-open', open);
+    this.root.querySelector('[data-lab-toggle]')?.setAttribute('aria-expanded', String(open));
+  }
+
+  paramsFromForm() {
+    const params = {};
+    for (const input of this.root.querySelectorAll('[data-lab-param]')) {
+      const name = input.dataset.labParam;
+      const definition = this.capability.parameters[name];
+      if (definition.enum) params[name] = input.value;
+      else params[name] = Number(input.value);
+    }
+    return params;
+  }
+
+  defaultParams() {
+    return Object.fromEntries(Object.entries(this.capability.parameters)
+      .filter(([, definition]) => definition.default !== undefined)
+      .map(([name, definition]) => [name, definition.default]));
+  }
+
+  renderShell(message, error = false) {
+    this.root.innerHTML = `<button type="button" class="vep-lab-fab" data-lab-toggle aria-expanded="false">实验控制 <span>⌁</span></button>
+      <div class="vep-lab-card"><header><div><p>CONTROLLED LAB</p><strong>${esc(this.capability?.experimentId || '实验')}</strong></div><button type="button" data-lab-close aria-label="收起实验面板">×</button></header>
+      <p class="vep-lab-status ${error ? 'is-error' : ''}">${message}</p></div>`;
+  }
+
+  renderForm() {
+    const definitions = Object.entries(this.capability.parameters)
+      .filter(([, definition]) => !definition.fixedByDefault)
+      .filter(([name]) => !['seed', 'readMode', 'measurementMode', 'n'].includes(name));
+    const defaults = this.lastParams || this.defaultParams();
+    const model = this.capability.modelBoundary || {};
+    this.root.innerHTML = `<button type="button" class="vep-lab-fab" data-lab-toggle aria-expanded="true">实验控制 <span>⌁</span></button>
+      <div class="vep-lab-card"><header><div><p>CONTROLLED LAB · v${esc(this.capability.contractVersion)}</p><strong>${esc(this.variantId || '小车加速度')}</strong></div><button type="button" data-lab-close aria-label="收起实验面板">×</button></header>
+      <form id="vep-lab-form">${definitions.map(([name, definition]) => fieldHTML(name, definition, defaults[name])).join('')}
+        <p class="vep-lab-error" role="alert"></p>
+        <button class="button button-primary" type="submit" data-lab-run>应用并运行</button>
+      </form><div class="vep-lab-readings" hidden></div>
+      <p class="vep-lab-note">${esc(model.summary || '')}<br>结果来自客户端仿真，不是权威实测；需登录后保存运行记录。</p></div>`;
+    this.root.querySelector('#vep-lab-form').addEventListener('submit', (event) => {
+      event.preventDefault(); this.applyAndRun();
+    });
+    this.setOpen(true);
+  }
+
+  showError(message) {
+    const box = this.root.querySelector('.vep-lab-error');
+    if (box) box.textContent = message;
+  }
+
+  async ensureAction(params) {
+    const client = this.client();
+    if (!client?.state.user) return null;
+    if (this.action && JSON.stringify(this.action.params) === JSON.stringify(params)
+        && ['proposed', 'confirmed'].includes(this.action.state)) return this.action;
+    const proposal = await client.api('/lab/actions', {
+      method: 'POST', body: JSON.stringify({
+        experiment_id: this.experimentId, variant_id: this.variantId,
+        params, expected_revision: this.host.revision,
+        action_type: 'configure_and_run', client_request_id: client.requestId('lab-action'),
+      }),
+    });
+    const action = proposal.action || proposal;
+    const confirmed = await client.api(`/lab/actions/${action.id}/confirm`, {
+      method: 'POST', body: JSON.stringify({ confirmed: true, expected_revision: this.host.revision }),
+    });
+    this.action = confirmed.action || confirmed;
+    return this.action;
+  }
+
+  async applyAndRun() {
+    if (!this.host?.ready) { this.showError('实验桥尚未就绪'); return; }
+    const button = this.root.querySelector('[data-lab-run]');
+    button.disabled = true;
+    this.showError('');
+    const token = this.token;
+    try {
+      const params = this.paramsFromForm();
+      this.lastParams = params;
+      await this.ensureAction(params).catch((error) => {
+        // Manual guest runs are allowed; for a logged-in user a failed audit
+        // binding must not silently claim a saved run.
+        if (this.client()?.state.user) throw error;
+        return null;
+      });
+      const configured = await this.host.configure(this.host.revision, params, { timeoutMs: 15000 });
+      const revision = configured.revision ?? this.host.revision;
+      const result = await this.host.run(revision, { timeoutMs: 20000 });
+      const runId = result.runId || result.result?.runId || this.host.activeRunId || `local-${Date.now()}`;
+      let measurementPayload = {};
+      try {
+        measurementPayload = await this.host.getMeasurements(runId, { revision, timeoutMs: 10000 });
+      } catch (error) {
+        // Older adapters may embed values in RESULT; inspect both below.
+        console.warn('getMeasurements unavailable', error);
+      }
+      if (token !== this.token) return;
+      const payload = result.result || result;
+      const measurements = measurementPayload.values || measurementPayload.measurements
+        || result.measurements || payload.measurements || result.values || payload.values || {};
+      this.run = { runId, revision, params, measurements, result: payload };
+      this.renderReadings();
+      await this.saveReceipt();
+    } catch (error) {
+      if (token === this.token) this.showError(error.message || '运行失败，请重试');
+    } finally {
+      if (token === this.token && button) { button.disabled = false; button.textContent = '再次运行'; }
+    }
+  }
+
+  readingEntries() {
+    if (!this.run) return [];
+    if (this.experimentId === CART) {
+      return [
+        ['模型 a', this.run.measurements.accelerationModel, 'm/s²'],
+        ['逐差 a', this.run.measurements.accelerationByDifference, 'm/s²'],
+        ['拟合 a', this.run.measurements.accelerationByFit, 'm/s²'],
+        ['计数点', this.run.measurements.countingPoints, '个'],
+        ['停止原因', this.run.result?.stopReason, ''],
+      ];
+    }
+    return [
+      ['r₁', this.run.measurements.radius1, 'au'],
+      ['r₂', this.run.measurements.radius2, 'au'],
+      ['周期', this.run.measurements.period, 's'],
+      ['角速度', this.run.measurements.angularVelocity, 'rad/s'],
+      ['半径比', this.run.measurements.radiusRatio, ''],
+    ];
+  }
+
+  renderReadings() {
+    const box = this.root.querySelector('.vep-lab-readings');
+    if (!box) return;
+    box.hidden = false;
+    box.innerHTML = `<h3>本次读数 <small>${esc(this.run.runId)}</small></h3><div>${this.readingEntries().map(([label, item, unit]) => `<p><span>${esc(label)}</span><b>${esc(formatMeasurement(item))}</b><em>${esc(unit)}</em></p>`).join('')}</div><p class="vep-lab-saved">${this.client()?.state.user ? '正在保存运行回执…' : '游客运行仅保留在当前页面，登录后可保存学习记录。'}</p>`;
+  }
+
+  async saveReceipt() {
+    const client = this.client();
+    if (!client?.state.user || !this.run) return;
+    const { runId, revision, params, measurements, result } = this.run;
+    try {
+      await client.api('/lab/runs', {
+        method: 'POST', body: JSON.stringify({
+          run_id: runId, action_id: this.action?.id || null,
+          experiment_id: this.experimentId, variant_id: this.variantId,
+          session_id: this.host.sessionId, request_id: runId,
+          revision, params, result, measurements,
+          provenance: 'client_simulation', status: 'succeeded',
+        }),
+      });
+      const eventId = `run-${runId}`.replace(/[^A-Za-z0-9_.:-]/g, '-').slice(0, 100);
+      if (!this.progressSent.has(eventId)) {
+        await client.api('/progress/events', { method: 'POST', body: JSON.stringify({
+          client_event_id: eventId.length >= 8 ? eventId : client.requestId('run'),
+          experiment_id: this.experimentId, variant_id: this.variantId,
+          kind: 'run_succeeded', evidence_id: runId.slice(0, 160),
+          payload: { run_id: runId, revision },
+        }) });
+        this.progressSent.add(eventId);
+      }
+      const saved = this.root.querySelector('.vep-lab-saved');
+      if (saved) saved.textContent = '运行与学习进度已保存到当前账号。';
+    } catch (error) {
+      const saved = this.root.querySelector('.vep-lab-saved');
+      if (saved) saved.textContent = `读数已生成，但保存失败：${error.message}`;
+    }
+  }
+}
+
+window.__vepLabPanel = new LabPanelController();
+window.VEPLabBridge = {
+  attach: (options) => window.__vepLabPanel.attach(options),
+  detach: () => window.__vepLabPanel.detach(),
+  propose(action) {
+    if (!action) return;
+    const panel = window.__vepLabPanel;
+    if (action.experiment_id !== panel.experimentId || (action.variant_id || '') !== panel.variantId) {
+      location.hash = `#/experiment/${encodeURIComponent(action.experiment_id)}${action.variant_id ? `?exp=${encodeURIComponent(action.variant_id)}` : ''}`;
+      sessionStorage.setItem('vep.pendingLabAction', JSON.stringify(action));
+      return;
+    }
+    panel.action = action;
+    panel.lastParams = action.params;
+    panel.setOpen(true);
+    panel.showError('这是 Agent 生成的待确认方案；核对参数后点击“应用并运行”。');
+  },
+  getCurrentRun: () => window.__vepLabPanel.run,
+  subscribe: () => () => {},
+};

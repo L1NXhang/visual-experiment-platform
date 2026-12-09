@@ -97,7 +97,10 @@ export function createModelShell({ root, onNavigate }) {
 
   // 模型给外壳的回调：改参数、刷按钮、重画
   const api = {
-    set(id, v) { s[id] = v; syncControl(id); },
+    get state() { return s; },
+    get current() { return cur; },
+    set(id, v) { s[id] = v; syncControl(id); lastRead = 0; },
+    refreshReadouts() { lastRead = 0; readSig = ''; renderReadouts(true); },
     refresh() { renderButtons(); },
     // 构型切换等场景：公式卡 / 题目可能随状态变化，强制重渲染
     update() { renderFormula(); renderQuiz(); readSig = ''; lastRead = 0; },

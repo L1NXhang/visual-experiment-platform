@@ -268,6 +268,11 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import {
+  CART_CONSTANTS, CART_DEFAULTS, DEFAULT_SEED,
+  computeCartRun, createDefaultCartInput, balanceAngle as coreBalanceAngle,
+  xAtRun, vAtRun, makeRng,
+} from './cart-core.mjs';
 
 /* ============================================================
  * 1. 基础设施（所有实验共用）
@@ -278,14 +283,6 @@ const f1 = (v) => v.toFixed(1), f2 = (v) => v.toFixed(2), f3 = (v) => v.toFixed(
 const SUBS = '₀₁₂₃₄₅₆₇₈₉';
 const sub = (n) => String(n).split('').map((c) => SUBS[+c] ?? c).join('');
 const fatal = (msg) => { const el = $('fatal'); el.hidden = false; el.innerHTML = `<b>无法启动 3D 实验</b><span>${msg}</span>`; };
-
-// 可复现的伪随机数（mulberry32）：同一次实验里点迹抖动、估读误差固定不变，便于对照
-function makeRng(seed) {
-  let a = seed >>> 0;
-  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
-// 标准正态（Box–Muller）
-function gauss(rng) { const u = Math.max(1e-12, rng()), v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
 // 画质档位：?q=low|medium|high 可手动指定；默认按显卡自动选择，帧率过低时再自动降档
 const QUALITY = { low: { shadow: 1024, dpr: 1 }, medium: { shadow: 2048, dpr: 1.5 }, high: { shadow: 4096, dpr: 2 } };
@@ -392,18 +389,9 @@ function thudSound() {                                 // 小车撞到木板末�
  * 2. 物理模型（全部用国际单位：米、秒、千克）
  *    每次实验 = 一组参数 + 由它算出的点迹、计数点、测量值和数据处理结果
  * ============================================================ */
-const G = 9.8;                 // 重力加速度 m/s²
-const F_MAINS = 50;            // 交流电源频率 Hz（我国市电）
-const T_DOT = 1 / F_MAINS;     // 打点周期 0.02 s：每 0.02 s 打一个点
-const T_REL = 0.30;            // 接通电源后到释放小车的等待时间 s（此段时间小车静止，点迹叠成浓墨点）
-const STOP_X = 0.70;           // 小车可运动的最大位移 m（木板末端挡块）
-const T_RUN_MAX = 2.0;         // 记录时长的上限 s（加速度很小时小车到不了挡块）
-const V_PUSH = 0.30;           // 平衡摩擦力时轻推小车的初速度 m/s
-const SIGMA_DOT = 0.00015;     // 打点时刻抖动标准差 0.15 ms
-const SIGMA_READ = 0.0002;     // 毫米刻度尺估读误差标准差 0.2 mm（估读到 0.1 mm）
-const SIGMA_ALIGN = 0.0003;    // 逐段测量时每次把零刻度对齐前一个点的误差标准差 0.3 mm
-const DOT_R = 0.0007;          // 墨粉点半径约 0.7 mm
-const MAX_DOTS = 220;
+// 物理常量、点迹生成、测量与数据处理的唯一权威实现位于 ./cart-core.mjs。
+// 这里保留原页面使用的常量名，避免改动动画与公式卡片。
+const { G, F_MAINS, T_DOT, T_REL, DOT_R, MAX_DOTS } = CART_CONSTANTS;
 
 const RUN_COLORS = ['#2563eb', '#dc2626', '#059669', '#d97706', '#7c3aed', '#0891b2'];
 const MAX_RUNS = RUN_COLORS.length;
@@ -412,129 +400,55 @@ const runs = [];               // 实验记录：每跑完一次就把结果记�
 let cur = 0;                   // 当前实验组
 const meas = { read: 'seg', ideal: false };   // 测量方式与是否理想读数（对全部实验生效）
 function makeRun(i) {
+  const d = createDefaultCartInput('balance');
   return {
-    stage: 'balance', m: 0.200, mPrime: 0.050, theta: 0, mu: 0.05, fric: 0.02, n: 5,
-    seed: 20261205 + i * 7919, done: false,
+    stage: d.stage, m: d.cartMass, mPrime: CART_DEFAULTS.hangerMass, theta: d.rampAngle,
+    mu: d.frictionCoefficient, fric: d.tapeResistance, n: d.countInterval,
+    seed: DEFAULT_SEED + i * 7919, done: false,
     a: 0, v0: 0, tRun: 1, T: 1, notes: [], dots: [], cps: [], cum: [], xs: [], res: null, cpNote: '',
+    stopReason: null, unavailableReasons: {},
   };
 }
 const curRun = () => runs[cur];
 const runLabel = (r) => (r.stage === 'balance' ? `垫高 ${f1(r.theta)}°` : (r.stage === 'force' ? `m′ = ${Math.round(r.mPrime * 1000)} g` : `m = ${Math.round(r.m * 1000)} g`));
 
-// 解析解：释放前静止，释放后匀变速，撞到挡块或停下即结束
-const xAtRun = (r, t) => { const tau = t - T_REL; if (tau <= 0) return 0; return Math.min(STOP_X, r.v0 * tau + 0.5 * r.a * tau * tau); };
-const vAtRun = (r, t) => { const tau = t - T_REL; return tau <= 0 ? 0 : Math.max(0, r.v0 + r.a * tau); };
-
-// 平衡摩擦力所需的垫高角：m g sinθ = μ m g cosθ + F纸  →  θ = φ + arcsin(F纸 / (m g R))
+// 平衡摩擦力所需的垫高角与运动轨迹函数均从计算核心导入。
 function balanceAngle(r) {
-  const R = Math.hypot(1, r.mu), phi = Math.atan(r.mu);
-  return THREE.MathUtils.radToDeg(phi + Math.asin(clamp(r.fric / (r.m * G * R), -1, 1)));
+  return coreBalanceAngle({ cartMass: r.m, frictionCoefficient: r.mu, tapeResistance: r.fric });
 }
 
-// —— 由参数求加速度、运动时间，并给出器材限制说明 ——
+// 页面适配器：旧的运行对象仍保存动画所需字段，但所有数值来自同一纯计算入口。
 function computeRun(r) {
-  const th = THREE.MathUtils.degToRad(r.theta), notes = [];
-  const down = r.m * G * Math.sin(th), resist = r.mu * r.m * G * Math.cos(th) + r.fric;   // 下滑力与阻力
-  let a = 0, v0 = 0, tRun = 1;
-  if (r.stage === 'balance') {
-    // 平衡摩擦力：不系细绳，轻推小车让它拖着纸带运动，看是否匀速
-    v0 = V_PUSH; a = (down - resist) / r.m;
-    if (Math.abs(a) < 1e-4) tRun = STOP_X / v0;
-    else {
-      const A = 0.5 * a, B = v0, C = -STOP_X, disc = B * B - 4 * A * C;
-      const tHit = disc >= 0 ? (-B + Math.sqrt(disc)) / (2 * A) : Infinity;   // 到达挡块的时刻（到不了则为 Infinity）
-      const tStop = a < 0 ? -v0 / a : Infinity;                        // 减速到停下的时刻
-      tRun = Math.min(tHit, tStop, T_RUN_MAX);
-      if (tStop < tHit) notes.push('阻力大于下滑力，小车减速停下：增大垫高角 θ。');
-    }
-  } else {
-    // 探究 a 与 F / a 与 m：细绳系在小车上，槽码通过定滑轮牵引
-    a = (r.mPrime * G + down - resist) / (r.m + r.mPrime);
-    if (a <= 0.005) { a = 0; notes.push('拉力不足以克服阻力，小车不会运动：增大槽码质量或减小摩擦、纸带阻力。'); tRun = 1.0; }
-    else {
-      tRun = Math.sqrt(2 * STOP_X / a);
-      if (tRun > T_RUN_MAX) { tRun = T_RUN_MAX; notes.push(`加速度很小，${T_RUN_MAX.toFixed(0)} s 内小车还没到挡块，纸带只记录前 ${T_RUN_MAX.toFixed(0)} s。`); }
-    }
-    if (r.mPrime > r.m / 5) notes.push('槽码质量 m′ 不再远小于小车质量 m：把 m′g 当拉力会偏大，a-F 图线末端会向下弯曲。');
-  }
-  if (a > 2.5) notes.push('加速度偏大，纸带上的点会很稀疏，来不及取足 7 个计数点。');
-  r.a = a; r.v0 = v0; r.tRun = tRun; r.T = T_REL + tRun; r.notes = notes;
-  buildDots(r); selectCountingPoints(r); measure(r); analyze(r);
+  const presetHangerMass = r.mPrime;   // balance 阶段仅保留滑块预设，实际不挂槽码
+  const result = computeCartRun({
+    stage: r.stage,
+    cartMass: r.m,
+    hangerMass: r.stage === 'balance' ? 0 : r.mPrime,
+    rampAngle: r.theta,
+    frictionCoefficient: r.mu,
+    tapeResistance: r.fric,
+    countInterval: r.n,
+    seed: r.seed,
+    runId: r.runId,
+  }, {
+    mode: meas.ideal ? 'ideal' : 'read',
+    readMode: meas.read,
+    requireExplicitStudyVariables: false,
+    allowAdvancedParameters: true,
+  });
+
+  r.validationError = result.error;
+  r.validationErrors = result.errors;
+  if (!result.ok) return result;
+
+  Object.assign(r, result.legacy);
+  if (r.stage === 'balance') r.mPrime = presetHangerMass;
+  r.stopReason = result.stopReason;
+  r.unavailableReasons = result.unavailableReasons;
+  r.coreRunId = result.runId;
+  return result;
 }
 
-// —— 纸带上的点：第 k 个点对应 t = k·T_DOT（带微小抖动），位置 = 此刻小车的位移 ——
-function buildDots(r) {
-  const rng = makeRng(r.seed), rng2 = makeRng(r.seed ^ 0x51ed270b);   // rng2 只管墨点的外观（位置微偏、大小）
-  const N = Math.floor(r.T / T_DOT + 1e-9), dots = [];
-  for (let k = 0; k <= N; k++) {
-    const tk = k * T_DOT + (meas.ideal ? 0 : SIGMA_DOT * gauss(rng));
-    dots.push({ k, t: tk, s: xAtRun(r, tk), z: (rng2() - 0.5) * 0.003, r: 0.8 + rng2() * 0.5 });
-  }
-  r.dots = dots;
-}
-
-// —— 选取计数点：舍去开头密集的点（相邻点间距 < 1 mm），再空 2 个点，之后每 n 个点取一个 ——
-function selectCountingPoints(r) {
-  const d = r.dots;
-  let kStart = d.length - 1;
-  for (let k = 1; k < d.length; k++) { if (d[k].s - d[k - 1].s >= 0.001) { kStart = k; break; } }
-  const k0 = Math.min(kStart + 2, d.length - 1), cps = [];
-  for (let j = 0; j < 7; j++) { const k = k0 + j * r.n; if (k > d.length - 1) break; cps.push(k); }   // 最多取 7 个计数点（6 段位移）
-  r.cps = cps;
-  r.cpNote = cps.length < 7 ? `纸带长度不足，只取到 ${cps.length} 个计数点（${Math.max(0, cps.length - 1)} 段位移）。` : '';
-}
-
-// —— 用毫米刻度尺测量相邻计数点间的距离 x₁、x₂…（估读到 0.1 mm） ——
-function measure(r) {
-  const rng = makeRng(r.seed ^ 0x9e3779b9);
-  const P = r.cps.map((k) => r.dots[k].s);        // 各计数点在纸带上的位置
-  const xs = [];
-  if (meas.ideal) {
-    for (let i = 1; i < P.length; i++) xs.push(P[i] - P[i - 1]);
-    r.cum = P.slice();
-  } else if (meas.read === 'cum') {
-    // 累积法：零点对齐第 0 个计数点，一次读出各点位置，再相减
-    const rd = P.map((p) => Math.round((p + SIGMA_READ * gauss(rng)) * 1e4) / 1e4);
-    for (let i = 1; i < rd.length; i++) xs.push(rd[i] - rd[i - 1]);
-    r.cum = rd;
-  } else {
-    // 逐段法：每段都把零刻度对齐前一个点再读后一个点（对齐误差 + 估读误差）
-    for (let i = 1; i < P.length; i++) xs.push(Math.round((P[i] - P[i - 1] + SIGMA_ALIGN * gauss(rng) + SIGMA_READ * gauss(rng)) * 1e4) / 1e4);
-    r.cum = null;
-  }
-  r.xs = xs;
-}
-
-// —— 数据处理：逐差法求加速度、v-t 拟合求加速度 ——
-function analyze(r) {
-  const T = r.n * T_DOT, xs = r.xs, m = xs.length;
-  const res = { T, m, vs: [], dxs: [], aDiff: null, aFit: null, vFit0: null, r2: null, k: 0, s1: 0, s2: 0, aTrue: r.a };
-  if (m < 2) { r.res = res; return; }
-  // 计数点 j 的瞬时速度 v_j = (x_j + x_{j+1}) / (2T)
-  for (let j = 1; j < m; j++) res.vs.push({ j, t: j * T, v: (xs[j - 1] + xs[j]) / (2 * T) });
-  // 相邻相等时间内的位移差 Δx = x_{j+1} − x_j，匀加速时应等于 aT²
-  for (let j = 0; j < m - 1; j++) res.dxs.push(xs[j + 1] - xs[j]);
-  // 逐差法：a = [Σ后 k 段 − Σ前 k 段] / (k(m−k)T²)，k = ⌊m/2⌋
-  const k = Math.floor(m / 2);
-  let s1 = 0, s2 = 0;
-  for (let i = 0; i < k; i++) { s1 += xs[i]; s2 += xs[m - k + i]; }
-  res.k = k; res.s1 = s1; res.s2 = s2;
-  res.aDiff = (s2 - s1) / (k * (m - k) * T * T);
-  // v-t 图像最小二乘拟合（斜率也是加速度）
-  const n = res.vs.length;
-  if (n >= 2) {
-    let st = 0, sv = 0, stt = 0, stv = 0;
-    for (const p of res.vs) { st += p.t; sv += p.v; stt += p.t * p.t; stv += p.t * p.v; }
-    const den = n * stt - st * st;
-    res.aFit = den > 1e-12 ? (n * stv - st * sv) / den : 0;
-    res.vFit0 = (sv - res.aFit * st) / n;
-    let ssr = 0, sst = 0; const vm = sv / n;
-    for (const p of res.vs) { const e = p.v - (res.vFit0 + res.aFit * p.t); ssr += e * e; sst += (p.v - vm) * (p.v - vm); }
-    res.r2 = sst > 1e-12 ? 1 - ssr / sst : 1;
-  }
-  res.errA = Math.abs(r.a) > 0.05 && res.aDiff != null ? (res.aDiff - r.a) / r.a * 100 : null;   // 加速度接近 0 时不比较相对偏差
-  r.res = res;
-}
 const usable = (r) => r.done && r.res && r.res.m >= 2;
 
 // 平衡摩擦力的判定：看纸带测出的加速度是否接近 0
@@ -1565,7 +1479,16 @@ updatePlayBtn(); updateLive(); renderTable(); drawPlot();
 requestAnimationFrame(frame);
 
 // 调试入口：在控制台可通过 __lab.sim、__lab.runs、__lab.camera 查看状态
-window.__lab = { sim, runs, meas, show, rig, tape, camera, controls, renderer, scene, THREE };
+window.__lab = {
+  sim, runs, meas, show, rig, tape, camera, controls, renderer, scene, THREE,
+  get currentRun() { return curRun(); },
+  refresh, selectRun, computeRun, syncUI,
+};
+</script>
+<script type="module">
+import { installCartLabAdapter } from './lab-adapter.mjs';
+if (window.__lab) installCartLabAdapter();
+else window.addEventListener('load', () => installCartLabAdapter(), { once: true });
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>
