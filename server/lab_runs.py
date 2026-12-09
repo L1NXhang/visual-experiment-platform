@@ -124,6 +124,15 @@ def ensure_schema(connection) -> None:
     connection.execute(
         "CREATE INDEX IF NOT EXISTS idx_runs_user_created ON experiment_runs(user_id, created_at DESC)"
     )
+    connection.execute(
+        """CREATE UNIQUE INDEX IF NOT EXISTS idx_runs_action_once
+           ON experiment_runs(action_id) WHERE action_id IS NOT NULL"""
+    )
+    connection.execute(
+        """CREATE UNIQUE INDEX IF NOT EXISTS idx_lab_actions_user_request
+           ON lab_actions(user_id,client_request_id)
+           WHERE client_request_id IS NOT NULL"""
+    )
     connection.commit()
 
 
@@ -279,12 +288,17 @@ def create_action(database, user_id: int, data: dict[str, Any], project_root: Pa
     })
     with database.connect() as connection:
         ensure_schema(connection)
+        # Serialize idempotency lookup + insert for this short write transaction.
+        connection.execute("BEGIN IMMEDIATE")
         conversation_id = _owned_conversation(connection, user_id, data.get("conversation_id"))
-        if turn_id and connection.execute(
-            "SELECT 1 FROM agent_turns t JOIN conversations c ON c.id=t.conversation_id "
-            "WHERE t.id=? AND c.user_id=?", (turn_id, user_id)
-        ).fetchone() is None:
-            raise LabError(404, "TURN_NOT_FOUND", "轮次不存在")
+        if turn_id:
+            if conversation_id is None:
+                raise LabError(400, "MISSING_CONVERSATION", "指定 turn_id 时必须提供 conversation_id")
+            if connection.execute(
+                "SELECT 1 FROM agent_turns WHERE id=? AND conversation_id=?",
+                (turn_id, conversation_id),
+            ).fetchone() is None:
+                raise LabError(404, "TURN_NOT_FOUND", "轮次不属于当前对话")
         if request_id:
             existing = connection.execute(
                 "SELECT * FROM lab_actions WHERE user_id=? AND client_request_id=?",
@@ -295,7 +309,9 @@ def create_action(database, user_id: int, data: dict[str, Any], project_root: Pa
                     raise LabError(409, "REQUEST_ID_CONFLICT", "同一请求对应不同实验参数")
                 return public_action(existing)
         same_body = connection.execute(
-            "SELECT * FROM lab_actions WHERE user_id=? AND request_fingerprint=? ORDER BY created_at LIMIT 1",
+            """SELECT * FROM lab_actions
+               WHERE user_id=? AND request_fingerprint=? AND state!='used'
+               ORDER BY created_at DESC LIMIT 1""",
             (user_id, request_fingerprint),
         ).fetchone()
         if same_body:
@@ -343,6 +359,7 @@ def confirm_action(database, user_id: int, action_id: str, data: dict[str, Any])
     action_id = _id(action_id, "action_id")
     with database.connect() as connection:
         ensure_schema(connection)
+        connection.execute("BEGIN IMMEDIATE")
         row = connection.execute(
             "SELECT * FROM lab_actions WHERE id=? AND user_id=?", (action_id, user_id)
         ).fetchone()
@@ -406,6 +423,9 @@ def record_run(database, user_id: int, data: dict[str, Any], project_root: Path)
     timestamp = now()
     with database.connect() as connection:
         ensure_schema(connection)
+        # Serialize same runId replay and one-time action consumption across
+        # request threads and tabs.  All checks happen in this transaction.
+        connection.execute("BEGIN IMMEDIATE")
         existing = connection.execute(
             "SELECT * FROM experiment_runs WHERE id=? AND user_id=?", (run_id, user_id)
         ).fetchone()
@@ -445,8 +465,16 @@ def record_run(database, user_id: int, data: dict[str, Any], project_root: Path)
                 raise LabError(409, "STALE_STATE", "运行缺少配置 revision")
             if canonical(json.loads(action["params_json"])) != canonical(params):
                 raise LabError(409, "ACTION_PARAMS_MISMATCH", "运行参数与确认方案不一致")
-        conversation_id = data.get("conversation_id") or (action["conversation_id"] if action else None)
-        turn_id = data.get("turn_id") or (action["turn_id"] if action else None)
+            supplied_conversation = data.get("conversation_id")
+            if (action["conversation_id"] is not None and supplied_conversation not in {None, ""}
+                    and supplied_conversation != action["conversation_id"]):
+                raise LabError(409, "ACTION_CONTEXT_MISMATCH", "运行不能改绑到其他对话")
+            supplied_turn = data.get("turn_id")
+            if (action["turn_id"] and supplied_turn not in {None, ""}
+                    and supplied_turn != action["turn_id"]):
+                raise LabError(409, "ACTION_CONTEXT_MISMATCH", "运行不能改绑到其他轮次")
+        conversation_id = (action["conversation_id"] if action else None) or data.get("conversation_id")
+        turn_id = (action["turn_id"] if action else None) or data.get("turn_id")
         conversation_id = _owned_conversation(connection, user_id, conversation_id)
         if turn_id and connection.execute(
             "SELECT 1 FROM agent_turns WHERE id=? AND conversation_id=?", (turn_id, conversation_id)

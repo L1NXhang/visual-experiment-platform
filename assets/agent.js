@@ -236,6 +236,7 @@
       return;
     }
     state.messages.push({ role: "user", content: text });
+    const expectedUserId = state.user.id;
     input.value = "";
     renderMessages();
     setBusy(true);
@@ -243,11 +244,13 @@
       const exp = currentExperiment();
       const history = state.messages.slice(0, -1).slice(-12).map((m) => ({ role: m.role, content: m.content }));
       const data = await api("/agent/chat", { method: "POST", body: JSON.stringify({ message: text, experiment_id: exp?.id || "", history }) });
+      if (state.user?.id !== expectedUserId) return;
       state.messages.push({ role: "assistant", content: data.answer, sources: data.sources || [] });
       state.sources = data.sources || [];
       renderMessages();
       saveConversation();
     } catch (error) {
+      if (state.user?.id !== expectedUserId) return;
       state.messages.push({ role: "assistant", content: `暂时无法回答：${error.message}${error.code === "AGENT_NOT_CONFIGURED" ? "。请在服务器配置 DeepSeek API Key。" : ""}` });
       renderMessages();
     } finally { setBusy(false); }
@@ -259,10 +262,12 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
       try {
+        const userId = state.user.id;
         const payload = { title: state.messages[0].content.slice(0, 60), messages: state.messages };
         if (state.historyId) await api(`/conversations/${state.historyId}`, { method: "PUT", body: JSON.stringify(payload) });
         else {
           const data = await api("/conversations", { method: "POST", body: JSON.stringify(payload) });
+          if (state.user?.id !== userId) return;
           state.historyId = data.conversation?.id || data.id || null;
         }
       } catch {}
@@ -311,6 +316,7 @@
     if (event.target.closest("#agent-logout")) {
       try { await api("/auth/logout", { method: "POST", body: "{}" }); } catch {}
       if (shared) await shared.logout();
+      clearTimeout(saveTimer);
       state.user = null; state.messages = []; state.paper = null; state.historyId = null;
       syncAccountButton();
       await switchTab("account");
@@ -333,6 +339,8 @@
     button.disabled = true;
     try {
       const data = await api(`/auth/${mode}`, { method: "POST", body: JSON.stringify({ username: form.get("username"), password: form.get("password") }) });
+      clearTimeout(saveTimer);
+      state.messages = []; state.paper = null; state.historyId = null;
       state.user = data.user;
       if (shared) { shared.state.user = data.user; shared.state.status = "ready"; }
       syncAccountButton();

@@ -146,6 +146,15 @@ class LabRunsTest(unittest.TestCase):
         with self.assertRaises(lab_runs.LabError) as ctx:
             self.receipt(confirmed, run_id="run-second-use")
         self.assertEqual(ctx.exception.code, "ACTION_NOT_CONFIRMED")
+        # Same parameters and a new idempotency key after consumption create a
+        # fresh proposal; otherwise the panel's second "run" could never save.
+        second = self.propose(client_request_id="second-run-request")
+        self.assertNotEqual(second["id"], action["id"])
+        self.assertEqual(second["state"], "proposed")
+        second = self.confirm(second)
+        second_run, _ = self.receipt(second, run_id="run-0002")
+        self.assertEqual(second_run["action_id"], second["id"])
+
         fresh = self.confirm(self.propose(
             client_request_id="fresh-action", params={**self.cart_params, "seed": 20261207}
         ))
@@ -183,6 +192,37 @@ class LabRunsTest(unittest.TestCase):
         self.assertEqual(run["measurements"]["radius1"]["value"], 0.48)
         with self.assertRaises(lab_runs.LabError):
             lab_runs.get_run(self.db, 2, run["id"])
+
+    def test_action_context_cannot_be_rebound_and_concurrent_use_is_single(self):
+        action = self.confirm(self.propose())
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            self.receipt(action, conversation_id=11, turn_id="other-turn")
+        # Conversation 11 does not exist: ownership is checked after binding
+        # validation, but either way the receipt is refused and not inserted.
+        self.assertIn(ctx.exception.code, {"ACTION_CONTEXT_MISMATCH", "CONVERSATION_NOT_FOUND"})
+        with self.db.connect() as c:
+            c.execute("INSERT INTO conversations(id,user_id,title,messages_json,created_at,updated_at) "
+                      "VALUES(11,1,'另一对话','[]','now','now')")
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            self.receipt(action, conversation_id=11)
+        self.assertEqual(ctx.exception.code, "ACTION_CONTEXT_MISMATCH")
+
+        import concurrent.futures
+
+        def submit(index):
+            try:
+                run, _ = self.receipt(action, run_id=f"parallel-run-{index}")
+                return ("ok", run["id"])
+            except lab_runs.LabError as error:
+                return (error.code, None)
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(submit, (1, 2)))
+        self.assertEqual(sum(1 for status, _ in outcomes if status == "ok"), 1, outcomes)
+        self.assertEqual(sum(1 for status, _ in outcomes if status == "ACTION_NOT_CONFIRMED"), 1, outcomes)
+        with self.db.connect() as c:
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM experiment_runs WHERE action_id=?",
+                                       (action["id"],)).fetchone()[0], 1)
 
     def test_legacy_run_table_is_upgraded_without_deleting_rows(self):
         with self.db.connect() as c:

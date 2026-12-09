@@ -248,6 +248,14 @@ def _execute(database, row_id: str, answer_fn, context: dict[str, Any] | None = 
         if row is None:
             raise TurnError(404, "TURN_NOT_FOUND", "轮次不存在")
         conversation_id = row["conversation_id"]
+        active = connection.execute(
+            """SELECT id FROM agent_turns
+               WHERE conversation_id=? AND state IN ('pending','running') AND id<>?
+               LIMIT 1""",
+            (conversation_id, row_id),
+        ).fetchone()
+        if active is not None:
+            raise TurnError(409, "TURN_IN_PROGRESS", "当前对话已有另一轮正在回答")
         history = _history(connection, conversation_id)
         message = ""
         user_message = _message(connection, row["user_message_id"]) or {}
@@ -391,21 +399,49 @@ def submit_turn(database, user_id: int, conversation_id: int, data: dict[str, An
         }), False
 
 
+def recover_interrupted_turns(database) -> int:
+    """Recover turns left active by a previous process, never a live worker.
+
+    Called once while the HTTP server is being constructed, before it starts
+    accepting requests.  A process-local worker cannot still be running at
+    that point.  These turns keep their original student message and become
+    explicitly retryable instead of blocking the conversation forever.
+    """
+    with database.connect() as connection:
+        cursor = connection.execute(
+            """UPDATE agent_turns
+               SET state='timeout',error_code='TURN_INTERRUPTED',
+                   error_message='服务重启导致回答中断，请重试本轮',updated_at=?
+               WHERE state IN ('pending','running')""",
+            (now(),),
+        )
+        return int(cursor.rowcount)
+
+
 def retry_turn(database, user_id: int, turn_id: str, answer_fn: Callable,
                context: dict[str, Any] | None = None) -> dict[str, Any]:
     with database.connect() as connection:
         row = _turn(connection, turn_id, user_id)
-        if row["state"] not in {"failed", "timeout"}:
-            raise TurnError(409, "TURN_NOT_RETRYABLE", "只有失败或超时的轮次可以重试")
-        if row["attempts"] >= 3:
-            raise TurnError(409, "TURN_RETRY_LIMIT", "已达到最大重试次数，请新建对话")
         conversation_id = row["conversation_id"]
     with _lock(conversation_id):
         with database.connect() as connection:
-            connection.execute(
-                "UPDATE agent_turns SET attempts=attempts+1,state='pending',updated_at=? WHERE id=?",
+            # Re-read under the conversation lock and claim the retry
+            # atomically.  Two tabs must not increment attempts or invoke the
+            # model twice for the same failed turn.
+            row = _turn(connection, turn_id, user_id)
+            if row["state"] not in {"failed", "timeout"}:
+                raise TurnError(409, "TURN_NOT_RETRYABLE", "只有失败或超时的轮次可以重试")
+            if row["attempts"] >= 3:
+                raise TurnError(409, "TURN_RETRY_LIMIT", "已达到最大重试次数，请新建对话")
+            claimed = connection.execute(
+                """UPDATE agent_turns
+                   SET attempts=attempts+1,state='pending',error_code=NULL,
+                       error_message=NULL,updated_at=?
+                   WHERE id=? AND state IN ('failed','timeout') AND attempts<3""",
                 (now(), turn_id),
             )
+            if claimed.rowcount != 1:
+                raise TurnError(409, "TURN_NOT_RETRYABLE", "轮次状态已变化，请刷新后重试")
         retry_context = context or {
             "user_id": user_id, "conversation_id": conversation_id, "turn_id": turn_id,
             "variant_id": row["variant_id"], "client_request_id": row["client_request_id"],
