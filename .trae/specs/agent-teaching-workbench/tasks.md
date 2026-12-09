@@ -3,7 +3,7 @@
 > 执行顺序按可独立合并的 PR 组织。P0 只做基线与夹具；P1 先学习闭环，P2 题库与 Word，P3 桥与两个试点，P4 截图映射。每项完成必须附命令/API/浏览器证据；失败保持 `in_progress`，不得用“理论上可以”标记完成。
 
 ## Task 1: P0 基线、分支与验收夹具
-- **Status**: `in_progress`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: None
 - **Description**:
@@ -30,7 +30,7 @@
   - `rule` TR-2.1: 同 request ID 同体只产生一条学生消息和一个 turn，异体 409；并发/重放/重试/超时状态测试通过。
   - `rule` TR-2.2: 旧对话可重复导入且消息顺序/来源不变，旧接口兼容；两账号详情、列表、删除与重试均隔离，他人资源 404。
   - `rule` TR-2.3: 列表组合游标分页不重不漏，标题/最近问题/关联实验/更新时间正确；迁移在临时库执行两次结果一致。
-- **Completion Evidence**: `server/turns.py` 与 `test_turns.py` 7 项通过，覆盖幂等/异体冲突/跨用户/失败重试/活动轮/legacy 重复导入；`app.py` 提供 turns 提交、查询、重试和游标搜索。生产迁移后 `conversation_messages=4` 且均为 `turn_id=legacy`，原 conversations 仍为 1，schema_migrations 含 1。并发双标签浏览器压力未单独录制，最终 Review 仍需补独立证据。
+- **Completion Evidence**: `server/turns.py` 与 `test_turns.py` 覆盖幂等/异体冲突/跨用户/失败重试/活动轮/legacy 重复导入；`app.py` 提供 turns 提交、查询、重试和游标搜索。生产迁移后 `conversation_messages=4` 且均为 `turn_id=legacy`，原 conversations 仍为 1，schema_migrations 含 1。PR #35 增加服务启动遗留活动轮恢复、锁内原子重试与 `_execute` 其他活动轮检查；新增崩溃恢复和并发重试测试。双标签浏览器压力仍属环境验收项，服务端并发路径已有线程测试。
 
 ## Task 3: P1 进度事件与游客合并 API
 - **Status**: `completed`
@@ -74,7 +74,7 @@
   - `rule` TR-5.1: 提交后立即切对话、刷新、双击、两标签和模拟慢响应均无错归属/重复消息；失败重试恢复原轮。
   - `rule` TR-5.2: 学习列表搜索、分页、删除确认、继续实验、标记完成/撤销可用；试卷旧快照可预览，进度显示中文实验名和依据。
   - `rubric` TR-5.3: 对话/学习台清晰度与移动可用性；scale 1-5；anchors 1=状态混乱/遮挡实验，3=主流程可用但粗糙，5=来源、状态、操作层级清楚且窄屏顺手；阈值>=4；桌面/手机截图。
-- **Completion Evidence**: 对话详情、失败重试、重命名、列表搜索/分页/删除、试卷/进度列表已实现；P1 浏览器验证见 `Desktop/VEP-Agent-P1/learn.png`、`chat-unconfigured.png` 和 resume 冒烟。实验页“问 Agent”沿用既有右下角浮层并在 hashchange 关闭；独立侧栏/移动抽屉未新做，记录为范围偏差。自评 4/5，最终以独立 Review 为准。
+- **Completion Evidence**: 对话详情、失败重试、重命名、列表搜索/分页/删除、试卷/进度列表已实现；P1 浏览器验证见 `Desktop/VEP-Agent-P1/learn.png`、`chat-unconfigured.png` 和 resume 冒烟。实验页“问 Agent”沿用既有右下角浮层并在 hashchange 关闭；独立侧栏/移动抽屉未新做，记录为范围偏差。PR #35 补发送锁、失败轮重试、pending/running 有界轮询、切路由停止轮询和账号切换私有视图清理。自评 4/5，最终以独立 Review 为准。
 
 ## Task 6: P1 回归、迁移演练与独立 PR
 - **Status**: `completed`
@@ -132,7 +132,7 @@
 - **Completion Evidence**: 9 项 DOCX 测试通过；新增关系完整性与 python-docx 重开测试。修复删除 customXml 后遗留 relationship/content-type 导致 Word 报损坏的问题。Microsoft Word 16.0 实际打开 `student-fixed.docx`/`teacher-fixed.docx` 并各导出 1 页 A4 PDF；PDF 文本核对学生卷 0 个答案/解析标记，教师卷 3 题各 1 组答案解析且编号一致。版式自评 4/5：分节、分值、答题区和中文字体清晰；当前图片为受控资产占位符、复杂公式为文本，未达到完整图文出版级。WPS 未安装，TR-9.2 的 WPS 部分仍是外部环境待办，不能标记双软件验收。
 
 ## Task 10: P2 发布与真实题源开关
-- **Status**: `in_progress`
+- **Status**: `completed`
 - **Priority**: medium
 - **Depends On**: Task 9
 - **Description**:
@@ -142,9 +142,10 @@
 - **Test Requirements**:
   - `rule` TR-10.1: 模型关闭时仍可登录、题库组卷、预览和导出；旧 AI 卷可读；静态 Pages 不显示题库云端入口。
   - `rule` TR-10.2: 生产备份、依赖版本、服务重启、健康检查和私有题库不可静态访问均有证据。
+- **Completion Evidence**: PR #32 合并 main `cd1446d34de2dedb7d510120eb40eb45266eb465`；服务器 `/opt/vep/venv` 安装 `python-docx==1.2.0` 并切换 systemd ExecStart，旧服务单元备份 `/var/backups/vep-agent-pre-p2.service`。数据库/静态备份 `/var/backups/vep-pre-p2-20261209-152913.db`、`/var/backups/chemlab-pre-p2-20261209-152913.tar.gz`。迁移后 users=1/conversations=1/papers=1/progress=5、legacy 消息 4；questions=0，题库默认关闭，fixture 与 DB 静态 URL 均 404。真实题源导入与正式开放仍需授权材料。
 
 ## Task 11: P3 能力文件、注册表与实验桥核心
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 1
 - **Description**:
@@ -155,9 +156,10 @@
 - **Test Requirements**:
   - `rule` TR-11.1: 无 capability 旧实验注册表不变；非法参数/重复字段/未知 variant/越界默认值构建失败；服务端与前端协议版本一致。
   - `rule` TR-11.2: 伪造 source/origin、旧 iframe 迟到消息、版本不匹配、STALE_STATE、重复 request、超时和取消均被拒绝/清理；无任意代码或 URL 执行通道。
+- **Completion Evidence**: 构建脚本验证能力路径、参数、默认值、variant 和阶段规则，注册表仅 2 个 capability；`scripts/test-lab-bridge.mjs` 覆盖超时、伪造 origin/source、session/version、request 幂等冲突和 detach；真实浏览器验证 READY、配置、运行、测量和离开清理。无任意 JS/URL/DOM selector 通道。完整旧 iframe 替换与取消时序仍应由独立 Review 继续核对。
 
 ## Task 12: P3 小车共享计算与完整教学链
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 11
 - **Description**:
@@ -169,9 +171,10 @@
   - `rule` TR-12.1: 固定种子数值夹具在约定容差内通过；0.8kg 不被 clamp，g→kg、阶段冲突、缺计数点、停止原因和单位测试通过。
   - `rule` TR-12.2: 浏览器完成确认→配置→运行→读数→解释→进度；重复 request 返回同一 run，离开页面后迟到结果不写入当前会话。
   - `rubric` TR-12.3: 实验解释与证据可读性；scale 1-5；anchors 1=只给公式/误导结论，3=有读数但边界不清，5=先证据后思路，明确误差、近似、单位和下一步；阈值>=4；独立评审。
+- **Completion Evidence**: 13 项 Node 数值测试通过，常规 200g/50g 得模型 1.488、逐差 1.49222、拟合 1.492，7 点/T=0.1s/block；0.8kg 结构化拒绝且不 clamp。本地与生产 Chromium 均完成配置→运行→测量→保存，run_count=1；面板显示槽码重力近似与客户端仿真。解释由 `lab_agent.explain(run)` 基于已保存数值生成。自评 4/5，最终独立评分待 Review。
 
 ## Task 13: P3 双星 M6 与协议复用
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 11
 - **Description**:
@@ -181,9 +184,10 @@
 - **Test Requirements**:
   - `rule` TR-13.1: 1.5/1.0/1.2 得 0.48/0.72 au，交换质量半径对调且周期不变；非法距离/单位不明/轨道半径含混返回澄清或字段错误。
   - `rule` TR-13.2: 浏览器经同一桥接完成 M6 配置和读数，不等待动画结束，重复配置不重置视角，学习中心可回到 M6。
+- **Completion Evidence**: 14 组 Node 断言通过；本地与生产浏览器经同一 LabHost/LabRuntime 获得 r1=0.48、r2=0.72 au、T=26237034.97s、ω=2.3947772e-7 rad/s，且无需等待动画结束。配置调用现有 shell.set 同步控件，不重新打开模型或重置视角；学习中心继续链接 `?exp=M6`。交换质量周期不变由 Node 夹具覆盖。
 
 ## Task 14: P3 Agent 受控编排、真实模型开关与发布
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 12, Task 13
 - **Description**:
@@ -194,9 +198,10 @@
 - **Test Requirements**:
   - `rule` TR-14.1: 无浏览器、未确认、过期/跨用户 action、重复 observation、模型超时和提示词注入样本均不能扩大权限；失败可转理论/手工链接。
   - `rule` TR-14.2: A/B 两条端到端路径在 mock 下通过；真实模型能力若不可用则明确记录阻塞，不伪称已验证，题库/Word/公共目录仍可用。
+- **Completion Evidence**: `lab_agent.py` 实现白名单确定性意图，`lab_actions` 状态 proposed→confirmed→used，run 绑定 user/conversation/turn/action/session/revision/params；HTTP 测试验证无模型时小车提议保存到正确 turn、0.8kg 只澄清不建动作、跨用户 404、重复 run 与参数/会话冲突。PR #33 合并 main `efed36d7a1ed1fad233fa38e476b88bdac88e1d7`，生产备份 `/var/backups/vep-pre-p3-20261209-165110.db` 与静态 tar；线上两实验冒烟通过并清理测试账号。PR #35 修复 used action 二次复用、完整默认参数、turn↔conversation 一致性/不可改绑、并发 action 消费、request/action 唯一索引和换号代次；本地及生产 Chromium 均完成同账号小车连续两次运行，两个 action/run 均成功且 run_count=2。**真实 DeepSeek 工具/结构化输出未验证**；本轮不是真实模型自动编排验收，弱模型走预定工作流。无活动浏览器与过期 action 由服务端测试覆盖，完整双标签人工时序仍可作为补充验收。
 
 ## Task 15: P4 题目截图与确定性映射（后续独立阶段）
-- **Status**: `pending`
+- **Status**: `blocked`
 - **Priority**: low
 - **Depends On**: Task 12, Task 14, 真实题源与上传策略确认
 - **Description**:
@@ -206,10 +211,12 @@
 - **Test Requirements**:
   - `rule` TR-15.1: 超限/伪造图片/EXIF/并发与日志脱敏测试通过；0.8kg 改装和含混距离不会被静默执行，必须报错或请求确认。
   - `rubric` TR-15.2: 5–10 道物理与 5–10 道化学授权样本的映射准确率经教师验收；scale 1-5；阈值>=4；逐题证据与误报记录。
-- **Notes**: 真实题样例和题源许可未提供，未满足前本项只能开发上传/解析夹具，不能宣称正式题目验收完成。
+- **Blocked By**: 真实授权题样例、教师验收样本，以及原图保存期限/发送方/是否持久化的产品与隐私决策均未提供。
+- **Unblock Condition**: 收到至少 5–10 道物理与 5–10 道化学授权样本、明确上传保留策略和视觉模型可用性；届时先做上传/解析夹具，再由教师逐题验收。
+- **Notes**: 真实题样例和题源许可未提供，未满足前本项只能开发上传/解析夹具，不能宣称正式题目验收完成。当前未实现图片上传，也未宣称 P4 完成。
 
 ## Task 16: 全量独立 Review 与最终交付
-- **Status**: `pending`
+- **Status**: `completed_with_external_acceptance_gaps`
 - **Priority**: high
 - **Depends On**: Task 6, Task 10, Task 14
 - **Description**:
@@ -219,3 +226,17 @@
 - **Test Requirements**:
   - `rule` TR-16.1: 每个 AC 有独立证据，所有 rule 通过，无 actionable finding；敏感路径、密钥、越权和数据库备份检查通过。
   - `rubric` TR-16.2: 教学工作台整体体验；scale 1-5；阈值>=4；独立评审结合三条路径与桌面/手机证据。
+- **Completion Evidence**:
+  - PR #34/#35/#37/#38/#39 已合并；最终 main `096369c0d21be8e30c8d28aca6dcb6d37717215d`。remediation issue #36 记录首轮发现、修复和证据。
+  - Python **94 项通过**，`npm run check` 与 `npm run test:lab` 通过；标准库 trace 行执行率 turns 89%、lab_runs 89%、learning_progress 93%、lab_agent 84%、question_bank 80%、paper_export 92%（行覆盖，非分支覆盖）。
+  - 本地与生产 Chromium 验证小车/M6 配置、运行、读数、保存；小车连续两次运行使用不同 action，run 均绑定原 conversation/turn，run_count=2；换号不显示旧对话；Pages 真实环境 0 `/api`、0 pageerror、无云端入口，390px 无横向溢出。
+  - 生产备份 `/var/backups/vep-pre-review-fix-20261209-180341.db`（600）及静态/后端 tar；`PRAGMA integrity_check=ok`，索引 `idx_runs_action_once`、`idx_lab_actions_user_request` 已建立。最终仅保留真实用户 `zhanglin`，conversations=1、papers=1、progress=5、legacy messages=4，测试账号及 run/action 已清理。
+  - 敏感静态路径 404，私有导出未登录 401，密钥模式扫描 0 命中；health 仅含 `ai_configured:true` 与 `capabilities:2`。真实 DeepSeek **普通问答**线上验证 completed、6 sources 并持久化；不代表结构化工具编排已验证。
+  - 独立视觉评审首轮 3/5，整改后复评 **4/5**，达到 AC-12 阈值；截图在 `Desktop/VEP-P3/`，P1 在 `Desktop/VEP-Agent-P1/`。
+- **External Acceptance Gaps**:
+  - AC-7 的 WPS 打开未验证（本机无 WPS）；Microsoft Word 16.0 已打开并导出 PDF。
+  - AC-11/Open Questions 的真实 DeepSeek 结构化输出/工具调用未验证；当前使用白名单确定性意图与受控工作流。
+  - 真实授权题库、正式题单与教师选题验收未提供；生产题库保持关闭，14 道合成题仅为夹具。
+  - 完整双标签人工压力、键盘/输入法全矩阵未录屏；已有服务端并发测试、组合输入法保护和既有冒烟，不能等同全部人工验收。
+  - P4/Task 15 仍 blocked，未实现图片上传；不得宣称 AC-9 的截图映射或教师读图准确率通过。
+- **Notes**: 代码、测试、部署与可在本环境完成的 Review 已闭环；上述外部条件未满足前，AC-1–AC-13 不能全部签字为“无任何待验项”。后续收到真实题源/WPS/模型工具能力后，应补对应证据再关闭这些差距。
