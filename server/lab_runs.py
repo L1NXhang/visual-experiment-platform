@@ -129,6 +129,39 @@ def ensure_schema(connection) -> None:
            ON experiment_runs(action_id) WHERE action_id IS NOT NULL"""
     )
     connection.execute(
+        "UPDATE lab_actions SET client_request_id=NULL WHERE client_request_id=''"
+    )
+    # Older builds had no unique constraint.  Preserve every action/run row;
+    # collapse only duplicate request keys by suffixing older duplicates.
+    # Exact request-ID replay remains deterministic for the newest row.
+    duplicate_requests = connection.execute(
+        """SELECT user_id,client_request_id,MAX(created_at) AS latest,COUNT(*) AS total
+           FROM lab_actions WHERE client_request_id IS NOT NULL
+           GROUP BY user_id,client_request_id HAVING COUNT(*)>1"""
+    ).fetchall()
+    for duplicate in duplicate_requests:
+        rows = connection.execute(
+            """SELECT id FROM lab_actions
+               WHERE user_id=? AND client_request_id=?
+               ORDER BY created_at DESC,id DESC""",
+            (duplicate["user_id"], duplicate["client_request_id"]),
+        ).fetchall()
+        for index, row in enumerate(rows[1:], start=1):
+            base = duplicate["client_request_id"][:100 - len(row["id"]) - 2]
+            replacement = f"{base}-{row['id']}"
+            suffix = 0
+            while connection.execute(
+                "SELECT 1 FROM lab_actions WHERE user_id=? AND client_request_id=?",
+                (duplicate["user_id"], replacement),
+            ).fetchone() is not None:
+                suffix += 1
+                tail = f"-{row['id']}-{suffix}"
+                replacement = f"{base[:100 - len(tail)]}{tail}"
+            connection.execute(
+                "UPDATE lab_actions SET client_request_id=? WHERE id=?",
+                (replacement, row["id"]),
+            )
+    connection.execute(
         """CREATE UNIQUE INDEX IF NOT EXISTS idx_lab_actions_user_request
            ON lab_actions(user_id,client_request_id)
            WHERE client_request_id IS NOT NULL"""
@@ -277,7 +310,7 @@ def create_action(database, user_id: int, data: dict[str, Any], project_root: Pa
         raise LabError(400, "INVALID_REVISION", "expected_revision 必须是非负整数")
     turn_id = _id(data.get("turn_id"), "turn_id", required=False) or None
     request_id = _id(data.get("client_request_id") or data.get("request_id"),
-                     "client_request_id", required=False)
+                     "client_request_id", required=False) or None
     action_id = uuid.uuid4().hex
     timestamp = now()
     expires = (datetime.now(timezone.utc) + timedelta(minutes=ACTION_TTL_MINUTES)).isoformat(timespec="seconds")
@@ -311,7 +344,7 @@ def create_action(database, user_id: int, data: dict[str, Any], project_root: Pa
         same_body = connection.execute(
             """SELECT * FROM lab_actions
                WHERE user_id=? AND request_fingerprint=?
-                 AND state IN ('proposed','confirmed') AND expires_at>?
+                 AND state='proposed' AND expires_at>?
                ORDER BY created_at DESC LIMIT 1""",
             (user_id, request_fingerprint, timestamp),
         ).fetchone()

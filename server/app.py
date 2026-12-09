@@ -690,7 +690,11 @@ class APIHandler(BaseHTTPRequestHandler):
                 """INSERT INTO progress(user_id,experiment_id,status,progress,updated_at)
                    VALUES(?,?,?,?,?)
                    ON CONFLICT(user_id,experiment_id) DO UPDATE SET
-                     status=excluded.status, progress=excluded.progress, updated_at=excluded.updated_at""",
+                     status=CASE WHEN progress.status='completed' AND excluded.status!='completed'
+                                 THEN 'completed' ELSE excluded.status END,
+                     progress=CASE WHEN progress.status='completed' AND excluded.status!='completed'
+                                   THEN 100.0 ELSE excluded.progress END,
+                     updated_at=excluded.updated_at""",
                 (user["id"], experiment_id, status, float(progress), updated_at),
             )
         item = {

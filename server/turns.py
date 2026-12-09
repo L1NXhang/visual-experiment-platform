@@ -113,7 +113,7 @@ def _conversation(connection, conversation_id: int, user_id: int):
 
 def _turn(connection, turn_id: str, user_id: int):
     row = connection.execute(
-        """SELECT t.* FROM agent_turns t
+        """SELECT t.rowid AS turn_rowid,t.* FROM agent_turns t
            JOIN conversations c ON c.id=t.conversation_id
            WHERE t.id=? AND c.user_id=?""",
         (turn_id, user_id),
@@ -450,6 +450,17 @@ def retry_turn(database, user_id: int, turn_id: str, answer_fn: Callable,
             ).fetchone()
             if other_active is not None:
                 raise TurnError(409, "TURN_IN_PROGRESS", "当前对话还有另一轮正在回答，请等待完成后再重试")
+            later_turn = connection.execute(
+                """SELECT id FROM agent_turns
+                   WHERE conversation_id=? AND id<>? AND rowid>?
+                   LIMIT 1""",
+                (conversation_id, turn_id, row["turn_rowid"]),
+            ).fetchone()
+            if later_turn is not None:
+                raise TurnError(
+                    409, "TURN_SUPERSEDED",
+                    "该轮之后已有新的对话，不能把旧回答追加到末尾；请在最新轮重试或新建对话",
+                )
             claimed = connection.execute(
                 """UPDATE agent_turns
                    SET attempts=attempts+1,state='pending',error_code=NULL,
