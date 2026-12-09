@@ -645,23 +645,6 @@ class APIHandler(BaseHTTPRequestHandler):
         self._rate("/api/progress", 240)
         user = self._require_user()
         items = learning_progress.list_states(self.server.database, user["id"])
-        if not items:
-            with self.server.database.connect() as connection:
-                rows = connection.execute(
-                    """SELECT experiment_id,status,progress,updated_at FROM progress
-                       WHERE user_id=? ORDER BY updated_at DESC, experiment_id ASC""",
-                    (user["id"],),
-                ).fetchall()
-            items = [
-                {
-                    "experiment_id": row["experiment_id"], "variant_id": "",
-                    "status": row["status"], "progress": row["progress"],
-                    "run_count": 0, "last_event_kind": "legacy_" + row["status"],
-                    "last_event_at": row["updated_at"], "completion_source": "legacy",
-                    "evidence_id": "", "updated_at": row["updated_at"],
-                }
-                for row in rows
-            ]
         self._send_json(200, {"progress": items, "items": items})
 
     def _handle_progress_events(self, data: dict[str, Any]) -> None:
@@ -1299,6 +1282,11 @@ def create_server(
     quiet: bool = False,
 ) -> VEPServer:
     database = Database(db_path)
+    # No request worker exists yet in this process.  Any active row therefore
+    # belongs to a previous process and must not block its conversation forever.
+    interrupted_turns = turns.recover_interrupted_turns(database)
+    if interrupted_turns and not quiet:
+        print(f"Recovered {interrupted_turns} interrupted agent turn(s)", flush=True)
     knowledge = KnowledgeBase(Path(project_root))
     if public_origins is None:
         public_origins = _load_public_origins()

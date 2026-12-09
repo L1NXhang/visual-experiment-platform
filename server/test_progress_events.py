@@ -44,6 +44,38 @@ class ProgressEventTest(unittest.TestCase):
         with self.db.connect() as c:
             self.assertEqual(c.execute("SELECT COUNT(*) FROM progress_events").fetchone()[0], 6)
 
+    def test_legacy_rows_merge_per_experiment_and_reset_updates_legacy(self):
+        with self.db.connect() as c:
+            c.execute("INSERT INTO progress(user_id,experiment_id,status,progress,updated_at) "
+                      "VALUES(1,'physics.old-demo','completed',100,'2026-12-01')")
+            c.execute("INSERT INTO progress(user_id,experiment_id,status,progress,updated_at) "
+                      "VALUES(1,'physics.solar-system','completed',100,'2026-12-02')")
+        lp.record_event(self.db, 1, self.event("visit-new-0001", "visited", "M6"))
+        items = { (item["experiment_id"], item["variant_id"]): item
+                  for item in lp.list_states(self.db, 1) }
+        self.assertIn(("physics.old-demo", ""), items)
+        self.assertIn(("physics.solar-system", "M6"), items)
+        self.assertIn(("physics.solar-system", ""), items)
+        self.assertEqual(items[("physics.solar-system", "")]["completion_source"], "legacy")
+
+        # A new reset for the parent variant clears the corresponding legacy
+        # aggregate, but an ordinary later visit must not resurrect completion.
+        lp.record_event(self.db, 1, self.event("reset-parent-01", "completion_reset", ""))
+        lp.record_event(self.db, 1, self.event("visit-parent-02", "visited", ""))
+        items = { (item["experiment_id"], item["variant_id"]): item
+                  for item in lp.list_states(self.db, 1) }
+        self.assertNotEqual(items[("physics.solar-system", "")]["status"], "completed")
+        with self.db.connect() as c:
+            legacy = c.execute("SELECT status FROM progress WHERE experiment_id='physics.solar-system'").fetchone()[0]
+        self.assertEqual(legacy, "visited")
+
+    def test_run_evidence_must_belong_to_user(self):
+        event = self.event("run-evidence-1", "run_succeeded", "M6")
+        event["payload"] = {"run_id": "someone-elses-run"}
+        with self.assertRaises(lp.ProgressError) as ctx:
+            lp.record_event(self.db, 1, event)
+        self.assertEqual(ctx.exception.status, 404)
+
     def test_merge_is_idempotent_and_separates_variants(self):
         events = [self.event("visit-0010", "visited", "M6"), self.event("visit-0011", "visited", "M1")]
         result = lp.merge_events(self.db, 1, events)

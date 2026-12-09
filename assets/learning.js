@@ -6,7 +6,7 @@
   const app = document.getElementById("app");
   const esc = (v) => String(v ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
-  const state = { route: null, token: 0, conversations: [], nextCursor: "", query: "", papers: [], progress: [] };
+  const state = { route: null, token: 0, conversations: [], nextCursor: "", query: "", papers: [], progress: [], pollTimer: 0, pollAttempts: 0, sending: new Set() };
   const statusLabel = {
     visited: "已浏览", run_succeeded: "已运行", completed: "已完成",
     completion_reset: "继续探索", failed: "回答失败", pending: "等待回答", running: "正在回答",
@@ -336,22 +336,73 @@
     }
   }
 
+  function stopChatPolling() {
+    if (state.pollTimer) clearTimeout(state.pollTimer);
+    state.pollTimer = 0;
+    state.pollAttempts = 0;
+  }
+
+  function renderTurnStatus(turns, conversationId) {
+    const form = document.getElementById("chat-composer");
+    document.getElementById("chat-turn-status")?.remove();
+    const turn = [...(turns || [])].reverse().find((item) =>
+      ["failed", "timeout", "pending", "running"].includes(item.state));
+    if (!form || !turn) return;
+    const active = ["pending", "running"].includes(turn.state);
+    const box = document.createElement("div");
+    box.id = "chat-turn-status";
+    box.className = "chat-turn-error";
+    box.innerHTML = active
+      ? `<p class="chat-pending">正在结合实验资料思考…</p>`
+      : `<p>回答失败：${esc(turn.error_message || turn.error_code || "请重试")}</p><button class="button" type="button" data-retry-turn="${esc(turn.id)}">重试本轮</button>`;
+    form.insertAdjacentElement("beforebegin", box);
+    if (active) scheduleChatPoll(conversationId, turn.id);
+  }
+
+  function scheduleChatPoll(conversationId, turnId) {
+    if (state.pollTimer || state.pollAttempts >= 120 || client.isPages || !client.state.user) return;
+    if (location.hash !== `#/chat/${conversationId}`) return;
+    const token = state.token;
+    state.pollAttempts += 1;
+    state.pollTimer = setTimeout(async () => {
+      state.pollTimer = 0;
+      if (token !== state.token || location.hash !== `#/chat/${conversationId}`) return;
+      try {
+        const data = await client.api(`/conversations/${encodeURIComponent(conversationId)}`);
+        if (token !== state.token || location.hash !== `#/chat/${conversationId}`) return;
+        const conversation = data.conversation || data;
+        const turns = data.turns || [];
+        const active = turns.some((turn) => ["pending", "running"].includes(turn.state));
+        const renderedCount = document.querySelectorAll("#chat-messages .chat-message").length;
+        if (!active || renderedCount !== (conversation.messages || []).length) {
+          const input = document.getElementById("chat-input");
+          const draft = input?.value || "";
+          drawChat(conversation, []);
+          const nextInput = document.getElementById("chat-input");
+          if (nextInput) nextInput.value = draft;
+        }
+        renderTurnStatus(turns, conversationId);
+        if (!active) stopChatPolling();
+      } catch (error) {
+        if (token !== state.token) return;
+        if (state.pollAttempts < 8) scheduleChatPoll(conversationId, turnId);
+        else showToast(`暂时无法刷新回答状态：${error.message}`);
+      }
+    }, 2000);
+  }
+
   async function renderChat(id) {
     if (!client.state.user) { app.innerHTML = `<div class="learning-page">${pageHead("CHAT", "学习对话")}${gate()}</div>`; return; }
     const token = ++state.token;
+    stopChatPolling();
     app.innerHTML = `<div class="learning-page chat-page"><div id="chat-root"><p class="learning-loading">正在恢复对话…</p></div></div>`;
     try {
       const data = await client.api(`/conversations/${encodeURIComponent(id)}`);
       if (token !== state.token) return;
       const conversation = data.conversation || data;
       const turns = data.turns || [];
-      const failedTurn = turns.find((turn) => ["failed", "pending", "running"].includes(turn.state));
-      drawChat(conversation, failedTurn ? [failedTurn] : []);
-      if (failedTurn?.state === "failed") {
-        const box = document.getElementById("chat-messages");
-        box?.insertAdjacentHTML("beforeend", `<div class="chat-turn-error"><p>回答失败：${esc(failedTurn.error_message || failedTurn.error_code || "请重试")}</p><button class="button" type="button" data-retry-turn="${esc(failedTurn.id)}">重试本轮</button></div>`);
-        box?.querySelector(`[data-retry-turn="${failedTurn.id}"]`)?.addEventListener("click", () => retryTurn(failedTurn.id, conversation.id));
-      }
+      drawChat(conversation, []);
+      renderTurnStatus(turns, conversation.id);
       if (client.state.pendingQuestion && !(conversation.messages || []).length) {
         const question = client.state.pendingQuestion;
         client.state.pendingQuestion = "";
@@ -384,7 +435,6 @@
         document.querySelector(".chat-head h1").textContent = updated.title;
       } catch (error) { showToast(error.message); }
     };
-    root.querySelectorAll("[data-retry-turn]").forEach((btn) => btn.addEventListener("click", () => retryTurn(btn.dataset.retryTurn, conversation.id)));
     scrollChat();
   }
 
@@ -415,8 +465,12 @@
 
   async function sendTurn(conversationId, text) {
     const question = String(text || "").trim();
-    if (!question) return;
+    if (!question || state.sending.has(conversationId)) return;
+    state.sending.add(conversationId);
+    const form = document.getElementById("chat-composer");
+    const submit = form?.querySelector("button[type=submit]");
     const input = document.getElementById("chat-input");
+    if (submit) submit.disabled = true;
     if (input) input.value = "";
     const box = document.getElementById("chat-messages");
     if (box) {
@@ -433,23 +487,49 @@
       const turn = data.turn || data;
       const fresh = await client.api(`/conversations/${conversationId}`);
       if (`#/chat/${conversationId}` !== location.hash) return;
-      drawChat(fresh.conversation || fresh, [turn]);
+      const conversation = fresh.conversation || fresh;
+      const turns = fresh.turns || [turn];
+      drawChat(conversation, []);
+      renderTurnStatus(turns, conversationId);
     } catch (error) {
       showToast(error.message);
       const fresh = await client.api(`/conversations/${conversationId}`).catch(() => null);
-      if (fresh && `#/chat/${conversationId}` === location.hash) drawChat(fresh.conversation || fresh, []);
+      if (fresh && `#/chat/${conversationId}` === location.hash) {
+        const conversation = fresh.conversation || fresh;
+        drawChat(conversation, []);
+        renderTurnStatus(fresh.turns || [], conversationId);
+      }
+    } finally {
+      state.sending.delete(conversationId);
+      if (`#/chat/${conversationId}` === location.hash) {
+        const currentForm = document.getElementById("chat-composer");
+        const currentSubmit = currentForm?.querySelector("button[type=submit]");
+        if (currentSubmit) currentSubmit.disabled = false;
+      }
     }
   }
 
-  async function retryTurn(turnId, conversationId) {
+  async function retryTurn(turnId, conversationId, button) {
+    if (button?.disabled) return;
+    if (button) button.disabled = true;
     try {
       await client.api(`/turns/${turnId}/retry`, { method: "POST", body: "{}" });
       const fresh = await client.api(`/conversations/${conversationId}`);
-      if (`#/chat/${conversationId}` === location.hash) drawChat(fresh.conversation || fresh, []);
-    } catch (error) { showToast(error.message); }
+      if (`#/chat/${conversationId}` === location.hash) {
+        const conversation = fresh.conversation || fresh;
+        const turns = fresh.turns || [];
+        drawChat(conversation, []);
+        renderTurnStatus(turns, conversationId);
+      }
+    } catch (error) {
+      showToast(error.message);
+      if (button) button.disabled = false;
+    }
   }
 
   async function render(route) {
+    stopChatPolling();
+    state.token += 1;
     if (route.name === "login") return renderLogin(route);
     if (route.name === "learn/papers" && route.id) return renderPaperDetail(route.id);
     if (route.name === "chat") return renderChat(route.id);
@@ -497,6 +577,12 @@
       } catch (error) { showToast(error.message); }
       return;
     }
+    const retry = event.target.closest("[data-retry-turn]");
+    if (retry) {
+      const conversationId = location.hash.match(/^#\/chat\/([^?]+)/)?.[1];
+      if (conversationId) await retryTurn(retry.dataset.retryTurn, decodeURIComponent(conversationId), retry);
+      return;
+    }
     const download = event.target.closest("[data-download-paper]");
     if (download) {
       downloadPaper(download.dataset.downloadPaper, download.dataset.variant, download);
@@ -533,9 +619,33 @@
     }
   });
 
+  let previousUserId = client.state.user?.id ?? null;
+  function currentLearningRoute() {
+    const raw = location.hash.replace(/^#\/?/, "").split("?")[0];
+    const segments = raw.split("/");
+    if (segments[0] === "chat" && segments[1]) return { name: "chat", id: decodeURIComponent(segments[1]) };
+    if (segments[0] === "learn") {
+      const name = segments[1] ? `learn/${segments[1]}` : "learn";
+      return { name, id: segments[2] ? decodeURIComponent(segments.slice(2).join("/")) : "" };
+    }
+    if (segments[0] === "login") return { name: "login", next: "#/home" };
+    return null;
+  }
+
   client.subscribe((s) => {
     document.body.dataset.agentStatus = s.status;
     sessionNote();
+    const userId = s.user?.id ?? null;
+    if (userId === previousUserId) return;
+    if (previousUserId) client.state.pendingQuestion = "";
+    previousUserId = userId;
+    stopChatPolling();
+    state.token += 1;
+    state.conversations = [];
+    state.papers = [];
+    state.progress = [];
+    const route = currentLearningRoute();
+    if (route) render(route);
   });
   window.__vepLearning = { render, mountHome, startQuestion };
 })();

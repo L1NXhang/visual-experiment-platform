@@ -33,6 +33,10 @@ function fieldHTML(name, definition, value) {
   return `<label for="${id}">${esc(definition.label || name)} <small>${esc(definition.unit || '')}</small><input ${common} type="number" value="${esc(value)}" min="${esc(definition.min)}" max="${esc(definition.max)}" step="${esc(definition.step || 'any')}"></label>`;
 }
 
+function canonicalParams(params) {
+  return JSON.stringify(Object.fromEntries(Object.entries(params || {}).sort(([a], [b]) => a.localeCompare(b))));
+}
+
 function formatMeasurement(item) {
   if (item == null) return '—';
   const value = typeof item === 'object' ? item.value : item;
@@ -54,6 +58,7 @@ class LabPanelController {
     this.action = null;
     this.lastParams = null;
     this.token = 0;
+    this.busy = false;
     this.progressSent = new Set();
     this.root = document.createElement('section');
     this.root.id = 'vep-lab-panel';
@@ -79,6 +84,7 @@ class LabPanelController {
     this.run = null;
     this.action = null;
     this.lastParams = null;
+    this.busy = false;
     this.token += 1;
     if (!capability) { this.root.hidden = true; return; }
     this.root.hidden = false;
@@ -116,6 +122,7 @@ class LabPanelController {
     this.host?.detach({ cancel: true });
     this.host = null;
     this.capability = null;
+    this.busy = false;
     this.root.hidden = true;
     this.root.classList.remove('is-open');
   }
@@ -127,7 +134,10 @@ class LabPanelController {
   }
 
   paramsFromForm() {
-    const params = {};
+    // The server stores the complete normalized object, including advanced
+    // and hidden defaults.  Start from those same defaults so an Agent
+    // proposal can be replayed without dropping seed/n/readMode fields.
+    const params = this.defaultParams();
     for (const input of this.root.querySelectorAll('[data-lab-param]')) {
       const name = input.dataset.labParam;
       const definition = this.capability.parameters[name];
@@ -176,16 +186,25 @@ class LabPanelController {
   async ensureAction(params) {
     const client = this.client();
     if (!client?.state.user) return null;
-    if (this.action && JSON.stringify(this.action.params) === JSON.stringify(params)
-        && ['proposed', 'confirmed'].includes(this.action.state)) return this.action;
-    const proposal = await client.api('/lab/actions', {
-      method: 'POST', body: JSON.stringify({
-        experiment_id: this.experimentId, variant_id: this.variantId,
-        params, expected_revision: this.host.revision,
-        action_type: 'configure_and_run', client_request_id: client.requestId('lab-action'),
-      }),
-    });
-    const action = proposal.action || proposal;
+    const reusable = this.action && canonicalParams(this.action.params) === canonicalParams(params)
+        && this.action.state === 'proposed' ? this.action : null;
+    // A confirmed action is consumed by exactly one run.  Never reuse it for
+    // a second click (or after a failed save); create a fresh proposal below.
+    let action = reusable;
+    if (!action) {
+      const proposal = await client.api('/lab/actions', {
+        method: 'POST', body: JSON.stringify({
+          experiment_id: this.experimentId, variant_id: this.variantId,
+          params, expected_revision: this.host.revision,
+          action_type: 'configure_and_run', client_request_id: client.requestId('lab-action'),
+          conversation_id: this.action?.conversation_id || undefined,
+          turn_id: this.action?.turn_id || undefined,
+        }),
+      });
+      action = proposal.action || proposal;
+    }
+    // Clicking "应用并运行" is the separate student confirmation, including
+    // for a proposal created by Agent in the conversation view.
     const confirmed = await client.api(`/lab/actions/${action.id}/confirm`, {
       method: 'POST', body: JSON.stringify({ confirmed: true, expected_revision: this.host.revision }),
     });
@@ -194,11 +213,16 @@ class LabPanelController {
   }
 
   async applyAndRun() {
+    if (this.busy) return;
     if (!this.host?.ready) { this.showError('实验桥尚未就绪'); return; }
+    this.busy = true;
     const button = this.root.querySelector('[data-lab-run]');
-    button.disabled = true;
+    if (button) button.disabled = true;
     this.showError('');
     const token = this.token;
+    const expectedUserId = this.client()?.state.user?.id ?? null;
+    const sameSession = () => token === this.token
+      && (this.client()?.state.user?.id ?? null) === expectedUserId;
     try {
       const params = this.paramsFromForm();
       this.lastParams = params;
@@ -208,9 +232,12 @@ class LabPanelController {
         if (this.client()?.state.user) throw error;
         return null;
       });
+      if (!sameSession()) throw Object.assign(new Error('账号或实验已切换，请重新运行'), { code: 'SESSION_CHANGED' });
       const configured = await this.host.configure(this.host.revision, params, { timeoutMs: 15000 });
+      if (!sameSession()) throw Object.assign(new Error('账号或实验已切换，请重新运行'), { code: 'SESSION_CHANGED' });
       const revision = configured.revision ?? this.host.revision;
       const result = await this.host.run(revision, { timeoutMs: 20000 });
+      if (!sameSession()) throw Object.assign(new Error('账号或实验已切换，请重新运行'), { code: 'SESSION_CHANGED' });
       const runId = result.runId || result.result?.runId || this.host.activeRunId || `local-${Date.now()}`;
       let measurementPayload = {};
       try {
@@ -225,10 +252,11 @@ class LabPanelController {
         || result.measurements || payload.measurements || result.values || payload.values || {};
       this.run = { runId, revision, params, measurements, result: payload };
       this.renderReadings();
-      await this.saveReceipt();
+      await this.saveReceipt({ expectedUserId, token });
     } catch (error) {
       if (token === this.token) this.showError(error.message || '运行失败，请重试');
     } finally {
+      this.busy = false;
       if (token === this.token && button) { button.disabled = false; button.textContent = '再次运行'; }
     }
   }
@@ -260,20 +288,27 @@ class LabPanelController {
     box.innerHTML = `<h3>本次读数 <small>${esc(this.run.runId)}</small></h3><div>${this.readingEntries().map(([label, item, unit]) => `<p><span>${esc(label)}</span><b>${esc(formatMeasurement(item))}</b><em>${esc(unit)}</em></p>`).join('')}</div><p class="vep-lab-saved">${this.client()?.state.user ? '正在保存运行回执…' : '游客运行仅保留在当前页面，登录后可保存学习记录。'}</p>`;
   }
 
-  async saveReceipt() {
+  async saveReceipt({ expectedUserId = null, token = this.token } = {}) {
     const client = this.client();
     if (!client?.state.user || !this.run) return;
+    if ((client.state.user.id ?? null) !== expectedUserId || token !== this.token) return;
     const { runId, revision, params, measurements, result } = this.run;
+    const action = this.action;
     try {
       await client.api('/lab/runs', {
         method: 'POST', body: JSON.stringify({
-          run_id: runId, action_id: this.action?.id || null,
+          run_id: runId, action_id: action?.id || null,
           experiment_id: this.experimentId, variant_id: this.variantId,
-          session_id: this.host.sessionId, request_id: runId,
+          session_id: this.host?.sessionId || null, request_id: runId,
+          conversation_id: action?.conversation_id || null,
+          turn_id: action?.turn_id || null,
           revision, params, result, measurements,
           provenance: 'client_simulation', status: 'succeeded',
         }),
       });
+      // A logout/login may complete while the run POST is in flight.  Never
+      // send the old run's progress event with the new account's cookie.
+      if (token !== this.token || (client.state.user?.id ?? null) !== expectedUserId) return;
       const eventId = `run-${runId}`.replace(/[^A-Za-z0-9_.:-]/g, '-').slice(0, 100);
       if (!this.progressSent.has(eventId)) {
         await client.api('/progress/events', { method: 'POST', body: JSON.stringify({

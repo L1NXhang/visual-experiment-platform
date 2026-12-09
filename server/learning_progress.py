@@ -49,6 +49,9 @@ def validate_event(data: dict[str, Any]) -> dict[str, Any]:
     payload = data.get("payload") or {}
     if not isinstance(payload, dict):
         raise ProgressError(400, "INVALID_PAYLOAD", "payload 必须是对象")
+    run_id = payload.get("run_id")
+    if run_id is not None and (not isinstance(run_id, str) or len(run_id) > 128):
+        raise ProgressError(400, "INVALID_RUN_EVIDENCE", "payload.run_id 无效")
     encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     if len(encoded) > 12000:
         raise ProgressError(413, "PAYLOAD_TOO_LARGE", "进度证据过大")
@@ -81,6 +84,19 @@ def record_event(database, user_id: int, data: dict[str, Any]) -> tuple[dict[str
     event = validate_event(data)
     created_at = now()
     with database.connect() as c:
+        if event["kind"] == "run_succeeded" and event["payload_json"]:
+            try:
+                evidence = json.loads(event["payload_json"])
+            except json.JSONDecodeError:
+                evidence = {}
+            run_id = evidence.get("run_id") if isinstance(evidence, dict) else None
+            if run_id:
+                owned = c.execute(
+                    "SELECT 1 FROM experiment_runs WHERE id=? AND user_id=?",
+                    (run_id, user_id),
+                ).fetchone()
+                if owned is None:
+                    raise ProgressError(404, "RUN_NOT_FOUND", "运行证据不存在或不属于当前账号")
         replay = c.execute(
             "SELECT * FROM progress_events WHERE user_id=? AND client_event_id=?",
             (user_id, event["client_event_id"]),
@@ -140,23 +156,28 @@ def record_event(database, user_id: int, data: dict[str, Any]) -> tuple[dict[str
                 event["kind"], created_at, completion_source, evidence_id, created_at,
             ),
         )
-        # Legacy aggregate remains readable by old clients.  Never downgrade a
-        # completed row through the old visited/in_progress path.
-        legacy_status = "completed" if status == "completed" else (
-            "in_progress" if status == "run_succeeded" else "visited"
-        )
-        legacy_progress = 100.0 if status == "completed" else (50.0 if run_count else 10.0)
-        c.execute(
-            """INSERT INTO progress(user_id,experiment_id,status,progress,updated_at)
-               VALUES(?,?,?,?,?)
-               ON CONFLICT(user_id,experiment_id) DO UPDATE SET
-                 status=CASE WHEN progress.status='completed' AND excluded.status!='completed'
-                             THEN 'completed' ELSE excluded.status END,
-                 progress=CASE WHEN progress.status='completed' AND excluded.status!='completed'
-                               THEN 100.0 ELSE excluded.progress END,
-                 updated_at=excluded.updated_at""",
-            (user_id, event["experiment_id"], legacy_status, legacy_progress, created_at),
-        )
+        # Keep the legacy parent aggregate for parent-level events only.
+        # Variant events have their own row and must not create a duplicate
+        # parent entry in the new learning center.  Existing legacy rows are
+        # still merged separately by list_states.
+        if not event["variant_id"]:
+            legacy_status = "completed" if status == "completed" else (
+                "in_progress" if status == "run_succeeded" else "visited"
+            )
+            legacy_progress = 100.0 if status == "completed" else (50.0 if run_count else 10.0)
+            c.execute(
+                """INSERT INTO progress(user_id,experiment_id,status,progress,updated_at)
+                   VALUES(?,?,?,?,?)
+                   ON CONFLICT(user_id,experiment_id) DO UPDATE SET
+                     status=CASE WHEN ?=0 AND progress.status='completed' AND excluded.status!='completed'
+                                 THEN 'completed' ELSE excluded.status END,
+                     progress=CASE WHEN ?=0 AND progress.status='completed' AND excluded.status!='completed'
+                                   THEN 100.0 ELSE excluded.progress END,
+                     updated_at=excluded.updated_at""",
+                (user_id, event["experiment_id"], legacy_status, legacy_progress, created_at,
+                 1 if event["kind"] == "completion_reset" else 0,
+                 1 if event["kind"] == "completion_reset" else 0),
+            )
         row = c.execute(
             "SELECT * FROM progress_states WHERE user_id=? AND experiment_id=? AND variant_id=?",
             (user_id, event["experiment_id"], event["variant_id"]),
@@ -171,7 +192,31 @@ def list_states(database, user_id: int) -> list[dict[str, Any]]:
                ORDER BY updated_at DESC, experiment_id, variant_id""",
             (user_id,),
         ).fetchall()
-    return [_public(row) for row in rows]
+        # Merge legacy rows per experiment/variant rather than an all-or-
+        # nothing fallback.  A new M6 state must not hide another old experiment.
+        legacy_rows = c.execute(
+            """SELECT experiment_id,status,progress,updated_at FROM progress
+               WHERE user_id=? ORDER BY updated_at DESC, experiment_id ASC""",
+            (user_id,),
+        ).fetchall()
+    items = [_public(row) for row in rows]
+    seen = {(item["experiment_id"], item["variant_id"]) for item in items}
+    for row in legacy_rows:
+        key = (row["experiment_id"], "")
+        if key in seen:
+            continue
+        status = row["status"]
+        items.append({
+            "experiment_id": row["experiment_id"], "variant_id": "",
+            "status": status,
+            "progress": row["progress"],
+            "run_count": 0, "last_event_kind": "legacy_" + status,
+            "last_event_at": row["updated_at"], "completion_source": "legacy",
+            "evidence_id": "", "updated_at": row["updated_at"],
+        })
+        seen.add(key)
+    items.sort(key=lambda item: (item["updated_at"] or "", item["experiment_id"], item["variant_id"]), reverse=True)
+    return items
 
 
 def merge_events(database, user_id: int, events: list[dict[str, Any]]) -> dict[str, Any]:

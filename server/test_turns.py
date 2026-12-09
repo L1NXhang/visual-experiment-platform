@@ -105,6 +105,57 @@ class TurnStoreTest(unittest.TestCase):
             self.submit(request_id="request-0002")
         self.assertEqual(ctx.exception.code, "TURN_IN_PROGRESS")
 
+    def test_interrupted_turns_become_retryable_and_block_until_recovered(self):
+        with self.db.connect() as c:
+            c.execute(
+                """INSERT INTO agent_turns(id,conversation_id,client_request_id,request_fingerprint,
+                       state,attempts,created_at,updated_at)
+                   VALUES('interrupted',10,'interrupted-request','x','running',1,'now','now')"""
+            )
+        with self.assertRaises(turns.TurnError) as ctx:
+            self.submit(request_id="request-after-crash")
+        self.assertEqual(ctx.exception.code, "TURN_IN_PROGRESS")
+
+        self.assertEqual(turns.recover_interrupted_turns(self.db), 1)
+        recovered = turns.get_turn(self.db, 1, "interrupted")
+        self.assertEqual(recovered["state"], "timeout")
+        self.assertEqual(recovered["error_code"], "TURN_INTERRUPTED")
+        retried = turns.retry_turn(
+            self.db, 1, "interrupted",
+            lambda *_args: {"answer": "恢复后的回答", "sources": []},
+        )
+        self.assertEqual(retried["state"], "completed")
+        self.assertEqual(retried["attempts"], 2)
+        # Recovery is intentionally only a process-start action.  A second
+        # call must not fail completed turns or create duplicate messages.
+        self.assertEqual(turns.recover_interrupted_turns(self.db), 0)
+
+    def test_concurrent_retry_claims_turn_once(self):
+        turn, _ = turns.submit_turn(
+            self.db, 1, 10,
+            {"message": "失败后重试", "client_request_id": "concurrent-retry-1"},
+            lambda *_args: (_ for _ in ()).throw(RuntimeError("offline")),
+        )
+        import concurrent.futures
+        calls = []
+
+        def answer(*_args):
+            calls.append(1)
+            return {"answer": "只执行一次", "sources": []}
+
+        def retry():
+            try:
+                result = turns.retry_turn(self.db, 1, turn["id"], answer)
+                return result["state"]
+            except turns.TurnError as error:
+                return error.code
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(lambda _: retry(), (1, 2)))
+        self.assertEqual(outcomes.count("completed"), 1, outcomes)
+        self.assertEqual(outcomes.count("TURN_NOT_RETRYABLE"), 1, outcomes)
+        self.assertEqual(len(calls), 1)
+
     def test_legacy_import_is_repeatable_and_preserves_sources(self):
         old = [
             {"role": "user", "content": "旧问题"},
