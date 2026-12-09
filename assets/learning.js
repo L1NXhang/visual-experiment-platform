@@ -1,0 +1,391 @@
+/* Learning home, chat, login and my-learning views. Uses VEPAgentClient. */
+(() => {
+  "use strict";
+  const client = window.VEPAgentClient;
+  if (!client) return;
+  const app = document.getElementById("app");
+  const esc = (v) => String(v ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
+  const state = { route: null, token: 0, conversations: [], nextCursor: "", query: "", papers: [], progress: [] };
+  const statusLabel = {
+    visited: "已浏览", run_succeeded: "已运行", completed: "已完成",
+    completion_reset: "继续探索", failed: "回答失败", pending: "等待回答", running: "正在回答",
+  };
+
+  function sessionNote() {
+    const el = document.getElementById("learning-session-note");
+    if (!el) return;
+    const s = client.state;
+    el.textContent = s.status === "offline" ? "学习服务暂未连接；实验库仍可正常使用"
+      : s.status === "ready" ? `已登录：${s.user.username}，学习记录会自动保存`
+      : "登录后保存对话、试卷与实验进度";
+  }
+
+  function mountHome() {
+    sessionNote();
+    const input = document.getElementById("learning-question");
+    if (input && client.state.draft) {
+      input.value = client.state.draft;
+      const note = document.createElement("p");
+      note.className = "draft-restore";
+      note.innerHTML = `已恢复登录前未发送的问题。<button type="button" id="draft-send">发送</button><button type="button" id="draft-discard">丢弃</button>`;
+      input.closest(".learning-hero-copy")?.appendChild(note);
+      note.querySelector("#draft-send").addEventListener("click", () => startQuestion(input.value));
+      note.querySelector("#draft-discard").addEventListener("click", () => {
+        client.state.draft = ""; note.remove();
+      });
+    }
+    document.getElementById("draft-send")?.addEventListener("click", () => startQuestion(input.value));
+  }
+
+  async function startQuestion(text) {
+    const question = String(text || "").trim();
+    if (!question || state.creatingConversation) return;
+    if (!client.state.user) {
+      client.rememberDraft(question, location.hash);
+      client.requireLogin("#/home");
+      return;
+    }
+    state.creatingConversation = true;
+    try {
+      const data = await client.api("/conversations", {
+        method: "POST", body: JSON.stringify({ title: question.slice(0, 60), messages: [] }),
+      });
+      const id = data.conversation?.id || data.id;
+      client.state.pendingQuestion = question;
+      client.state.draft = "";
+      location.hash = `#/chat/${id}`;
+    } catch (error) {
+      showToast(error.message);
+    } finally {
+      state.creatingConversation = false;
+    }
+  }
+
+  function showToast(message) {
+    let el = document.getElementById("learning-toast");
+    if (!el) {
+      el = document.createElement("div"); el.id = "learning-toast"; el.className = "learning-toast";
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.classList.add("show");
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => el.classList.remove("show"), 3600);
+  }
+
+  function pageHead(eyebrow, title, description = "") {
+    return `<header class="learning-page-head"><p class="eyebrow">${esc(eyebrow)}</p><h1>${esc(title)}</h1>${description ? `<p>${esc(description)}</p>` : ""}</header>`;
+  }
+
+  function empty(title, text, action = "") {
+    return `<div class="learning-empty"><span>∅</span><h2>${esc(title)}</h2><p>${esc(text)}</p>${action}</div>`;
+  }
+
+  function gate(title = "登录后继续", text = "对话、试卷与实验进度会保存在你的账号中。") {
+    if (client.isPages) return empty("静态演示版", "云端学习功能仅在服务器版本提供；全部实验仍可直接打开。", '<a class="button" href="#/physics/general">浏览实验</a>');
+    return `<div class="learning-gate"><span>✦</span><h2>${esc(title)}</h2><p>${esc(text)}</p><a class="button button-primary" href="#/login?next=${encodeURIComponent(location.hash)}">登录 / 注册</a></div>`;
+  }
+
+  function paperTitle(paper) { return paper.title || paper.payload?.title || "实验练习"; }
+  function paperQuestions(paper) { return paper.questions || paper.payload?.questions || []; }
+
+  async function renderLogin(route) {
+    if (client.state.user) {
+      const next = route.next && route.next.startsWith("#/") ? route.next : "#/learn";
+      location.replace(next);
+      return;
+    }
+    app.innerHTML = `<div class="learning-page login-page">
+      ${pageHead("ACCOUNT / 学习账号", "登录或注册", "登录后回到刚才的学习位置；未发送草稿只保留在当前页面内存中。")}
+      <form class="learning-auth-form" id="learning-auth-form" data-mode="login">
+        <div class="learning-auth-tabs"><button type="button" data-mode="login" class="is-on">登录</button><button type="button" data-mode="register">注册</button></div>
+        <label>用户名<input name="username" required minlength="3" maxlength="32" autocomplete="username" placeholder="3–32 位字母、数字、下划线或中文"></label>
+        <label>密码<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="current-password" placeholder="至少 8 位"></label>
+        <p class="form-error" id="login-error" role="alert"></p>
+        <button class="button button-primary" type="submit" id="login-submit">登录</button>
+        <small>密码经 PBKDF2 加盐哈希保存，会话使用 HttpOnly Cookie。</small>
+      </form>
+      <p class="login-back"><a href="${esc(route.next || "#/home")}">← 返回刚才的页面</a></p>
+    </div>`;
+    const form = document.getElementById("learning-auth-form");
+    form.querySelectorAll("[data-mode]").forEach((btn) => btn.addEventListener("click", () => {
+      form.dataset.mode = btn.dataset.mode;
+      form.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("is-on", b === btn));
+      document.getElementById("login-submit").textContent = btn.dataset.mode === "register" ? "注册并登录" : "登录";
+      form.password.autocomplete = btn.dataset.mode === "register" ? "new-password" : "current-password";
+    }));
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("login-submit");
+      button.disabled = true;
+      document.getElementById("login-error").textContent = "";
+      try {
+        const data = new FormData(form);
+        await client.login(form.dataset.mode, String(data.get("username")), String(data.get("password")));
+        const next = route.next && route.next.startsWith("#/") ? route.next : (client.state.draftNext || "#/home");
+        client.state.draftNext = next;
+        location.replace(next);
+      } catch (error) {
+        document.getElementById("login-error").textContent = error.message;
+      } finally { button.disabled = false; }
+    });
+  }
+
+  async function renderLearn(route) {
+    if (!client.state.user) { app.innerHTML = `<div class="learning-page">${pageHead("MY LEARNING", "我的学习")}${gate()}</div>`; return; }
+    const name = route.name;
+    app.innerHTML = `<div class="learning-page">${pageHead("MY LEARNING / 我的学习", name === "learn" ? "继续你的学习" : name === "learn/conversations" ? "对话记录" : name === "learn/papers" ? "我的试卷" : "实验探索")}<nav class="learning-tabs"><a href="#/learn" class="${name === "learn" ? "is-on" : ""}">总览</a><a href="#/learn/conversations" class="${name === "learn/conversations" ? "is-on" : ""}">对话</a><a href="#/learn/papers" class="${name === "learn/papers" ? "is-on" : ""}">试卷</a><a href="#/learn/progress" class="${name === "learn/progress" ? "is-on" : ""}">实验进度</a></nav><div id="learning-content"><p class="learning-loading">正在读取学习记录…</p></div></div>`;
+    const target = document.getElementById("learning-content");
+    try {
+      if (name === "learn") return renderOverview(target);
+      if (name === "learn/conversations") return renderConversations(target);
+      if (name === "learn/papers") return renderPapers(target);
+      if (name === "learn/progress") return renderProgress(target);
+    } catch (error) {
+      target.innerHTML = empty("读取失败", error.message, '<button class="button" type="button" onclick="location.reload()">重试</button>');
+    }
+  }
+
+  async function renderOverview(target) {
+    const [conv, papers, progress] = await Promise.all([
+      client.api("/conversations?limit=5"), client.api("/papers"), client.api("/progress"),
+    ]);
+    const conversations = conv.conversations || [];
+    const paperList = papers.papers || [];
+    const items = progress.progress || [];
+    target.innerHTML = `<div class="learn-stats"><a href="#/learn/conversations"><b>${conversations.length}</b><span>最近对话</span></a><a href="#/learn/papers"><b>${paperList.length}</b><span>保存试卷</span></a><a href="#/learn/progress"><b>${items.filter((p) => p.status === "completed").length}</b><span>已完成实验</span></a></div>
+      <div class="learn-overview-grid"><section class="learn-panel"><header><h2>接着问</h2><a href="#/learn/conversations">全部 →</a></header>${conversations.length ? conversations.map(conversationRow).join("") : empty("还没有对话", "从首页的一个问题开始。", '<a class="button" href="#/home">去提问</a>')}</section>
+      <section class="learn-panel"><header><h2>最近试卷</h2><a href="#/learn/papers">全部 →</a></header>${paperList.length ? paperList.slice(0, 4).map(paperRow).join("") : empty("还没有试卷", "AI 练习与后续题库卷会保存在这里。")}</section>
+      <section class="learn-panel"><header><h2>继续实验</h2><a href="#/learn/progress">全部 →</a></header>${items.length ? items.slice(0, 5).map(progressRow).join("") : empty("还没有探索记录", "打开一个实验后会记录浏览与运行状态。", '<a class="button" href="#/physics/general">选实验</a>')}</section></div>`;
+  }
+
+  function conversationRow(item) {
+    return `<div class="learn-row"><a class="learn-row-main" href="#/chat/${item.id}"><strong>${esc(item.title || "新对话")}</strong><small>${esc(item.last_question || "暂无消息")}</small></a><span>${esc((item.updated_at || "").replace("T", " ").slice(0, 16))}</span><button type="button" data-delete-conversation="${item.id}" aria-label="删除对话">×</button></div>`;
+  }
+  function paperRow(item) {
+    const qs = paperQuestions(item);
+    return `<a class="learn-row" href="#/learn/papers/${item.id}"><span class="learn-row-main"><strong>${esc(paperTitle(item))}</strong><small>${qs.length} 题 · ${esc(item.payload?.mode === "question_bank" ? "题库卷" : "AI 练习")}</small></span><span>${esc((item.created_at || "").slice(0, 10))}</span><b>→</b></a>`;
+  }
+  function progressRow(item) {
+    const title = client.experimentTitle(item.experiment_id) + (item.variant_id ? ` · ${item.variant_id}` : "");
+    const exp = client.experimentById(item.experiment_id);
+    const href = exp ? `#/experiment/${encodeURIComponent(item.experiment_id)}${item.variant_id ? `?exp=${encodeURIComponent(item.variant_id)}` : ""}` : "#/learn/progress";
+    return `<div class="learn-row"><a class="learn-row-main" href="${esc(href)}"><strong>${esc(title)}</strong><small>${esc(statusLabel[item.status] || item.status)}${item.run_count ? ` · ${item.run_count} 次运行` : ""} · ${esc(item.completion_source === "legacy" ? "历史标记" : item.completion_source === "manual" ? "手动完成" : "浏览/运行记录")}</small></a><span class="status-pill">${esc(statusLabel[item.status] || item.status)}</span>${item.status === "completed" ? `<button type="button" data-progress-reset="${esc(item.experiment_id)}" data-variant="${esc(item.variant_id)}">撤销完成</button>` : `<button type="button" data-progress-complete="${esc(item.experiment_id)}" data-variant="${esc(item.variant_id)}">标记完成</button>`}</div>`;
+  }
+
+  async function renderConversations(target, append = false) {
+    if (!append) { state.conversations = []; state.nextCursor = ""; }
+    const params = new URLSearchParams({ limit: "20" });
+    if (state.query) params.set("q", state.query);
+    if (state.nextCursor) params.set("cursor", state.nextCursor);
+    const data = await client.api(`/conversations?${params}`);
+    state.conversations = append ? [...state.conversations, ...data.conversations] : data.conversations;
+    state.nextCursor = data.next_cursor || "";
+    target.innerHTML = `<div class="learn-toolbar"><input id="conversation-search" type="search" value="${esc(state.query)}" placeholder="搜索标题或对话内容"><button class="button" id="conversation-search-btn">搜索</button></div><div class="learn-list">${state.conversations.length ? state.conversations.map(conversationRow).join("") : empty("没有找到对话", "换个关键词，或从首页开始新问题。")}</div>${state.nextCursor ? '<button class="button learn-more" id="conversation-more">加载更多</button>' : ""}`;
+    const search = () => { state.query = document.getElementById("conversation-search").value.trim(); renderConversations(target).catch((e) => showToast(e.message)); };
+    document.getElementById("conversation-search-btn").onclick = search;
+    document.getElementById("conversation-search").onkeydown = (e) => { if (e.key === "Enter") search(); };
+    const more = document.getElementById("conversation-more");
+    if (more) more.onclick = () => renderConversations(target, true).catch((e) => showToast(e.message));
+  }
+
+  async function renderPapers(target) {
+    const data = await client.api("/papers");
+    state.papers = data.papers || [];
+    target.innerHTML = `<div class="learn-list">${state.papers.length ? state.papers.map(paperRow).join("") : empty("还没有保存的试卷", "可先使用实验助手生成 AI 练习；题库组卷将在下一阶段开放。")}</div>`;
+  }
+
+  async function renderProgress(target) {
+    const data = await client.api("/progress");
+    state.progress = data.progress || [];
+    target.innerHTML = `<div class="learn-list">${state.progress.length ? state.progress.map(progressRow).join("") : empty("还没有实验记录", "打开实验后会自动记录浏览；试点实验还可记录运行结果。", '<a class="button" href="#/physics/general">去探索</a>')}</div>`;
+  }
+
+  async function renderPaperDetail(id) {
+    if (!client.state.user) { app.innerHTML = `<div class="learning-page">${pageHead("PAPER", "试卷详情")}${gate()}</div>`; return; }
+    app.innerHTML = `<div class="learning-page"><p class="learning-loading">正在读取试卷…</p></div>`;
+    try {
+      const data = await client.api(`/papers/${encodeURIComponent(id)}`);
+      const paper = data.paper || data;
+      const qs = paperQuestions(paper);
+      const payload = paper.payload || {};
+      app.innerHTML = `<div class="learning-page paper-detail">
+        <a class="back-link" href="#/learn/papers">← 返回试卷夹</a>
+        ${pageHead(paper.payload?.mode === "question_bank" ? "QUESTION BANK PAPER" : "AI PRACTICE", paperTitle(paper), `${qs.length} 题 · ${(paper.created_at || "").slice(0, 10)} · ${payload.mode === "question_bank" ? "题库快照" : "AI 生成，请结合教材核对"}`)}
+        <div class="paper-detail-actions"><span>Word 学生卷/教师卷将在题库与导出阶段提供。</span>${payload.conversation_id ? `<a class="button" href="#/chat/${payload.conversation_id}">返回原对话</a>` : ""}</div>
+        <article class="paper-preview">${qs.map((q, i) => `<section><h2>${i + 1}. ${esc(q.stem)}</h2>${q.options?.length ? `<ol type="A">${q.options.map((o) => `<li>${esc(typeof o === "string" ? o : o.text || o.content || "")}</li>`).join("")}</ol>` : ""}<details><summary>答案与解析</summary><p><b>答案：</b>${esc(Array.isArray(q.answer) ? q.answer.join("；") : q.answer)}</p>${q.explanation ? `<p>${esc(q.explanation)}</p>` : ""}</details></section>`).join("")}</article>
+      </div>`;
+    } catch (error) {
+      app.innerHTML = `<div class="learning-page">${pageHead("PAPER", "试卷不可用")}${empty("无法打开试卷", error.message, '<a class="button" href="#/learn/papers">返回试卷夹</a>')}</div>`;
+    }
+  }
+
+  async function renderChat(id) {
+    if (!client.state.user) { app.innerHTML = `<div class="learning-page">${pageHead("CHAT", "学习对话")}${gate()}</div>`; return; }
+    const token = ++state.token;
+    app.innerHTML = `<div class="learning-page chat-page"><div id="chat-root"><p class="learning-loading">正在恢复对话…</p></div></div>`;
+    try {
+      const data = await client.api(`/conversations/${encodeURIComponent(id)}`);
+      if (token !== state.token) return;
+      const conversation = data.conversation || data;
+      const turns = data.turns || [];
+      const failedTurn = turns.find((turn) => ["failed", "pending", "running"].includes(turn.state));
+      drawChat(conversation, failedTurn ? [failedTurn] : []);
+      if (failedTurn?.state === "failed") {
+        const box = document.getElementById("chat-messages");
+        box?.insertAdjacentHTML("beforeend", `<div class="chat-turn-error"><p>回答失败：${esc(failedTurn.error_message || failedTurn.error_code || "请重试")}</p><button class="button" type="button" data-retry-turn="${esc(failedTurn.id)}">重试本轮</button></div>`);
+        box?.querySelector(`[data-retry-turn="${failedTurn.id}"]`)?.addEventListener("click", () => retryTurn(failedTurn.id, conversation.id));
+      }
+      if (client.state.pendingQuestion && !(conversation.messages || []).length) {
+        const question = client.state.pendingQuestion;
+        client.state.pendingQuestion = "";
+        await sendTurn(conversation.id, question);
+      }
+    } catch (error) {
+      document.getElementById("chat-root").innerHTML = empty("无法打开对话", error.message, '<a class="button" href="#/learn/conversations">返回对话列表</a>');
+    }
+  }
+
+  function drawChat(conversation, turns) {
+    const root = document.getElementById("chat-root");
+    if (!root) return;
+    const messages = conversation.messages || [];
+    root.innerHTML = `<header class="chat-head"><a href="#/learn/conversations" aria-label="返回对话列表">←</a><div><p>LEARNING DIALOGUE</p><h1>${esc(conversation.title || "新对话")}</h1></div><button type="button" class="button" id="chat-rename">重命名</button></header>
+      <div class="chat-messages" id="chat-messages">${messages.length ? messages.map(messageHTML).join("") : '<div class="chat-welcome"><h2>这个实验，你想弄懂什么？</h2><p>可以问原理、变量、误差或现象；回答会尽量附上来历。</p></div>'}</div>
+      <form class="chat-composer" id="chat-composer"><textarea id="chat-input" rows="2" maxlength="4000" placeholder="继续追问…（Enter 发送，Shift+Enter 换行）"></textarea><button class="button button-primary" type="submit">发送 ↗</button></form>`;
+    const form = document.getElementById("chat-composer");
+    const input = document.getElementById("chat-input");
+    form.addEventListener("submit", (e) => { e.preventDefault(); sendTurn(conversation.id, input.value); });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
+    });
+    document.getElementById("chat-rename").onclick = async () => {
+      const title = window.prompt("新的对话名称", conversation.title || "");
+      if (!title || !title.trim()) return;
+      try {
+        const data = await client.api(`/conversations/${conversation.id}`, { method: "PUT", body: JSON.stringify({ title: title.trim().slice(0, 200) }) });
+        const updated = data.conversation || data;
+        document.querySelector(".chat-head h1").textContent = updated.title;
+      } catch (error) { showToast(error.message); }
+    };
+    root.querySelectorAll("[data-retry-turn]").forEach((btn) => btn.addEventListener("click", () => retryTurn(btn.dataset.retryTurn, conversation.id)));
+    scrollChat();
+  }
+
+  function messageHTML(message) {
+    const role = message.role === "user" ? "user" : "assistant";
+    const sources = message.sources || [];
+    return `<article class="chat-message ${role}"><span>${role === "user" ? "我" : "AI"}</span><div><p>${esc(message.content).replaceAll("\n", "<br>")}</p>${sources.length ? `<details class="chat-sources"><summary>资料来源 · ${sources.length}</summary>${sources.map((s, i) => `<p><b>S${i + 1}</b> ${esc(s.title || s.id)}<small>${esc(s.source || "")}</small></p>`).join("")}</details>` : ""}</div></article>`;
+  }
+
+  function turnHTML(turn) {
+    let html = "";
+    if (turn.user_message) html += messageHTML(turn.user_message);
+    if (turn.assistant_message) html += messageHTML(turn.assistant_message);
+    if (["pending", "running"].includes(turn.state)) html += `<div class="chat-message assistant"><span>AI</span><div><p class="chat-pending">正在结合实验资料思考…</p></div></div>`;
+    if (turn.state === "failed") html += `<div class="chat-turn-error"><p>回答失败：${esc(turn.error_message || turn.error_code || "请重试")}</p><button class="button" type="button" data-retry-turn="${esc(turn.id)}">重试本轮</button></div>`;
+    return html;
+  }
+
+  function scrollChat() { const box = document.getElementById("chat-messages"); if (box) box.scrollTop = box.scrollHeight; }
+
+  async function sendTurn(conversationId, text) {
+    const question = String(text || "").trim();
+    if (!question) return;
+    const input = document.getElementById("chat-input");
+    if (input) input.value = "";
+    const box = document.getElementById("chat-messages");
+    if (box) {
+      if (box.querySelector(".chat-welcome")) box.innerHTML = "";
+      box.insertAdjacentHTML("beforeend", messageHTML({ role: "user", content: question }) + '<div class="chat-message assistant chat-pending-row"><span>AI</span><div><p class="chat-pending">正在结合实验资料思考…</p></div></div>');
+      scrollChat();
+    }
+    const expMatch = location.hash.match(/experiment_id=([^&]+)/);
+    try {
+      const data = await client.api(`/conversations/${conversationId}/turns`, {
+        method: "POST",
+        body: JSON.stringify({ message: question, client_request_id: client.requestId("turn") }),
+      });
+      const turn = data.turn || data;
+      const fresh = await client.api(`/conversations/${conversationId}`);
+      if (`#/chat/${conversationId}` !== location.hash) return;
+      drawChat(fresh.conversation || fresh, [turn]);
+    } catch (error) {
+      showToast(error.message);
+      const fresh = await client.api(`/conversations/${conversationId}`).catch(() => null);
+      if (fresh && `#/chat/${conversationId}` === location.hash) drawChat(fresh.conversation || fresh, []);
+    }
+  }
+
+  async function retryTurn(turnId, conversationId) {
+    try {
+      await client.api(`/turns/${turnId}/retry`, { method: "POST", body: "{}" });
+      const fresh = await client.api(`/conversations/${conversationId}`);
+      if (`#/chat/${conversationId}` === location.hash) drawChat(fresh.conversation || fresh, []);
+    } catch (error) { showToast(error.message); }
+  }
+
+  async function render(route) {
+    if (route.name === "login") return renderLogin(route);
+    if (route.name === "learn/papers" && route.id) return renderPaperDetail(route.id);
+    if (route.name === "chat") return renderChat(route.id);
+    return renderLearn(route);
+  }
+
+  // Global actions from learning lists/home.
+  app.addEventListener("submit", (event) => {
+    if (event.target.id === "learning-ask-form") {
+      event.preventDefault();
+      startQuestion(document.getElementById("learning-question").value);
+    }
+  });
+  app.addEventListener("click", async (event) => {
+    const action = event.target.closest("[data-learning-action]");
+    if (action) {
+      const input = document.getElementById("learning-question");
+      if (action.dataset.learningAction === "principle") {
+        input.value = "这个实验的核心原理、变量和误差来源是什么？";
+        input.focus();
+      } else if (action.dataset.learningAction === "paper") {
+        showToast("题库组卷将在 P2 开放；当前可先在实验页使用 AI 练习。");
+      }
+      return;
+    }
+    const del = event.target.closest("[data-delete-conversation]");
+    if (del && window.confirm("确定删除这段对话？此操作不可撤销。")) {
+      try {
+        await client.api(`/conversations/${del.dataset.deleteConversation}`, { method: "DELETE" });
+        const target = document.getElementById("learning-content");
+        if (target && location.hash === "#/learn/conversations") await renderConversations(target);
+        else del.closest(".learn-row")?.remove();
+      } catch (error) { showToast(error.message); }
+      return;
+    }
+    const complete = event.target.closest("[data-progress-complete],[data-progress-reset]");
+    if (complete) {
+      const reset = complete.hasAttribute("data-progress-reset");
+      try {
+        await client.api("/progress/events", { method: "POST", body: JSON.stringify({
+          client_event_id: client.requestId(reset ? "reset" : "complete"),
+          experiment_id: complete.dataset.progressComplete || complete.dataset.progressReset,
+          variant_id: complete.dataset.variant || "",
+          kind: reset ? "completion_reset" : "completion_confirmed",
+          evidence_id: "manual",
+        }) });
+        if (location.hash === "#/learn/progress") {
+          const target = document.getElementById("learning-content");
+          await renderProgress(target);
+        } else {
+          showToast(reset ? "已撤销完成，浏览和运行记录仍保留" : "已标记完成");
+        }
+      } catch (error) { showToast(error.message); }
+    }
+  });
+
+  client.subscribe((s) => {
+    document.body.dataset.agentStatus = s.status;
+    sessionNote();
+  });
+  window.__vepLearning = { render, mountHome, startQuestion };
+})();

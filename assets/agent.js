@@ -4,9 +4,11 @@
 
   const root = document.getElementById("agent-root");
   if (!root) return;
-  const isPages = /github\.io$/i.test(location.hostname);
+  const shared = window.VEPAgentClient;
+  const isPages = shared?.isPages || /github\.io$/i.test(location.hostname);
   const state = {
-    user: null,
+    get user() { return shared?.state.user || null; },
+    set user(value) { if (shared) shared.state.user = value; },
     configured: false,
     busying: false,
     messages: [],
@@ -64,6 +66,7 @@
   }
 
   async function api(path, options = {}) {
+    if (shared) return shared.api(path, options);
     const response = await fetch(`/api${path}`, {
       credentials: "same-origin",
       headers: { "Content-Type": "application/json", ...(options.headers || {}) },
@@ -307,6 +310,7 @@
     if (event.target.closest("#paper-new")) { state.paper = null; renderPaper(); return; }
     if (event.target.closest("#agent-logout")) {
       try { await api("/auth/logout", { method: "POST", body: "{}" }); } catch {}
+      if (shared) await shared.logout();
       state.user = null; state.messages = []; state.paper = null; state.historyId = null;
       syncAccountButton();
       await switchTab("account");
@@ -330,6 +334,7 @@
     try {
       const data = await api(`/auth/${mode}`, { method: "POST", body: JSON.stringify({ username: form.get("username"), password: form.get("password") }) });
       state.user = data.user;
+      if (shared) { shared.state.user = data.user; shared.state.status = "ready"; }
       syncAccountButton();
       if (state.tab === "account") await renderAccount();
       else await switchTab(state.tab);
@@ -338,7 +343,7 @@
     } finally { button.disabled = false; }
   });
 
-  window.addEventListener("hashchange", renderContext);
+  window.addEventListener("hashchange", () => { renderContext(); closePanel(); });
 
   // 实验进度：每个独立实验打开后记为 visited；完成操作由学习中心手动确认。
   const progressKey = "vep.local-progress";
@@ -349,7 +354,12 @@
       const all = JSON.parse(localStorage.getItem(progressKey) || "{}");
       all[exp.id] = { status: "visited", progress: Math.max(5, all[exp.id]?.progress || 0), updatedAt: Date.now() };
       localStorage.setItem(progressKey, JSON.stringify(all));
-      if (state.user) api("/progress", { method: "PUT", body: JSON.stringify({ experiment_id: exp.id, status: "visited", progress: all[exp.id].progress }) }).catch(() => {});
+      if (state.user) api("/progress/events", { method: "POST", body: JSON.stringify({
+        client_event_id: `visit-${exp.id}-${new Date().toISOString().slice(0, 10)}`,
+        experiment_id: exp.id,
+        kind: "visited",
+        evidence_id: "portal_open",
+      }) }).catch(() => {});
     } catch {}
   }
   window.addEventListener("hashchange", recordLocalVisit);
@@ -359,9 +369,11 @@
     return;
   }
   accountBtn?.addEventListener("click", () => { openPanel(); switchTab("account"); });
-  api("/auth/session").then((data) => { state.user = data.user || null; }).catch(() => {}).finally(() => {
+  const finishSession = () => {
     $("#agent-fab").hidden = false;
     syncAccountButton();
     recordLocalVisit();
-  });
+  };
+  if (shared) shared.probe().finally(finishSession);
+  else api("/auth/session").then((data) => { state.user = data.user || null; }).catch(() => {}).finally(finishSession);
 })();

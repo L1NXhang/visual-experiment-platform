@@ -1093,11 +1093,12 @@ html[data-theme="light"] .card-art.real-experiment-art { box-shadow: 0 14px 28px
 }
 
 @media (max-width: 760px) {
-  .topbar { height: 60px; gap: 10px; padding: 0 18px; }
-  .subject-tabs a { padding: 6px 9px; font-size: 11px; }
+  .topbar { height: 60px; gap: 8px; padding: 0 14px; }
+  .subject-tabs { flex: 1 1 auto; min-width: 0; }
+  .subject-tabs a { padding: 6px 8px; font-size: 11px; }
   .subject-tabs [data-route="home"] { display: none; }
   .tabs-divider { display: none !important; }
-  .search-field { width: 38px; flex: none; margin-left: auto; border-color: transparent; background: transparent; }
+  .search-field { width: 38px; flex: none; margin-left: 0; border-color: transparent; background: transparent; }
   .search-field:focus-within { position: absolute; right: 14px; top: 12px; width: min(280px, calc(100vw - 28px)); z-index: 3; background: var(--bg-soft); border-color: var(--line-strong); }
   .search-field input { padding: 0 8px; }
   .search-field:not(:focus-within) input { width: 0; padding: 0; opacity: 0; }
