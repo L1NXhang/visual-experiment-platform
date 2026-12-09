@@ -310,9 +310,10 @@ def create_action(database, user_id: int, data: dict[str, Any], project_root: Pa
                 return public_action(existing)
         same_body = connection.execute(
             """SELECT * FROM lab_actions
-               WHERE user_id=? AND request_fingerprint=? AND state!='used'
+               WHERE user_id=? AND request_fingerprint=?
+                 AND state IN ('proposed','confirmed') AND expires_at>?
                ORDER BY created_at DESC LIMIT 1""",
-            (user_id, request_fingerprint),
+            (user_id, request_fingerprint, timestamp),
         ).fetchone()
         if same_body:
             return public_action(same_body)

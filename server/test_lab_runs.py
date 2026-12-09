@@ -193,6 +193,19 @@ class LabRunsTest(unittest.TestCase):
         with self.assertRaises(lab_runs.LabError):
             lab_runs.get_run(self.db, 2, run["id"])
 
+    def test_expired_same_body_action_is_not_reused_by_a_new_request(self):
+        expired = self.propose(client_request_id="expiring-same-body")
+        with self.db.connect() as c:
+            c.execute("UPDATE lab_actions SET expires_at='2000-01-01T00:00:00+00:00' WHERE id=?",
+                      (expired["id"],))
+        fresh = self.propose(client_request_id="fresh-after-expiry")
+        self.assertNotEqual(fresh["id"], expired["id"])
+        self.assertEqual(fresh["state"], "proposed")
+        # Exact request-ID replay still returns the original resource, even
+        # after expiry, so clients can query the authoritative terminal state.
+        replay = self.propose(client_request_id="expiring-same-body")
+        self.assertEqual(replay["id"], expired["id"])
+
     def test_action_context_cannot_be_rebound_and_concurrent_use_is_single(self):
         action = self.confirm(self.propose())
         with self.assertRaises(lab_runs.LabError) as ctx:
