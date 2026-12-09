@@ -29,10 +29,12 @@ from typing import Any, Optional
 
 try:  # Direct execution: python3 server/app.py
     import agent
+    import learning_progress
+    import turns
     from db import Database
     from knowledge import KnowledgeBase
 except ImportError:  # Package execution: python3 -m server.app
-    from . import agent
+    from . import agent, learning_progress, turns
     from .db import Database
     from .knowledge import KnowledgeBase
 
@@ -207,7 +209,7 @@ class APIHandler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(raw)
 
-    def _error(self, error: APIError | agent.AgentError) -> None:
+    def _error(self, error: APIError | agent.AgentError | turns.TurnError | learning_progress.ProgressError) -> None:
         headers = getattr(error, "headers", None)
         self._send_json(error.status, {"error": error.code, "message": error.message}, headers)
 
@@ -430,16 +432,34 @@ class APIHandler(BaseHTTPRequestHandler):
         return value
 
     def _conversation_row(self, row: sqlite3.Row) -> dict[str, Any]:
-        try:
-            messages = json.loads(row["messages_json"])
-        except json.JSONDecodeError:
-            messages = []
+        messages = turns.conversation_messages(self.server.database, row)
         return {
             "id": row["id"],
             "user_id": row["user_id"],
             "title": row["title"],
             "messages": messages,
+            "turn_mode": bool(row["turn_mode"]) if "turn_mode" in row.keys() else False,
+            "created_at": row["created_at"] if "created_at" in row.keys() else row["updated_at"],
             "updated_at": row["updated_at"],
+        }
+
+    def _conversation_summary(self, row: sqlite3.Row) -> dict[str, Any]:
+        record = self._conversation_row(row)
+        last_user = next((m for m in reversed(record["messages"]) if m.get("role") == "user"), None)
+        experiment_id = ""
+        for message in reversed(record["messages"]):
+            if message.get("experiment_id"):
+                experiment_id = str(message["experiment_id"])
+                break
+        return {
+            "id": record["id"],
+            "title": record["title"],
+            "updated_at": record["updated_at"],
+            "created_at": record["created_at"],
+            "last_question": (last_user or {}).get("content", ""),
+            "experiment_id": experiment_id,
+            "message_count": len(record["messages"]),
+            "turn_mode": record["turn_mode"],
         }
 
     def _paper_row(self, row: sqlite3.Row) -> dict[str, Any]:
@@ -567,22 +587,38 @@ class APIHandler(BaseHTTPRequestHandler):
     def _handle_progress_get(self) -> None:
         self._rate("/api/progress", 240)
         user = self._require_user()
-        with self.server.database.connect() as connection:
-            rows = connection.execute(
-                """SELECT experiment_id,status,progress,updated_at FROM progress
-                   WHERE user_id=? ORDER BY updated_at DESC, experiment_id ASC""",
-                (user["id"],),
-            ).fetchall()
-        items = [
-            {
-                "experiment_id": row["experiment_id"],
-                "status": row["status"],
-                "progress": row["progress"],
-                "updated_at": row["updated_at"],
-            }
-            for row in rows
-        ]
+        items = learning_progress.list_states(self.server.database, user["id"])
+        if not items:
+            with self.server.database.connect() as connection:
+                rows = connection.execute(
+                    """SELECT experiment_id,status,progress,updated_at FROM progress
+                       WHERE user_id=? ORDER BY updated_at DESC, experiment_id ASC""",
+                    (user["id"],),
+                ).fetchall()
+            items = [
+                {
+                    "experiment_id": row["experiment_id"], "variant_id": "",
+                    "status": row["status"], "progress": row["progress"],
+                    "run_count": 0, "last_event_kind": "legacy_" + row["status"],
+                    "last_event_at": row["updated_at"], "completion_source": "legacy",
+                    "evidence_id": "", "updated_at": row["updated_at"],
+                }
+                for row in rows
+            ]
         self._send_json(200, {"progress": items, "items": items})
+
+    def _handle_progress_events(self, data: dict[str, Any]) -> None:
+        user = self._require_user()
+        self._rate("/api/progress/events", 240)
+        if isinstance(data.get("events"), list):
+            result = learning_progress.merge_events(self.server.database, user["id"], data["events"])
+            self._send_json(200, result)
+            return
+        item, replayed = learning_progress.record_event(self.server.database, user["id"], data)
+        self._send_json(200 if replayed else 201, {
+            "item": item, "replayed": replayed,
+            "progress": learning_progress.list_states(self.server.database, user["id"]),
+        })
 
     def _handle_progress_put(self, data: dict[str, Any]) -> None:
         self._rate("/api/progress", 180)
@@ -626,13 +662,48 @@ class APIHandler(BaseHTTPRequestHandler):
     def _handle_conversations_get(self) -> None:
         self._rate("/api/conversations", 240)
         user = self._require_user()
+        query = self._query()
+        try:
+            limit = max(1, min(50, int(query.get("limit", ["20"])[0])))
+        except ValueError:
+            raise APIError(400, "INVALID_LIMIT", "limit 必须是 1-50 的整数") from None
+        search = query.get("q", [""])[0].strip()[:100]
+        cursor = query.get("cursor", [""])[0].strip()
+        cursor_time, cursor_id = "", 0
+        if cursor:
+            try:
+                raw = __import__("base64").urlsafe_b64decode(cursor.encode("ascii")).decode("utf-8")
+                cursor_time, raw_id = raw.rsplit("|", 1)
+                cursor_id = int(raw_id)
+            except (ValueError, UnicodeError):
+                raise APIError(400, "INVALID_CURSOR", "分页游标无效") from None
+        where = "user_id=?"
+        values: list[Any] = [user["id"]]
+        if search:
+            where += " AND (title LIKE ? OR messages_json LIKE ?)"
+            pattern = f"%{search}%"
+            values.extend([pattern, pattern])
+        if cursor_time and cursor_id:
+            where += " AND (updated_at < ? OR (updated_at = ? AND id < ?))"
+            values.extend([cursor_time, cursor_time, cursor_id])
+        values.append(limit + 1)
         with self.server.database.connect() as connection:
             rows = connection.execute(
-                "SELECT * FROM conversations WHERE user_id=? ORDER BY updated_at DESC, id DESC",
-                (user["id"],),
+                f"SELECT * FROM conversations WHERE {where} ORDER BY updated_at DESC, id DESC LIMIT ?",
+                values,
             ).fetchall()
-        items = [self._conversation_row(row) for row in rows]
-        self._send_json(200, {"conversations": items, "items": items})
+        has_more = len(rows) > limit
+        rows = rows[:limit]
+        items = [self._conversation_summary(row) for row in rows]
+        next_cursor = None
+        if has_more and rows:
+            last = rows[-1]
+            raw = f"{last['updated_at']}|{last['id']}".encode("utf-8")
+            next_cursor = __import__("base64").urlsafe_b64encode(raw).decode("ascii")
+        self._send_json(200, {
+            "conversations": items, "items": items,
+            "next_cursor": next_cursor, "has_more": has_more,
+        })
 
     def _handle_conversations_post(self, data: dict[str, Any]) -> None:
         user = self._require_user()
@@ -643,9 +714,9 @@ class APIHandler(BaseHTTPRequestHandler):
         updated_at = utc_now()
         with self.server.database.connect() as connection:
             cursor = connection.execute(
-                """INSERT INTO conversations(user_id,title,messages_json,updated_at)
-                   VALUES(?,?,?,?)""",
-                (user["id"], title, encoded, updated_at),
+                """INSERT INTO conversations(user_id,title,messages_json,created_at,updated_at)
+                   VALUES(?,?,?,?,?)""",
+                (user["id"], title, encoded, updated_at, updated_at),
             )
             row = connection.execute(
                 "SELECT * FROM conversations WHERE id=? AND user_id=?",
@@ -659,7 +730,13 @@ class APIHandler(BaseHTTPRequestHandler):
         self._rate("/api/conversations/<id>", 240)
         row = self._owned_conversation(record_id, user["id"])
         record = self._conversation_row(row)
-        self._send_json(200, {"conversation": record, **record})
+        with self.server.database.connect() as connection:
+            turn_rows = connection.execute(
+                "SELECT * FROM agent_turns WHERE conversation_id=? ORDER BY created_at DESC, rowid DESC LIMIT 20",
+                (record["id"],),
+            ).fetchall()
+            record["turns"] = [turns.serialize_turn(connection, turn) for turn in reversed(turn_rows)]
+        self._send_json(200, {"conversation": record, "turns": record["turns"], **record})
 
     def _handle_conversation_put(self, record_id: int, data: dict[str, Any]) -> None:
         user = self._require_user()
@@ -671,6 +748,8 @@ class APIHandler(BaseHTTPRequestHandler):
             fields.append("title=?")
             values.append(self._string(data["title"], "title", 1, 200))
         if "messages" in data:
+            if current["turn_mode"]:
+                raise APIError(409, "TURN_MODE_IMMUTABLE", "逐轮对话请使用 turns 接口追加消息")
             messages = self._messages(data["messages"])
             fields.append("messages_json=?")
             values.append(json.dumps(messages, ensure_ascii=False, separators=(",", ":")))
@@ -698,6 +777,38 @@ class APIHandler(BaseHTTPRequestHandler):
                 "DELETE FROM conversations WHERE id=? AND user_id=?", (record_id, user["id"])
             )
         self._send_json(200, {"ok": True, "deleted": record_id})
+
+    def _answer_for_turn(self, message: str, history: list[dict[str, str]],
+                         experiment_id: str) -> dict[str, Any]:
+        if not agent.configured():
+            raise agent.AgentError(503, "AGENT_NOT_CONFIGURED", "尚未配置 DEEPSEEK_API_KEY")
+        sources = agent.retrieve_sources(
+            self.server.knowledge, message, experiment_id=experiment_id, limit=6
+        )
+        answer = agent.answer_question(message, history, sources, experiment_id)
+        return {"answer": answer, "sources": sources}
+
+    def _handle_turn_submit(self, conversation_id: int, data: dict[str, Any]) -> None:
+        user = self._require_user()
+        self._rate("/api/agent/chat", 24)
+        self._owned_conversation(conversation_id, user["id"])
+        turn, replayed = turns.submit_turn(
+            self.server.database, user["id"], conversation_id, data, self._answer_for_turn
+        )
+        status = 200 if replayed else 201
+        self._send_json(status, {"turn": turn, **turn})
+
+    def _handle_turn_get(self, turn_id: str) -> None:
+        user = self._require_user()
+        self._rate("/api/turns/<id>", 240)
+        turn = turns.get_turn(self.server.database, user["id"], turn_id)
+        self._send_json(200, {"turn": turn, **turn})
+
+    def _handle_turn_retry(self, turn_id: str) -> None:
+        user = self._require_user()
+        self._rate("/api/agent/chat", 12)
+        turn = turns.retry_turn(self.server.database, user["id"], turn_id, self._answer_for_turn)
+        self._send_json(200, {"turn": turn, **turn})
 
     @staticmethod
     def _paper_payload(data: dict[str, Any]) -> tuple[str, dict[str, Any]]:
@@ -855,6 +966,9 @@ class APIHandler(BaseHTTPRequestHandler):
         if path == "/api/auth/session" and method == "GET":
             self._handle_session()
             return
+        if path == "/api/progress/events" and method == "POST":
+            self._handle_progress_events(self._read_json())
+            return
         if path == "/api/progress":
             if method == "GET":
                 self._handle_progress_get()
@@ -882,6 +996,21 @@ class APIHandler(BaseHTTPRequestHandler):
                 return
             if method == "DELETE":
                 self._handle_conversation_delete(record_id)
+                return
+        match = re.fullmatch(r"/api/conversations/([^/]+)/turns", path)
+        if match and method == "POST":
+            record_id = self._record_id(match.group(1))
+            self._handle_turn_submit(record_id, self._read_json())
+            return
+        match = re.fullmatch(r"/api/turns/([^/]+)(?:/(retry))?", path)
+        if match:
+            turn_id = match.group(1)
+            if method == "GET" and not match.group(2):
+                self._handle_turn_get(turn_id)
+                return
+            if method == "POST" and match.group(2) == "retry":
+                self._read_json()
+                self._handle_turn_retry(turn_id)
                 return
         if path == "/api/papers":
             if method == "GET":
@@ -917,7 +1046,7 @@ class APIHandler(BaseHTTPRequestHandler):
     def _safe_handle(self) -> None:
         try:
             self._dispatch()
-        except (APIError, agent.AgentError) as error:
+        except (APIError, agent.AgentError, turns.TurnError) as error:
             self._error(error)
         except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True

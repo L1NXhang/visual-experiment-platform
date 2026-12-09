@@ -912,6 +912,38 @@
   }
 
   function renderHome() {
+    const agent = window.VEPAgentClient;
+    const cloud = agent && !agent.isPages;
+    app.innerHTML = `<div class="page-enter home-page learning-home">
+      <section class="learning-hero">
+        <div class="learning-hero-copy">
+          <p class="eyebrow">YOUR LAB, YOUR QUESTIONS / 智能实验学习台</p>
+          <h1>今天你想学点什么？</h1>
+          <p class="learning-lead">从一个问题出发，让原理、实验与数据互相印证。</p>
+          <form class="learning-ask" id="learning-ask-form">
+            <label class="sr-only" for="learning-question">输入你的学习问题</label>
+            <textarea id="learning-question" rows="2" maxlength="4000" placeholder="例如：为什么探究加速度与力的关系时，小车质量要保持不变？"></textarea>
+            <button class="button button-primary" type="submit">开始学习 <span>↗</span></button>
+          </form>
+          <div class="learning-actions">
+            <button type="button" class="learning-action" data-learning-action="principle"><span>✦</span><strong>问实验原理</strong><small>结合真实实验资料解释</small></button>
+            <button type="button" class="learning-action" data-learning-action="paper"><span>▤</span><strong>用题库组卷</strong><small>${cloud ? "按条件生成标准练习卷" : "服务器版可用"}</small></button>
+            <a class="learning-action" href="#/physics/general"><span>⌁</span><strong>探索实验</strong><small>从 90 个实验入口开始</small></a>
+          </div>
+          <p class="learning-session-note" id="learning-session-note">${cloud ? "登录后保存对话、试卷与实验进度" : "当前为静态演示版，可自由浏览全部实验"}</p>
+        </div>
+        <div class="learning-hero-art" aria-hidden="true">${sigilHTML("origin")}</div>
+      </section>
+      <section class="learning-shortcuts" aria-label="学习入口">
+        <a href="#/learn" data-learning-route="learn"><span>01 / CONTINUE</span><strong>我的学习</strong><small>对话、试卷与实验进度</small><b>→</b></a>
+        <a href="#/learn/conversations" data-learning-route="conversations"><span>02 / DIALOGUES</span><strong>最近对话</strong><small>接着上次的问题继续</small><b>→</b></a>
+        <a href="#/chemistry/macro"><span>03 / LAB LIBRARY</span><strong>实验库</strong><small>物理、化学、全息与天体</small><b>→</b></a>
+      </section>
+    </div>`;
+    window.__vepLearning?.mountHome?.();
+  }
+
+  function renderLegacyHome() {
     app.innerHTML = `<div class="page-enter home-page">
       <section class="hero home-hero">
         <div class="hero-copy">
@@ -1173,6 +1205,16 @@
     if (path === "search") {
       return { name: "search", query: query.get("q") || "" };
     }
+    if (path === "login") {
+      return { name: "login", next: query.get("next") || "#/home" };
+    }
+    if (segments[0] === "chat" && segments[1]) {
+      return { name: "chat", id: decodeURIComponent(segments[1]) };
+    }
+    if (path === "learn" || path.startsWith("learn/")) {
+      const id = segments.length > 2 ? decodeURIComponent(segments.slice(2).join("/")) : "";
+      return { name: segments.length > 1 ? `learn/${segments[1]}` : "learn", id };
+    }
     if (["home", "physics", "physics/holo", "physics/astro", "physics/general", "chemistry", "chemistry/macro", "chemistry/micro", "chemistry/inorganic", "chemistry/organic"].includes(path)) {
       return { name: path, tag: query.get("tag") || "" };
     }
@@ -1217,6 +1259,10 @@
       section.classList.toggle("is-current", section.dataset.navSection === chromeRoute.name.split("/")[0]);
     });
 
+    if (route.name === "home" || route.name === "learn" || route.name.startsWith("learn/") || route.name === "chat" || route.name === "login") {
+      document.documentElement.style.setProperty("--page-accent", "var(--accent)");
+      document.documentElement.style.setProperty("--page-rgb", "195, 176, 138");
+    }
     const config = subjects[route.name] || subjects[chromeRoute.name];
     document.title = activeItem
       ? `${activeItem.title} · Visual Experiment Platform`
@@ -1235,6 +1281,9 @@
       const item = experiments.find((experiment) => experiment.id === route.id);
       if (item) return `#/${parentSectionFor(item)}`;
     }
+    if (route.name === "chat") return "#/learn/conversations";
+    if (route.name.startsWith("learn")) return "#/learn";
+    if (route.name === "login") return "#/home";
     if (route.name === "chemistry/inorganic" || route.name === "chemistry/organic") return "#/chemistry";
     if (route.name.startsWith("physics/")) return "#/physics";
     if (route.name.startsWith("chemistry/")) return "#/chemistry";
@@ -1291,6 +1340,11 @@
     }
 
     leaveLab();
+    if (["login", "chat", "learn", "learn/conversations", "learn/papers", "learn/progress"].includes(route.name)
+      || (route.name === "learn/papers" && route.id)) {
+      window.__vepLearning?.render(route);
+      return;
+    }
     if (route.name === "home") renderHome();
     else if (route.name === "physics" || route.name === "chemistry") renderWorld(route.name);
     else if (route.name.startsWith("physics/") || route.name.startsWith("chemistry/")) renderCollection(route.name);

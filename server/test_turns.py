@@ -1,0 +1,150 @@
+"""Append-only turn, idempotency and migration tests with deterministic AI."""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import turns
+from db import Database
+from migrations import migrate
+
+
+class TurnStoreTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.db = Database(Path(self.temp.name) / "turns.db")
+        with self.db.connect() as c:
+            c.execute(
+                "INSERT INTO users(id,username,password_hash,salt,created_at) VALUES(1,'a','x','00','now')"
+            )
+            c.execute(
+                "INSERT INTO users(id,username,password_hash,salt,created_at) VALUES(2,'b','x','00','now')"
+            )
+            c.execute(
+                "INSERT INTO conversations(id,user_id,title,messages_json,created_at,updated_at) "
+                "VALUES(10,1,'新对话','[]','2026-12-09T00:00:00+00:00','2026-12-09T00:00:00+00:00')"
+            )
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def submit(self, request_id="request-0001", message="为什么要控制变量？", user=1, cid=10):
+        return turns.submit_turn(
+            self.db, user, cid,
+            {"message": message, "client_request_id": request_id,
+             "experiment_id": "physics.student-07-acceleration-force-mass"},
+            lambda text, history, exp: {"answer": "先保持小车质量不变。", "sources": [{"id": exp}]},
+        )
+
+    def test_submit_appends_one_pair_and_replay_is_idempotent(self):
+        turn, replayed = self.submit()
+        self.assertFalse(replayed)
+        self.assertEqual(turn["state"], "completed")
+        again, replayed = self.submit()
+        self.assertTrue(replayed)
+        self.assertEqual(again["id"], turn["id"])
+        with self.db.connect() as c:
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM conversation_messages").fetchone()[0], 2)
+            row = c.execute("SELECT turn_mode,title FROM conversations WHERE id=10").fetchone()
+            self.assertEqual(row["turn_mode"], 1)
+            self.assertTrue(row["title"].startswith("为什么"))
+
+    def test_same_request_id_different_body_conflicts(self):
+        self.submit()
+        with self.assertRaises(turns.TurnError) as ctx:
+            self.submit(message="另一个问题")
+        self.assertEqual(ctx.exception.status, 409)
+        self.assertEqual(ctx.exception.code, "REQUEST_ID_CONFLICT")
+
+    def test_other_user_and_other_conversation_are_invisible(self):
+        with self.assertRaises(turns.TurnError) as ctx:
+            self.submit(user=2)
+        self.assertEqual(ctx.exception.status, 404)
+        turn, _ = self.submit()
+        self.assertEqual(turns.get_turn(self.db, 1, turn["id"])["id"], turn["id"])
+        with self.assertRaises(turns.TurnError) as ctx:
+            turns.get_turn(self.db, 2, turn["id"])
+        self.assertEqual(ctx.exception.status, 404)
+
+    def test_failed_turn_can_retry_and_does_not_duplicate_student_message(self):
+        def fail(*_args):
+            raise RuntimeError("mock upstream unavailable")
+
+        turn, _ = turns.submit_turn(
+            self.db, 1, 10,
+            {"message": "测试失败重试", "client_request_id": "retry-0001"}, fail,
+        )
+        self.assertEqual(turn["state"], "failed")
+        with self.db.connect() as c:
+            count = c.execute("SELECT COUNT(*) FROM conversation_messages WHERE role='user'").fetchone()[0]
+        self.assertEqual(count, 1)
+        retried = turns.retry_turn(
+            self.db, 1, turn["id"],
+            lambda *_args: {"answer": "恢复后的回答", "sources": []},
+        )
+        self.assertEqual(retried["state"], "completed")
+        self.assertEqual(retried["attempts"], 2)
+        with self.db.connect() as c:
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM conversation_messages").fetchone()[0], 2)
+
+    def test_active_turn_blocks_second_request(self):
+        # Simulate a crashed/stale pending turn; a second distinct request must
+        # not interleave messages.  Recovery of stale turns is covered by the
+        # explicit retry path.
+        with self.db.connect() as c:
+            c.execute(
+                """INSERT INTO agent_turns(id,conversation_id,client_request_id,request_fingerprint,
+                       state,attempts,created_at,updated_at)
+                   VALUES('stale',10,'stale-request','x','running',1,'now','now')"""
+            )
+        with self.assertRaises(turns.TurnError) as ctx:
+            self.submit(request_id="request-0002")
+        self.assertEqual(ctx.exception.code, "TURN_IN_PROGRESS")
+
+    def test_legacy_import_is_repeatable_and_preserves_sources(self):
+        old = [
+            {"role": "user", "content": "旧问题"},
+            {"role": "assistant", "content": "旧回答", "sources": [{"id": "old"}]},
+        ]
+        with self.db.connect() as c:
+            c.execute(
+                "INSERT INTO conversations(id,user_id,title,messages_json,created_at,updated_at) "
+                "VALUES(11,1,'旧对话',?,'now','now')",
+                (json.dumps(old, ensure_ascii=False),),
+            )
+            c.execute("DELETE FROM schema_migrations WHERE version=1")
+            migrate(c)
+            c.execute("DELETE FROM schema_migrations WHERE version=1")
+            migrate(c)
+        with self.db.connect() as c:
+            rows = c.execute(
+                "SELECT content_json FROM conversation_messages WHERE conversation_id=11 ORDER BY seq"
+            ).fetchall()
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(json.loads(rows[1]["content_json"])["sources"][0]["id"], "old")
+        with self.db.connect() as c:
+            row = c.execute("SELECT * FROM conversations WHERE id=11").fetchone()
+        self.assertEqual(turns.conversation_messages(self.db, row), old)
+
+    def test_new_turn_on_legacy_conversation_syncs_before_append(self):
+        old = [{"role": "user", "content": "旧问题"}, {"role": "assistant", "content": "旧回答"}]
+        with self.db.connect() as c:
+            c.execute(
+                "UPDATE conversations SET messages_json=? WHERE id=10",
+                (json.dumps(old, ensure_ascii=False),),
+            )
+        turn, _ = self.submit()
+        self.assertEqual(turn["state"], "completed")
+        with self.db.connect() as c:
+            rows = c.execute(
+                "SELECT role,content_json FROM conversation_messages WHERE conversation_id=10 ORDER BY seq"
+            ).fetchall()
+        self.assertEqual([r["role"] for r in rows], ["user", "assistant", "user", "assistant"])
+
+
+if __name__ == "__main__":
+    unittest.main()
