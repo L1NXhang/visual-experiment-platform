@@ -15,6 +15,10 @@
   function sessionNote() {
     const el = document.getElementById("learning-session-note");
     if (!el) return;
+    if (client.isPages) {
+      el.textContent = "当前为静态演示版，可自由浏览全部实验";
+      return;
+    }
     const s = client.state;
     el.textContent = s.status === "offline" ? "学习服务暂未连接；实验库仍可正常使用"
       : s.status === "ready" ? `已登录：${s.user.username}，学习记录会自动保存`
