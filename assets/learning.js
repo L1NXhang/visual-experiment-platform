@@ -41,6 +41,10 @@
   async function startQuestion(text) {
     const question = String(text || "").trim();
     if (!question || state.creatingConversation) return;
+    if (client.isPages) {
+      location.hash = `#/search?q=${encodeURIComponent(question)}`;
+      return;
+    }
     if (!client.state.user) {
       client.rememberDraft(question, location.hash);
       client.requireLogin("#/home");
@@ -120,6 +124,14 @@
   }
 
   async function renderLogin(route) {
+    if (client.isPages) {
+      app.innerHTML = `<div class="learning-page login-page">
+        ${pageHead("STATIC DEMO", "静态演示版", "账号、云端对话和个人学习记录仅在服务器版提供。")}
+        ${empty("实验库仍可完整使用", "无需登录即可浏览全部实验；此静态页面不会连接学习服务。", '<a class="button button-primary" href="#/physics/general">浏览实验</a>')}
+        <p class="login-back"><a href="#/home">← 返回学习首页</a></p>
+      </div>`;
+      return;
+    }
     if (client.state.user) {
       const next = route.next && route.next.startsWith("#/") ? route.next : "#/learn";
       location.replace(next);

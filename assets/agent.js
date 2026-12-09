@@ -366,6 +366,9 @@
 
   if (isPages) {
     $("#agent-fab").hidden = true;
+    const root = document.getElementById("agent-root");
+    if (root) root.hidden = true;
+    if (accountBtn) accountBtn.hidden = true;
     return;
   }
   accountBtn?.addEventListener("click", () => { openPanel(); switchTab("account"); });
