@@ -44,6 +44,10 @@
       const data = await api("/auth/session");
       state.user = data.user || null;
       state.status = state.user ? "ready" : "guest";
+      const features = data.features || {};
+      if (features && typeof features === "object") {
+        state.features = { ...state.features, ...features };
+      }
       try {
         const health = await api("/health");
         if (health.features && typeof health.features === "object") {
@@ -64,6 +68,9 @@
     });
     state.user = data.user;
     state.status = "ready";
+    if (data.features && typeof data.features === "object") {
+      state.features = { ...state.features, ...data.features };
+    }
     emit();
     return data.user;
   }

@@ -111,7 +111,25 @@ a.learn-row:hover { background: var(--panel); }
 .paper-preview li { margin: 8px 0; color: var(--ink-soft); font-size: 13px; }
 .paper-preview details { margin-top: 14px; color: var(--ink-faint); font-size: 12px; }
 .paper-detail-actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--ink-faint); font-size: 11px; }
-.back-link { color: var(--ink-faint); font-size: 11px; }
+.paper-download-actions { display: flex; flex: none; gap: 8px; flex-wrap: wrap; }
+.paper-download-actions .button { min-height: 34px; font-size: 11px; }
+.paper-bank-entry { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 16px; padding: 18px 20px; border: 1px solid var(--line-strong); border-radius: 13px; background: var(--glass); }
+.paper-bank-entry > div { display: flex; flex-direction: column; gap: 6px; }
+.paper-bank-entry strong { font-size: 14px; font-weight: 520; }
+.paper-bank-entry small { color: var(--ink-faint); font-size: 11px; line-height: 1.6; }
+.paper-bank-entry .button { flex: none; }
+.paper-composer { padding: 24px; border: 1px solid var(--line); border-radius: 15px; background: var(--glass); }
+.paper-composer > header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+.paper-composer h2 { margin: 4px 0 8px; font-size: 25px; font-weight: 450; }
+.paper-composer header p:last-child { margin: 0; color: var(--ink-faint); font-size: 11px; line-height: 1.7; }
+.compose-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.paper-composer label { display: flex; flex-direction: column; gap: 7px; color: var(--ink-soft); font-size: 11px; }
+.paper-composer input, .paper-composer select { width: 100%; min-width: 0; height: 42px; padding: 0 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); color: var(--ink); outline: none; }
+.paper-composer input:focus, .paper-composer select:focus { border-color: var(--line-strong); }
+.compose-actions { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
+.compose-actions span { color: var(--ink-faint); font-size: 10px; line-height: 1.6; }
+.compose-gap-list { margin: 4px 0 0; padding: 12px 16px 12px 32px; border: 1px solid rgba(224,176,90,.25); border-radius: 10px; color: #d8bc86; font-size: 11px; line-height: 1.9; }
+.back-link { color: var(--ink-faint); font-size: 11px; cursor: pointer; }
 .learning-toast { position: fixed; left: 50%; bottom: 28px; z-index: 90; max-width: min(560px, 90vw); transform: translate(-50%, 15px); padding: 11px 18px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg-soft); color: var(--ink); font-size: 12px; opacity: 0; pointer-events: none; transition: .2s; box-shadow: 0 14px 40px #0006; }
 .learning-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -123,7 +141,9 @@ html[data-theme="light"] .learn-panel,
 html[data-theme="light"] .learn-list,
 html[data-theme="light"] .chat-message > div,
 html[data-theme="light"] .paper-preview { background: rgba(255,255,255,.76); }
-html[data-theme="light"] .learning-auth-form input { background: #fff; }
+html[data-theme="light"] .learning-auth-form input,
+html[data-theme="light"] .paper-composer input,
+html[data-theme="light"] .paper-composer select { background: #fff; }
 
 @media (max-width: 900px) {
   .learning-hero-art { opacity: .12; right: -260px; }
@@ -136,6 +156,7 @@ html[data-theme="light"] .learning-auth-form input { background: #fff; }
   .learn-row { padding: 12px 14px; flex-wrap: wrap; }
   .learn-row > span { display: none; }
   .chat-messages { max-height: none; min-height: 360px; }
+  .compose-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
   .learning-hero { min-height: 0; padding: 46px 0 32px; }
@@ -147,6 +168,11 @@ html[data-theme="light"] .learning-auth-form input { background: #fff; }
   .learn-stats span { font-size: 9px; }
   .paper-preview { padding: 20px; }
   .paper-detail-actions { align-items: flex-start; flex-direction: column; }
+  .paper-bank-entry, .compose-actions { align-items: stretch; flex-direction: column; }
+  .compose-grid { grid-template-columns: 1fr; }
+  .paper-composer { padding: 18px; }
+  .paper-download-actions { width: 100%; }
+  .paper-download-actions .button { flex: 1; }
   .chat-message { grid-template-columns: 24px minmax(0, 1fr); gap: 8px; }
   .chat-message > span { width: 23px; height: 23px; }
   .chat-message > div { padding: 11px 12px; }

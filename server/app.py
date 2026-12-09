@@ -30,11 +30,13 @@ from typing import Any, Optional
 try:  # Direct execution: python3 server/app.py
     import agent
     import learning_progress
+    import paper_export
+    import question_bank
     import turns
     from db import Database
     from knowledge import KnowledgeBase
 except ImportError:  # Package execution: python3 -m server.app
-    from . import agent, learning_progress, turns
+    from . import agent, learning_progress, paper_export, question_bank, turns
     from .db import Database
     from .knowledge import KnowledgeBase
 
@@ -52,6 +54,32 @@ STATUS_ALIASES = {
     "viewed": "visited",
 }
 COOKIE_NAME = "vep_session"
+
+
+def _env_flag(name: str, default: bool = False) -> bool:
+    raw = os.environ.get(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def _question_bank_allowed(user: Optional[sqlite3.Row]) -> bool:
+    if user is None:
+        return False
+    if _env_flag("VEP_QUESTION_BANK_ENABLED"):
+        return True
+    allowed = {
+        item.strip() for item in os.environ.get("VEP_QUESTION_BANK_USERS", "").split(",")
+        if item.strip()
+    }
+    return user["username"] in allowed
+
+
+def _public_features(user: Optional[sqlite3.Row] = None) -> dict[str, bool]:
+    return {
+        "questionBank": _question_bank_allowed(user),
+        "labControl": _env_flag("VEP_LAB_CONTROL_ENABLED", True),
+    }
 
 
 def utc_now() -> str:
@@ -183,14 +211,15 @@ class APIHandler(BaseHTTPRequestHandler):
         path = urllib.parse.urlsplit(self.path).path
         super().log_message("%s %s", self.command, path)
 
-    def _security_headers(self) -> None:
+    def _security_headers(self, overrides: Optional[dict[str, str]] = None) -> None:
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         self.send_header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'")
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Pragma", "no-cache")
+        headers = {"Cache-Control": "no-store", "Pragma": "no-cache", **(overrides or {})}
+        for key, value in headers.items():
+            self.send_header(key, value)
 
     def _send_json(
         self,
@@ -209,9 +238,32 @@ class APIHandler(BaseHTTPRequestHandler):
         if self.command != "HEAD":
             self.wfile.write(raw)
 
-    def _error(self, error: APIError | agent.AgentError | turns.TurnError | learning_progress.ProgressError) -> None:
+    def _send_bytes(self, status: int, raw: bytes, content_type: str,
+                    headers: Optional[dict[str, str]] = None) -> None:
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(raw)))
+        overrides = {}
+        if headers and "Cache-Control" in headers:
+            overrides["Cache-Control"] = headers["Cache-Control"]
+        self._security_headers(overrides)
+        for key, value in (headers or {}).items():
+            if key.lower() in {"content-type", "content-length", "cache-control"}:
+                continue
+            self.send_header(key, value)
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(raw)
+
+    def _error(self, error: APIError | agent.AgentError | turns.TurnError |
+               learning_progress.ProgressError | question_bank.QuestionBankError |
+               paper_export.PaperExportError) -> None:
         headers = getattr(error, "headers", None)
-        self._send_json(error.status, {"error": error.code, "message": error.message}, headers)
+        payload = {"error": error.code, "code": error.code, "message": error.message}
+        details = getattr(error, "details", None)
+        if details:
+            payload["details"] = details
+        self._send_json(error.status, payload, headers)
 
     def _client_ip(self) -> str:
         peer = self.client_address[0]
@@ -516,6 +568,7 @@ class APIHandler(BaseHTTPRequestHandler):
             "service": "vep-api",
             "knowledge_entries": len(self.server.knowledge),
             "ai_configured": agent.configured(),
+            "features": _public_features(),
         })
 
     def _handle_register(self, data: dict[str, Any]) -> None:
@@ -536,7 +589,7 @@ class APIHandler(BaseHTTPRequestHandler):
         token = self._create_session(user_id)
         user = {"id": user_id, "username": username}
         self._send_json(
-            201, {"user": user, **user},
+            201, {"user": user, **user, "features": _public_features(user)},
             {"Set-Cookie": self._set_session_cookie(token)},
         )
 
@@ -558,7 +611,7 @@ class APIHandler(BaseHTTPRequestHandler):
         token = self._create_session(row["id"])
         user = public_user(row)
         self._send_json(
-            200, {"user": user, **user},
+            200, {"user": user, **user, "features": _public_features(user)},
             {"Set-Cookie": self._set_session_cookie(token)},
         )
 
@@ -582,6 +635,7 @@ class APIHandler(BaseHTTPRequestHandler):
         self._send_json(200, {
             "user": public_user(user) if user is not None else None,
             "authenticated": user is not None,
+            "features": _public_features(user),
         })
 
     def _handle_progress_get(self) -> None:
@@ -839,12 +893,16 @@ class APIHandler(BaseHTTPRequestHandler):
     def _handle_papers_get(self) -> None:
         user = self._require_user()
         self._rate("/api/papers", 240)
-        with self.server.database.connect() as connection:
-            rows = connection.execute(
-                "SELECT * FROM papers WHERE user_id=? ORDER BY created_at DESC, id DESC",
-                (user["id"],),
-            ).fetchall()
-        items = [self._paper_row(row) for row in rows]
+        before_id = None
+        raw_before = self._query().get("before_id", [""])[0]
+        if raw_before:
+            try:
+                before_id = int(raw_before)
+                if before_id <= 0:
+                    raise ValueError
+            except ValueError:
+                raise APIError(400, "INVALID_CURSOR", "before_id 无效") from None
+        items = question_bank.list_papers(self.server.database, user["id"], before_id=before_id)
         self._send_json(200, {"papers": items, "items": items})
 
     def _save_paper(self, user_id: int, title: str, payload: dict[str, Any]) -> dict[str, Any]:
@@ -870,9 +928,65 @@ class APIHandler(BaseHTTPRequestHandler):
     def _handle_paper_get(self, record_id: int) -> None:
         user = self._require_user()
         self._rate("/api/papers/<id>", 240)
-        row = self._owned_paper(record_id, user["id"])
-        record = self._paper_row(row)
-        self._send_json(200, {"paper": record, **record})
+        record = question_bank.get_owned_paper(self.server.database, user["id"], record_id)
+        payload = record["payload"]
+        result = {
+            "id": record["id"], "user_id": record["user_id"],
+            "title": record["title"], "created_at": record["created_at"],
+            "payload": payload, "questions": record["questions"],
+            "items": record["items"], "mode": record["mode"],
+            "totalScore": record["totalScore"], "total_score": record["total_score"],
+            "question_count": record["question_count"], "sections": record["sections"],
+            "conversation_id": record["conversation_id"],
+        }
+        self._send_json(200, {"paper": result, **result})
+
+    def _handle_question_bank_facets(self) -> None:
+        user = self._require_user()
+        if not _question_bank_allowed(user):
+            raise APIError(403, "QUESTION_BANK_DISABLED", "题库组卷尚未对此账号开放")
+        self._rate("/api/question-bank/facets", 240)
+        subject = self._query().get("subject", [""])[0].strip()[:40] or None
+        result = question_bank.get_facets(self.server.database, subject=subject)
+        result["synthetic_only"] = _env_flag("VEP_QUESTION_BANK_SYNTHETIC_ONLY", True)
+        self._send_json(200, result)
+
+    def _handle_paper_compose(self, data: dict[str, Any]) -> None:
+        user = self._require_user()
+        if not _question_bank_allowed(user):
+            raise APIError(403, "QUESTION_BANK_DISABLED", "题库组卷尚未对此账号开放")
+        self._rate("/api/papers/compose", 24)
+        record, replayed = question_bank.compose_paper(
+            self.server.database, user["id"], data, return_replayed=True
+        )
+        result = {
+            "id": record["id"], "title": record["title"], "created_at": record["created_at"],
+            "payload": record["payload"], "questions": record["questions"],
+            "items": record["items"], "mode": record["mode"],
+            "totalScore": record["totalScore"], "question_count": record["question_count"],
+            "conversation_id": record["conversation_id"], "replayed": replayed,
+        }
+        self._send_json(200 if replayed else 201, {"paper": result, **result})
+
+    def _handle_paper_export(self, record_id: int) -> None:
+        user = self._require_user()
+        if not _question_bank_allowed(user):
+            # Legacy AI papers remain previewable, but bank/export is gated as
+            # a whole until the licensed question source is enabled.
+            row = self._owned_paper(record_id, user["id"])
+            try:
+                payload = json.loads(row["payload_json"])
+            except json.JSONDecodeError:
+                payload = {}
+            if payload.get("mode") == "question_bank":
+                raise APIError(403, "QUESTION_BANK_DISABLED", "题库下载尚未对此账号开放")
+        self._rate("/api/papers/<id>/export", 30)
+        query = self._query()
+        variant = query.get("variant", ["student"])[0]
+        raw, headers, _record = paper_export.export_owned_paper(
+            self.server.database, user["id"], record_id, variant
+        )
+        self._send_bytes(200, raw, headers.pop("Content-Type"), headers)
 
     def _handle_paper_delete(self, record_id: int) -> None:
         user = self._require_user()
@@ -1012,6 +1126,9 @@ class APIHandler(BaseHTTPRequestHandler):
                 self._read_json()
                 self._handle_turn_retry(turn_id)
                 return
+        if path == "/api/question-bank/facets" and method == "GET":
+            self._handle_question_bank_facets()
+            return
         if path == "/api/papers":
             if method == "GET":
                 self._handle_papers_get()
@@ -1019,6 +1136,14 @@ class APIHandler(BaseHTTPRequestHandler):
             if method == "POST":
                 self._handle_papers_post(self._read_json())
                 return
+        if path == "/api/papers/compose" and method == "POST":
+            self._handle_paper_compose(self._read_json())
+            return
+        match = re.fullmatch(r"/api/papers/([^/]+)/export\.docx", path)
+        if match and method in {"GET", "HEAD"}:
+            self._require_user()
+            self._handle_paper_export(self._record_id(match.group(1)))
+            return
         match = re.fullmatch(r"/api/papers/([^/]+)", path)
         if match:
             if method in {"GET", "DELETE"}:
@@ -1046,7 +1171,9 @@ class APIHandler(BaseHTTPRequestHandler):
     def _safe_handle(self) -> None:
         try:
             self._dispatch()
-        except (APIError, agent.AgentError, turns.TurnError) as error:
+        except (APIError, agent.AgentError, turns.TurnError,
+                learning_progress.ProgressError, question_bank.QuestionBankError,
+                paper_export.PaperExportError) as error:
             self._error(error)
         except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True

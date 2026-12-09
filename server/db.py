@@ -188,3 +188,8 @@ class Database:
             except ImportError:
                 from .migrations import migrate
             migrate(connection)
+            try:
+                from question_bank import ensure_schema as ensure_question_bank
+            except ImportError:
+                from .question_bank import ensure_schema as ensure_question_bank
+            ensure_question_bank(connection)

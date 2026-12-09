@@ -88,7 +88,36 @@
   }
 
   function paperTitle(paper) { return paper.title || paper.payload?.title || "实验练习"; }
-  function paperQuestions(paper) { return paper.questions || paper.payload?.questions || []; }
+  function paperQuestions(paper) { return paper.items || paper.questions || paper.payload?.questions || []; }
+  function paperMode(paper) {
+    return paper.mode || paper.payload?.mode || paper.payload?.paper_mode || "legacy";
+  }
+  function isBankPaper(paper) { return paperMode(paper) === "question_bank"; }
+  function paperCount(paper) {
+    return paper.question_count ?? paperQuestions(paper).length;
+  }
+  function paperTotal(paper) {
+    return paper.totalScore ?? paper.total_score ?? paper.payload?.totalScore ?? paper.payload?.total_score;
+  }
+  function paperMeta(paper) {
+    const count = paperCount(paper);
+    const total = paperTotal(paper);
+    return `${count} 题${total != null ? ` · 总分 ${total}` : ""} · ${isBankPaper(paper) ? "题库卷" : "AI 练习"}`;
+  }
+
+  function downloadPaper(paperId, variant, button) {
+    if (!client.state.user) { client.requireLogin(`#/learn/papers/${paperId}`); return; }
+    if (button) { button.disabled = true; button.dataset.originalText = button.textContent; button.textContent = "正在生成…"; }
+    // A top-level navigation keeps the HttpOnly session cookie and lets the
+    // browser handle the DOCX attachment without exposing blob URLs.
+    const iframe = document.createElement("iframe");
+    iframe.hidden = true;
+    iframe.title = "试卷下载";
+    iframe.src = `/api/papers/${encodeURIComponent(paperId)}/export.docx?variant=${encodeURIComponent(variant)}`;
+    document.body.appendChild(iframe);
+    setTimeout(() => iframe.remove(), 60000);
+    if (button) setTimeout(() => { button.disabled = false; button.textContent = button.dataset.originalText; }, 1800);
+  }
 
   async function renderLogin(route) {
     if (client.state.user) {
@@ -140,7 +169,7 @@
     try {
       if (name === "learn") return renderOverview(target);
       if (name === "learn/conversations") return renderConversations(target);
-      if (name === "learn/papers") return renderPapers(target);
+      if (name === "learn/papers") return renderPapers(target, route.compose);
       if (name === "learn/progress") return renderProgress(target);
     } catch (error) {
       target.innerHTML = empty("读取失败", error.message, '<button class="button" type="button" onclick="location.reload()">重试</button>');
@@ -164,8 +193,7 @@
     return `<div class="learn-row"><a class="learn-row-main" href="#/chat/${item.id}"><strong>${esc(item.title || "新对话")}</strong><small>${esc(item.last_question || "暂无消息")}</small></a><span>${esc((item.updated_at || "").replace("T", " ").slice(0, 16))}</span><button type="button" data-delete-conversation="${item.id}" aria-label="删除对话">×</button></div>`;
   }
   function paperRow(item) {
-    const qs = paperQuestions(item);
-    return `<a class="learn-row" href="#/learn/papers/${item.id}"><span class="learn-row-main"><strong>${esc(paperTitle(item))}</strong><small>${qs.length} 题 · ${esc(item.payload?.mode === "question_bank" ? "题库卷" : "AI 练习")}</small></span><span>${esc((item.created_at || "").slice(0, 10))}</span><b>→</b></a>`;
+    return `<a class="learn-row" href="#/learn/papers/${item.id}"><span class="learn-row-main"><strong>${esc(paperTitle(item))}</strong><small>${esc(paperMeta(item))}</small></span><span>${esc((item.created_at || "").slice(0, 10))}</span><b>→</b></a>`;
   }
   function progressRow(item) {
     const title = client.experimentTitle(item.experiment_id) + (item.variant_id ? ` · ${item.variant_id}` : "");
@@ -190,10 +218,82 @@
     if (more) more.onclick = () => renderConversations(target, true).catch((e) => showToast(e.message));
   }
 
-  async function renderPapers(target) {
+  async function renderPapers(target, showComposer = false) {
+    if (showComposer) return renderComposer(target);
     const data = await client.api("/papers");
     state.papers = data.papers || [];
-    target.innerHTML = `<div class="learn-list">${state.papers.length ? state.papers.map(paperRow).join("") : empty("还没有保存的试卷", "可先使用实验助手生成 AI 练习；题库组卷将在下一阶段开放。")}</div>`;
+    const allowed = client.state.features.questionBank;
+    target.innerHTML = `<div class="paper-bank-entry"><div><strong>按条件组一份标准练习</strong><small>${allowed ? "题库卷保存题目快照，可导出相同编号的学生版与教师版。" : "题库组卷仅对已授权测试账号开放；已有 AI 练习不受影响。"}</small></div><button class="button button-primary" type="button" id="open-compose" ${allowed ? "" : "disabled"}>${allowed ? "题库组卷" : "尚未开放"}</button></div>
+      <div class="learn-list">${state.papers.length ? state.papers.map(paperRow).join("") : empty("还没有保存的试卷", allowed ? "从学科、题型、难度和题量开始组卷。" : "可先使用实验助手生成 AI 练习；真实题库经审核与授权后开放。")}</div>`;
+    const button = document.getElementById("open-compose");
+    if (allowed) button.onclick = () => renderComposer(target);
+  }
+
+  async function renderComposer(target) {
+    target.innerHTML = `<form class="paper-composer" id="paper-compose-form"><header><div><p class="eyebrow">QUESTION BANK / 受控题库</p><h2>组一份练习卷</h2><p id="compose-source">正在读取可用题源…</p></div><button class="back-link" type="button" id="compose-cancel">返回试卷夹</button></header>
+      <div class="compose-grid"><label>学科<select name="subject" id="compose-subject"><option value="">全部学科</option></select></label>
+      <label>题量<input name="count" type="number" min="1" max="100" value="5" required></label>
+      <label>难度<select name="difficulty" id="compose-difficulty"><option value="">不限难度</option></select></label>
+      <label>题型<select name="type" id="compose-type"><option value="">不限题型</option></select></label>
+      <label>每题分值（可选）<input name="points" type="number" min="0" max="1000" step="0.5" placeholder="沿用题目分值"></label>
+      <label>随机种子（可选）<input name="seed" maxlength="80" placeholder="同条件可复现"></label></div>
+      <label>知识点（可选）<select name="knowledge" id="compose-knowledge"><option value="">不限知识点</option></select></label>
+      <div class="compose-actions"><button class="button button-primary" type="submit" id="compose-submit">生成试卷</button><span>不足时会列出具体缺口，不会自动补入未审核题目。</span></div>
+      <div class="form-error" id="compose-error" role="alert"></div><div id="compose-gaps"></div></form>`;
+    document.getElementById("compose-cancel").onclick = () => renderPapers(target).catch((e) => showToast(e.message));
+    const form = document.getElementById("paper-compose-form");
+    let facets;
+    try {
+      facets = await client.api("/question-bank/facets");
+    } catch (error) {
+      document.getElementById("compose-error").textContent = error.message;
+      return;
+    }
+    const fill = (id, entries, allLabel) => {
+      const select = document.getElementById(id);
+      select.insertAdjacentHTML("beforeend", (entries || []).map((item) => `<option value="${esc(item.value)}">${esc(item.label || item.value)}（${item.count}）</option>`).join(""));
+      if (allLabel && id === "compose-subject") select.options[0].textContent = allLabel;
+    };
+    fill("compose-subject", facets.subjects, "全部学科");
+    fill("compose-difficulty", facets.difficulties, "不限难度");
+    fill("compose-type", facets.types, "不限题型");
+    fill("compose-knowledge", facets.knowledge_points, "不限知识点");
+    document.getElementById("compose-source").textContent = `当前可用 ${facets.total} 道已审核、授权题目 · 题库版本 ${facets.questionBankVersion}${facets.synthetic_only ? " · 仅原创合成验收夹具，不是正式题源" : ""}`;
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("compose-submit");
+      const errorBox = document.getElementById("compose-error");
+      const gapsBox = document.getElementById("compose-gaps");
+      errorBox.textContent = ""; gapsBox.innerHTML = "";
+      const data = new FormData(form);
+      const payload = {
+        title: `智能组卷 · ${data.get("subject") || "综合"} · ${data.get("count")} 题`,
+        count: Number(data.get("count")),
+        client_request_id: client.requestId("compose"),
+      };
+      for (const key of ["subject", "difficulty", "type", "knowledge", "seed"]) {
+        const value = String(data.get(key) || "").trim();
+        if (!value) continue;
+        if (key === "knowledge") payload.knowledge_points = [value];
+        else if (key === "type") payload.question_types = { [value]: { count: payload.count } };
+        else payload[key] = value;
+      }
+      if (payload.question_types) delete payload.count;
+      const points = String(data.get("points") || "").trim();
+      if (points) payload.points = Number(points);
+      button.disabled = true; button.textContent = "正在选题…";
+      try {
+        const result = await client.api("/papers/compose", { method: "POST", body: JSON.stringify(payload) });
+        const paper = result.paper || result;
+        location.hash = `#/learn/papers/${paper.id}`;
+      } catch (error) {
+        errorBox.textContent = error.message;
+        const gaps = error.details?.gaps || [];
+        gapsBox.innerHTML = gaps.length ? `<ul class="compose-gap-list">${gaps.map((gap) => `<li>${esc(gap.label || gap.bucket)}：需要 ${gap.requested}，可用 ${gap.available}，缺 ${gap.missing}</li>`).join("")}</ul>` : "";
+      } finally {
+        button.disabled = false; button.textContent = "生成试卷";
+      }
+    };
   }
 
   async function renderProgress(target) {
@@ -210,10 +310,13 @@
       const paper = data.paper || data;
       const qs = paperQuestions(paper);
       const payload = paper.payload || {};
+      const bank = isBankPaper(paper);
+      const canExport = client.state.features.questionBank || !bank;
+      const conversationId = paper.conversation_id || payload.conversation_id;
       app.innerHTML = `<div class="learning-page paper-detail">
         <a class="back-link" href="#/learn/papers">← 返回试卷夹</a>
-        ${pageHead(paper.payload?.mode === "question_bank" ? "QUESTION BANK PAPER" : "AI PRACTICE", paperTitle(paper), `${qs.length} 题 · ${(paper.created_at || "").slice(0, 10)} · ${payload.mode === "question_bank" ? "题库快照" : "AI 生成，请结合教材核对"}`)}
-        <div class="paper-detail-actions"><span>Word 学生卷/教师卷将在题库与导出阶段提供。</span>${payload.conversation_id ? `<a class="button" href="#/chat/${payload.conversation_id}">返回原对话</a>` : ""}</div>
+        ${pageHead(bank ? "QUESTION BANK PAPER" : "AI PRACTICE", paperTitle(paper), `${esc(paperMeta(paper))} · ${(paper.created_at || "").slice(0, 10)} · ${bank ? "题库冻结快照" : "AI 生成，请结合教材核对"}`)}
+        <div class="paper-detail-actions"><span>${bank ? `题库版本 ${esc(paper.questionBankVersion || payload.questionBankVersion || "—")} · 师生版题目编号一致` : "旧 AI 练习按原快照预览；Word 导出沿用同一内容。"}</span><div class="paper-download-actions">${canExport ? `<button class="button" type="button" data-download-paper="${paper.id}" data-variant="student">下载学生卷</button><button class="button button-primary" type="button" data-download-paper="${paper.id}" data-variant="teacher">下载教师卷</button>` : `<button class="button" type="button" disabled>题库下载未开放</button>`}${conversationId ? `<a class="button" href="#/chat/${conversationId}">返回原对话</a>` : ""}</div></div>
         <article class="paper-preview">${qs.map((q, i) => `<section><h2>${i + 1}. ${esc(q.stem)}</h2>${q.options?.length ? `<ol type="A">${q.options.map((o) => `<li>${esc(typeof o === "string" ? o : o.text || o.content || "")}</li>`).join("")}</ol>` : ""}<details><summary>答案与解析</summary><p><b>答案：</b>${esc(Array.isArray(q.answer) ? q.answer.join("；") : q.answer)}</p>${q.explanation ? `<p>${esc(q.explanation)}</p>` : ""}</details></section>`).join("")}</article>
       </div>`;
     } catch (error) {
@@ -348,8 +451,21 @@
         input.value = "这个实验的核心原理、变量和误差来源是什么？";
         input.focus();
       } else if (action.dataset.learningAction === "paper") {
-        showToast("题库组卷将在 P2 开放；当前可先在实验页使用 AI 练习。");
+        if (!client.state.user) {
+          client.rememberDraft(input?.value || "", "#/learn/papers?compose=1");
+          client.requireLogin("#/learn/papers?compose=1");
+        } else if (!client.state.features.questionBank) {
+          location.hash = "#/learn/papers";
+          showToast("题库组卷仅对已授权测试账号开放；AI 练习仍可使用。");
+        } else {
+          location.hash = "#/learn/papers?compose=1";
+        }
       }
+      return;
+    }
+    const download = event.target.closest("[data-download-paper]");
+    if (download) {
+      downloadPaper(download.dataset.downloadPaper, download.dataset.variant, download);
       return;
     }
     const del = event.target.closest("[data-delete-conversation]");
