@@ -13,6 +13,11 @@ if (!document.getElementById('vep-lab-panel-css')) {
 }
 const esc = (value) => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const STOP_REASONS = {
+  block: '到达阻挡点', stopped: '已停止', max_duration: '达到最长运行时间',
+  insufficient_motion: '运动数据不足', completed: '已完成', cancelled: '已取消',
+};
+const STAGE_LABELS = { balance: '平衡摩擦力', force: '探究 a 与 F', mass: '探究 a 与 m' };
 
 function capabilityFor(experimentId, variantId) {
   const item = registry().find((entry) => entry.id === experimentId);
@@ -167,7 +172,11 @@ class LabPanelController {
     const model = this.capability.modelBoundary || {};
     this.root.innerHTML = `<button type="button" class="vep-lab-fab" data-lab-toggle aria-expanded="true">实验控制 <span>⌁</span></button>
       <div class="vep-lab-card"><header><div><p>CONTROLLED LAB · v${esc(this.capability.contractVersion)}</p><strong>${esc(this.variantId || '小车加速度')}</strong></div><button type="button" data-lab-close aria-label="收起实验面板">×</button></header>
-      <form id="vep-lab-form">${definitions.map(([name, definition]) => fieldHTML(name, definition, defaults[name])).join('')}
+      <form id="vep-lab-form">${definitions.map(([name, definition]) => {
+        const label = name === 'stage' && definition.enum
+          ? { ...definition, enumLabels: STAGE_LABELS } : definition;
+        return fieldHTML(name, label, defaults[name]);
+      }).join('')}
         <p class="vep-lab-error" role="alert"></p>
         <button class="button button-primary" type="submit" data-lab-run>应用并运行</button>
       </form><div class="vep-lab-readings" hidden></div>
@@ -269,7 +278,7 @@ class LabPanelController {
         ['逐差 a', this.run.measurements.accelerationByDifference, 'm/s²'],
         ['拟合 a', this.run.measurements.accelerationByFit, 'm/s²'],
         ['计数点', this.run.measurements.countingPoints, '个'],
-        ['停止原因', this.run.result?.stopReason, ''],
+        ['停止原因', STOP_REASONS[this.run.result?.stopReason] || this.run.result?.stopReason, ''],
       ];
     }
     return [
@@ -285,7 +294,7 @@ class LabPanelController {
     const box = this.root.querySelector('.vep-lab-readings');
     if (!box) return;
     box.hidden = false;
-    box.innerHTML = `<h3>本次读数 <small>${esc(this.run.runId)}</small></h3><div>${this.readingEntries().map(([label, item, unit]) => `<p><span>${esc(label)}</span><b>${esc(formatMeasurement(item))}</b><em>${esc(unit)}</em></p>`).join('')}</div><p class="vep-lab-saved">${this.client()?.state.user ? '正在保存运行回执…' : '游客运行仅保留在当前页面，登录后可保存学习记录。'}</p>`;
+    box.innerHTML = `<h3>本次读数</h3><div>${this.readingEntries().map(([label, item, unit]) => `<p><span>${esc(label)}</span><b>${esc(formatMeasurement(item))}</b><em>${esc(unit)}</em></p>`).join('')}</div><details class="vep-lab-run-id"><summary>运行编号与证据状态</summary><code>${esc(this.run.runId)}</code><small>客户端仿真报告，不作为权威实测或成绩。</small></details><p class="vep-lab-saved">${this.client()?.state.user ? '正在保存运行回执…' : '游客运行仅保留在当前页面，登录后可保存学习记录。'}</p>`;
   }
 
   async saveReceipt({ expectedUserId = null, token = this.token } = {}) {

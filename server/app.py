@@ -843,7 +843,7 @@ class APIHandler(BaseHTTPRequestHandler):
             if plan.get("kind") == "clarification":
                 return {"answer": plan["message"], "sources": []}
         if not agent.configured():
-            raise agent.AgentError(503, "AGENT_NOT_CONFIGURED", "尚未配置 DEEPSEEK_API_KEY")
+            raise agent.AgentError(503, "AGENT_NOT_CONFIGURED", "通用 AI 问答尚未启用，可继续使用实验库和受控实验")
         sources = agent.retrieve_sources(
             self.server.knowledge, message, experiment_id=experiment_id, limit=6
         )
@@ -1076,7 +1076,7 @@ class APIHandler(BaseHTTPRequestHandler):
             user = self._current_user()
         self._rate("/api/agent/chat", 12)
         if not agent.configured():
-            raise agent.AgentError(503, "AGENT_NOT_CONFIGURED", "尚未配置 DEEPSEEK_API_KEY")
+            raise agent.AgentError(503, "AGENT_NOT_CONFIGURED", "通用 AI 问答尚未启用，可继续使用实验库和受控实验")
         message = agent.validate_message(data.get("message"))
         history = agent.validate_history(data.get("history"))
         experiment_id = agent.validate_experiment_id(data.get("experiment_id"))
@@ -1090,7 +1090,7 @@ class APIHandler(BaseHTTPRequestHandler):
         user = self._require_user()
         self._rate("/api/agent/paper", 6)
         if not agent.configured():
-            raise agent.AgentError(503, "AGENT_NOT_CONFIGURED", "尚未配置 DEEPSEEK_API_KEY")
+            raise agent.AgentError(503, "AGENT_NOT_CONFIGURED", "通用 AI 问答尚未启用，可继续使用实验库和受控实验")
         topic = agent.validate_topic(data.get("topic"))
         experiment_id = agent.validate_experiment_id(data.get("experiment_id"))
         question_count = agent.validate_question_count(data.get("question_count"))

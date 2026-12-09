@@ -358,7 +358,9 @@
     box.className = "chat-turn-error";
     box.innerHTML = active
       ? `<p class="chat-pending">正在结合实验资料思考…</p>`
-      : `<p>回答失败：${esc(turn.error_message || turn.error_code || "请重试")}</p><button class="button" type="button" data-retry-turn="${esc(turn.id)}">重试本轮</button>`;
+      : `<p>回答未完成：${esc(turn.error_message || turn.error_code || "请重试")}</p>
+        ${turn.error_code === "AGENT_NOT_CONFIGURED" ? `<p class="chat-error-hint">当前服务器未配置通用 AI 模型。你仍可打开对应实验手动运行；若问题属于小车或双星 M6，可直接发送明确参数，受控实验流程不依赖通用模型。</p><a class="button" href="#/physics/general">浏览实验</a>` : ""}
+        <button class="button" type="button" data-retry-turn="${esc(turn.id)}">重试本轮</button>`;
     form.insertAdjacentElement("beforebegin", box);
     if (active) scheduleChatPoll(conversationId, turn.id);
   }
