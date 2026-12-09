@@ -376,10 +376,18 @@
     scrollChat();
   }
 
+  function labActionHTML(action) {
+    if (!action?.id) return "";
+    const params = action.params || {};
+    const summary = Object.entries(params).filter(([, value]) => value != null)
+      .map(([key, value]) => `${key}=${value}`).join(" · ");
+    return `<div class="chat-lab-action" data-lab-action-id="${esc(action.id)}"><p><b>待确认实验方案</b><small>${esc(summary)}</small></p><button class="button button-primary" type="button" data-open-lab-action="${esc(action.id)}">核对并应用运行</button></div>`;
+  }
+
   function messageHTML(message) {
     const role = message.role === "user" ? "user" : "assistant";
     const sources = message.sources || [];
-    return `<article class="chat-message ${role}"><span>${role === "user" ? "我" : "AI"}</span><div><p>${esc(message.content).replaceAll("\n", "<br>")}</p>${sources.length ? `<details class="chat-sources"><summary>资料来源 · ${sources.length}</summary>${sources.map((s, i) => `<p><b>S${i + 1}</b> ${esc(s.title || s.id)}<small>${esc(s.source || "")}</small></p>`).join("")}</details>` : ""}</div></article>`;
+    return `<article class="chat-message ${role}"><span>${role === "user" ? "我" : "AI"}</span><div><p>${esc(message.content).replaceAll("\n", "<br>")}</p>${message.lab_action ? labActionHTML(message.lab_action) : ""}${sources.length ? `<details class="chat-sources"><summary>资料来源 · ${sources.length}</summary>${sources.map((s, i) => `<p><b>S${i + 1}</b> ${esc(s.title || s.id)}<small>${esc(s.source || "")}</small></p>`).join("")}</details>` : ""}</div></article>`;
   }
 
   function turnHTML(turn) {
@@ -461,6 +469,20 @@
           location.hash = "#/learn/papers?compose=1";
         }
       }
+      return;
+    }
+    const openAction = event.target.closest("[data-open-lab-action]");
+    if (openAction) {
+      const card = openAction.closest("[data-lab-action-id]");
+      const actionId = card?.dataset.labActionId;
+      // The canonical action is fetched from the server; never trust params
+      // scraped from model-visible HTML for execution authorization.
+      try {
+        const result = await client.api(`/lab/actions/${encodeURIComponent(actionId)}`);
+        const action = result.action || result;
+        sessionStorage.setItem("vep.pendingLabAction", JSON.stringify(action));
+        location.hash = `#/experiment/${encodeURIComponent(action.experiment_id)}${action.variant_id ? `?exp=${encodeURIComponent(action.variant_id)}` : ""}`;
+      } catch (error) { showToast(error.message); }
       return;
     }
     const download = event.target.closest("[data-download-paper]");

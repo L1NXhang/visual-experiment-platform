@@ -193,3 +193,8 @@ class Database:
             except ImportError:
                 from .question_bank import ensure_schema as ensure_question_bank
             ensure_question_bank(connection)
+            try:
+                from lab_runs import ensure_schema as ensure_lab_runs
+            except ImportError:
+                from .lab_runs import ensure_schema as ensure_lab_runs
+            ensure_lab_runs(connection)

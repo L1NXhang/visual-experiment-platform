@@ -1,0 +1,379 @@
+{
+  "experimentId": "physics.student-07-acceleration-force-mass",
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "parameters": {
+    "stage": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "balance",
+        "force",
+        "mass"
+      ],
+      "default": "force",
+      "errorCodes": {
+        "invalidEnum": "INVALID_STAGE"
+      },
+      "label": "实验阶段",
+      "description": "balance=平衡摩擦力；force=探究加速度与合力；mass=探究加速度与小车质量。"
+    },
+    "cartMass": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.15,
+      "max": 0.45,
+      "step": 0.05,
+      "default": 0.2,
+      "required": false,
+      "errorCodes": {
+        "outOfRange": "CART_MASS_OUT_OF_RANGE",
+        "stepMismatch": "CART_MASS_STEP_MISMATCH"
+      },
+      "requiredWhen": [
+        {
+          "stage": "mass",
+          "reason": "mass 阶段必须显式提供本次研究变量 cartMass"
+        }
+      ],
+      "aliases": [
+        "m"
+      ],
+      "label": "小车质量",
+      "description": "协议只接受 kg；200 g 应传 0.2 kg，不接受自动换算或越界截断。"
+    },
+    "hangerMass": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.01,
+      "max": 0.1,
+      "step": 0.005,
+      "default": 0.05,
+      "required": false,
+      "errorCodes": {
+        "outOfRange": "HANGER_MASS_OUT_OF_RANGE",
+        "stepMismatch": "HANGER_MASS_STEP_MISMATCH"
+      },
+      "requiredWhen": [
+        {
+          "stage": "force",
+          "reason": "force 阶段必须显式提供本次研究变量 hangerMass"
+        }
+      ],
+      "aliases": [
+        "mPrime"
+      ],
+      "label": "槽码质量",
+      "description": "协议只接受 kg；balance 阶段不挂槽码，阶段规则允许显式 0。"
+    },
+    "rampAngle": {
+      "type": "number",
+      "unit": "degree",
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "default": 0,
+      "required": false,
+      "errorCodes": {
+        "outOfRange": "RAMP_ANGLE_OUT_OF_RANGE",
+        "stepMismatch": "RAMP_ANGLE_STEP_MISMATCH"
+      },
+      "aliases": [
+        "theta"
+      ],
+      "label": "木板垫高角",
+      "description": "角度单位为度，不使用弧度。"
+    },
+    "frictionCoefficient": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0.02,
+      "max": 0.15,
+      "step": 0.01,
+      "default": 0.05,
+      "required": false,
+      "aliases": [
+        "mu"
+      ],
+      "fixedByDefault": true,
+      "fixedErrorCode": "ADVANCED_PARAMETER_LOCKED",
+      "label": "动摩擦因数",
+      "description": "当前 Agent/外部 setup 固定为默认实验条件；高级解锁不在本版协议开放。"
+    },
+    "tapeResistance": {
+      "type": "number",
+      "unit": "N",
+      "min": 0,
+      "max": 0.1,
+      "step": 0.01,
+      "default": 0.02,
+      "required": false,
+      "aliases": [
+        "fric"
+      ],
+      "fixedByDefault": true,
+      "fixedErrorCode": "ADVANCED_PARAMETER_LOCKED",
+      "label": "纸带阻力",
+      "description": "当前 Agent/外部 setup 固定为默认实验条件；高级解锁不在本版协议开放。"
+    },
+    "n": {
+      "type": "integer",
+      "unit": "dots",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 5,
+      "required": false,
+      "errorCodes": {
+        "invalidType": "INVALID_COUNT_INTERVAL",
+        "invalidEnum": "INVALID_COUNT_INTERVAL"
+      },
+      "enum": [
+        2,
+        4,
+        5,
+        10
+      ],
+      "aliases": [
+        "countInterval",
+        "countingInterval"
+      ],
+      "label": "计数间隔",
+      "description": "每隔 n 个原始打点取一个计数点；相邻计数点时间步长为 n/50 s。"
+    },
+    "seed": {
+      "type": "integer",
+      "unit": "uint32",
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "default": 20261205,
+      "required": false,
+      "errorCodes": {
+        "invalidType": "INVALID_SEED",
+        "outOfRange": "INVALID_SEED"
+      },
+      "label": "伪随机数种子",
+      "description": "固定 seed 与 measurementMode 可复现打点、估读和对齐误差。"
+    },
+    "readMode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "seg",
+        "cum"
+      ],
+      "default": "seg",
+      "required": false,
+      "aliases": [
+        "read"
+      ],
+      "label": "长度读数方式",
+      "description": "seg=逐段测量；cum=累积位置测量；仅 read 测量模式产生实际读数差异。"
+    },
+    "measurementMode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "read",
+        "ideal"
+      ],
+      "default": "read",
+      "required": false,
+      "aliases": [
+        "mode"
+      ],
+      "label": "测量模式",
+      "description": "read=模拟打点与估读误差；ideal=理想读数。结果 provenance 必须注明实际模式。"
+    }
+  },
+  "measurements": {
+    "accelerationModel": {
+      "unit": "m/s^2",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "INVALID_PARAMETERS"
+      ],
+      "description": "物理模型加速度；参数校验失败时为空，不伪造数值。"
+    },
+    "accelerationByDifference": {
+      "unit": "m/s^2",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "INSUFFICIENT_COUNTING_POINTS",
+        "INVALID_TIME_STEP",
+        "INVALID_PARAMETERS"
+      ],
+      "method": "successive_differences",
+      "description": "由相邻计数点位移逐差法得到的加速度，不是模型值。"
+    },
+    "accelerationByFit": {
+      "unit": "m/s^2",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "INSUFFICIENT_COUNTING_POINTS",
+        "INSUFFICIENT_VELOCITY_SAMPLES",
+        "DEGENERATE_V_T_FIT",
+        "INVALID_TIME_STEP",
+        "INVALID_PARAMETERS"
+      ],
+      "method": "velocity_time_least_squares",
+      "description": "由计数点瞬时速度的 v-t 最小二乘拟合得到的加速度。"
+    },
+    "countingPoints": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "object",
+      "description": "含 count、intervals、indices、timeStepSeconds、maxCount 和 note；不足时 count 可小于 7。"
+    },
+    "timeStepSeconds": {
+      "unit": "s",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "INVALID_PARAMETERS"
+      ],
+      "description": "相邻计数点时间 T=n*0.02 s；位于 countingPoints.timeStepSeconds。"
+    },
+    "stopReason": {
+      "unit": "dimensionless",
+      "nullable": true,
+      "valueType": "string",
+      "nullReasonCodes": [
+        "INVALID_PARAMETERS"
+      ],
+      "enum": [
+        "block",
+        "stopped",
+        "max_duration",
+        "insufficient_motion"
+      ],
+      "description": "到挡块、减速静止、达到最大模拟时长或拉力不足以启动。"
+    },
+    "segmentsMeters": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "array",
+      "description": "相邻计数点之间的位移数组；数据来自客户端模拟纸带。"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "cart_ticker_tape",
+    "immediate": false,
+    "fixedTimeStepSeconds": 0.02,
+    "maxCountingPoints": 7,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "stageRules": {
+    "studyVariables": {
+      "force": "hangerMass",
+      "mass": "cartMass",
+      "balance": null
+    },
+    "controlledFields": {
+      "force": [
+        "cartMass",
+        "rampAngle",
+        "frictionCoefficient",
+        "tapeResistance",
+        "n"
+      ],
+      "mass": [
+        "hangerMass",
+        "rampAngle",
+        "frictionCoefficient",
+        "tapeResistance",
+        "n"
+      ],
+      "balance": [
+        "cartMass",
+        "hangerMass",
+        "frictionCoefficient",
+        "tapeResistance",
+        "n"
+      ]
+    },
+    "balance": {
+      "hangerMass": {
+        "default": 0,
+        "allowedValues": [
+          0
+        ],
+        "rejectOtherValues": true,
+        "code": "BALANCE_HANGER_MASS_CONFLICT"
+      }
+    }
+  },
+  "unitPolicy": {
+    "objectForm": false,
+    "unitsObject": false,
+    "singleUnitObjectAmbiguous": false,
+    "implicitConversion": false,
+    "fieldSuffix": "Unit",
+    "massFields": [
+      "cartMass",
+      "hangerMass"
+    ],
+    "rejectedFields": {
+      "cartMassG": {
+        "target": "cartMass",
+        "unit": "g",
+        "code": "MASS_UNIT_MUST_BE_KG",
+        "conversion": "kg = g / 1000"
+      },
+      "cartMassGrams": {
+        "target": "cartMass",
+        "unit": "g",
+        "code": "MASS_UNIT_MUST_BE_KG",
+        "conversion": "kg = g / 1000"
+      },
+      "hangerMassG": {
+        "target": "hangerMass",
+        "unit": "g",
+        "code": "MASS_UNIT_MUST_BE_KG",
+        "conversion": "kg = g / 1000"
+      },
+      "hangerMassGrams": {
+        "target": "hangerMass",
+        "unit": "g",
+        "code": "MASS_UNIT_MUST_BE_KG",
+        "conversion": "kg = g / 1000"
+      }
+    }
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端仿真",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false,
+    "randomizedMeasurement": true
+  },
+  "modelBoundary": {
+    "summary": "车辆、细绳、槽码、斜面摩擦、纸带阻力与打点误差的高中实验近似；观察动画时钟不参与计算。",
+    "assumptions": [
+      "G=9.8 m/s^2，打点周期 0.02 s；具体运动与测量常量由共享 cart-core.mjs 固定。",
+      "将槽码重力近似为细绳拉力；当 hangerMass 大于 cartMass/5 时必须提示该近似偏差。",
+      "balance 阶段不挂槽码；重复试验的控制变量一致性由 baseline/动作层继续检查。",
+      "测量值是模拟纸带的虚拟测量，不是正式考试成绩或服务端权威实测。"
+    ],
+    "notSupported": [
+      "0.8 kg 等超出当前器材范围的小车或额外动滑轮改装",
+      "服务端真实物理实验测量",
+      "未声明的克到千克自动换算、越界 clamp 或步长取整",
+      "缺少足够计数点时仍伪造逐差或拟合加速度"
+    ]
+  }
+}

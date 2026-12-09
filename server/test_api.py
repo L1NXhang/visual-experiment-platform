@@ -404,6 +404,108 @@ class APITestCase(unittest.TestCase):
         )
         self.assertEqual(status, 403, data)
 
+    def test_turn_without_model_creates_bound_lab_proposal(self):
+        self.register()
+        status, conversation, _ = self.client.request("POST", "/api/conversations", {
+            "title": "小车实验", "messages": [],
+        })
+        conversation_id = conversation["conversation"]["id"]
+        status, turn, _ = self.client.request(
+            "POST", f"/api/conversations/{conversation_id}/turns",
+            {"message": "用 200 g 小车和 50 g 槽码运行实验",
+             "client_request_id": "lab-turn-request-1",
+             "experiment_id": "physics.student-07-acceleration-force-mass"},
+        )
+        self.assertEqual(status, 201, turn)
+        self.assertEqual(turn["turn"]["state"], "completed", turn)
+        status, detail, _ = self.client.request("GET", f"/api/conversations/{conversation_id}")
+        assistant = [m for m in detail["conversation"]["messages"] if m["role"] == "assistant"][-1]
+        action = assistant["lab_action"]
+        self.assertEqual(action["state"], "proposed")
+        self.assertEqual(action["turn_id"], turn["turn"]["id"])
+        self.assertEqual(action["conversation_id"], conversation_id)
+        self.assertEqual(action["params"]["cartMass"], 0.2)
+        self.assertEqual(action["params"]["hangerMass"], 0.05)
+
+        status, blocked, _ = self.client.request(
+            "POST", f"/api/conversations/{conversation_id}/turns",
+            {"message": "把小车质量设为 0.8 kg 并运行",
+             "client_request_id": "lab-turn-request-2",
+             "experiment_id": "physics.student-07-acceleration-force-mass"},
+        )
+        self.assertEqual(status, 201, blocked)
+        status, detail, _ = self.client.request("GET", f"/api/conversations/{conversation_id}")
+        assistant = [m for m in detail["conversation"]["messages"] if m["role"] == "assistant"][-1]
+        self.assertNotIn("lab_action", assistant)
+        self.assertIn("还不能运行", assistant["content"])
+
+    def test_lab_capabilities_actions_confirmation_runs_and_isolation(self):
+        user, _ = self.register()
+        status, data, _ = self.client.request("GET", "/api/lab/capabilities")
+        self.assertEqual(status, 200, data)
+        self.assertEqual(data["count"], 2)
+        self.assertTrue(all(item["actions"] == ["configure", "run", "getMeasurements"]
+                            for item in data["capabilities"]))
+        params = {"stage": "force", "cartMass": 0.2, "hangerMass": 0.05}
+        status, action, _ = self.client.request("POST", "/api/lab/actions", {
+            "experiment_id": "physics.student-07-acceleration-force-mass",
+            "params": params, "expected_revision": 0,
+            "client_request_id": "http-lab-action-1",
+        })
+        self.assertEqual(status, 201, action)
+        action_id = action["action"]["id"]
+        status, unconfirmed, _ = self.client.request("POST", "/api/lab/runs", {
+            "run_id": "http-run-1", "action_id": action_id,
+            "experiment_id": "physics.student-07-acceleration-force-mass",
+            "revision": 0, "params": params, "result": {"accelerationModel": 1.488},
+        })
+        self.assertEqual(status, 409, unconfirmed)
+        self.assertEqual(unconfirmed["code"], "ACTION_NOT_CONFIRMED")
+        status, confirmed, _ = self.client.request(
+            "POST", f"/api/lab/actions/{action_id}/confirm", {"confirmed": True}
+        )
+        self.assertEqual(status, 200, confirmed)
+        self.assertEqual(confirmed["action"]["state"], "confirmed")
+        full_params = confirmed["action"]["params"]
+        status, run, _ = self.client.request("POST", "/api/lab/runs", {
+            "run_id": "http-run-1", "action_id": action_id,
+            "experiment_id": "physics.student-07-acceleration-force-mass",
+            "session_id": "http-session-1", "revision": 1, "params": full_params,
+            "result": {"accelerationModel": 1.488},
+            "measurements": {"accelerationModel": {"value": 1.488, "unit": "m/s^2"}},
+        })
+        self.assertEqual(status, 201, run)
+        self.assertEqual(run["run"]["authority"], "client_simulation_report")
+        status, replay, _ = self.client.request("POST", "/api/lab/runs", {
+            "run_id": "http-run-1", "action_id": action_id,
+            "experiment_id": "physics.student-07-acceleration-force-mass",
+            "session_id": "http-session-1", "revision": 1,
+            "params": full_params, "result": {},
+        })
+        self.assertEqual(status, 200, replay)
+        self.assertTrue(replay["replayed"])
+        status, fetched, _ = self.client.request("GET", "/api/lab/runs/http-run-1")
+        self.assertEqual(status, 200, fetched)
+        self.assertEqual(fetched["run"]["id"], "http-run-1")
+
+        other = APIClient(self.port)
+        self.register(other, username=f"labother{uuid.uuid4().hex[:8]}")
+        for method, path, body in [
+            ("GET", f"/api/lab/actions/{action_id}", None),
+            ("POST", f"/api/lab/actions/{action_id}/confirm", {"confirmed": True}),
+            ("GET", "/api/lab/runs/http-run-1", None),
+        ]:
+            status, data, _ = other.request(method, path, body)
+            self.assertEqual(status, 404, (path, status, data))
+
+        status, data, _ = self.client.request("POST", "/api/lab/actions", {
+            "experiment_id": "physics.student-07-acceleration-force-mass",
+            "params": {**params, "cartMass": 0.8},
+        })
+        self.assertEqual(status, 422, data)
+        self.assertEqual(data["code"], "INVALID_PARAMS")
+        self.assertFalse(data["details"]["errors"][0]["clamped"])
+
     def test_question_bank_disabled_for_guest_and_ai_paper_compatible(self):
         status, data, _ = self.client.request("GET", "/api/question-bank/facets")
         self.assertEqual(status, 401, data)

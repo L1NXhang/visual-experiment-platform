@@ -29,6 +29,8 @@ from typing import Any, Optional
 
 try:  # Direct execution: python3 server/app.py
     import agent
+    import lab_agent
+    import lab_runs
     import learning_progress
     import paper_export
     import question_bank
@@ -36,7 +38,7 @@ try:  # Direct execution: python3 server/app.py
     from db import Database
     from knowledge import KnowledgeBase
 except ImportError:  # Package execution: python3 -m server.app
-    from . import agent, learning_progress, paper_export, question_bank, turns
+    from . import agent, lab_agent, lab_runs, learning_progress, paper_export, question_bank, turns
     from .db import Database
     from .knowledge import KnowledgeBase
 
@@ -833,7 +835,29 @@ class APIHandler(BaseHTTPRequestHandler):
         self._send_json(200, {"ok": True, "deleted": record_id})
 
     def _answer_for_turn(self, message: str, history: list[dict[str, str]],
-                         experiment_id: str) -> dict[str, Any]:
+                         experiment_id: str, context: Optional[dict[str, Any]] = None) -> dict[str, Any]:
+        context = context or {}
+        # Deterministic controlled-intent workflow is available even when the
+        # model is not configured and can only create a proposed action.
+        if experiment_id in {lab_agent.CART, lab_agent.BINARY} or any(
+            word in message for word in ("小车", "双星", "槽码", "纸带")
+        ):
+            plan = lab_agent.plan(
+                self.server.database, context.get("user_id", 0),
+                {
+                    "message": message, "experiment_id": experiment_id,
+                    "variant_id": context.get("variant_id", ""),
+                    "conversation_id": context.get("conversation_id"),
+                    "turn_id": context.get("turn_id"),
+                    "expected_revision": context.get("expected_revision"),
+                    "client_request_id": context.get("client_request_id"),
+                },
+                PROJECT_ROOT,
+            )
+            if plan.get("kind") == "action_proposal":
+                return {"answer": plan["message"], "sources": [], "action": plan["action"]}
+            if plan.get("kind") == "clarification":
+                return {"answer": plan["message"], "sources": []}
         if not agent.configured():
             raise agent.AgentError(503, "AGENT_NOT_CONFIGURED", "尚未配置 DEEPSEEK_API_KEY")
         sources = agent.retrieve_sources(
@@ -996,6 +1020,49 @@ class APIHandler(BaseHTTPRequestHandler):
             connection.execute("DELETE FROM papers WHERE id=? AND user_id=?", (record_id, user["id"]))
         self._send_json(200, {"ok": True, "deleted": record_id})
 
+    def _handle_lab_capabilities(self) -> None:
+        self._require_user()
+        self._rate("/api/lab/capabilities", 240)
+        experiment_id = self._query().get("experiment_id", [""])[0].strip()
+        variant_id = self._query().get("variant_id", [""])[0].strip()
+        if experiment_id:
+            capability = lab_runs.get_capability(PROJECT_ROOT, experiment_id, variant_id)
+            self._send_json(200, {"capability": capability, "capabilities": [capability]})
+            return
+        capabilities = list(lab_runs.capabilities(PROJECT_ROOT).values())
+        self._send_json(200, {"capabilities": capabilities, "count": len(capabilities)})
+
+    def _handle_lab_actions(self, data: dict[str, Any]) -> None:
+        user = self._require_user()
+        self._rate("/api/lab/actions", 60)
+        action = lab_runs.create_action(self.server.database, user["id"], data, PROJECT_ROOT)
+        self._send_json(201, {"action": action, **action})
+
+    def _handle_lab_action_get(self, action_id: str) -> None:
+        user = self._require_user()
+        action = lab_runs.get_action(self.server.database, user["id"], action_id)
+        self._send_json(200, {"action": action, **action})
+
+    def _handle_lab_action_confirm(self, action_id: str, data: dict[str, Any]) -> None:
+        user = self._require_user()
+        self._rate("/api/lab/actions/confirm", 120)
+        action = lab_runs.confirm_action(self.server.database, user["id"], action_id, data)
+        self._send_json(200, {"action": action, **action})
+
+    def _handle_lab_runs(self, data: dict[str, Any]) -> None:
+        user = self._require_user()
+        self._rate("/api/lab/runs", 120)
+        run, replayed = lab_runs.record_run(
+            self.server.database, user["id"], data, PROJECT_ROOT
+        )
+        run["explanation"] = lab_agent.explain(run)
+        self._send_json(200 if replayed else 201, {"run": run, **run, "replayed": replayed})
+
+    def _handle_lab_run_get(self, run_id: str) -> None:
+        user = self._require_user()
+        run = lab_runs.get_run(self.server.database, user["id"], run_id)
+        self._send_json(200, {"run": run, **run})
+
     def _handle_knowledge(self) -> None:
         self._rate("/api/knowledge/search", 180)
         query_values = self._query().get("q", [""])
@@ -1155,6 +1222,30 @@ class APIHandler(BaseHTTPRequestHandler):
             if method == "DELETE":
                 self._handle_paper_delete(record_id)
                 return
+        if path == "/api/lab/capabilities" and method == "GET":
+            self._handle_lab_capabilities()
+            return
+        if path == "/api/lab/actions" and method == "POST":
+            self._handle_lab_actions(self._read_json())
+            return
+        match = re.fullmatch(r"/api/lab/actions/([^/]+)/confirm", path)
+        if match and method == "POST":
+            self._require_user()
+            self._handle_lab_action_confirm(match.group(1), self._read_json())
+            return
+        match = re.fullmatch(r"/api/lab/actions/([^/]+)", path)
+        if match and method == "GET":
+            self._require_user()
+            self._handle_lab_action_get(match.group(1))
+            return
+        if path == "/api/lab/runs" and method == "POST":
+            self._handle_lab_runs(self._read_json())
+            return
+        match = re.fullmatch(r"/api/lab/runs/([^/]+)", path)
+        if match and method == "GET":
+            self._require_user()
+            self._handle_lab_run_get(match.group(1))
+            return
         if path == "/api/knowledge/search" and method == "GET":
             self._handle_knowledge()
             return
@@ -1173,7 +1264,7 @@ class APIHandler(BaseHTTPRequestHandler):
             self._dispatch()
         except (APIError, agent.AgentError, turns.TurnError,
                 learning_progress.ProgressError, question_bank.QuestionBankError,
-                paper_export.PaperExportError) as error:
+                paper_export.PaperExportError, lab_runs.LabError) as error:
             self._error(error)
         except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True

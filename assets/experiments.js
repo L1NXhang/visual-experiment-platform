@@ -16,7 +16,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/ammonia-fountain.png",
     "order": 10,
     "directory": "experiments/chemistry/macro/ammonia-fountain",
-    "entry": "experiments/chemistry/macro/ammonia-fountain/index.html"
+    "entry": "experiments/chemistry/macro/ammonia-fountain/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.chlorine-properties",
@@ -34,7 +35,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/chlorine-properties.png",
     "order": 30,
     "directory": "experiments/chemistry/macro/chlorine-properties",
-    "entry": "experiments/chemistry/macro/chlorine-properties/index.html"
+    "entry": "experiments/chemistry/macro/chlorine-properties/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.silver-mirror",
@@ -52,7 +54,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/silver-mirror.png",
     "order": 35,
     "directory": "experiments/chemistry/macro/silver-mirror",
-    "entry": "experiments/chemistry/macro/silver-mirror/index.html"
+    "entry": "experiments/chemistry/macro/silver-mirror/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.feoh3-tyndall",
@@ -71,7 +74,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/feoh3-tyndall.png",
     "order": 40,
     "directory": "experiments/chemistry/macro/feoh3-tyndall",
-    "entry": "experiments/chemistry/macro/feoh3-tyndall/index.html"
+    "entry": "experiments/chemistry/macro/feoh3-tyndall/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.01-air-oxygen-content",
@@ -88,7 +92,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-01-air-oxygen-content.webp",
     "order": 101,
     "directory": "experiments/chemistry/macro/chem-01-air-oxygen-content",
-    "entry": "experiments/chemistry/macro/chem-01-air-oxygen-content/index.html"
+    "entry": "experiments/chemistry/macro/chem-01-air-oxygen-content/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.02-o2-preparation",
@@ -105,7 +110,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-02-o2-preparation.webp",
     "order": 102,
     "directory": "experiments/chemistry/macro/chem-02-o2-preparation",
-    "entry": "experiments/chemistry/macro/chem-02-o2-preparation/index.html"
+    "entry": "experiments/chemistry/macro/chem-02-o2-preparation/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.03-water-electrolysis",
@@ -122,7 +128,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-03-water-electrolysis.webp",
     "order": 103,
     "directory": "experiments/chemistry/macro/chem-03-water-electrolysis",
-    "entry": "experiments/chemistry/macro/chem-03-water-electrolysis/index.html"
+    "entry": "experiments/chemistry/macro/chem-03-water-electrolysis/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.04-water-filtration",
@@ -139,7 +146,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-04-water-filtration.webp",
     "order": 104,
     "directory": "experiments/chemistry/macro/chem-04-water-filtration",
-    "entry": "experiments/chemistry/macro/chem-04-water-filtration/index.html"
+    "entry": "experiments/chemistry/macro/chem-04-water-filtration/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.05-mass-conservation",
@@ -156,7 +164,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-05-mass-conservation.webp",
     "order": 105,
     "directory": "experiments/chemistry/macro/chem-05-mass-conservation",
-    "entry": "experiments/chemistry/macro/chem-05-mass-conservation/index.html"
+    "entry": "experiments/chemistry/macro/chem-05-mass-conservation/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.06-co2-preparation",
@@ -173,7 +182,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-06-co2-preparation.webp",
     "order": 106,
     "directory": "experiments/chemistry/macro/chem-06-co2-preparation",
-    "entry": "experiments/chemistry/macro/chem-06-co2-preparation/index.html"
+    "entry": "experiments/chemistry/macro/chem-06-co2-preparation/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.07-co2-candle-stairs",
@@ -190,7 +200,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-07-co2-candle-stairs.webp",
     "order": 107,
     "directory": "experiments/chemistry/macro/chem-07-co2-candle-stairs",
-    "entry": "experiments/chemistry/macro/chem-07-co2-candle-stairs/index.html"
+    "entry": "experiments/chemistry/macro/chem-07-co2-candle-stairs/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.08-co-reduce-oxide",
@@ -207,7 +218,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-08-co-reduce-oxide.webp",
     "order": 108,
     "directory": "experiments/chemistry/macro/chem-08-co-reduce-oxide",
-    "entry": "experiments/chemistry/macro/chem-08-co-reduce-oxide/index.html"
+    "entry": "experiments/chemistry/macro/chem-08-co-reduce-oxide/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.09-combustion-conditions",
@@ -224,7 +236,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-09-combustion-conditions.webp",
     "order": 109,
     "directory": "experiments/chemistry/macro/chem-09-combustion-conditions",
-    "entry": "experiments/chemistry/macro/chem-09-combustion-conditions/index.html"
+    "entry": "experiments/chemistry/macro/chem-09-combustion-conditions/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.10-metal-activity",
@@ -241,7 +254,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-10-metal-activity.webp",
     "order": 110,
     "directory": "experiments/chemistry/macro/chem-10-metal-activity",
-    "entry": "experiments/chemistry/macro/chem-10-metal-activity/index.html"
+    "entry": "experiments/chemistry/macro/chem-10-metal-activity/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.11-iron-rusting",
@@ -258,7 +272,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-11-iron-rusting.webp",
     "order": 111,
     "directory": "experiments/chemistry/macro/chem-11-iron-rusting",
-    "entry": "experiments/chemistry/macro/chem-11-iron-rusting/index.html"
+    "entry": "experiments/chemistry/macro/chem-11-iron-rusting/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.12-solution-mass-fraction",
@@ -275,7 +290,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-12-solution-mass-fraction.webp",
     "order": 112,
     "directory": "experiments/chemistry/macro/chem-12-solution-mass-fraction",
-    "entry": "experiments/chemistry/macro/chem-12-solution-mass-fraction/index.html"
+    "entry": "experiments/chemistry/macro/chem-12-solution-mass-fraction/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.13-neutralization-phenolphthalein",
@@ -292,7 +308,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-13-neutralization-phenolphthalein.webp",
     "order": 113,
     "directory": "experiments/chemistry/macro/chem-13-neutralization-phenolphthalein",
-    "entry": "experiments/chemistry/macro/chem-13-neutralization-phenolphthalein/index.html"
+    "entry": "experiments/chemistry/macro/chem-13-neutralization-phenolphthalein/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.14-acid-base-properties",
@@ -309,7 +326,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-14-acid-base-properties.webp",
     "order": 114,
     "directory": "experiments/chemistry/macro/chem-14-acid-base-properties",
-    "entry": "experiments/chemistry/macro/chem-14-acid-base-properties/index.html"
+    "entry": "experiments/chemistry/macro/chem-14-acid-base-properties/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.15-carbonate-test",
@@ -326,7 +344,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-15-carbonate-test.webp",
     "order": 115,
     "directory": "experiments/chemistry/macro/chem-15-carbonate-test",
-    "entry": "experiments/chemistry/macro/chem-15-carbonate-test/index.html"
+    "entry": "experiments/chemistry/macro/chem-15-carbonate-test/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.16-ion-tests",
@@ -343,7 +362,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-16-ion-tests.webp",
     "order": 116,
     "directory": "experiments/chemistry/macro/chem-16-ion-tests",
-    "entry": "experiments/chemistry/macro/chem-16-ion-tests/index.html"
+    "entry": "experiments/chemistry/macro/chem-16-ion-tests/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.17-sodium-properties",
@@ -360,7 +380,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-17-sodium-properties.webp",
     "order": 117,
     "directory": "experiments/chemistry/macro/chem-17-sodium-properties",
-    "entry": "experiments/chemistry/macro/chem-17-sodium-properties/index.html"
+    "entry": "experiments/chemistry/macro/chem-17-sodium-properties/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.18-na2o2-water",
@@ -377,7 +398,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-18-na2o2-water.webp",
     "order": 118,
     "directory": "experiments/chemistry/macro/chem-18-na2o2-water",
-    "entry": "experiments/chemistry/macro/chem-18-na2o2-water/index.html"
+    "entry": "experiments/chemistry/macro/chem-18-na2o2-water/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.19-na2co3-nahco3",
@@ -394,7 +416,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-19-na2co3-nahco3.webp",
     "order": 119,
     "directory": "experiments/chemistry/macro/chem-19-na2co3-nahco3",
-    "entry": "experiments/chemistry/macro/chem-19-na2co3-nahco3/index.html"
+    "entry": "experiments/chemistry/macro/chem-19-na2co3-nahco3/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.20-chlorine-water",
@@ -411,7 +434,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-20-chlorine-water.webp",
     "order": 120,
     "directory": "experiments/chemistry/macro/chem-20-chlorine-water",
-    "entry": "experiments/chemistry/macro/chem-20-chlorine-water/index.html"
+    "entry": "experiments/chemistry/macro/chem-20-chlorine-water/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.21-molar-solution",
@@ -428,7 +452,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-21-molar-solution.webp",
     "order": 121,
     "directory": "experiments/chemistry/macro/chem-21-molar-solution",
-    "entry": "experiments/chemistry/macro/chem-21-molar-solution/index.html"
+    "entry": "experiments/chemistry/macro/chem-21-molar-solution/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.22-feoh2-preparation",
@@ -445,7 +470,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-22-feoh2-preparation.webp",
     "order": 122,
     "directory": "experiments/chemistry/macro/chem-22-feoh2-preparation",
-    "entry": "experiments/chemistry/macro/chem-22-feoh2-preparation/index.html"
+    "entry": "experiments/chemistry/macro/chem-22-feoh2-preparation/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.23-fe2-fe3",
@@ -462,7 +488,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-23-fe2-fe3.webp",
     "order": 123,
     "directory": "experiments/chemistry/macro/chem-23-fe2-fe3",
-    "entry": "experiments/chemistry/macro/chem-23-fe2-fe3/index.html"
+    "entry": "experiments/chemistry/macro/chem-23-fe2-fe3/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.24-so2-properties",
@@ -479,7 +506,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-24-so2-properties.webp",
     "order": 124,
     "directory": "experiments/chemistry/macro/chem-24-so2-properties",
-    "entry": "experiments/chemistry/macro/chem-24-so2-properties/index.html"
+    "entry": "experiments/chemistry/macro/chem-24-so2-properties/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.25-conc-h2so4",
@@ -496,7 +524,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-25-conc-h2so4.webp",
     "order": 125,
     "directory": "experiments/chemistry/macro/chem-25-conc-h2so4",
-    "entry": "experiments/chemistry/macro/chem-25-conc-h2so4/index.html"
+    "entry": "experiments/chemistry/macro/chem-25-conc-h2so4/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.26-nh3-preparation",
@@ -513,7 +542,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-26-nh3-preparation.webp",
     "order": 126,
     "directory": "experiments/chemistry/macro/chem-26-nh3-preparation",
-    "entry": "experiments/chemistry/macro/chem-26-nh3-preparation/index.html"
+    "entry": "experiments/chemistry/macro/chem-26-nh3-preparation/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.27-fountain",
@@ -530,7 +560,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-27-fountain.webp",
     "order": 127,
     "directory": "experiments/chemistry/macro/chem-27-fountain",
-    "entry": "experiments/chemistry/macro/chem-27-fountain/index.html"
+    "entry": "experiments/chemistry/macro/chem-27-fountain/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.28-galvanic-cell",
@@ -547,7 +578,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-28-galvanic-cell.webp",
     "order": 128,
     "directory": "experiments/chemistry/macro/chem-28-galvanic-cell",
-    "entry": "experiments/chemistry/macro/chem-28-galvanic-cell/index.html"
+    "entry": "experiments/chemistry/macro/chem-28-galvanic-cell/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.29-methane-chlorination",
@@ -564,7 +596,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-29-methane-chlorination.webp",
     "order": 129,
     "directory": "experiments/chemistry/macro/chem-29-methane-chlorination",
-    "entry": "experiments/chemistry/macro/chem-29-methane-chlorination/index.html"
+    "entry": "experiments/chemistry/macro/chem-29-methane-chlorination/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.30-ethanol-oxidation",
@@ -581,7 +614,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-30-ethanol-oxidation.webp",
     "order": 130,
     "directory": "experiments/chemistry/macro/chem-30-ethanol-oxidation",
-    "entry": "experiments/chemistry/macro/chem-30-ethanol-oxidation/index.html"
+    "entry": "experiments/chemistry/macro/chem-30-ethanol-oxidation/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.31-esterification",
@@ -598,7 +632,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-31-esterification.webp",
     "order": 131,
     "directory": "experiments/chemistry/macro/chem-31-esterification",
-    "entry": "experiments/chemistry/macro/chem-31-esterification/index.html"
+    "entry": "experiments/chemistry/macro/chem-31-esterification/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.32-glucose-test",
@@ -615,7 +650,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-32-glucose-test.webp",
     "order": 132,
     "directory": "experiments/chemistry/macro/chem-32-glucose-test",
-    "entry": "experiments/chemistry/macro/chem-32-glucose-test/index.html"
+    "entry": "experiments/chemistry/macro/chem-32-glucose-test/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.33-neutralization-enthalpy",
@@ -632,7 +668,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-33-neutralization-enthalpy.webp",
     "order": 133,
     "directory": "experiments/chemistry/macro/chem-33-neutralization-enthalpy",
-    "entry": "experiments/chemistry/macro/chem-33-neutralization-enthalpy/index.html"
+    "entry": "experiments/chemistry/macro/chem-33-neutralization-enthalpy/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.34-reaction-rate",
@@ -649,7 +686,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-34-reaction-rate.webp",
     "order": 134,
     "directory": "experiments/chemistry/macro/chem-34-reaction-rate",
-    "entry": "experiments/chemistry/macro/chem-34-reaction-rate/index.html"
+    "entry": "experiments/chemistry/macro/chem-34-reaction-rate/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.35-equilibrium-shift",
@@ -666,7 +704,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-35-equilibrium-shift.webp",
     "order": 135,
     "directory": "experiments/chemistry/macro/chem-35-equilibrium-shift",
-    "entry": "experiments/chemistry/macro/chem-35-equilibrium-shift/index.html"
+    "entry": "experiments/chemistry/macro/chem-35-equilibrium-shift/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.36-cucl2-electrolysis",
@@ -683,7 +722,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-36-cucl2-electrolysis.webp",
     "order": 136,
     "directory": "experiments/chemistry/macro/chem-36-cucl2-electrolysis",
-    "entry": "experiments/chemistry/macro/chem-36-cucl2-electrolysis/index.html"
+    "entry": "experiments/chemistry/macro/chem-36-cucl2-electrolysis/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.37-coordination",
@@ -700,7 +740,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-37-coordination.webp",
     "order": 137,
     "directory": "experiments/chemistry/macro/chem-37-coordination",
-    "entry": "experiments/chemistry/macro/chem-37-coordination/index.html"
+    "entry": "experiments/chemistry/macro/chem-37-coordination/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.38-silver-mirror",
@@ -717,7 +758,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-38-silver-mirror.webp",
     "order": 138,
     "directory": "experiments/chemistry/macro/chem-38-silver-mirror",
-    "entry": "experiments/chemistry/macro/chem-38-silver-mirror/index.html"
+    "entry": "experiments/chemistry/macro/chem-38-silver-mirror/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.macro.39-functional-groups",
@@ -734,7 +776,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/experiment-art/chem-39-functional-groups.webp",
     "order": 139,
     "directory": "experiments/chemistry/macro/chem-39-functional-groups",
-    "entry": "experiments/chemistry/macro/chem-39-functional-groups/index.html"
+    "entry": "experiments/chemistry/macro/chem-39-functional-groups/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.micro.molecule-lab",
@@ -752,7 +795,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/molecule-lab.png",
     "order": 10,
     "directory": "experiments/chemistry/micro/molecule-lab",
-    "entry": "experiments/chemistry/micro/molecule-lab/index.html"
+    "entry": "experiments/chemistry/micro/molecule-lab/index.html",
+    "capability": null
   },
   {
     "id": "chemistry.micro.organic-chemistry",
@@ -770,7 +814,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/organic-chemistry.png",
     "order": 20,
     "directory": "experiments/chemistry/micro/organic-chemistry",
-    "entry": "experiments/chemistry/micro/organic-chemistry/index.html"
+    "entry": "experiments/chemistry/micro/organic-chemistry/index.html",
+    "capability": null
   },
   {
     "id": "physics.solar-system",
@@ -789,7 +834,151 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/solar-system.png",
     "order": 10,
     "directory": "experiments/physics/solar-system",
-    "entry": "experiments/physics/solar-system/index.html"
+    "entry": "experiments/physics/solar-system/index.html",
+    "variants": [
+      "M6"
+    ],
+    "capability": {
+      "experimentId": "physics.solar-system",
+      "variantId": "M6",
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "parameters": {
+        "m1": {
+          "type": "number",
+          "unit": "solar_mass",
+          "min": 0.5,
+          "max": 3,
+          "step": 0.05,
+          "default": 1.5,
+          "required": true,
+          "label": "恒星 ① 质量",
+          "description": "以太阳质量 M☉ 为单位，不做 kg 或其他质量单位的隐式换算。"
+        },
+        "m2": {
+          "type": "number",
+          "unit": "solar_mass",
+          "min": 0.5,
+          "max": 3,
+          "step": 0.05,
+          "default": 1,
+          "required": true,
+          "label": "恒星 ② 质量",
+          "description": "以太阳质量 M☉ 为单位，不做 kg 或其他质量单位的隐式换算。"
+        },
+        "distance": {
+          "type": "number",
+          "unit": "au",
+          "min": 0.5,
+          "max": 2.5,
+          "step": 0.05,
+          "default": 1.2,
+          "required": true,
+          "aliases": [
+            "d"
+          ],
+          "aliasConflict": "reject_when_multiple",
+          "label": "两星中心间距 d",
+          "description": "distance 是两星中心间距 d=r1+r2，不是任一单星的轨道半径。",
+          "distanceSemantics": {
+            "roleFields": [
+              "distanceKind",
+              "distanceSemantics",
+              "distanceRole"
+            ],
+            "radiusFields": [
+              "r1",
+              "r2",
+              "radius1",
+              "radius2",
+              "orbitalRadius1",
+              "orbitalRadius2"
+            ],
+            "allowedRoles": [
+              "distance",
+              "separation",
+              "center_distance",
+              "centre_distance"
+            ]
+          }
+        }
+      },
+      "measurements": {
+        "radius1": {
+          "unit": "au",
+          "nullable": false,
+          "valueType": "number",
+          "description": "恒星 ① 到共同质心的轨道半径。"
+        },
+        "radius2": {
+          "unit": "au",
+          "nullable": false,
+          "valueType": "number",
+          "description": "恒星 ② 到共同质心的轨道半径。"
+        },
+        "period": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "description": "双星真实物理周期，不是动画画面周期。"
+        },
+        "angularVelocity": {
+          "unit": "rad/s",
+          "nullable": false,
+          "valueType": "number",
+          "description": "两颗星共同的角速度。"
+        },
+        "radiusRatio": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "description": "radius1/radius2，等于 m2/m1。"
+        }
+      },
+      "run": {
+        "kind": "calculation",
+        "model": "circular_two_body",
+        "immediate": true
+      },
+      "unitPolicy": {
+        "objectForm": true,
+        "unitsObject": true,
+        "singleUnitObjectAmbiguous": true,
+        "implicitConversion": false,
+        "fieldSuffix": "Unit",
+        "massFields": [
+          "m1",
+          "m2"
+        ],
+        "lengthFields": [
+          "distance"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端解析模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": false
+      },
+      "modelBoundary": {
+        "summary": "仅支持两颗恒星绕共同质心做匀速圆周运动的理想双星模型；distance 必须是两星中心间距。",
+        "assumptions": [
+          "忽略双星之外的天体、潮汐、质量交换、相对论与轨道偏心率。",
+          "r1/r2 为质心轨道半径，r1+r2=distance。",
+          "period 使用真实物理秒；动画中的演示周期不参与测量。"
+        ],
+        "notSupported": [
+          "单星轨道半径直接作为两星间距",
+          "三星、椭圆轨道或质量随时间变化",
+          "未声明单位的质量或距离自动换算"
+        ]
+      }
+    }
   },
   {
     "id": "physics.student-01-projectile-motion",
@@ -806,7 +995,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 21,
     "directory": "experiments/physics/student-01-projectile-motion",
-    "entry": "experiments/physics/student-01-projectile-motion/index.html"
+    "entry": "experiments/physics/student-01-projectile-motion/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-02-ticker-timer",
@@ -823,7 +1013,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 22,
     "directory": "experiments/physics/student-02-ticker-timer",
-    "entry": "experiments/physics/student-02-ticker-timer/index.html"
+    "entry": "experiments/physics/student-02-ticker-timer/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-03-cart-velocity",
@@ -840,7 +1031,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 23,
     "directory": "experiments/physics/student-03-cart-velocity",
-    "entry": "experiments/physics/student-03-cart-velocity/index.html"
+    "entry": "experiments/physics/student-03-cart-velocity/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-04-free-fall",
@@ -857,7 +1049,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 24,
     "directory": "experiments/physics/student-04-free-fall",
-    "entry": "experiments/physics/student-04-free-fall/index.html"
+    "entry": "experiments/physics/student-04-free-fall/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-05-spring-force",
@@ -874,7 +1067,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 25,
     "directory": "experiments/physics/student-05-spring-force",
-    "entry": "experiments/physics/student-05-spring-force/index.html"
+    "entry": "experiments/physics/student-05-spring-force/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-06-work-energy",
@@ -891,7 +1085,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 26,
     "directory": "experiments/physics/student-06-work-energy",
-    "entry": "experiments/physics/student-06-work-energy/index.html"
+    "entry": "experiments/physics/student-06-work-energy/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-07-acceleration-force-mass",
@@ -908,7 +1103,386 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 27,
     "directory": "experiments/physics/student-07-acceleration-force-mass",
-    "entry": "experiments/physics/student-07-acceleration-force-mass/index.html"
+    "entry": "experiments/physics/student-07-acceleration-force-mass/index.html",
+    "capability": {
+      "experimentId": "physics.student-07-acceleration-force-mass",
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "parameters": {
+        "stage": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "balance",
+            "force",
+            "mass"
+          ],
+          "default": "force",
+          "errorCodes": {
+            "invalidEnum": "INVALID_STAGE"
+          },
+          "label": "实验阶段",
+          "description": "balance=平衡摩擦力；force=探究加速度与合力；mass=探究加速度与小车质量。"
+        },
+        "cartMass": {
+          "type": "number",
+          "unit": "kg",
+          "min": 0.15,
+          "max": 0.45,
+          "step": 0.05,
+          "default": 0.2,
+          "required": false,
+          "errorCodes": {
+            "outOfRange": "CART_MASS_OUT_OF_RANGE",
+            "stepMismatch": "CART_MASS_STEP_MISMATCH"
+          },
+          "requiredWhen": [
+            {
+              "stage": "mass",
+              "reason": "mass 阶段必须显式提供本次研究变量 cartMass"
+            }
+          ],
+          "aliases": [
+            "m"
+          ],
+          "label": "小车质量",
+          "description": "协议只接受 kg；200 g 应传 0.2 kg，不接受自动换算或越界截断。"
+        },
+        "hangerMass": {
+          "type": "number",
+          "unit": "kg",
+          "min": 0.01,
+          "max": 0.1,
+          "step": 0.005,
+          "default": 0.05,
+          "required": false,
+          "errorCodes": {
+            "outOfRange": "HANGER_MASS_OUT_OF_RANGE",
+            "stepMismatch": "HANGER_MASS_STEP_MISMATCH"
+          },
+          "requiredWhen": [
+            {
+              "stage": "force",
+              "reason": "force 阶段必须显式提供本次研究变量 hangerMass"
+            }
+          ],
+          "aliases": [
+            "mPrime"
+          ],
+          "label": "槽码质量",
+          "description": "协议只接受 kg；balance 阶段不挂槽码，阶段规则允许显式 0。"
+        },
+        "rampAngle": {
+          "type": "number",
+          "unit": "degree",
+          "min": 0,
+          "max": 5,
+          "step": 0.1,
+          "default": 0,
+          "required": false,
+          "errorCodes": {
+            "outOfRange": "RAMP_ANGLE_OUT_OF_RANGE",
+            "stepMismatch": "RAMP_ANGLE_STEP_MISMATCH"
+          },
+          "aliases": [
+            "theta"
+          ],
+          "label": "木板垫高角",
+          "description": "角度单位为度，不使用弧度。"
+        },
+        "frictionCoefficient": {
+          "type": "number",
+          "unit": "dimensionless",
+          "min": 0.02,
+          "max": 0.15,
+          "step": 0.01,
+          "default": 0.05,
+          "required": false,
+          "aliases": [
+            "mu"
+          ],
+          "fixedByDefault": true,
+          "fixedErrorCode": "ADVANCED_PARAMETER_LOCKED",
+          "label": "动摩擦因数",
+          "description": "当前 Agent/外部 setup 固定为默认实验条件；高级解锁不在本版协议开放。"
+        },
+        "tapeResistance": {
+          "type": "number",
+          "unit": "N",
+          "min": 0,
+          "max": 0.1,
+          "step": 0.01,
+          "default": 0.02,
+          "required": false,
+          "aliases": [
+            "fric"
+          ],
+          "fixedByDefault": true,
+          "fixedErrorCode": "ADVANCED_PARAMETER_LOCKED",
+          "label": "纸带阻力",
+          "description": "当前 Agent/外部 setup 固定为默认实验条件；高级解锁不在本版协议开放。"
+        },
+        "n": {
+          "type": "integer",
+          "unit": "dots",
+          "min": 2,
+          "max": 10,
+          "step": 1,
+          "default": 5,
+          "required": false,
+          "errorCodes": {
+            "invalidType": "INVALID_COUNT_INTERVAL",
+            "invalidEnum": "INVALID_COUNT_INTERVAL"
+          },
+          "enum": [
+            2,
+            4,
+            5,
+            10
+          ],
+          "aliases": [
+            "countInterval",
+            "countingInterval"
+          ],
+          "label": "计数间隔",
+          "description": "每隔 n 个原始打点取一个计数点；相邻计数点时间步长为 n/50 s。"
+        },
+        "seed": {
+          "type": "integer",
+          "unit": "uint32",
+          "min": 0,
+          "max": 4294967295,
+          "step": 1,
+          "default": 20261205,
+          "required": false,
+          "errorCodes": {
+            "invalidType": "INVALID_SEED",
+            "outOfRange": "INVALID_SEED"
+          },
+          "label": "伪随机数种子",
+          "description": "固定 seed 与 measurementMode 可复现打点、估读和对齐误差。"
+        },
+        "readMode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "seg",
+            "cum"
+          ],
+          "default": "seg",
+          "required": false,
+          "aliases": [
+            "read"
+          ],
+          "label": "长度读数方式",
+          "description": "seg=逐段测量；cum=累积位置测量；仅 read 测量模式产生实际读数差异。"
+        },
+        "measurementMode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "read",
+            "ideal"
+          ],
+          "default": "read",
+          "required": false,
+          "aliases": [
+            "mode"
+          ],
+          "label": "测量模式",
+          "description": "read=模拟打点与估读误差；ideal=理想读数。结果 provenance 必须注明实际模式。"
+        }
+      },
+      "measurements": {
+        "accelerationModel": {
+          "unit": "m/s^2",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "INVALID_PARAMETERS"
+          ],
+          "description": "物理模型加速度；参数校验失败时为空，不伪造数值。"
+        },
+        "accelerationByDifference": {
+          "unit": "m/s^2",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "INSUFFICIENT_COUNTING_POINTS",
+            "INVALID_TIME_STEP",
+            "INVALID_PARAMETERS"
+          ],
+          "method": "successive_differences",
+          "description": "由相邻计数点位移逐差法得到的加速度，不是模型值。"
+        },
+        "accelerationByFit": {
+          "unit": "m/s^2",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "INSUFFICIENT_COUNTING_POINTS",
+            "INSUFFICIENT_VELOCITY_SAMPLES",
+            "DEGENERATE_V_T_FIT",
+            "INVALID_TIME_STEP",
+            "INVALID_PARAMETERS"
+          ],
+          "method": "velocity_time_least_squares",
+          "description": "由计数点瞬时速度的 v-t 最小二乘拟合得到的加速度。"
+        },
+        "countingPoints": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "object",
+          "description": "含 count、intervals、indices、timeStepSeconds、maxCount 和 note；不足时 count 可小于 7。"
+        },
+        "timeStepSeconds": {
+          "unit": "s",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "INVALID_PARAMETERS"
+          ],
+          "description": "相邻计数点时间 T=n*0.02 s；位于 countingPoints.timeStepSeconds。"
+        },
+        "stopReason": {
+          "unit": "dimensionless",
+          "nullable": true,
+          "valueType": "string",
+          "nullReasonCodes": [
+            "INVALID_PARAMETERS"
+          ],
+          "enum": [
+            "block",
+            "stopped",
+            "max_duration",
+            "insufficient_motion"
+          ],
+          "description": "到挡块、减速静止、达到最大模拟时长或拉力不足以启动。"
+        },
+        "segmentsMeters": {
+          "unit": "m",
+          "nullable": false,
+          "valueType": "array",
+          "description": "相邻计数点之间的位移数组；数据来自客户端模拟纸带。"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "cart_ticker_tape",
+        "immediate": false,
+        "fixedTimeStepSeconds": 0.02,
+        "maxCountingPoints": 7,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "stageRules": {
+        "studyVariables": {
+          "force": "hangerMass",
+          "mass": "cartMass",
+          "balance": null
+        },
+        "controlledFields": {
+          "force": [
+            "cartMass",
+            "rampAngle",
+            "frictionCoefficient",
+            "tapeResistance",
+            "n"
+          ],
+          "mass": [
+            "hangerMass",
+            "rampAngle",
+            "frictionCoefficient",
+            "tapeResistance",
+            "n"
+          ],
+          "balance": [
+            "cartMass",
+            "hangerMass",
+            "frictionCoefficient",
+            "tapeResistance",
+            "n"
+          ]
+        },
+        "balance": {
+          "hangerMass": {
+            "default": 0,
+            "allowedValues": [
+              0
+            ],
+            "rejectOtherValues": true,
+            "code": "BALANCE_HANGER_MASS_CONFLICT"
+          }
+        }
+      },
+      "unitPolicy": {
+        "objectForm": false,
+        "unitsObject": false,
+        "singleUnitObjectAmbiguous": false,
+        "implicitConversion": false,
+        "fieldSuffix": "Unit",
+        "massFields": [
+          "cartMass",
+          "hangerMass"
+        ],
+        "rejectedFields": {
+          "cartMassG": {
+            "target": "cartMass",
+            "unit": "g",
+            "code": "MASS_UNIT_MUST_BE_KG",
+            "conversion": "kg = g / 1000"
+          },
+          "cartMassGrams": {
+            "target": "cartMass",
+            "unit": "g",
+            "code": "MASS_UNIT_MUST_BE_KG",
+            "conversion": "kg = g / 1000"
+          },
+          "hangerMassG": {
+            "target": "hangerMass",
+            "unit": "g",
+            "code": "MASS_UNIT_MUST_BE_KG",
+            "conversion": "kg = g / 1000"
+          },
+          "hangerMassGrams": {
+            "target": "hangerMass",
+            "unit": "g",
+            "code": "MASS_UNIT_MUST_BE_KG",
+            "conversion": "kg = g / 1000"
+          }
+        }
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端仿真",
+        "authority": "client_report",
+        "observationUsesAnimationClock": false,
+        "randomizedMeasurement": true
+      },
+      "modelBoundary": {
+        "summary": "车辆、细绳、槽码、斜面摩擦、纸带阻力与打点误差的高中实验近似；观察动画时钟不参与计算。",
+        "assumptions": [
+          "G=9.8 m/s^2，打点周期 0.02 s；具体运动与测量常量由共享 cart-core.mjs 固定。",
+          "将槽码重力近似为细绳拉力；当 hangerMass 大于 cartMass/5 时必须提示该近似偏差。",
+          "balance 阶段不挂槽码；重复试验的控制变量一致性由 baseline/动作层继续检查。",
+          "测量值是模拟纸带的虚拟测量，不是正式考试成绩或服务端权威实测。"
+        ],
+        "notSupported": [
+          "0.8 kg 等超出当前器材范围的小车或额外动滑轮改装",
+          "服务端真实物理实验测量",
+          "未声明的克到千克自动换算、越界 clamp 或步长取整",
+          "缺少足够计数点时仍伪造逐差或拟合加速度"
+        ]
+      }
+    }
   },
   {
     "id": "physics.student-08-force-composition",
@@ -925,7 +1499,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 28,
     "directory": "experiments/physics/student-08-force-composition",
-    "entry": "experiments/physics/student-08-force-composition/index.html"
+    "entry": "experiments/physics/student-08-force-composition/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-09-mechanical-energy",
@@ -942,7 +1517,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 29,
     "directory": "experiments/physics/student-09-mechanical-energy",
-    "entry": "experiments/physics/student-09-mechanical-energy/index.html"
+    "entry": "experiments/physics/student-09-mechanical-energy/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-10-resistivity",
@@ -959,7 +1535,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-electromagnetism.png",
     "order": 30,
     "directory": "experiments/physics/student-10-resistivity",
-    "entry": "experiments/physics/student-10-resistivity/index.html"
+    "entry": "experiments/physics/student-10-resistivity/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-11-emf-internal-resistance",
@@ -976,7 +1553,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-electromagnetism.png",
     "order": 31,
     "directory": "experiments/physics/student-11-emf-internal-resistance",
-    "entry": "experiments/physics/student-11-emf-internal-resistance/index.html"
+    "entry": "experiments/physics/student-11-emf-internal-resistance/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-12-multimeter",
@@ -993,7 +1571,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-electromagnetism.png",
     "order": 32,
     "directory": "experiments/physics/student-12-multimeter",
-    "entry": "experiments/physics/student-12-multimeter/index.html"
+    "entry": "experiments/physics/student-12-multimeter/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-13-bulb-iv-curve",
@@ -1010,7 +1589,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-electromagnetism.png",
     "order": 33,
     "directory": "experiments/physics/student-13-bulb-iv-curve",
-    "entry": "experiments/physics/student-13-bulb-iv-curve/index.html"
+    "entry": "experiments/physics/student-13-bulb-iv-curve/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-14-collision-momentum",
@@ -1027,7 +1607,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 34,
     "directory": "experiments/physics/student-14-collision-momentum",
-    "entry": "experiments/physics/student-14-collision-momentum/index.html"
+    "entry": "experiments/physics/student-14-collision-momentum/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-15-spring-oscillator",
@@ -1044,7 +1625,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 35,
     "directory": "experiments/physics/student-15-spring-oscillator",
-    "entry": "experiments/physics/student-15-spring-oscillator/index.html"
+    "entry": "experiments/physics/student-15-spring-oscillator/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-16-oil-film",
@@ -1061,7 +1643,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-thermal.png",
     "order": 36,
     "directory": "experiments/physics/student-16-oil-film",
-    "entry": "experiments/physics/student-16-oil-film/index.html"
+    "entry": "experiments/physics/student-16-oil-film/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-17-gas-isothermal",
@@ -1078,7 +1661,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-thermal.png",
     "order": 37,
     "directory": "experiments/physics/student-17-gas-isothermal",
-    "entry": "experiments/physics/student-17-gas-isothermal/index.html"
+    "entry": "experiments/physics/student-17-gas-isothermal/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-18-photoelectric-effect",
@@ -1095,7 +1679,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-modern.png",
     "order": 38,
     "directory": "experiments/physics/student-18-photoelectric-effect",
-    "entry": "experiments/physics/student-18-photoelectric-effect/index.html"
+    "entry": "experiments/physics/student-18-photoelectric-effect/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-19-lenz-law",
@@ -1112,7 +1697,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-electromagnetism.png",
     "order": 39,
     "directory": "experiments/physics/student-19-lenz-law",
-    "entry": "experiments/physics/student-19-lenz-law/index.html"
+    "entry": "experiments/physics/student-19-lenz-law/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-20-induction-emf",
@@ -1129,7 +1715,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-electromagnetism.png",
     "order": 40,
     "directory": "experiments/physics/student-20-induction-emf",
-    "entry": "experiments/physics/student-20-induction-emf/index.html"
+    "entry": "experiments/physics/student-20-induction-emf/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-21-transformer",
@@ -1146,7 +1733,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-electromagnetism.png",
     "order": 41,
     "directory": "experiments/physics/student-21-transformer",
-    "entry": "experiments/physics/student-21-transformer/index.html"
+    "entry": "experiments/physics/student-21-transformer/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-22-simple-pendulum",
@@ -1163,7 +1751,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 42,
     "directory": "experiments/physics/student-22-simple-pendulum",
-    "entry": "experiments/physics/student-22-simple-pendulum/index.html"
+    "entry": "experiments/physics/student-22-simple-pendulum/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-23-double-slit",
@@ -1180,7 +1769,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-optics.png",
     "order": 43,
     "directory": "experiments/physics/student-23-double-slit",
-    "entry": "experiments/physics/student-23-double-slit/index.html"
+    "entry": "experiments/physics/student-23-double-slit/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-24-refractive-index",
@@ -1197,7 +1787,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-optics.png",
     "order": 44,
     "directory": "experiments/physics/student-24-refractive-index",
-    "entry": "experiments/physics/student-24-refractive-index/index.html"
+    "entry": "experiments/physics/student-24-refractive-index/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-25-electron-beam-magnetic",
@@ -1214,7 +1805,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-electromagnetism.png",
     "order": 45,
     "directory": "experiments/physics/student-25-electron-beam-magnetic",
-    "entry": "experiments/physics/student-25-electron-beam-magnetic/index.html"
+    "entry": "experiments/physics/student-25-electron-beam-magnetic/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-26-sound-propagation",
@@ -1231,7 +1823,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-sound.png",
     "order": 46,
     "directory": "experiments/physics/student-26-sound-propagation",
-    "entry": "experiments/physics/student-26-sound-propagation/index.html"
+    "entry": "experiments/physics/student-26-sound-propagation/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-27-water-boiling",
@@ -1248,7 +1841,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-thermal.png",
     "order": 47,
     "directory": "experiments/physics/student-27-water-boiling",
-    "entry": "experiments/physics/student-27-water-boiling/index.html"
+    "entry": "experiments/physics/student-27-water-boiling/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-28-solid-melting",
@@ -1265,7 +1859,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-thermal.png",
     "order": 48,
     "directory": "experiments/physics/student-28-solid-melting",
-    "entry": "experiments/physics/student-28-solid-melting/index.html"
+    "entry": "experiments/physics/student-28-solid-melting/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-29-reflection-law",
@@ -1282,7 +1877,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-optics.png",
     "order": 49,
     "directory": "experiments/physics/student-29-reflection-law",
-    "entry": "experiments/physics/student-29-reflection-law/index.html"
+    "entry": "experiments/physics/student-29-reflection-law/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-30-liquid-pressure",
@@ -1299,7 +1895,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 50,
     "directory": "experiments/physics/student-30-liquid-pressure",
-    "entry": "experiments/physics/student-30-liquid-pressure/index.html"
+    "entry": "experiments/physics/student-30-liquid-pressure/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-31-plane-mirror",
@@ -1316,7 +1913,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-optics.png",
     "order": 51,
     "directory": "experiments/physics/student-31-plane-mirror",
-    "entry": "experiments/physics/student-31-plane-mirror/index.html"
+    "entry": "experiments/physics/student-31-plane-mirror/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-32-convex-lens",
@@ -1333,7 +1931,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-optics.png",
     "order": 52,
     "directory": "experiments/physics/student-32-convex-lens",
-    "entry": "experiments/physics/student-32-convex-lens/index.html"
+    "entry": "experiments/physics/student-32-convex-lens/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-33-density-measurement",
@@ -1350,7 +1949,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 53,
     "directory": "experiments/physics/student-33-density-measurement",
-    "entry": "experiments/physics/student-33-density-measurement/index.html"
+    "entry": "experiments/physics/student-33-density-measurement/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-34-gravity-mass",
@@ -1367,7 +1967,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 54,
     "directory": "experiments/physics/student-34-gravity-mass",
-    "entry": "experiments/physics/student-34-gravity-mass/index.html"
+    "entry": "experiments/physics/student-34-gravity-mass/index.html",
+    "capability": null
   },
   {
     "id": "physics.circuit-lab",
@@ -1385,7 +1986,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-electromagnetism.png",
     "order": 55,
     "directory": "experiments/physics/circuit-lab",
-    "entry": "experiments/physics/circuit-lab/index.html"
+    "entry": "experiments/physics/circuit-lab/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-35-buoyancy-factors",
@@ -1403,7 +2005,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 55,
     "directory": "experiments/physics/student-35-buoyancy-factors",
-    "entry": "experiments/physics/student-35-buoyancy-factors/index.html"
+    "entry": "experiments/physics/student-35-buoyancy-factors/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-36-two-force-balance",
@@ -1420,7 +2023,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 56,
     "directory": "experiments/physics/student-36-two-force-balance",
-    "entry": "experiments/physics/student-36-two-force-balance/index.html"
+    "entry": "experiments/physics/student-36-two-force-balance/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-37-centripetal-force",
@@ -1438,7 +2042,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 57,
     "directory": "experiments/physics/student-37-centripetal-force",
-    "entry": "experiments/physics/student-37-centripetal-force/index.html"
+    "entry": "experiments/physics/student-37-centripetal-force/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-38-friction-factors",
@@ -1455,7 +2060,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 58,
     "directory": "experiments/physics/student-38-friction-factors",
-    "entry": "experiments/physics/student-38-friction-factors/index.html"
+    "entry": "experiments/physics/student-38-friction-factors/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-39-resistance-motion",
@@ -1473,7 +2079,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 59,
     "directory": "experiments/physics/student-39-resistance-motion",
-    "entry": "experiments/physics/student-39-resistance-motion/index.html"
+    "entry": "experiments/physics/student-39-resistance-motion/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-40-atmospheric-pressure",
@@ -1490,7 +2097,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 60,
     "directory": "experiments/physics/student-40-atmospheric-pressure",
-    "entry": "experiments/physics/student-40-atmospheric-pressure/index.html"
+    "entry": "experiments/physics/student-40-atmospheric-pressure/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-41-archimedes-principle",
@@ -1508,7 +2116,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 61,
     "directory": "experiments/physics/student-41-archimedes-principle",
-    "entry": "experiments/physics/student-41-archimedes-principle/index.html"
+    "entry": "experiments/physics/student-41-archimedes-principle/index.html",
+    "capability": null
   },
   {
     "id": "physics.student-42-lever-balance",
@@ -1526,7 +2135,8 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/student-mechanics.png",
     "order": 62,
     "directory": "experiments/physics/student-42-lever-balance",
-    "entry": "experiments/physics/student-42-lever-balance/index.html"
+    "entry": "experiments/physics/student-42-lever-balance/index.html",
+    "capability": null
   },
   {
     "id": "physics.holo-phys-lab",
@@ -1547,6 +2157,7 @@ window.__EXPERIMENTS__ = [
     "art": "assets/art/holo-phys-lab.png",
     "order": 5,
     "directory": "experiments/physics/holo-phys-lab",
-    "entry": "experiments/physics/holo-phys-lab/index.html"
+    "entry": "experiments/physics/holo-phys-lab/index.html",
+    "capability": null
   }
 ];

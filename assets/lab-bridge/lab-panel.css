@@ -1,0 +1,45 @@
+.vep-lab-panel { position: fixed; right: 22px; bottom: 82px; z-index: 1050; font-family: inherit; }
+.vep-lab-fab { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 16px; border: 1px solid rgba(var(--page-rgb,195,176,138),.45); border-radius: 999px; background: rgba(12,15,19,.92); color: #e9eef6; box-shadow: 0 12px 36px #0006; cursor: pointer; font-size: 12px; }
+.vep-lab-fab span { color: var(--page-accent,#c3b08a); }
+.vep-lab-card { display: none; width: min(360px, calc(100vw - 28px)); max-height: min(72vh, 680px); overflow: auto; margin-bottom: 10px; padding: 18px; border: 1px solid rgba(195,176,138,.28); border-radius: 16px; background: rgba(12,15,19,.97); color: #e9eef6; box-shadow: 0 24px 80px #0009; backdrop-filter: blur(20px); }
+.vep-lab-panel.is-open .vep-lab-card { display: block; }
+.vep-lab-panel.is-open .vep-lab-fab { display: none; }
+.vep-lab-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.vep-lab-card header p { margin: 0 0 5px; color: #a99978; font: 8px/1.4 ui-monospace, monospace; letter-spacing: .12em; }
+.vep-lab-card header strong { font-size: 14px; font-weight: 520; }
+.vep-lab-card header button { border: 0; background: transparent; color: #9aa3af; font-size: 22px; cursor: pointer; }
+.vep-lab-card form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 15px 0 8px; }
+.vep-lab-card form label { display: flex; flex-direction: column; gap: 6px; color: #b7c0cc; font-size: 10px; }
+.vep-lab-card form label small { color: #77828f; }
+.vep-lab-card input, .vep-lab-card select { width: 100%; height: 36px; padding: 0 9px; border: 1px solid rgba(255,255,255,.14); border-radius: 8px; background: #171d24; color: #e9eef6; outline: none; }
+.vep-lab-card input:focus, .vep-lab-card select:focus { border-color: #a99978; }
+.vep-lab-card [data-lab-run] { grid-column: 1 / -1; min-height: 40px; justify-content: center; }
+.vep-lab-error { grid-column: 1 / -1; min-height: 16px; margin: 0; color: #efaaaa; font-size: 10px; line-height: 1.6; }
+.vep-lab-status { color: #aab4c0; font-size: 11px; line-height: 1.8; }
+.vep-lab-status.is-error { color: #efaaaa; }
+.vep-lab-note { margin: 13px 0 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); color: #7f8a97; font-size: 9px; line-height: 1.8; }
+.vep-lab-readings { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.1); }
+.vep-lab-readings h3 { margin: 0 0 10px; font-size: 12px; font-weight: 500; }
+.vep-lab-readings h3 small { display: block; margin-top: 4px; color: #687482; font: 8px ui-monospace, monospace; overflow-wrap: anywhere; }
+.vep-lab-readings > div { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.vep-lab-readings p { display: grid; grid-template-columns: 1fr auto auto; gap: 5px; align-items: baseline; margin: 0; padding: 8px; border-radius: 8px; background: rgba(255,255,255,.04); font-size: 10px; }
+.vep-lab-readings p span { color: #939eaa; }
+.vep-lab-readings p b { color: #e7d4a8; font: 12px ui-monospace, monospace; }
+.vep-lab-readings p em { color: #687482; font-style: normal; font-size: 8px; }
+.vep-lab-saved { margin: 10px 0 0; color: #8fa99b; font-size: 9px; line-height: 1.7; }
+.chat-lab-action { margin-top: 12px; padding: 12px; border: 1px solid rgba(var(--page-rgb),.25); border-radius: 10px; background: rgba(var(--page-rgb),.05); }
+.chat-lab-action p { display: flex; flex-direction: column; gap: 5px; }
+.chat-lab-action small { color: var(--ink-faint); font: 10px/1.6 ui-monospace, monospace; overflow-wrap: anywhere; }
+.chat-lab-action .button { margin-top: 10px; min-height: 34px; font-size: 11px; }
+html[data-theme="light"] .vep-lab-fab { background: rgba(255,255,255,.96); color: #1d1d1f; }
+html[data-theme="light"] .vep-lab-card { background: rgba(248,249,251,.98); color: #1d1d1f; border-color: rgba(29,29,31,.16); }
+html[data-theme="light"] .vep-lab-card header { border-color: rgba(29,29,31,.1); }
+html[data-theme="light"] .vep-lab-card header strong, html[data-theme="light"] .vep-lab-readings p b { color: #6d5527; }
+html[data-theme="light"] .vep-lab-card form label, html[data-theme="light"] .vep-lab-status { color: #4c5560; }
+html[data-theme="light"] .vep-lab-card input, html[data-theme="light"] .vep-lab-card select { background: #fff; color: #1d1d1f; border-color: rgba(29,29,31,.16); }
+@media (max-width: 560px) {
+  .vep-lab-panel { right: 12px; bottom: 76px; left: 12px; }
+  .vep-lab-fab { margin-left: auto; }
+  .vep-lab-card { width: 100%; max-height: 62vh; }
+}
+@media (prefers-reduced-motion: reduce) { .vep-lab-card { scroll-behavior: auto; } }

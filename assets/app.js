@@ -1149,6 +1149,29 @@
     if (event.key === "vep.theme") setTheme(event.newValue, false);
   });
 
+  let labPanelPromise = null;
+  function attachLabPanel(item, expSlug) {
+    if (!item.capability) {
+      window.VEPLabBridge?.detach();
+      return;
+    }
+    labPanelPromise ||= import('./lab-bridge/panel.js').catch((error) => {
+      console.warn('实验控制面板加载失败', error);
+      return null;
+    });
+    labPanelPromise.then(() => {
+      if (labFrame.dataset.id !== item.id) return;
+      window.VEPLabBridge?.attach({
+        frame: labFrame, experimentId: item.id, variantId: expSlug || '',
+      });
+      const pending = sessionStorage.getItem('vep.pendingLabAction');
+      if (pending) {
+        sessionStorage.removeItem('vep.pendingLabAction');
+        try { window.VEPLabBridge?.propose(JSON.parse(pending)); } catch {}
+      }
+    });
+  }
+
   function enterLab(item, expSlug) {
     const theme = currentTheme();
     const separator = item.entry.includes("?") ? "&" : "?";
@@ -1166,9 +1189,13 @@
     drawerLabTitle.textContent = item.title;
     drawerLabOpen.href = target;
     window.setTimeout(updateThemeChrome, 300);
+    attachLabPanel(item, expSlug);
   }
 
   function leaveLab() {
+    // Hash navigation can arrive here after body mode was already changed by
+    // another render; bridge cleanup must be idempotent and unconditional.
+    window.VEPLabBridge?.detach();
     if (document.body.dataset.mode !== "lab") return;
     document.body.dataset.mode = "browse";
     lab.hidden = true;

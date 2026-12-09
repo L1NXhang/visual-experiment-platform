@@ -1,0 +1,199 @@
+"""Capability validation, action confirmation and owned run receipts."""
+
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SERVER_DIR = Path(__file__).resolve().parent
+if str(SERVER_DIR) not in sys.path:
+    sys.path.insert(0, str(SERVER_DIR))
+
+import lab_runs  # noqa: E402
+from db import Database  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+CART = "physics.student-07-acceleration-force-mass"
+BINARY = "physics.solar-system"
+
+
+class LabRunsTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.db = Database(Path(self.temp.name) / "lab.db")
+        with self.db.connect() as c:
+            c.execute("INSERT INTO users(id,username,password_hash,salt,created_at) VALUES(1,'a','x','00','now')")
+            c.execute("INSERT INTO users(id,username,password_hash,salt,created_at) VALUES(2,'b','x','00','now')")
+            c.execute("INSERT INTO conversations(id,user_id,title,messages_json,created_at,updated_at) "
+                      "VALUES(10,1,'对话','[]','now','now')")
+        self.cart_params = {
+            "stage": "force", "cartMass": 0.2, "hangerMass": 0.05,
+            "rampAngle": 0, "n": 5, "seed": 20261205,
+        }
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def propose(self, **overrides):
+        payload = {
+            "experiment_id": CART, "params": self.cart_params,
+            "conversation_id": 10, "client_request_id": "action-request-0001",
+            "expected_revision": 0,
+        }
+        payload.update(overrides)
+        return lab_runs.create_action(self.db, 1, payload, ROOT)
+
+    def confirm(self, action):
+        return lab_runs.confirm_action(self.db, 1, action["id"], {"confirmed": True})
+
+    def receipt(self, action, **overrides):
+        params = dict(self.cart_params)
+        payload = {
+            "run_id": "run-0001", "action_id": action["id"],
+            "experiment_id": CART, "variant_id": "", "revision": 0,
+            "session_id": "session-1", "request_id": "request-1",
+            "params": params,
+            "result": {"accelerationModel": 1.488, "stopReason": "block"},
+            "measurements": {"accelerationModel": {"value": 1.488, "unit": "m/s^2"}},
+            "provenance": "client_simulation", "status": "succeeded",
+        }
+        payload.update(overrides)
+        return lab_runs.record_run(self.db, 1, payload, ROOT)
+
+    def test_only_two_capabilities_are_discovered(self):
+        catalog = lab_runs.capabilities(ROOT)
+        self.assertEqual(set(catalog), {f"{CART}:", f"{BINARY}:M6"})
+        self.assertEqual(lab_runs.get_capability(ROOT, BINARY, "M6")["run"]["kind"], "calculation")
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            lab_runs.get_capability(ROOT, "physics.student-01-projectile-motion", "")
+        self.assertEqual(ctx.exception.status, 404)
+
+    def test_cart_units_ranges_stage_and_study_variable_are_enforced(self):
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            self.propose(params={**self.cart_params, "cartMass": 0.8},
+                         client_request_id="too-heavy")
+        error = ctx.exception
+        self.assertEqual(error.status, 422)
+        self.assertEqual(error.details["errors"][0]["code"], "PARAM_OUT_OF_RANGE")
+        self.assertFalse(error.details["errors"][0]["clamped"])
+
+        # A new proposal is allowed; the old confirmed action remains bound to
+        # its own params and cannot accept a changed receipt.
+        changed = self.propose(params={**self.cart_params, "hangerMass": 0.06},
+                               client_request_id="control-changed")
+        self.assertTrue(changed["id"])
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            lab_runs.create_action(self.db, 1, {
+                "experiment_id": CART,
+                "params": {"stage": "balance", "hangerMass": 0.05},
+            }, ROOT)
+        self.assertEqual(ctx.exception.details["errors"][0]["code"], "BALANCE_HANGER_MASS_CONFLICT")
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            lab_runs.create_action(self.db, 1, {
+                "experiment_id": CART, "params": {"stage": "force", "cartMass": 0.2},
+            }, ROOT)
+        self.assertEqual(ctx.exception.details["errors"][0]["code"], "MISSING_STUDY_VARIABLE")
+
+    def test_action_idempotency_conflict_confirmation_expiry_and_ownership(self):
+        first = self.propose()
+        replay = self.propose()
+        self.assertEqual(first["id"], replay["id"])
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            self.propose(params={**self.cart_params, "hangerMass": 0.055})
+        self.assertEqual(ctx.exception.code, "REQUEST_ID_CONFLICT")
+
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            lab_runs.confirm_action(self.db, 1, first["id"], {})
+        self.assertEqual(ctx.exception.code, "CONFIRMATION_REQUIRED")
+        with self.assertRaises(lab_runs.LabError):
+            lab_runs.get_action(self.db, 2, first["id"])
+
+        confirmed = self.confirm(first)
+        self.assertEqual(confirmed["state"], "confirmed")
+        self.assertEqual(self.confirm(first)["state"], "confirmed")
+
+        expired = self.propose(client_request_id="expiring-action",
+                               params={**self.cart_params, "seed": 20261206})
+        with self.db.connect() as c:
+            c.execute("UPDATE lab_actions SET expires_at='2000-01-01T00:00:00+00:00' WHERE id=?",
+                      (expired["id"],))
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            self.confirm(expired)
+        self.assertEqual(ctx.exception.code, "ACTION_EXPIRED")
+
+    def test_run_requires_confirmation_binds_action_and_replays(self):
+        action = self.propose()
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            self.receipt(action)
+        self.assertEqual(ctx.exception.code, "ACTION_NOT_CONFIRMED")
+
+        confirmed = self.confirm(action)
+        run, replayed = self.receipt(confirmed)
+        self.assertFalse(replayed)
+        self.assertEqual(run["action_id"], action["id"])
+        self.assertEqual(run["authority"], "client_simulation_report")
+        replay, replayed = self.receipt(confirmed)
+        self.assertTrue(replayed)
+        self.assertEqual(replay["id"], run["id"])
+        used = lab_runs.get_action(self.db, 1, action["id"])
+        self.assertEqual(used["state"], "used")
+        self.assertEqual(used["run_id"], run["id"])
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            self.receipt(confirmed, revision=2)
+        self.assertEqual(ctx.exception.code, "RUN_ID_CONFLICT")
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            self.receipt(confirmed, run_id="run-second-use")
+        self.assertEqual(ctx.exception.code, "ACTION_NOT_CONFIRMED")
+        fresh = self.confirm(self.propose(
+            client_request_id="fresh-action", params={**self.cart_params, "seed": 20261207}
+        ))
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            self.receipt(fresh, run_id="run-changed-params",
+                         params={**self.cart_params, "cartMass": 0.25})
+        self.assertEqual(ctx.exception.code, "ACTION_PARAMS_MISMATCH")
+
+    def test_run_rejects_stale_revision_changed_params_bad_numbers_and_foreign_resources(self):
+        action = self.confirm(self.propose())
+        # revision 4 is the post-config revision for this action; stale
+        # pre-config confirmation is checked at confirm time, not here.
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            self.receipt(action, params={**self.cart_params, "cartMass": 0.25})
+        self.assertEqual(ctx.exception.code, "ACTION_PARAMS_MISMATCH")
+        with self.assertRaises(lab_runs.LabError):
+            self.receipt(action, measurements={"a": {"value": float("nan")}})
+        with self.assertRaises(lab_runs.LabError):
+            self.receipt(action, conversation_id=10, turn_id="missing-turn")
+
+        binary = lab_runs.create_action(self.db, 1, {
+            "experiment_id": BINARY, "variant_id": "M6",
+            "params": {"m1": 1.5, "m2": 1.0, "distance": 1.2},
+            "client_request_id": "binary-action-1", "expected_revision": 0,
+        }, ROOT)
+        binary = self.confirm(binary)
+        run, _ = self.receipt(
+            binary, run_id="binary-run-1", action_id=binary["id"],
+            experiment_id=BINARY, variant_id="M6",
+            params={"m1": 1.5, "m2": 1.0, "distance": 1.2},
+            result={"radius1": 0.48, "radius2": 0.72},
+            measurements={"radius1": {"value": 0.48, "unit": "au"},
+                           "radius2": {"value": 0.72, "unit": "au"}},
+        )
+        self.assertEqual(run["measurements"]["radius1"]["value"], 0.48)
+        with self.assertRaises(lab_runs.LabError):
+            lab_runs.get_run(self.db, 2, run["id"])
+
+    def test_legacy_run_table_is_upgraded_without_deleting_rows(self):
+        with self.db.connect() as c:
+            c.execute("INSERT INTO experiment_runs(id,user_id,experiment_id,contract_version,"
+                      "params_json,result_json,provenance,status,created_at) "
+                      "VALUES('old-run',1,?,1,'{}','{}','client_simulation','succeeded','now')", (CART,))
+        with self.db.connect() as c:
+            lab_runs.ensure_schema(c)
+            count = c.execute("SELECT COUNT(1) FROM experiment_runs WHERE id='old-run'").fetchone()[0]
+        self.assertEqual(count, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

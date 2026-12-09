@@ -21,6 +21,9 @@ jobs:
       - name: Validate experiment manifests
         run: npm run check
 
+      - name: Run lab numerical and protocol tests
+        run: npm run test:lab
+
       - name: Setup Python
         uses: actions/setup-python@v5
         with:

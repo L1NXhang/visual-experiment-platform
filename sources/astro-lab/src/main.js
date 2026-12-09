@@ -6,6 +6,7 @@ import { SolarScene } from './render/solarScene.js';
 import { renderCard } from './ui/panels.js';
 import { createModelShell } from './ui/models.js';
 import { julianDate } from './physics/kepler.js';
+import * as binaryOrbit from './physics/binaryOrbit.js';
 
 const $ = (s) => document.querySelector(s);
 const stage = $('#stage');
@@ -124,5 +125,15 @@ setInterval(() => {
 scene.select('earth', false);
 scene.start();
 
-// 供探针与调试使用
-window.__astro = { scene, jdToDateStr, dateStrToJd, shell, showModels, showSolar };
+// 供探针、同源实验桥与调试使用
+window.__astro = {
+  scene, jdToDateStr, dateStrToJd, shell, showModels, showSolar,
+  binaryOrbit,
+};
+
+// 仅 M6 响应受控协议；其余模型不声明 capability，也不接受运行命令。
+import('./lab-adapter.js').then(({ installBinaryLabAdapter }) => {
+  installBinaryLabAdapter();
+}).catch((error) => {
+  console.warn('VEP M6 lab adapter unavailable', error);
+});
