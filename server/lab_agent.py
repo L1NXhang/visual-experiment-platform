@@ -9,6 +9,7 @@ requires separate student confirmation before a browser run is accepted.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 from typing import Any
 
 try:
@@ -24,6 +25,7 @@ TOOLS = (
 )
 
 NUMBER = r"(-?\d+(?:\.\d+)?)"
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def _number(patterns: list[str], message: str) -> float | None:
@@ -104,12 +106,115 @@ def parse_intent(message: str, experiment_id: str, variant_id: str = "") -> dict
             "message": "当前受控实验支持小车加速度和双星 M6；一般原理问题可继续使用普通问答。"}
 
 
+def _generic_capability_plan(database, user_id: int, message: str, experiment_id: str, variant_id: str,
+                             data: dict[str, Any], project_root) -> dict[str, Any] | None:
+    """Parse only fields declared by the selected capability.
+
+    This deterministic fallback intentionally understands explicit field=value
+    forms and Chinese labels.  Free-form model tool planning can propose the same
+    canonical JSON later; neither path may invent a field or semantic action.
+    """
+    if not experiment_id:
+        return None
+    try:
+        capability = lab_runs.get_capability(project_root, experiment_id, variant_id)
+    except lab_runs.LabError:
+        return None
+    if experiment_id in {CART, BINARY}:
+        return None
+    params: dict[str, Any] = {}
+    unknown: list[str] = []
+    for name, definition in capability.get("parameters", {}).items():
+        labels = [name, *definition.get("aliases", [])]
+        label = definition.get("label")
+        if label:
+            labels.append(label)
+        found = False
+        for candidate in labels:
+            if not candidate:
+                continue
+            pattern = rf"(?<![A-Za-z0-9_]){re.escape(str(candidate))}\s*(?:设置为|设为|为|是|=|：|:)\s*(-?\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_.-]*|true|false|开|关)"
+            match = re.search(pattern, message, re.I)
+            if not match:
+                continue
+            raw = match.group(1)
+            kind = definition.get("type")
+            value: Any = raw
+            if kind in {"number", "integer"}:
+                try:
+                    value = float(raw) if kind == "number" else int(raw)
+                except ValueError:
+                    unknown.append(name)
+                    continue
+                unit = definition.get("unit", "")
+                unit_match = re.match(rf"\s*{re.escape(raw)}\s*([^\s，。；,;]+)", message[match.start():])
+                if unit_match and unit in {"kg", "g"}:
+                    suffix = unit_match.group(1)
+                    if suffix in {"g", "克"} and unit == "kg":
+                        value /= 1000
+                    elif suffix not in {"kg", "千克", "g", "克", "m/s", "m/s²", "m/s^2", "N", "degree", "°", "度"}:
+                        return {"kind": "clarification", "action": None, "tools": ["propose_setup"],
+                                "message": f"参数 {label or name} 的单位 {suffix!r} 不明确；请使用 {unit}。我不会自动猜单位或换算。"}
+            elif kind == "boolean":
+                if raw.lower() in {"true", "开"}:
+                    value = True
+                elif raw.lower() in {"false", "关"}:
+                    value = False
+                else:
+                    unknown.append(name)
+                    continue
+            elif definition.get("enum"):
+                allowed = definition["enum"]
+                if raw not in allowed:
+                    # Chinese enumLabels are presentation labels only.
+                    labels_map = definition.get("enumLabels") or {}
+                    reverse = {str(v): key for key, v in labels_map.items()}
+                    if raw in reverse and reverse[raw] in allowed:
+                        value = reverse[raw]
+                    else:
+                        unknown.append(name)
+                        continue
+                else:
+                    value = raw
+            params[name] = value
+            found = True
+            break
+        if found:
+            continue
+    if unknown:
+        return {"kind": "clarification", "action": None, "tools": ["propose_setup"],
+                "message": f"有参数值无法按能力清单解析：{'、'.join(unknown)}。请给出允许的数值或选项。"}
+    if not params:
+        return {"kind": "clarification", "action": None, "tools": ["propose_setup"],
+                "message": "请明确要设置的实验参数，例如“初速度=2.2 m/s，高度=0.65 m”；也可以直接在实验控制面板中修改。"}
+    payload = {
+        "experiment_id": experiment_id, "variant_id": variant_id,
+        "params": params, "conversation_id": data.get("conversation_id"),
+        "turn_id": data.get("turn_id"),
+        "expected_revision": data.get("expected_revision"),
+        "client_request_id": data.get("client_request_id"),
+        "action_type": "configure_and_run",
+    }
+    try:
+        action = lab_runs.create_action(database, user_id, payload, project_root)
+    except lab_runs.LabError as error:
+        fields = "、".join(item.get("field", "") for item in (error.details.get("errors") or []) if item.get("field"))
+        return {"kind": "clarification", "action": None, "tools": ["propose_setup"],
+                "error": error.code, "details": error.details,
+                "message": f"这套参数还不能执行：{error.message}{('（' + fields + '）') if fields else ''}。请调整后重试。"}
+    return {"kind": "action_proposal", "action": action, "tools": ["propose_setup"],
+            "message": "我已按该实验的能力清单生成方案。请核对参数，然后点击“应用并运行”；确认前不会操作实验。"}
+
+
 def plan(database, user_id: int, data: dict[str, Any], project_root) -> dict[str, Any]:
     message = data.get("message")
     if not isinstance(message, str) or not message.strip() or len(message) > 4000:
         raise lab_runs.LabError(400, "INVALID_MESSAGE", "请提供 1-4000 字的实验指令")
     experiment_id = str(data.get("experiment_id") or "")
     variant_id = str(data.get("variant_id") or "")
+    generic = _generic_capability_plan(database, user_id, message, experiment_id, variant_id, data, project_root)
+    if generic is not None:
+        return generic
     intent = parse_intent(message, experiment_id, variant_id)
     if intent["kind"] != "proposal":
         return {**intent, "action": None, "tools": []}
@@ -172,6 +277,33 @@ def explain(run: dict[str, Any]) -> str:
         if params.get("hangerMass", 0) > params.get("cartMass", 1) / 5:
             lines.append("槽码质量超过小车质量的 1/5，把槽码重力直接当作细绳拉力的近似偏差会较明显。")
         lines.append("这些是仿真纸带的虚拟测量，不是权威实测；可改变拉力或小车质量继续验证控制变量法。")
+        return "\n".join(lines)
+    capability = None
+    try:
+        # explain receives only a stored run; use its declared labels without
+        # making explanations depend on a live browser session.
+        capability = lab_runs.get_capability(ROOT, experiment_id, run.get("variant_id", ""))
+    except (lab_runs.LabError, TypeError):
+        capability = None
+    if capability:
+        labels = {name: definition.get("label") or name
+                  for name, definition in capability.get("measurements", {}).items()}
+        preferred = capability.get("preferredMeasurements") or list(measurements)[:6]
+        lines = ["本次客户端仿真的读数："]
+        for name in preferred:
+            item = measurements.get(name)
+            if item is None:
+                continue
+            raw = item.get("value") if isinstance(item, dict) else item
+            unit = item.get("unit", "") if isinstance(item, dict) else ""
+            if raw is None:
+                reason = item.get("reason") or item.get("status") or "数据不足"
+                lines.append(f"{labels.get(name, name)}：{reason}（未伪造数值）。")
+            elif isinstance(raw, (int, float)):
+                lines.append(f"{labels.get(name, name)}：{raw:.6g} {unit}".rstrip())
+            else:
+                lines.append(f"{labels.get(name, name)}：{raw} {unit}".rstrip())
+        lines.append("以上是客户端模型/虚拟测量报告，不是权威实测；请结合实验条件、误差来源和模型边界解释。")
         return "\n".join(lines)
     if experiment_id == BINARY:
         r1, r2, period = value("radius1"), value("radius2"), value("period")
