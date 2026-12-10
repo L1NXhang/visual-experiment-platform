@@ -1041,6 +1041,34 @@ $('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
 updateMainBtn(); syncUI(); renderLog(); drawWavePlot(); drawPressPlot();
 requestAnimationFrame(frame);
 window.__lab = { ui, st, logs, audio, R, camera, controls, renderer, scene, THREE };
+
+// Agent 正式适配 API：仅暴露明确的实验条件、读数和语义动作。
+function vepSoundState() {
+  return {
+    stage: ui.stage, forkFrequency: ui.freq, hit: ui.hit, speakerFrequency: ui.spfreq,
+    pressureFraction: ui.press, medium: ui.liquid, sourceAmplitude: sourceAmp(),
+    loudness: loudness(), soundSpeed: soundSpeed(), active: sourceAmp() > 0,
+    speakerOn: st.spkOn, ringing: st.ringing, ballAngle: st.ballPhi,
+    logCount: logs.length, time: st.t,
+  };
+}
+function vepSyncSound() { syncSliders(); updateMainBtn(); syncUI(); drawWavePlot(); drawPressPlot(); }
+window.__vepSound = {
+  getState: vepSoundState,
+  setParams(p) {
+    if (p.stage !== ui.stage) setStage(p.stage);
+    ui.freq = p.forkFrequency; ui.hit = p.hit; ui.spfreq = p.speakerFrequency;
+    ui.press = p.pressureFraction; ui.liquid = p.medium;
+    if (st.spkOn) spkStart(ui.spfreq);
+    vepSyncSound();
+    return vepSoundState();
+  },
+  excite() { mainAction(); return vepSoundState(); },
+  reset() { resetStage(); return vepSoundState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

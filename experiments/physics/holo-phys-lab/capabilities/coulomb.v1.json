@@ -1,0 +1,412 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "coulomb",
+  "title": "库仑扭秤",
+  "station": {
+    "no": 26,
+    "id": "coulomb",
+    "name": "库仑扭秤",
+    "en": "COULOMB TORSION BALANCE",
+    "tagline": "扭秤测静电力：平方反比律与电荷量的测量",
+    "category": "electromagnetism"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "q1",
+    "q2",
+    "r0",
+    "kappa",
+    "damp"
+  ],
+  "preferredMeasurements": [
+    "theta_mrad",
+    "omega_mrad_s",
+    "F_uN",
+    "d_cm",
+    "q1_nC",
+    "q2_nC"
+  ],
+  "parameters": {
+    "q1": {
+      "type": "number",
+      "unit": "nC",
+      "min": -30,
+      "max": 30,
+      "step": 1,
+      "default": 20,
+      "label": "小球电荷 q₁",
+      "description": "电荷 · CHARGE 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "q1"
+    },
+    "q2": {
+      "type": "number",
+      "unit": "nC",
+      "min": -30,
+      "max": 30,
+      "step": 1,
+      "default": 20,
+      "label": "探针电荷 q₂",
+      "description": "电荷 · CHARGE；负值表示异号（吸引） 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "q2"
+    },
+    "r0": {
+      "type": "number",
+      "unit": "cm",
+      "min": 3,
+      "max": 12,
+      "step": 0.1,
+      "default": 5,
+      "label": "探针距离 r",
+      "description": "装置 · SETUP；可直接拖拽探针球 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "r0"
+    },
+    "kappa": {
+      "type": "number",
+      "unit": "10⁻⁴ N·m/rad",
+      "min": 2,
+      "max": 10,
+      "step": 0.5,
+      "default": 5,
+      "label": "扭转系数 κ",
+      "description": "装置 · SETUP 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "kappa"
+    },
+    "damp": {
+      "type": "number",
+      "unit": "10⁻⁵ N·m·s",
+      "min": 0.5,
+      "max": 6,
+      "step": 0.5,
+      "default": 2,
+      "label": "阻尼 b",
+      "description": "装置 · SETUP；越小稳定越慢 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "damp"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.25,
+      "max": 4,
+      "step": 0.25,
+      "default": 1,
+      "label": "时间流速",
+      "description": "显示 · VIEW 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    }
+  },
+  "presets": [
+    {
+      "id": "standard",
+      "name": "标准测量",
+      "description": "q₁ = q₂ = 20 nC、r = 5 cm：同号相斥，扭秤稳定后读出扭转角。"
+    },
+    {
+      "id": "far",
+      "name": "远距离",
+      "description": "r = 10 cm：距离加倍，静电力减为 1/4。"
+    },
+    {
+      "id": "attract",
+      "name": "异号相吸",
+      "description": "q₂ = −20 nC：作用力变为吸引，扭转角反向。"
+    },
+    {
+      "id": "free",
+      "name": "自由振荡",
+      "description": "两个电荷都为零：点击\"拨动一下\"后细杆自由振荡，用于测量扭转系数。"
+    },
+    {
+      "id": "big",
+      "name": "大电荷",
+      "description": "q₁ = q₂ = 30 nC、r = 3 cm：静电力很大，扭转角显著。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "far",
+            "attract",
+            "free",
+            "big"
+          ]
+        }
+      }
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录数据点",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "由当前平衡角反推静电力并记录 (r, F)"
+    },
+    "do_kick": {
+      "actionType": "experiment_action",
+      "label": "拨动一下",
+      "argsSchema": {},
+      "sourceActionId": "kick",
+      "description": "给细杆一个初始角速度，观察自由振荡"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清除测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "theta_mrad": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "theta_mrad",
+      "description": "exp.series().theta_mrad 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "omega_mrad_s": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "omega_mrad_s",
+      "description": "exp.series().omega_mrad_s 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "F_uN": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "F_uN",
+      "description": "exp.series().F_uN 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "d_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "d_cm",
+      "description": "exp.series().d_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "q1_nC": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "q1_nC",
+      "description": "exp.series().q1_nC 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "q2_nC": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "q2_nC",
+      "description": "exp.series().q2_nC 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "kappa": {
+      "unit": "10⁻⁴ N·m/rad",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "kappa",
+      "description": "exp.series().kappa 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "period_s": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "period_s",
+      "description": "exp.series().period_s 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_coulomb_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "扭秤测静电力：平方反比律与电荷量的测量。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "q1": {
+      "label": "小球电荷 q₁",
+      "group": "电荷 · CHARGE",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "q2": {
+      "label": "探针电荷 q₂",
+      "group": "电荷 · CHARGE",
+      "hint": "负值表示异号（吸引）",
+      "reset": false,
+      "log": false
+    },
+    "r0": {
+      "label": "探针距离 r",
+      "group": "装置 · SETUP",
+      "hint": "可直接拖拽探针球",
+      "reset": false,
+      "log": false
+    },
+    "kappa": {
+      "label": "扭转系数 κ",
+      "group": "装置 · SETUP",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "damp": {
+      "label": "阻尼 b",
+      "group": "装置 · SETUP",
+      "hint": "越小稳定越慢",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "显示 · VIEW",
+      "hint": "",
+      "reset": false,
+      "log": false
+    }
+  }
+}

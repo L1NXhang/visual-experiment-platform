@@ -1,0 +1,431 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "helmholtz",
+  "title": "亥姆霍兹线圈",
+  "station": {
+    "no": 34,
+    "id": "helmholtz",
+    "name": "亥姆霍兹线圈",
+    "en": "HELMHOLTZ COILS",
+    "tagline": "间距等于半径：得到一段均匀磁场",
+    "category": "electromagnetism"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "R",
+    "d",
+    "N",
+    "I",
+    "anti",
+    "z"
+  ],
+  "preferredMeasurements": [
+    "z",
+    "B",
+    "B0",
+    "uniform_halfwidth",
+    "d_over_R",
+    "I"
+  ],
+  "parameters": {
+    "R": {
+      "type": "number",
+      "unit": "cm",
+      "min": 5,
+      "max": 15,
+      "step": 0.5,
+      "default": 10,
+      "label": "线圈半径 R",
+      "description": "线圈 · COILS；改变后重建线圈 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "R"
+    },
+    "d": {
+      "type": "number",
+      "unit": "cm",
+      "min": 2,
+      "max": 30,
+      "step": 0.5,
+      "default": 10,
+      "label": "线圈间距 d",
+      "description": "线圈 · COILS；d = R 时最均匀 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "d"
+    },
+    "N": {
+      "type": "number",
+      "unit": "匝",
+      "min": 10,
+      "max": 500,
+      "step": 10,
+      "default": 130,
+      "label": "每个线圈匝数 N",
+      "description": "线圈 · COILS；磁场与匝数成正比 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "N"
+    },
+    "I": {
+      "type": "number",
+      "unit": "A",
+      "min": 0,
+      "max": 5,
+      "step": 0.05,
+      "default": 1,
+      "label": "电流 I",
+      "description": "激励 · CURRENT；两个线圈电流相同 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "I"
+    },
+    "anti": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "反向电流（反亥姆霍兹）",
+      "description": "激励 · CURRENT；两线圈电流反向：中心场为零",
+      "sourceKey": "anti"
+    },
+    "z": {
+      "type": "number",
+      "unit": "cm",
+      "min": -20,
+      "max": 20,
+      "step": 0.1,
+      "default": 0,
+      "label": "探针位置 z",
+      "description": "测量 · PROBE；也可直接拖拽探针 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "z"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.1,
+      "default": 1,
+      "label": "时间流速",
+      "description": "测量 · PROBE；放慢后可以看清探针移动 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    }
+  },
+  "presets": [
+    {
+      "id": "helmholtz",
+      "name": "亥姆霍兹条件（d = R）",
+      "description": "R = d = 10 cm、N = 130、I = 1 A：中心磁场约 1.17 mT，均匀区最宽。"
+    },
+    {
+      "id": "wide",
+      "name": "间距过大（d = 2R）",
+      "description": "d = 20 cm：中心场强下降，中心附近出现\"双峰\"，均匀区明显变窄。"
+    },
+    {
+      "id": "close",
+      "name": "间距过小（d = R/2）",
+      "description": "d = 5 cm：两个线圈的场叠加更强，但均匀区变窄。"
+    },
+    {
+      "id": "anti",
+      "name": "反亥姆霍兹（磁阱）",
+      "description": "两线圈电流反向：中心磁场为零，两侧场强随位置线性变化——原子磁阱的基本构型。"
+    },
+    {
+      "id": "strong",
+      "name": "强磁场",
+      "description": "N = 500、I = 3 A：磁场按比例增强，曲线形状不变。"
+    },
+    {
+      "id": "small",
+      "name": "小线圈（R = 5 cm）",
+      "description": "半径减半：同样的匝数与电流，中心磁场翻倍。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "helmholtz",
+            "wide",
+            "close",
+            "anti",
+            "strong",
+            "small"
+          ]
+        }
+      }
+    },
+    "do_scan": {
+      "actionType": "experiment_action",
+      "label": "扫描轴线",
+      "argsSchema": {},
+      "sourceActionId": "scan",
+      "description": "探针自动从 −1.5R 扫到 +1.5R 并记录 B–z 曲线"
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录当前点",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "把探针位置与测得的磁场记入测量表"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "z": {
+      "unit": "cm",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "z",
+      "description": "exp.series().z 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "B": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "B",
+      "description": "exp.series().B 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "B0": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "B0",
+      "description": "exp.series().B0 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "uniform_halfwidth": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "uniform_halfwidth",
+      "description": "exp.series().uniform_halfwidth 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "d_over_R": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "d_over_R",
+      "description": "exp.series().d_over_R 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "I": {
+      "unit": "A",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "I",
+      "description": "exp.series().I 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "N": {
+      "unit": "匝",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "N",
+      "description": "exp.series().N 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "anti": {
+      "unit": "dimensionless",
+      "unitStatus": "dimensionless_declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "anti",
+      "description": "exp.series().anti 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_helmholtz_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "间距等于半径：得到一段均匀磁场。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "R": {
+      "label": "线圈半径 R",
+      "group": "线圈 · COILS",
+      "hint": "改变后重建线圈",
+      "reset": true,
+      "log": false
+    },
+    "d": {
+      "label": "线圈间距 d",
+      "group": "线圈 · COILS",
+      "hint": "d = R 时最均匀",
+      "reset": true,
+      "log": false
+    },
+    "N": {
+      "label": "每个线圈匝数 N",
+      "group": "线圈 · COILS",
+      "hint": "磁场与匝数成正比",
+      "reset": false,
+      "log": false
+    },
+    "I": {
+      "label": "电流 I",
+      "group": "激励 · CURRENT",
+      "hint": "两个线圈电流相同",
+      "reset": false,
+      "log": false
+    },
+    "anti": {
+      "label": "反向电流（反亥姆霍兹）",
+      "group": "激励 · CURRENT",
+      "hint": "两线圈电流反向：中心场为零",
+      "reset": false,
+      "log": false
+    },
+    "z": {
+      "label": "探针位置 z",
+      "group": "测量 · PROBE",
+      "hint": "也可直接拖拽探针",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "测量 · PROBE",
+      "hint": "放慢后可以看清探针移动",
+      "reset": false,
+      "log": false
+    }
+  }
+}

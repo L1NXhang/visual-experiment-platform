@@ -1,0 +1,216 @@
+{
+  "experimentId": "physics.solar-system",
+  "variantId": "M6",
+  "title": "双星系统",
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "basicParameterFields": [
+    "m1",
+    "m2",
+    "distance"
+  ],
+  "preferredMeasurements": [
+    "radius1",
+    "radius2",
+    "period",
+    "angularVelocity",
+    "radiusRatio"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "configure_and_run",
+    "run_experiment",
+    "select",
+    "reset",
+    "pause",
+    "resume"
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置运动状态（保留已配置学习参数）",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "select_model": {
+      "actionType": "select",
+      "label": "显式加载并选择 M6",
+      "argsSchema": {
+        "type": "object",
+        "requiredKeys": [
+          "model"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "M6"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "parameters": {
+    "m1": {
+      "type": "number",
+      "unit": "solar_mass",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.05,
+      "default": 1.5,
+      "required": true,
+      "label": "恒星 ① 质量",
+      "description": "恒星 ① 质量，单位 solar_mass（M☉），不做 kg 隐式换算。"
+    },
+    "m2": {
+      "type": "number",
+      "unit": "solar_mass",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.05,
+      "default": 1,
+      "required": true,
+      "label": "恒星 ② 质量",
+      "description": "恒星 ② 质量，单位 solar_mass（M☉），不做 kg 隐式换算。"
+    },
+    "distance": {
+      "type": "number",
+      "unit": "au",
+      "min": 0.5,
+      "max": 2.5,
+      "step": 0.05,
+      "default": 1.2,
+      "required": true,
+      "aliases": [
+        "d"
+      ],
+      "aliasConflict": "reject_when_multiple",
+      "label": "两星中心间距 d",
+      "description": "两星中心间距 d=r1+r2，不是任一单星绕质心的轨道半径。",
+      "distanceSemantics": {
+        "roleFields": [
+          "distanceKind",
+          "distanceSemantics",
+          "distanceRole"
+        ],
+        "radiusFields": [
+          "r1",
+          "r2",
+          "radius1",
+          "radius2",
+          "orbitalRadius1",
+          "orbitalRadius2"
+        ],
+        "allowedRoles": [
+          "distance",
+          "separation",
+          "center_distance",
+          "centre_distance"
+        ]
+      }
+    }
+  },
+  "measurements": {
+    "radius1": {
+      "unit": "au",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 1e-9,
+      "description": "恒星 ① 到共同质心的轨道半径。"
+    },
+    "radius2": {
+      "unit": "au",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 1e-9,
+      "description": "恒星 ② 到共同质心的轨道半径。"
+    },
+    "period": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.001,
+      "description": "双星真实物理周期，不是动画画面周期。"
+    },
+    "angularVelocity": {
+      "unit": "rad/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 1e-15,
+      "description": "两颗星共同的角速度。"
+    },
+    "radiusRatio": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 1e-9,
+      "description": "radius1/radius2，等于 m2/m1。"
+    }
+  },
+  "run": {
+    "kind": "calculation",
+    "model": "circular_two_body",
+    "immediate": true
+  },
+  "unitPolicy": {
+    "objectForm": true,
+    "unitsObject": true,
+    "singleUnitObjectAmbiguous": true,
+    "implicitConversion": false,
+    "fieldSuffix": "Unit",
+    "massFields": [
+      "m1",
+      "m2"
+    ],
+    "lengthFields": [
+      "distance"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端天体物理解析/数值模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "两颗恒星绕共同质心做匀速圆周运动；distance 必须是两星中心间距。",
+    "assumptions": [
+      "忽略双星之外的天体、潮汐、质量交换、相对论与偏心率。",
+      "r1/r2 为质心轨道半径，r1+r2=distance。",
+      "period 使用真实物理秒；动画演示周期不参与测量。"
+    ],
+    "notSupported": [
+      "单星轨道半径直接作为两星间距",
+      "三星、椭圆轨道或质量随时间变化",
+      "未声明单位的质量或距离自动换算"
+    ]
+  }
+}

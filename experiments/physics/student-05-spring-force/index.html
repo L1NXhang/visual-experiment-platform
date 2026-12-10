@@ -1101,6 +1101,45 @@ requestAnimationFrame(frame);
 
 // 调试入口：在控制台可通过 __lab.sim、__lab.camera 查看状态
 window.__lab = { sim, show, rig, camera, controls, renderer, scene, THREE };
+
+// Agent 正式适配 API：仅暴露白名单语义操作；质量使用 kg、长度使用 m。
+
+function readVepState() {
+  const f=sim.fit||{};
+  return {
+    mode:sim.mode,k:sim.k,massPerWeight:sim.m1,l0:sim.l0,xLimit:sim.xLim,k2Ratio:sim.k2Ratio,
+    origin:sim.origin,ideal:sim.ideal,seed:sim.seed,n:sim.n,speed:sim.speed,
+    phase:sim.phase,playing:sim.playing,t:sim.t,force:sim.F,length:sim.lNow,extension:sim.xMeas,
+    trueExtension:sim.xTotal,selfExtension:sim.xSelf,overLimit:sim.over,settled:sim.settled,
+    rowCount:sim.rows.length,kFit:f.kFit??null,bFit:f.bFit??null,r2:f.r2??null,kTwo:f.kTwo??null
+  };
+}
+function syncVepControls(){
+  for(const [id,v] of [['p-k',sim.k],['p-m',Math.round(sim.m1*1000)],['p-l0',sim.l0*100],['p-xlim',sim.xLim*100],['p-origin',sim.origin],['p-ideal',sim.ideal],['speed',sim.speed]]){
+    const el=$(id); if(!el) continue; if(el.type==='checkbox') el.checked=!!v; else el.value=String(v);
+  }
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('active',b.dataset.mode===sim.mode));
+  syncUI(); updatePlayBtn();
+}
+window.__vepSpringForce = {
+  getState:readVepState,
+  setParams(p){
+    Object.assign(sim,{mode:p.mode,k:p.k,m1:p.massPerWeight,l0:p.l0,xLim:p.xLimit,k2Ratio:p.k2Ratio,origin:p.origin,ideal:p.ideal,seed:p.seed,n:p.n,speed:p.speed});
+    applyParams(false); syncVepControls(); sim.tableDirty=true;
+    return readVepState();
+  },
+  reset(){ clearData(); syncVepControls(); return readVepState(); },
+  pause(){ sim.playing=false; updatePlayBtn(); return readVepState(); },
+  resume(){ if(Math.abs(sim.y0)>1e-9){ sim.playing=true; sim.phase='osc'; updatePlayBtn(); } return readVepState(); },
+  step(){ tick(0.05); syncScene(); updateHud(); return readVepState(); },
+  addWeight(){ addWeight(); syncVepControls(); return readVepState(); },
+  removeWeight(){ subWeight(); syncVepControls(); return readVepState(); },
+  record(){ if(sim.playing||sim.n===0){ const e=new Error('请先挂上钩码并等待振动静止'); e.code='MEASUREMENT_NOT_READY'; throw e; } recordRow(); return readVepState(); }
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error);
+  window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

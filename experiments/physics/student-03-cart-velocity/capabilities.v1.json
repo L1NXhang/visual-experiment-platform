@@ -1,0 +1,263 @@
+{
+  "experimentId": "physics.student-03-cart-velocity",
+  "title": "探究小车速度随时间变化的规律",
+  "basicParameterFields": [
+    "mode",
+    "hangerMass",
+    "theta",
+    "cartMass",
+    "mu",
+    "fric",
+    "n",
+    "ideal",
+    "seed",
+    "speed"
+  ],
+  "preferredMeasurements": [
+    "accelerationModel",
+    "accelerationByDifference",
+    "accelerationByFit",
+    "countingPoints",
+    "segments"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step"
+  ],
+  "parameters": {
+    "mode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "hanging",
+        "incline"
+      ],
+      "default": "hanging",
+      "label": "实验模式",
+      "enumLabels": {
+        "hanging": "钩码牵引",
+        "incline": "斜面下滑"
+      }
+    },
+    "hangerMass": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.02,
+      "max": 0.12,
+      "step": 0.005,
+      "default": 0.05,
+      "label": "钩码质量",
+      "aliases": [
+        "M"
+      ]
+    },
+    "theta": {
+      "type": "number",
+      "unit": "degree",
+      "min": 2,
+      "max": 20,
+      "step": 0.5,
+      "default": 8,
+      "label": "木板倾角"
+    },
+    "cartMass": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.1,
+      "max": 0.4,
+      "step": 0.01,
+      "default": 0.2,
+      "label": "小车质量",
+      "aliases": [
+        "m"
+      ]
+    },
+    "mu": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0,
+      "max": 0.2,
+      "step": 0.01,
+      "default": 0.05,
+      "label": "动摩擦因数"
+    },
+    "fric": {
+      "type": "number",
+      "unit": "N",
+      "min": 0,
+      "max": 0.15,
+      "step": 0.01,
+      "default": 0.02,
+      "label": "纸带阻力"
+    },
+    "n": {
+      "type": "integer",
+      "unit": "dots",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 5,
+      "label": "计数点间隔",
+      "enum": [
+        2,
+        4,
+        5,
+        10
+      ]
+    },
+    "ideal": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "理想读数"
+    },
+    "seed": {
+      "type": "integer",
+      "unit": "uint32",
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "default": 20261205,
+      "label": "随机种子"
+    },
+    "speed": {
+      "type": "number",
+      "unit": "x",
+      "min": 0.02,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.25,
+      "label": "动画速度",
+      "enum": [
+        0.02,
+        0.1,
+        0.25,
+        0.5,
+        1
+      ]
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "label": "重置",
+      "argsSchema": {}
+    },
+    "pause": {
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "label": "前进到下一计数点时刻",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "accelerationModel": {
+      "unit": "m/s^2",
+      "nullable": true,
+      "valueType": "number",
+      "description": "force_model",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "accelerationByDifference": {
+      "unit": "m/s^2",
+      "nullable": true,
+      "valueType": "number",
+      "description": "successive_differences",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "accelerationByFit": {
+      "unit": "m/s^2",
+      "nullable": true,
+      "valueType": "number",
+      "description": "velocity_time_fit",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "position": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "current_model_position"
+    },
+    "velocity": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "current_model_velocity"
+    },
+    "time": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "simulation_clock"
+    },
+    "countingPoints": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "counting_point_selection"
+    },
+    "segments": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "adjacent_point_spacings"
+    },
+    "timeStep": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "n*0.02"
+    },
+    "totalTime": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "precomputed_tape_duration"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "cart_tape_dynamics",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端理想物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "钩码牵引或斜面下滑的匀加速小车，50 Hz 打点；run 返回参数应用时预计算的完整纸带和拟合结果。",
+    "assumptions": [
+      "质量、阻力、倾角恒定；最大位移 0.70 m，记录上限 2 s",
+      "非当前模式的参数保留但不参与计算"
+    ],
+    "notSupported": [
+      "任意变力、非匀加速运动",
+      "多组历史实验曲线写入 Agent 配置；仅当前实验组进入快照"
+    ]
+  }
+}

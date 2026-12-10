@@ -1,0 +1,100 @@
+{
+  "experimentId": "chemistry.macro.02-o2-preparation",
+  "title": "氧气的实验室制取（KMnO4 / H2O2）",
+  "basicParameterFields": ["route", "kmno4Mass", "heat", "h2o2Concentration", "h2o2Volume", "preheat", "seal", "troughWaterFraction"],
+  "preferredMeasurements": ["oxygenMadeML", "bottleGasVolumeML", "oxygenPurityPercent", "rekindleLevel", "gasRateMLPerSecond", "purgeFraction"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["reset", "step", "experiment_action"],
+  "parameters": {
+    "route": {
+      "type": "string", "unit": "dimensionless", "enum": ["kmno4", "h2o2"], "default": "kmno4",
+      "label": "制气路线", "enumLabels": {"kmno4": "加热高锰酸钾（固体加热型）", "h2o2": "过氧化氢 + 二氧化锰（固液常温型）"},
+      "description": "切换路线会重建该页装置与实验进度，相当于一次显式重置；随后应用本次完整参数。"
+    },
+    "heat": {
+      "type": "number", "unit": "heater_level", "min": 0.6, "max": 1.4, "step": 0.05, "default": 1,
+      "label": "加热强度", "description": "KMnO4 路线：模型温度 T=20+245×heat ℃；点燃后锁定。"
+    },
+    "kmno4Mass": {
+      "type": "number", "unit": "g", "min": 2, "max": 6, "step": 0.1, "default": 4,
+      "label": "高锰酸钾用量", "description": "决定理论产氧量 70.9 mL/g；装样后锁定。"
+    },
+    "preheat": {
+      "type": "string", "unit": "dimensionless", "enum": ["yes", "no"], "default": "yes",
+      "label": "加热方式", "enumLabels": {"yes": "先来回预热", "no": "直接对准药品（可致炸裂）"},
+      "description": "仅 KMnO4 路线；no 会在持续加热后触发页面既定的试管炸裂模型。"
+    },
+    "h2o2Concentration": {
+      "type": "number", "unit": "%", "min": 3, "max": 15, "step": 1, "default": 5,
+      "label": "过氧化氢浓度", "description": "仅 H2O2 路线，直接影响催化分解速率；反应开始后锁定。"
+    },
+    "h2o2Volume": {
+      "type": "number", "unit": "mL", "min": 20, "max": 70, "step": 1, "default": 45,
+      "label": "过氧化氢用量", "description": "≤38 mL 时不能形成长颈漏斗液封，氧气会从漏斗逸出；反应开始后锁定。"
+    },
+    "seal": {
+      "type": "string", "unit": "dimensionless", "enum": ["good", "leak"], "default": "good",
+      "label": "装置气密性", "enumLabels": {"good": "良好", "leak": "漏气"},
+      "description": "漏气时模型产气流无法到达导管收集端。"
+    },
+    "troughWaterFraction": {
+      "type": "number", "unit": "fraction", "min": 0.1, "max": 1, "step": 0.05, "default": 0.8,
+      "label": "水槽水量比例", "description": "页面水槽水位的归一化比例；仅用于排水收集装置，不是药品体积。"
+    }
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "重置当前路线", "argsSchema": {}},
+    "advanceTime": {"actionType": "step", "label": "推进 1 秒仿真", "argsSchema": {}},
+    "immerseTube": {"actionType": "experiment_action", "label": "导管浸入水槽", "argsSchema": {}},
+    "loadReagent": {"actionType": "experiment_action", "label": "装入固体药品 / 二氧化锰", "argsSchema": {}},
+    "addCotton": {"actionType": "experiment_action", "label": "试管口放棉花", "argsSchema": {}},
+    "clampTube": {"actionType": "experiment_action", "label": "旋紧铁夹", "argsSchema": {}},
+    "removeLampCap": {"actionType": "experiment_action", "label": "取下灯帽", "argsSchema": {}},
+    "lightLamp": {"actionType": "experiment_action", "label": "点燃酒精灯", "argsSchema": {}},
+    "addHydrogenPeroxide": {"actionType": "experiment_action", "label": "加入过氧化氢", "argsSchema": {}},
+    "collectOverWater": {"actionType": "experiment_action", "label": "导管移至集气瓶口排水收集", "argsSchema": {}},
+    "removeTubeFromWater": {"actionType": "experiment_action", "label": "先将导管移出水面", "argsSchema": {}},
+    "extinguishLamp": {"actionType": "experiment_action", "label": "再熄灭酒精灯", "argsSchema": {}},
+    "coverBottle": {"actionType": "experiment_action", "label": "水下盖好玻璃片", "argsSchema": {}},
+    "removeBottle": {"actionType": "experiment_action", "label": "取出并正放集气瓶", "argsSchema": {}},
+    "testWithSplint": {"actionType": "experiment_action", "label": "伸入带火星木条检验", "argsSchema": {}}
+  },
+  "measurements": {
+    "oxygenMadeML": {"unit": "mL", "nullable": false, "valueType": "number", "label": "累计生成 O2"},
+    "theoreticalOxygenML": {"unit": "mL", "nullable": false, "valueType": "number", "label": "药品理论产氧上限"},
+    "gasRateMLPerSecond": {"unit": "mL/s", "nullable": false, "valueType": "number", "label": "当前产气流速"},
+    "purgeFraction": {"unit": "%", "nullable": false, "valueType": "number", "label": "死体积置换比例", "description": "发生装置与导管内原有空气被氧气置换的比例，不代表瓶内纯度。"},
+    "bottleGasVolumeML": {"unit": "mL", "nullable": false, "valueType": "number", "label": "集气瓶内气体体积"},
+    "oxygenInBottleML": {"unit": "mL", "nullable": false, "valueType": "number", "label": "瓶内氧气体积"},
+    "oxygenPurityPercent": {"unit": "%", "nullable": true, "valueType": "number", "label": "瓶内氧气纯度", "nullReasonCodes": ["INSUFFICIENT_COLLECTED_GAS"], "description": "瓶内气体不足 0.5 mL 时不把默认 0 当作纯度读数。"},
+    "fillPercent": {"unit": "%", "nullable": false, "valueType": "number", "label": "排水收集进度"},
+    "rekindleLevel": {
+      "unit": "level", "nullable": true, "valueType": "number", "label": "木条复燃等级",
+      "nullReasonCodes": ["SPLINT_NOT_TESTED"], "description": "0=未复燃，0.5=微弱复燃，1=复燃；仅检验后有值。"
+    },
+    "elapsedSeconds": {"unit": "s", "nullable": false, "valueType": "number", "label": "模型累计时间"},
+    "procedureStep": {"unit": "step", "nullable": false, "valueType": "integer", "label": "引导步骤索引"}
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "o2_kmno4_h2o2_water_displacement_v1",
+    "immediate": true,
+    "supportedRoutes": ["kmno4", "h2o2"],
+    "collectionMethod": "water_displacement",
+    "requiredActions": ["configure", "loadReagent", "collectOverWater", "advanceTime", "run", "getMeasurements"]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端制气与排水收集模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "1 秒固定步进用于推进既有模型；动作不接受任意脚本或时长。"
+  },
+  "modelBoundary": {
+    "summary": "仅覆盖页面已有的两种氧气制备路线、固定发生装置、排水集气、先移导管后熄灯及木条检验。",
+    "assumptions": ["KMnO4 理论产氧 70.9 mL/g；H2O2 按页面既定的浓度、体积与速率系数计算。", "发生装置与导管死体积先被氧气置换，之后按 purge 权重进入集气瓶。", "H2O2 路线中 MnO2 已由页面装置/装样动作表示，不单独控制催化剂质量。"],
+    "notSupported": ["氯酸钾路线、任意药品配比、任意发生/收集装置拼接或向上/向下排空气法", "独立的 MnO2 质量、催化剂回收、真实气体干燥与纯度传感器", "真实明火和化学操作；错误操作仅用于客户端安全教学", "任意 DOM/JavaScript、自定义动作参数或任意仿真时长"]
+  }
+}

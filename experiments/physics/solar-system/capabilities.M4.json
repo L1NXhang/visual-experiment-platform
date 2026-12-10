@@ -1,0 +1,228 @@
+{
+  "experimentId": "physics.solar-system",
+  "variantId": "M4",
+  "title": "卫星变轨",
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "basicParameterFields": [
+    "r1",
+    "r2"
+  ],
+  "preferredMeasurements": [
+    "lowCircularSpeedMs",
+    "transferPeriapsisSpeedMs",
+    "transferApoapsisSpeedMs",
+    "highCircularSpeedMs",
+    "deltaV1Ms",
+    "deltaV2Ms",
+    "transferTimeSeconds"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "configure_and_run",
+    "run_experiment",
+    "select",
+    "reset",
+    "pause",
+    "resume",
+    "experiment_action"
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置运动状态（保留已配置学习参数）",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "select_model": {
+      "actionType": "select",
+      "label": "显式加载并选择 M4",
+      "argsSchema": {
+        "type": "object",
+        "requiredKeys": [
+          "model"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "M4"
+            ]
+          }
+        }
+      }
+    },
+    "burn1": {
+      "actionType": "experiment_action",
+      "label": "近地点第一次切向加速（仅 c1 阶段）",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "burn2": {
+      "actionType": "experiment_action",
+      "label": "远地点第二次切向圆化（仅转移段到达远地点后）",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    }
+  },
+  "parameters": {
+    "r1": {
+      "type": "number",
+      "unit": "km",
+      "min": 6800,
+      "max": 12000,
+      "step": 100,
+      "default": 8000,
+      "required": false,
+      "label": "低轨道半径 r₁",
+      "description": "初始低圆轨道半径（距地心），单位 km。"
+    },
+    "r2": {
+      "type": "number",
+      "unit": "km",
+      "min": 9000,
+      "max": 42000,
+      "step": 500,
+      "default": 20000,
+      "required": false,
+      "label": "高轨道半径 r₂",
+      "description": "目标高圆轨道半径（距地心），单位 km；必须严格大于 r1。"
+    }
+  },
+  "measurements": {
+    "lowCircularSpeedMs": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.001,
+      "description": "v1=√(GM/r1)。"
+    },
+    "highCircularSpeedMs": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.001,
+      "description": "v2=√(GM/r2)。"
+    },
+    "transferPeriapsisSpeedMs": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.001,
+      "description": "转移椭圆近地点速度。"
+    },
+    "transferApoapsisSpeedMs": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.001,
+      "description": "转移椭圆远地点速度。"
+    },
+    "deltaV1Ms": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.001,
+      "description": "第一次点火 Δv1=vp−v1。"
+    },
+    "deltaV2Ms": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.001,
+      "description": "第二次点火 Δv2=v2−va。"
+    },
+    "transferSemiMajorAxisKm": {
+      "unit": "km",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "at=(r1+r2)/2。"
+    },
+    "transferEccentricity": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "et=(r2−r1)/(r2+r1)。"
+    },
+    "transferTimeSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "转移椭圆半周期。"
+    },
+    "currentSpeedMs": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "当前阶段速度；属于当前数值状态快照（state_snapshot），不是仅由 r1/r2 推出的固定值。"
+    }
+  },
+  "run": {
+    "kind": "calculation",
+    "model": "hohmann_transfer_vis_viva",
+    "immediate": true
+  },
+  "unitPolicy": {
+    "objectForm": false,
+    "unitsObject": false,
+    "singleUnitObjectAmbiguous": false,
+    "implicitConversion": false,
+    "fieldSuffix": null
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端天体物理解析/数值模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "低圆轨道—霍曼式椭圆转移—高圆轨道的两次切向加速；速度、Δv 和转移时间由活力公式计算。",
+    "assumptions": [
+      "r1、r2 均为距地心的轨道半径且 r2>r1。",
+      "两次点火均为瞬时切向加速，忽略地球自转与大气。",
+      "burn2 只有在转移段到达远地点后才允许。"
+    ],
+    "notSupported": [
+      "任意轨道倾角、非切向点火或多次变轨",
+      "轨道 rendezvous、燃料质量与有限燃烧时间",
+      "r2<=r1 时自动交换或截断"
+    ]
+  }
+}

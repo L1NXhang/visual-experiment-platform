@@ -1,0 +1,646 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "michelson",
+  "title": "迈克尔逊干涉仪",
+  "station": {
+    "no": 15,
+    "id": "michelson",
+    "name": "迈克尔逊干涉仪",
+    "en": "MICHELSON INTERFEROMETER",
+    "tagline": "光程差、干涉条纹与波长测量",
+    "category": "optics"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "lambda",
+    "d",
+    "fine",
+    "alpha",
+    "f",
+    "R"
+  ],
+  "preferredMeasurements": [
+    "I_center"
+  ],
+  "parameters": {
+    "lambda": {
+      "type": "number",
+      "unit": "nm",
+      "min": 400,
+      "max": 700,
+      "step": 0.1,
+      "default": 632.8,
+      "label": "激光波长 λ",
+      "description": "光源 · SOURCE；默认 632.8 nm（He-Ne 激光） 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "lambda"
+    },
+    "d": {
+      "type": "number",
+      "unit": "mm",
+      "min": -0.05,
+      "max": 2,
+      "step": 0.001,
+      "default": 0.5,
+      "label": "动镜位移 d",
+      "description": "干涉仪 · INTERFEROMETER；也可直接拖拽动镜滑台 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "d"
+    },
+    "fine": {
+      "type": "number",
+      "unit": "nm",
+      "min": -500,
+      "max": 500,
+      "step": 1,
+      "default": 0,
+      "label": "动镜微调 δ",
+      "description": "干涉仪 · INTERFEROMETER；千分尺微分筒：也可拖拽旋钮 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "fine"
+    },
+    "alpha": {
+      "type": "number",
+      "unit": "μrad",
+      "min": -300,
+      "max": 300,
+      "step": 1,
+      "default": 0,
+      "label": "镜面倾角 α",
+      "description": "干涉仪 · INTERFEROMETER；两镜不严格垂直 → 等厚直条纹 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "alpha"
+    },
+    "f": {
+      "type": "number",
+      "unit": "mm",
+      "min": 100,
+      "max": 500,
+      "step": 5,
+      "default": 300,
+      "label": "观察透镜焦距 f",
+      "description": "干涉仪 · INTERFEROMETER；环半径 r = f·tanθ 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "f"
+    },
+    "R": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0.2,
+      "max": 0.8,
+      "step": 0.01,
+      "default": 0.5,
+      "label": "分束比 R",
+      "description": "干涉仪 · INTERFEROMETER；只影响屏上总亮度 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "R"
+    },
+    "A": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01,
+      "default": 0.05,
+      "label": "玻璃板单次吸收 A",
+      "description": "干涉仪 · INTERFEROMETER；与补偿板共同决定可见度 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "A"
+    },
+    "comp": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": true,
+      "label": "补偿板（装入光路）",
+      "description": "干涉仪 · INTERFEROMETER；使两束光穿过玻璃板的次数相同",
+      "sourceKey": "comp"
+    },
+    "cell": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "气体室（插入光路）",
+      "description": "气体室 · GAS CELL；也可直接拖拽气体室",
+      "sourceKey": "cell"
+    },
+    "n": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 1,
+      "max": 1.5,
+      "step": 0.0001,
+      "default": 1.0003,
+      "label": "气体室折射率 n",
+      "description": "气体室 · GAS CELL；1.0003 为空气，1.0000 为真空 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "n"
+    },
+    "L": {
+      "type": "number",
+      "unit": "mm",
+      "min": 20,
+      "max": 200,
+      "step": 5,
+      "default": 100,
+      "label": "气体室长度 L",
+      "description": "气体室 · GAS CELL 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "L"
+    },
+    "scan": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "自动扫描动镜",
+      "description": "扫描 · SCAN；匀速推动动镜，条纹连续移动",
+      "sourceKey": "scan"
+    },
+    "vscan": {
+      "type": "number",
+      "unit": "µm/s",
+      "min": 0.05,
+      "max": 5,
+      "step": 0.05,
+      "default": 1,
+      "label": "扫描速度",
+      "description": "扫描 · SCAN；1 µm/s ≈ 3.2 条/秒（632.8 nm） 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "vscan"
+    }
+  },
+  "presets": [
+    {
+      "id": "rings",
+      "name": "等倾环纹",
+      "description": "两镜严格垂直（α = 0）、动镜位移 d = 0.5 mm：屏上出现同心圆环（Haidinger 环），越靠外越密。"
+    },
+    {
+      "id": "wedge",
+      "name": "等厚直条纹",
+      "description": "d ≈ 0、倾角 α = 60 μrad：光程差随屏上位置线性变化，条纹变成平行直条纹，间距 λ/(2α) ≈ 5.3 mm。"
+    },
+    {
+      "id": "wave",
+      "name": "测波长",
+      "description": "动镜自动匀速扫描：每移动 λ/2 就有一条条纹涌出中心，数出条纹移动数 N 即可由 λ = 2Δd/N 反推波长。"
+    },
+    {
+      "id": "gas",
+      "name": "测气体折射率",
+      "description": "气体室已插入光路且抽成真空（n = 1）：把折射率调大，条纹移动数 N = 2(n−1)L/λ，可反推折射率。"
+    },
+    {
+      "id": "green",
+      "name": "短波长对比",
+      "description": "换成 532 nm 绿光：同样的动镜位移，条纹移动数变为 632.8/532 ≈ 1.19 倍，环纹更密。"
+    },
+    {
+      "id": "nocomp",
+      "name": "去掉补偿板",
+      "description": "拆掉补偿板：两束光分别穿过玻璃板 3 次与 1 次，吸收不同，条纹可见度 V 明显下降（亮纹不再那么亮）。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "rings",
+            "wedge",
+            "wave",
+            "gas",
+            "green",
+            "nocomp"
+          ]
+        }
+      }
+    },
+    "do_scan": {
+      "actionType": "experiment_action",
+      "label": "自动扫描动镜",
+      "argsSchema": {},
+      "sourceActionId": "scan",
+      "description": "匀速推动动镜，条纹连续移动并计数"
+    },
+    "do_zero": {
+      "actionType": "experiment_action",
+      "label": "测量清零",
+      "argsSchema": {},
+      "sourceActionId": "zero",
+      "description": "把条纹计数与 N–d 记录点清零"
+    },
+    "do_cell": {
+      "actionType": "experiment_action",
+      "label": "气体室 插入/移出",
+      "argsSchema": {},
+      "sourceActionId": "cell",
+      "description": "也可直接拖拽气体室"
+    },
+    "do_align": {
+      "actionType": "experiment_action",
+      "label": "倾角归零",
+      "argsSchema": {},
+      "sourceActionId": "align",
+      "description": "把镜面倾角 α 调回 0（恢复等倾环纹）"
+    }
+  },
+  "measurements": {
+    "d_um": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "d_um",
+      "description": "exp.series().d_um 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "n": {
+      "unit": "dimensionless",
+      "unitStatus": "dimensionless_declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "n",
+      "description": "exp.series().n 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "lambda_nm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "lambda_nm",
+      "description": "exp.series().lambda_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "L_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "L_mm",
+      "description": "exp.series().L_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "alpha_urad": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "alpha_urad",
+      "description": "exp.series().alpha_urad 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "f_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "f_mm",
+      "description": "exp.series().f_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "delta_um": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "delta_um",
+      "description": "exp.series().delta_um 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "order": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "order",
+      "description": "exp.series().order 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "I_center": {
+      "unit": "I / I₀",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "中心强度",
+      "description": "exp.series().I_center 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_graph_axis"
+    },
+    "V": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "V",
+      "description": "exp.series().V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "I0": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "I0",
+      "description": "exp.series().I0 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "N_mirror": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "N_mirror",
+      "description": "exp.series().N_mirror 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "N_cell": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "N_cell",
+      "description": "exp.series().N_cell 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "rings": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "rings",
+      "description": "exp.series().rings 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_michelson_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "光程差、干涉条纹与波长测量。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "lambda": {
+      "label": "激光波长 λ",
+      "group": "光源 · SOURCE",
+      "hint": "默认 632.8 nm（He-Ne 激光）",
+      "reset": false,
+      "log": false
+    },
+    "d": {
+      "label": "动镜位移 d",
+      "group": "干涉仪 · INTERFEROMETER",
+      "hint": "也可直接拖拽动镜滑台",
+      "reset": false,
+      "log": false
+    },
+    "fine": {
+      "label": "动镜微调 δ",
+      "group": "干涉仪 · INTERFEROMETER",
+      "hint": "千分尺微分筒：也可拖拽旋钮",
+      "reset": false,
+      "log": false
+    },
+    "alpha": {
+      "label": "镜面倾角 α",
+      "group": "干涉仪 · INTERFEROMETER",
+      "hint": "两镜不严格垂直 → 等厚直条纹",
+      "reset": false,
+      "log": false
+    },
+    "f": {
+      "label": "观察透镜焦距 f",
+      "group": "干涉仪 · INTERFEROMETER",
+      "hint": "环半径 r = f·tanθ",
+      "reset": false,
+      "log": false
+    },
+    "R": {
+      "label": "分束比 R",
+      "group": "干涉仪 · INTERFEROMETER",
+      "hint": "只影响屏上总亮度",
+      "reset": false,
+      "log": false
+    },
+    "A": {
+      "label": "玻璃板单次吸收 A",
+      "group": "干涉仪 · INTERFEROMETER",
+      "hint": "与补偿板共同决定可见度",
+      "reset": false,
+      "log": false
+    },
+    "comp": {
+      "label": "补偿板（装入光路）",
+      "group": "干涉仪 · INTERFEROMETER",
+      "hint": "使两束光穿过玻璃板的次数相同",
+      "reset": false,
+      "log": false
+    },
+    "cell": {
+      "label": "气体室（插入光路）",
+      "group": "气体室 · GAS CELL",
+      "hint": "也可直接拖拽气体室",
+      "reset": false,
+      "log": false
+    },
+    "n": {
+      "label": "气体室折射率 n",
+      "group": "气体室 · GAS CELL",
+      "hint": "1.0003 为空气，1.0000 为真空",
+      "reset": false,
+      "log": false
+    },
+    "L": {
+      "label": "气体室长度 L",
+      "group": "气体室 · GAS CELL",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "scan": {
+      "label": "自动扫描动镜",
+      "group": "扫描 · SCAN",
+      "hint": "匀速推动动镜，条纹连续移动",
+      "reset": false,
+      "log": false
+    },
+    "vscan": {
+      "label": "扫描速度",
+      "group": "扫描 · SCAN",
+      "hint": "1 µm/s ≈ 3.2 条/秒（632.8 nm）",
+      "reset": false,
+      "log": false
+    }
+  }
+}

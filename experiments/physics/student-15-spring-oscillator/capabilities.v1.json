@@ -1,0 +1,251 @@
+{
+  "experimentId": "physics.student-15-spring-oscillator",
+  "title": "探究弹簧振子的周期",
+  "basicParameterFields": [
+    "mode",
+    "A",
+    "m",
+    "k",
+    "b",
+    "g",
+    "springMass",
+    "strobe",
+    "vec",
+    "speed"
+  ],
+  "preferredMeasurements": [
+    "period",
+    "effectiveMass",
+    "equilibriumExtension",
+    "displacement",
+    "velocity"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "mode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "basic",
+        "t2m",
+        "damp"
+      ],
+      "default": "basic",
+      "label": "探究模式"
+    },
+    "A": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.01,
+      "max": 0.08,
+      "step": 0.005,
+      "default": 0.03,
+      "label": "振幅"
+    },
+    "m": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.05,
+      "max": 0.5,
+      "step": 0.025,
+      "default": 0.2,
+      "label": "振子质量"
+    },
+    "k": {
+      "type": "number",
+      "unit": "N/m",
+      "min": 5,
+      "max": 50,
+      "step": 1,
+      "default": 20,
+      "label": "劲度系数"
+    },
+    "b": {
+      "type": "number",
+      "unit": "N*s/m",
+      "min": 0,
+      "max": 0.03,
+      "step": 0.001,
+      "default": 0,
+      "label": "阻尼系数"
+    },
+    "g": {
+      "type": "number",
+      "unit": "m/s^2",
+      "min": 1.63,
+      "max": 9.8,
+      "step": 0.01,
+      "default": 9.8,
+      "label": "重力加速度",
+      "enum": [
+        9.8,
+        3.71,
+        1.63
+      ]
+    },
+    "springMass": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "计入弹簧折合质量"
+    },
+    "strobe": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": true,
+      "label": "显示频闪残影"
+    },
+    "vec": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": true,
+      "label": "显示速度矢量"
+    },
+    "speed": {
+      "type": "number",
+      "unit": "x",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 1,
+      "label": "动画速度",
+      "enum": [
+        1,
+        2,
+        4
+      ]
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "推进 0.05 s",
+      "argsSchema": {}
+    },
+    "clearData": {
+      "actionType": "experiment_action",
+      "label": "清空周期记录",
+      "argsSchema": {}
+    },
+    "startAutoMeasure": {
+      "actionType": "experiment_action",
+      "label": "自动测量 10 次全振动",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "period": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "2pi/sqrt(k/m_eff-gamma2)"
+    },
+    "omega": {
+      "unit": "rad/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "sqrt(k/m_eff)"
+    },
+    "gamma": {
+      "unit": "1/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "b/(2m_eff)"
+    },
+    "effectiveMass": {
+      "unit": "kg",
+      "nullable": false,
+      "valueType": "number",
+      "description": "m+spring_mass/3"
+    },
+    "equilibriumExtension": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "mg/k"
+    },
+    "displacement": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "damped_cosine_at_clock"
+    },
+    "velocity": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "analytic_velocity"
+    },
+    "kineticEnergy": {
+      "unit": "J",
+      "nullable": false,
+      "valueType": "number",
+      "description": "0.5m_eff*v2"
+    },
+    "springPotential": {
+      "unit": "J",
+      "nullable": false,
+      "valueType": "number",
+      "description": "relative_spring_potential"
+    },
+    "rowCount": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "recorded_period_rows"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "damped_spring_oscillator",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "竖直弹簧振子的解析阻尼运动：周期、有效质量、平衡伸长、位移、速度和能量可直接计算。",
+    "assumptions": [
+      "弹簧质量固定 30 g，可选 m弹/3 折合质量",
+      "阻尼力 -bv；重力只改变平衡位置"
+    ],
+    "notSupported": [
+      "非线性弹簧或任意驱动力",
+      "自动计时记录仍需动画时钟；理论周期不依赖计时"
+    ]
+  }
+}

@@ -1,0 +1,515 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "gyro",
+  "title": "陀螺进动仪",
+  "station": {
+    "no": 32,
+    "id": "gyro",
+    "name": "陀螺进动仪",
+    "en": "GYROSCOPE PRECESSION",
+    "tagline": "角动量定理：自转越慢，进动越快",
+    "category": "mechanics"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "m",
+    "R",
+    "l",
+    "spin",
+    "tilt",
+    "prec0"
+  ],
+  "preferredMeasurements": [
+    "theta",
+    "phi",
+    "spin",
+    "phi_rate",
+    "omega_avg",
+    "L"
+  ],
+  "parameters": {
+    "m": {
+      "type": "number",
+      "unit": "g",
+      "min": 100,
+      "max": 2000,
+      "step": 10,
+      "default": 500,
+      "label": "转子质量 m",
+      "description": "转子 · ROTOR；黄铜转子 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "m"
+    },
+    "R": {
+      "type": "number",
+      "unit": "cm",
+      "min": 3,
+      "max": 8,
+      "step": 0.5,
+      "default": 5,
+      "label": "转子半径 R",
+      "description": "转子 · ROTOR；决定轴向转动惯量 I₃ = ½mR² 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "R"
+    },
+    "l": {
+      "type": "number",
+      "unit": "cm",
+      "min": 5,
+      "max": 20,
+      "step": 0.5,
+      "default": 10,
+      "label": "支点到转子中心 l",
+      "description": "转子 · ROTOR；重力矩的力臂 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "l"
+    },
+    "spin": {
+      "type": "number",
+      "unit": "rad/s",
+      "min": 20,
+      "max": 600,
+      "step": 5,
+      "default": 300,
+      "label": "自转角速度 ω₃",
+      "description": "初始条件 · RELEASE；转得越慢，进动越快 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "spin"
+    },
+    "tilt": {
+      "type": "number",
+      "unit": "°",
+      "min": 5,
+      "max": 85,
+      "step": 1,
+      "default": 60,
+      "label": "初始倾角 θ₀",
+      "description": "初始条件 · RELEASE；对称轴与竖直方向的夹角；也可直接拖拽转子 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "tilt"
+    },
+    "prec0": {
+      "type": "number",
+      "unit": "rad/s",
+      "min": -30,
+      "max": 30,
+      "step": 0.05,
+      "default": 0,
+      "label": "初始进动角速度 φ′₀",
+      "description": "初始条件 · RELEASE；取理论值时章动消失 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "prec0"
+    },
+    "g": {
+      "type": "number",
+      "unit": "m/s²",
+      "min": 0,
+      "max": 25,
+      "step": 0.1,
+      "default": 9.8,
+      "label": "重力加速度 g",
+      "description": "环境 · WORLD；0 即自由陀螺；月球 1.62 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "g"
+    },
+    "fric": {
+      "type": "number",
+      "unit": "1/s",
+      "min": 0,
+      "max": 0.3,
+      "step": 0.005,
+      "default": 0,
+      "label": "自转摩擦",
+      "description": "环境 · WORLD；自转角速度按 e^(−fric·t) 衰减 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "fric"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.1,
+      "max": 2,
+      "step": 0.1,
+      "default": 1,
+      "label": "时间流速",
+      "description": "环境 · WORLD；放慢后可以看清章动 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    }
+  },
+  "presets": [
+    {
+      "id": "slow",
+      "name": "慢进动（高速自转）",
+      "description": "ω₃ = 300 rad/s：进动角速度约 2.6 rad/s，章动幅度很小——最接近\"匀速进动\"。"
+    },
+    {
+      "id": "steady",
+      "name": "匀速进动（无章动）",
+      "description": "初始进动角速度取理论稳态值：θ 保持不变，只有进动——说明\"匀速进动\"是方程的精确解。"
+    },
+    {
+      "id": "nutation",
+      "name": "章动明显（低速自转）",
+      "description": "ω₃ = 60 rad/s：进动加快到约 13 rad/s，同时对称轴明显上下摆动，轴端轨迹呈花瓣状。"
+    },
+    {
+      "id": "free",
+      "name": "自由陀螺（无重力）",
+      "description": "g = 0：没有外力矩，角动量守恒；对称轴绕角动量方向画圆锥，θ 在两个值之间摆动。"
+    },
+    {
+      "id": "friction",
+      "name": "摩擦使进动加快",
+      "description": "自转摩擦 0.08 /s：自转越来越慢，进动越来越快，最后陀螺倒下。"
+    },
+    {
+      "id": "moon",
+      "name": "月面陀螺",
+      "description": "g = 1.62 m/s²：重力矩变小，进动角速度按同样比例变慢。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "slow",
+            "steady",
+            "nutation",
+            "free",
+            "friction",
+            "moon"
+          ]
+        }
+      }
+    },
+    "do_release": {
+      "actionType": "experiment_action",
+      "label": "重新释放",
+      "argsSchema": {},
+      "sourceActionId": "release",
+      "description": "回到初始倾角与自转角速度后松手"
+    },
+    "do_steady": {
+      "actionType": "experiment_action",
+      "label": "设为匀速进动",
+      "argsSchema": {},
+      "sourceActionId": "steady",
+      "description": "把初始进动角速度设为理论稳态值（章动消失）"
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录当前测量",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "把实测进动角速度、章动幅度与理论值记入测量表"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "theta": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "theta",
+      "description": "exp.series().theta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "phi": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "phi",
+      "description": "exp.series().phi 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "spin": {
+      "unit": "rad/s",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "ω₃",
+      "description": "exp.series().spin 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_graph_axis"
+    },
+    "phi_rate": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "phi_rate",
+      "description": "exp.series().phi_rate 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "omega_avg": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "omega_avg",
+      "description": "exp.series().omega_avg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "L": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "L",
+      "description": "exp.series().L 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "E": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "E",
+      "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "nutation_amp": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "nutation_amp",
+      "description": "exp.series().nutation_amp 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "tilt0": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "tilt0",
+      "description": "exp.series().tilt0 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "g": {
+      "unit": "m/s²",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "g",
+      "description": "exp.series().g 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_gyro_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "角动量定理：自转越慢，进动越快。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "m": {
+      "label": "转子质量 m",
+      "group": "转子 · ROTOR",
+      "hint": "黄铜转子",
+      "reset": false,
+      "log": false
+    },
+    "R": {
+      "label": "转子半径 R",
+      "group": "转子 · ROTOR",
+      "hint": "决定轴向转动惯量 I₃ = ½mR²",
+      "reset": true,
+      "log": false
+    },
+    "l": {
+      "label": "支点到转子中心 l",
+      "group": "转子 · ROTOR",
+      "hint": "重力矩的力臂",
+      "reset": true,
+      "log": false
+    },
+    "spin": {
+      "label": "自转角速度 ω₃",
+      "group": "初始条件 · RELEASE",
+      "hint": "转得越慢，进动越快",
+      "reset": true,
+      "log": false
+    },
+    "tilt": {
+      "label": "初始倾角 θ₀",
+      "group": "初始条件 · RELEASE",
+      "hint": "对称轴与竖直方向的夹角；也可直接拖拽转子",
+      "reset": true,
+      "log": false
+    },
+    "prec0": {
+      "label": "初始进动角速度 φ′₀",
+      "group": "初始条件 · RELEASE",
+      "hint": "取理论值时章动消失",
+      "reset": true,
+      "log": false
+    },
+    "g": {
+      "label": "重力加速度 g",
+      "group": "环境 · WORLD",
+      "hint": "0 即自由陀螺；月球 1.62",
+      "reset": false,
+      "log": false
+    },
+    "fric": {
+      "label": "自转摩擦",
+      "group": "环境 · WORLD",
+      "hint": "自转角速度按 e^(−fric·t) 衰减",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "环境 · WORLD",
+      "hint": "放慢后可以看清章动",
+      "reset": false,
+      "log": false
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-09",
+  "updatedAt": "2026-12-10",
   "coveragePolicy": {
     "portalTotal": 90,
     "verifiedMeans": "真实浏览器中逐参数生效、适用动作和关键测量通过，并保存结果；仅有 manifest 或调试钩子不算 verified。",
@@ -145,23 +145,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 4,
+            "verified": 4
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 8,
+            "verified": 8
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 12,
+            "verified": 12
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/chem-pilot.json"
+          ],
+          "notes": "真实门户 iframe + LabHost 验证全部参数、动作、测量、非法输入与重置；未发生读数按 null+reason，不伪造。"
         }
       }
     },
@@ -172,23 +174,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 8,
+            "verified": 8
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 15,
+            "verified": 15
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 11,
+            "verified": 11
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/chem-pilot.json"
+          ],
+          "notes": "真实门户 iframe + LabHost 验证全部参数、动作、测量、非法输入与重置；未发生读数按 null+reason，不伪造。"
         }
       }
     },
@@ -469,23 +473,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 6,
+            "verified": 6
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 9,
+            "verified": 9
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 15,
+            "verified": 15
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/chem-pilot.json"
+          ],
+          "notes": "真实门户 iframe + LabHost 验证全部参数、动作、测量、非法输入与重置；未发生读数按 null+reason，不伪造。"
         }
       }
     },
@@ -1252,183 +1258,201 @@
       "targets": {
         "M1": {
           "id": "M1",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 3,
+            "verified": 3
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 4,
+            "verified": 4
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 10,
+            "verified": 10
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/solar-m1-m9.json"
+          ],
+          "notes": "真实浏览器验证非默认参数回读、运行/测量、暂停继续、重置与非法模型拒绝；M6 旧单位/距离专项测试保留。"
         },
         "M2": {
           "id": "M2",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 3,
+            "verified": 3
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 4,
+            "verified": 4
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 6,
+            "verified": 6
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/solar-m1-m9.json"
+          ],
+          "notes": "真实浏览器验证非默认参数回读、运行/测量、暂停继续、重置与非法模型拒绝；M6 旧单位/距离专项测试保留。"
         },
         "M3": {
           "id": "M3",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 1,
+            "verified": 1
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 4,
+            "verified": 4
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 8,
+            "verified": 8
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/solar-m1-m9.json"
+          ],
+          "notes": "真实浏览器验证非默认参数回读、运行/测量、暂停继续、重置与非法模型拒绝；M6 旧单位/距离专项测试保留。"
         },
         "M4": {
           "id": "M4",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 2,
+            "verified": 2
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 6,
+            "verified": 6
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 10,
+            "verified": 10
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/solar-m1-m9.json"
+          ],
+          "notes": "真实浏览器验证非默认参数回读、运行/测量、暂停继续、重置与非法模型拒绝；M6 旧单位/距离专项测试保留。"
         },
         "M5": {
           "id": "M5",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 2,
+            "verified": 2
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 4,
+            "verified": 4
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 8,
+            "verified": 8
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/solar-m1-m9.json"
+          ],
+          "notes": "真实浏览器验证非默认参数回读、运行/测量、暂停继续、重置与非法模型拒绝；M6 旧单位/距离专项测试保留。"
         },
         "M6": {
           "id": "M6",
-          "status": "partial",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 3,
+            "verified": 3
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 4,
+            "verified": 4
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 5,
+            "verified": 5
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/solar-m1-m9.json"
+          ],
+          "notes": "真实浏览器验证非默认参数回读、运行/测量、暂停继续、重置与非法模型拒绝；M6 旧单位/距离专项测试保留。"
         },
         "M7": {
           "id": "M7",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 3,
+            "verified": 3
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 4,
+            "verified": 4
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 7,
+            "verified": 7
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/solar-m1-m9.json"
+          ],
+          "notes": "真实浏览器验证非默认参数回读、运行/测量、暂停继续、重置与非法模型拒绝；M6 旧单位/距离专项测试保留。"
         },
         "M8": {
           "id": "M8",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 2,
+            "verified": 2
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 4,
+            "verified": 4
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 8,
+            "verified": 8
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/solar-m1-m9.json"
+          ],
+          "notes": "真实浏览器验证非默认参数回读、运行/测量、暂停继续、重置与非法模型拒绝；M6 旧单位/距离专项测试保留。"
         },
         "M9": {
           "id": "M9",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 8,
+            "verified": 8
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 4,
+            "verified": 4
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 11,
+            "verified": 11
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/solar-m1-m9.json"
+          ],
+          "notes": "真实浏览器验证非默认参数回读、运行/测量、暂停继续、重置与非法模型拒绝；M6 旧单位/距离专项测试保留。"
         }
       }
     },
@@ -1454,7 +1478,9 @@
             "required": 7,
             "verified": 7
           },
-          "evidence": ["scripts/lab-results/20261210-student-pilots.json"],
+          "evidence": [
+            "scripts/lab-results/20261210-student-pilots.json"
+          ],
           "notes": "真实 Chromium 经 LabHost ACTION/CONFIGURE/RUN/MEASUREMENTS 验证；非法 V0_EXCEEDS_BOARD_RANGE 原子拒绝，pageerror=0。"
         }
       }
@@ -1481,7 +1507,9 @@
             "required": 9,
             "verified": 9
           },
-          "evidence": ["scripts/lab-results/20261210-student-pilots.json"],
+          "evidence": [
+            "scripts/lab-results/20261210-student-pilots.json"
+          ],
           "notes": "真实 Chromium 经宿主桥验证全部 12 参数、9 项测量及 reset/resume/pause/step/measure_next；非法匀速初速度原子拒绝，pageerror=0。"
         }
       }
@@ -1493,23 +1521,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 10,
+            "verified": 10
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 4,
+            "verified": 4
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 10,
+            "verified": 10
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -1520,23 +1550,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 10,
+            "verified": 10
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 5,
+            "verified": 5
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 11,
+            "verified": 11
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -1547,23 +1579,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 11,
+            "verified": 11
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 7,
+            "verified": 7
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 11,
+            "verified": 11
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -1574,23 +1608,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 15,
+            "verified": 15
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 6,
+            "verified": 6
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 11,
+            "verified": 11
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -1602,18 +1638,18 @@
         "default": {
           "id": "default",
           "status": "partial",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 10,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 5,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 7,
             "verified": 0
           },
           "evidence": [],
@@ -1628,23 +1664,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 11,
+            "verified": 11
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 6,
+            "verified": 6
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 9,
+            "verified": 9
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -1655,23 +1693,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 8,
+            "verified": 8
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 4,
+            "verified": 4
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 9,
+            "verified": 9
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -1683,18 +1723,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 11,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "evidence": [],
@@ -1710,18 +1750,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 7,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 5,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "evidence": [],
@@ -1737,18 +1777,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 9,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 6,
             "verified": 0
           },
           "evidence": [],
@@ -1764,18 +1804,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 10,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 5,
             "verified": 0
           },
           "evidence": [],
@@ -1790,23 +1830,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 9,
+            "verified": 9
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 4,
+            "verified": 4
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 12,
+            "verified": 12
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -1817,23 +1859,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 10,
+            "verified": 10
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 6,
+            "verified": 6
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 10,
+            "verified": 10
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -1845,18 +1889,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 10,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 6,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "evidence": [],
@@ -1872,18 +1916,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 9,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 6,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "evidence": [],
@@ -1899,18 +1943,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 8,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 7,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "evidence": [],
@@ -1926,18 +1970,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 3,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 18,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 7,
             "verified": 0
           },
           "evidence": [],
@@ -1953,18 +1997,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 5,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 5,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "evidence": [],
@@ -1980,18 +2024,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 10,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 7,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "evidence": [],
@@ -2007,18 +2051,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 10,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "evidence": [],
@@ -2034,18 +2078,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 10,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 7,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "evidence": [],
@@ -2061,18 +2105,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 7,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 5,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "evidence": [],
@@ -2088,18 +2132,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 5,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 6,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 6,
             "verified": 0
           },
           "evidence": [],
@@ -2115,18 +2159,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 6,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 2,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "evidence": [],
@@ -2142,18 +2186,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 10,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 12,
             "verified": 0
           },
           "evidence": [],
@@ -2169,18 +2213,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 7,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 11,
             "verified": 0
           },
           "evidence": [],
@@ -2196,18 +2240,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 9,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 7,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "evidence": [],
@@ -2223,18 +2267,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 6,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "evidence": [],
@@ -2250,18 +2294,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 14,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 11,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 13,
             "verified": 0
           },
           "evidence": [],
@@ -2277,18 +2321,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 12,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 13,
             "verified": 0
           },
           "evidence": [],
@@ -2304,18 +2348,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 6,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 7,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 16,
             "verified": 0
           },
           "evidence": [],
@@ -2331,18 +2375,18 @@
         "default": {
           "id": "default",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 9,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "evidence": [],
@@ -2384,23 +2428,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 8,
+            "verified": 8
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 6,
+            "verified": 6
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 10,
+            "verified": 10
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -2411,23 +2457,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 6,
+            "verified": 6
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 6,
+            "verified": 6
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 7,
+            "verified": 7
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -2438,23 +2486,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 8,
+            "verified": 8
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 5,
+            "verified": 5
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 9,
+            "verified": 9
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -2465,23 +2515,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 6,
+            "verified": 6
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 5,
+            "verified": 5
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 10,
+            "verified": 10
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -2492,23 +2544,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 7,
+            "verified": 7
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 4,
+            "verified": 4
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 10,
+            "verified": 10
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -2519,23 +2573,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 17,
+            "verified": 17
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 6,
+            "verified": 6
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 13,
+            "verified": 13
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -2546,23 +2602,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 7,
+            "verified": 7
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 6,
+            "verified": 6
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 14,
+            "verified": 14
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -2573,23 +2631,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "unverified",
-          "schemaComplete": false,
+          "status": "verified",
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
-            "verified": 0
+            "declared": 13,
+            "verified": 13
           },
           "actions": {
-            "required": 0,
-            "verified": 0
+            "required": 7,
+            "verified": 7
           },
           "measurements": {
-            "required": 0,
-            "verified": 0
+            "required": 11,
+            "verified": 11
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/mechanics-batch.json"
+          ],
+          "notes": "真实 iframe + LabHost 验证全部参数、声明动作和测量；见逐页报告。"
         }
       }
     },
@@ -2601,18 +2661,18 @@
         "chaos": {
           "id": "chaos",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 12,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "evidence": [],
@@ -2621,18 +2681,18 @@
         "orbit": {
           "id": "orbit",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 9,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 13,
             "verified": 0
           },
           "evidence": [],
@@ -2641,18 +2701,18 @@
         "oscillators": {
           "id": "oscillators",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 11,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 15,
             "verified": 0
           },
           "evidence": [],
@@ -2661,18 +2721,18 @@
         "rigid": {
           "id": "rigid",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 13,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 14,
             "verified": 0
           },
           "evidence": [],
@@ -2681,18 +2741,18 @@
         "waves": {
           "id": "waves",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 13,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "evidence": [],
@@ -2701,18 +2761,18 @@
         "foucault": {
           "id": "foucault",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 8,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 13,
             "verified": 0
           },
           "evidence": [],
@@ -2721,18 +2781,18 @@
         "cavendish": {
           "id": "cavendish",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 10,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "evidence": [],
@@ -2741,18 +2801,18 @@
         "cradle": {
           "id": "cradle",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 10,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 7,
             "verified": 0
           },
           "evidence": [],
@@ -2761,18 +2821,18 @@
         "gas": {
           "id": "gas",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 7,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 7,
             "verified": 0
           },
           "evidence": [],
@@ -2781,18 +2841,18 @@
         "heatengine": {
           "id": "heatengine",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 9,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "evidence": [],
@@ -2801,18 +2861,18 @@
         "hall": {
           "id": "hall",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 9,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 13,
             "verified": 0
           },
           "evidence": [],
@@ -2821,18 +2881,18 @@
         "photoelectric": {
           "id": "photoelectric",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 7,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 11,
             "verified": 0
           },
           "evidence": [],
@@ -2841,18 +2901,18 @@
         "massspec": {
           "id": "massspec",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 11,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 13,
             "verified": 0
           },
           "evidence": [],
@@ -2861,18 +2921,18 @@
         "cyclotron": {
           "id": "cyclotron",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 8,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 21,
             "verified": 0
           },
           "evidence": [],
@@ -2881,18 +2941,18 @@
         "michelson": {
           "id": "michelson",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 13,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 14,
             "verified": 0
           },
           "evidence": [],
@@ -2901,18 +2961,18 @@
         "newtonrings": {
           "id": "newtonrings",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 9,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 16,
             "verified": 0
           },
           "evidence": [],
@@ -2921,18 +2981,18 @@
         "doubleslit": {
           "id": "doubleslit",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 7,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 15,
             "verified": 0
           },
           "evidence": [],
@@ -2941,18 +3001,18 @@
         "spectrometer": {
           "id": "spectrometer",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 7,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 13,
             "verified": 0
           },
           "evidence": [],
@@ -2961,18 +3021,18 @@
         "grating": {
           "id": "grating",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 9,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 14,
             "verified": 0
           },
           "evidence": [],
@@ -2981,18 +3041,18 @@
         "crt": {
           "id": "crt",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 10,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 6,
             "verified": 0
           },
           "evidence": [],
@@ -3001,18 +3061,18 @@
         "transformer": {
           "id": "transformer",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 8,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 16,
             "verified": 0
           },
           "evidence": [],
@@ -3021,18 +3081,18 @@
         "oscilloscope": {
           "id": "oscilloscope",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 13,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "evidence": [],
@@ -3041,18 +3101,18 @@
         "millikan": {
           "id": "millikan",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 9,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 15,
             "verified": 0
           },
           "evidence": [],
@@ -3061,18 +3121,18 @@
         "lens": {
           "id": "lens",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 6,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "evidence": [],
@@ -3081,18 +3141,18 @@
         "frankhertz": {
           "id": "frankhertz",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 7,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 13,
             "verified": 0
           },
           "evidence": [],
@@ -3101,18 +3161,18 @@
         "coulomb": {
           "id": "coulomb",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 6,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "evidence": [],
@@ -3121,18 +3181,18 @@
         "cloudchamber": {
           "id": "cloudchamber",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 11,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 17,
             "verified": 0
           },
           "evidence": [],
@@ -3141,18 +3201,18 @@
         "reactor": {
           "id": "reactor",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 11,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 17,
             "verified": 0
           },
           "evidence": [],
@@ -3161,18 +3221,18 @@
         "rutherford": {
           "id": "rutherford",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 7,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 6,
             "verified": 0
           },
           "evidence": [],
@@ -3181,18 +3241,18 @@
         "relativity": {
           "id": "relativity",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 10,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 22,
             "verified": 0
           },
           "evidence": [],
@@ -3201,18 +3261,18 @@
         "maxwell": {
           "id": "maxwell",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 9,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 12,
             "verified": 0
           },
           "evidence": [],
@@ -3221,18 +3281,18 @@
         "gyro": {
           "id": "gyro",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 9,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "evidence": [],
@@ -3241,18 +3301,18 @@
         "bridge": {
           "id": "bridge",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 10,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 11,
             "verified": 0
           },
           "evidence": [],
@@ -3261,18 +3321,18 @@
         "helmholtz": {
           "id": "helmholtz",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 7,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "evidence": [],
@@ -3281,18 +3341,18 @@
         "polarize": {
           "id": "polarize",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 10,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "evidence": [],
@@ -3301,18 +3361,18 @@
         "hydrogen": {
           "id": "hydrogen",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 8,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 10,
             "verified": 0
           },
           "evidence": [],
@@ -3321,18 +3381,18 @@
         "refract": {
           "id": "refract",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 5,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "evidence": [],
@@ -3341,18 +3401,18 @@
         "thinfilm": {
           "id": "thinfilm",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 6,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 9,
             "verified": 0
           },
           "evidence": [],
@@ -3361,18 +3421,18 @@
         "singleslit": {
           "id": "singleslit",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 6,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "evidence": [],
@@ -3381,18 +3441,18 @@
         "compton": {
           "id": "compton",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 6,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 7,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "evidence": [],
@@ -3401,18 +3461,18 @@
         "davisson": {
           "id": "davisson",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 6,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 6,
             "verified": 0
           },
           "evidence": [],
@@ -3421,18 +3481,18 @@
         "decay": {
           "id": "decay",
           "status": "unverified",
-          "schemaComplete": false,
+          "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 0,
+            "declared": 6,
             "verified": 0
           },
           "actions": {
-            "required": 0,
+            "required": 8,
             "verified": 0
           },
           "measurements": {
-            "required": 0,
+            "required": 7,
             "verified": 0
           },
           "evidence": [],

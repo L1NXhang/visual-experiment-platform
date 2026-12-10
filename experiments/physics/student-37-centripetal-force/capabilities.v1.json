@@ -1,0 +1,226 @@
+{
+  "experimentId": "physics.student-37-centripetal-force",
+  "title": "探究向心力大小与哪些因素有关",
+  "basicParameterFields": [
+    "mode",
+    "mA",
+    "rA",
+    "mB",
+    "rB",
+    "omega",
+    "ideal",
+    "speed"
+  ],
+  "preferredMeasurements": [
+    "forceA",
+    "forceB",
+    "measuredA",
+    "measuredB",
+    "speedA"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "mode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "m",
+        "r",
+        "w",
+        "free"
+      ],
+      "default": "m",
+      "label": "控制变量模式"
+    },
+    "mA": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.02,
+      "max": 0.12,
+      "step": 0.005,
+      "default": 0.09,
+      "label": "A 球质量"
+    },
+    "rA": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.08,
+      "max": 0.24,
+      "step": 0.01,
+      "default": 0.2,
+      "label": "A 球半径"
+    },
+    "mB": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.02,
+      "max": 0.12,
+      "step": 0.005,
+      "default": 0.03,
+      "label": "B 球质量"
+    },
+    "rB": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.08,
+      "max": 0.24,
+      "step": 0.01,
+      "default": 0.2,
+      "label": "B 球半径"
+    },
+    "omega": {
+      "type": "number",
+      "unit": "rad/s",
+      "min": 2,
+      "max": 10,
+      "step": 0.5,
+      "default": 6,
+      "label": "角速度"
+    },
+    "ideal": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "理想标尺读数"
+    },
+    "speed": {
+      "type": "number",
+      "unit": "x",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05,
+      "default": 1,
+      "label": "动画速度",
+      "enum": [
+        0.1,
+        0.25,
+        0.5,
+        1
+      ]
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停转动",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "开始转动",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "转过四分之一圈",
+      "argsSchema": {}
+    },
+    "record": {
+      "actionType": "experiment_action",
+      "label": "记录 A/B 两球数据",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "forceA": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "mA*omega2*rA"
+    },
+    "forceB": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "mB*omega2*rB"
+    },
+    "measuredA": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "scale_reading_with_fluctuation"
+    },
+    "measuredB": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "scale_reading_with_fluctuation"
+    },
+    "speedA": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "omega*rA"
+    },
+    "speedB": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "omega*rB"
+    },
+    "accelerationA": {
+      "unit": "m/s^2",
+      "nullable": false,
+      "valueType": "number",
+      "description": "omega2*rA"
+    },
+    "accelerationB": {
+      "unit": "m/s^2",
+      "nullable": false,
+      "valueType": "number",
+      "description": "omega2*rB"
+    },
+    "fitSlope": {
+      "unit": "dimensionless",
+      "nullable": true,
+      "valueType": "number",
+      "description": "current_F_fit_slope",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "centripetal_force_rotator",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "双球向心力演示器，理论值 F=mω²r，并给出带转速波动、零点和估读误差的标尺读数。",
+    "assumptions": [
+      "m/w 模式锁定两球半径相同；r/w 模式锁定质量相同；free 可独立设置",
+      "1 标尺格 = 0.1 N，量程 30 格 = 3 N"
+    ],
+    "notSupported": [
+      "任意椭圆轨道或变角速度动力学",
+      "未开始转动时执行记录"
+    ]
+  }
+}

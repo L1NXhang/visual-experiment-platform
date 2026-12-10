@@ -921,6 +921,25 @@ $('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
 updateHud(); updateLive(); syncRig();
 requestAnimationFrame(frame);
 window.__lab = { sim, rig, camera, controls, renderer, scene, watch, THREE };
+
+// Agent 正式适配 API：白名单状态/参数/语义动作，不暴露任意 DOM 或脚本入口。
+
+function readVepState(){
+ const e=energy(sim.t),tm=sim.timer;
+ return {mode:sim.mode,A:sim.A,m:sim.m,k:sim.k,b:sim.b,g:sim.g,springMass:sim.springMass,strobe:sim.strobe,vec:sim.vec,speed:sim.speed,
+  playing:sim.playing,t:sim.t,period:period(),omega:omega0(),gamma:gamma(),effectiveMass:mEff(),equilibriumExtension:x0(),
+  displacement:disp(sim.t),velocity:vel(sim.t),kineticEnergy:e.Ek,springPotential:e.Ep,gravitationalEnergy:e.Eg,
+  rowCount:sim.rows.length,rows:JSON.parse(JSON.stringify(sim.rows)),timer:tm?{n:tm.n,done:tm.done,t0:tm.t0,t1:tm.t1}:null};
+}
+function syncVepControls(){for(const [id,v] of [['p-A',sim.A*100],['p-m',sim.m*1000],['p-k',sim.k],['p-b',sim.b],['p-g',String(sim.g)],['p-sm',sim.springMass],['p-strobe',sim.strobe],['p-vec',sim.vec]]){const el=$(id);if(!el)continue;if(el.type==='checkbox')el.checked=!!v;else el.value=String(v);}document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('active',b.dataset.mode===sim.mode));$('btn-speed').textContent=sim.speed+'×';refresh();updateHud();}
+window.__vepOscillator={
+ getState:readVepState,
+ setParams(p){Object.assign(sim,{mode:p.mode,A:p.A,m:p.m,k:p.k,b:p.b,g:p.g,springMass:p.springMass,strobe:p.strobe,vec:p.vec,speed:p.speed,t:0,timer:null});rebuildSpring();syncVepControls();return readVepState();},
+ reset(){sim.t=0;sim.playing=false;sim.timer=null;sim.auto=null;sim.lastNote='已重置：振子回到最大位移处。';syncVepControls();return readVepState();},
+ pause(){sim.playing=false;syncUI();return readVepState();},resume(){sim.playing=true;syncUI();return readVepState();},
+ step(){tick(.05);syncRig();updateHud();syncUI();return readVepState();},clearData(){clearData();return readVepState();},startAutoMeasure(){sim.t=0;startTimer(true);return readVepState();}
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error)=>{console.error('VEP lab adapter failed',error);window.__errs.push(`adapter: ${error.message}`);});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

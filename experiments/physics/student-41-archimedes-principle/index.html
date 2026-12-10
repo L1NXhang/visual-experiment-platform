@@ -1313,6 +1313,36 @@ renderState(0.016); dyn.a.x = FA(); dyn.b.x = FB(); dyn.a.v = dyn.b.v = 0;
 syncUI(); updatePlayBtn(); updateLive(); updateVerify();
 requestAnimationFrame(frame);
 window.__lab = { sim, show, guide, records, dyn, camera, controls, renderer, scene, THREE };
+
+// Agent 正式适配 API：物理量使用 SI 单位，动作均为显式语义白名单。
+
+function settleVepArchimedes(){
+ const o=solveWater();sim.over=o.over;sim.overT=o.over;sim.V=o.V;sim.level=Math.min(SPOUT_Y,CUP.floor+(Vcup0()-sim.over+o.V)/CUP_A);sim.flowing=false;
+ dyn.a.x=FA();dyn.a.v=0;dyn.b.x=FB();dyn.b.v=0;
+}
+function readVepState(){
+ const rho=LIQ[sim.liq].rho;
+ return {loweringDistance:sim.s/100,obj:sim.obj,liquid:sim.liq,notFull:sim.notFull,wet:sim.wet,residue:sim.residue,speed:guide.speed,
+  playing:guide.on,guideStep:guide.step,guideTime:guide.t,phase:sim.flowing?'flowing':'settled',objectGravity:Gtrue(),measuredObjectGravity:Gmeas(),bucketGravity:Gbmeas(),
+  forceA:FA(),forceB:FB(),buoyancy:Fbuoy(),displacedWaterGravity:Gdisp(),theoreticalBuoyancy:rho*G*sim.V,displacedVolume:sim.V,immersionDepth:dImm(),
+  liquidLevel:sim.level,overflowVolume:sim.over,cupShortfall:cupShort(),pressureUp:Fup(),pressureDown:Fdown(),stable:stable(),records:records.length};
+}
+function syncVepArchimedes(){free();syncUI();updatePlayBtn();}
+window.__vepArchimedes={
+ getState:readVepState,
+ setParams(p){
+  const changed=sim.obj!==p.obj||sim.liq!==p.liquid;
+  Object.assign(sim,{obj:p.obj,liq:p.liquid,notFull:p.notFull,wet:p.wet,residue:p.residue,s:p.loweringDistance*100});guide.speed=p.speed;
+  guide.on=false;if(changed)resetWater();settleVepArchimedes();syncVepArchimedes();return readVepState();
+ },
+ reset(){guide.on=false;freeMode=false;for(const s of STEPS)for(const ev of (s.events||[]))ev.done=false;clearRecords();STEPS[0].enter();STEPS[0].track(0);guide.t=0;guide.step=0;settleVepArchimedes();syncUI();updatePlayBtn();return readVepState();},
+ pause(){guide.on=false;updatePlayBtn();return readVepState();},
+ resume(){freeMode=false;guide.on=true;updatePlayBtn();return readVepState();},
+ step(){nextStep();settleVepArchimedes();return readVepState();},
+ record(){if(sim.V<=0){const e=new Error('物体尚未浸入液体');e.code='OBJECT_NOT_IMMERSED';throw e;}settleVepArchimedes();addRecord();syncUI();return readVepState();},
+ refill(){free();resetWater();settleVepArchimedes();syncUI();return readVepState();}
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error)=>{console.error('VEP lab adapter failed',error);window.__errs.push(`adapter: ${error.message}`);});
 </script>
 </body>
 </html>

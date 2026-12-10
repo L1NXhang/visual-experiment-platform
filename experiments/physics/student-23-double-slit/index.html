@@ -1161,6 +1161,45 @@ drawScreen(); drawView(); updateHud(); updateLive(); renderTable(); drawFx();
 requestAnimationFrame(frame);
 
 window.__lab = { sim, show, rig, camera, controls, renderer, scene, THREE };
+
+function readDoubleSlitState() {
+  const last = sim.rows[sim.rows.length - 1], fit = sim.fit || {};
+  return {
+    mode: sim.mode, wavelengthNm: sim.lam, slitDistance: sim.d, singleSlitWidth: sim.a,
+    screenDistance: sim.L, intervalCount: sim.n, ideal: sim.ideal, brightness: sim.bright,
+    oneSlit: sim.oneSlit, head: sim.head, light: sim.light,
+    headReading: headReading(), fringeSpacingTheory: dxTheory() || null,
+    pendingA1: sim.a1, pendingA2: sim.a2, latestSpacing: last?.dx ?? null,
+    wavelengthLatest: Number.isFinite(last?.lam) ? last.lam : null,
+    wavelengthMean: Number.isFinite(fit.lam) ? fit.lam : null,
+    wavelengthFit: Number.isFinite(fit.k) ? fit.k * sim.d * 1e6 : null,
+    fitSlope: Number.isFinite(fit.k) ? fit.k : null, fitR2: Number.isFinite(fit.r2) ? fit.r2 : null,
+    rowCount: sim.rows.length,
+  };
+}
+window.__vepDoubleSlit = {
+  getState: readDoubleSlitState,
+  getRows: () => sim.rows.map((r) => ({ n: r.n, a1: r.a1, a2: r.a2, intervals: r.k,
+    spacing: Number.isFinite(r.dx) ? r.dx : null, screenDistance: r.L, slitDistance: r.d,
+    wavelength: Number.isFinite(r.lam) ? r.lam : null })),
+  setParams(p) {
+    if (p.mode !== sim.mode) setMode(p.mode);
+    Object.assign(sim, { lam: p.wavelengthNm, d: p.slitDistance, a: p.singleSlitWidth,
+      n: p.intervalCount, ideal: p.ideal, bright: p.brightness, oneSlit: p.oneSlit });
+    $('p-lam').value = String(sim.lam); $('p-n').value = String(sim.n); $('speed').value = String(sim.n);
+    $('p-ideal').checked = sim.ideal; $('p-bright').value = String(sim.bright);
+    $('p-bright-out').textContent = `${Math.round(sim.bright * 100)}%`; $('show-one').checked = sim.oneSlit;
+    setL(p.screenDistance); setHead(p.head); refreshAll(); return readDoubleSlitState();
+  },
+  reset() { sim.rows = []; sim.a1 = sim.a2 = null; sim.head = 0; sim.light = true; $('btn-light').classList.add('on'); analyze(); viewDirty = true; refreshAll(); updatePlayBtn(); return readDoubleSlitState(); },
+  clearData() { sim.rows = []; sim.a1 = sim.a2 = null; analyze(); syncUI(); updatePlayBtn(); return readDoubleSlitState(); },
+  toggleLight() { sim.light = !sim.light; $('btn-light').classList.toggle('on', sim.light); refreshAll(); return readDoubleSlitState(); },
+  stepFringe(dir) { stepFringe(dir); syncUI(); return readDoubleSlitState(); },
+  recordA(which) { const error = recordA(which); if (error) throw Object.assign(new Error(error), { code: 'LIGHT_OFF' }); syncUI(); updatePlayBtn(); return readDoubleSlitState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

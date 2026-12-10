@@ -1,0 +1,688 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "millikan",
+  "title": "密立根油滴",
+  "station": {
+    "no": 23,
+    "id": "millikan",
+    "name": "密立根油滴",
+    "en": "MILLIKAN OIL DROP",
+    "tagline": "油滴带电量的量子化与元电荷的测量",
+    "category": "atomic"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "U",
+    "d",
+    "pol",
+    "field",
+    "oil",
+    "T"
+  ],
+  "preferredMeasurements": [
+    "t_phys_s",
+    "drop",
+    "U_V",
+    "d_mm",
+    "E_Vm",
+    "field_on"
+  ],
+  "parameters": {
+    "U": {
+      "type": "number",
+      "unit": "V",
+      "min": 0,
+      "max": 600,
+      "step": 5,
+      "default": 400,
+      "label": "极板电压 U",
+      "description": "电场 · FIELD；也可直接拖拽电源旋钮 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "U"
+    },
+    "d": {
+      "type": "number",
+      "unit": "mm",
+      "min": 5,
+      "max": 10,
+      "step": 0.1,
+      "default": 6,
+      "label": "极板间距 d",
+      "description": "电场 · FIELD；也可直接拖拽上极板 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "d"
+    },
+    "pol": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "0",
+        "1"
+      ],
+      "default": "0",
+      "enumLabels": {
+        "0": "上极板接正（油滴上升）",
+        "1": "上极板接负（油滴加速下落）"
+      },
+      "optionValues": {
+        "0": 0,
+        "1": 1
+      },
+      "sourceType": "number",
+      "label": "极性",
+      "description": "电场 · FIELD 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
+      "sourceKey": "pol"
+    },
+    "field": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "加电场 / 撤电场",
+      "description": "电场 · FIELD；撤电场测 v_f，加电场测 v_r",
+      "sourceKey": "field"
+    },
+    "oil": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "default": "0",
+      "enumLabels": {
+        "0": "钟表油（920 kg/m³）",
+        "1": "变压器油（880 kg/m³）",
+        "2": "硅油（965 kg/m³）",
+        "3": "蓖麻油（961 kg/m³）"
+      },
+      "optionValues": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "sourceType": "number",
+      "label": "油品（密度）",
+      "description": "油滴 · DROPS 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
+      "sourceKey": "oil"
+    },
+    "T": {
+      "type": "number",
+      "unit": "K",
+      "min": 273,
+      "max": 323,
+      "step": 1,
+      "default": 293,
+      "label": "空气温度 T",
+      "description": "油滴 · DROPS；影响空气粘滞系数 η（293 K ≈ 20 °C） 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "T"
+    },
+    "drop": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13"
+      ],
+      "default": "0",
+      "enumLabels": {
+        "0": "油滴 #1",
+        "1": "油滴 #2",
+        "2": "油滴 #3",
+        "3": "油滴 #4",
+        "4": "油滴 #5",
+        "5": "油滴 #6",
+        "6": "油滴 #7",
+        "7": "油滴 #8",
+        "8": "油滴 #9",
+        "9": "油滴 #10",
+        "10": "油滴 #11",
+        "11": "油滴 #12",
+        "12": "油滴 #13",
+        "13": "油滴 #14"
+      },
+      "optionValues": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3,
+        "4": 4,
+        "5": 5,
+        "6": 6,
+        "7": 7,
+        "8": 8,
+        "9": 9,
+        "10": 10,
+        "11": 11,
+        "12": 12,
+        "13": 13
+      },
+      "sourceType": "number",
+      "label": "被测油滴",
+      "description": "油滴 · DROPS；也可在画面中点击油滴 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
+      "sourceKey": "drop"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "×",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "default": 20,
+      "label": "时间流速",
+      "description": "显示 · VIEW；真实油滴穿过极板需数十秒 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    },
+    "brown": {
+      "type": "number",
+      "unit": "×",
+      "min": 0,
+      "max": 8,
+      "step": 0.1,
+      "default": 1,
+      "label": "布朗运动强度",
+      "description": "显示 · VIEW；1 = 物理真实值；调大可看清抖动 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "brown"
+    }
+  },
+  "presets": [
+    {
+      "id": "standard",
+      "name": "标准测量",
+      "description": "400 V、间距 6 mm：先撤电场测 v_f，再加电场测 v_r，反推 r 与 q。"
+    },
+    {
+      "id": "voltage",
+      "name": "改变电压对比",
+      "description": "300 V 下测一次，再把电压改到 450 V 测同一个油滴：q 不变，v_r 改变。"
+    },
+    {
+      "id": "high",
+      "name": "高电场",
+      "description": "600 V、间距 5 mm（E = 120 kV/m）：油滴上升很快，注意它会很快粘到上极板。"
+    },
+    {
+      "id": "low",
+      "name": "低电场",
+      "description": "200 V、间距 8 mm（E = 25 kV/m）：电场力小于重力，油滴只是下落地更慢。"
+    },
+    {
+      "id": "other",
+      "name": "不同油滴",
+      "description": "换一个油滴（#8）测量：它的半径与电荷数都不同，q 应当是 e 的另一个整数倍。"
+    },
+    {
+      "id": "brown",
+      "name": "布朗运动观察",
+      "description": "布朗强度 ×4、时间流速 8×：油滴明显偏离直线运动，测量速度的重复性变差。"
+    },
+    {
+      "id": "reverse",
+      "name": "反向电场",
+      "description": "上极板接负：带负电的油滴被向下拉，测到的是\"加速下落\"的速度，公式同样适用。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "voltage",
+            "high",
+            "low",
+            "other",
+            "brown",
+            "reverse"
+          ]
+        }
+      }
+    },
+    "do_measure": {
+      "actionType": "experiment_action",
+      "label": "自动测量该油滴",
+      "argsSchema": {},
+      "sourceActionId": "measure",
+      "description": "重新喷雾 → 撤电场测 v_f → 加电场测 v_r → 反推 r、q"
+    },
+    "do_field": {
+      "actionType": "experiment_action",
+      "label": "加电场 / 撤电场",
+      "argsSchema": {},
+      "sourceActionId": "field",
+      "description": "手动切换电场：撤电场测下落终速，加电场测加场终速"
+    },
+    "do_batch": {
+      "actionType": "experiment_action",
+      "label": "依次测量 8 个油滴",
+      "argsSchema": {},
+      "sourceActionId": "batch",
+      "description": "对前 8 个油滴逐个自动测量，用于求元电荷"
+    },
+    "do_spray": {
+      "actionType": "experiment_action",
+      "label": "重新喷雾",
+      "argsSchema": {},
+      "sourceActionId": "spray",
+      "description": "让油滴重新进入油滴室（半径与电荷数不变）"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清除测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "t_phys_s": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "t_phys_s",
+      "description": "exp.series().t_phys_s 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "drop": {
+      "unit": "dimensionless",
+      "unitStatus": "dimensionless_declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "drop",
+      "description": "exp.series().drop 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "U_V": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "U_V",
+      "description": "exp.series().U_V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "d_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "d_mm",
+      "description": "exp.series().d_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "E_Vm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "E_Vm",
+      "description": "exp.series().E_Vm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "field_on": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "field_on",
+      "description": "exp.series().field_on 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "eta_Pas": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "eta_Pas",
+      "description": "exp.series().eta_Pas 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "y_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "y_mm",
+      "description": "exp.series().y_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "vy_mms": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "vy_mms",
+      "description": "exp.series().vy_mms 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "v_f_mms": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "v_f_mms",
+      "description": "exp.series().v_f_mms 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "v_r_mms": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "v_r_mms",
+      "description": "exp.series().v_r_mms 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "r_um": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "r_um",
+      "description": "exp.series().r_um 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "q_C": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "q_C",
+      "description": "exp.series().q_C 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "q_over_e": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "q_over_e",
+      "description": "exp.series().q_over_e 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "n_records": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "n_records",
+      "description": "exp.series().n_records 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_millikan_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "油滴带电量的量子化与元电荷的测量。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "U": {
+      "label": "极板电压 U",
+      "group": "电场 · FIELD",
+      "hint": "也可直接拖拽电源旋钮",
+      "reset": false,
+      "log": false
+    },
+    "d": {
+      "label": "极板间距 d",
+      "group": "电场 · FIELD",
+      "hint": "也可直接拖拽上极板",
+      "reset": false,
+      "log": false
+    },
+    "pol": {
+      "label": "极性",
+      "group": "电场 · FIELD",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "field": {
+      "label": "加电场 / 撤电场",
+      "group": "电场 · FIELD",
+      "hint": "撤电场测 v_f，加电场测 v_r",
+      "reset": false,
+      "log": false
+    },
+    "oil": {
+      "label": "油品（密度）",
+      "group": "油滴 · DROPS",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "T": {
+      "label": "空气温度 T",
+      "group": "油滴 · DROPS",
+      "hint": "影响空气粘滞系数 η（293 K ≈ 20 °C）",
+      "reset": false,
+      "log": false
+    },
+    "drop": {
+      "label": "被测油滴",
+      "group": "油滴 · DROPS",
+      "hint": "也可在画面中点击油滴",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "显示 · VIEW",
+      "hint": "真实油滴穿过极板需数十秒",
+      "reset": false,
+      "log": false
+    },
+    "brown": {
+      "label": "布朗运动强度",
+      "group": "显示 · VIEW",
+      "hint": "1 = 物理真实值；调大可看清抖动",
+      "reset": false,
+      "log": false
+    }
+  }
+}

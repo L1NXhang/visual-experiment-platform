@@ -1164,6 +1164,82 @@ dyn.dhEq = dhEqNow(); dyn.dh = dyn.dhEq; dyn.v = 0;
 syncUI(); updatePlayBtn(); renderState(0.016); updateLive();
 requestAnimationFrame(frame);
 window.__lab = { sim, show, guide, records, dyn, camera, controls, renderer, scene, THREE };
+
+// Agent 正式适配 API：深度 m、压强 Pa、U 形管高度差 m。
+function vepPressureState() {
+  const rho = LIQ[sim.liq].rho;
+  const gaugePressure = pLiq();
+  const equilibriumHeight = dhEqNow();
+  const currentHeight = dyn.dh + sim.unlevel / 100;
+  return {
+    depth: sim.h / 100, orientation: sim.phi, liquid: sim.liq, density: rho,
+    leak: sim.leak, initialLevelDifference: sim.unlevel / 100, externalPress: sim.press,
+    speed: guide.speed, playing: guide.on, guideStep: guide.step, guideTime: guide.t,
+    gaugePressure, totalMembranePressure: gaugePressure + sim.press,
+    equilibriumHeightDifference: equilibriumHeight,
+    currentHeightDifference: currentHeight, measuredHeightDifference: Math.abs(currentHeight),
+    stable: stable(), submerged: sim.h > 0, recordCount: records.length,
+    records: records.map((r) => ({ liquid: r.liq, depth: r.h / 100, orientation: r.phi,
+      heightDifference: r.dh, measuredHeightCm: r.dhMeas, pressure: r.p })),
+  };
+}
+function vepResetPressure() {
+  guide.on = false; freeMode = false; pending = null;
+  for (const s of STEPS) for (const ev of (s.events || [])) ev.done = false;
+  clearRecords(); STEPS[0].enter(); STEPS[0].track(0);
+  guide.t = 0; guide.step = 0; sim.press = 0;
+  dyn.dhEq = dhEqNow(); dyn.dh = dyn.dhEq; dyn.v = 0;
+  syncUI(); updatePlayBtn(); renderState(0.016); return vepPressureState();
+}
+function vepSettle() {
+  dyn.dhEq = dhEqNow();
+  for (let i = 0; i < 1200 && !stable(); i++) stepTube(0.02);
+  return vepPressureState();
+}
+window.__vepPressure = {
+  getState: vepPressureState,
+  setParams(p) {
+    free(); guide.on = false; updatePlayBtn();
+    sim.h = p.depth * 100; sim.phi = p.orientation; sim.liq = p.liquid;
+    sim.leak = p.leak; sim.unlevel = p.initialLevelDifference * 100;
+    guide.speed = p.speed; ui.speed.value = String(p.speed);
+    dyn.dhEq = dhEqNow(); syncUI(); renderState(0.016); return vepPressureState();
+  },
+  reset: vepResetPressure,
+  pause() { guide.on = false; updatePlayBtn(); return vepPressureState(); },
+  resume() { freeMode = false; guide.on = true; updatePlayBtn(); return vepPressureState(); },
+  step() { nextStep(); renderState(0.016); return vepPressureState(); },
+  settle: vepSettle,
+  record() {
+    if (records.length >= MAX_REC) { const e = new Error('记录已满 9 组，请先清空'); e.code = 'RECORD_LIMIT'; throw e; }
+    if (sim.h <= 0) { const e = new Error('探头未浸入液体，不能记录液体压强'); e.code = 'PROBE_NOT_SUBMERGED'; throw e; }
+    requestRecord();
+    if (pending) {
+      for (let i = 0; i < 1200 && pending; i++) {
+        stepTube(0.02);
+        if (stable()) { pending = null; addRecord(); }
+      }
+      if (pending) { pending = null; const e = new Error('U 形管液面未能稳定，未记录'); e.code = 'PRESSURE_NOT_STEADY'; throw e; }
+    }
+    syncUI(); renderState(0.016); return vepPressureState();
+  },
+  clear_records() { clearRecords(); syncUI(); renderState(0.016); return vepPressureState(); },
+  fix_apparatus() {
+    if (sim.unlevel <= 0 && !sim.leak) {
+      const e = new Error('装置已经气密且液面相平，无需重新安装'); e.code = 'APPARATUS_ALREADY_OK'; throw e;
+    }
+    sim.fixT = 1.6; sim.unlevel = 0; sim.leak = false; sim.press = 0;
+    dyn.dhEq = dhEqNow(); syncUI(); return vepPressureState();
+  },
+  press_membrane() {
+    if (sim.h > -2) { const e = new Error('检查气密性需先把探头提到空气中，深度≤-0.02 m'); e.code = 'PROBE_NOT_IN_AIR'; throw e; }
+    sim.press = 300; dyn.dhEq = dhEqNow(); syncUI(); renderState(0.016); return vepPressureState();
+  },
+  release_membrane() { sim.press = 0; dyn.dhEq = dhEqNow(); syncUI(); renderState(0.016); return vepPressureState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

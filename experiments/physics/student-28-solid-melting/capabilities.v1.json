@@ -1,0 +1,51 @@
+{
+  "experimentId": "physics.student-28-solid-melting",
+  "title": "探究固体熔化时温度的变化规律",
+  "basicParameterFields": ["mode", "material", "power", "packing", "bulbPosition", "autoRecord", "speed"],
+  "preferredMeasurements": ["time", "temperature", "thermometerReading", "waterTemperature", "meltedFraction", "meltingPoint", "recordCount"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["full", "compare", "error"], "default": "full", "label": "实验模式", "description": "切换模式会按原页面重置并设置组装/加热状态。"},
+    "material": {"type": "string", "unit": "dimensionless", "enum": ["hypo", "wax", "ice"], "default": "hypo", "label": "固体物质", "enumLabels": {"hypo": "海波（晶体，熔点 48 ℃）", "wax": "石蜡（非晶体，软化 50～66 ℃）", "ice": "冰（晶体，熔点 0 ℃）"}, "description": "切换物质会重置本次实验和记录。"},
+    "power": {"type": "number", "unit": "x", "min": 0.5, "max": 2, "step": 0.1, "default": 1, "label": "火焰相对功率"},
+    "packing": {"type": "number", "unit": "fraction", "min": 0.4, "max": 1, "step": 0.1, "default": 1, "label": "固体压实程度", "description": "1 为压实；影响样品—水浴换热系数。"},
+    "bulbPosition": {"type": "number", "unit": "fraction", "min": 0, "max": 1, "step": 0.1, "default": 0.5, "label": "温度计玻璃泡位置", "description": "0 靠近管底，0.5 中部，1 靠近管壁；影响示值偏差。"},
+    "autoRecord": {"type": "boolean", "unit": "dimensionless", "default": true, "label": "每 60 s 自动记录"},
+    "speed": {"type": "number", "unit": "x", "enum": [1, 2, 5], "min": 1, "max": 5, "step": 1, "default": 2, "label": "动画时间倍率"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "重置当前物质实验", "argsSchema": {}},
+    "pause": {"actionType": "pause", "label": "暂停实验时钟", "argsSchema": {}},
+    "resume": {"actionType": "resume", "label": "恢复加热/计时", "argsSchema": {}},
+    "step": {"actionType": "step", "label": "暂停并推进 60 s 热模型和实验时钟", "argsSchema": {}},
+    "ignite": {"actionType": "experiment_action", "label": "点燃酒精灯", "argsSchema": {}},
+    "extinguish": {"actionType": "experiment_action", "label": "熄灭酒精灯", "argsSchema": {}},
+    "start_timer": {"actionType": "experiment_action", "label": "启动秒表", "argsSchema": {}},
+    "stop_timer": {"actionType": "experiment_action", "label": "停止秒表", "argsSchema": {}},
+    "record": {"actionType": "experiment_action", "label": "记录当前温度、时间和状态", "argsSchema": {}},
+    "next_step": {"actionType": "experiment_action", "label": "执行下一步实验流程", "argsSchema": {}}
+  },
+  "measurements": {
+    "time": {"unit": "s", "nullable": false, "valueType": "number", "description": "达到物质开始计时温度后的秒表时间；未开始计时为 0。"},
+    "temperature": {"unit": "degree_Celsius", "nullable": false, "valueType": "number"},
+    "thermometerReading": {"unit": "degree_Celsius", "nullable": false, "valueType": "number"},
+    "waterTemperature": {"unit": "degree_Celsius", "nullable": false, "valueType": "number"},
+    "meltedFraction": {"unit": "fraction", "nullable": false, "valueType": "number", "description": "晶体为液相分数；石蜡为软化区间归一化进度，不代表严格液相分数。"},
+    "meltingPoint": {"unit": "degree_Celsius", "nullable": true, "valueType": "number", "nullReasonCodes": ["AMORPHOUS_NO_FIXED_MELTING_POINT"]},
+    "softeningStart": {"unit": "degree_Celsius", "nullable": true, "valueType": "number", "nullReasonCodes": ["CRYSTAL_NO_SOFTENING_RANGE"]},
+    "softeningEnd": {"unit": "degree_Celsius", "nullable": true, "valueType": "number", "nullReasonCodes": ["CRYSTAL_NO_SOFTENING_RANGE"]},
+    "recordCount": {"unit": "count", "nullable": false, "valueType": "integer"},
+    "stepNumber": {"unit": "step", "nullable": false, "valueType": "integer"},
+    "lampLit": {"unit": "boolean", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "deterministic_simulation", "model": "water_bath_crystal_phase_change", "immediate": true, "stepSeconds": 60},
+  "provenance": {"kind": "client_simulation", "label": "客户端水浴、相变和温度计偏差模型", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {
+    "summary": "水浴与样品分别使用集中温度；晶体在熔点通过液相分数吸收相变热，石蜡在软化区间降低升温速率。玻璃泡位置产生示值偏差。",
+    "assumptions": ["海波熔点 48 ℃、冰 0 ℃；石蜡软化区间 50～66 ℃", "火焰基准加热率 0.045 ℃/s，压实程度改变换热系数", "达到各物质 tStart 后才开始实验计时"],
+    "notSupported": ["真实三维热传导、温度梯度和搅拌过程", "任意晶体/非晶体、任意质量或比热容", "精确的熔化焓、试管和烧杯热容"]
+  }
+}

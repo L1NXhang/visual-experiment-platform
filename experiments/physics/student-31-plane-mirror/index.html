@@ -1936,6 +1936,55 @@ requestAnimationFrame(frame);
 // 调试入口：在控制台可通过 __lab.state、__lab.camera 查看状态
 window.__lab = { state, camera, controls, renderer, scene, THREE, S, measure, applyFlow };
 
+// Agent 正式适配 API：位置和距离统一 m；不会通过点击画布操作。
+function vepMirrorState() {
+  const m = measure(), img = imageOf('front'), back = imageOf('back');
+  return {
+    mode: state.mode, mirror: state.mirror, thickness: state.thickness, tilt: state.tilt,
+    candleBScale: state.bScale, environment: state.env, paper: state.paper, lit: state.lit,
+    objectX: state.a.x, objectDistance: state.a.z, candleBX: state.b.x, candleBDistance: -state.b.z,
+    screen: state.screen, flowActive: state.flow.active, flowPlaying: state.flow.playing,
+    flowProgress: state.flow.p, flowSpeed: state.flow.speed,
+    measuredObjectDistance: m.u, measuredCandleBDistance: m.v, imageDeviation: m.dev,
+    alignmentLevel: m.level, sizeMatches: m.sizeOK, objectImageAngle: m.ang,
+    imageX: img.base.x, imageY: img.base.y, imageZ: img.base.z,
+    backImageX: back.base.x, backImageY: back.base.y, backImageZ: back.base.z,
+    recordCount: state.records.length,
+    records: state.records.map((r) => ({ name: r.name, objectDistance: r.u, imageDistance: r.v,
+      angle: r.ang, alignmentLevel: r.level, linked: r.linked, measured: r.measured, angled: r.angled })),
+  };
+}
+function vepSyncMirror() {
+  S.applyGlass(); syncParamUI(); paramHint(); syncPosUI(); drawMarks(); tableDirty = true; updateHud();
+}
+window.__vepMirror = {
+  getState: vepMirrorState,
+  setParams(p) {
+    userTouch(); clearSeq();
+    if (p.mode !== state.mode) setMode(p.mode);
+    state.mirror = p.mirror; state.thickness = p.thickness; state.tilt = p.tilt;
+    state.bScale = p.candleBScale; state.env = p.environment; state.paper = p.paper; state.lit = p.lit;
+    state.a.x = p.objectX; state.a.z = p.objectDistance;
+    state.b.x = p.candleBX; state.b.z = -p.candleBDistance;
+    state.flow.speed = p.flowSpeed; $('speed').value = String(p.flowSpeed);
+    if (p.screen !== state.screen) toggleScreen(p.screen);
+    vepSyncMirror(); return vepMirrorState();
+  },
+  reset() { resetAll(); return vepMirrorState(); },
+  pause() { state.flow.playing = false; updatePlayBtn(); return vepMirrorState(); },
+  resume() { state.flow.active = true; state.flow.playing = true; updatePlayBtn(); return vepMirrorState(); },
+  step() { stepFlow(); return vepMirrorState(); },
+  snap_b() { userTouch(); snapB(); vepSyncMirror(); return vepMirrorState(); },
+  mark() { userTouch(); addRecord(); vepSyncMirror(); return vepMirrorState(); },
+  link_records() { userTouch(); linkRecords(); return vepMirrorState(); },
+  measure_records() { userTouch(); measureRecord(); return vepMirrorState(); },
+  measure_angles() { userTouch(); angleRecord(); return vepMirrorState(); },
+  toggle_screen() { userTouch(); toggleScreen(); return vepMirrorState(); },
+  clear_records() { userTouch(); state.records = []; drawMarks(); tableDirty = true; return vepMirrorState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

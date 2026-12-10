@@ -1,0 +1,35 @@
+{
+  "experimentId": "physics.student-25-electron-beam-magnetic",
+  "title": "观察电子束在磁场中的偏转",
+  "basicParameterFields": ["mode", "acceleratingVoltage", "excitationCurrent", "currentDirection", "particle"],
+  "preferredMeasurements": ["electronSpeed", "magneticField", "orbitRadius", "orbitPeriod", "lorentzForce"],
+  "contractVersion": 1, "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["basic", "scan", "period"], "default": "basic", "label": "探究环节"},
+    "acceleratingVoltage": {"type": "integer", "unit": "V", "min": 50, "max": 250, "step": 10, "default": 150, "label": "加速电压 U"},
+    "excitationCurrent": {"type": "number", "unit": "A", "min": 0, "max": 2.5, "step": 0.05, "default": 0, "label": "励磁电流 I"},
+    "currentDirection": {"type": "integer", "unit": "dimensionless", "enum": [1, -1], "default": 1, "label": "励磁电流方向", "enumLabels": {"1": "正向（B 向里）", "-1": "反向（B 向外）"}},
+    "particle": {"type": "string", "unit": "dimensionless", "enum": ["e", "p"], "default": "e", "label": "粒子", "enumLabels": {"e": "电子", "p": "正电子"}}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "category": "observation", "label": "清空记录并恢复 U=150 V、I=0、正向和束流开", "argsSchema": {}},
+    "toggle_beam": {"actionType": "experiment_action", "category": "observation", "label": "打开/关闭电子束", "argsSchema": {}},
+    "record_point": {"actionType": "experiment_action", "category": "measurement", "label": "记录当前 U、I、B、v、r、T、F", "argsSchema": {}},
+    "next_guided_step": {"actionType": "experiment_action", "category": "inquiry", "label": "执行当前引导步骤的调参并记录", "argsSchema": {}},
+    "start_auto_scan": {"actionType": "experiment_action", "category": "inquiry", "label": "开始 8 组 B/v 自动扫描", "argsSchema": {}},
+    "stop_auto_scan": {"actionType": "experiment_action", "category": "inquiry", "label": "停止自动扫描", "argsSchema": {}}
+  },
+  "measurements": {
+    "electronSpeed": {"unit": "m/s", "nullable": false, "valueType": "number"},
+    "magneticField": {"unit": "T", "nullable": false, "valueType": "number"},
+    "orbitRadius": {"unit": "m", "nullable": true, "valueType": "number", "nullReasonCodes": ["ZERO_MAGNETIC_FIELD_STRAIGHT_LINE"]},
+    "orbitPeriod": {"unit": "s", "nullable": true, "valueType": "number", "nullReasonCodes": ["ZERO_MAGNETIC_FIELD_NO_CLOSED_ORBIT"]},
+    "lorentzForce": {"unit": "N", "nullable": false, "valueType": "number"},
+    "recordedRows": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "charged_particle_acceleration_and_uniform_magnetic_field", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端电子束与匀强磁场模型", "authority": "client_report", "observationUsesAnimationClock": false},
+  "modelBoundary": {"summary": "e=1.602e-19 C、m=9.109e-31 kg、B=5e-4·I T；v=√(2eU/m)，r=mv/(eB)，T=2πm/(eB)。", "assumptions": ["粒子垂直进入匀强磁场且忽略相对论、重力和边缘场", "正电子只改变电荷符号与偏转方向，质量大小不变", "B=0 时轨迹为直线，因此不给出有限圆周半径/周期"], "notSupported": ["真实电子束斑和荧光屏半径拟合测量", "非匀强磁场、相对论修正和电子碰撞", "任意其他粒子质量/电荷"]}
+}

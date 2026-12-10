@@ -1,0 +1,381 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "davisson",
+  "title": "电子衍射",
+  "station": {
+    "no": 41,
+    "id": "davisson",
+    "name": "电子衍射",
+    "en": "DAVISSON-GERMER",
+    "tagline": "物质波：λ = h/p，2d·sinθ = nλ",
+    "category": "atomic"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "U",
+    "d",
+    "phi",
+    "sig",
+    "crystal"
+  ],
+  "preferredMeasurements": [
+    "I"
+  ],
+  "parameters": {
+    "U": {
+      "type": "number",
+      "unit": "V",
+      "min": 20,
+      "max": 200,
+      "step": 1,
+      "default": 54,
+      "label": "加速电压 U",
+      "description": "电子枪 · GUN；经典实验用 54 V 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "U"
+    },
+    "d": {
+      "type": "number",
+      "unit": "nm",
+      "min": 0.1,
+      "max": 0.35,
+      "step": 0.001,
+      "default": 0.203,
+      "label": "晶面间距 d",
+      "description": "晶体 · CRYSTAL；镍 (111) 面约 0.203 nm 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "d"
+    },
+    "phi": {
+      "type": "number",
+      "unit": "°",
+      "min": 0,
+      "max": 180,
+      "step": 0.1,
+      "default": 48.5,
+      "label": "探测器角 φ",
+      "description": "探测 · DETECTOR；也可直接拖拽探测器 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "phi"
+    },
+    "sig": {
+      "type": "number",
+      "unit": "°",
+      "min": 1,
+      "max": 12,
+      "step": 0.1,
+      "default": 4,
+      "label": "峰宽 σ",
+      "description": "探测 · DETECTOR；入射束发散与探测器张角决定 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "sig"
+    },
+    "crystal": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "ni",
+        "al",
+        "cu"
+      ],
+      "default": "ni",
+      "enumLabels": {
+        "ni": "镍 (111) 面，d = 0.203 nm",
+        "al": "铝 (111) 面，d = 0.234 nm",
+        "cu": "铜 (111) 面，d = 0.209 nm"
+      },
+      "optionValues": {
+        "ni": "ni",
+        "al": "al",
+        "cu": "cu"
+      },
+      "sourceType": "string",
+      "label": "晶体",
+      "description": "晶体 · CRYSTAL；切换后晶面间距随之改变 使用枚举中的显式选项 ID；适配器映射到源码原始字符串。",
+      "sourceKey": "crystal"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.1,
+      "default": 1,
+      "label": "时间流速",
+      "description": "探测 · DETECTOR；放慢后可以看清探测器移动 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    }
+  },
+  "presets": [
+    {
+      "id": "classic",
+      "name": "经典条件（54 V）",
+      "description": "U = 54 V：λ = 0.167 nm，衍射峰在 φ ≈ 48.5°（n = 1）。"
+    },
+    {
+      "id": "high",
+      "name": "高电压（100 V）",
+      "description": "波长变短（约 0.123 nm）：衍射峰向小角度移动。"
+    },
+    {
+      "id": "low",
+      "name": "低电压（30 V）",
+      "description": "波长变长（约 0.224 nm）：衍射峰向大角度移动。"
+    },
+    {
+      "id": "al",
+      "name": "铝晶体",
+      "description": "晶面间距更大（0.234 nm）：同样的波长，衍射峰更靠小角度。"
+    },
+    {
+      "id": "second",
+      "name": "二级衍射",
+      "description": "n = 2 的衍射峰：位置约 110.6°，比一级峰更靠后。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "classic",
+            "high",
+            "low",
+            "al",
+            "second"
+          ]
+        }
+      }
+    },
+    "do_peak": {
+      "actionType": "experiment_action",
+      "label": "自动寻峰",
+      "argsSchema": {},
+      "sourceActionId": "peak",
+      "description": "把探测器移到最近的衍射峰上"
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录当前测量",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "记录探测器角、电压与电子波长"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "phi": {
+      "unit": "°",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "phi",
+      "description": "exp.series().phi 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "I": {
+      "unit": "相对强度",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "I",
+      "description": "exp.series().I 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_graph_axis"
+    },
+    "lambda": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "lambda",
+      "description": "exp.series().lambda 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "U": {
+      "unit": "V",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "U",
+      "description": "exp.series().U 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "d": {
+      "unit": "nm",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "d",
+      "description": "exp.series().d 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "n_peak": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "n_peak",
+      "description": "exp.series().n_peak 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_davisson_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "物质波：λ = h/p，2d·sinθ = nλ。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "U": {
+      "label": "加速电压 U",
+      "group": "电子枪 · GUN",
+      "hint": "经典实验用 54 V",
+      "reset": false,
+      "log": false
+    },
+    "d": {
+      "label": "晶面间距 d",
+      "group": "晶体 · CRYSTAL",
+      "hint": "镍 (111) 面约 0.203 nm",
+      "reset": false,
+      "log": false
+    },
+    "phi": {
+      "label": "探测器角 φ",
+      "group": "探测 · DETECTOR",
+      "hint": "也可直接拖拽探测器",
+      "reset": false,
+      "log": false
+    },
+    "sig": {
+      "label": "峰宽 σ",
+      "group": "探测 · DETECTOR",
+      "hint": "入射束发散与探测器张角决定",
+      "reset": false,
+      "log": false
+    },
+    "crystal": {
+      "label": "晶体",
+      "group": "晶体 · CRYSTAL",
+      "hint": "切换后晶面间距随之改变",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "探测 · DETECTOR",
+      "hint": "放慢后可以看清探测器移动",
+      "reset": false,
+      "log": false
+    }
+  }
+}

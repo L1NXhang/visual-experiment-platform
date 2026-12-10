@@ -1,0 +1,535 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "bridge",
+  "title": "惠斯通电桥",
+  "station": {
+    "no": 33,
+    "id": "bridge",
+    "name": "惠斯通电桥",
+    "en": "WHEATSTONE BRIDGE",
+    "tagline": "平衡法测电阻：R₁Rₓ = R₂R₃",
+    "category": "electromagnetism"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "Lw",
+    "Rw",
+    "pos",
+    "R3",
+    "Rx",
+    "E"
+  ],
+  "preferredMeasurements": [
+    "Ig"
+  ],
+  "parameters": {
+    "Lw": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.4,
+      "max": 0.8,
+      "step": 0.05,
+      "default": 0.8,
+      "label": "滑线长度 L",
+      "description": "滑线 · WIRE；改变后重建滑线与底板 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "Lw"
+    },
+    "Rw": {
+      "type": "number",
+      "unit": "Ω",
+      "min": 1,
+      "max": 20,
+      "step": 0.5,
+      "default": 10,
+      "label": "滑线总电阻 R_w",
+      "description": "滑线 · WIRE；康铜丝约 10 Ω/m 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "Rw"
+    },
+    "pos": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0.02,
+      "max": 0.98,
+      "step": 0.001,
+      "default": 0.5,
+      "label": "滑片位置 x/L",
+      "description": "滑线 · WIRE；也可直接拖拽滑片 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "pos"
+    },
+    "R3": {
+      "type": "number",
+      "unit": "Ω",
+      "min": 1,
+      "max": 100,
+      "step": 0.5,
+      "default": 10,
+      "label": "标准电阻 R₃",
+      "description": "桥臂 · ARMS；已知阻值的标准电阻 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "R3"
+    },
+    "Rx": {
+      "type": "number",
+      "unit": "Ω",
+      "min": 1,
+      "max": 100,
+      "step": 0.5,
+      "default": 15,
+      "label": "待测电阻 Rₓ",
+      "description": "桥臂 · ARMS；实验要测量的电阻 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "Rx"
+    },
+    "E": {
+      "type": "number",
+      "unit": "V",
+      "min": 0.5,
+      "max": 6,
+      "step": 0.1,
+      "default": 3,
+      "label": "电源电动势 E",
+      "description": "电源与检流计 · SOURCE；电压越高灵敏度越高 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "E"
+    },
+    "r": {
+      "type": "number",
+      "unit": "Ω",
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "default": 0.5,
+      "label": "电源内阻 r",
+      "description": "电源与检流计 · SOURCE；干电池内阻约 0.5 Ω 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "r"
+    },
+    "Rg": {
+      "type": "number",
+      "unit": "Ω",
+      "min": 10,
+      "max": 1000,
+      "step": 10,
+      "default": 100,
+      "label": "检流计内阻 R_g",
+      "description": "电源与检流计 · SOURCE；内阻越小越灵敏 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "Rg"
+    },
+    "sweep": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "自动扫描",
+      "description": "测量 · MEASURE；滑片自动扫过整条滑线并记录 I_g–x 曲线",
+      "sourceKey": "sweep"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.1,
+      "default": 1,
+      "label": "时间流速",
+      "description": "测量 · MEASURE；放慢后可以看清指针的摆动过程 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    }
+  },
+  "presets": [
+    {
+      "id": "standard",
+      "name": "标准（待测 15 Ω）",
+      "description": "R₃ = 10 Ω、Rₓ = 15 Ω：平衡点在 x/L = 0.4，滑片现在在 0.5，指针偏转。"
+    },
+    {
+      "id": "balanced",
+      "name": "已平衡",
+      "description": "滑片正好在平衡点：检流计指零，R₁Rₓ = R₂R₃。"
+    },
+    {
+      "id": "sensitive",
+      "name": "高灵敏度",
+      "description": "E = 6 V、R_g = 30 Ω：同样的不平衡量引起更大的偏转。"
+    },
+    {
+      "id": "lowvolt",
+      "name": "低电压（灵敏度低）",
+      "description": "E = 1 V：指针偏转明显变小，但平衡点位置不变。"
+    },
+    {
+      "id": "swap",
+      "name": "交换桥臂",
+      "description": "R₃ = 15 Ω、Rₓ = 10 Ω：平衡点移到 x/L = 0.6——平衡位置只取决于比值。"
+    },
+    {
+      "id": "thick",
+      "name": "粗滑线（20 Ω）",
+      "description": "滑线总电阻 20 Ω：桥臂电流变大，灵敏度略降。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "balanced",
+            "sensitive",
+            "lowvolt",
+            "swap",
+            "thick"
+          ]
+        }
+      }
+    },
+    "do_balance": {
+      "actionType": "experiment_action",
+      "label": "自动找平衡点",
+      "argsSchema": {},
+      "sourceActionId": "balance",
+      "description": "用二分法把滑片移到检流计指零的位置"
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录当前测量",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "把滑片位置、R₁、R₂ 与测得的 Rₓ 记入测量表"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "Ig": {
+      "unit": "A",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "I_g",
+      "description": "exp.series().Ig 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_graph_axis"
+    },
+    "needle": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "needle",
+      "description": "exp.series().needle 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "VC": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "VC",
+      "description": "exp.series().VC 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "VD": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "VD",
+      "description": "exp.series().VD 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "R1": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "R1",
+      "description": "exp.series().R1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "R2": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "R2",
+      "description": "exp.series().R2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "Rx_measured": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "Rx_measured",
+      "description": "exp.series().Rx_measured 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "unbalance": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "unbalance",
+      "description": "exp.series().unbalance 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "sensitivity": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "sensitivity",
+      "description": "exp.series().sensitivity 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "pos": {
+      "unit": "dimensionless",
+      "unitStatus": "dimensionless_declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "pos",
+      "description": "exp.series().pos 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "E": {
+      "unit": "V",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "E",
+      "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_bridge_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "平衡法测电阻：R₁Rₓ = R₂R₃。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "Lw": {
+      "label": "滑线长度 L",
+      "group": "滑线 · WIRE",
+      "hint": "改变后重建滑线与底板",
+      "reset": true,
+      "log": false
+    },
+    "Rw": {
+      "label": "滑线总电阻 R_w",
+      "group": "滑线 · WIRE",
+      "hint": "康铜丝约 10 Ω/m",
+      "reset": false,
+      "log": false
+    },
+    "pos": {
+      "label": "滑片位置 x/L",
+      "group": "滑线 · WIRE",
+      "hint": "也可直接拖拽滑片",
+      "reset": false,
+      "log": false
+    },
+    "R3": {
+      "label": "标准电阻 R₃",
+      "group": "桥臂 · ARMS",
+      "hint": "已知阻值的标准电阻",
+      "reset": false,
+      "log": false
+    },
+    "Rx": {
+      "label": "待测电阻 Rₓ",
+      "group": "桥臂 · ARMS",
+      "hint": "实验要测量的电阻",
+      "reset": false,
+      "log": false
+    },
+    "E": {
+      "label": "电源电动势 E",
+      "group": "电源与检流计 · SOURCE",
+      "hint": "电压越高灵敏度越高",
+      "reset": false,
+      "log": false
+    },
+    "r": {
+      "label": "电源内阻 r",
+      "group": "电源与检流计 · SOURCE",
+      "hint": "干电池内阻约 0.5 Ω",
+      "reset": false,
+      "log": false
+    },
+    "Rg": {
+      "label": "检流计内阻 R_g",
+      "group": "电源与检流计 · SOURCE",
+      "hint": "内阻越小越灵敏",
+      "reset": false,
+      "log": false
+    },
+    "sweep": {
+      "label": "自动扫描",
+      "group": "测量 · MEASURE",
+      "hint": "滑片自动扫过整条滑线并记录 I_g–x 曲线",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "测量 · MEASURE",
+      "hint": "放慢后可以看清指针的摆动过程",
+      "reset": false,
+      "log": false
+    }
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "experimentId": "physics.student-39-resistance-motion",
+  "title": "阻力对物体运动的影响",
+  "basicParameterFields": [
+    "stage",
+    "mat",
+    "theta",
+    "mass",
+    "ideal",
+    "block",
+    "speed"
+  ],
+  "preferredMeasurements": [
+    "rampAcceleration",
+    "initialFlatSpeed",
+    "horizontalDeceleration",
+    "stoppingDistance",
+    "frictionForce"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step"
+  ],
+  "parameters": {
+    "stage": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "setup",
+        "run",
+        "repeat",
+        "ideal",
+        "inertia"
+      ],
+      "default": "setup",
+      "label": "教学环节"
+    },
+    "mat": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "towel",
+        "cloth",
+        "wood",
+        "glass"
+      ],
+      "default": "wood",
+      "label": "水平面材料"
+    },
+    "theta": {
+      "type": "number",
+      "unit": "degree",
+      "min": 12,
+      "max": 30,
+      "step": 1,
+      "default": 20,
+      "label": "斜面倾角"
+    },
+    "mass": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.1,
+      "max": 0.5,
+      "step": 0.05,
+      "default": 0.2,
+      "label": "小车质量"
+    },
+    "ideal": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "理想无阻力水平面"
+    },
+    "block": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "车上放置木块"
+    },
+    "speed": {
+      "type": "number",
+      "unit": "x",
+      "min": 0.25,
+      "max": 2,
+      "step": 0.25,
+      "default": 1,
+      "label": "动画速度",
+      "enum": [
+        0.25,
+        0.5,
+        1,
+        2
+      ]
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "前进 0.05 s",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "rampAcceleration": {
+      "unit": "m/s^2",
+      "nullable": false,
+      "valueType": "number",
+      "description": "g(sin_theta-mu_ramp_cos_theta)"
+    },
+    "initialFlatSpeed": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "sqrt(2a1L)"
+    },
+    "horizontalDeceleration": {
+      "unit": "m/s^2",
+      "nullable": false,
+      "valueType": "number",
+      "description": "mu2*g"
+    },
+    "stoppingDistance": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "v0^2/(2a2)_or_board_limit"
+    },
+    "frictionForce": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "mu2*m*g"
+    },
+    "endSpeed": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "speed_at_board_or_stop"
+    },
+    "blockDistance": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "inertia_block_slide_after_impact"
+    },
+    "position": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "current_ramp_or_flat_distance"
+    },
+    "velocity": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "current_velocity"
+    },
+    "hitsBoard": {
+      "unit": "flag",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "reaches_stop（0/1 数值编码，布尔原值见 result.state）"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "resistance_motion_inertia",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "小车从固定 0.50 m 斜面下滑，在四种水平面材料上匀减速；可理想无阻力或演示撞挡板后木块惯性滑行。",
+    "assumptions": [
+      "斜面 μ=0.05；水平 μ 为毛巾 .60、棉布 .35、木板 .18、玻璃 .10",
+      "小车尺寸和挡板位置固定，质量不影响忽略滚动摩擦后的滑行距离"
+    ],
+    "notSupported": [
+      "自定义斜面长度或任意材料",
+      "理想无阻力时不存在有限停止距离，stoppingDistance 表示到挡板的距离"
+    ]
+  }
+}

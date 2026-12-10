@@ -1174,6 +1174,29 @@ requestAnimationFrame(frame);
 
 // 调试入口：在控制台可通过 __lab.sim、__lab.camera 查看状态
 window.__lab = { sim, show, tape, rig, camera, controls, renderer, scene, THREE };
+
+// Agent 正式适配 API：白名单状态/参数/语义动作，不暴露任意 DOM 或脚本入口。
+
+function readVepState(){
+ const q=sim.res||{};
+ return {mode:sim.mode,mass:sim.m,fric:sim.fric,hMax:sim.hMax,n:sim.n,ideal:sim.ideal,seed:sim.seed,speed:sim.speed,
+  phase:sim.phase,playing:sim.playing,power:sim.power,t:sim.t,totalTime:sim.T,position:hAt(sim.t),velocity:vAt(sim.t),
+  acceleration:sim.a,fallTime:sim.tRun,fitSlope:q.k??null,fitIntercept:q.b??null,r2:q.r2??null,energyLoss:q.loss??null,
+  countingPoints:sim.cps.length,heights:[...sim.hs],samples:JSON.parse(JSON.stringify(q.vs||[])),notes:[sim.cpNote||'']};
+}
+function syncVepControls(){
+ for(const [id,v] of [['p-m',sim.m],['p-f',sim.fric],['p-h',sim.hMax],['p-n',String(sim.n)],['p-ideal',sim.ideal],['speed',sim.speed]]){const el=$(id);if(!el)continue;if(el.type==='checkbox')el.checked=!!v;else el.value=String(v);}
+ document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('active',b.dataset.mode===sim.mode));syncUI();updatePlayBtn();
+}
+window.__vepMechanicalEnergy={
+ getState:readVepState,
+ setParams(p){Object.assign(sim,{mode:p.mode,m:p.mass,fric:p.fric,hMax:p.hMax,n:p.n,ideal:p.ideal,seed:p.seed,speed:p.speed});applyParams();resetSim();syncVepControls();return readVepState();},
+ reset(){resetSim();tape.sel=0;syncVepControls();return readVepState();},
+ pause(){if(sim.playing)togglePlay();return readVepState();},
+ resume(){if(!sim.playing)togglePlay();return readVepState();},
+ step(){if(sim.phase==='done')resetSim();const Tc=sim.n*T_DOT;let target=T_REL;if(sim.t>=T_REL-1e-9)target=Math.min(T_REL+(Math.floor((sim.t-T_REL)/Tc+1e-9)+1)*Tc,sim.T);sim.playing=true;tick(Math.max(0,target-sim.t)/sim.speed);updatePlayBtn();return readVepState();}
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error)=>{console.error('VEP lab adapter failed',error);window.__errs.push(`adapter: ${error.message}`);});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

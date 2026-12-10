@@ -1,0 +1,221 @@
+{
+  "experimentId": "physics.solar-system",
+  "variantId": "M1",
+  "title": "开普勒三定律",
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "basicParameterFields": [
+    "a",
+    "e",
+    "dt"
+  ],
+  "preferredMeasurements": [
+    "periodSeconds",
+    "semiMinorAxisAu",
+    "perihelionDistanceAu",
+    "aphelionDistanceAu",
+    "perihelionSpeedKmS",
+    "aphelionSpeedKmS",
+    "sweptAreaAu2"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "configure_and_run",
+    "run_experiment",
+    "select",
+    "reset",
+    "pause",
+    "resume"
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置运动状态（保留已配置学习参数）",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "select_model": {
+      "actionType": "select",
+      "label": "显式加载并选择 M1",
+      "argsSchema": {
+        "type": "object",
+        "requiredKeys": [
+          "model"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "M1"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "parameters": {
+    "a": {
+      "type": "number",
+      "unit": "au",
+      "min": 0.4,
+      "max": 2.2,
+      "step": 0.05,
+      "default": 1.6,
+      "required": false,
+      "label": "半长轴 a",
+      "description": "椭圆轨道半长轴，单位 au；决定真实公转周期。"
+    },
+    "e": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0,
+      "max": 0.85,
+      "step": 0.01,
+      "default": 0.6,
+      "required": false,
+      "label": "离心率 e",
+      "description": "离心率，0 为圆轨道；必须小于 1，本模型限制为 0–0.85。"
+    },
+    "dt": {
+      "type": "number",
+      "unit": "day",
+      "min": 5,
+      "max": 90,
+      "step": 5,
+      "default": 30,
+      "required": false,
+      "label": "扫掠时长 Δt",
+      "description": "第二定律中用于计算扫掠面积的等时间隔，单位 day。"
+    }
+  },
+  "measurements": {
+    "periodSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "由开普勒第三定律得到的真实物理周期。"
+    },
+    "periodDays": {
+      "unit": "day",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "真实物理周期，单位 day。"
+    },
+    "semiMinorAxisAu": {
+      "unit": "au",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "b=a√(1-e²)。"
+    },
+    "perihelionDistanceAu": {
+      "unit": "au",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "近日点距离 a(1-e)。"
+    },
+    "aphelionDistanceAu": {
+      "unit": "au",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "远日点距离 a(1+e)。"
+    },
+    "perihelionSpeedKmS": {
+      "unit": "km/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "近日点活力公式速度。"
+    },
+    "aphelionSpeedKmS": {
+      "unit": "km/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "远日点活力公式速度。"
+    },
+    "keplerThirdRatio": {
+      "unit": "year2/au3",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "T²/a³，T 用儒略年、a 用 au。"
+    },
+    "sweptAreaAu2": {
+      "unit": "au2",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "给定 dt 内由面积速度 πab/T 得到的扫掠面积。"
+    },
+    "arealVelocityAu2PerSecond": {
+      "unit": "au2/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "πab/T。"
+    }
+  },
+  "run": {
+    "kind": "calculation",
+    "model": "kepler_ellipse_and_equal_areas",
+    "immediate": true
+  },
+  "unitPolicy": {
+    "objectForm": false,
+    "unitsObject": false,
+    "singleUnitObjectAmbiguous": false,
+    "implicitConversion": false,
+    "fieldSuffix": null
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端天体物理解析/数值模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "围绕太阳的开普勒椭圆轨道、等时间面积扫掠与 T²–a³ 关系；面积由解析面积速度计算。",
+    "assumptions": [
+      "使用太阳 GM 与同一套 AU/day 常量。",
+      "忽略行星间引力、相对论和轨道根数长期变化。",
+      "测量不读取动画当前时刻。"
+    ],
+    "notSupported": [
+      "任意中心天体质量或非开普勒扰动",
+      "行星碰撞、卫星轨道或高精度星历",
+      "把画面时间流速当作物理周期"
+    ]
+  }
+}

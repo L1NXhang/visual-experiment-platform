@@ -1913,6 +1913,46 @@ requestAnimationFrame(frame);
 bootMark('raf');
 
 window.__lab = { sim, show, rows, camera, controls, renderer, scene, derived: () => derived, THREE };
+
+function readTransformerState() {
+  const d = derived || compute(), r = lastReading?.r2 || readMeter(0, sim.range);
+  const nPrimary = sim.n1, nSecondary = sim.n2;
+  const secondaryVoltage = sim.power && !d.dc ? d.U2 : 0;
+  const ratioVoltage = sim.power && !r.ol && r.value > 1e-9 ? sim.U1 / r.value : null;
+  const resolution = { 2: 0.001, 20: 0.01, 200: 0.1, 750: 1 }[sim.range];
+  return {
+    mode: sim.mode, n1: sim.n1, n2: sim.n2, primaryTurns: sim.n1, secondaryTurns: sim.n2,
+    U1: sim.U1, inputVoltage: sim.U1, source: sim.src, core: sim.core, load: sim.load,
+    ideal: sim.ideal, swapped: sim.swapped, range: sim.range, power: sim.power, playing: sim.playing,
+    primaryVoltage: sim.power ? sim.U1 : 0, secondaryVoltage,
+    secondaryMeterReading: sim.power && !r.ol ? r.value : null, secondaryOverRange: Boolean(r.ol), secondaryResolution: resolution,
+    primaryCurrent: sim.power ? (d.dc ? d.I1dc : d.I1) : 0,
+    secondaryCurrent: sim.power && !d.dc ? d.I2 : 0,
+    turnsRatio: nPrimary / nSecondary, voltageRatio: ratioVoltage,
+    idealSecondaryVoltage: nSecondary / nPrimary * sim.U1, rowCount: rows.filter((row) => row.src === 'sim').length,
+  };
+}
+window.__vepTransformer = {
+  getState: readTransformerState,
+  getRows: () => rows.filter((r) => r.src === 'sim').map((r) => ({ ...r })),
+  setParams(p) {
+    if (p.mode !== sim.mode) setMode(p.mode);
+    Object.assign(sim, { n1: p.n1, n2: p.n2, U1: p.U1, src: p.source, core: p.core,
+      load: p.load, ideal: p.ideal, swapped: p.swapped, range: p.range });
+    sim.dcSpike = sim.src === 'dc' && sim.power;
+    $('swap').checked = sim.swapped; $('range').value = String(sim.range);
+    applyParams(); updatePlayBtn(); return readTransformerState();
+  },
+  reset() { resetSim(); return readTransformerState(); },
+  setPower(on) { setPower(on); return readTransformerState(); },
+  pause() { if (sim.power && sim.playing) { sim.playing = false; updatePlayBtn(); } return readTransformerState(); },
+  resume() { if (sim.power && !sim.playing) { sim.playing = true; updatePlayBtn(); } return readTransformerState(); },
+  step() { if (!sim.power) throw Object.assign(new Error('请先通电'), { code: 'POWER_OFF' }); sim.playing = false; sim.t = Math.min(WIN_MS, (Math.floor(sim.t / 2.5) + 1) * 2.5); updatePlayBtn(); return readTransformerState(); },
+  recordReading() { const before = rows.length; const ok = addRow('sim'); if (!ok || rows.length === before) throw Object.assign(new Error(sim.power ? '超量程或重复数据，未记录' : '请先通电'), { code: sim.power ? 'READING_NOT_RECORDED' : 'POWER_OFF' }); return readTransformerState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

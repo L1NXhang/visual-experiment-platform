@@ -1,0 +1,832 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "relativity",
+  "title": "相对论碰撞",
+  "station": {
+    "no": 30,
+    "id": "relativity",
+    "name": "相对论碰撞",
+    "en": "RELATIVITY · COLLISIONS",
+    "tagline": "高速世界里的动量、能量与质量",
+    "category": "relativity"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "m1",
+    "m2",
+    "ang1",
+    "ang2",
+    "bRatio",
+    "R"
+  ],
+  "preferredMeasurements": [
+    "x1",
+    "y1",
+    "x2",
+    "y2",
+    "beta1",
+    "beta2"
+  ],
+  "parameters": {
+    "m1": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "0.511",
+        "105.7",
+        "938.3",
+        "939.6"
+      ],
+      "default": "0.511",
+      "enumLabels": {
+        "0.511": "电子 e⁻ · 0.511",
+        "105.7": "μ 子 · 105.7",
+        "938.3": "质子 p · 938.3",
+        "939.6": "中子 n · 939.6"
+      },
+      "optionValues": {
+        "0.511": 0.511,
+        "105.7": 105.7,
+        "938.3": 938.3,
+        "939.6": 939.6
+      },
+      "sourceType": "number",
+      "label": "粒子 1 静止质量 m₁",
+      "description": "粒子 · PARTICLES；质量相差越大，相对论效应越显著 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
+      "sourceKey": "m1"
+    },
+    "m2": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "0.511",
+        "105.7",
+        "938.3",
+        "939.6"
+      ],
+      "default": "0.511",
+      "enumLabels": {
+        "0.511": "电子 e⁻ · 0.511",
+        "105.7": "μ 子 · 105.7",
+        "938.3": "质子 p · 938.3",
+        "939.6": "中子 n · 939.6"
+      },
+      "optionValues": {
+        "0.511": 0.511,
+        "105.7": 105.7,
+        "938.3": 938.3,
+        "939.6": 939.6
+      },
+      "sourceType": "number",
+      "label": "粒子 2 静止质量 m₂",
+      "description": "来自 m2 的声明参数；单位与范围按源码原样暴露，不做隐式换算。 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
+      "sourceKey": "m2"
+    },
+    "beta1": {
+      "type": "object",
+      "unit": "c",
+      "default": {
+        "value": 0.9
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 0.01,
+          "max": 0.995
+        }
+      },
+      "valueWrapper": true,
+      "label": "粒子 1 速度 β₁",
+      "description": "初始条件 · INITIAL；对数滑块：便于精确调到低速极限 对数/自由数值字段使用 {\"value\": number}；只接受 [0.01, 0.995] 内有限数值，不做 clamp。",
+      "sourceKey": "beta1",
+      "sourceType": "number",
+      "sourceMin": 0.01,
+      "sourceMax": 0.995,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "beta2": {
+      "type": "object",
+      "unit": "c",
+      "default": {
+        "value": 0.9
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 0.01,
+          "max": 0.995
+        }
+      },
+      "valueWrapper": true,
+      "label": "粒子 2 速度 β₂",
+      "description": "来自 beta2 的声明参数；单位与范围按源码原样暴露，不做隐式换算。 对数/自由数值字段使用 {\"value\": number}；只接受 [0.01, 0.995] 内有限数值，不做 clamp。",
+      "sourceKey": "beta2",
+      "sourceType": "number",
+      "sourceMin": 0.01,
+      "sourceMax": 0.995,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "ang1": {
+      "type": "number",
+      "unit": "°",
+      "min": -12,
+      "max": 12,
+      "step": 0.5,
+      "default": 0,
+      "label": "粒子 1 入射偏角 θ₁",
+      "description": "相对腔轴的偏角（保证束流不撞到玻璃壁） 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "ang1"
+    },
+    "ang2": {
+      "type": "number",
+      "unit": "°",
+      "min": -12,
+      "max": 12,
+      "step": 0.5,
+      "default": 0,
+      "label": "粒子 2 入射偏角 θ₂",
+      "description": "来自 ang2 的声明参数；单位与范围按源码原样暴露，不做隐式换算。 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "ang2"
+    },
+    "bRatio": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0,
+      "label": "瞄准距离 b/R",
+      "description": "碰撞 · COLLISION；b ≥ R 时两粒子不碰撞 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "bRatio"
+    },
+    "R": {
+      "type": "number",
+      "unit": "cm",
+      "min": 2,
+      "max": 8,
+      "step": 0.1,
+      "default": 5,
+      "label": "相互作用半径 R",
+      "description": "硬球模型中两粒子半径之和 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "R"
+    },
+    "type": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "0",
+        "1"
+      ],
+      "default": "0",
+      "enumLabels": {
+        "0": "弹性（质量不变）",
+        "1": "完全非弹性（聚变）"
+      },
+      "optionValues": {
+        "0": 0,
+        "1": 1
+      },
+      "sourceType": "number",
+      "label": "碰撞类型",
+      "description": "来自 type 的声明参数；单位与范围按源码原样暴露，不做隐式换算。 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
+      "sourceKey": "type"
+    },
+    "autoRepeat": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": true,
+      "label": "自动重复发射",
+      "description": "两粒子飞出腔体后自动重新发射",
+      "sourceKey": "autoRepeat"
+    }
+  },
+  "presets": [
+    {
+      "id": "lowspeed",
+      "name": "低速极限",
+      "description": "电子与质子均以 0.01c 正碰：相对论与牛顿力学的末速度几乎完全一致（偏差约 0.03%），验证经典极限。点击\"快进到碰撞前\"可立即观察。"
+    },
+    {
+      "id": "half",
+      "name": "0.5c 正碰",
+      "description": "等质量粒子以 0.5c 对撞：γ = 1.155，时间膨胀 15%，动量已是牛顿值的 1.155 倍。等质量正碰时两套理论恰好都给出\"速度交换\"，偏差为 0 —— 这是对称性的巧合。"
+    },
+    {
+      "id": "fast",
+      "name": "0.9c 正碰",
+      "description": "0.9c 对撞：γ = 2.29，时间膨胀 2.29 倍，长度收缩到 43.6%，光子钟明显变慢。把两个粒子调成不同质量或不同速度，即可看到牛顿预测的偏差。"
+    },
+    {
+      "id": "ultra",
+      "name": "0.99c 正碰",
+      "description": "0.99c 对撞：γ = 7.09，长度收缩到 14%，粒子外壳被压成\"薄饼\"，光子钟只有实验室频率的 1/7。"
+    },
+    {
+      "id": "ep",
+      "name": "电子–质子对撞",
+      "description": "质量比 1 : 1836 的对撞：牛顿力学预测电子以 2.70c 反弹（超过光速！），相对论给出 0.9997c，偏差约 170%。"
+    },
+    {
+      "id": "fixed",
+      "name": "固定靶散射",
+      "description": "电子以 0.9c 轰击近乎静止的质子：轻粒子带走 96% 的动能，重粒子几乎不动 —— 这是\"轻粒子带走绝大部分能量\"的定量含义。"
+    },
+    {
+      "id": "ee",
+      "name": "正负电子对撞",
+      "description": "等质量 0.99c 对撞：不变质量 √s = 2γm ≈ 7.24 MeV，实验室系 6.22 MeV 的总动能全部转化为\"可用能量\"。"
+    },
+    {
+      "id": "fusion",
+      "name": "完全非弹性聚变",
+      "description": "两个 0.9c 质子聚变成一个复合粒子：新增静止质量 Δm ≈ 2428 MeV/c²，恰好等于质心系总动能 —— 质能关系 E = mc² 的直接验证。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "lowspeed",
+            "half",
+            "fast",
+            "ultra",
+            "ep",
+            "fixed",
+            "ee",
+            "fusion"
+          ]
+        }
+      }
+    },
+    "do_jump": {
+      "actionType": "experiment_action",
+      "label": "快进到碰撞前",
+      "argsSchema": {},
+      "sourceActionId": "jump",
+      "description": "把两粒子直接放到碰撞前 0.08 s 的位置"
+    },
+    "do_relaunch": {
+      "actionType": "experiment_action",
+      "label": "重新发射",
+      "argsSchema": {},
+      "sourceActionId": "relaunch",
+      "description": "回到注入器喷口重新开始本轮"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空轨迹",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "x1": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "x1",
+      "description": "exp.series().x1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "y1": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "y1",
+      "description": "exp.series().y1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "x2": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "x2",
+      "description": "exp.series().x2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "y2": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "y2",
+      "description": "exp.series().y2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "beta1": {
+      "unit": "c",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "beta1",
+      "description": "exp.series().beta1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "beta2": {
+      "unit": "c",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "beta2",
+      "description": "exp.series().beta2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "gamma1": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "gamma1",
+      "description": "exp.series().gamma1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "gamma2": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "gamma2",
+      "description": "exp.series().gamma2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "E1": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "E1",
+      "description": "exp.series().E1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "E2": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "E2",
+      "description": "exp.series().E2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "p1": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "p1",
+      "description": "exp.series().p1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "p2": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "p2",
+      "description": "exp.series().p2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "Etot": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "Etot",
+      "description": "exp.series().Etot 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "ptot": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "ptot",
+      "description": "exp.series().ptot 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "sqrtS": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "sqrtS",
+      "description": "exp.series().sqrtS 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "T1": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "T1",
+      "description": "exp.series().T1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "T2": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "T2",
+      "description": "exp.series().T2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "tau1": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "tau1",
+      "description": "exp.series().tau1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "tau2": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "tau2",
+      "description": "exp.series().tau2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "phase": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "phase",
+      "description": "exp.series().phase 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "runs": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "runs",
+      "description": "exp.series().runs 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "dev": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "dev",
+      "description": "exp.series().dev 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_relativity_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "高速世界里的动量、能量与质量。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。",
+      "标记 valueWrapper 的参数使用 {\"value\": number}，因为源控件是对数或自由数值，不能伪造线性步长。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "newton：只切换牛顿力学幽灵轨迹的显示。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [
+    {
+      "key": "newton",
+      "reason": "只切换牛顿力学幽灵轨迹的显示。"
+    }
+  ],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "m1": {
+      "label": "粒子 1 静止质量 m₁",
+      "group": "粒子 · PARTICLES",
+      "hint": "质量相差越大，相对论效应越显著",
+      "reset": true,
+      "log": false
+    },
+    "m2": {
+      "label": "粒子 2 静止质量 m₂",
+      "group": "",
+      "hint": "",
+      "reset": true,
+      "log": false
+    },
+    "beta1": {
+      "label": "粒子 1 速度 β₁",
+      "group": "初始条件 · INITIAL",
+      "hint": "对数滑块：便于精确调到低速极限",
+      "reset": true,
+      "log": true
+    },
+    "beta2": {
+      "label": "粒子 2 速度 β₂",
+      "group": "",
+      "hint": "",
+      "reset": true,
+      "log": true
+    },
+    "ang1": {
+      "label": "粒子 1 入射偏角 θ₁",
+      "group": "",
+      "hint": "相对腔轴的偏角（保证束流不撞到玻璃壁）",
+      "reset": true,
+      "log": false
+    },
+    "ang2": {
+      "label": "粒子 2 入射偏角 θ₂",
+      "group": "",
+      "hint": "",
+      "reset": true,
+      "log": false
+    },
+    "bRatio": {
+      "label": "瞄准距离 b/R",
+      "group": "碰撞 · COLLISION",
+      "hint": "b ≥ R 时两粒子不碰撞",
+      "reset": true,
+      "log": false
+    },
+    "R": {
+      "label": "相互作用半径 R",
+      "group": "",
+      "hint": "硬球模型中两粒子半径之和",
+      "reset": true,
+      "log": false
+    },
+    "type": {
+      "label": "碰撞类型",
+      "group": "",
+      "hint": "",
+      "reset": true,
+      "log": false
+    },
+    "autoRepeat": {
+      "label": "自动重复发射",
+      "group": "",
+      "hint": "两粒子飞出腔体后自动重新发射",
+      "reset": false,
+      "log": false
+    }
+  }
+}

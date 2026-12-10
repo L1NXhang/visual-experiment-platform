@@ -1,0 +1,78 @@
+{
+  "experimentId": "chemistry.macro.01-air-oxygen-content",
+  "title": "测定空气中氧气的含量",
+  "basicParameterFields": ["redPMass", "beakerWaterVolume", "reagent", "seal"],
+  "preferredMeasurements": ["measuredOxygenPercent", "measuredWaterML", "pressureKPa", "temperatureC", "oxygenRemainingPercent"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["reset", "step", "experiment_action"],
+  "parameters": {
+    "redPMass": {
+      "type": "number", "unit": "g", "min": 0.02, "max": 0.2, "step": 0.01, "default": 0.16,
+      "label": "红磷用量", "description": "参与燃烧的药品质量；装样后锁定，修改需重置。"
+    },
+    "beakerWaterVolume": {
+      "type": "number", "unit": "mL", "min": 60, "max": 400, "step": 10, "default": 230,
+      "label": "烧杯水量", "description": "决定可补入集气瓶的水量和导管液封；开始进水后锁定。"
+    },
+    "reagent": {
+      "type": "string", "unit": "dimensionless", "enum": ["red", "char", "sulfur"], "default": "red",
+      "label": "燃烧试剂", "enumLabels": {"red": "红磷", "char": "木炭", "sulfur": "硫粉"},
+      "description": "红磷生成固体；木炭/硫生成气态产物，可用于观察为什么不能替代红磷。装样后锁定。"
+    },
+    "seal": {
+      "type": "string", "unit": "dimensionless", "enum": ["good", "leak"], "default": "good",
+      "label": "装置气密性", "enumLabels": {"good": "良好", "leak": "漏气"},
+      "description": "漏气时冷却和补水阶段会发生气体交换，影响进入水量。"
+    }
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "重置实验", "argsSchema": {}},
+    "advanceTime": {"actionType": "step", "label": "推进 1 秒仿真", "argsSchema": {}},
+    "loadReagent": {"actionType": "experiment_action", "label": "装入燃烧试剂", "argsSchema": {}},
+    "closeClamp": {"actionType": "experiment_action", "label": "夹紧弹簧夹", "argsSchema": {}},
+    "lightLamp": {"actionType": "experiment_action", "label": "点燃酒精灯", "argsSchema": {}},
+    "igniteReagent": {"actionType": "experiment_action", "label": "点燃燃烧匙内试剂", "argsSchema": {}},
+    "insertSpoon": {"actionType": "experiment_action", "label": "伸入集气瓶并塞紧", "argsSchema": {}},
+    "openClamp": {"actionType": "experiment_action", "label": "打开弹簧夹", "argsSchema": {}}
+  },
+  "measurements": {
+    "pressureKPa": {"unit": "kPa", "nullable": false, "valueType": "number", "label": "瓶内压强"},
+    "temperatureC": {"unit": "degC", "nullable": false, "valueType": "number", "label": "瓶内温度"},
+    "enteredWaterML": {"unit": "mL", "nullable": false, "valueType": "number", "label": "当前进水量"},
+    "oxygenVolumePercent": {"unit": "%", "nullable": false, "valueType": "number", "label": "当前进水体积分数"},
+    "measuredWaterML": {
+      "unit": "mL", "nullable": true, "valueType": "number", "label": "稳定读数进水量",
+      "nullReasonCodes": ["WATER_READING_NOT_READY"], "description": "未形成稳定液面读数时为空，不用 0 冒充测量结果。"
+    },
+    "measuredOxygenPercent": {
+      "unit": "%", "nullable": true, "valueType": "number", "label": "测得氧气体积分数",
+      "nullReasonCodes": ["WATER_READING_NOT_READY"], "description": "由稳定进水读数除以初始空气体积得到。"
+    },
+    "oxygenRemainingPercent": {"unit": "%", "nullable": false, "valueType": "number", "label": "剩余氧气比例"},
+    "initialAirVolumeML": {"unit": "mL", "nullable": false, "valueType": "number", "label": "初始瓶内空气体积"},
+    "theoreticalOxygenVolumeML": {"unit": "mL", "nullable": false, "valueType": "number", "label": "理论氧气体积", "description": "0.21×初始空气体积，仅作理论对照。"},
+    "burnPercent": {"unit": "%", "nullable": false, "valueType": "number", "label": "药品消耗比例"},
+    "elapsedSeconds": {"unit": "s", "nullable": false, "valueType": "number", "label": "模型累计时间"},
+    "procedureStep": {"unit": "step", "nullable": false, "valueType": "integer", "label": "引导步骤索引"}
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "closed_jar_combustion_gas_water_v1",
+    "immediate": true,
+    "requiredActions": ["configure", "loadReagent", "closeClamp", "lightLamp", "igniteReagent", "insertSpoon", "openClamp", "advanceTime", "run", "getMeasurements"]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端燃烧—气体—补水模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "当前读数随仿真状态变化；advanceTime 每次固定推进 1 秒，动画补间与模型共用页面步进。"
+  },
+  "modelBoundary": {
+    "summary": "集气瓶内燃烧、氧气消耗、气体热膨胀/逸出、冷却、漏气与排水的理想化定量模型。",
+    "assumptions": ["初始氧气体积分数 21%，室温 20 ℃，大气压 101.325 kPa，气体按理想气体处理。", "红磷、木炭、硫使用各自既定的反应与产气系数；冷却和补水采用页面固定时间常数。", "未冷却开夹、燃烧时未夹弹簧夹、伸入过慢和漏气等操作会影响模型结果。"],
+    "notSupported": ["任意药品或题目给定的新型燃烧/催化路线", "自定义集气瓶容积、导管几何、传感器精度或真实气体非理想修正", "真实明火操作与真实实验安全判定；危险操作仅允许在仿真中观察", "任意 DOM 点击、JavaScript 或自定义推进时长"]
+  }
+}

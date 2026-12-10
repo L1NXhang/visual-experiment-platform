@@ -1,0 +1,185 @@
+{
+  "experimentId": "physics.student-36-two-force-balance",
+  "title": "探究二力平衡的条件",
+  "basicParameterFields": [
+    "mode",
+    "nL",
+    "nR",
+    "theta",
+    "cut",
+    "held"
+  ],
+  "preferredMeasurements": [
+    "forceLeft",
+    "forceRight",
+    "netForce",
+    "acceleration",
+    "theta"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "mode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "basic",
+        "free"
+      ],
+      "default": "basic",
+      "label": "实验模式"
+    },
+    "nL": {
+      "type": "integer",
+      "unit": "weights",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 2,
+      "label": "左侧钩码数"
+    },
+    "nR": {
+      "type": "integer",
+      "unit": "weights",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 2,
+      "label": "右侧钩码数"
+    },
+    "theta": {
+      "type": "number",
+      "unit": "degree",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 0,
+      "label": "卡片扭转角"
+    },
+    "cut": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "卡片已剪开"
+    },
+    "held": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": true,
+      "label": "卡片被扶住"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "扶住并复位卡片",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "释放卡片",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "释放后推进 0.05 s",
+      "argsSchema": {}
+    },
+    "release": {
+      "actionType": "experiment_action",
+      "label": "释放卡片",
+      "argsSchema": {}
+    },
+    "record": {
+      "actionType": "experiment_action",
+      "label": "记录当前条件",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "forceLeft": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "nL*0.05*9.8"
+    },
+    "forceRight": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "nR*0.05*9.8"
+    },
+    "netForce": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "Fleft_minus_Fright"
+    },
+    "acceleration": {
+      "unit": "m/s^2",
+      "nullable": false,
+      "valueType": "number",
+      "description": "two_mass_card_model"
+    },
+    "theta": {
+      "unit": "degree",
+      "nullable": false,
+      "valueType": "number",
+      "description": "card_angle"
+    },
+    "position": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "card_horizontal_displacement"
+    },
+    "balanced": {
+      "unit": "flag",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "same_body_equal_opposite_collinear_at_rest（0/1 数值编码，布尔原值见 result.state）"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "two_force_card",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "两侧各 50 g 钩码通过定滑轮拉 2 g 卡片，可改变等大、共线、同体条件。",
+    "assumptions": [
+      "滑轮光滑、绳不可伸长；卡片重力忽略",
+      "剪开后两半分别运动"
+    ],
+    "notSupported": [
+      "任意角度的两个独立力或多个力",
+      "卡片质量的完整三维转动"
+    ]
+  }
+}

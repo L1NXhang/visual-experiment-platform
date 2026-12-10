@@ -1,0 +1,49 @@
+{
+  "experimentId": "physics.student-30-liquid-pressure",
+  "title": "探究液体内部的压强",
+  "basicParameterFields": ["depth", "orientation", "liquid", "leak", "initialLevelDifference", "speed"],
+  "preferredMeasurements": ["depth", "liquidDensity", "gaugePressure", "equilibriumHeightDifference", "currentHeightDifference", "stable"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "parameters": {
+    "depth": {"type": "number", "unit": "m", "min": -0.06, "max": 0.16, "step": 0.005, "default": 0.1, "aliases": ["h"], "label": "橡皮膜相对液面的深度", "description": "正值为液面以下，负值为空气中；协议统一使用 m，页面 cm 由适配层换算。"},
+    "orientation": {"type": "integer", "unit": "degree", "enum": [0, 90, 180], "min": 0, "max": 180, "step": 90, "default": 180, "aliases": ["phi"], "label": "橡皮膜方向", "enumLabels": {"0": "朝上", "90": "朝侧面", "180": "朝下"}},
+    "liquid": {"type": "string", "unit": "dimensionless", "enum": ["water", "alcohol", "cuso4"], "default": "water", "label": "杯中液体", "enumLabels": {"water": "水 1000 kg/m³", "alcohol": "酒精 800 kg/m³", "cuso4": "硫酸铜溶液 1200 kg/m³"}},
+    "leak": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "装置漏气", "description": "漏气时平衡高度差为理想值的 10%，阻尼也改变。"},
+    "initialLevelDifference": {"type": "number", "unit": "m", "enum": [0, 0.02], "min": 0, "max": 0.02, "step": 0.02, "default": 0, "label": "初始 U 形管液面高度差", "description": "0 为相平，0.02 为页面预设的 2 cm 初始偏差。"},
+    "speed": {"type": "number", "unit": "x", "enum": [0.5, 1, 2], "min": 0.5, "max": 2, "step": 0.5, "default": 1, "label": "引导演示速度"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "重置装置、引导和记录", "argsSchema": {}},
+    "pause": {"actionType": "pause", "label": "暂停引导演示", "argsSchema": {}},
+    "resume": {"actionType": "resume", "label": "继续引导演示", "argsSchema": {}},
+    "step": {"actionType": "step", "label": "跳到下一探究环节", "argsSchema": {}},
+    "settle": {"actionType": "experiment_action", "label": "按当前参数推进压强计至稳定", "argsSchema": {}},
+    "record": {"actionType": "experiment_action", "label": "等待稳定并记录当前压强数据", "argsSchema": {}},
+    "clear_records": {"actionType": "experiment_action", "label": "清空记录", "argsSchema": {}},
+    "fix_apparatus": {"actionType": "experiment_action", "label": "重新安装软管以消除漏气和初始高度差", "argsSchema": {}},
+    "press_membrane": {"actionType": "experiment_action", "label": "在空气中按压橡皮膜检查气密性（+300 Pa）", "argsSchema": {}},
+    "release_membrane": {"actionType": "experiment_action", "label": "释放橡皮膜", "argsSchema": {}}
+  },
+  "measurements": {
+    "depth": {"unit": "m", "nullable": false, "valueType": "number"},
+    "liquidDensity": {"unit": "kg/m^3", "nullable": false, "valueType": "number"},
+    "gaugePressure": {"unit": "Pa", "nullable": false, "valueType": "number", "description": "ρgh，h≤0 时为 0；不含按压检查的外加 300 Pa。"},
+    "membranePressure": {"unit": "Pa", "nullable": false, "valueType": "number"},
+    "equilibriumHeightDifference": {"unit": "m", "nullable": false, "valueType": "number"},
+    "currentHeightDifference": {"unit": "m", "nullable": false, "valueType": "number", "description": "当前 |dyn.dh + initialLevelDifference|。"},
+    "stable": {"unit": "boolean", "nullable": false, "valueType": "integer"},
+    "submerged": {"unit": "boolean", "nullable": false, "valueType": "integer"},
+    "recordCount": {"unit": "count", "nullable": false, "valueType": "integer"},
+    "guideTime": {"unit": "s", "nullable": false, "valueType": "number"}
+  },
+  "run": {"kind": "deterministic_simulation", "model": "liquid_pressure_manometer_dynamics", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端液体压强与 U 形管动力学", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {
+    "summary": "液体表压按 ρgh 计算，方向不影响理想压强；U 形管高度差由二阶阻尼响应趋近平衡，漏气将传递压强缩小到 10%。",
+    "assumptions": ["g=9.8 N/kg，U 形管红墨水密度近似 1000 kg/m³", "液面固定、探头不触底触壁，方向仅改变橡皮膜朝向", "记录读数含页面确定性的 ±0.05 cm 估读扰动"],
+    "notSupported": ["任意液体密度、大气压绝对测量或探头几何细节", "液体可压缩性、容器形状影响和真实膜片弹性", "超过 9 组记录或液体从压强计溢出的过程"]
+  }
+}

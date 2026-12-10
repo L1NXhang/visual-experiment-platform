@@ -1,0 +1,242 @@
+{
+  "experimentId": "physics.student-41-archimedes-principle",
+  "title": "验证阿基米德原理",
+  "basicParameterFields": [
+    "loweringDistance",
+    "obj",
+    "liquid",
+    "notFull",
+    "wet",
+    "residue",
+    "speed"
+  ],
+  "preferredMeasurements": [
+    "objectGravity",
+    "measuredObjectGravity",
+    "bucketGravity",
+    "forceA",
+    "forceB"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "loweringDistance": {
+      "type": "number",
+      "unit": "m",
+      "min": 0,
+      "max": 0.12,
+      "step": 0.005,
+      "default": 0,
+      "label": "物体下放距离（相对初始位置）"
+    },
+    "obj": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "al",
+        "stone",
+        "fe"
+      ],
+      "default": "al",
+      "label": "物体"
+    },
+    "liquid": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "water",
+        "alcohol",
+        "brine"
+      ],
+      "default": "water",
+      "label": "液体"
+    },
+    "notFull": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "溢水杯未装满"
+    },
+    "wet": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "物体沾水使物重偏大"
+    },
+    "residue": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "小桶残留水使空桶重偏大"
+    },
+    "speed": {
+      "type": "number",
+      "unit": "x",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5,
+      "default": 1,
+      "label": "探究动画速度",
+      "enum": [
+        0.5,
+        1,
+        2
+      ]
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停探究",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续探究",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "下一探究步骤",
+      "argsSchema": {}
+    },
+    "record": {
+      "actionType": "experiment_action",
+      "label": "记录当前数据",
+      "argsSchema": {}
+    },
+    "refill": {
+      "actionType": "experiment_action",
+      "label": "倒空小桶并重新加满溢水杯",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "objectGravity": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "rho_object_V_g"
+    },
+    "measuredObjectGravity": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "G_plus_water_error"
+    },
+    "bucketGravity": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "0.40N_plus_residue_error"
+    },
+    "forceA": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "Gtrue_minus_buoyancy"
+    },
+    "forceB": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "bucket_plus_displaced_water"
+    },
+    "buoyancy": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "Gmeasured_minus_FA"
+    },
+    "displacedWaterGravity": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "FB_minus_bucket_weight"
+    },
+    "theoreticalBuoyancy": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "rho_liquid_g_V"
+    },
+    "displacedVolume": {
+      "unit": "m^3",
+      "nullable": false,
+      "valueType": "number",
+      "description": "solved_immersed_volume"
+    },
+    "immersionDepth": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "level_minus_object_bottom"
+    },
+    "overflowVolume": {
+      "unit": "m^3",
+      "nullable": false,
+      "valueType": "number",
+      "description": "collected_overflow_volume"
+    },
+    "cupShortfall": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "spout_minus_current_level"
+    },
+    "pressureUp": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "liquid_pressure_on_lower_surface"
+    },
+    "pressureDown": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "liquid_pressure_on_upper_surface"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "archimedes_overflow",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "求解溢水杯液面、浸入体积和溢出水量，同时给出称重法浮力、溢水法 G排及上下表面压力差。",
+    "assumptions": [
+      "g=9.8；物体截面积固定 20 cm²，高度和总体积由物体决定",
+      "未装满、物体沾水、桶内残留水均作为明确故障条件，不静默修正"
+    ],
+    "notSupported": [
+      "任意物体形状/密度或溢水杯尺寸",
+      "物体碰底、杯壁吸附和溅水"
+    ]
+  }
+}

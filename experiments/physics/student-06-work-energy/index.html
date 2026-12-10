@@ -1682,6 +1682,54 @@ requestAnimationFrame(frame);
 
 // 调试入口：在控制台可通过 __lab.sim、__lab.runs、__lab.camera 查看状态
 window.__lab = { sim, runs, meas, show, rig, tape, camera, controls, renderer, scene, THREE };
+
+// Agent 正式适配 API：仅暴露白名单语义操作；质量使用 kg、长度使用 m。
+
+function readVepState(){
+  const r=curRun(),q=r.res||{};
+  return {
+    stage:r.stage,bands:r.bands,x0:r.x0,k:r.k,mPrime:r.mPrime,s:r.s,cartMass:r.m,
+    theta:r.theta,mu:r.mu,fric:r.fric,n:r.n,readMode:meas.read,ideal:meas.ideal,seed:r.seed,speed:sim.speed,
+    phase:sim.phase,playing:sim.playing,t:sim.t,totalTime:r.T,position:xAtRun(r,sim.t),velocity:vAtRun(r,sim.t),
+    work:q.W??null,trueWork:q.wTrue??null,speedAfter:q.v??null,speedSquared:q.v2??null,
+    kineticEnergy:q.ek??null,workEnergyDeviation:q.dev??null,accelerationByFit:q.aFit??null,
+    accelerationByDifference:q.aDiff??null,countingPoints:r.cps.length,segments:r.xs.length,
+    readings:[...r.xs],notes:[...r.notes],balance:balanceJudge(r)
+  };
+}
+function syncVepControls(){
+  const r=curRun();
+  const values={ 'p-bands':r.bands,'p-x0':r.x0*100,'p-k':r.k,'p-mp':Math.round(r.mPrime*1000),'p-s':r.s*100,'p-m':Math.round(r.m*1000),'p-theta':r.theta,'p-mu':r.mu,'p-fric':r.fric,'p-n':String(r.n),'p-read':meas.read,'p-ideal':meas.ideal,'speed':sim.speed };
+  for(const [id,v] of Object.entries(values)){ const el=$(id); if(!el) continue; if(el.type==='checkbox') el.checked=!!v; else el.value=String(v); }
+  document.querySelectorAll('#stages button').forEach(b=>b.classList.toggle('active',b.dataset.stage===r.stage));
+  syncUI(); updatePlayBtn();
+}
+window.__vepWorkEnergy={
+  getState:readVepState,
+  setParams(p){
+    const r=curRun();
+    Object.assign(r,{stage:p.stage,bands:p.bands,x0:p.x0,k:p.k,mPrime:p.mPrime,s:p.s,m:p.cartMass,theta:p.theta,mu:p.mu,fric:p.fric,n:p.n,seed:p.seed});
+    meas.read=p.readMode; meas.ideal=p.ideal; sim.speed=p.speed; r.done=false; tape.sel=0;
+    computeRun(r); syncRigParams(); resetSim(); renderRuns(); syncVepControls(); sim.dirty=true;
+    return readVepState();
+  },
+  reset(){ resetSim(); tape.sel=0; syncVepControls(); return readVepState(); },
+  pause(){ if(sim.playing) togglePlay(); return readVepState(); },
+  resume(){ if(!sim.playing) togglePlay(); return readVepState(); },
+  step(){
+    const r=curRun(); if(sim.phase==='done') resetSim();
+    const Tc=r.n*T_DOT; let target=T_REL;
+    if(sim.t>=T_REL-1e-9) target=Math.min(T_REL+(Math.floor((sim.t-T_REL)/Tc+1e-9)+1)*Tc,r.T);
+    sim.playing=true; tick(Math.max(0,target-sim.t)/sim.speed); updatePlayBtn();
+    return readVepState();
+  },
+  measureNext(){ setView('tape'); stepMeasure(); return readVepState(); },
+  autoBalance(){ const r=curRun(); r.theta=Math.round(balanceAngle(r)*10)/10; refresh(); syncVepControls(); return readVepState(); }
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error);
+  window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

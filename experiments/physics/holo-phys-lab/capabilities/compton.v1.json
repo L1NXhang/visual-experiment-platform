@@ -1,0 +1,428 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "compton",
+  "title": "康普顿效应",
+  "station": {
+    "no": 40,
+    "id": "compton",
+    "name": "康普顿效应",
+    "en": "COMPTON SCATTERING",
+    "tagline": "光子也有动量：λ′ = λ + λ_C(1 − cosθ)",
+    "category": "atomic"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "lam",
+    "theta",
+    "I0",
+    "source",
+    "det"
+  ],
+  "preferredMeasurements": [
+    "theta",
+    "lambda_scattered",
+    "E_scattered",
+    "T_electron",
+    "p_electron",
+    "phi"
+  ],
+  "parameters": {
+    "lam": {
+      "type": "number",
+      "unit": "pm",
+      "min": 10,
+      "max": 100,
+      "step": 0.5,
+      "default": 71,
+      "label": "入射 X 射线波长 λ",
+      "description": "光源 · SOURCE；钼 Kα 71 pm；银 Kα 56 pm 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "lam"
+    },
+    "theta": {
+      "type": "number",
+      "unit": "°",
+      "min": 0,
+      "max": 180,
+      "step": 0.5,
+      "default": 90,
+      "label": "散射角 θ",
+      "description": "探测 · DETECTOR；也可直接拖拽探测器 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "theta"
+    },
+    "I0": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.2,
+      "max": 5,
+      "step": 0.1,
+      "default": 1,
+      "label": "入射光子强度",
+      "description": "光源 · SOURCE；影响计数率与能谱峰值 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "I0"
+    },
+    "source": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "mo",
+        "ag",
+        "cu"
+      ],
+      "default": "mo",
+      "enumLabels": {
+        "mo": "钼 Kα（71 pm，17.5 keV）",
+        "ag": "银 Kα（56 pm，22.1 keV）",
+        "cu": "铜 Kα（154 pm，8.0 keV）"
+      },
+      "optionValues": {
+        "mo": "mo",
+        "ag": "ag",
+        "cu": "cu"
+      },
+      "sourceType": "string",
+      "label": "X 射线管靶材",
+      "description": "光源 · SOURCE；切换后波长随之改变 使用枚举中的显式选项 ID；适配器映射到源码原始字符串。",
+      "sourceKey": "source"
+    },
+    "det": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "semi",
+        "scint"
+      ],
+      "default": "semi",
+      "enumLabels": {
+        "semi": "半导体探测器（分辨率高）",
+        "scint": "闪烁计数器（分辨率低）"
+      },
+      "optionValues": {
+        "semi": "semi",
+        "scint": "scint"
+      },
+      "sourceType": "string",
+      "label": "探测器",
+      "description": "探测 · DETECTOR；分辨率决定能谱峰宽 使用枚举中的显式选项 ID；适配器映射到源码原始字符串。",
+      "sourceKey": "det"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.1,
+      "default": 1,
+      "label": "时间流速",
+      "description": "探测 · DETECTOR；放慢后可以看清电子反冲 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    }
+  },
+  "presets": [
+    {
+      "id": "mo",
+      "name": "钼 Kα，θ = 90°",
+      "description": "λ = 71 pm：散射波长 73.4 pm，波长移动恰好等于电子的康普顿波长 2.43 pm。"
+    },
+    {
+      "id": "ag",
+      "name": "银 Kα（56 pm）",
+      "description": "入射波长更短、能量更高：反冲电子动能更大。"
+    },
+    {
+      "id": "cu",
+      "name": "铜 Kα（154 pm）",
+      "description": "入射能量较低（8 keV）：反冲电子动能很小。"
+    },
+    {
+      "id": "small",
+      "name": "小角度（30°）",
+      "description": "θ = 30°：波长移动只有 0.33 pm，散射光强较大。"
+    },
+    {
+      "id": "back",
+      "name": "大角度（150°）",
+      "description": "θ = 150°：波长移动 4.54 pm，接近最大值 4.85 pm。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "mo",
+            "ag",
+            "cu",
+            "small",
+            "back"
+          ]
+        }
+      }
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录当前测量",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "把散射角、波长移动与电子动能记入测量表"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "theta": {
+      "unit": "°",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "theta",
+      "description": "exp.series().theta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "lambda_scattered": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "lambda_scattered",
+      "description": "exp.series().lambda_scattered 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "E_scattered": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "E_scattered",
+      "description": "exp.series().E_scattered 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "T_electron": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "T_electron",
+      "description": "exp.series().T_electron 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "p_electron": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "p_electron",
+      "description": "exp.series().p_electron 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "phi": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "phi",
+      "description": "exp.series().phi 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "intensity": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "intensity",
+      "description": "exp.series().intensity 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "lambda_incident": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "lambda_incident",
+      "description": "exp.series().lambda_incident 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_compton_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "光子也有动量：λ′ = λ + λ_C(1 − cosθ)。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "lam": {
+      "label": "入射 X 射线波长 λ",
+      "group": "光源 · SOURCE",
+      "hint": "钼 Kα 71 pm；银 Kα 56 pm",
+      "reset": false,
+      "log": false
+    },
+    "theta": {
+      "label": "散射角 θ",
+      "group": "探测 · DETECTOR",
+      "hint": "也可直接拖拽探测器",
+      "reset": false,
+      "log": false
+    },
+    "I0": {
+      "label": "入射光子强度",
+      "group": "光源 · SOURCE",
+      "hint": "影响计数率与能谱峰值",
+      "reset": false,
+      "log": false
+    },
+    "source": {
+      "label": "X 射线管靶材",
+      "group": "光源 · SOURCE",
+      "hint": "切换后波长随之改变",
+      "reset": false,
+      "log": false
+    },
+    "det": {
+      "label": "探测器",
+      "group": "探测 · DETECTOR",
+      "hint": "分辨率决定能谱峰宽",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "探测 · DETECTOR",
+      "hint": "放慢后可以看清电子反冲",
+      "reset": false,
+      "log": false
+    }
+  }
+}

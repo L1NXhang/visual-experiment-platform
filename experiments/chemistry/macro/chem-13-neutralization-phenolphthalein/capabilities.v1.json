@@ -1,0 +1,89 @@
+{
+  "experimentId": "chemistry.macro.13-neutralization-phenolphthalein",
+  "title": "中和反应（酚酞 / 石蕊）",
+  "basicParameterFields": ["naohC", "naohV", "hclC", "indicator", "rate", "ambient"],
+  "preferredMeasurements": ["pH", "temperatureC", "temperatureRiseC", "hclVolumeML", "phPaperValue", "theoreticalEquivalenceVolumeML"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["reset", "step", "experiment_action"],
+  "parameters": {
+    "naohC": {
+      "type": "number", "unit": "mol/L", "min": 0.2, "max": 1, "step": 0.1, "default": 0.5,
+      "label": "NaOH 浓度", "description": "改变 NaOH 物质的量、理论盐酸用量和反应放热；仅允许页面既有范围。"
+    },
+    "naohV": {
+      "type": "number", "unit": "mL", "min": 10, "max": 20, "step": 1, "default": 10,
+      "label": "NaOH 体积", "description": "倾倒动作的目标体积；配置会重置尚未完成的滴定状态。"
+    },
+    "hclC": {
+      "type": "number", "unit": "mol/L", "min": 0.2, "max": 1.5, "step": 0.1, "default": 1,
+      "label": "盐酸浓度", "description": "决定每滴 0.05 mL 盐酸提供的 HCl 物质的量。"
+    },
+    "rate": {
+      "type": "number", "unit": "drop/s", "min": 0.5, "max": 8, "step": 0.5, "default": 4,
+      "label": "滴加速度", "description": "只控制自动滴定动画与散热时长；逐滴加酸动作每次固定加入一滴。"
+    },
+    "ambient": {
+      "type": "number", "unit": "degC", "min": 15, "max": 35, "step": 1, "default": 25,
+      "label": "室温", "description": "决定初始液温、新加入液体温度和牛顿冷却平衡温度。"
+    },
+    "indicator": {
+      "type": "string", "unit": "dimensionless", "enum": ["phenol", "litmus"], "default": "phenol",
+      "label": "指示剂", "enumLabels": {"phenol": "酚酞", "litmus": "紫色石蕊"},
+      "description": "决定颜色模型与自动滴定终点：酚酞 pH≤8.2，石蕊 pH≤7.4。"
+    }
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "重置实验", "argsSchema": {}},
+    "advanceTime": {"actionType": "step", "label": "推进 2 秒仿真", "argsSchema": {}},
+    "pourNaoh": {"actionType": "experiment_action", "label": "倒入设定体积 NaOH", "argsSchema": {}},
+    "addIndicatorDrop": {"actionType": "experiment_action", "label": "滴加 1 滴指示剂", "argsSchema": {}},
+    "insertThermometer": {"actionType": "experiment_action", "label": "插入温度计", "argsSchema": {}},
+    "addAcidDrop": {"actionType": "experiment_action", "label": "滴加 1 滴盐酸", "argsSchema": {}},
+    "titrateToEndpoint": {"actionType": "experiment_action", "label": "自动滴定至终点", "argsSchema": {}},
+    "testWithPhPaper": {"actionType": "experiment_action", "label": "用 pH 试纸测试", "argsSchema": {}},
+    "testWithLitmus": {"actionType": "experiment_action", "label": "用石蕊试纸测试", "argsSchema": {}}
+  },
+  "measurements": {
+    "pH": {"unit": "pH", "nullable": true, "valueType": "number", "label": "溶液 pH", "nullReasonCodes": ["SOLUTION_VOLUME_BELOW_ONE_DROP"], "description": "由净酸/净碱浓度和水的离子积精确求解；不足一滴溶液时不返回默认 pH=7。"},
+    "temperatureC": {"unit": "degC", "nullable": true, "valueType": "number", "label": "溶液温度", "nullReasonCodes": ["NO_SOLUTION_IN_BEAKER"], "description": "不足一滴溶液时不把室温背景值冒充液温。"},
+    "temperatureRiseC": {"unit": "K", "nullable": true, "valueType": "number", "label": "相对反应前温升", "nullReasonCodes": ["NO_SOLUTION_IN_BEAKER"]},
+    "thermometerTemperatureC": {
+      "unit": "degC", "nullable": true, "valueType": "number", "label": "温度计读数",
+      "nullReasonCodes": ["THERMOMETER_NOT_INSERTED", "THERMOMETER_NOT_IMMERSED"], "description": "未插入或未浸没时不把室温冒充液温。"
+    },
+    "naohVolumeML": {"unit": "mL", "nullable": false, "valueType": "number", "label": "已加 NaOH 体积"},
+    "hclVolumeML": {"unit": "mL", "nullable": false, "valueType": "number", "label": "已加盐酸体积"},
+    "solutionVolumeML": {"unit": "mL", "nullable": false, "valueType": "number", "label": "溶液总体积"},
+    "acidDrops": {"unit": "drop", "nullable": false, "valueType": "integer", "label": "盐酸滴数"},
+    "indicatorDrops": {"unit": "drop", "nullable": false, "valueType": "integer", "label": "指示剂滴数"},
+    "theoreticalEquivalenceVolumeML": {"unit": "mL", "nullable": false, "valueType": "number", "label": "理论终点盐酸体积", "method": "naohV*naohC/hclC"},
+    "actualEquivalenceVolumeML": {"unit": "mL", "nullable": false, "valueType": "number", "label": "按实际 NaOH 量计算的终点体积"},
+    "reactedHClMMol": {"unit": "mmol", "nullable": false, "valueType": "number", "label": "已反应 HCl"},
+    "reactionHeatKJ": {"unit": "kJ", "nullable": false, "valueType": "number", "label": "累计中和热", "description": "按已反应 HCl 与 57.3 kJ/mol 计算，不含散热修正。"},
+    "phPaperValue": {
+      "unit": "pH", "nullable": true, "valueType": "number", "label": "pH 试纸读数",
+      "nullReasonCodes": ["PH_PAPER_NOT_TESTED"], "description": "仅在完成蘸取与试纸动作后给出，精确到 0.5 pH。"
+    },
+    "procedureStep": {"unit": "step", "nullable": false, "valueType": "integer", "label": "引导步骤索引"}
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "strong_acid_base_titration_heat_v1",
+    "immediate": true,
+    "requiredActions": ["configure", "run", "getMeasurements"]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端酸碱滴定与热学模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "当前读数是运行时刻的状态；可通过 advanceTime 推进固定 2 秒，不接受任意时长脚本。"
+  },
+  "modelBoundary": {
+    "summary": "强酸强碱滴定、酚酞/石蕊变色、pH 试纸半格读数、中和热与牛顿冷却的宏观近似。",
+    "assumptions": ["每滴液体 0.05 mL，密度 1 g/mL，比热 4.18 J/(g·K)，中和热 57.3 kJ/mol。", "pH 由强酸强碱净浓度与水的离子积求解；指示剂颜色为平滑近似。", "自动滴定和仪器动作只驱动本页既有三维演示与模型，不控制真实药品。"],
+    "notSupported": ["弱酸弱碱、多元酸碱、缓冲溶液、活度系数和滴定曲线任意自定义", "任意浓度/体积、任意指示剂或任意实验容器连接", "真实实验温度、传感器或人工读数", "任意 DOM、JavaScript、时长参数或坐标点击脚本"]
+  }
+}

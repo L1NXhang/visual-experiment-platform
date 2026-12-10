@@ -1,0 +1,639 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "grating",
+  "title": "衍射光栅",
+  "station": {
+    "no": 19,
+    "id": "grating",
+    "name": "衍射光栅",
+    "en": "DIFFRACTION GRATING",
+    "tagline": "光栅方程、缺级、色散率与分辨本领",
+    "category": "optics"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "source",
+    "lambda",
+    "slit",
+    "lines",
+    "fill",
+    "N"
+  ],
+  "preferredMeasurements": [
+    "I_eye"
+  ],
+  "parameters": {
+    "source": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "mercury",
+        "sodium",
+        "laser",
+        "white",
+        "unknown"
+      ],
+      "default": "mercury",
+      "enumLabels": {
+        "mercury": "汞灯 Hg",
+        "sodium": "钠灯 Na",
+        "laser": "可调激光",
+        "white": "白炽灯（连续谱）",
+        "unknown": "未知谱线"
+      },
+      "optionValues": {
+        "mercury": "mercury",
+        "sodium": "sodium",
+        "laser": "laser",
+        "white": "white",
+        "unknown": "unknown"
+      },
+      "sourceType": "string",
+      "label": "光源",
+      "description": "光源 · SOURCE；线状光谱灯 / 可调激光 / 连续谱 / 未知谱线 使用枚举中的显式选项 ID；适配器映射到源码原始字符串。",
+      "sourceKey": "source"
+    },
+    "lambda": {
+      "type": "number",
+      "unit": "nm",
+      "min": 400,
+      "max": 700,
+      "step": 1,
+      "default": 532,
+      "label": "激光波长 λ",
+      "description": "光源 · SOURCE；仅在光源为\"可调激光\"时生效 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "lambda"
+    },
+    "slit": {
+      "type": "number",
+      "unit": "mm",
+      "min": 0.01,
+      "max": 0.3,
+      "step": 0.01,
+      "default": 0.05,
+      "label": "狭缝宽度",
+      "description": "光源 · SOURCE；决定谱线像的宽度 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "slit"
+    },
+    "lines": {
+      "type": "number",
+      "unit": "线/mm",
+      "min": 200,
+      "max": 1000,
+      "step": 10,
+      "default": 500,
+      "label": "刻线密度",
+      "description": "光栅 · GRATING；光栅常数 d = 1/刻线密度 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "lines"
+    },
+    "fill": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "0.25",
+        "0.3333333333333333",
+        "0.5",
+        "0.6666666666666666",
+        "0.2"
+      ],
+      "default": "0.3333333333333333",
+      "enumLabels": {
+        "0.25": "1/4（缺 4、8… 级）",
+        "0.3333333333333333": "1/3（缺 3、6… 级）",
+        "0.5": "1/2（缺偶数级）",
+        "0.6666666666666666": "2/3（缺 3、6… 级）",
+        "0.2": "1/5（缺 5、10… 级）"
+      },
+      "optionValues": {
+        "0.25": 0.25,
+        "0.3333333333333333": 0.3333333333333333,
+        "0.5": 0.5,
+        "0.6666666666666666": 0.6666666666666666,
+        "0.2": 0.2
+      },
+      "sourceType": "number",
+      "label": "占空比 a/d",
+      "description": "光栅 · GRATING；a/d 为简单分数时出现缺级 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
+      "sourceKey": "fill"
+    },
+    "N": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 100,
+      "max": 6000,
+      "step": 50,
+      "default": 1500,
+      "label": "被照亮的狭缝数 N",
+      "description": "光栅 · GRATING；分辨本领 R = m·N 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "N"
+    },
+    "thetaI": {
+      "type": "number",
+      "unit": "°",
+      "min": -40,
+      "max": 40,
+      "step": 0.1,
+      "default": 0,
+      "label": "光栅转角（入射角 θ_i）",
+      "description": "光路 · RAY；也可直接拖拽载物台上的光栅片 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "thetaI"
+    },
+    "tele": {
+      "type": "number",
+      "unit": "°",
+      "min": -75,
+      "max": 75,
+      "step": 0.01,
+      "default": 15.85,
+      "label": "望远镜转角 φ",
+      "description": "光路 · RAY；也可直接拖拽望远镜 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "tele"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.1,
+      "max": 4,
+      "step": 0.1,
+      "default": 1,
+      "label": "时间流速",
+      "description": "显示 · VIEW；机械转动的快慢 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    }
+  },
+  "presets": [
+    {
+      "id": "hg",
+      "name": "汞灯 · 测光栅常数",
+      "description": "汞灯 + 500 线/mm 光栅：404.7 / 435.8 / 546.1 / 577.0 / 579.1 nm 五条谱线在第 1、2、3 级依次排开；占空比 a/d = 1/3，所以第 3 级恰好缺级。"
+    },
+    {
+      "id": "na",
+      "name": "钠双线 · 分辨本领",
+      "description": "钠灯 + 1000 条被照亮的狭缝：第 1 级的分辨本领 R = m·N = 1000，恰好能分辨 589.0 与 589.6 nm（Δλ = 0.6 nm）；40× 目镜下双线清晰分开。"
+    },
+    {
+      "id": "laser",
+      "name": "可调激光 · 多级衍射",
+      "description": "532 nm 单色激光 + 300 线/mm 光栅 + 占空比 1/2：第 1、3、5 级明亮，第 2、4 级缺级——偶数级全部落在单缝衍射的零点上。"
+    },
+    {
+      "id": "missing",
+      "name": "缺级观察",
+      "description": "汞灯 + 300 线/mm + 占空比 1/2：望远镜已对准第 2 级（546.1 nm 应在 19.12°），但目镜里一片漆黑——第 2 级是缺级。"
+    },
+    {
+      "id": "oblique",
+      "name": "斜入射",
+      "description": "把光栅转过 15°：光栅方程 d(sinθ_m − sinθ_i) = mλ 仍然成立，各级谱线整体向一侧平移，±m 级不再对称。"
+    },
+    {
+      "id": "white",
+      "name": "连续谱 · 级次重叠",
+      "description": "白炽灯的连续谱被展开成彩色光带：第 2 级的红端与第 3 级的蓝端落在同一角度，不同级次互相重叠。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "hg",
+            "na",
+            "laser",
+            "missing",
+            "oblique",
+            "white"
+          ]
+        }
+      }
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录谱线位置",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "把十字丝附近的谱线波长、级次与游标读数记入测量表"
+    },
+    "do_align": {
+      "actionType": "experiment_action",
+      "label": "望远镜对准亮线",
+      "argsSchema": {},
+      "sourceActionId": "align",
+      "description": "把望远镜转到当前最亮衍射级次的方向"
+    },
+    "do_next": {
+      "actionType": "experiment_action",
+      "label": "跳到下一级",
+      "argsSchema": {},
+      "sourceActionId": "next",
+      "description": "把望远镜转到参考波长相邻的下一个级次"
+    },
+    "do_zero": {
+      "actionType": "experiment_action",
+      "label": "光栅转角归零",
+      "argsSchema": {},
+      "sourceActionId": "zero",
+      "description": "把入射角 θ_i 调回 0°（正入射）"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清除测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "lambda_nm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "lambda_nm",
+      "description": "exp.series().lambda_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "lines_per_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "lines_per_mm",
+      "description": "exp.series().lines_per_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "d_um": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "d_um",
+      "description": "exp.series().d_um 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "a_um": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "a_um",
+      "description": "exp.series().a_um 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "N": {
+      "unit": "dimensionless",
+      "unitStatus": "dimensionless_declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "N",
+      "description": "exp.series().N 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "thetaI_deg": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "thetaI_deg",
+      "description": "exp.series().thetaI_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "phi_deg": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "phi_deg",
+      "description": "exp.series().phi_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "m_max": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "m_max",
+      "description": "exp.series().m_max 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "theta1_deg": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "theta1_deg",
+      "description": "exp.series().theta1_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "dispersion_deg_per_nm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "dispersion_deg_per_nm",
+      "description": "exp.series().dispersion_deg_per_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "R": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "R",
+      "description": "exp.series().R 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "dLambda_nm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "dLambda_nm",
+      "description": "exp.series().dLambda_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "I_eye": {
+      "unit": "I / I₀",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "十字丝光强",
+      "description": "exp.series().I_eye 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_graph_axis"
+    },
+    "records": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "records",
+      "description": "exp.series().records 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_grating_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "光栅方程、缺级、色散率与分辨本领。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "mag：只改变目镜视场与显示倍率。",
+      "source：series 返回非数值 string；不伪造标准数值读数。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [
+    {
+      "key": "mag",
+      "reason": "只改变目镜视场与显示倍率。"
+    }
+  ],
+  "excludedSeries": [
+    {
+      "key": "source",
+      "reason": "series 返回非数值 string；不伪造标准数值读数。"
+    }
+  ],
+  "sourceParamIndex": {
+    "source": {
+      "label": "光源",
+      "group": "光源 · SOURCE",
+      "hint": "线状光谱灯 / 可调激光 / 连续谱 / 未知谱线",
+      "reset": false,
+      "log": false
+    },
+    "lambda": {
+      "label": "激光波长 λ",
+      "group": "光源 · SOURCE",
+      "hint": "仅在光源为\"可调激光\"时生效",
+      "reset": false,
+      "log": false
+    },
+    "slit": {
+      "label": "狭缝宽度",
+      "group": "光源 · SOURCE",
+      "hint": "决定谱线像的宽度",
+      "reset": false,
+      "log": false
+    },
+    "lines": {
+      "label": "刻线密度",
+      "group": "光栅 · GRATING",
+      "hint": "光栅常数 d = 1/刻线密度",
+      "reset": false,
+      "log": false
+    },
+    "fill": {
+      "label": "占空比 a/d",
+      "group": "光栅 · GRATING",
+      "hint": "a/d 为简单分数时出现缺级",
+      "reset": false,
+      "log": false
+    },
+    "N": {
+      "label": "被照亮的狭缝数 N",
+      "group": "光栅 · GRATING",
+      "hint": "分辨本领 R = m·N",
+      "reset": false,
+      "log": false
+    },
+    "thetaI": {
+      "label": "光栅转角（入射角 θ_i）",
+      "group": "光路 · RAY",
+      "hint": "也可直接拖拽载物台上的光栅片",
+      "reset": false,
+      "log": false
+    },
+    "tele": {
+      "label": "望远镜转角 φ",
+      "group": "光路 · RAY",
+      "hint": "也可直接拖拽望远镜",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "显示 · VIEW",
+      "hint": "机械转动的快慢",
+      "reset": false,
+      "log": false
+    }
+  }
+}

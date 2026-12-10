@@ -1524,6 +1524,51 @@ requestAnimationFrame(frame);
 
 // 调试入口：在控制台可通过 __lab.sim、__lab.camera 查看状态
 window.__lab = { sim, show, tape, rig, camera, controls, renderer, scene, THREE };
+
+// Agent 正式适配 API：仅暴露白名单语义操作；质量使用 kg、长度使用 m。
+
+function readVepState() {
+  const q=sim.res||{};
+  return {
+    mode:sim.mode,mass:sim.m,height:sim.H,g:sim.g,dragForce:sim.F,n:sim.n,
+    readMode:sim.read,ideal:sim.ideal,seed:sim.seed,speed:sim.speed,
+    phase:sim.phase,playing:sim.playing,power:sim.power,t:sim.t,totalTime:sim.T,
+    position:hAt(sim.t),velocity:vAt(sim.t),accelerationModel:sim.a>0.05?sim.a:null,
+    fallTime:sim.tRun,accelerationByDifference:q.aDiff??null,accelerationByFit:q.aFit??null,
+    countingPoints:sim.cps.length,segments:sim.xs.length,timeStep:sim.n*T_DOT,
+    readings:[...sim.xs],selectedSegment:tape.sel,notes:[...sim.notes]
+  };
+}
+function syncVepControls() {
+  for(const [id,v] of [['p-m',Math.round(sim.m*1000)],['p-H',sim.H],['p-g',sim.g],['p-F',sim.F],['p-n',String(sim.n)],['p-read',sim.read],['p-ideal',sim.ideal],['speed',sim.speed]]){
+    const el=$(id); if(!el) continue; if(el.type==='checkbox') el.checked=!!v; else el.value=String(v);
+  }
+  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('active',b.dataset.mode===sim.mode));
+  syncUI(); updatePlayBtn();
+}
+window.__vepFreeFall = {
+  getState:readVepState,
+  setParams(p){
+    Object.assign(sim,{mode:p.mode,m:p.mass,H:p.height,g:p.g,F:p.dragForce,n:p.n,read:p.readMode,ideal:p.ideal,seed:p.seed,speed:p.speed});
+    applyParams(); resetSim(); tape.sel=0; syncVepControls(); sim.tableDirty=true;
+    return readVepState();
+  },
+  reset(){ resetSim(); tape.sel=0; syncVepControls(); return readVepState(); },
+  pause(){ if(sim.playing) togglePlay(); return readVepState(); },
+  resume(){ if(!sim.playing) togglePlay(); return readVepState(); },
+  step(){
+    if(sim.phase==='done') resetSim();
+    const Tc=sim.n*T_DOT; let target=T_REL;
+    if(sim.t>=T_REL-1e-9) target=Math.min(T_REL+(Math.floor((sim.t-T_REL)/Tc+1e-9)+1)*Tc,sim.T);
+    sim.playing=true; tick(Math.max(0,target-sim.t)/sim.speed); updatePlayBtn();
+    return readVepState();
+  },
+  measureNext(){ setStage('tape'); stepMeasure(); return readVepState(); }
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error);
+  window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

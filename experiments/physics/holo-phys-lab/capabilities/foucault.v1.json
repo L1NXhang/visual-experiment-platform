@@ -1,0 +1,555 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "foucault",
+  "title": "傅科摆",
+  "station": {
+    "no": 6,
+    "id": "foucault",
+    "name": "傅科摆",
+    "en": "FOUCAULT PENDULUM",
+    "tagline": "科里奥利力与摆动平面的进动",
+    "category": "mechanics"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "lat",
+    "L",
+    "amp",
+    "dir",
+    "ellip",
+    "damp"
+  ],
+  "preferredMeasurements": [
+    "E"
+  ],
+  "parameters": {
+    "lat": {
+      "type": "number",
+      "unit": "°",
+      "min": -90,
+      "max": 90,
+      "step": 0.1,
+      "default": 39.9,
+      "label": "纬度 φ",
+      "description": "地点 · LOCATION；北纬为正；可直接拖拽地球仪 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "lat"
+    },
+    "L": {
+      "type": "number",
+      "unit": "m",
+      "min": 1,
+      "max": 20,
+      "step": 0.1,
+      "default": 10,
+      "label": "摆长 L",
+      "description": "器材 · APPARATUS；场景按比例压缩显示 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "L"
+    },
+    "amp": {
+      "type": "number",
+      "unit": "cm",
+      "min": 2,
+      "max": 30,
+      "step": 0.5,
+      "default": 20,
+      "label": "初始振幅 A₀",
+      "description": "初始条件 · INITIAL；可直接拖拽摆锤 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "amp"
+    },
+    "dir": {
+      "type": "number",
+      "unit": "°",
+      "min": 0,
+      "max": 360,
+      "step": 1,
+      "default": 0,
+      "label": "初始方位角 θ₀",
+      "description": "初始条件 · INITIAL；0 = 正北，90 = 正东 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "dir"
+    },
+    "ellip": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01,
+      "default": 0.12,
+      "label": "初始椭圆度 e",
+      "description": "初始条件 · INITIAL；0 = 直线摆动；越大椭圆越明显 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "ellip"
+    },
+    "k": {
+      "type": "object",
+      "unit": "×",
+      "default": {
+        "value": 600
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 1,
+          "max": 2000
+        }
+      },
+      "valueWrapper": true,
+      "label": "自转加速倍率 k",
+      "description": "显示 · VIEW；只放大科里奥利项；实测进动率 ÷ k = Ω·sinφ 对数/自由数值字段使用 {\"value\": number}；只接受 [1, 2000] 内有限数值，不做 clamp。",
+      "sourceKey": "k",
+      "sourceType": "number",
+      "sourceMin": 1,
+      "sourceMax": 2000,
+      "sourceStep": 1
+    },
+    "damp": {
+      "type": "number",
+      "unit": "1/s",
+      "min": 0,
+      "max": 0.2,
+      "step": 0.005,
+      "default": 0.01,
+      "label": "空气阻尼 γ",
+      "description": "环境 · ENVIRONMENT；0 = 无阻尼（机械能守恒） 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "damp"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.1,
+      "max": 4,
+      "step": 0.1,
+      "default": 1,
+      "label": "时间流速",
+      "description": "显示 · VIEW；模拟时钟倍率（不改变物理结果） 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    }
+  },
+  "presets": [
+    {
+      "id": "beijing",
+      "name": "北京 39.9°N",
+      "description": "中纬度：摆动平面每小时顺时针转过约 9.65°，约 37.3 小时转一圈。"
+    },
+    {
+      "id": "equator",
+      "name": "赤道 0°",
+      "description": "赤道上地球自转轴与地面平行，科里奥利力没有竖直分量：摆动平面不进动。"
+    },
+    {
+      "id": "pole",
+      "name": "北极 90°N",
+      "description": "极点处进动最快：ω_p = Ω，摆动平面每 23.93 小时（一个恒星日）顺时针转一圈。"
+    },
+    {
+      "id": "sydney",
+      "name": "悉尼 33.9°S",
+      "description": "南半球：科里奥利力的竖直分量反向，摆动平面逆时针进动（约 11.0°/h）。"
+    },
+    {
+      "id": "paris",
+      "name": "巴黎长摆 20 m",
+      "description": "仿 1851 年傅科在先贤祠的演示：摆线越长周期越长、空气阻力越小，进动越清晰。"
+    },
+    {
+      "id": "fast",
+      "name": "快速进动 k=2000",
+      "description": "把地球自转加快 2000 倍：几秒钟就能看到玫瑰线花瓣一朵朵展开。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "beijing",
+            "equator",
+            "pole",
+            "sydney",
+            "paris",
+            "fast"
+          ]
+        }
+      }
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录测量点",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "把当前纬度的实测进动率记入\"进动率–纬度\"图"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清除测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    },
+    "do_trail": {
+      "actionType": "experiment_action",
+      "label": "清空轨迹",
+      "argsSchema": {},
+      "sourceActionId": "trail"
+    }
+  },
+  "measurements": {
+    "lat_deg": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "lat_deg",
+      "description": "exp.series().lat_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "L_m": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "L_m",
+      "description": "exp.series().L_m 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "k": {
+      "unit": "×",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "k",
+      "description": "exp.series().k 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "x_m": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "x_m",
+      "description": "exp.series().x_m 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "y_m": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "y_m",
+      "description": "exp.series().y_m 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "vx": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "vx",
+      "description": "exp.series().vx 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "vy": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "vy",
+      "description": "exp.series().vy 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "psi_deg": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "psi_deg",
+      "description": "exp.series().psi_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "amp_m": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "amp_m",
+      "description": "exp.series().amp_m 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "rate_deg_h": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "rate_deg_h",
+      "description": "exp.series().rate_deg_h 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "rate_over_k_deg_h": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "rate_over_k_deg_h",
+      "description": "exp.series().rate_over_k_deg_h 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "period_s": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "period_s",
+      "description": "exp.series().period_s 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "E": {
+      "unit": "J/kg",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "E",
+      "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_graph_axis"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_foucault_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "科里奥利力与摆动平面的进动。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。",
+      "标记 valueWrapper 的参数使用 {\"value\": number}，因为源控件是对数或自由数值，不能伪造线性步长。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "lat": {
+      "label": "纬度 φ",
+      "group": "地点 · LOCATION",
+      "hint": "北纬为正；可直接拖拽地球仪",
+      "reset": false,
+      "log": false
+    },
+    "L": {
+      "label": "摆长 L",
+      "group": "器材 · APPARATUS",
+      "hint": "场景按比例压缩显示",
+      "reset": false,
+      "log": false
+    },
+    "amp": {
+      "label": "初始振幅 A₀",
+      "group": "初始条件 · INITIAL",
+      "hint": "可直接拖拽摆锤",
+      "reset": true,
+      "log": false
+    },
+    "dir": {
+      "label": "初始方位角 θ₀",
+      "group": "初始条件 · INITIAL",
+      "hint": "0 = 正北，90 = 正东",
+      "reset": true,
+      "log": false
+    },
+    "ellip": {
+      "label": "初始椭圆度 e",
+      "group": "初始条件 · INITIAL",
+      "hint": "0 = 直线摆动；越大椭圆越明显",
+      "reset": true,
+      "log": false
+    },
+    "k": {
+      "label": "自转加速倍率 k",
+      "group": "显示 · VIEW",
+      "hint": "只放大科里奥利项；实测进动率 ÷ k = Ω·sinφ",
+      "reset": false,
+      "log": true
+    },
+    "damp": {
+      "label": "空气阻尼 γ",
+      "group": "环境 · ENVIRONMENT",
+      "hint": "0 = 无阻尼（机械能守恒）",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "显示 · VIEW",
+      "hint": "模拟时钟倍率（不改变物理结果）",
+      "reset": false,
+      "log": false
+    }
+  }
+}

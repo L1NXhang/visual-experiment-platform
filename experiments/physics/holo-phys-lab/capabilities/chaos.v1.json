@@ -1,0 +1,531 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "chaos",
+  "title": "混沌双摆",
+  "station": {
+    "no": 1,
+    "id": "chaos",
+    "name": "混沌双摆",
+    "en": "CHAOS · DOUBLE PENDULUM",
+    "tagline": "确定性系统中的不可预测性",
+    "category": "mechanics"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "L1",
+    "L2",
+    "m1",
+    "m2",
+    "g",
+    "damp"
+  ],
+  "preferredMeasurements": [
+    "dTheta"
+  ],
+  "parameters": {
+    "L1": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.15,
+      "max": 0.5,
+      "step": 0.01,
+      "default": 0.32,
+      "label": "上摆杆长 L₁",
+      "description": "器材 · APPARATUS 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "L1"
+    },
+    "L2": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.15,
+      "max": 0.5,
+      "step": 0.01,
+      "default": 0.32,
+      "label": "下摆杆长 L₂",
+      "description": "器材 · APPARATUS 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "L2"
+    },
+    "m1": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.2,
+      "max": 3,
+      "step": 0.05,
+      "default": 1,
+      "label": "上摆球质量 m₁",
+      "description": "器材 · APPARATUS 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "m1"
+    },
+    "m2": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.2,
+      "max": 3,
+      "step": 0.05,
+      "default": 1,
+      "label": "下摆球质量 m₂",
+      "description": "器材 · APPARATUS 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "m2"
+    },
+    "g": {
+      "type": "number",
+      "unit": "m/s²",
+      "min": 0,
+      "max": 20,
+      "step": 0.01,
+      "default": 9.81,
+      "label": "重力加速度 g",
+      "description": "环境 · ENVIRONMENT；0 即失重 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "g"
+    },
+    "damp": {
+      "type": "number",
+      "unit": "1/s",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01,
+      "default": 0,
+      "label": "阻尼系数 b",
+      "description": "环境 · ENVIRONMENT；0 即无阻尼 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "damp"
+    },
+    "th1": {
+      "type": "number",
+      "unit": "°",
+      "min": -180,
+      "max": 180,
+      "step": 0.1,
+      "default": 120,
+      "label": "初始角 θ₁",
+      "description": "初始条件 · INITIAL 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "th1"
+    },
+    "th2": {
+      "type": "number",
+      "unit": "°",
+      "min": -180,
+      "max": 180,
+      "step": 0.1,
+      "default": -10,
+      "label": "初始角 θ₂",
+      "description": "来自 th2 的声明参数；单位与范围按源码原样暴露，不做隐式换算。 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "th2"
+    },
+    "w1": {
+      "type": "number",
+      "unit": "rad/s",
+      "min": -12,
+      "max": 12,
+      "step": 0.1,
+      "default": 0,
+      "label": "初始角速度 ω₁",
+      "description": "来自 w1 的声明参数；单位与范围按源码原样暴露，不做隐式换算。 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "w1"
+    },
+    "w2": {
+      "type": "number",
+      "unit": "rad/s",
+      "min": -12,
+      "max": 12,
+      "step": 0.1,
+      "default": 0,
+      "label": "初始角速度 ω₂",
+      "description": "来自 w2 的声明参数；单位与范围按源码原样暴露，不做隐式换算。 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "w2"
+    },
+    "compare": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": true,
+      "label": "对照双摆 B",
+      "description": "对照实验 · A/B；与 A 初始仅差 δ",
+      "sourceKey": "compare"
+    },
+    "delta": {
+      "type": "object",
+      "unit": "rad",
+      "default": {
+        "value": 0.0001
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 1e-9,
+          "max": 0.1
+        }
+      },
+      "valueWrapper": true,
+      "label": "初始角度差 δ",
+      "description": "B 的 θ₁ 比 A 大 δ 对数/自由数值字段使用 {\"value\": number}；只接受 [1e-9, 0.1] 内有限数值，不做 clamp。",
+      "sourceKey": "delta",
+      "sourceType": "number",
+      "sourceMin": 1e-9,
+      "sourceMax": 0.1,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    }
+  },
+  "presets": [
+    {
+      "id": "chaos",
+      "name": "混沌",
+      "description": "大角度释放：两个初始仅差 10⁻⁴ rad 的双摆，几秒后轨迹完全不同。"
+    },
+    {
+      "id": "periodic",
+      "name": "周期轨道",
+      "description": "θ₁ = 47.68°、θ₂ = 61.96° 静止释放：运动每 3.11 s 精确重复，是混沌海洋中的一座\"孤岛\"。"
+    },
+    {
+      "id": "small",
+      "name": "小角度",
+      "description": "小角度下方程近似线性：两个简正模叠加，运动规则、可预测。"
+    },
+    {
+      "id": "strong",
+      "name": "强混沌",
+      "description": "接近倒立释放：能量高、翻转频繁，混沌特征最明显。"
+    },
+    {
+      "id": "zeroG",
+      "name": "零重力",
+      "description": "g = 0：系统可积（能量与角动量守恒），混沌消失，只剩规则转动。"
+    },
+    {
+      "id": "damped",
+      "name": "有阻尼",
+      "description": "加入阻尼：机械能不断耗散，振幅减小，最终退化为规则的小幅摆动。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "chaos",
+            "periodic",
+            "small",
+            "strong",
+            "zeroG",
+            "damped"
+          ]
+        }
+      }
+    },
+    "do_reverse": {
+      "actionType": "experiment_action",
+      "label": "时间反演（速度反向）",
+      "argsSchema": {},
+      "sourceActionId": "reverse",
+      "description": "把角速度全部取反，看摆是否沿原路返回"
+    },
+    "do_random": {
+      "actionType": "experiment_action",
+      "label": "随机初始状态",
+      "argsSchema": {},
+      "sourceActionId": "random"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空轨迹",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "th1": {
+      "unit": "rad",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "θ₁",
+      "description": "exp.series().th1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_graph_axis"
+    },
+    "th2": {
+      "unit": "rad",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "θ₂",
+      "description": "exp.series().th2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_graph_axis"
+    },
+    "w1": {
+      "unit": "rad/s",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "w1",
+      "description": "exp.series().w1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "w2": {
+      "unit": "rad/s",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "w2",
+      "description": "exp.series().w2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "dTheta": {
+      "unit": "rad",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "A–B",
+      "description": "exp.series().dTheta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_graph_axis"
+    },
+    "E": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "E",
+      "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "T": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "T",
+      "description": "exp.series().T 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "V": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "V",
+      "description": "exp.series().V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_chaos_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "确定性系统中的不可预测性。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。",
+      "标记 valueWrapper 的参数使用 {\"value\": number}，因为源控件是对数或自由数值，不能伪造线性步长。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "L1": {
+      "label": "上摆杆长 L₁",
+      "group": "器材 · APPARATUS",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "L2": {
+      "label": "下摆杆长 L₂",
+      "group": "器材 · APPARATUS",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "m1": {
+      "label": "上摆球质量 m₁",
+      "group": "器材 · APPARATUS",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "m2": {
+      "label": "下摆球质量 m₂",
+      "group": "器材 · APPARATUS",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "g": {
+      "label": "重力加速度 g",
+      "group": "环境 · ENVIRONMENT",
+      "hint": "0 即失重",
+      "reset": false,
+      "log": false
+    },
+    "damp": {
+      "label": "阻尼系数 b",
+      "group": "环境 · ENVIRONMENT",
+      "hint": "0 即无阻尼",
+      "reset": false,
+      "log": false
+    },
+    "th1": {
+      "label": "初始角 θ₁",
+      "group": "初始条件 · INITIAL",
+      "hint": "",
+      "reset": true,
+      "log": false
+    },
+    "th2": {
+      "label": "初始角 θ₂",
+      "group": "",
+      "hint": "",
+      "reset": true,
+      "log": false
+    },
+    "w1": {
+      "label": "初始角速度 ω₁",
+      "group": "",
+      "hint": "",
+      "reset": true,
+      "log": false
+    },
+    "w2": {
+      "label": "初始角速度 ω₂",
+      "group": "",
+      "hint": "",
+      "reset": true,
+      "log": false
+    },
+    "compare": {
+      "label": "对照双摆 B",
+      "group": "对照实验 · A/B",
+      "hint": "与 A 初始仅差 δ",
+      "reset": false,
+      "log": false
+    },
+    "delta": {
+      "label": "初始角度差 δ",
+      "group": "",
+      "hint": "B 的 θ₁ 比 A 大 δ",
+      "reset": true,
+      "log": true
+    }
+  }
+}

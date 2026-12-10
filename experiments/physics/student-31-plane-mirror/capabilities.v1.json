@@ -1,0 +1,61 @@
+{
+  "experimentId": "physics.student-31-plane-mirror",
+  "title": "探究平面镜成像的特点",
+  "basicParameterFields": ["mode", "mirror", "thickness", "tilt", "candleBScale", "environment", "paper", "lit", "objectX", "objectDistance", "candleBX", "candleBDistance", "screen", "flowSpeed"],
+  "preferredMeasurements": ["objectDistance", "candleBDistance", "imageDeviation", "alignmentLevel", "objectImageLineAngle", "imageZ"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["size", "dist", "perp", "rays", "virtual"], "default": "size", "label": "探究环节", "enumLabels": {"size": "比较像与物大小", "dist": "比较物距像距", "perp": "物像连线与镜面垂直", "rays": "光路图", "virtual": "虚像与光屏"}, "description": "切换到 virtual 会放置光屏，切回其他环节会撤去光屏；随后 screen 参数按本次配置显式应用。"},
+    "mirror": {"type": "string", "unit": "dimensionless", "enum": ["tea", "clear", "mirror"], "default": "tea", "label": "镜面类型", "enumLabels": {"tea": "茶色玻璃板", "clear": "透明玻璃板", "mirror": "不透光平面镜"}},
+    "thickness": {"type": "number", "unit": "m", "enum": [0.002, 0.003, 0.005], "min": 0.002, "max": 0.005, "step": 0.001, "default": 0.002, "label": "玻璃板厚度"},
+    "tilt": {"type": "number", "unit": "degree", "min": -10, "max": 10, "step": 0.5, "default": 0, "label": "玻璃板倾角"},
+    "candleBScale": {"type": "number", "unit": "fraction", "enum": [0.8, 1, 1.2], "min": 0.8, "max": 1.2, "step": 0.1, "default": 1, "label": "蜡烛 B 相对 A 的尺寸"},
+    "environment": {"type": "string", "unit": "dimensionless", "enum": ["dark", "normal", "bright"], "default": "dark", "label": "实验环境"},
+    "paper": {"type": "string", "unit": "dimensionless", "enum": ["plain", "grid"], "default": "plain", "label": "记录纸"},
+    "lit": {"type": "boolean", "unit": "dimensionless", "default": true, "label": "点燃蜡烛 A"},
+    "objectX": {"type": "number", "unit": "m", "min": -0.06, "max": 0.06, "step": 0.001, "default": 0.05, "aliases": ["ax"], "label": "蜡烛 A 沿镜面坐标"},
+    "objectDistance": {"type": "number", "unit": "m", "min": 0.04, "max": 0.17, "step": 0.001, "default": 0.09, "aliases": ["u"], "label": "蜡烛 A 的纵向位置（倾角 0 时等于垂直物距）"},
+    "candleBX": {"type": "number", "unit": "m", "min": -0.06, "max": 0.06, "step": 0.001, "default": 0.05, "aliases": ["bx"], "label": "蜡烛 B 沿镜面坐标"},
+    "candleBDistance": {"type": "number", "unit": "m", "min": 0.04, "max": 0.17, "step": 0.001, "default": 0.14, "aliases": ["v"], "label": "蜡烛 B 的纵向位置绝对值（倾角 0 时等于到镜面垂直距离）"},
+    "screen": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "在像的位置放置光屏", "description": "放置光屏时页面会撤走蜡烛 B；撤去后 B 回到原位置。"},
+    "flowSpeed": {"type": "number", "unit": "x", "enum": [0.5, 1, 2], "min": 0.5, "max": 2, "step": 0.5, "default": 1, "label": "自动演示速度"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "重置器材、位置和记录", "argsSchema": {}},
+    "pause": {"actionType": "pause", "label": "暂停自动演示", "argsSchema": {}},
+    "resume": {"actionType": "resume", "label": "继续自动演示", "argsSchema": {}},
+    "step": {"actionType": "step", "label": "推进到当前演示环节末尾", "argsSchema": {}},
+    "snap_b": {"actionType": "experiment_action", "label": "把 B 移到前反射面像的位置", "argsSchema": {}},
+    "mark": {"actionType": "experiment_action", "label": "标记当前 A、B 位置", "argsSchema": {}},
+    "link_records": {"actionType": "experiment_action", "label": "连接已记录的物像点", "argsSchema": {}},
+    "measure_records": {"actionType": "experiment_action", "label": "用刻度尺测量最近一组物距、像距", "argsSchema": {}},
+    "measure_angles": {"actionType": "experiment_action", "label": "用量角器测量最近一组物像连线角度", "argsSchema": {}},
+    "toggle_screen": {"actionType": "experiment_action", "label": "放置或撤去光屏", "argsSchema": {}},
+    "clear_records": {"actionType": "experiment_action", "label": "清空位置记录", "argsSchema": {}}
+  },
+  "measurements": {
+    "objectDistance": {"unit": "m", "nullable": false, "valueType": "number"},
+    "candleBDistance": {"unit": "m", "nullable": false, "valueType": "number"},
+    "imageDeviation": {"unit": "m", "nullable": false, "valueType": "number", "description": "B 底部中心到前表面虚像底部的三维欧氏距离；倾角非零时包含 y 方向偏差。"},
+    "alignmentLevel": {"unit": "level", "nullable": false, "valueType": "integer", "description": "2：偏差≤1.5 mm 且等大；1：偏差≤5 mm 且等大；0：未重合或大小不同。"},
+    "objectImageLineAngle": {"unit": "degree", "nullable": false, "valueType": "number"},
+    "imageX": {"unit": "m", "nullable": false, "valueType": "number"},
+    "imageY": {"unit": "m", "nullable": false, "valueType": "number"},
+    "imageZ": {"unit": "m", "nullable": false, "valueType": "number"},
+    "backImageZ": {"unit": "m", "nullable": false, "valueType": "number"},
+    "recordCount": {"unit": "count", "nullable": false, "valueType": "integer"},
+    "sizeMatches": {"unit": "boolean", "nullable": false, "valueType": "integer"},
+    "screenPresent": {"unit": "boolean", "nullable": false, "valueType": "integer"},
+    "flowProgress": {"unit": "s", "nullable": false, "valueType": "number"}
+  },
+  "run": {"kind": "deterministic_simulation", "model": "plane_mirror_3d_reflection_geometry", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端镜面反射、等效替代与虚拟测量", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {
+    "summary": "以前反射面 z=0（倾角为 0）为基准，物点按平面反射生成虚像；厚玻璃板另算后表面像。B 的位置、大小和倾角共同决定能否重合。",
+    "assumptions": ["A、B 底部在桌面，像点由蜡烛底部中心计算", "可用位置 x∈[-6,6] cm、距离∈[4,17] cm", "物距/像距均为到前反射面的垂直距离"],
+    "notSupported": ["真实玻璃折射率、多次反射和重影亮度的严格光线追踪", "任意镜面曲率、蜡烛形状变化或环境光照测量", "超过 6 组位置记录"]
+  }
+}

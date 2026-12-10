@@ -1,0 +1,619 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "orbit",
+  "title": "引力与轨道",
+  "station": {
+    "no": 2,
+    "id": "orbit",
+    "name": "引力与轨道",
+    "en": "GRAVITY · ORBITS",
+    "tagline": "开普勒定律、引力弹弓与三体混沌",
+    "category": "mechanics"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "starMass",
+    "planetMass",
+    "probeR",
+    "probePos",
+    "probeAng",
+    "kick"
+  ],
+  "preferredMeasurements": [
+    "eps"
+  ],
+  "parameters": {
+    "starMass": {
+      "type": "number",
+      "unit": "M☉",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.01,
+      "default": 1,
+      "label": "中心天体质量 M",
+      "description": "天体 · BODIES；双星/三体场景下为各恒星质量的基准 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "starMass"
+    },
+    "planetMass": {
+      "type": "number",
+      "unit": "M☉",
+      "min": 0,
+      "max": 0.05,
+      "step": 0.0005,
+      "default": 0,
+      "label": "行星质量 m",
+      "description": "天体 · BODIES；0 = 试验粒子（不受反作用） 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "planetMass"
+    },
+    "probeR": {
+      "type": "number",
+      "unit": "AU",
+      "min": 0.2,
+      "max": 3.4,
+      "step": 0.01,
+      "default": 1,
+      "label": "探测器初始距离 r₀",
+      "description": "探测器初始条件 · PROBE；到中心天体的初始距离 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "probeR"
+    },
+    "probePos": {
+      "type": "number",
+      "unit": "°",
+      "min": 0,
+      "max": 360,
+      "step": 0.5,
+      "default": 0,
+      "label": "探测器初始方位角",
+      "description": "探测器初始条件 · PROBE；在轨道面内的初始位置角度 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "probePos"
+    },
+    "probeV": {
+      "type": "object",
+      "unit": "km/s",
+      "default": {
+        "value": 29.78
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 0,
+          "max": 80
+        }
+      },
+      "valueWrapper": true,
+      "label": "探测器初速度 v₀",
+      "description": "探测器初始条件 · PROBE；1 AU 圆轨道需 29.78 km/s 对数/自由数值字段使用 {\"value\": number}；只接受 [0, 80] 内有限数值，不做 clamp。",
+      "sourceKey": "probeV",
+      "sourceType": "number",
+      "sourceMin": 0,
+      "sourceMax": 80,
+      "sourceStep": 0.1,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "probeAng": {
+      "type": "number",
+      "unit": "°",
+      "min": -180,
+      "max": 180,
+      "step": 1,
+      "default": 0,
+      "label": "探测器发射角 φ",
+      "description": "探测器初始条件 · PROBE；0° = 沿切向；±90° = 沿径向 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "probeAng"
+    },
+    "rate": {
+      "type": "object",
+      "unit": "年/秒",
+      "default": {
+        "value": 0.12
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 0.01,
+          "max": 2
+        }
+      },
+      "valueWrapper": true,
+      "label": "时间流速",
+      "description": "仿真 · SIMULATION；每仿真秒推进多少年 对数/自由数值字段使用 {\"value\": number}；只接受 [0.01, 2] 内有限数值，不做 clamp。",
+      "sourceKey": "rate",
+      "sourceType": "number",
+      "sourceMin": 0.01,
+      "sourceMax": 2,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "kick": {
+      "type": "number",
+      "unit": "%",
+      "min": 0.1,
+      "max": 10,
+      "step": 0.1,
+      "default": 1,
+      "label": "速度扰动幅度",
+      "description": "仿真 · SIMULATION；供\"扰动天体速度\"动作使用 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "kick"
+    },
+    "compare": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "对照探测器 B",
+      "description": "显示 · VIEW；B 的初速度比 A 大 1%",
+      "sourceKey": "compare"
+    }
+  },
+  "presets": [
+    {
+      "id": "circle",
+      "name": "圆轨道",
+      "description": "探测器在 1 AU 处以 29.78 km/s 沿切向发射：偏心率 e ≈ 0，周期恰为 1 年（开普勒第三定律）。"
+    },
+    {
+      "id": "ellipse",
+      "name": "大椭圆轨道",
+      "description": "a = 1 AU、e = 0.6：从远日点 1.6 AU 以 14.89 km/s 发射，近日点 0.4 AU 处速度高达 59.6 km/s——面积速度却始终不变。"
+    },
+    {
+      "id": "comet",
+      "name": "彗星",
+      "description": "a = 1 AU、e = 0.85：远日点 1.85 AU 处仅 8.5 km/s，近日点 0.15 AU 处飙到 105 km/s。等时扇形在近日点又长又窄、在远日点又短又宽，面积却相等。"
+    },
+    {
+      "id": "hohmann",
+      "name": "霍曼转移",
+      "description": "从 1 AU 圆轨道加速 2.9 km/s（v = 32.71 km/s），沿转移椭圆飞向 1.52 AU，恰好与行星同时到达远日点——这是最省燃料的转移方式。"
+    },
+    {
+      "id": "slingshot",
+      "name": "引力弹弓",
+      "description": "探测器沿转移轨道飞到 1.3 AU，被 0.03 M☉ 的行星从后方追上并\"拖\"着加速：在行星轨道处速度由 17.9 km/s 提高到 28.2 km/s（+57%）。"
+    },
+    {
+      "id": "lagrange",
+      "name": "拉格朗日点 L4",
+      "description": "探测器位于行星前方 60°、距恒星 1.6 AU 处，以与行星相同的速度绕转：三者构成等边三角形并同步旋转（特洛伊小行星）。这是限制性三体问题的稳定平衡点。"
+    },
+    {
+      "id": "three",
+      "name": "三体 8 字形",
+      "description": "三颗等质量恒星沿同一条 8 字形轨道互相追逐（Chenciner–Montgomery 解），周期 6.33 年。点击\"扰动天体速度\"给其中一颗 1% 的速度扰动，轨道将逐渐瓦解。"
+    },
+    {
+      "id": "binary",
+      "name": "双星系统",
+      "description": "两颗恒星（1 M☉ 与 0.7 M☉）绕共同质心转动，探测器在 1.8 AU 的环双星轨道上运行，行星在 2.1 AU。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "circle",
+            "ellipse",
+            "comet",
+            "hohmann",
+            "slingshot",
+            "lagrange",
+            "three",
+            "binary"
+          ]
+        }
+      }
+    },
+    "do_circular": {
+      "actionType": "experiment_action",
+      "label": "设为圆轨道速度",
+      "argsSchema": {},
+      "sourceActionId": "circular",
+      "description": "把探测器初速度设为初始距离处的圆轨道速度"
+    },
+    "do_escape": {
+      "actionType": "experiment_action",
+      "label": "设为逃逸速度",
+      "argsSchema": {},
+      "sourceActionId": "escape",
+      "description": "把探测器初速度设为初始距离处逃逸速度的 1.05 倍（e > 1）"
+    },
+    "do_kick": {
+      "actionType": "experiment_action",
+      "label": "扰动天体速度",
+      "argsSchema": {},
+      "sourceActionId": "kick",
+      "description": "按\"速度扰动幅度\"放大第 3 个天体的速度（三体 8 字形轨道瓦解）"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空轨迹",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "t_yr": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "t_yr",
+      "description": "exp.series().t_yr 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "r_AU": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "r_AU",
+      "description": "exp.series().r_AU 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "v_kms": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "v_kms",
+      "description": "exp.series().v_kms 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "vr_kms": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "vr_kms",
+      "description": "exp.series().vr_kms 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "vt_kms": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "vt_kms",
+      "description": "exp.series().vt_kms 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "a_AU": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "a_AU",
+      "description": "exp.series().a_AU 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "e": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "e",
+      "description": "exp.series().e 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "T_yr": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "T_yr",
+      "description": "exp.series().T_yr 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "eps": {
+      "unit": "km²/s²",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "总能 E",
+      "description": "exp.series().eps 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_graph_axis"
+    },
+    "h": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "h",
+      "description": "exp.series().h 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "E_err": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "E_err",
+      "description": "exp.series().E_err 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "area": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "area",
+      "description": "exp.series().area 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "dev_AU": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "dev_AU",
+      "description": "exp.series().dev_AU 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_orbit_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "开普勒定律、引力弹弓与三体混沌。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。",
+      "标记 valueWrapper 的参数使用 {\"value\": number}，因为源控件是对数或自由数值，不能伪造线性步长。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "well：只改变引力势阱的可视化网格。",
+      "sweep：只控制开普勒面积的显示叠加。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [
+    {
+      "key": "well",
+      "reason": "只改变引力势阱的可视化网格。"
+    },
+    {
+      "key": "sweep",
+      "reason": "只控制开普勒面积的显示叠加。"
+    }
+  ],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "starMass": {
+      "label": "中心天体质量 M",
+      "group": "天体 · BODIES",
+      "hint": "双星/三体场景下为各恒星质量的基准",
+      "reset": true,
+      "log": false
+    },
+    "planetMass": {
+      "label": "行星质量 m",
+      "group": "天体 · BODIES",
+      "hint": "0 = 试验粒子（不受反作用）",
+      "reset": true,
+      "log": false
+    },
+    "probeR": {
+      "label": "探测器初始距离 r₀",
+      "group": "探测器初始条件 · PROBE",
+      "hint": "到中心天体的初始距离",
+      "reset": true,
+      "log": false
+    },
+    "probePos": {
+      "label": "探测器初始方位角",
+      "group": "探测器初始条件 · PROBE",
+      "hint": "在轨道面内的初始位置角度",
+      "reset": true,
+      "log": false
+    },
+    "probeV": {
+      "label": "探测器初速度 v₀",
+      "group": "探测器初始条件 · PROBE",
+      "hint": "1 AU 圆轨道需 29.78 km/s",
+      "reset": true,
+      "log": false
+    },
+    "probeAng": {
+      "label": "探测器发射角 φ",
+      "group": "探测器初始条件 · PROBE",
+      "hint": "0° = 沿切向；±90° = 沿径向",
+      "reset": true,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "仿真 · SIMULATION",
+      "hint": "每仿真秒推进多少年",
+      "reset": false,
+      "log": true
+    },
+    "kick": {
+      "label": "速度扰动幅度",
+      "group": "仿真 · SIMULATION",
+      "hint": "供\"扰动天体速度\"动作使用",
+      "reset": false,
+      "log": false
+    },
+    "compare": {
+      "label": "对照探测器 B",
+      "group": "显示 · VIEW",
+      "hint": "B 的初速度比 A 大 1%",
+      "reset": false,
+      "log": false
+    }
+  }
+}

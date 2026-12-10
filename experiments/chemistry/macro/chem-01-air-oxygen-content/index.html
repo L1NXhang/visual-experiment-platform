@@ -19934,6 +19934,36 @@ window.AF = window.AF || {};
         if (AF.Modes) AF.Modes.update();
       }
     },
+    /* 正式只读状态快照：供化学宏适配器和验收脚本使用，不暴露写入口。 */
+    state: function () {
+      return {
+        phase: sim.phase,
+        step: AF.Modes ? AF.Modes.stepIndex() : -1,
+        params: {
+          redPMass: sim.P.redP,
+          beakerWaterVolume: sim.P.beakerWater,
+          reagent: sim.P.reagent,
+          seal: sim.P.seal
+        },
+        pressureKPa: +sim.pressure().toFixed(3),
+        temperatureC: +sim.Tc().toFixed(3),
+        enteredWaterML: +(sim.Vin * 1000).toFixed(2),
+        measuredWaterML: sim.readDone ? +(sim.VinRead * 1000).toFixed(2) : null,
+        oxygenPercent: +(sim.frac() * 100).toFixed(3),
+        oxygenRemainingPercent: +(sim.o2LeftFrac() * 100).toFixed(3),
+        initialAirVolumeML: +(sim.Vair0 * 1000).toFixed(1),
+        loaded: sim.loaded,
+        lampOn: sim.lampOn,
+        lit: sim.lit,
+        inserted: sim.inserted,
+        clampOpen: sim.clampOpen,
+        cooled: sim.cooled(),
+        waterRiseStarted: sim.riseStarted,
+        waterRiseDone: sim.riseDone,
+        readDone: sim.readDone,
+        t: +sim.t.toFixed(3)
+      };
+    },
     /* 把演示从头跑到尾（headless 验证用），返回每一镜的切换时刻 */
     demoRun: function (maxSecs) {
       var n = Math.round((maxSecs || 900) * 60), log = [], lastIdx = -1;
@@ -19964,5 +19994,6 @@ window.AF = window.AF || {};
 })();
 
 </script>
+<script type="module" src="../../../../assets/lab-bridge/chem-macro.js?v=20261209a" data-chem-experiment="chemistry.macro.01-air-oxygen-content"></script>
 </body>
 </html>

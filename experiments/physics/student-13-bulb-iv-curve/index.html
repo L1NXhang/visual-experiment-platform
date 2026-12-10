@@ -1122,6 +1122,58 @@ $('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
 updateHud(); updateLive();
 requestAnimationFrame(frame);
 window.__lab = { sim, load, camera, controls, renderer, scene, meters, dev, THREE };
+
+function readBulbState() {
+  const s = solve();
+  return {
+    mode: sim.mode, polarity: sim.polar, emf: sim.E, rheostat: sim.rp,
+    currentRange: sim.ia, voltageRange: sim.uv, connection: sim.link,
+    ideal: sim.ideal, theoryCurve: sim.theory, seed: sim.seed,
+    wired: sim.wired, on: sim.on, burnt: sim.burnt, temperature: T_AMB + sim.dT,
+    voltage: sim.on ? s.U : 0, current: sim.on ? s.I : 0,
+    elementResistance: sim.on && Number.isFinite(s.R) ? s.R : null,
+    rowCount: sim.rows.length, scanning: Boolean(sim.auto), note: sim.lastNote,
+  };
+}
+function syncBulbControls() {
+  $('p-E').value = String(sim.E); $('p-slider').value = String(sim.rp);
+  $('p-ia').value = String(sim.ia); $('p-uv').value = String(sim.uv);
+  $('p-link').value = sim.link; $('p-polar').value = String(sim.polar);
+  $('p-ideal').checked = sim.ideal; $('p-theory').checked = sim.theory;
+  $('polar-row').style.display = sim.mode === 'diode' ? 'flex' : 'none';
+  document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('active', b.dataset.mode === sim.mode));
+  syncPowerDisplay(); syncDial(); refresh(); updateHud();
+}
+window.__vepBulb = {
+  getState: readBulbState,
+  getRows: () => sim.rows.map((r) => ({ ...r, R: Number.isFinite(r.R) ? r.R : null, resistanceInfinite: !Number.isFinite(r.R) })),
+  setParams(p) {
+    const clearRows = p.mode !== sim.mode || p.polarity !== sim.polar || p.connection !== sim.link;
+    if (p.mode !== sim.mode) {
+      sim.mode = p.mode; sim.rows = []; sim.dT = 0; sim.burnt = false; sim.rp = 14;
+      sim.link = 'out'; sim.polar = 1; sim.ia = p.mode === 'diode' ? 0.06 : 0.6; sim.E = p.mode === 'diode' ? 3 : 4;
+      const sel = $('p-ia');
+      sel.innerHTML = p.mode === 'diode'
+        ? '<option value="0.06">0～60 mA（分度 2 mA）</option><option value="0.6">0～0.6 A（分度 0.02 A）</option>'
+        : '<option value="0.6">0～0.6 A（分度 0.02 A）</option><option value="3">0～3 A（分度 0.1 A）</option>';
+    }
+    Object.assign(sim, { polar: p.polarity, E: p.emf, rp: p.rheostat, ia: p.currentRange,
+      uv: p.voltageRange, link: p.connection, ideal: p.ideal, theory: p.theoryCurve, seed: p.seed });
+    if (clearRows) sim.rows = [];
+    syncBulbControls(); drawPlot(); return readBulbState();
+  },
+  reset() { sim.on = false; sim.time = 0; sim.dT = 0; sim.rows = []; sim.burnt = false; sim.rp = 14; sim.auto = null; sim.lastNote = '已重置。'; syncBulbControls(); return readBulbState(); },
+  clearData() { clearData(); updateHud(); return readBulbState(); },
+  connectCircuit() { sim.wired = true; sim.lastNote = '电路已连接。'; syncBulbControls(); return readBulbState(); },
+  setOn(on) { if (on && !sim.wired) throw Object.assign(new Error('请先连接电路'), { code: 'CIRCUIT_NOT_CONNECTED' }); if (sim.on !== on) togglePower(); else { syncUI(); updateHud(); } return readBulbState(); },
+  setSliderZero() { sim.rp = 0; sim.lastNote = '滑片已归零。'; syncBulbControls(); return readBulbState(); },
+  recordPair() { if (!sim.wired) throw Object.assign(new Error('请先连接电路'), { code: 'CIRCUIT_NOT_CONNECTED' }); if (!sim.on) throw Object.assign(new Error('请先闭合开关'), { code: 'SWITCH_OPEN' }); const n = sim.rows.length; recordRow(); if (sim.rows.length === n) throw Object.assign(new Error(sim.lastNote), { code: 'DUPLICATE_OR_INVALID_READING' }); updateHud(); return readBulbState(); },
+  startAutoScan() { if (!sim.wired || !sim.on) throw Object.assign(new Error('请先连接并闭合电路'), { code: 'CIRCUIT_NOT_READY' }); sim.rows = []; sim.auto = { i: 0, n: 12, wait: 0 }; syncUI(); return readBulbState(); },
+  stopAutoScan() { sim.auto = null; syncUI(); return readBulbState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

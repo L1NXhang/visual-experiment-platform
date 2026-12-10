@@ -1649,6 +1649,42 @@ renderTable();
 const P0 = renderState(); updateLive(P0); $('mode-tip').innerHTML = tipText(P0);
 requestAnimationFrame(frame);
 window.__lab = { sim, show, camera, controls, renderer, scene, THREE, cup, tor, mag };
+
+// Agent 正式适配 API：物理量使用 SI 单位，动作均为显式语义白名单。
+
+function vepAtmospherePhysics(){return sim.mode==='cup'?cupPhysics():sim.mode==='tor'?torPhysics():magPhysics();}
+function readVepState(){
+ const p=vepAtmospherePhysics();
+ const base={mode:sim.mode,step:sim.step,auto:sim.auto,
+  cupWater:sim.cupWater,cupCard:sim.cupCard,cupTilt:sim.cupTilt,cupPump:sim.cupPump,cupBell:sim.cupBell,
+  torLiquid:sim.torLiq,torTilt:sim.torTilt,torDia:sim.torDia,torLen:sim.torLen,torLift:sim.torLift/1000,torAir:sim.torAir/100,torAlt:sim.torAlt,torHole:sim.torHole,
+  magPump:sim.magPump,magRadius:sim.magR,magPull:sim.magPull/100};
+ if(sim.mode==='cup')return {...base,atmosphericPressure:p.p0,cupAirPressure:p.p_in,waterPressure:p.pWater,cardPressure:p.pCard,requiredPressure:p.need,cardHeld:p.ok,down:p.down,why:p.why};
+ if(sim.mode==='tor')return {...base,atmosphericPressure:p.p0,liquidDensity:p.rho,liquidColumnHeight:p.h,liquidColumnLength:p.col,measuredPressure:p.pMeas,targetHeight:p.hTarget,gasPressure:p.pAir,tubeFull:p.full,sealed:p.sealed,boilingPoint:boilPoint(p.p0)};
+ return {...base,internalPressure:p.pIn,pressureDifference:p.p0-p.pIn,maxHoldingForce:p.Fmax,appliedForce:p.F,pullsApart:p.apart,joined:sim.magJoined,apartAmount:sim.magApart};
+}
+function syncVepAtmosphere(){if(sim.mode==='cup')syncCupUI();else if(sim.mode==='tor')syncTorUI();else syncMagUI();}
+window.__vepAtmosphere={
+ getState:readVepState,
+ setParams(p){
+  if(p.mode!==sim.mode)setMode(p.mode);
+  sim.cupWater=p.cupWater;sim.cupCard=p.cupCard;sim.cupTilt=p.cupTilt;sim.cupAng=p.cupTilt;sim.cupWaterAnim=p.cupWater;sim.cupPump=p.cupPump;sim.cupBell=p.cupBell;
+  sim.torLiq=p.torLiquid;sim.torTilt=p.torTilt;sim.torPsi=p.torTilt;sim.torDia=p.torDia;sim.torLen=p.torLen;sim.torLift=p.torLift*1000;sim.torAir=p.torAir*100;sim.torAlt=p.torAlt;sim.torHole=p.torHole;
+  sim.magPump=p.magPump;sim.magR=p.magRadius;sim.magPull=p.magPull*100;
+  if(sim.mode==='tor'){
+   sim.torTrough=1;sim.torPhase='stable';sim.torFinger=false;sim.torRead=true;sim.torMouth=[0,torMouthY(),0];sim.torMouthObj=null;
+   const q=torPhysics();sim.torCol=q.col;
+  }
+  tweens.length=0;syncVepAtmosphere();renderState();return readVepState();
+ },
+ reset(){sim.auto=false;gotoStep(0);return readVepState();},
+ pause(){sim.auto=false;return readVepState();},
+ resume(){sim.auto=true;autoClock=0;return readVepState();},
+ step(){sim.auto=false;gotoStep(sim.step>=STEPS[sim.mode].length-1?0:sim.step+1);renderState();return readVepState();},
+ previous(){sim.auto=false;gotoStep(Math.max(0,sim.step-1));renderState();return readVepState();},
+ record(){records.push(recRow());renderTable();return readVepState();}
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error)=>{console.error('VEP lab adapter failed',error);window.__errs.push(`adapter: ${error.message}`);});
 // 直达链接：?mode=tor&step=5 直接打开某个实验的某一步（方便课堂投屏与分享）
 { const q = new URLSearchParams(location.search);
   if (q.get('mode')) setMode(q.get('mode'));

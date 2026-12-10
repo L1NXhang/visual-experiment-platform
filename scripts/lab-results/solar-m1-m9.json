@@ -1,0 +1,1286 @@
+{
+  "schemaVersion": 1,
+  "status": "pass",
+  "startedAt": "2026-12-10T04:18:44.726Z",
+  "finishedAt": "2026-12-10T04:18:52.348Z",
+  "base": "http://127.0.0.1:4174",
+  "browser": {
+    "executablePath": "C:/Users/13882/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe",
+    "headless": true
+  },
+  "portalId": "physics.solar-system",
+  "targetId": "M1-M9",
+  "realBrowser": true,
+  "results": [
+    {
+      "targetId": "M1",
+      "checks": [
+        {
+          "check": "load_and_bridge",
+          "status": "pass",
+          "revision": 0
+        },
+        {
+          "check": "select_model",
+          "status": "pass",
+          "state": {
+            "variantId": "M1",
+            "params": {
+              "a": 1.6,
+              "e": 0.6,
+              "dt": 30
+            },
+            "paused": false,
+            "phase": null,
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "non_default_configure_readback",
+          "status": "pass",
+          "params": {
+            "a": 2.2,
+            "e": 0.2,
+            "dt": 45
+          }
+        },
+        {
+          "check": "run_and_getMeasurements",
+          "status": "pass",
+          "runId": "run_ff0159c5c9a5058906aca46c",
+          "measurementCount": 10
+        },
+        {
+          "check": "pause_resume",
+          "status": "pass"
+        },
+        {
+          "check": "reset_preserves_config",
+          "status": "pass",
+          "state": {
+            "variantId": "M1",
+            "params": {
+              "a": 2.2,
+              "e": 0.2,
+              "dt": 45
+            },
+            "paused": false,
+            "phase": null,
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "canvas_and_readout_dom",
+          "status": "pass",
+          "canvas": {
+            "width": 300,
+            "height": 150
+          },
+          "readoutRows": 7
+        },
+        {
+          "check": "invalid_model_action_rejected",
+          "status": "pass"
+        }
+      ],
+      "measurements": {
+        "periodSeconds": {
+          "value": 102978582.76574709,
+          "unit": "s",
+          "status": "computed",
+          "method": "m1_periodSeconds",
+          "precision": 0.000001
+        },
+        "periodDays": {
+          "value": 1191.8817449739247,
+          "unit": "day",
+          "status": "computed",
+          "method": "m1_periodDays",
+          "precision": 0.000001
+        },
+        "semiMinorAxisAu": {
+          "value": 2.1555509736491967,
+          "unit": "au",
+          "status": "computed",
+          "method": "m1_semiMinorAxisAu",
+          "precision": 0.000001
+        },
+        "perihelionDistanceAu": {
+          "value": 1.7600000000000002,
+          "unit": "au",
+          "status": "computed",
+          "method": "m1_perihelionDistanceAu",
+          "precision": 0.000001
+        },
+        "aphelionDistanceAu": {
+          "value": 2.64,
+          "unit": "au",
+          "status": "computed",
+          "method": "m1_aphelionDistanceAu",
+          "precision": 0.000001
+        },
+        "perihelionSpeedKmS": {
+          "value": 24.59385907512589,
+          "unit": "km/s",
+          "status": "computed",
+          "method": "m1_perihelionSpeedKmS",
+          "precision": 0.000001
+        },
+        "aphelionSpeedKmS": {
+          "value": 16.39590605008393,
+          "unit": "km/s",
+          "status": "computed",
+          "method": "m1_aphelionSpeedKmS",
+          "precision": 0.000001
+        },
+        "keplerThirdRatio": {
+          "value": 1.000041089424301,
+          "unit": "year2/au3",
+          "status": "computed",
+          "method": "m1_keplerThirdRatio",
+          "precision": 0.000001
+        },
+        "sweptAreaAu2": {
+          "value": 0.5624840300216836,
+          "unit": "au2",
+          "status": "computed",
+          "method": "m1_sweptAreaAu2",
+          "precision": 0.000001
+        },
+        "arealVelocityAu2PerSecond": {
+          "value": 1.4467181842121491e-7,
+          "unit": "au2/s",
+          "status": "computed",
+          "method": "m1_arealVelocityAu2PerSecond",
+          "precision": 0.000001
+        }
+      },
+      "measurementCount": 10,
+      "status": "pass"
+    },
+    {
+      "targetId": "M2",
+      "checks": [
+        {
+          "check": "load_and_bridge",
+          "status": "pass",
+          "revision": 0
+        },
+        {
+          "check": "select_model",
+          "status": "pass",
+          "state": {
+            "variantId": "M2",
+            "params": {
+              "r": 384400,
+              "T": 655.7,
+              "R": 6371
+            },
+            "paused": false,
+            "phase": null,
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "non_default_configure_readback",
+          "status": "pass",
+          "params": {
+            "r": 42164,
+            "T": 23.93,
+            "R": 6371
+          }
+        },
+        {
+          "check": "run_and_getMeasurements",
+          "status": "pass",
+          "runId": "run_ba1a1fbca0ffbd92b251ba57",
+          "measurementCount": 6
+        },
+        {
+          "check": "pause_resume",
+          "status": "pass"
+        },
+        {
+          "check": "reset_preserves_config",
+          "status": "pass",
+          "state": {
+            "variantId": "M2",
+            "params": {
+              "r": 42164,
+              "T": 23.93,
+              "R": 6371
+            },
+            "paused": false,
+            "phase": null,
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "canvas_and_readout_dom",
+          "status": "pass",
+          "canvas": {
+            "width": 300,
+            "height": 150
+          },
+          "readoutRows": 6
+        },
+        {
+          "check": "invalid_model_action_rejected",
+          "status": "pass"
+        }
+      ],
+      "measurements": {
+        "centralMassKg": {
+          "value": 5.97432753096865e+24,
+          "unit": "kg",
+          "status": "computed",
+          "method": "m2_centralMassKg",
+          "precision": 1000000000000
+        },
+        "gm": {
+          "value": 398744542399440.56,
+          "unit": "m3/s2",
+          "status": "computed",
+          "method": "m2_gm",
+          "precision": 1000
+        },
+        "meanDensityKgM3": {
+          "value": 5515.407479455175,
+          "unit": "kg/m3",
+          "status": "computed",
+          "method": "m2_meanDensityKgM3",
+          "precision": 1
+        },
+        "surfaceGravityMS2": {
+          "value": 9.8238006687332,
+          "unit": "m/s2",
+          "status": "computed",
+          "method": "m2_surfaceGravityMS2",
+          "precision": 0.01
+        },
+        "goldenGm": {
+          "value": 398744542399440.56,
+          "unit": "m3/s2",
+          "status": "computed",
+          "method": "m2_goldenGm",
+          "precision": 1000
+        },
+        "periodHours": {
+          "value": 23.93,
+          "unit": "h",
+          "status": "computed",
+          "method": "m2_periodHours",
+          "precision": 0.000001
+        }
+      },
+      "measurementCount": 6,
+      "status": "pass"
+    },
+    {
+      "targetId": "M3",
+      "checks": [
+        {
+          "check": "load_and_bridge",
+          "status": "pass",
+          "revision": 0
+        },
+        {
+          "check": "select_model",
+          "status": "pass",
+          "state": {
+            "variantId": "M3",
+            "params": {
+              "v": 9.6
+            },
+            "paused": false,
+            "phase": null,
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "non_default_configure_readback",
+          "status": "pass",
+          "params": {
+            "v": 10.5
+          }
+        },
+        {
+          "check": "run_and_getMeasurements",
+          "status": "pass",
+          "runId": "run_463585d1e3f766171849bcec",
+          "measurementCount": 8
+        },
+        {
+          "check": "pause_resume",
+          "status": "pass"
+        },
+        {
+          "check": "reset_preserves_config",
+          "status": "pass",
+          "state": {
+            "variantId": "M3",
+            "params": {
+              "v": 10.5
+            },
+            "paused": false,
+            "phase": null,
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "canvas_and_readout_dom",
+          "status": "pass",
+          "canvas": {
+            "width": 300,
+            "height": 150
+          },
+          "readoutRows": 8
+        },
+        {
+          "check": "invalid_model_action_rejected",
+          "status": "pass"
+        }
+      ],
+      "measurements": {
+        "launchSpeedKmS": {
+          "value": 10.5,
+          "unit": "km/s",
+          "status": "computed",
+          "method": "m3_launchSpeedKmS",
+          "precision": 0.01
+        },
+        "specificOrbitalEnergyMJKg": {
+          "value": -6.2129867721692325,
+          "unit": "MJ/kg",
+          "status": "computed",
+          "method": "m3_specificOrbitalEnergyMJKg",
+          "precision": 0.01
+        },
+        "semiMajorAxisKm": {
+          "value": 32077.96947077926,
+          "unit": "km",
+          "status": "computed",
+          "method": "m3_semiMajorAxisKm",
+          "precision": 0.000001
+        },
+        "maxRadiusKm": {
+          "value": 57660.99475517674,
+          "unit": "km",
+          "status": "computed",
+          "method": "m3_maxRadiusKm",
+          "precision": 1
+        },
+        "maxAltitudeKm": {
+          "value": 51289.99475517674,
+          "unit": "km",
+          "status": "computed",
+          "method": "m3_maxAltitudeKm",
+          "precision": 1
+        },
+        "firstCosmicSpeedKmS": {
+          "value": 7.909788019132536,
+          "unit": "km/s",
+          "status": "computed",
+          "method": "m3_firstCosmicSpeedKmS",
+          "precision": 0.01
+        },
+        "secondCosmicSpeedKmS": {
+          "value": 11.186129492153452,
+          "unit": "km/s",
+          "status": "computed",
+          "method": "m3_secondCosmicSpeedKmS",
+          "precision": 0.01
+        },
+        "thirdCosmicSpeedKmS": {
+          "value": 16.65341008044959,
+          "unit": "km/s",
+          "status": "computed",
+          "method": "m3_thirdCosmicSpeedKmS",
+          "precision": 0.01
+        }
+      },
+      "measurementCount": 8,
+      "status": "pass"
+    },
+    {
+      "targetId": "M4",
+      "checks": [
+        {
+          "check": "load_and_bridge",
+          "status": "pass",
+          "revision": 0
+        },
+        {
+          "check": "select_model",
+          "status": "pass",
+          "state": {
+            "variantId": "M4",
+            "params": {
+              "r1": 8000,
+              "r2": 20000
+            },
+            "paused": false,
+            "phase": "c1",
+            "atApoapsis": false,
+            "canBurn1": true,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "non_default_configure_readback",
+          "status": "pass",
+          "params": {
+            "r1": 7000,
+            "r2": 42000
+          }
+        },
+        {
+          "check": "run_and_getMeasurements",
+          "status": "pass",
+          "runId": "run_77538587b50cdc6e2ae8716f",
+          "measurementCount": 10
+        },
+        {
+          "check": "pause_resume",
+          "status": "pass"
+        },
+        {
+          "check": "reset_preserves_config",
+          "status": "pass",
+          "state": {
+            "variantId": "M4",
+            "params": {
+              "r1": 7000,
+              "r2": 42000
+            },
+            "paused": false,
+            "phase": "c1",
+            "atApoapsis": false,
+            "canBurn1": true,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "burn1_wait_apoapsis_burn2",
+          "status": "pass"
+        },
+        {
+          "check": "canvas_and_readout_dom",
+          "status": "pass",
+          "canvas": {
+            "width": 642,
+            "height": 579
+          },
+          "readoutRows": 9
+        },
+        {
+          "check": "invalid_model_action_rejected",
+          "status": "pass"
+        }
+      ],
+      "measurements": {
+        "lowCircularSpeedMs": {
+          "value": 7546.049108166282,
+          "unit": "m/s",
+          "status": "computed",
+          "method": "m4_lowCircularSpeedMs",
+          "precision": 0.001
+        },
+        "highCircularSpeedMs": {
+          "value": 3080.6616481652427,
+          "unit": "m/s",
+          "status": "computed",
+          "method": "m4_highCircularSpeedMs",
+          "precision": 0.001
+        },
+        "transferPeriapsisSpeedMs": {
+          "value": 9880.097496007427,
+          "unit": "m/s",
+          "status": "computed",
+          "method": "m4_transferPeriapsisSpeedMs",
+          "precision": 0.001
+        },
+        "transferApoapsisSpeedMs": {
+          "value": 1646.6829160012378,
+          "unit": "m/s",
+          "status": "computed",
+          "method": "m4_transferApoapsisSpeedMs",
+          "precision": 0.001
+        },
+        "deltaV1Ms": {
+          "value": 2334.048387841145,
+          "unit": "m/s",
+          "status": "computed",
+          "method": "m4_deltaV1Ms",
+          "precision": 0.001
+        },
+        "deltaV2Ms": {
+          "value": 1433.978732164005,
+          "unit": "m/s",
+          "status": "computed",
+          "method": "m4_deltaV2Ms",
+          "precision": 0.001
+        },
+        "transferSemiMajorAxisKm": {
+          "value": 24500,
+          "unit": "km",
+          "status": "computed",
+          "method": "m4_transferSemiMajorAxisKm",
+          "precision": 0.000001
+        },
+        "transferEccentricity": {
+          "value": 0.7142857142857143,
+          "unit": "dimensionless",
+          "status": "computed",
+          "method": "m4_transferEccentricity",
+          "precision": 0.000001
+        },
+        "transferTimeSeconds": {
+          "value": 19082.2838651118,
+          "unit": "s",
+          "status": "computed",
+          "method": "m4_transferTimeSeconds",
+          "precision": 0.000001
+        },
+        "currentSpeedMs": {
+          "value": 7546.049108166282,
+          "unit": "m/s",
+          "status": "state_snapshot",
+          "method": "m4_currentSpeedMs",
+          "precision": 0.000001,
+          "details": {
+            "source": "current_numerical_state"
+          }
+        }
+      },
+      "measurementCount": 10,
+      "status": "pass"
+    },
+    {
+      "targetId": "M5",
+      "checks": [
+        {
+          "check": "load_and_bridge",
+          "status": "pass",
+          "revision": 0
+        },
+        {
+          "check": "select_model",
+          "status": "pass",
+          "state": {
+            "variantId": "M5",
+            "params": {
+              "r": 42164,
+              "showLeo": true
+            },
+            "paused": false,
+            "phase": null,
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "non_default_configure_readback",
+          "status": "pass",
+          "params": {
+            "r": 35000,
+            "showLeo": false
+          }
+        },
+        {
+          "check": "run_and_getMeasurements",
+          "status": "pass",
+          "runId": "run_9dc95c10e729e257e6cdd674",
+          "measurementCount": 8
+        },
+        {
+          "check": "pause_resume",
+          "status": "pass"
+        },
+        {
+          "check": "reset_preserves_config",
+          "status": "pass",
+          "state": {
+            "variantId": "M5",
+            "params": {
+              "r": 35000,
+              "showLeo": false
+            },
+            "paused": false,
+            "phase": null,
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "canvas_and_readout_dom",
+          "status": "pass",
+          "canvas": {
+            "width": 642,
+            "height": 579
+          },
+          "readoutRows": 7
+        },
+        {
+          "check": "invalid_model_action_rejected",
+          "status": "pass"
+        }
+      ],
+      "measurements": {
+        "periodHours": {
+          "value": 18.101342545255328,
+          "unit": "h",
+          "status": "computed",
+          "method": "m5_periodHours",
+          "precision": 0.001
+        },
+        "heightKm": {
+          "value": 28629,
+          "unit": "km",
+          "status": "computed",
+          "method": "m5_heightKm",
+          "precision": 1
+        },
+        "orbitalSpeedKmS": {
+          "value": 3.374695753482294,
+          "unit": "km/s",
+          "status": "computed",
+          "method": "m5_orbitalSpeedKmS",
+          "precision": 0.001
+        },
+        "periodToRotationRatio": {
+          "value": 0.7562866383360975,
+          "unit": "dimensionless",
+          "status": "computed",
+          "method": "m5_periodToRotationRatio",
+          "precision": 0.000001
+        },
+        "syncRadiusKm": {
+          "value": 42164.189768469,
+          "unit": "km",
+          "status": "computed",
+          "method": "m5_syncRadiusKm",
+          "precision": 1
+        },
+        "leoPeriodHours": {
+          "value": 1.5062433113493123,
+          "unit": "h",
+          "status": "computed",
+          "method": "m5_leoPeriodHours",
+          "precision": 0.01
+        },
+        "leoSpeedKmS": {
+          "value": 7.7298875635332385,
+          "unit": "km/s",
+          "status": "computed",
+          "method": "m5_leoSpeedKmS",
+          "precision": 0.01
+        },
+        "rotationPeriodHours": {
+          "value": 23.9345,
+          "unit": "h",
+          "status": "computed",
+          "method": "m5_rotationPeriodHours",
+          "precision": 0.000001
+        }
+      },
+      "measurementCount": 8,
+      "status": "pass"
+    },
+    {
+      "targetId": "M6",
+      "checks": [
+        {
+          "check": "load_and_bridge",
+          "status": "pass",
+          "revision": 0
+        },
+        {
+          "check": "select_model",
+          "status": "pass",
+          "state": {
+            "variantId": "M6",
+            "params": {
+              "m1": 1.5,
+              "m2": 1,
+              "distance": 1.2
+            },
+            "paused": false,
+            "phase": null,
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "non_default_configure_readback",
+          "status": "pass",
+          "params": {
+            "m1": 2,
+            "m2": 1.5,
+            "distance": 1.5
+          }
+        },
+        {
+          "check": "run_and_getMeasurements",
+          "status": "pass",
+          "runId": "run_5b958fd081cccec52ff03bca",
+          "measurementCount": 5
+        },
+        {
+          "check": "pause_resume",
+          "status": "pass"
+        },
+        {
+          "check": "reset_preserves_config",
+          "status": "pass",
+          "state": {
+            "variantId": "M6",
+            "params": {
+              "m1": 2,
+              "m2": 1.5,
+              "distance": 1.5
+            },
+            "paused": false,
+            "phase": null,
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "canvas_and_readout_dom",
+          "status": "pass",
+          "canvas": {
+            "width": 642,
+            "height": 615
+          },
+          "readoutRows": 7
+        },
+        {
+          "check": "invalid_model_action_rejected",
+          "status": "pass"
+        }
+      ],
+      "measurements": {
+        "radius1": {
+          "value": 0.6428571428571429,
+          "unit": "au",
+          "status": "computed",
+          "method": "center_of_mass",
+          "precision": 1e-9
+        },
+        "radius2": {
+          "value": 0.8571428571428572,
+          "unit": "au",
+          "status": "computed",
+          "method": "center_of_mass",
+          "precision": 1e-9
+        },
+        "period": {
+          "value": 30989584.670578122,
+          "unit": "s",
+          "status": "computed",
+          "method": "kepler_third_law",
+          "precision": 0.001
+        },
+        "angularVelocity": {
+          "value": 2.0275151712971863e-7,
+          "unit": "rad/s",
+          "status": "computed",
+          "method": "common_angular_velocity",
+          "precision": 1e-15
+        },
+        "radiusRatio": {
+          "value": 0.75,
+          "unit": "dimensionless",
+          "status": "computed",
+          "method": "mass_ratio",
+          "precision": 1e-9
+        }
+      },
+      "measurementCount": 5,
+      "status": "pass"
+    },
+    {
+      "targetId": "M7",
+      "checks": [
+        {
+          "check": "load_and_bridge",
+          "status": "pass",
+          "revision": 0
+        },
+        {
+          "check": "select_model",
+          "status": "pass",
+          "state": {
+            "variantId": "M7",
+            "params": {
+              "M": 317.8,
+              "R": 71492,
+              "P": 9.9
+            },
+            "paused": false,
+            "phase": null,
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "non_default_configure_readback",
+          "status": "pass",
+          "params": {
+            "M": 0.107,
+            "R": 3396,
+            "P": 24.6
+          }
+        },
+        {
+          "check": "run_and_getMeasurements",
+          "status": "pass",
+          "runId": "run_3e892bbe7a8f567b5362b963",
+          "measurementCount": 7
+        },
+        {
+          "check": "pause_resume",
+          "status": "pass"
+        },
+        {
+          "check": "reset_preserves_config",
+          "status": "pass",
+          "state": {
+            "variantId": "M7",
+            "params": {
+              "M": 0.107,
+              "R": 3396,
+              "P": 24.6
+            },
+            "paused": false,
+            "phase": null,
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "canvas_and_readout_dom",
+          "status": "pass",
+          "canvas": {
+            "width": 642,
+            "height": 543
+          },
+          "readoutRows": 7
+        },
+        {
+          "check": "invalid_model_action_rejected",
+          "status": "pass"
+        }
+      ],
+      "measurements": {
+        "gravity0MS2": {
+          "value": 3.6981837109167435,
+          "unit": "m/s2",
+          "status": "computed",
+          "method": "m7_gravity0MS2",
+          "precision": 0.001
+        },
+        "centrifugalAccelerationMS2": {
+          "value": 0.017094334681665383,
+          "unit": "m/s2",
+          "status": "computed",
+          "method": "m7_centrifugalAccelerationMS2",
+          "precision": 0.0001
+        },
+        "effectiveGravityMS2": {
+          "value": 3.6810893762350783,
+          "unit": "m/s2",
+          "status": "computed",
+          "method": "m7_effectiveGravityMS2",
+          "precision": 0.001
+        },
+        "polarGravityMS2": {
+          "value": 3.6981837109167435,
+          "unit": "m/s2",
+          "status": "computed",
+          "method": "m7_polarGravityMS2",
+          "precision": 0.001
+        },
+        "centrifugalFraction": {
+          "value": 0.46223595196756373,
+          "unit": "percent",
+          "status": "computed",
+          "method": "m7_centrifugalFraction",
+          "precision": 0.01
+        },
+        "angularVelocityRadS": {
+          "value": 0.00007094834357700526,
+          "unit": "rad/s",
+          "status": "computed",
+          "method": "m7_angularVelocityRadS",
+          "precision": 1e-12
+        },
+        "escapeSpeedMs": {
+          "value": 5011.792470219265,
+          "unit": "m/s",
+          "status": "computed",
+          "method": "m7_escapeSpeedMs",
+          "precision": 1
+        }
+      },
+      "measurementCount": 7,
+      "status": "pass"
+    },
+    {
+      "targetId": "M8",
+      "checks": [
+        {
+          "check": "load_and_bridge",
+          "status": "pass",
+          "revision": 0
+        },
+        {
+          "check": "select_model",
+          "status": "pass",
+          "state": {
+            "variantId": "M8",
+            "params": {
+              "b": 0.8,
+              "M": 1
+            },
+            "paused": false,
+            "phase": null,
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "non_default_configure_readback",
+          "status": "pass",
+          "params": {
+            "b": 0.9,
+            "M": 20
+          }
+        },
+        {
+          "check": "run_and_getMeasurements",
+          "status": "pass",
+          "runId": "run_c78c2c0efeed2d30b1e5dcb6",
+          "measurementCount": 8
+        },
+        {
+          "check": "pause_resume",
+          "status": "pass"
+        },
+        {
+          "check": "reset_preserves_config",
+          "status": "pass",
+          "state": {
+            "variantId": "M8",
+            "params": {
+              "b": 0.9,
+              "M": 20
+            },
+            "paused": false,
+            "phase": null,
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "canvas_and_readout_dom",
+          "status": "pass",
+          "canvas": {
+            "width": 642,
+            "height": 601
+          },
+          "readoutRows": 7
+        },
+        {
+          "check": "invalid_model_action_rejected",
+          "status": "pass"
+        }
+      ],
+      "measurements": {
+        "lorentzFactor": {
+          "value": 2.294157338705618,
+          "unit": "dimensionless",
+          "status": "computed",
+          "method": "m8_lorentzFactor",
+          "precision": 0.000001
+        },
+        "timeDilationFactor": {
+          "value": 2.294157338705618,
+          "unit": "dimensionless",
+          "status": "computed",
+          "method": "m8_timeDilationFactor",
+          "precision": 0.000001
+        },
+        "lengthContractionRatio": {
+          "value": 0.4358898943540673,
+          "unit": "dimensionless",
+          "status": "computed",
+          "method": "m8_lengthContractionRatio",
+          "precision": 0.000001
+        },
+        "movingClockElapsedPerLabSecond": {
+          "value": 0.4358898943540673,
+          "unit": "s",
+          "status": "computed",
+          "method": "m8_movingClockElapsedPerLabSecond",
+          "precision": 0.000001
+        },
+        "schwarzschildRadiusM": {
+          "value": 59064.805695595125,
+          "unit": "m",
+          "status": "computed",
+          "method": "m8_schwarzschildRadiusM",
+          "precision": 1
+        },
+        "schwarzschildRadiusKm": {
+          "value": 59.064805695595126,
+          "unit": "km",
+          "status": "computed",
+          "method": "m8_schwarzschildRadiusKm",
+          "precision": 0.01
+        },
+        "stellarEndingCode": {
+          "value": 2,
+          "unit": "dimensionless",
+          "status": "computed",
+          "method": "m8_stellarEndingCode",
+          "precision": 0.000001
+        },
+        "evolutionStageCount": {
+          "value": 4,
+          "unit": "count",
+          "status": "computed",
+          "method": "m8_evolutionStageCount",
+          "precision": 1
+        }
+      },
+      "measurementCount": 8,
+      "status": "pass"
+    },
+    {
+      "targetId": "M9",
+      "checks": [
+        {
+          "check": "load_and_bridge",
+          "status": "pass",
+          "revision": 0
+        },
+        {
+          "check": "select_model",
+          "status": "pass",
+          "state": {
+            "variantId": "M9",
+            "params": {
+              "m1": 1.5,
+              "m2": 1,
+              "m3": 0.8,
+              "d": 1.2,
+              "config": "tri",
+              "seed": 20261206,
+              "frame": "cm",
+              "showForces": false
+            },
+            "paused": false,
+            "phase": "tri",
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "non_default_configure_readback",
+          "status": "pass",
+          "params": {
+            "m1": 2,
+            "m2": 1.5,
+            "m3": 1,
+            "d": 1.5,
+            "config": "tri",
+            "seed": 42,
+            "frame": "star2",
+            "showForces": true
+          }
+        },
+        {
+          "check": "run_and_getMeasurements",
+          "status": "pass",
+          "runId": "run_8bf57a622011bc9f2117d629",
+          "measurementCount": 11
+        },
+        {
+          "check": "pause_resume",
+          "status": "pass"
+        },
+        {
+          "check": "reset_preserves_config",
+          "status": "pass",
+          "state": {
+            "variantId": "M9",
+            "params": {
+              "m1": 2,
+              "m2": 1.5,
+              "m3": 1,
+              "d": 1.5,
+              "config": "tri",
+              "seed": 42,
+              "frame": "star2",
+              "showForces": true
+            },
+            "paused": false,
+            "phase": "tri",
+            "atApoapsis": false,
+            "canBurn1": false,
+            "canBurn2": false,
+            "chaosTimeYears": null
+          }
+        },
+        {
+          "check": "chaos_seed_run_measurements",
+          "status": "pass",
+          "runId": "run_ed80da434d698a49eff327c3",
+          "measurementCount": 11
+        },
+        {
+          "check": "canvas_and_readout_dom",
+          "status": "pass",
+          "canvas": {
+            "width": 642,
+            "height": 445
+          },
+          "readoutRows": 8
+        },
+        {
+          "check": "invalid_model_action_rejected",
+          "status": "pass"
+        }
+      ],
+      "measurements": {
+        "totalMassSolar": {
+          "value": 4.5,
+          "unit": "solar_mass",
+          "status": "computed",
+          "method": "m9_totalMassSolar",
+          "precision": 0.000001
+        },
+        "maxStarDistanceAu": {
+          "value": 1.0137937550497031,
+          "unit": "au",
+          "status": "computed",
+          "method": "m9_maxStarDistanceAu",
+          "precision": 0.000001
+        },
+        "centerOfMassSpeedAuPerYear": {
+          "value": 0,
+          "unit": "au/year",
+          "status": "computed",
+          "method": "m9_centerOfMassSpeedAuPerYear",
+          "precision": 0.000001
+        },
+        "angularVelocityRadS": {
+          "value": 2.2989861097126624e-7,
+          "unit": "rad/s",
+          "status": "computed",
+          "method": "m9_angularVelocityRadS",
+          "precision": 0.000001
+        },
+        "periodSeconds": {
+          "value": 27330244.757176403,
+          "unit": "s",
+          "status": "computed",
+          "method": "m9_periodSeconds",
+          "precision": 0.001
+        },
+        "star1RadiusAu": {
+          "value": 0.7264831572567791,
+          "unit": "au",
+          "status": "computed",
+          "method": "m9_star1RadiusAu",
+          "precision": 0.000001
+        },
+        "star2RadiusAu": {
+          "value": 0.8819171036881968,
+          "unit": "au",
+          "status": "computed",
+          "method": "m9_star2RadiusAu",
+          "precision": 0.000001
+        },
+        "star3RadiusAu": {
+          "value": 1.0137937550497031,
+          "unit": "au",
+          "status": "computed",
+          "method": "m9_star3RadiusAu",
+          "precision": 0.000001
+        },
+        "simulationTimeYears": {
+          "value": null,
+          "unit": "year",
+          "status": "unavailable",
+          "method": "m9_simulationTimeYears",
+          "precision": 0.000001,
+          "reason": "NOT_APPLICABLE_IN_ANALYTIC"
+        },
+        "totalEnergy": {
+          "value": null,
+          "unit": "solar_mass*au2/year2",
+          "status": "unavailable",
+          "method": "m9_totalEnergy",
+          "precision": 0.000001,
+          "reason": "NOT_APPLICABLE_IN_ANALYTIC"
+        },
+        "energyRelativeDrift": {
+          "value": null,
+          "unit": "dimensionless",
+          "status": "unavailable",
+          "method": "m9_energyRelativeDrift",
+          "precision": 0.000001,
+          "reason": "NOT_APPLICABLE_IN_ANALYTIC"
+        }
+      },
+      "measurementCount": 11,
+      "status": "pass"
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": [],
+  "badResponses": [],
+  "fatal": null,
+  "scope": "Actual built single-file iframe via LabHost: select/configure/run/measurements/pause/resume/reset and DOM checks. Does not constitute human visual approval."
+}

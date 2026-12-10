@@ -1181,6 +1181,67 @@ window.__lab = {
   sim, camera, controls, renderer, scene, THREE, geom, measureFromPins, doStep, setMode, resetAll, prot, brick, paperMesh,
   project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera), b = canvas.getBoundingClientRect(); return [b.left + (v.x + 1) / 2 * b.width, b.top + (1 - v.y) / 2 * b.height]; },
 };
+
+function readRefractionState() {
+  const g = geom(), m = measureFromPins();
+  const mean = sim.records.length ? sim.records.reduce((a, r) => a + r.n, 0) / sim.records.length : null;
+  const validMean = Number.isFinite(mean) ? mean : null;
+  const critical = Math.asin(1 / sim.nTrue) / DEG;
+  return {
+    mode: sim.mode, incidentAngle: sim.th1, trueIndex: sim.nTrue,
+    bbOffsetMm: sim.bbOff * 1000, p4OffsetMm: sim.p4dx * 1000,
+    brickRotationDeg: sim.brickRot, tirAngle: sim.tirTh,
+    step: sim.step, nextPin: sim.next, protractorDone: { ...sim.protDone },
+    incidentAngleModel: sim.th1, refractedAngleModel: g.t2 / DEG,
+    measuredAngle: Number.isFinite(m?.th2) ? m.th2 : null,
+    measuredIndex: Number.isFinite(m?.n) ? m.n : null,
+    measuredIndexDegenerate: Boolean(m && !Number.isFinite(m.n)),
+    recordedIndexMean: validMean, lateralShiftMm: g.s * 1000,
+    criticalAngle: critical, totalInternalReflection: sim.tirTh >= critical,
+    recordable: Boolean(m && sim.drawn.oo && sim.protDone.O && sim.protDone.Op),
+    recordedCount: sim.records.length,
+  };
+}
+window.__vepRefraction = {
+  getState: readRefractionState,
+  getRecords: () => sim.records.map((r) => ({ ...r })),
+  setParams(p) {
+    if (p.mode !== sim.mode) setMode(p.mode);
+    Object.assign(sim, { th1: p.incidentAngle, nTrue: p.trueIndex, bbOff: p.bbOffsetMm / 1000,
+      p4dx: p.p4OffsetMm / 1000, brickRot: p.brickRotationDeg, tirTh: p.tirAngle });
+    if (sim.mode !== 'full') { const g = geom(); sim.pins = { P1: g.P1, P2: g.P2, P3: g.P3, P4: g.P4 }; }
+    paperDirty = chartDirty = tableDirty = true; syncUI(); return readRefractionState();
+  },
+  reset() { resetAll(); return readRefractionState(); },
+  nextStep() {
+    if (sim.mode !== 'full') throw Object.assign(new Error('引导步骤仅适用于完整实验'), { code: 'FULL_MODE_REQUIRED' });
+    if (sim.step === 7) { const m = measureFromPins(); if (m && !Number.isFinite(m.n)) throw Object.assign(new Error('入射角或折射角退化，无法计算有限折射率'), { code: 'DEGENERATE_ZERO_REFRACTED_ANGLE' }); }
+    doStep(); return readRefractionState();
+  },
+  placeProtractor(at) {
+    if (sim.mode !== 'full') throw Object.assign(new Error('量角流程仅适用于完整实验'), { code: 'FULL_MODE_REQUIRED' });
+    if (at === 'O') { sim.prot = { x: 0, z: Z0, rot: 0 }; sim.protAt = 'O'; sim.protDone.O = true; }
+    else {
+      const m = measureFromPins();
+      if (!m || !sim.pins.P3 || !sim.pins.P4) throw Object.assign(new Error('P3/P4 或作图尚不完整，无法确定 O′'), { code: 'O_PRIME_NOT_READY' });
+      sim.prot = { x: m.ox, z: m.zb, rot: 0 }; sim.protAt = 'Op'; sim.protDone.Op = true;
+    }
+    sim.protUsed = true; syncUI(); return readRefractionState();
+  },
+  recordMeasurement() {
+    const before = sim.records.length;
+    if (!sim.drawn.oo) throw Object.assign(new Error('请先完成取走玻璃砖和 OO′ 连线'), { code: 'CONSTRUCTION_INCOMPLETE' });
+    if (!sim.protDone.O || !sim.protDone.Op) throw Object.assign(new Error('请先在 O 与 O′ 完成两处量角'), { code: 'PROTRACTOR_NOT_PLACED' });
+    const preview = measureFromPins();
+    if (!preview || !Number.isFinite(preview.n)) throw Object.assign(new Error('入射角或折射角退化，无法计算有限折射率'), { code: 'DEGENERATE_ZERO_REFRACTED_ANGLE' });
+    sim.step = 7; doStep();
+    if (sim.records.length === before) throw Object.assign(new Error('记录未完成，请检查插针与作图'), { code: 'MEASUREMENT_NOT_RECORDED' });
+    return readRefractionState();
+  },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

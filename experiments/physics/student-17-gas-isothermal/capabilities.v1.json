@@ -1,0 +1,42 @@
+{
+  "experimentId": "physics.student-17-gas-isothermal",
+  "title": "探究气体等温变化的规律",
+  "basicParameterFields": ["mode", "targetVolume", "moveRate", "temperatureC", "leakEnabled", "leakRate", "handWarming", "deadVolume", "timeScale"],
+  "preferredMeasurements": ["pressure", "volume", "pvProduct", "fitSlope", "fitIntercept", "temperatureC", "gasMassFraction"],
+  "contractVersion": 1, "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["std", "fast", "leak", "temp", "micro"], "default": "std", "label": "实验环节"},
+    "targetVolume": {"type": "number", "unit": "mL", "min": 0.8, "max": 3.6, "step": 0.01, "default": 2, "label": "目标/当前气体体积", "description": "配置直接把气体置于该平衡状态；运行中可用 compress/expand 改变目标，再由动画或 stabilize 达到。低于当前压力量程允许下限会被拒绝，不截断。"},
+    "moveRate": {"type": "number", "unit": "mL/s", "enum": [0.1, 0.6, 4], "default": 0.1, "label": "柱塞移动速度"},
+    "temperatureC": {"type": "integer", "unit": "degree_C", "min": 15, "max": 40, "step": 1, "default": 20, "label": "环境温度"},
+    "leakEnabled": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "漏气"},
+    "leakRate": {"type": "number", "unit": "s^-1", "min": 0.005, "max": 0.08, "step": 0.005, "default": 0.02, "label": "漏气速率系数"},
+    "handWarming": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "手握气柱管传热"},
+    "deadVolume": {"type": "number", "unit": "mL", "min": 0, "max": 0.4, "step": 0.02, "default": 0, "label": "压力表细管死体积"},
+    "timeScale": {"type": "number", "unit": "x", "enum": [0.25, 1], "default": 1, "label": "动画时间倍率", "description": "只影响演示推进，不改变气体方程。"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "category": "observation", "label": "恢复 2 mL、初始气体质量和环境热平衡", "argsSchema": {}},
+    "clear_data": {"actionType": "experiment_action", "category": "measurement", "label": "清空记录与拟合数据", "argsSchema": {}},
+    "record_point": {"actionType": "experiment_action", "category": "measurement", "label": "记录当前 V、p、T、质量与稳定状态", "argsSchema": {}},
+    "compress_step": {"actionType": "experiment_action", "category": "inquiry", "label": "目标体积下调 0.1 mL", "argsSchema": {}},
+    "expand_step": {"actionType": "experiment_action", "category": "inquiry", "label": "目标体积上调 0.1 mL", "argsSchema": {}},
+    "stabilize": {"actionType": "experiment_action", "category": "inquiry", "label": "令柱塞到位并与当前环境达到热平衡", "argsSchema": {}}
+  },
+  "measurements": {
+    "volume": {"unit": "mL", "nullable": false, "valueType": "number"},
+    "pressure": {"unit": "Pa", "nullable": false, "valueType": "number"},
+    "pvProduct": {"unit": "1e5_Pa*mL", "nullable": false, "valueType": "number"},
+    "temperatureC": {"unit": "degree_C", "nullable": false, "valueType": "number"},
+    "gasMassFraction": {"unit": "fraction_of_initial_charge", "nullable": false, "valueType": "number"},
+    "inverseVolume": {"unit": "mL^-1", "nullable": false, "valueType": "number"},
+    "fitSlope": {"unit": "1e5_Pa*mL", "nullable": true, "valueType": "number", "nullReasonCodes": ["INSUFFICIENT_OR_DEGENERATE_DATA"]},
+    "fitIntercept": {"unit": "1e5_Pa", "nullable": true, "valueType": "number", "nullReasonCodes": ["INSUFFICIENT_OR_DEGENERATE_DATA"]},
+    "recordedRows": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "gas_law_adiabatic_transfer_leak_and_dead_volume", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端气体、热交换与压力表模型", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {"summary": "p(V+V0)=C0·m·T/Tref，压缩含绝热温升和有限热交换；漏气改变质量，死体积不计入页面体积 V。", "assumptions": ["压力表上限 2.5×10^5 Pa，动态下限随温度、手握和死体积变化", "record_point 允许记录未稳定状态并标记 stable=false", "拟合使用全部已记录点，包括未稳定点"], "notSupported": ["真实气体液化、非理想性和任意温度场", "任意连续参数化动作参数（仅无参语义动作）", "超量程目标的自动钳制"]}
+}

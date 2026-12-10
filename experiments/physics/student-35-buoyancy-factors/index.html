@@ -1876,6 +1876,37 @@ mirrorState();
 // 调试入口：在控制台可通过 __lab.state、__lab.camera 查看状态
 window.__lab = { state, camera, controls, renderer, scene, THREE, S, measure, applyFlow, dyn, solveStatic };
 
+// Agent 正式适配 API：国际单位制参数 + 白名单语义动作。
+
+function readVepState(){
+ const m=measure(),eq=solveStatic(state.yb,OBJECTS[state.obj],curShape(),LIQUIDS[state.liquid].rho);
+ return {mode:state.mode,liquid:state.liquid,obj:state.obj,shape:curShape(),zeroed:state.zeroed,attached:state.attached,
+  yb:state.yb,speed:state.flow.speed,flowActive:state.flow.active,flowPlaying:state.flow.playing,flowTime:state.flow.p,flowTotal:FLOW_TOTAL,
+  force:m.Fread,trueSpringForce:m.FsTrue,buoyancy:m.FbRead,trueBuoyancy:m.FbTrue,gravity:m.G,depth:m.h,liquidHeight:m.hw,
+  displacedVolume:m.V,submergedFraction:m.frac,steady:m.steady,equilibriumForce:eq.Fs,equilibriumBuoyancy:eq.G-eq.Fs,
+  records:Object.fromEntries(Object.entries(state.records).map(([k,v])=>[k,v.length]))};
+}
+function syncVepControls(){syncParamUI();paramHint();updatePlayBtn();}
+window.__vepBuoyancy={
+ getState:readVepState,
+ validate(p){
+  if(p.obj!=='clay'&&p.shape!==OBJECTS[p.obj].shape)return {ok:false,errors:[{field:'shape',code:'SHAPE_REQUIRES_CLAY',message:'只有橡皮泥可选择其他形状；其他物体必须使用固定形状。',details:{requiredShape:OBJECTS[p.obj].shape}}]};
+  return {ok:true,value:p};
+ },
+ setParams(p){
+  state.flow.active=false;state.flow.playing=false;state.flow.target=null;state.xfer=null;
+  Object.assign(state,{mode:p.mode,liquid:p.liquid,obj:p.obj,shape:p.shape,zeroed:p.zeroed,attached:p.attached,yb:p.yb});
+  state.flow.speed=p.speed;setObjectMesh();resetDyn();syncVepControls();return readVepState();
+ },
+ reset(){resetAll();return readVepState();},
+ pause(){state.flow.playing=false;updatePlayBtn();return readVepState();},
+ resume(){if(state.flow.active&&state.flow.p<FLOW_TOTAL-.01)state.flow.playing=true;else startFlow(0);updatePlayBtn();return readVepState();},
+ step(){if(!state.flow.active)startFlow(0);const {i}=flowAt(state.flow.p);state.flow.target=Math.min(FLOW_START[i]+FLOW[i].dur,FLOW_TOTAL);state.flow.playing=true;updatePlayBtn();return readVepState();},
+ record(){const m=measure();if(!m.steady){const e=new Error('指针尚未稳定，不能记录');e.code='MEASUREMENT_NOT_STEADY';throw e;}addRecord();return readVepState();},
+ refill(){state.yb=YB_MAX;resetDyn();syncVepControls();return readVepState();}
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error)=>{console.error('VEP lab adapter failed',error);window.__errs.push(`adapter: ${error.message}`);});
+
 </script>
 </body>
 </html>

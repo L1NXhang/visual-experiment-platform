@@ -1,0 +1,43 @@
+{
+  "experimentId": "physics.student-23-double-slit",
+  "title": "用双缝干涉测量光的波长",
+  "basicParameterFields": ["mode", "wavelengthNm", "slitDistance", "singleSlitWidth", "screenDistance", "intervalCount", "ideal", "brightness", "oneSlit", "head"],
+  "preferredMeasurements": ["wavelengthMeasured", "fringeSpacingMeasured", "fringeSpacingTheory", "headReading", "wavelengthFit"],
+  "contractVersion": 1, "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["basic", "wave", "white", "multi"], "default": "basic", "label": "实验环节"},
+    "wavelengthNm": {"type": "integer", "unit": "nm", "enum": [650, 589, 532, 450, 405, 0], "default": 650, "label": "滤光片波长", "description": "0=白光，不用滤光片。"},
+    "slitDistance": {"type": "number", "unit": "mm", "min": 0.1, "max": 0.5, "step": 0.01, "default": 0.25, "label": "双缝间距 d"},
+    "singleSlitWidth": {"type": "number", "unit": "mm", "min": 0.05, "max": 0.4, "step": 0.01, "default": 0.1, "label": "单缝宽度 a"},
+    "screenDistance": {"type": "integer", "unit": "mm", "min": 250, "max": 600, "step": 5, "default": 500, "label": "双缝到屏距离 L"},
+    "intervalCount": {"type": "integer", "unit": "fringe_interval", "min": 1, "max": 12, "step": 1, "default": 5, "label": "a1、a2 间条纹间隔数 n"},
+    "ideal": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "理想读数"},
+    "brightness": {"type": "number", "unit": "x", "min": 0.3, "max": 1.6, "step": 0.1, "default": 1, "label": "灯光亮度"},
+    "oneSlit": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "遮住一条缝"},
+    "head": {"type": "number", "unit": "mm", "min": -15, "max": 15, "step": 0.01, "default": 0, "label": "测量头横向位置"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "category": "observation", "label": "清空 a1/a2 和数据，测量头回零，光源打开", "argsSchema": {}},
+    "clear_data": {"actionType": "experiment_action", "category": "measurement", "label": "清空测量记录", "argsSchema": {}},
+    "toggle_light": {"actionType": "experiment_action", "category": "observation", "label": "开关光源", "argsSchema": {}},
+    "next_fringe": {"actionType": "experiment_action", "category": "measurement", "label": "移到相邻下一条亮纹中央", "argsSchema": {}},
+    "previous_fringe": {"actionType": "experiment_action", "category": "measurement", "label": "移到相邻上一条亮纹中央", "argsSchema": {}},
+    "record_a1": {"actionType": "experiment_action", "category": "measurement", "label": "记录测量头 a1", "argsSchema": {}},
+    "record_a2": {"actionType": "experiment_action", "category": "measurement", "label": "记录测量头 a2；与 a1 组成一组波长数据", "argsSchema": {}}
+  },
+  "measurements": {
+    "headPosition": {"unit": "mm", "nullable": false, "valueType": "number"},
+    "headReading": {"unit": "mm", "nullable": false, "valueType": "number"},
+    "fringeSpacingTheory": {"unit": "mm", "nullable": true, "valueType": "number", "nullReasonCodes": ["WHITE_LIGHT_NO_SINGLE_WAVELENGTH"]},
+    "fringeSpacingMeasured": {"unit": "mm", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_COMPLETED_A1_A2_PAIR"]},
+    "wavelengthMeasured": {"unit": "nm", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_COMPLETED_A1_A2_PAIR"]},
+    "wavelengthFit": {"unit": "nm", "nullable": true, "valueType": "number", "nullReasonCodes": ["INSUFFICIENT_OR_DEGENERATE_DX_L_DATA"]},
+    "fitSlope": {"unit": "mm/mm", "nullable": true, "valueType": "number", "nullReasonCodes": ["INSUFFICIENT_OR_DEGENERATE_DX_L_DATA"]},
+    "recordedPairs": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "double_slit_interference_single_slit_envelope_and_head_reading", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端光学强度与测量头模型", "authority": "client_report", "observationUsesAnimationClock": false},
+  "modelBoundary": {"summary": "屏上强度为双缝干涉 cos² 与单缝衍射 sinc² 的乘积；Δx=|a2−a1|/n，λ=Δx·d/L。", "assumptions": ["d、a、L、head 内部使用 mm，波长使用 nm，协议不做隐式单位换算", "next/previous_fringe 按当前理论条纹间距移动并受 ±15 mm 行程限制", "波长平均与 Δx-L 拟合只使用已完成记录"], "notSupported": ["任意连续光谱的等效波长", "真实滤光片带宽、相干长度和屏幕像差", "在没有完成 a1/a2 时伪造测得波长"]}
+}

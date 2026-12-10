@@ -1296,7 +1296,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   frameNo++;
   const dtRaw = Math.max(0, (now - last) / 1000); last = now;
-  stepPhysics(Math.min(0.1, dtRaw));
+  if(!sim.agentPaused) stepPhysics(Math.min(0.1, dtRaw));
   syncScene();
   checkProgress();
   if (sim.pendingRec && isLevel()) { sim.pendingRec = 0; recordRow(); }
@@ -1357,6 +1357,37 @@ $('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
 updateHud(); updateLive();
 requestAnimationFrame(frame);
 window.__lab = { sim, rig, camera, controls, renderer, scene, THREE, F1, F2, l1, l2, torque, inertia, stateText, isLevel, isBalanced, springBalanceForce, syncScene, applyMode };
+
+// Agent 正式适配 API：物理量使用 SI 单位，动作均为显式语义白名单。
+
+function readVepState(){
+ const sp=sim.spring;
+ return {mode:sim.mode,xO:sim.xO,dL:sim.dL,dR:sim.dR,nL:sim.nL,kL:sim.kL,nR:sim.nR,kR:sim.kR,
+  springOn:sp.on,springK:sp.k,springPhi:sp.phi,springForce:sp.F,attach:sp.dir>0?'lu':'rd',
+  theta:sim.theta/D2R,omega:sim.omega,paused:!!sim.agentPaused,F1:F1(),F2:F2(),l1:l1(),l2:l2(),moment1:F1()*l1(),moment2:F2()*l2(),
+  netTorque:torque(),extraTorque:extraTorqueLevel(),springBalanceForce:springBalanceForce(),state:stateText(),balanced:isBalanced(),level:isLevel(),rows:sim.rows.length};
+}
+function syncVepLever(){syncInputs();refresh();}
+window.__vepLever={
+ getState:readVepState,
+ validate(p){
+  if(p.springOn&&p.nR!==0)return {ok:false,errors:[{field:'nR',code:'SPRING_AND_WEIGHTS_CONFLICT',message:'弹簧测力计代替右侧钩码时 nR 必须为 0；不能同时叠加右侧钩码和弹簧拉力。'}]};
+  if(p.mode!=='free'&&p.xO!==0)return {ok:false,errors:[{field:'xO',code:'PIVOT_OFFSET_REQUIRES_FREE_MODE',message:'只有 free 自由操作模式允许偏离中点的支点；基础/力臂模式 xO 必须为 0。'}]};
+  return {ok:true,value:p};
+ },
+ setParams(p){
+  Object.assign(sim,{mode:p.mode,xO:p.xO,dL:p.dL,dR:p.dR,nL:p.nL,kL:p.kL,nR:p.nR,kR:p.kR});
+  Object.assign(sim.spring,{on:p.springOn,k:p.springK,phi:p.springPhi,F:p.springForce});setAttach(p.attach);
+  sim.theta=0;sim.omega=0;sim.restT=0;syncVepLever();return readVepState();
+ },
+ reset(){sim.agentPaused=false;applyMode(sim.mode);return readVepState();},
+ pause(){sim.agentPaused=true;return readVepState();},
+ resume(){sim.agentPaused=false;return readVepState();},
+ step(){for(let i=0;i<12;i++)tickPhysics(.0041666667);syncScene();syncUI();return readVepState();},
+ autoBalance(){if(sim.spring.on)sim.spring.F=springBalanceForce();else{sim.dL=.020;sim.dR=.020;}syncVepLever();return readVepState();},
+ record(){recordRow();return readVepState();},clearData(){sim.rows=[];sim.tableDirty=true;syncUI();return readVepState();}
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error)=>{console.error('VEP lab adapter failed',error);window.__errs.push(`adapter: ${error.message}`);});
 </script>
 </body>
 </html>

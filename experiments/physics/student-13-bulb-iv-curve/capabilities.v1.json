@@ -1,0 +1,42 @@
+{
+  "experimentId": "physics.student-13-bulb-iv-curve",
+  "title": "描绘小灯泡和二极管的伏安特性曲线",
+  "basicParameterFields": ["mode", "polarity", "emf", "rheostat", "currentRange", "voltageRange", "connection", "ideal", "theoryCurve", "seed"],
+  "preferredMeasurements": ["voltage", "current", "elementResistance", "filamentTemperature", "recordedRows"],
+  "contractVersion": 1, "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["bulb", "diode"], "default": "bulb", "label": "待测元件"},
+    "polarity": {"type": "integer", "unit": "dimensionless", "enum": [1, -1], "default": 1, "label": "二极管方向", "description": "1=正向；-1=反向。仅 diode 模式改变半导体方程方向。"},
+    "emf": {"type": "number", "unit": "V", "min": 1.5, "max": 6, "step": 0.5, "default": 4, "label": "电源电动势"},
+    "rheostat": {"type": "number", "unit": "ohm", "min": 0, "max": 20, "step": 0.5, "default": 14, "label": "分压器滑片 R1"},
+    "currentRange": {"type": "number", "unit": "A", "enum": [0.06, 0.6, 3], "default": 0.6, "label": "电流表量程", "description": "0.06 A 档仅二极管模式使用，对应显示 60 mA。"},
+    "voltageRange": {"type": "number", "unit": "V", "enum": [3, 15], "default": 3, "label": "电压表量程"},
+    "connection": {"type": "string", "unit": "dimensionless", "enum": ["out", "in"], "default": "out", "label": "电流表接法"},
+    "ideal": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "理想读数"},
+    "theoryCurve": {"type": "boolean", "unit": "dimensionless", "default": true, "label": "显示理论曲线"},
+    "seed": {"type": "integer", "unit": "uint32", "min": 0, "max": 4294967295, "step": 1, "default": 20261205, "label": "随机种子"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "category": "observation", "label": "断开电源、恢复元件和滑片初始状态", "argsSchema": {}},
+    "clear_data": {"actionType": "experiment_action", "category": "measurement", "label": "清空已记录 UI 数据", "argsSchema": {}},
+    "connect_circuit": {"actionType": "experiment_action", "category": "measurement", "label": "按当前接法连接电路", "argsSchema": {}},
+    "close_switch": {"actionType": "experiment_action", "category": "observation", "label": "闭合开关", "argsSchema": {}},
+    "open_switch": {"actionType": "experiment_action", "category": "observation", "label": "断开开关", "argsSchema": {}},
+    "set_slider_zero": {"actionType": "experiment_action", "category": "observation", "label": "把分压器输出调到零", "argsSchema": {}},
+    "record_pair": {"actionType": "experiment_action", "category": "measurement", "label": "记录当前 U、I；相同电压不能重复", "argsSchema": {}},
+    "start_auto_scan": {"actionType": "experiment_action", "category": "inquiry", "label": "开始 12 点自动扫描记录", "argsSchema": {}},
+    "stop_auto_scan": {"actionType": "experiment_action", "category": "inquiry", "label": "停止自动扫描", "argsSchema": {}}
+  },
+  "measurements": {
+    "voltage": {"unit": "V", "nullable": false, "valueType": "number"},
+    "current": {"unit": "A", "nullable": false, "valueType": "number"},
+    "elementResistance": {"unit": "ohm", "nullable": true, "valueType": "number", "nullReasonCodes": ["OPEN_CIRCUIT_OR_NONFINITE_RESISTANCE"]},
+    "filamentTemperature": {"unit": "degree_C", "nullable": false, "valueType": "number"},
+    "recordedRows": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "nonlinear_bulb_diode_voltage_divider", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端非线性电路与热模型", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {"summary": "小灯泡具有温度相关电阻和烧断状态，二极管使用指数方程及 47 Ω 限流电阻；滑动变阻器按分压式等效。", "assumptions": ["电压/电流返回当前工作点模型值，记录动作才写入曲线", "自动扫描需要先连接并闭合电路", "模式切换会重置该页数据和默认电源/量程"], "notSupported": ["任意其他元件或额外限流电阻", "真实灯泡离散参数与老化", "烧断后继续得到有限灯丝电阻"]}
+}

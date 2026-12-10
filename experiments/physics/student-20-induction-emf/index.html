@@ -1233,6 +1233,38 @@ $('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
 updateLive();
 requestAnimationFrame(frame);
 window.__lab = { sim, S, show, camera, controls, renderer, scene, THREE, P, SEQ, rec, getTable, scanTrial };
+
+function readInductionState() {
+  const predicted = scanTrial(P.h, P.n, P.mag);
+  const pin = sim.manual ? manPeak.in : pk.in, pout = sim.manual ? manPeak.out : pk.out;
+  return {
+    mode: sim.mode, magnet: P.mag, turns: P.n, height: P.h, speed: sim.speed,
+    time: sim.t, playing: sim.playing, manual: sim.manual, step: stepIndexAt(sim.t),
+    velocity: S.v, fluxMilliWb: S.Phi * 1e3, fluxRate: S.dPhi * 1e3, emf: S.E,
+    currentMilliA: S.I * 1e3, pegged: S.pegged,
+    entryPeak: Number.isFinite(pin) ? pin : null, exitPeak: Number.isFinite(pout) ? pout : null,
+    predictedEntryPeak: predicted.pin, predictedExitPeak: predicted.pout, coilSpeedAtCenter: predicted.v,
+    recordedCount: rec[sim.mode].filter(Boolean).length,
+  };
+}
+window.__vepInduction = {
+  getState: readInductionState,
+  getRecords: () => rec[sim.mode].map((row, index) => row ? { index, row: [...row] } : null).filter(Boolean),
+  setParams(p) {
+    if (p.mode !== sim.mode) setMode(p.mode);
+    Object.assign(P, { mag: p.magnet, n: p.turns, h: p.height }); sim.speed = p.speed;
+    if (sim.mode === 1) paramChanged();
+    syncParamUI(); $('speed').value = String(p.speed); return readInductionState();
+  },
+  reset() { resetSim(); return readInductionState(); },
+  pause() { if (sim.playing) togglePlay(); return readInductionState(); },
+  resume() { if (!sim.playing) togglePlay(); return readInductionState(); },
+  step() { stepOnce(); return readInductionState(); },
+  recordPeaks() { recordStep(stepIndexAt(sim.t)); renderTable(); return readInductionState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

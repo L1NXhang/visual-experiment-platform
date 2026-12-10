@@ -1,0 +1,283 @@
+{
+  "experimentId": "physics.student-04-free-fall",
+  "title": "探究自由落体运动",
+  "basicParameterFields": [
+    "mode",
+    "mass",
+    "height",
+    "g",
+    "dragForce",
+    "n",
+    "readMode",
+    "ideal",
+    "seed",
+    "speed"
+  ],
+  "preferredMeasurements": [
+    "g",
+    "accelerationModel",
+    "fallTime",
+    "accelerationByFit",
+    "accelerationByDifference"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "mode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "single",
+        "compare"
+      ],
+      "default": "single",
+      "label": "实验模式",
+      "enumLabels": {
+        "single": "研究下落规律",
+        "compare": "换重物对比"
+      }
+    },
+    "mass": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.05,
+      "max": 0.5,
+      "step": 0.01,
+      "default": 0.2,
+      "label": "重物质量",
+      "aliases": [
+        "m"
+      ]
+    },
+    "height": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.3,
+      "max": 0.9,
+      "step": 0.05,
+      "default": 0.8,
+      "label": "下落高度",
+      "aliases": [
+        "H"
+      ]
+    },
+    "g": {
+      "type": "number",
+      "unit": "m/s^2",
+      "min": 9,
+      "max": 10,
+      "step": 0.01,
+      "default": 9.8,
+      "label": "重力加速度"
+    },
+    "dragForce": {
+      "type": "number",
+      "unit": "N",
+      "min": 0,
+      "max": 0.1,
+      "step": 0.01,
+      "default": 0.02,
+      "label": "纸带阻力",
+      "aliases": [
+        "F"
+      ]
+    },
+    "n": {
+      "type": "integer",
+      "unit": "dots",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 2,
+      "label": "计数点间隔",
+      "enum": [
+        2,
+        4,
+        5,
+        10
+      ]
+    },
+    "readMode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "seg",
+        "cum"
+      ],
+      "default": "seg",
+      "label": "长度测量方式",
+      "enumLabels": {
+        "seg": "逐段测量",
+        "cum": "累积测量"
+      }
+    },
+    "ideal": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "理想读数"
+    },
+    "seed": {
+      "type": "integer",
+      "unit": "uint32",
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "default": 20261205,
+      "label": "随机种子"
+    },
+    "speed": {
+      "type": "number",
+      "unit": "x",
+      "min": 0.02,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.25,
+      "label": "动画速度",
+      "enum": [
+        0.02,
+        0.1,
+        0.25,
+        0.5,
+        1
+      ]
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "label": "重置",
+      "argsSchema": {}
+    },
+    "pause": {
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "label": "下一计数点时刻",
+      "argsSchema": {}
+    },
+    "measureNext": {
+      "actionType": "experiment_action",
+      "label": "测量下一相邻计数点",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "accelerationModel": {
+      "unit": "m/s^2",
+      "nullable": true,
+      "valueType": "number",
+      "description": "g_minus_F_over_m",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "fallTime": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "sqrt_2H/a"
+    },
+    "position": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "current_fall_distance"
+    },
+    "velocity": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "current_model_velocity"
+    },
+    "time": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "simulation_clock"
+    },
+    "accelerationByDifference": {
+      "unit": "m/s^2",
+      "nullable": true,
+      "valueType": "number",
+      "description": "successive_differences",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "accelerationByFit": {
+      "unit": "m/s^2",
+      "nullable": true,
+      "valueType": "number",
+      "description": "velocity_time_fit",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "countingPoints": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "counting_points"
+    },
+    "segments": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "measured_segments"
+    },
+    "timeStep": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "n*0.02"
+    },
+    "g": {
+      "unit": "m/s^2",
+      "nullable": false,
+      "valueType": "number",
+      "description": "当地重力加速度参数，回读用于核对。"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "free_fall_tape",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端理想物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "竖直下落重物受重力和恒定纸带阻力；纸带、计数点、逐差和 v-t 拟合在参数应用时完整重建。",
+    "assumptions": [
+      "a=g-F/m；模型加速度低于 0.05 m/s² 时按静止处理",
+      "H 受铁架台限制为 0.30–0.90 m"
+    ],
+    "notSupported": [
+      "空气阻力随速度变化",
+      "真实学生操作和刻度尺对齐过程"
+    ]
+  }
+}

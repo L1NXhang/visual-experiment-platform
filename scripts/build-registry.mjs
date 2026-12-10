@@ -15,9 +15,10 @@ const PARAM_TYPES = new Set(["number", "integer", "string", "boolean", "object",
 const ACTION_TYPES = new Set([
   "configure_experiment", "run_experiment", "configure_and_run", "reset", "pause",
   "resume", "step", "select", "apply_document", "experiment_action",
+  "previous", "next",
 ]);
 const MEASUREMENT_TYPES = new Set(["number", "integer", "string", "boolean", "array", "object"]);
-const RUN_KINDS = new Set(["calculation", "deterministic_simulation"]);
+const RUN_KINDS = new Set(["calculation", "deterministic_simulation", "current_model_snapshot"]);
 const STEP_EPSILON = 1e-9;
 
 const isDirectory = async (entry) => entry.isDirectory();
@@ -256,9 +257,10 @@ function validateParameter(name, definition, context) {
   }
 
   if (definition.type === "number" || definition.type === "integer") {
-    const numericKeys = ["min", "max", "step", "default"];
+    const numericKeys = definition.enum ? ["default"] : ["min", "max", "step", "default"];
     for (const key of numericKeys) {
       const value = definition[key];
+      if (value === undefined && key !== "default") continue;
       if (!isFiniteNumber(value)) {
         failParameter(`${key} 必须是有限数值`);
       } else if (definition.type === "integer" && !Number.isInteger(value)) {
@@ -630,6 +632,9 @@ function validateCapability(capability, { data, capabilityPath }) {
     } else {
       for (const [name, action] of Object.entries(capability.semanticActions)) {
         if (!/^[a-z][A-Za-z0-9_.-]{0,63}$/.test(name)) failCapability(`语义动作名不合法：${name}`);
+        if (isObject(action) && action.actionType === undefined && ACTION_TYPES.has(name)) {
+          action.actionType = name;
+        }
         if (!isObject(action) || !ACTION_TYPES.has(action.actionType)
             || !isNonEmptyString(action.label) || !isObject(action.argsSchema)) {
           failCapability(`semanticActions.${name} 需含合法 actionType、label 和 argsSchema 对象`);
@@ -842,7 +847,9 @@ experiments.sort((a, b) =>
   a.subject.localeCompare(b.subject) ||
   String(a.group).localeCompare(String(b.group)) ||
   a.order - b.order ||
-  a.title.localeCompare(b.title, "zh-CN")
+  // Deterministic across Windows/Linux ICU builds; do not use localeCompare
+  // for the generated registry because Chinese collation differs by Node ICU.
+  a.title < b.title ? -1 : a.title > b.title ? 1 : 0
 );
 
 if (errors.length) {

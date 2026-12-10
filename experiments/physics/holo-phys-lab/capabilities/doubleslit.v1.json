@@ -1,0 +1,566 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "doubleslit",
+  "title": "杨氏双缝干涉",
+  "station": {
+    "no": 17,
+    "id": "doubleslit",
+    "name": "杨氏双缝干涉",
+    "en": "YOUNG'S DOUBLE SLIT",
+    "tagline": "双缝干涉、单缝衍射包络与单光子累积",
+    "category": "optics"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "lambda",
+    "d",
+    "a",
+    "L",
+    "mark"
+  ],
+  "preferredMeasurements": [
+    "lambda_nm",
+    "d_mm",
+    "a_mm",
+    "L_m",
+    "rate",
+    "mark"
+  ],
+  "parameters": {
+    "lambda": {
+      "type": "number",
+      "unit": "nm",
+      "min": 400,
+      "max": 700,
+      "step": 1,
+      "default": 650,
+      "label": "波长 λ",
+      "description": "光源 · SOURCE；红光 650 nm · 蓝光 450 nm 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "lambda"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "个/s",
+      "min": 1,
+      "max": 600,
+      "step": 1,
+      "default": 300,
+      "label": "光子发射率",
+      "description": "光源 · SOURCE；调低可观察光子逐个到达 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    },
+    "d": {
+      "type": "number",
+      "unit": "mm",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.5,
+      "label": "缝间距 d",
+      "description": "双缝 · SLITS；也可上下拖拽双缝片 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "d"
+    },
+    "a": {
+      "type": "number",
+      "unit": "mm",
+      "min": 0.02,
+      "max": 0.2,
+      "step": 0.005,
+      "default": 0.08,
+      "label": "缝宽 a",
+      "description": "双缝 · SLITS；决定衍射包络：a 越大包络越窄 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "a"
+    },
+    "L": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.01,
+      "default": 1.5,
+      "label": "屏距 L",
+      "description": "探测屏 · SCREEN；也可左右拖拽探测屏 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "L"
+    },
+    "mark": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "路径标记（一条缝后加偏振片）",
+      "description": "路径信息 · WHICH-WAY；标记光子走哪条缝 → 干涉条纹消失",
+      "sourceKey": "mark"
+    },
+    "speed": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.1,
+      "max": 4,
+      "step": 0.1,
+      "default": 1,
+      "label": "时间流速",
+      "description": "显示 · VIEW；只改变光子飞行的快慢，不改变物理结果 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "speed"
+    }
+  },
+  "presets": [
+    {
+      "id": "red",
+      "name": "红光双缝",
+      "description": "650 nm 红光、d = 0.5 mm、L = 1.5 m：条纹间距 Δy = 1.95 mm，单缝第一暗纹在 12.2 mm 处。"
+    },
+    {
+      "id": "blue",
+      "name": "蓝光双缝",
+      "description": "450 nm 蓝光：条纹间距缩小为 1.35 mm，条纹更密——Δy 与波长成正比。"
+    },
+    {
+      "id": "wide",
+      "name": "宽缝 · 衍射包络",
+      "description": "缝宽加到 0.2 mm、屏距 1 m：中央亮纹只有 ±3.25 mm 宽，干涉条纹被衍射包络\"掐断\"。"
+    },
+    {
+      "id": "single",
+      "name": "单光子累积",
+      "description": "发射率降到 8 个/s：光子一个一个落到屏上，起初是散乱的点，累积多了才浮现干涉条纹。"
+    },
+    {
+      "id": "whichway",
+      "name": "路径信息",
+      "description": "在一条缝后插入偏振片：光子的路径被标记，两条缝不再相干，屏上只剩两条单缝衍射之和。"
+    },
+    {
+      "id": "violet",
+      "name": "紫光 · 密条纹",
+      "description": "400 nm、d = 0.8 mm、L = 2 m：条纹间距只有 1.0 mm，屏上能看到几十条条纹。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "red",
+            "blue",
+            "wide",
+            "single",
+            "whichway",
+            "violet"
+          ]
+        }
+      }
+    },
+    "do_autoL": {
+      "actionType": "experiment_action",
+      "label": "自动测量 Δy–L",
+      "argsSchema": {},
+      "sourceActionId": "autoL",
+      "description": "自动改变屏距并记录实测条纹间距，验证 Δy = λL/d"
+    },
+    "do_autoLambda": {
+      "actionType": "experiment_action",
+      "label": "自动测量 Δy–λ",
+      "argsSchema": {},
+      "sourceActionId": "autoLambda",
+      "description": "自动改变波长并记录实测条纹间距，验证 Δy ∝ λ"
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录测量点",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "把当前实测条纹间距记入\"条纹间距–屏距 / –波长\"图"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空累积",
+      "argsSchema": {},
+      "sourceActionId": "clear",
+      "description": "清空屏上的光子落点与直方图（已记录的测量点保留）"
+    }
+  },
+  "measurements": {
+    "lambda_nm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "lambda_nm",
+      "description": "exp.series().lambda_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "d_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "d_mm",
+      "description": "exp.series().d_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "a_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "a_mm",
+      "description": "exp.series().a_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "L_m": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "L_m",
+      "description": "exp.series().L_m 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "rate": {
+      "unit": "个/s",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "rate",
+      "description": "exp.series().rate 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "mark": {
+      "unit": "dimensionless",
+      "unitStatus": "dimensionless_declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "mark",
+      "description": "exp.series().mark 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "declared_by_parameter"
+    },
+    "dy_theory_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "dy_theory_mm",
+      "description": "exp.series().dy_theory_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "dy_meas_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "dy_meas_mm",
+      "description": "exp.series().dy_meas_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "V_theory": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "V_theory",
+      "description": "exp.series().V_theory 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "V_meas": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "V_meas",
+      "description": "exp.series().V_meas 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "photons": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "photons",
+      "description": "exp.series().photons 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "last_y_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "last_y_mm",
+      "description": "exp.series().last_y_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "y1_theory_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "y1_theory_mm",
+      "description": "exp.series().y1_theory_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "y1_meas_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "y1_meas_mm",
+      "description": "exp.series().y1_meas_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    },
+    "deviation": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "deviation",
+      "description": "exp.series().deviation 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_doubleslit_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "双缝干涉、单缝衍射包络与单光子累积。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "lambda": {
+      "label": "波长 λ",
+      "group": "光源 · SOURCE",
+      "hint": "红光 650 nm · 蓝光 450 nm",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "光子发射率",
+      "group": "光源 · SOURCE",
+      "hint": "调低可观察光子逐个到达",
+      "reset": false,
+      "log": false
+    },
+    "d": {
+      "label": "缝间距 d",
+      "group": "双缝 · SLITS",
+      "hint": "也可上下拖拽双缝片",
+      "reset": false,
+      "log": false
+    },
+    "a": {
+      "label": "缝宽 a",
+      "group": "双缝 · SLITS",
+      "hint": "决定衍射包络：a 越大包络越窄",
+      "reset": false,
+      "log": false
+    },
+    "L": {
+      "label": "屏距 L",
+      "group": "探测屏 · SCREEN",
+      "hint": "也可左右拖拽探测屏",
+      "reset": false,
+      "log": false
+    },
+    "mark": {
+      "label": "路径标记（一条缝后加偏振片）",
+      "group": "路径信息 · WHICH-WAY",
+      "hint": "标记光子走哪条缝 → 干涉条纹消失",
+      "reset": false,
+      "log": false
+    },
+    "speed": {
+      "label": "时间流速",
+      "group": "显示 · VIEW",
+      "hint": "只改变光子飞行的快慢，不改变物理结果",
+      "reset": false,
+      "log": false
+    }
+  }
+}
