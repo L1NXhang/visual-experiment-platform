@@ -508,6 +508,46 @@ class APITestCase(unittest.TestCase):
         self.assertEqual(data["code"], "INVALID_PARAMS")
         self.assertFalse(data["details"]["errors"][0]["clamped"])
 
+    def test_semantic_action_complete_drains_body_on_keep_alive_connection(self):
+        self.register()
+        status, action, _ = self.client.request("POST", "/api/lab/actions", {
+            "experiment_id": "physics.circuit-lab",
+            "action_type": "experiment_action", "semantic_action": "load_sample",
+            "args": {"kind": "series"}, "params": {}, "expected_revision": 0,
+            "client_request_id": "keep-alive-sample-1",
+        })
+        self.assertEqual(status, 201, action)
+        action_id = action["action"]["id"]
+        status, confirmed, _ = self.client.request(
+            "POST", f"/api/lab/actions/{action_id}/confirm", {"confirmed": True}
+        )
+        self.assertEqual(status, 200, confirmed)
+
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        headers = {"Host": f"127.0.0.1:{self.port}", "Cookie": self.client.cookie,
+                   "Content-Type": "application/json"}
+        payload = json.dumps({"confirmed": True}).encode("utf-8")
+        connection.request("POST", f"/api/lab/actions/{action_id}/complete",
+                           body=payload, headers=headers)
+        response = connection.getresponse()
+        completed_raw = response.read()
+        self.assertEqual(response.status, 200, completed_raw)
+        # Reuse the *same* HTTPConnection.  An unread body poisons the next
+        # request line and used to produce a BaseHTTPRequestHandler 501.
+        second = json.dumps({
+            "experiment_id": "physics.circuit-lab",
+            "action_type": "experiment_action", "semantic_action": "load_sample",
+            "args": {"kind": "parallel"}, "params": {}, "expected_revision": 0,
+            "client_request_id": "keep-alive-sample-2",
+        }).encode("utf-8")
+        connection.request("POST", "/api/lab/actions", body=second, headers=headers)
+        response = connection.getresponse()
+        raw = response.read()
+        self.assertEqual(response.status, 201, raw)
+        created = json.loads(raw)
+        self.assertEqual(created["action"]["args"]["kind"], "parallel")
+        connection.close()
+
     def test_question_bank_disabled_for_guest_and_ai_paper_compatible(self):
         status, data, _ = self.client.request("GET", "/api/question-bank/facets")
         self.assertEqual(status, 401, data)

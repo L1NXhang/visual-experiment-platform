@@ -489,24 +489,23 @@
     if (!action?.id) return "";
     const label = action.semantic_action ? "待确认实验动作" : "待确认实验方案";
     const summary = action.semantic_action ? "点击查看并填写动作参数" : "点击核对实验参数";
-    return `<div class="chat-lab-action" data-lab-action-id="${esc(action.id)}"><p><b>${label}</b><small class="chat-action-summary">${esc(summary)}</small><details class="chat-action-raw"><summary>查看完整参数</summary><pre>${esc(JSON.stringify(action.args || action.params || {}, null, 2))}</pre></details><button class="button button-primary" type="button" data-open-lab-action="${esc(action.id)}">核对并${action.semantic_action ? "确认执行" : "应用运行"}</button></div>`;
+    return `<div class="chat-lab-action" data-lab-action-id="${esc(action.id)}"><p><b>${label}</b><small class="chat-action-summary">${esc(summary)}</small><details class="chat-action-raw"><summary>逐项核对参数与完整 JSON</summary><div class="chat-action-details"></div><pre>${esc(JSON.stringify(action.args || action.params || {}, null, 2))}</pre></details><button class="button button-primary" type="button" data-open-lab-action="${esc(action.id)}">核对并${action.semantic_action ? "确认执行" : "应用运行"}</button></div>`;
   }
 
   async function hydrateChatActionSummaries() {
     const cards = [...document.querySelectorAll("#chat-root [data-lab-action-id]")];
     if (!cards.length) return;
     try {
-      const { formatLabParams, actionCapability } = await import("./lab-bridge/format.js?v=20261210a");
+      const { formatLabParams, actionCapability, labParamDetailsHTML } = await import("./lab-bridge/format.js?v=20261211a");
       for (const card of cards) {
         const action = card._labAction;
         if (!action) continue;
+        const params = action.semantic_action ? action.args : action.params;
+        const capability = actionCapability(action);
         const target = card.querySelector(".chat-action-summary");
-        if (target) {
-          target.textContent = formatLabParams(
-            action.semantic_action ? action.args : action.params,
-            actionCapability(action),
-          );
-        }
+        if (target) target.textContent = formatLabParams(params, capability);
+        const details = card.querySelector(".chat-action-details");
+        if (details) details.innerHTML = labParamDetailsHTML(params, capability, { showAllDisclosure: true });
       }
     } catch {}
   }

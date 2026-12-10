@@ -1286,6 +1286,10 @@ class APIHandler(BaseHTTPRequestHandler):
         match = re.fullmatch(r"/api/lab/actions/([^/]+)/complete", path)
         if match and method == "POST":
             self._require_user()
+            # Always consume and validate the request body.  Otherwise a
+            # keep-alive connection parses a leftover JSON body as the next
+            # request line (observed as a spurious 501 on the next POST).
+            self._read_json()
             self._handle_lab_action_complete(match.group(1))
             return
         match = re.fullmatch(r"/api/lab/actions/([^/]+)", path)
