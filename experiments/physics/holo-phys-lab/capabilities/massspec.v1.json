@@ -1,0 +1,649 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "massspec",
+  "title": "质谱仪",
+  "station": {
+    "no": 13,
+    "id": "massspec",
+    "name": "质谱仪",
+    "en": "MASS SPECTROMETER",
+    "tagline": "按质荷比分离离子",
+    "category": "electromagnetism"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "species",
+    "ab0",
+    "ab1",
+    "ab2",
+    "U",
+    "Bs"
+  ],
+  "preferredMeasurements": [
+    "total",
+    "slit",
+    "rdec_cm",
+    "U_kV",
+    "Ba_T",
+    "rate"
+  ],
+  "parameters": {
+    "species": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "default": "0",
+      "enumLabels": {
+        "0": "氖同位素 · ²⁰Ne⁺ / ²¹Ne⁺ / ²²Ne⁺",
+        "1": "氢离子 · H⁺ / H₂⁺ / H₃⁺",
+        "2": "碳同位素 · ¹²C⁺ / ¹³C⁺ / ¹²C²⁺",
+        "3": "锂同位素 · ⁶Li⁺ / ⁷Li⁺ / ⁷Li²⁺"
+      },
+      "optionValues": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "sourceType": "number",
+      "label": "离子种类",
+      "description": "离子 · IONS；切换后三种离子的丰度自动改为该种类的教学值 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
+      "sourceKey": "species"
+    },
+    "ab0": {
+      "type": "number",
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "step": 0.1,
+      "default": 68,
+      "label": "丰度 ①",
+      "description": "离子 · IONS；离子源中第一种离子的占比（三种自动归一化） 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "ab0"
+    },
+    "ab1": {
+      "type": "number",
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "step": 0.1,
+      "default": 14,
+      "label": "丰度 ②",
+      "description": "离子 · IONS；离子源中第二种离子的占比 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "ab1"
+    },
+    "ab2": {
+      "type": "number",
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "step": 0.1,
+      "default": 18,
+      "label": "丰度 ③",
+      "description": "离子 · IONS；离子源中第三种离子的占比 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "ab2"
+    },
+    "U": {
+      "type": "number",
+      "unit": "kV",
+      "min": 0.2,
+      "max": 5,
+      "step": 0.05,
+      "default": 1,
+      "label": "加速电压 U",
+      "description": "加速 · ACCELERATION；所有离子获得相同动能 qU，速度 v = √(2qU/m) 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "U"
+    },
+    "E": {
+      "type": "object",
+      "unit": "kV/m",
+      "default": {
+        "value": 4.79
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 0,
+          "max": 40
+        }
+      },
+      "valueWrapper": true,
+      "label": "选择器电场 E",
+      "description": "速度选择器 · WIEN FILTER；与 B_s 垂直；被选速度 v = E/B_s 对数/自由数值字段使用 {\"value\": number}；只接受 [0, 40] 内有限数值，不做 clamp。",
+      "sourceKey": "E",
+      "sourceType": "number",
+      "sourceMin": 0,
+      "sourceMax": 40,
+      "sourceStep": 0.05,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "Bs": {
+      "type": "number",
+      "unit": "T",
+      "min": 0,
+      "max": 0.2,
+      "step": 0.001,
+      "default": 0.05,
+      "label": "选择器磁场 B_s",
+      "description": "速度选择器 · WIEN FILTER；E = 0 时所有离子都被磁场偏转挡掉 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "Bs"
+    },
+    "Ba": {
+      "type": "number",
+      "unit": "T",
+      "min": 0,
+      "max": 0.4,
+      "step": 0.001,
+      "default": 0.14,
+      "label": "分析磁场 B_a",
+      "description": "磁分析器 · ANALYZER；轨道半径 r = √(2mU/q)/B_a 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "Ba"
+    },
+    "slit": {
+      "type": "number",
+      "unit": "mm",
+      "min": 0.5,
+      "max": 8,
+      "step": 0.1,
+      "default": 2,
+      "label": "狭缝宽度 w",
+      "description": "磁分析器 · ANALYZER；决定峰宽，也决定选择器的速度分辨率 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "slit"
+    },
+    "rdec": {
+      "type": "number",
+      "unit": "cm",
+      "min": 1,
+      "max": 20,
+      "step": 0.01,
+      "default": 14.5,
+      "label": "接收狭缝位置 r_dec",
+      "description": "探测 · DETECTOR；只统计落在该位置（屏上 2r_dec 处）的离子；也可直接拖拽屏上的游标 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rdec"
+    },
+    "rate": {
+      "type": "object",
+      "unit": "μs/s",
+      "default": {
+        "value": 2
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 0.2,
+          "max": 12
+        }
+      },
+      "valueWrapper": true,
+      "label": "时间流速",
+      "description": "仿真 · SIMULATION；每仿真秒对应的物理时间（离子飞行时间约几微秒） 对数/自由数值字段使用 {\"value\": number}；只接受 [0.2, 12] 内有限数值，不做 clamp。",
+      "sourceKey": "rate",
+      "sourceType": "number",
+      "sourceMin": 0.2,
+      "sourceMax": 12,
+      "sourceStep": 0.1
+    }
+  },
+  "presets": [
+    {
+      "id": "neon",
+      "name": "氖同位素",
+      "description": "经典质谱：屏上出现 ²⁰Ne⁺、²¹Ne⁺、²²Ne⁺ 三个峰。三种同位素速度只差 2.4%，落在选择器的通带内（±5.8%），因此都能进入分析器；峰距 2r₂₁ − 2r₂₀ ≈ 0.72 cm，远大于 2 mm 的狭缝宽度。（丰度为教学用值 68 : 14 : 18，点\"设为天然丰度\"可改成真实的 90.48 : 0.27 : 9.25。）"
+    },
+    {
+      "id": "hydrogen",
+      "name": "氢离子",
+      "description": "H⁺、H₂⁺、H₃⁺ 质量相差 2 倍和 3 倍，轨道半径按 √1 : √2 : √3 排列 —— 关闭速度选择器（E = 0、B_s = 0）让三种离子全部进入分析器，屏上出现三个相距很远的峰。"
+    },
+    {
+      "id": "carbon",
+      "name": "碳同位素",
+      "description": "选择器调谐到 ¹²C⁺ 与 ¹³C⁺ 的平均速度：两者速度只差 4%，都落在通带内，屏上出现两个峰；而 ¹²C²⁺（m/q = 6）速度高 44%，被选择器挡掉 —— 质谱仪按质荷比分离，关掉选择器才能看到它的峰。"
+    },
+    {
+      "id": "lithium",
+      "name": "关闭速度选择器",
+      "description": "锂的两种同位素 ⁶Li⁺、⁷Li⁺ 加上 ⁷Li²⁺：关掉选择器后全部进入分析器，屏上出现三个峰（m/q = 6、7、3.5）。与\"碳同位素\"预设对比，可以看出选择器挡住了哪些离子。"
+    },
+    {
+      "id": "hires",
+      "name": "高分辨",
+      "description": "把加速电压提高到 2 kV（r ∝ √U，峰距随之增大）并把狭缝收窄到 1 mm：氖的三个峰被彻底分开，相邻峰距约为狭缝宽度的 18 倍。"
+    },
+    {
+      "id": "selector",
+      "name": "只放行 H⁺",
+      "description": "选择器调谐到 H⁺ 的速度：H₂⁺、H₃⁺ 的速度低 29% 和 42%，在选择器里被偏转撞上挡板，屏上只剩 H⁺ 一个峰 —— 速度选择器的筛选作用一目了然。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "neon",
+            "hydrogen",
+            "carbon",
+            "lithium",
+            "hires",
+            "selector"
+          ]
+        }
+      }
+    },
+    "do_natural": {
+      "actionType": "experiment_action",
+      "label": "设为天然丰度",
+      "argsSchema": {},
+      "sourceActionId": "natural",
+      "description": "把三种离子的丰度改成天然同位素丰度（²¹Ne 只有 0.27%，峰会很弱）"
+    },
+    "do_align": {
+      "actionType": "experiment_action",
+      "label": "狭缝对准最强峰",
+      "argsSchema": {},
+      "sourceActionId": "align",
+      "description": "把接收狭缝移到当前计数最多的峰上"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空计数",
+      "argsSchema": {},
+      "sourceActionId": "clear",
+      "description": "清除探测屏上的计数直方图与轨迹"
+    }
+  },
+  "measurements": {
+    "total": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "total",
+      "description": "exp.series().total 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "slit": {
+      "unit": "mm",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "slit",
+      "description": "exp.series().slit 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    },
+    "rdec_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "rdec_cm",
+      "description": "exp.series().rdec_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "U_kV": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "U_kV",
+      "description": "exp.series().U_kV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "Ba_T": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "Ba_T",
+      "description": "exp.series().Ba_T 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "rate": {
+      "unit": "μs/s",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "rate",
+      "description": "exp.series().rate 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    },
+    "emitted": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "emitted",
+      "description": "exp.series().emitted 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "n0": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "n0",
+      "description": "exp.series().n0 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "r0_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "r0_cm",
+      "description": "exp.series().r0_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "n1": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "n1",
+      "description": "exp.series().n1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "r1_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "r1_cm",
+      "description": "exp.series().r1_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "n2": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "n2",
+      "description": "exp.series().n2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "r2_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "r2_cm",
+      "description": "exp.series().r2_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_massspec_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "按质荷比分离离子。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。",
+      "标记 valueWrapper 的参数使用 {\"value\": number}，因为源控件是对数或自由数值，不能伪造线性步长。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "species": {
+      "label": "离子种类",
+      "group": "离子 · IONS",
+      "hint": "切换后三种离子的丰度自动改为该种类的教学值",
+      "reset": true,
+      "log": false
+    },
+    "ab0": {
+      "label": "丰度 ①",
+      "group": "离子 · IONS",
+      "hint": "离子源中第一种离子的占比（三种自动归一化）",
+      "reset": true,
+      "log": false
+    },
+    "ab1": {
+      "label": "丰度 ②",
+      "group": "离子 · IONS",
+      "hint": "离子源中第二种离子的占比",
+      "reset": true,
+      "log": false
+    },
+    "ab2": {
+      "label": "丰度 ③",
+      "group": "离子 · IONS",
+      "hint": "离子源中第三种离子的占比",
+      "reset": true,
+      "log": false
+    },
+    "U": {
+      "label": "加速电压 U",
+      "group": "加速 · ACCELERATION",
+      "hint": "所有离子获得相同动能 qU，速度 v = √(2qU/m)",
+      "reset": true,
+      "log": false
+    },
+    "E": {
+      "label": "选择器电场 E",
+      "group": "速度选择器 · WIEN FILTER",
+      "hint": "与 B_s 垂直；被选速度 v = E/B_s",
+      "reset": true,
+      "log": false
+    },
+    "Bs": {
+      "label": "选择器磁场 B_s",
+      "group": "速度选择器 · WIEN FILTER",
+      "hint": "E = 0 时所有离子都被磁场偏转挡掉",
+      "reset": true,
+      "log": false
+    },
+    "Ba": {
+      "label": "分析磁场 B_a",
+      "group": "磁分析器 · ANALYZER",
+      "hint": "轨道半径 r = √(2mU/q)/B_a",
+      "reset": true,
+      "log": false
+    },
+    "slit": {
+      "label": "狭缝宽度 w",
+      "group": "磁分析器 · ANALYZER",
+      "hint": "决定峰宽，也决定选择器的速度分辨率",
+      "reset": true,
+      "log": false
+    },
+    "rdec": {
+      "label": "接收狭缝位置 r_dec",
+      "group": "探测 · DETECTOR",
+      "hint": "只统计落在该位置（屏上 2r_dec 处）的离子；也可直接拖拽屏上的游标",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "仿真 · SIMULATION",
+      "hint": "每仿真秒对应的物理时间（离子飞行时间约几微秒）",
+      "reset": false,
+      "log": true
+    }
+  }
+}

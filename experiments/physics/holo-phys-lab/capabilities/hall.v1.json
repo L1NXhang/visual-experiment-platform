@@ -1,0 +1,589 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "hall",
+  "title": "霍尔效应",
+  "station": {
+    "no": 11,
+    "id": "hall",
+    "name": "霍尔效应",
+    "en": "HALL EFFECT",
+    "tagline": "磁场中的载流子偏转与霍尔电压",
+    "category": "electromagnetism"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "type",
+    "t",
+    "T",
+    "phi",
+    "I",
+    "B"
+  ],
+  "preferredMeasurements": [
+    "Uinf"
+  ],
+  "parameters": {
+    "type": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "0",
+        "1",
+        "2"
+      ],
+      "default": "0",
+      "enumLabels": {
+        "0": "N 型硅（电子）",
+        "1": "P 型锗（空穴）",
+        "2": "金属铜（电子）"
+      },
+      "optionValues": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "sourceType": "number",
+      "label": "半导体类型",
+      "description": "样品 · SAMPLE；切换后载流子浓度取该材料典型值 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
+      "sourceKey": "type"
+    },
+    "n": {
+      "type": "object",
+      "unit": "m⁻³",
+      "default": {
+        "value": 1e+22
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 100000000000000000000,
+          "max": 1e+29
+        }
+      },
+      "valueWrapper": true,
+      "label": "载流子浓度 n（300 K）",
+      "description": "样品 · SAMPLE；对数滑块：跨 9 个数量级 对数/自由数值字段使用 {\"value\": number}；只接受 [100000000000000000000, 1e+29] 内有限数值，不做 clamp。",
+      "sourceKey": "n",
+      "sourceType": "number",
+      "sourceMin": 100000000000000000000,
+      "sourceMax": 1e+29,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "t": {
+      "type": "number",
+      "unit": "mm",
+      "min": 0.1,
+      "max": 2,
+      "step": 0.05,
+      "default": 0.5,
+      "label": "霍尔片厚度 t",
+      "description": "样品 · SAMPLE；U_H 与厚度成反比 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "t"
+    },
+    "T": {
+      "type": "number",
+      "unit": "K",
+      "min": 77,
+      "max": 600,
+      "step": 1,
+      "default": 300,
+      "label": "温度 T",
+      "description": "样品 · SAMPLE；影响载流子浓度与迁移率 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "T"
+    },
+    "phi": {
+      "type": "number",
+      "unit": "°",
+      "min": -90,
+      "max": 90,
+      "step": 1,
+      "default": 0,
+      "label": "样品转角 φ",
+      "description": "样品 · SAMPLE；也可直接拖拽霍尔片 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "phi"
+    },
+    "I": {
+      "type": "number",
+      "unit": "mA",
+      "min": -100,
+      "max": 100,
+      "step": 1,
+      "default": 20,
+      "label": "电流 I",
+      "description": "激励 · EXCITATION；负值即电流反向 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "I"
+    },
+    "B": {
+      "type": "number",
+      "unit": "T",
+      "min": -1.5,
+      "max": 1.5,
+      "step": 0.01,
+      "default": 0.5,
+      "label": "磁感应强度 B",
+      "description": "激励 · EXCITATION；沿气隙轴线，正值由后极指向前极 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "B"
+    },
+    "sweep": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "扫场",
+      "description": "扫场测量 · SWEEP；自动从 −B_max 扫到 +B_max 并记录 U_H",
+      "sourceKey": "sweep"
+    },
+    "Bmax": {
+      "type": "number",
+      "unit": "T",
+      "min": 0.1,
+      "max": 1.5,
+      "step": 0.05,
+      "default": 1,
+      "label": "扫场范围 B_max",
+      "description": "扫场测量 · SWEEP；每点等待 4τ 后读数，共 21 点 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "Bmax"
+    }
+  },
+  "presets": [
+    {
+      "id": "nsi",
+      "name": "N 型硅",
+      "description": "多数载流子为电子（青色）：磁场开启后电子向一侧偏转并在边缘积累，建立霍尔电场；稳定后霍尔电压为负（−12.5 mV）。"
+    },
+    {
+      "id": "pge",
+      "name": "P 型锗",
+      "description": "多数载流子为空穴（品红）：空穴同样偏向同一侧，但积累的是正电荷，霍尔电压为正（+125 mV，比硅大一个数量级）。"
+    },
+    {
+      "id": "cu",
+      "name": "金属铜",
+      "description": "自由电子浓度高达 8.5×10²⁸ m⁻³：同样条件下霍尔电压只有约 1.5 nV，比硅小 7 个数量级——金属的霍尔效应极难测量。"
+    },
+    {
+      "id": "temp",
+      "name": "变温测量",
+      "description": "把温度降到 77 K：杂质电离不完全，载流子浓度降到室温的 20% 左右，霍尔电压随之升高；迁移率按 T^(−3/2) 增大到室温的 7.5 倍。拖动温度滑块可在 77–600 K 之间观察三段变化。"
+    },
+    {
+      "id": "sweep",
+      "name": "扫场测霍尔系数",
+      "description": "磁场自动从 −1 T 逐点扫到 +1 T，每点等待电压稳定后读数，共 21 个点；对 U_H–B 做线性拟合，斜率 × t / I 就是霍尔系数。"
+    },
+    {
+      "id": "angle",
+      "name": "角度依赖",
+      "description": "样品绕竖直轴转过 60°：只有磁场的垂直分量起作用，霍尔电压降到 cos60° = 50%。转到 90° 时样品与磁场平行，霍尔电压为零。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "nsi",
+            "pge",
+            "cu",
+            "temp",
+            "sweep",
+            "angle"
+          ]
+        }
+      }
+    },
+    "do_sweep": {
+      "actionType": "experiment_action",
+      "label": "重新扫场",
+      "argsSchema": {},
+      "sourceActionId": "sweep",
+      "description": "从 −B_max 到 +B_max 逐点测量 U_H"
+    },
+    "do_settle": {
+      "actionType": "experiment_action",
+      "label": "跳到稳态",
+      "argsSchema": {},
+      "sourceActionId": "settle",
+      "description": "把霍尔电压直接设为稳态值，跳过建立过程"
+    },
+    "do_zero": {
+      "actionType": "experiment_action",
+      "label": "转角归零",
+      "argsSchema": {},
+      "sourceActionId": "zero",
+      "description": "把样品转角 φ 调回 0°"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空扫场数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "UH": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "UH",
+      "description": "exp.series().UH 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "Uinf": {
+      "unit": "U_H",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "U_H∞（稳态）",
+      "description": "exp.series().Uinf 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_graph_axis"
+    },
+    "RH": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "RH",
+      "description": "exp.series().RH 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "n": {
+      "unit": "m⁻³",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "n",
+      "description": "exp.series().n 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    },
+    "vd": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "vd",
+      "description": "exp.series().vd 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "mu": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "mu",
+      "description": "exp.series().mu 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "thetaH": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "thetaH",
+      "description": "exp.series().thetaH 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "sigma": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "sigma",
+      "description": "exp.series().sigma 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "I_mA": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "I_mA",
+      "description": "exp.series().I_mA 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "B": {
+      "unit": "T",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "B",
+      "description": "exp.series().B 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    },
+    "phi_deg": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "phi_deg",
+      "description": "exp.series().phi_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "T": {
+      "unit": "K",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "T",
+      "description": "exp.series().T 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    },
+    "sweepN": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "sweepN",
+      "description": "exp.series().sweepN 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_hall_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "磁场中的载流子偏转与霍尔电压。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。",
+      "标记 valueWrapper 的参数使用 {\"value\": number}，因为源控件是对数或自由数值，不能伪造线性步长。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "type": {
+      "label": "半导体类型",
+      "group": "样品 · SAMPLE",
+      "hint": "切换后载流子浓度取该材料典型值",
+      "reset": true,
+      "log": false
+    },
+    "n": {
+      "label": "载流子浓度 n（300 K）",
+      "group": "样品 · SAMPLE",
+      "hint": "对数滑块：跨 9 个数量级",
+      "reset": false,
+      "log": true
+    },
+    "t": {
+      "label": "霍尔片厚度 t",
+      "group": "样品 · SAMPLE",
+      "hint": "U_H 与厚度成反比",
+      "reset": false,
+      "log": false
+    },
+    "T": {
+      "label": "温度 T",
+      "group": "样品 · SAMPLE",
+      "hint": "影响载流子浓度与迁移率",
+      "reset": false,
+      "log": false
+    },
+    "phi": {
+      "label": "样品转角 φ",
+      "group": "样品 · SAMPLE",
+      "hint": "也可直接拖拽霍尔片",
+      "reset": false,
+      "log": false
+    },
+    "I": {
+      "label": "电流 I",
+      "group": "激励 · EXCITATION",
+      "hint": "负值即电流反向",
+      "reset": false,
+      "log": false
+    },
+    "B": {
+      "label": "磁感应强度 B",
+      "group": "激励 · EXCITATION",
+      "hint": "沿气隙轴线，正值由后极指向前极",
+      "reset": false,
+      "log": false
+    },
+    "sweep": {
+      "label": "扫场",
+      "group": "扫场测量 · SWEEP",
+      "hint": "自动从 −B_max 扫到 +B_max 并记录 U_H",
+      "reset": false,
+      "log": false
+    },
+    "Bmax": {
+      "label": "扫场范围 B_max",
+      "group": "扫场测量 · SWEEP",
+      "hint": "每点等待 4τ 后读数，共 21 点",
+      "reset": false,
+      "log": false
+    }
+  }
+}

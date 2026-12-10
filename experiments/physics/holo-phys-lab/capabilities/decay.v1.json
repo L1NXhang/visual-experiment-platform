@@ -1,0 +1,432 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "decay",
+  "title": "半衰期与盖革计数器",
+  "station": {
+    "no": 42,
+    "id": "decay",
+    "name": "半衰期与盖革计数器",
+    "en": "HALF-LIFE & GEIGER COUNTER",
+    "tagline": "R(t) = R₀·2^(−t/T½)，计数服从泊松分布",
+    "category": "atomic"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "isotope",
+    "r",
+    "shield",
+    "bg",
+    "tau"
+  ],
+  "preferredMeasurements": [
+    "t",
+    "rate",
+    "true_rate",
+    "counts",
+    "remaining",
+    "r"
+  ],
+  "parameters": {
+    "isotope": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "ba137m",
+        "na24",
+        "i131",
+        "co60"
+      ],
+      "default": "ba137m",
+      "enumLabels": {
+        "ba137m": "钡-137m（T½ = 2.55 min）",
+        "na24": "钠-24（T½ = 15 h）",
+        "i131": "碘-131（T½ = 8.02 d）",
+        "co60": "钴-60（T½ = 5.27 y）"
+      },
+      "optionValues": {
+        "ba137m": "ba137m",
+        "na24": "na24",
+        "i131": "i131",
+        "co60": "co60"
+      },
+      "sourceType": "string",
+      "label": "放射源",
+      "description": "放射源 · SOURCE；切换后重新开始衰变 使用枚举中的显式选项 ID；适配器映射到源码原始字符串。",
+      "sourceKey": "isotope"
+    },
+    "r": {
+      "type": "number",
+      "unit": "cm",
+      "min": 5,
+      "max": 30,
+      "step": 0.5,
+      "default": 10,
+      "label": "源到探测器距离 r",
+      "description": "几何 · GEOMETRY；也可直接拖拽盖革管 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "r"
+    },
+    "shield": {
+      "type": "number",
+      "unit": "mm",
+      "min": 0,
+      "max": 20,
+      "step": 0.5,
+      "default": 0,
+      "label": "铅屏蔽厚度 x",
+      "description": "几何 · GEOMETRY；0 表示不加屏蔽 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "shield"
+    },
+    "bg": {
+      "type": "number",
+      "unit": "1/s",
+      "min": 0,
+      "max": 3,
+      "step": 0.05,
+      "default": 0.3,
+      "label": "本底计数率",
+      "description": "探测器 · GEIGER；宇宙射线与环境辐射 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "bg"
+    },
+    "tau": {
+      "type": "number",
+      "unit": "μs",
+      "min": 0,
+      "max": 500,
+      "step": 5,
+      "default": 100,
+      "label": "死时间 τ",
+      "description": "探测器 · GEIGER；盖革管每次放电后的恢复时间 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "tau"
+    },
+    "speed": {
+      "type": "object",
+      "unit": "×",
+      "default": {
+        "value": 10
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 1,
+          "max": 100000000
+        }
+      },
+      "valueWrapper": true,
+      "label": "时间加速",
+      "description": "探测器 · GEIGER；长半衰期需要加速时间 对数/自由数值字段使用 {\"value\": number}；只接受 [1, 100000000] 内有限数值，不做 clamp。",
+      "sourceKey": "speed",
+      "sourceType": "number",
+      "sourceMin": 1,
+      "sourceMax": 100000000,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    }
+  },
+  "presets": [
+    {
+      "id": "ba",
+      "name": "钡-137m（2.55 min）",
+      "description": "经典实验：每 153 秒计数率减半，十几秒内就能测出半衰期。"
+    },
+    {
+      "id": "na",
+      "name": "钠-24（15 h）",
+      "description": "半衰期很长：需要把时间加速到 2×10⁴ 倍。"
+    },
+    {
+      "id": "i",
+      "name": "碘-131（8.02 d）",
+      "description": "医学常用同位素：时间加速到 10⁶ 倍。"
+    },
+    {
+      "id": "co",
+      "name": "钴-60（5.27 y）",
+      "description": "半衰期以年计：时间加速到 10⁸ 倍。"
+    },
+    {
+      "id": "far",
+      "name": "远距离（平方反比）",
+      "description": "距离加倍到 20 cm：计数率降为 1/4。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "ba",
+            "na",
+            "i",
+            "co",
+            "far"
+          ]
+        }
+      }
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录当前计数率",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "把当前时刻与计数率记入测量表"
+    },
+    "do_reset": {
+      "actionType": "experiment_action",
+      "label": "重新开始衰变",
+      "argsSchema": {},
+      "sourceActionId": "reset",
+      "description": "把放射源换回\"刚制备好\"的状态"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "t": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "t",
+      "description": "exp.series().t 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "rate": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "rate",
+      "description": "exp.series().rate 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "true_rate": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "true_rate",
+      "description": "exp.series().true_rate 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "counts": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "counts",
+      "description": "exp.series().counts 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "remaining": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "remaining",
+      "description": "exp.series().remaining 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "r": {
+      "unit": "cm",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "r",
+      "description": "exp.series().r 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    },
+    "speed": {
+      "unit": "×",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "speed",
+      "description": "exp.series().speed 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_decay_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "R(t) = R₀·2^(−t/T½)，计数服从泊松分布。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。",
+      "标记 valueWrapper 的参数使用 {\"value\": number}，因为源控件是对数或自由数值，不能伪造线性步长。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "isotope：series 返回非数值 string；不伪造标准数值读数。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [
+    {
+      "key": "isotope",
+      "reason": "series 返回非数值 string；不伪造标准数值读数。"
+    }
+  ],
+  "sourceParamIndex": {
+    "isotope": {
+      "label": "放射源",
+      "group": "放射源 · SOURCE",
+      "hint": "切换后重新开始衰变",
+      "reset": true,
+      "log": false
+    },
+    "r": {
+      "label": "源到探测器距离 r",
+      "group": "几何 · GEOMETRY",
+      "hint": "也可直接拖拽盖革管",
+      "reset": false,
+      "log": false
+    },
+    "shield": {
+      "label": "铅屏蔽厚度 x",
+      "group": "几何 · GEOMETRY",
+      "hint": "0 表示不加屏蔽",
+      "reset": false,
+      "log": false
+    },
+    "bg": {
+      "label": "本底计数率",
+      "group": "探测器 · GEIGER",
+      "hint": "宇宙射线与环境辐射",
+      "reset": false,
+      "log": false
+    },
+    "tau": {
+      "label": "死时间 τ",
+      "group": "探测器 · GEIGER",
+      "hint": "盖革管每次放电后的恢复时间",
+      "reset": false,
+      "log": false
+    },
+    "speed": {
+      "label": "时间加速",
+      "group": "探测器 · GEIGER",
+      "hint": "长半衰期需要加速时间",
+      "reset": false,
+      "log": true
+    }
+  }
+}

@@ -1,0 +1,432 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "thinfilm",
+  "title": "薄膜干涉",
+  "station": {
+    "no": 38,
+    "id": "thinfilm",
+    "name": "薄膜干涉",
+    "en": "THIN-FILM INTERFERENCE",
+    "tagline": "劈尖等厚条纹：Δx = λL / 2d",
+    "category": "optics"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "lam",
+    "d",
+    "L",
+    "x",
+    "mode"
+  ],
+  "preferredMeasurements": [
+    "I_reflect"
+  ],
+  "parameters": {
+    "lam": {
+      "type": "number",
+      "unit": "nm",
+      "min": 400,
+      "max": 700,
+      "step": 1,
+      "default": 589,
+      "label": "单色光波长 λ",
+      "description": "光源 · SOURCE；钠黄光 589 nm；红光 650 nm；绿光 532 nm 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "lam"
+    },
+    "d": {
+      "type": "number",
+      "unit": "μm",
+      "min": 2,
+      "max": 100,
+      "step": 1,
+      "default": 10,
+      "label": "垫片（细丝）直径 d",
+      "description": "劈尖 · WEDGE；改变后重建劈尖 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "d"
+    },
+    "L": {
+      "type": "number",
+      "unit": "cm",
+      "min": 2,
+      "max": 8,
+      "step": 0.5,
+      "default": 5,
+      "label": "劈尖长度 L",
+      "description": "劈尖 · WEDGE；改变后重建劈尖 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "L"
+    },
+    "x": {
+      "type": "number",
+      "unit": "cm",
+      "min": 0,
+      "max": 5,
+      "step": 0.001,
+      "default": 1,
+      "label": "测微目镜位置 x",
+      "description": "测量 · MICROSCOPE；也可直接拖拽目镜 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "x"
+    },
+    "mode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "reflect",
+        "transmit"
+      ],
+      "default": "reflect",
+      "enumLabels": {
+        "reflect": "反射光",
+        "transmit": "透射光"
+      },
+      "optionValues": {
+        "reflect": "reflect",
+        "transmit": "transmit"
+      },
+      "sourceType": "string",
+      "label": "观察方式",
+      "description": "测量 · MICROSCOPE；反射与透射条纹互补 使用枚举中的显式选项 ID；适配器映射到源码原始字符串。",
+      "sourceKey": "mode"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.1,
+      "default": 1,
+      "label": "时间流速",
+      "description": "测量 · MICROSCOPE；放慢后可以看清目镜移动 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    }
+  },
+  "presets": [
+    {
+      "id": "sodium",
+      "name": "钠黄光（589 nm）",
+      "description": "垫片 10 μm、劈尖长 5 cm：条纹间距约 1.47 mm，共约 34 条。"
+    },
+    {
+      "id": "red",
+      "name": "红光（650 nm）",
+      "description": "波长变长：条纹间距变大（约 1.63 mm）。"
+    },
+    {
+      "id": "green",
+      "name": "绿光（532 nm）",
+      "description": "波长变短：条纹间距变小（约 1.33 mm）。"
+    },
+    {
+      "id": "thick",
+      "name": "垫片加厚（20 μm）",
+      "description": "劈尖角加倍：条纹间距减半，条纹变密。"
+    },
+    {
+      "id": "transmit",
+      "name": "透射光观察",
+      "description": "透射条纹与反射条纹互补：暗纹位置变成亮纹。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "sodium",
+            "red",
+            "green",
+            "thick",
+            "transmit"
+          ]
+        }
+      }
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录当前条纹",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "记录目镜位置与干涉级次（暗纹处级次为整数）"
+    },
+    "do_dark": {
+      "actionType": "experiment_action",
+      "label": "自动寻暗纹",
+      "argsSchema": {},
+      "sourceActionId": "dark",
+      "description": "把目镜移到离当前位置最近的一条暗纹上"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "x": {
+      "unit": "cm",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "x",
+      "description": "exp.series().x 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    },
+    "I_reflect": {
+      "unit": "相对强度",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "反射",
+      "description": "exp.series().I_reflect 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_graph_axis"
+    },
+    "I_transmit": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "I_transmit",
+      "description": "exp.series().I_transmit 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "thickness": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "thickness",
+      "description": "exp.series().thickness 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "order": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "order",
+      "description": "exp.series().order 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "fringe_spacing": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "fringe_spacing",
+      "description": "exp.series().fringe_spacing 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "lambda": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "lambda",
+      "description": "exp.series().lambda 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "d": {
+      "unit": "μm",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "d",
+      "description": "exp.series().d 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    },
+    "L": {
+      "unit": "cm",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "L",
+      "description": "exp.series().L 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_thinfilm_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "劈尖等厚条纹：Δx = λL / 2d。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "lam": {
+      "label": "单色光波长 λ",
+      "group": "光源 · SOURCE",
+      "hint": "钠黄光 589 nm；红光 650 nm；绿光 532 nm",
+      "reset": false,
+      "log": false
+    },
+    "d": {
+      "label": "垫片（细丝）直径 d",
+      "group": "劈尖 · WEDGE",
+      "hint": "改变后重建劈尖",
+      "reset": true,
+      "log": false
+    },
+    "L": {
+      "label": "劈尖长度 L",
+      "group": "劈尖 · WEDGE",
+      "hint": "改变后重建劈尖",
+      "reset": true,
+      "log": false
+    },
+    "x": {
+      "label": "测微目镜位置 x",
+      "group": "测量 · MICROSCOPE",
+      "hint": "也可直接拖拽目镜",
+      "reset": false,
+      "log": false
+    },
+    "mode": {
+      "label": "观察方式",
+      "group": "测量 · MICROSCOPE",
+      "hint": "反射与透射条纹互补",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "测量 · MICROSCOPE",
+      "hint": "放慢后可以看清目镜移动",
+      "reset": false,
+      "log": false
+    }
+  }
+}

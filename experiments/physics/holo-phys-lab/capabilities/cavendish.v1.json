@@ -1,0 +1,602 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "cavendish",
+  "title": "卡文迪许扭秤",
+  "station": {
+    "no": 7,
+    "id": "cavendish",
+    "name": "卡文迪许扭秤",
+    "en": "CAVENDISH TORSION BALANCE",
+    "tagline": "用扭秤称量地球",
+    "category": "mechanics"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "m",
+    "d",
+    "r",
+    "b",
+    "L",
+    "th0"
+  ],
+  "preferredMeasurements": [
+    "theta",
+    "omega",
+    "spot_mm",
+    "tau_g",
+    "phi_deg",
+    "E"
+  ],
+  "parameters": {
+    "M": {
+      "type": "object",
+      "unit": "kg",
+      "default": {
+        "value": 15
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 1,
+          "max": 200
+        }
+      },
+      "valueWrapper": true,
+      "label": "大铅球质量 M",
+      "description": "器材 · APPARATUS；转台上的两个大球 对数/自由数值字段使用 {\"value\": number}；只接受 [1, 200] 内有限数值，不做 clamp。",
+      "sourceKey": "M",
+      "sourceType": "number",
+      "sourceMin": 1,
+      "sourceMax": 200,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "m": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.05,
+      "max": 0.5,
+      "step": 0.01,
+      "default": 0.25,
+      "label": "小铅球质量 m",
+      "description": "横梁两端的小球 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "m"
+    },
+    "d": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.04,
+      "max": 0.1,
+      "step": 0.005,
+      "default": 0.06,
+      "label": "横梁半长 d",
+      "description": "悬丝到小球的距离 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "d"
+    },
+    "r": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.16,
+      "max": 0.3,
+      "step": 0.005,
+      "default": 0.16,
+      "label": "大小球心距 r",
+      "description": "大球在近位时与小球的距离 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "r"
+    },
+    "T0": {
+      "type": "object",
+      "unit": "s",
+      "default": {
+        "value": 120
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 30,
+          "max": 1200
+        }
+      },
+      "valueWrapper": true,
+      "label": "扭丝周期 T₀",
+      "description": "自由扭摆周期，决定 κ = 4π²I/T₀² 对数/自由数值字段使用 {\"value\": number}；只接受 [30, 1200] 内有限数值，不做 clamp。",
+      "sourceKey": "T0",
+      "sourceType": "number",
+      "sourceMin": 30,
+      "sourceMax": 1200,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "b": {
+      "type": "number",
+      "unit": "N·m·s",
+      "min": 0,
+      "max": 0.00002,
+      "step": 5e-7,
+      "default": 0,
+      "label": "阻尼系数 b",
+      "description": "0 即无阻尼；振幅衰减时间常数 2I/b 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "b"
+    },
+    "phi": {
+      "type": "object",
+      "unit": "°",
+      "default": {
+        "value": 69.44395478041653
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": -180,
+          "max": 180
+        }
+      },
+      "valueWrapper": true,
+      "label": "大球方位角 φ",
+      "description": "大球位置 · POSITION；可直接拖拽大铅球或手柄；±φ₀ 为近位 对数/自由数值字段使用 {\"value\": number}；只接受 [-180, 180] 内有限数值，不做 clamp。",
+      "sourceKey": "phi",
+      "sourceType": "number",
+      "sourceMin": -180,
+      "sourceMax": 180,
+      "sourceStep": 1,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "L": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.5,
+      "max": 0.9,
+      "step": 0.01,
+      "default": 0.6,
+      "label": "标尺距离 L",
+      "description": "光学杠杆 · OPTICS；小镜到标尺的距离，光斑位移 x = 2Lθ 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "L"
+    },
+    "th0": {
+      "type": "number",
+      "unit": "mrad",
+      "min": -1,
+      "max": 1,
+      "step": 0.05,
+      "default": 0,
+      "label": "初始摆角 θ₀",
+      "description": "初始条件 · INITIAL；释放时横梁偏离平衡位置的初始角 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "th0"
+    },
+    "rate": {
+      "type": "object",
+      "unit": "×",
+      "default": {
+        "value": 12
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 1,
+          "max": 200
+        }
+      },
+      "valueWrapper": true,
+      "label": "时间流速",
+      "description": "仿真 · SIMULATION；每仿真秒推进的物理秒数 对数/自由数值字段使用 {\"value\": number}；只接受 [1, 200] 内有限数值，不做 clamp。",
+      "sourceKey": "rate",
+      "sourceType": "number",
+      "sourceMin": 1,
+      "sourceMax": 200,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    }
+  },
+  "presets": [
+    {
+      "id": "modern",
+      "name": "现代教学型",
+      "description": "周期 T₀ = 120 s 的紧凑扭秤：大球在近位时横梁绕 +θ_s 摆动，平衡偏转角约 0.23 mrad，光斑移动约 0.28 mm。画面按 200 倍放大显示。"
+    },
+    {
+      "id": "original",
+      "name": "卡文迪许原版（缩小比例）",
+      "description": "周期 15 min、摆动极慢：需要把时间流速调到 90× 才能在十几秒内看完一个周期。原版横梁长 1.8 m、大球 158 kg，这里按比例缩小到实验台尺寸，偏转角约 5 mrad。"
+    },
+    {
+      "id": "swap",
+      "name": "大球换边",
+      "description": "运行约 1 秒后转台自动把大球从一侧转到另一侧：平衡位置由 +θ_s 变为 −θ_s，移动量恰为 2θ_s，横梁绕新的平衡位置重新摆动。"
+    },
+    {
+      "id": "free",
+      "name": "无阻尼振荡（测周期）",
+      "description": "大球转到横梁轴线上（φ = 0）：引力矩几乎为零，横梁做无阻尼自由扭摆，相邻转折点间隔恒为 T₀/2，可直接测出周期。"
+    },
+    {
+      "id": "damped",
+      "name": "阻尼振荡（平衡位置建立）",
+      "description": "加入阻尼（τ_d = 2I/b ≈ 250 s）：振幅按指数衰减，横梁最终停在平衡位置 θ_s，这正是卡文迪许法\"取摆动两端中点\"测偏转角的依据。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "modern",
+            "original",
+            "swap",
+            "free",
+            "damped"
+          ]
+        }
+      }
+    },
+    "do_swap": {
+      "actionType": "experiment_action",
+      "label": "大球换边",
+      "argsSchema": {},
+      "sourceActionId": "swap",
+      "description": "把转台转到另一侧（φ → −φ），平衡位置移动 2θ_s"
+    },
+    "do_axis": {
+      "actionType": "experiment_action",
+      "label": "大球转到轴线",
+      "argsSchema": {},
+      "sourceActionId": "axis",
+      "description": "φ = 0：引力矩为零，做自由扭摆"
+    },
+    "do_remeasure": {
+      "actionType": "experiment_action",
+      "label": "重新测量",
+      "argsSchema": {},
+      "sourceActionId": "remeasure",
+      "description": "清空转折点记录，重新开始测周期与平衡位置"
+    },
+    "do_still": {
+      "actionType": "experiment_action",
+      "label": "横梁静止",
+      "argsSchema": {},
+      "sourceActionId": "still",
+      "description": "把横梁放回 θ = 0 并重新开始"
+    }
+  },
+  "measurements": {
+    "theta": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "theta",
+      "description": "exp.series().theta 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "omega": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "omega",
+      "description": "exp.series().omega 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "spot_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "spot_mm",
+      "description": "exp.series().spot_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "tau_g": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "tau_g",
+      "description": "exp.series().tau_g 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "phi_deg": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "phi_deg",
+      "description": "exp.series().phi_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "E": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "E",
+      "description": "exp.series().E 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "T_meas": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "T_meas",
+      "description": "exp.series().T_meas 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "theta_eq": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "theta_eq",
+      "description": "exp.series().theta_eq 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "G_meas": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "G_meas",
+      "description": "exp.series().G_meas 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "t_phys": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "t_phys",
+      "description": "exp.series().t_phys 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_cavendish_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "用扭秤称量地球。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。",
+      "标记 valueWrapper 的参数使用 {\"value\": number}，因为源控件是对数或自由数值，不能伪造线性步长。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "gain：只放大画面中的摆角；真实状态与读数不乘该系数。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [
+    {
+      "key": "gain",
+      "reason": "只放大画面中的摆角；真实状态与读数不乘该系数。"
+    }
+  ],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "M": {
+      "label": "大铅球质量 M",
+      "group": "器材 · APPARATUS",
+      "hint": "转台上的两个大球",
+      "reset": false,
+      "log": true
+    },
+    "m": {
+      "label": "小铅球质量 m",
+      "group": "",
+      "hint": "横梁两端的小球",
+      "reset": false,
+      "log": false
+    },
+    "d": {
+      "label": "横梁半长 d",
+      "group": "",
+      "hint": "悬丝到小球的距离",
+      "reset": false,
+      "log": false
+    },
+    "r": {
+      "label": "大小球心距 r",
+      "group": "",
+      "hint": "大球在近位时与小球的距离",
+      "reset": false,
+      "log": false
+    },
+    "T0": {
+      "label": "扭丝周期 T₀",
+      "group": "",
+      "hint": "自由扭摆周期，决定 κ = 4π²I/T₀²",
+      "reset": false,
+      "log": true
+    },
+    "b": {
+      "label": "阻尼系数 b",
+      "group": "",
+      "hint": "0 即无阻尼；振幅衰减时间常数 2I/b",
+      "reset": false,
+      "log": false
+    },
+    "phi": {
+      "label": "大球方位角 φ",
+      "group": "大球位置 · POSITION",
+      "hint": "可直接拖拽大铅球或手柄；±φ₀ 为近位",
+      "reset": false,
+      "log": false
+    },
+    "L": {
+      "label": "标尺距离 L",
+      "group": "光学杠杆 · OPTICS",
+      "hint": "小镜到标尺的距离，光斑位移 x = 2Lθ",
+      "reset": false,
+      "log": false
+    },
+    "th0": {
+      "label": "初始摆角 θ₀",
+      "group": "初始条件 · INITIAL",
+      "hint": "释放时横梁偏离平衡位置的初始角",
+      "reset": true,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "仿真 · SIMULATION",
+      "hint": "每仿真秒推进的物理秒数",
+      "reset": false,
+      "log": true
+    }
+  }
+}

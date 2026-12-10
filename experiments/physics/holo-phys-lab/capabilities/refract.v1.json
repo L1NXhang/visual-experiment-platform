@@ -1,0 +1,401 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "refract",
+  "title": "插针法测折射率",
+  "station": {
+    "no": 37,
+    "id": "refract",
+    "name": "插针法测折射率",
+    "en": "REFRACTIVE INDEX BY PINS",
+    "tagline": "折射定律：n₁ sin i = n₂ sin r",
+    "category": "optics"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "n",
+    "n1",
+    "h",
+    "L",
+    "lam"
+  ],
+  "preferredMeasurements": [
+    "i",
+    "r",
+    "n_measured",
+    "shift",
+    "align_error",
+    "parallel_error"
+  ],
+  "parameters": {
+    "n": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 1.2,
+      "max": 2.2,
+      "step": 0.01,
+      "default": 1.5,
+      "label": "玻璃折射率 n₂",
+      "description": "介质 · MEDIA；普通玻璃约 1.5；重火石玻璃约 1.8 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "n"
+    },
+    "n1": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 1,
+      "max": 1.5,
+      "step": 0.01,
+      "default": 1,
+      "label": "周围介质折射率 n₁",
+      "description": "介质 · MEDIA；空气中为 1；水中为 1.33 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "n1"
+    },
+    "h": {
+      "type": "number",
+      "unit": "cm",
+      "min": 1.5,
+      "max": 5,
+      "step": 0.1,
+      "default": 3,
+      "label": "玻璃厚度 h",
+      "description": "玻璃砖 · BLOCK；改变后重建玻璃砖与纸面刻度 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "h"
+    },
+    "L": {
+      "type": "number",
+      "unit": "cm",
+      "min": 6,
+      "max": 14,
+      "step": 0.5,
+      "default": 10,
+      "label": "玻璃长度 L",
+      "description": "玻璃砖 · BLOCK；改变后重建玻璃砖 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "L"
+    },
+    "lam": {
+      "type": "number",
+      "unit": "nm",
+      "min": 400,
+      "max": 700,
+      "step": 1,
+      "default": 589,
+      "label": "光的波长 λ",
+      "description": "光 · LIGHT；钠黄光 589 nm 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "lam"
+    }
+  },
+  "presets": [
+    {
+      "id": "glass",
+      "name": "普通玻璃（n = 1.5）",
+      "description": "入射角 40°：折射角约 25.4°，出射光与入射光平行。"
+    },
+    {
+      "id": "water",
+      "name": "水（n = 1.33）",
+      "description": "折射率较小：同样的入射角，折射角更大。"
+    },
+    {
+      "id": "flint",
+      "name": "重火石玻璃（n = 1.8）",
+      "description": "折射率较大：折射角更小，侧移更大。"
+    },
+    {
+      "id": "inwater",
+      "name": "水中玻璃（相对折射率）",
+      "description": "玻璃放在水中（n₁ = 1.33）：测出的是相对折射率 n₂/n₁ ≈ 1.13。"
+    },
+    {
+      "id": "grazing",
+      "name": "大入射角（70°）",
+      "description": "入射角 70°：侧移明显变大，折射角仍小于临界角。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "glass",
+            "water",
+            "flint",
+            "inwater",
+            "grazing"
+          ]
+        }
+      }
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录当前测量",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "把入射角、折射角与测得的折射率记入测量表"
+    },
+    "do_align": {
+      "actionType": "experiment_action",
+      "label": "自动对准",
+      "argsSchema": {},
+      "sourceActionId": "align",
+      "description": "把出射针 P₃、P₄ 摆到理论出射光上"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "i": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "i",
+      "description": "exp.series().i 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "r": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "r",
+      "description": "exp.series().r 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "n_measured": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "n_measured",
+      "description": "exp.series().n_measured 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "shift": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "shift",
+      "description": "exp.series().shift 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "align_error": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "align_error",
+      "description": "exp.series().align_error 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "parallel_error": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "parallel_error",
+      "description": "exp.series().parallel_error 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "n_set": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "n_set",
+      "description": "exp.series().n_set 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "lambda": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "lambda",
+      "description": "exp.series().lambda 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_refract_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "折射定律：n₁ sin i = n₂ sin r。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "grid：只显示/隐藏纸面量角器与网格。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [
+    {
+      "key": "grid",
+      "reason": "只显示/隐藏纸面量角器与网格。"
+    }
+  ],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "n": {
+      "label": "玻璃折射率 n₂",
+      "group": "介质 · MEDIA",
+      "hint": "普通玻璃约 1.5；重火石玻璃约 1.8",
+      "reset": false,
+      "log": false
+    },
+    "n1": {
+      "label": "周围介质折射率 n₁",
+      "group": "介质 · MEDIA",
+      "hint": "空气中为 1；水中为 1.33",
+      "reset": false,
+      "log": false
+    },
+    "h": {
+      "label": "玻璃厚度 h",
+      "group": "玻璃砖 · BLOCK",
+      "hint": "改变后重建玻璃砖与纸面刻度",
+      "reset": true,
+      "log": false
+    },
+    "L": {
+      "label": "玻璃长度 L",
+      "group": "玻璃砖 · BLOCK",
+      "hint": "改变后重建玻璃砖",
+      "reset": true,
+      "log": false
+    },
+    "lam": {
+      "label": "光的波长 λ",
+      "group": "光 · LIGHT",
+      "hint": "钠黄光 589 nm",
+      "reset": false,
+      "log": false
+    }
+  }
+}

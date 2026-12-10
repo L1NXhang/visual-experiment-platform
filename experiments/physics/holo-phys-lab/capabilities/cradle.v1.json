@@ -1,0 +1,511 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "cradle",
+  "title": "牛顿摆",
+  "station": {
+    "no": 8,
+    "id": "cradle",
+    "name": "牛顿摆",
+    "en": "NEWTON'S CRADLE",
+    "tagline": "动量守恒与弹性碰撞：进几球，出几球",
+    "category": "mechanics"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "balls",
+    "L",
+    "m",
+    "mRatio",
+    "pull",
+    "angle"
+  ],
+  "preferredMeasurements": [
+    "p",
+    "E",
+    "Ek",
+    "Ep",
+    "collisions",
+    "e_measured"
+  ],
+  "parameters": {
+    "balls": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "default": "5",
+      "enumLabels": {
+        "3": "3 个球",
+        "4": "4 个球",
+        "5": "5 个球",
+        "6": "6 个球",
+        "7": "7 个球"
+      },
+      "optionValues": {
+        "3": 3,
+        "4": 4,
+        "5": 5,
+        "6": 6,
+        "7": 7
+      },
+      "sourceType": "number",
+      "label": "球数 N",
+      "description": "摆 · CRADLE；改变球数会重建支架 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
+      "sourceKey": "balls"
+    },
+    "L": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.12,
+      "max": 0.3,
+      "step": 0.01,
+      "default": 0.2,
+      "label": "悬线长 L",
+      "description": "摆 · CRADLE；决定摆动周期 T = 2π√(L/g) 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "L"
+    },
+    "m": {
+      "type": "number",
+      "unit": "g",
+      "min": 50,
+      "max": 500,
+      "step": 10,
+      "default": 190,
+      "label": "球质量 m",
+      "description": "摆 · CRADLE；钢球（约 190 g） 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "m"
+    },
+    "mRatio": {
+      "type": "number",
+      "unit": "×",
+      "min": 1,
+      "max": 4,
+      "step": 0.1,
+      "default": 1,
+      "label": "末球质量比",
+      "description": "摆 · CRADLE；把最右边的球换成重球 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "mRatio"
+    },
+    "pull": {
+      "type": "number",
+      "unit": "个",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 1,
+      "label": "拉开球数",
+      "description": "初始条件 · RELEASE；一起拉开左侧几个球 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "pull"
+    },
+    "angle": {
+      "type": "number",
+      "unit": "°",
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "default": 30,
+      "label": "拉开角度",
+      "description": "初始条件 · RELEASE；也可直接拖拽小球 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "angle"
+    },
+    "e": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0.5,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.98,
+      "label": "恢复系数 e",
+      "description": "碰撞 · COLLISION；e = 1 为完全弹性碰撞 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "e"
+    },
+    "damp": {
+      "type": "number",
+      "unit": "1/s",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01,
+      "default": 0.02,
+      "label": "空气阻尼",
+      "description": "碰撞 · COLLISION；空气阻力造成的摆幅衰减 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "damp"
+    },
+    "g": {
+      "type": "number",
+      "unit": "m/s²",
+      "min": 0,
+      "max": 25,
+      "step": 0.1,
+      "default": 9.8,
+      "label": "重力加速度 g",
+      "description": "环境 · WORLD；地球 9.8 / 月球 1.62 / 木星 24.8 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "g"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.1,
+      "default": 1,
+      "label": "时间流速",
+      "description": "环境 · WORLD；放慢后可以看清碰撞瞬间 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    }
+  },
+  "presets": [
+    {
+      "id": "one",
+      "name": "一球释放（经典）",
+      "description": "拉开左侧 1 个球释放：右侧恰好弹出 1 个球，中间三个球几乎不动——动量与机械能一起守恒。"
+    },
+    {
+      "id": "two",
+      "name": "两球释放",
+      "description": "一起拉开左侧 2 个球：右侧同时弹出 2 个球。"
+    },
+    {
+      "id": "three",
+      "name": "三球释放",
+      "description": "一起拉开左侧 3 个球：右侧同时弹出 3 个球。"
+    },
+    {
+      "id": "inelastic",
+      "name": "非弹性碰撞",
+      "description": "恢复系数降到 0.6：每次碰撞都损失能量，中间球开始跟着晃动，摆动很快衰减。"
+    },
+    {
+      "id": "damped",
+      "name": "强阻尼",
+      "description": "空气阻尼 0.3 /s：即使碰撞完全弹性，摆幅也会因空气阻力而衰减。"
+    },
+    {
+      "id": "heavy",
+      "name": "末球加重",
+      "description": "最右边的球换成 3 倍质量：入射球被弹回，重球只获得一半速度，回弹沿整串球传回。"
+    },
+    {
+      "id": "moon",
+      "name": "月面牛顿摆",
+      "description": "重力 1.62 m/s²：摆动周期变长（约为地球的 2.5 倍），碰撞规律完全不变。"
+    },
+    {
+      "id": "large",
+      "name": "大角度 60°",
+      "description": "拉开 60°：碰撞速度更大，能量损失（∝ u²）也更明显。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "one",
+            "two",
+            "three",
+            "inelastic",
+            "damped",
+            "heavy",
+            "moon",
+            "large"
+          ]
+        }
+      }
+    },
+    "do_release": {
+      "actionType": "experiment_action",
+      "label": "重新释放",
+      "argsSchema": {},
+      "sourceActionId": "release",
+      "description": "回到初始状态：把左侧几个球拉开后松手"
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录当前碰撞",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "把最近一次碰撞前后的动量、能量与进出球数记入测量表"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "p": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "p",
+      "description": "exp.series().p 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "E": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "E",
+      "description": "exp.series().E 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "Ek": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "Ek",
+      "description": "exp.series().Ek 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "Ep": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "Ep",
+      "description": "exp.series().Ep 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "collisions": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "collisions",
+      "description": "exp.series().collisions 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "e_measured": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "e_measured",
+      "description": "exp.series().e_measured 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "period": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "period",
+      "description": "exp.series().period 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_cradle_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "动量守恒与弹性碰撞：进几球，出几球。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "in_out：series 返回非数值 string；不伪造标准数值读数。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [
+    {
+      "key": "in_out",
+      "reason": "series 返回非数值 string；不伪造标准数值读数。"
+    }
+  ],
+  "sourceParamIndex": {
+    "balls": {
+      "label": "球数 N",
+      "group": "摆 · CRADLE",
+      "hint": "改变球数会重建支架",
+      "reset": true,
+      "log": false
+    },
+    "L": {
+      "label": "悬线长 L",
+      "group": "摆 · CRADLE",
+      "hint": "决定摆动周期 T = 2π√(L/g)",
+      "reset": true,
+      "log": false
+    },
+    "m": {
+      "label": "球质量 m",
+      "group": "摆 · CRADLE",
+      "hint": "钢球（约 190 g）",
+      "reset": false,
+      "log": false
+    },
+    "mRatio": {
+      "label": "末球质量比",
+      "group": "摆 · CRADLE",
+      "hint": "把最右边的球换成重球",
+      "reset": false,
+      "log": false
+    },
+    "pull": {
+      "label": "拉开球数",
+      "group": "初始条件 · RELEASE",
+      "hint": "一起拉开左侧几个球",
+      "reset": true,
+      "log": false
+    },
+    "angle": {
+      "label": "拉开角度",
+      "group": "初始条件 · RELEASE",
+      "hint": "也可直接拖拽小球",
+      "reset": true,
+      "log": false
+    },
+    "e": {
+      "label": "恢复系数 e",
+      "group": "碰撞 · COLLISION",
+      "hint": "e = 1 为完全弹性碰撞",
+      "reset": false,
+      "log": false
+    },
+    "damp": {
+      "label": "空气阻尼",
+      "group": "碰撞 · COLLISION",
+      "hint": "空气阻力造成的摆幅衰减",
+      "reset": false,
+      "log": false
+    },
+    "g": {
+      "label": "重力加速度 g",
+      "group": "环境 · WORLD",
+      "hint": "地球 9.8 / 月球 1.62 / 木星 24.8",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "环境 · WORLD",
+      "hint": "放慢后可以看清碰撞瞬间",
+      "reset": false,
+      "log": false
+    }
+  }
+}

@@ -1,0 +1,763 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "cyclotron",
+  "title": "回旋加速器",
+  "station": {
+    "no": 14,
+    "id": "cyclotron",
+    "name": "回旋加速器",
+    "en": "CYCLOTRON",
+    "tagline": "磁场中的回旋与电场加速",
+    "category": "electromagnetism"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "species",
+    "R",
+    "rel",
+    "iso"
+  ],
+  "preferredMeasurements": [
+    "Emax_MeV"
+  ],
+  "parameters": {
+    "species": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "default": "0",
+      "enumLabels": {
+        "0": "质子 p",
+        "1": "氘核 d",
+        "2": "α 粒子",
+        "3": "电子 e⁻"
+      },
+      "optionValues": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "sourceType": "number",
+      "label": "粒子种类",
+      "description": "粒子 · PARTICLES；电荷与质量决定回旋频率 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
+      "sourceKey": "species"
+    },
+    "B": {
+      "type": "object",
+      "unit": "T",
+      "default": {
+        "value": 1.2
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 0.005,
+          "max": 2
+        }
+      },
+      "valueWrapper": true,
+      "label": "磁感应强度 B",
+      "description": "磁场 · MAGNET；对数滑块：电子需用 0.01 T 量级 对数/自由数值字段使用 {\"value\": number}；只接受 [0.005, 2] 内有限数值，不做 clamp。",
+      "sourceKey": "B",
+      "sourceType": "number",
+      "sourceMin": 0.005,
+      "sourceMax": 2,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "fRF": {
+      "type": "object",
+      "unit": "MHz",
+      "default": {
+        "value": 18.294223749851632
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 0.5,
+          "max": 3000
+        }
+      },
+      "valueWrapper": true,
+      "label": "射频频率 f_RF",
+      "description": "射频 · RF；共振条件 f_RF = f_c 对数/自由数值字段使用 {\"value\": number}；只接受 [0.5, 3000] 内有限数值，不做 clamp。",
+      "sourceKey": "fRF",
+      "sourceType": "number",
+      "sourceMin": 0.5,
+      "sourceMax": 3000,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "V0": {
+      "type": "object",
+      "unit": "kV",
+      "default": {
+        "value": 150
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 1,
+          "max": 300
+        }
+      },
+      "valueWrapper": true,
+      "label": "射频电压 V₀",
+      "description": "射频 · RF；每次过缝隙最多获得 qV₀（不重置仿真） 对数/自由数值字段使用 {\"value\": number}；只接受 [1, 300] 内有限数值，不做 clamp。",
+      "sourceKey": "V0",
+      "sourceType": "number",
+      "sourceMin": 1,
+      "sourceMax": 300,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "R": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.2,
+      "max": 0.5,
+      "step": 0.01,
+      "default": 0.4,
+      "label": "引出半径 R",
+      "description": "器材 · APPARATUS；引出偏转板与引出窗口随之移动 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "R"
+    },
+    "rel": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "相对论修正",
+      "description": "修正 · CORRECTIONS；ω_c = qB/(γm)：高能时相位滑移",
+      "sourceKey": "rel"
+    },
+    "iso": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "等时性修正",
+      "description": "修正 · CORRECTIONS；磁场随半径增大，保持共振",
+      "sourceKey": "iso"
+    },
+    "rate": {
+      "type": "object",
+      "unit": "ns/s",
+      "default": {
+        "value": 200
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 0.5,
+          "max": 2000
+        }
+      },
+      "valueWrapper": true,
+      "label": "时间流速",
+      "description": "时间 · TIME；每秒仿真时间对应的物理时间 对数/自由数值字段使用 {\"value\": number}；只接受 [0.5, 2000] 内有限数值，不做 clamp。",
+      "sourceKey": "rate",
+      "sourceType": "number",
+      "sourceMin": 0.5,
+      "sourceMax": 2000,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    }
+  },
+  "presets": [
+    {
+      "id": "proton",
+      "name": "质子共振",
+      "description": "质子 + B = 1.2 T，f_RF 恰等于回旋频率 18.29 MHz：相位差恒定，离子每圈过缝隙两次、每次获得约 150 keV，约 37 圈后轨道半径达到 0.40 m 被引出（11.2 MeV）。"
+    },
+    {
+      "id": "detune",
+      "name": "失谐 20%",
+      "description": "f_RF 比回旋频率高 20%：离子每次过缝隙时射频相位都往后错开一点，能量忽增忽减，轨道半径始终到不了引出半径，最终在 D 形盒里打转或撞壁丢失。"
+    },
+    {
+      "id": "deuteron",
+      "name": "氘核",
+      "description": "氘核质量是质子的两倍：回旋频率减半（9.14 MHz），同样引出半径下最大能量也减半（5.5 MeV），而所需圈数基本不变——能量只取决于 q²B²R²/(2m)。"
+    },
+    {
+      "id": "alpha",
+      "name": "α 粒子",
+      "description": "α 粒子（4u、2e）的荷质比与氘核相同，因此回旋频率相同（9.14 MHz）；但电荷加倍，每次过缝隙获得双倍能量，圈数减半，引出能量 11.1 MeV。"
+    },
+    {
+      "id": "electron",
+      "name": "电子",
+      "description": "电子质量只有质子的 1/1836：回旋频率高达 280 MHz，一个周期只有 3.6 ns。注意电子带负电，回旋方向与正离子相反，引出窗口在另一侧。"
+    },
+    {
+      "id": "slip",
+      "name": "相对论滑相",
+      "description": "质子 + B = 2 T、打开相对论修正：能量升高后 γ 增大，回旋频率 qB/(γm) 下降，离子每圈都比射频慢一点点，相位差持续漂移；漂到反相后开始减速，轨道停在 0.26 m 左右再也到不了引出半径。"
+    },
+    {
+      "id": "iso",
+      "name": "等时性回旋",
+      "description": "在\"相对论滑相\"基础上打开等时性修正：磁场随半径增大 B(r) = B₀/√(1−(r/r_c)²)，恰好补偿 γ 的增长，回旋频率重新保持恒定，离子一路加速到引出半径（41.6 MeV）。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "proton",
+            "detune",
+            "deuteron",
+            "alpha",
+            "electron",
+            "slip",
+            "iso"
+          ]
+        }
+      }
+    },
+    "do_tune": {
+      "actionType": "experiment_action",
+      "label": "自动调谐到共振",
+      "argsSchema": {},
+      "sourceActionId": "tune",
+      "description": "把 f_RF 设为当前粒子与磁场下的回旋频率"
+    },
+    "do_reinject": {
+      "actionType": "experiment_action",
+      "label": "重新注入离子",
+      "argsSchema": {},
+      "sourceActionId": "reinject",
+      "description": "从离子源重新开始一轮加速"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空轨迹",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "x": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "x",
+      "description": "exp.series().x 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "y": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "y",
+      "description": "exp.series().y 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "vx": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "vx",
+      "description": "exp.series().vx 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "vy": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "vy",
+      "description": "exp.series().vy 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "tPhys": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "tPhys",
+      "description": "exp.series().tPhys 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "E_MeV": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "E_MeV",
+      "description": "exp.series().E_MeV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "r": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "r",
+      "description": "exp.series().r 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "beta": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "beta",
+      "description": "exp.series().beta 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "gamma": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "gamma",
+      "description": "exp.series().gamma 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "turns": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "turns",
+      "description": "exp.series().turns 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "crossings": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "crossings",
+      "description": "exp.series().crossings 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "dphi": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "dphi",
+      "description": "exp.series().dphi 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "gain_keV": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "gain_keV",
+      "description": "exp.series().gain_keV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "T_ns": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "T_ns",
+      "description": "exp.series().T_ns 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "status": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "status",
+      "description": "exp.series().status 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "Eext_MeV": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "Eext_MeV",
+      "description": "exp.series().Eext_MeV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "nextractions": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "nextractions",
+      "description": "exp.series().nextractions 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "fc_MHz": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "fc_MHz",
+      "description": "exp.series().fc_MHz 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "fRF_MHz": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "fRF_MHz",
+      "description": "exp.series().fRF_MHz 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "detune": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "detune",
+      "description": "exp.series().detune 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "Emax_MeV": {
+      "unit": "MeV",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "理论 E_max",
+      "description": "exp.series().Emax_MeV 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_graph_axis"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_cyclotron_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "磁场中的回旋与电场加速。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。",
+      "标记 valueWrapper 的参数使用 {\"value\": number}，因为源控件是对数或自由数值，不能伪造线性步长。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "species": {
+      "label": "粒子种类",
+      "group": "粒子 · PARTICLES",
+      "hint": "电荷与质量决定回旋频率",
+      "reset": true,
+      "log": false
+    },
+    "B": {
+      "label": "磁感应强度 B",
+      "group": "磁场 · MAGNET",
+      "hint": "对数滑块：电子需用 0.01 T 量级",
+      "reset": true,
+      "log": true
+    },
+    "fRF": {
+      "label": "射频频率 f_RF",
+      "group": "射频 · RF",
+      "hint": "共振条件 f_RF = f_c",
+      "reset": true,
+      "log": true
+    },
+    "V0": {
+      "label": "射频电压 V₀",
+      "group": "射频 · RF",
+      "hint": "每次过缝隙最多获得 qV₀（不重置仿真）",
+      "reset": false,
+      "log": false
+    },
+    "R": {
+      "label": "引出半径 R",
+      "group": "器材 · APPARATUS",
+      "hint": "引出偏转板与引出窗口随之移动",
+      "reset": true,
+      "log": false
+    },
+    "rel": {
+      "label": "相对论修正",
+      "group": "修正 · CORRECTIONS",
+      "hint": "ω_c = qB/(γm)：高能时相位滑移",
+      "reset": true,
+      "log": false
+    },
+    "iso": {
+      "label": "等时性修正",
+      "group": "修正 · CORRECTIONS",
+      "hint": "磁场随半径增大，保持共振",
+      "reset": true,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "时间 · TIME",
+      "hint": "每秒仿真时间对应的物理时间",
+      "reset": false,
+      "log": true
+    }
+  }
+}

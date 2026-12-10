@@ -1,0 +1,450 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "crt",
+  "title": "阴极射线管",
+  "station": {
+    "no": 20,
+    "id": "crt",
+    "name": "阴极射线管",
+    "en": "CATHODE RAY TUBE",
+    "tagline": "电子枪、静电偏转与荧光屏：李萨如图形与偏转灵敏度",
+    "category": "electromagnetism"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "Ua",
+    "beam",
+    "ux",
+    "uy",
+    "ax",
+    "ay"
+  ],
+  "preferredMeasurements": [
+    "y_mm"
+  ],
+  "parameters": {
+    "Ua": {
+      "type": "number",
+      "unit": "kV",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.05,
+      "default": 1,
+      "label": "加速电压 U_a",
+      "description": "电子枪 · GUN；决定电子速度 v = √(2eU_a/m) 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "Ua"
+    },
+    "beam": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.8,
+      "label": "束流强度",
+      "description": "电子枪 · GUN；只影响光点亮度 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "beam"
+    },
+    "ux": {
+      "type": "number",
+      "unit": "V",
+      "min": -60,
+      "max": 60,
+      "step": 1,
+      "default": 0,
+      "label": "水平偏转 U_x（直流）",
+      "description": "偏转板 · PLATES 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "ux"
+    },
+    "uy": {
+      "type": "number",
+      "unit": "V",
+      "min": -60,
+      "max": 60,
+      "step": 1,
+      "default": 20,
+      "label": "竖直偏转 U_y（直流）",
+      "description": "偏转板 · PLATES；可直接拖拽荧光屏 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "uy"
+    },
+    "ax": {
+      "type": "number",
+      "unit": "V",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 0,
+      "label": "X 信号幅度",
+      "description": "信号源 · SIGNAL 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "ax"
+    },
+    "ay": {
+      "type": "number",
+      "unit": "V",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 0,
+      "label": "Y 信号幅度",
+      "description": "信号源 · SIGNAL 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "ay"
+    },
+    "fx": {
+      "type": "number",
+      "unit": "Hz",
+      "min": 1,
+      "max": 200,
+      "step": 1,
+      "default": 50,
+      "label": "X 信号频率 f_x",
+      "description": "信号源 · SIGNAL 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "fx"
+    },
+    "fy": {
+      "type": "number",
+      "unit": "Hz",
+      "min": 1,
+      "max": 200,
+      "step": 1,
+      "default": 50,
+      "label": "Y 信号频率 f_y",
+      "description": "信号源 · SIGNAL 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "fy"
+    },
+    "phase": {
+      "type": "number",
+      "unit": "°",
+      "min": 0,
+      "max": 360,
+      "step": 5,
+      "default": 90,
+      "label": "Y 信号相位 φ",
+      "description": "信号源 · SIGNAL 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "phase"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.05,
+      "max": 2,
+      "step": 0.05,
+      "default": 1,
+      "label": "时间流速",
+      "description": "显示 · VIEW；调小可看清光点的运动 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    }
+  },
+  "presets": [
+    {
+      "id": "dc",
+      "name": "直流偏转",
+      "description": "只加竖直偏转电压 20 V：光点向上偏转，偏转量 y = S·U_y。"
+    },
+    {
+      "id": "circle",
+      "name": "圆形李萨如图形",
+      "description": "X、Y 同频（50 Hz）同幅、相位差 90°：光点做匀速圆周运动。"
+    },
+    {
+      "id": "eight",
+      "name": "8 字形（2:1）",
+      "description": "f_x = 100 Hz、f_y = 50 Hz：频率比 2:1 的李萨如图形。"
+    },
+    {
+      "id": "sine",
+      "name": "正弦波形",
+      "description": "X 方向慢扫描（2 Hz）、Y 方向 50 Hz 正弦：屏上显示正弦曲线。"
+    },
+    {
+      "id": "fast",
+      "name": "高加速电压",
+      "description": "U_a = 2.5 kV：电子速度增大，同样的板压下偏转明显减小。"
+    },
+    {
+      "id": "block",
+      "name": "打到偏转板",
+      "description": "偏转电压 400 V 过大：电子束在偏转板内就打到极板，屏上没有光点。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "dc",
+            "circle",
+            "eight",
+            "sine",
+            "fast",
+            "block"
+          ]
+        }
+      }
+    },
+    "do_sweep": {
+      "actionType": "experiment_action",
+      "label": "自动扫描 U_y",
+      "argsSchema": {},
+      "sourceActionId": "sweep",
+      "description": "自动改变竖直偏转电压并记录光点位置，拟合偏转灵敏度"
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录数据点",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "记录当前的 (U_y, y, U_a)"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清除测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "Ua_kV": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "Ua_kV",
+      "description": "exp.series().Ua_kV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "Ux_V": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "Ux_V",
+      "description": "exp.series().Ux_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "Uy_V": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "Uy_V",
+      "description": "exp.series().Uy_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "x_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "x_mm",
+      "description": "exp.series().x_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "y_mm": {
+      "unit": "mm",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "y",
+      "description": "exp.series().y_mm 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_graph_axis"
+    },
+    "S_mm_per_V": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "S_mm_per_V",
+      "description": "exp.series().S_mm_per_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_crt_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "电子枪、静电偏转与荧光屏：李萨如图形与偏转灵敏度。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "Ua": {
+      "label": "加速电压 U_a",
+      "group": "电子枪 · GUN",
+      "hint": "决定电子速度 v = √(2eU_a/m)",
+      "reset": false,
+      "log": false
+    },
+    "beam": {
+      "label": "束流强度",
+      "group": "电子枪 · GUN",
+      "hint": "只影响光点亮度",
+      "reset": false,
+      "log": false
+    },
+    "ux": {
+      "label": "水平偏转 U_x（直流）",
+      "group": "偏转板 · PLATES",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "uy": {
+      "label": "竖直偏转 U_y（直流）",
+      "group": "偏转板 · PLATES",
+      "hint": "可直接拖拽荧光屏",
+      "reset": false,
+      "log": false
+    },
+    "ax": {
+      "label": "X 信号幅度",
+      "group": "信号源 · SIGNAL",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "ay": {
+      "label": "Y 信号幅度",
+      "group": "信号源 · SIGNAL",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "fx": {
+      "label": "X 信号频率 f_x",
+      "group": "信号源 · SIGNAL",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "fy": {
+      "label": "Y 信号频率 f_y",
+      "group": "信号源 · SIGNAL",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "phase": {
+      "label": "Y 信号相位 φ",
+      "group": "信号源 · SIGNAL",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "显示 · VIEW",
+      "hint": "调小可看清光点的运动",
+      "reset": false,
+      "log": false
+    }
+  }
+}

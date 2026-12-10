@@ -1,0 +1,690 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "oscillators",
+  "title": "耦合振子",
+  "station": {
+    "no": 3,
+    "id": "oscillators",
+    "name": "耦合振子",
+    "en": "OSCILLATORS · RESONANCE",
+    "tagline": "简正模、拍频与共振",
+    "category": "mechanics"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "k",
+    "m",
+    "b",
+    "drive",
+    "ratio",
+    "sweep"
+  ],
+  "preferredMeasurements": [
+    "x1",
+    "x2",
+    "x3",
+    "v1",
+    "v2",
+    "v3"
+  ],
+  "parameters": {
+    "k": {
+      "type": "number",
+      "unit": "N/m",
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "default": 20,
+      "label": "弹簧劲度系数 k",
+      "description": "器材 · APPARATUS；四根弹簧相同 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "k"
+    },
+    "m": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.2,
+      "max": 1.5,
+      "step": 0.05,
+      "default": 0.5,
+      "label": "小车质量 m",
+      "description": "三个小车质量相同 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "m"
+    },
+    "b": {
+      "type": "number",
+      "unit": "N·s/m",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.02,
+      "label": "阻尼系数 b",
+      "description": "0 表示无阻尼（气垫导轨近似） 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "b"
+    },
+    "drive": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "驱动开关",
+      "description": "驱动 · DRIVING；左端振动台推动第 1 辆小车",
+      "sourceKey": "drive"
+    },
+    "ratio": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0.3,
+      "max": 3.2,
+      "step": 0.01,
+      "default": 1,
+      "label": "驱动频率比 ω/ω₁",
+      "description": "1.00 即共振；扫频时由扫频控制 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "ratio"
+    },
+    "F0": {
+      "type": "object",
+      "unit": "N",
+      "default": {
+        "value": 0.08
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 0.005,
+          "max": 0.5
+        }
+      },
+      "valueWrapper": true,
+      "label": "驱动幅度 F₀",
+      "description": "静态位移 F₀/k，伸缩杆振幅 F₀/k 对数/自由数值字段使用 {\"value\": number}；只接受 [0.005, 0.5] 内有限数值，不做 clamp。",
+      "sourceKey": "F0",
+      "sourceType": "number",
+      "sourceMin": 0.005,
+      "sourceMax": 0.5,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "sweep": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "扫频",
+      "description": "驱动频率从 0.6ω₁ 线性扫到 1.3ω₃",
+      "sourceKey": "sweep"
+    },
+    "sweepT": {
+      "type": "number",
+      "unit": "s",
+      "min": 20,
+      "max": 400,
+      "step": 10,
+      "default": 240,
+      "label": "扫频时长",
+      "description": "太短时响应来不及建立，峰位会偏高 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "sweepT"
+    },
+    "x1": {
+      "type": "object",
+      "unit": "cm",
+      "default": {
+        "value": 2.83
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": -12,
+          "max": 12
+        }
+      },
+      "valueWrapper": true,
+      "label": "小车 1 初始位移",
+      "description": "初始条件 · INITIAL；也可以直接拖拽小车 对数/自由数值字段使用 {\"value\": number}；只接受 [-12, 12] 内有限数值，不做 clamp。",
+      "sourceKey": "x1",
+      "sourceType": "number",
+      "sourceMin": -12,
+      "sourceMax": 12,
+      "sourceStep": 0.1,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "x2": {
+      "type": "number",
+      "unit": "cm",
+      "min": -12,
+      "max": 12,
+      "step": 0.1,
+      "default": 4,
+      "label": "小车 2 初始位移",
+      "description": "来自 x2 的声明参数；单位与范围按源码原样暴露，不做隐式换算。 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "x2"
+    },
+    "x3": {
+      "type": "object",
+      "unit": "cm",
+      "default": {
+        "value": 2.83
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": -12,
+          "max": 12
+        }
+      },
+      "valueWrapper": true,
+      "label": "小车 3 初始位移",
+      "description": "来自 x3 的声明参数；单位与范围按源码原样暴露，不做隐式换算。 对数/自由数值字段使用 {\"value\": number}；只接受 [-12, 12] 内有限数值，不做 clamp。",
+      "sourceKey": "x3",
+      "sourceType": "number",
+      "sourceMin": -12,
+      "sourceMax": 12,
+      "sourceStep": 0.1,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    }
+  },
+  "presets": [
+    {
+      "id": "mode1",
+      "name": "第一阶简正模",
+      "description": "三个小车同相振动，中间小车振幅最大（是两端的两倍），系统只以最低的简正频率 ω₁ 振动。"
+    },
+    {
+      "id": "mode2",
+      "name": "第二阶简正模",
+      "description": "中间小车始终静止，两端小车反相振动，频率 ω₂ = √2 ω₀。"
+    },
+    {
+      "id": "mode3",
+      "name": "第三阶简正模",
+      "description": "两端小车同相、中间小车反相，频率最高（ω₃ = 1.85 ω₀）。"
+    },
+    {
+      "id": "beat",
+      "name": "拍频",
+      "description": "两端小车初位移相同：能量在\"两端小车\"与\"中间小车\"之间来回传递，传递周期 2π/(ω₃−ω₁) ≈ 0.9 s。"
+    },
+    {
+      "id": "resonance",
+      "name": "共振",
+      "description": "驱动频率等于 ω₁：振幅持续增大直到被阻尼限制，第 1 辆小车的振幅可达静态位移 F₀/k 的二十倍。"
+    },
+    {
+      "id": "sweep",
+      "name": "扫频",
+      "description": "驱动频率从 0.6ω₁ 线性扫到 1.3ω₃（约 4 分钟，可用 2×–4× 加快）：依次经过三个共振峰，实测点应落在理论曲线上。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "mode1",
+            "mode2",
+            "mode3",
+            "beat",
+            "resonance",
+            "sweep"
+          ]
+        }
+      }
+    },
+    "do_mode1": {
+      "actionType": "experiment_action",
+      "label": "第一阶简正模",
+      "argsSchema": {},
+      "sourceActionId": "mode1",
+      "description": "按简正振型设置初始位移"
+    },
+    "do_mode2": {
+      "actionType": "experiment_action",
+      "label": "第二阶简正模",
+      "argsSchema": {},
+      "sourceActionId": "mode2"
+    },
+    "do_mode3": {
+      "actionType": "experiment_action",
+      "label": "第三阶简正模",
+      "argsSchema": {},
+      "sourceActionId": "mode3"
+    },
+    "do_tune": {
+      "actionType": "experiment_action",
+      "label": "调到共振 ω₁",
+      "argsSchema": {},
+      "sourceActionId": "tune",
+      "description": "把驱动频率比设为 1.00 并打开驱动"
+    },
+    "do_rest": {
+      "actionType": "experiment_action",
+      "label": "全部静止",
+      "argsSchema": {},
+      "sourceActionId": "rest"
+    }
+  },
+  "measurements": {
+    "x1": {
+      "unit": "cm",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "x1",
+      "description": "exp.series().x1 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    },
+    "x2": {
+      "unit": "cm",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "x2",
+      "description": "exp.series().x2 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    },
+    "x3": {
+      "unit": "cm",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "x3",
+      "description": "exp.series().x3 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    },
+    "v1": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "v1",
+      "description": "exp.series().v1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "v2": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "v2",
+      "description": "exp.series().v2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "v3": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "v3",
+      "description": "exp.series().v3 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "E": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "E",
+      "description": "exp.series().E 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "T": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "T",
+      "description": "exp.series().T 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "V": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "V",
+      "description": "exp.series().V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "Em1": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "Em1",
+      "description": "exp.series().Em1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "Em2": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "Em2",
+      "description": "exp.series().Em2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "Em3": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "Em3",
+      "description": "exp.series().Em3 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "amp1": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "amp1",
+      "description": "exp.series().amp1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "wDrive": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "wDrive",
+      "description": "exp.series().wDrive 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "beatShare": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "beatShare",
+      "description": "exp.series().beatShare 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_oscillators_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "简正模、拍频与共振。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。",
+      "标记 valueWrapper 的参数使用 {\"value\": number}，因为源控件是对数或自由数值，不能伪造线性步长。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "k": {
+      "label": "弹簧劲度系数 k",
+      "group": "器材 · APPARATUS",
+      "hint": "四根弹簧相同",
+      "reset": false,
+      "log": false
+    },
+    "m": {
+      "label": "小车质量 m",
+      "group": "",
+      "hint": "三个小车质量相同",
+      "reset": false,
+      "log": false
+    },
+    "b": {
+      "label": "阻尼系数 b",
+      "group": "",
+      "hint": "0 表示无阻尼（气垫导轨近似）",
+      "reset": false,
+      "log": false
+    },
+    "drive": {
+      "label": "驱动开关",
+      "group": "驱动 · DRIVING",
+      "hint": "左端振动台推动第 1 辆小车",
+      "reset": false,
+      "log": false
+    },
+    "ratio": {
+      "label": "驱动频率比 ω/ω₁",
+      "group": "",
+      "hint": "1.00 即共振；扫频时由扫频控制",
+      "reset": false,
+      "log": false
+    },
+    "F0": {
+      "label": "驱动幅度 F₀",
+      "group": "",
+      "hint": "静态位移 F₀/k，伸缩杆振幅 F₀/k",
+      "reset": false,
+      "log": true
+    },
+    "sweep": {
+      "label": "扫频",
+      "group": "",
+      "hint": "驱动频率从 0.6ω₁ 线性扫到 1.3ω₃",
+      "reset": true,
+      "log": false
+    },
+    "sweepT": {
+      "label": "扫频时长",
+      "group": "",
+      "hint": "太短时响应来不及建立，峰位会偏高",
+      "reset": true,
+      "log": false
+    },
+    "x1": {
+      "label": "小车 1 初始位移",
+      "group": "初始条件 · INITIAL",
+      "hint": "也可以直接拖拽小车",
+      "reset": true,
+      "log": false
+    },
+    "x2": {
+      "label": "小车 2 初始位移",
+      "group": "",
+      "hint": "",
+      "reset": true,
+      "log": false
+    },
+    "x3": {
+      "label": "小车 3 初始位移",
+      "group": "",
+      "hint": "",
+      "reset": true,
+      "log": false
+    }
+  }
+}

@@ -1,0 +1,401 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "singleslit",
+  "title": "单缝衍射",
+  "station": {
+    "no": 39,
+    "id": "singleslit",
+    "name": "单缝衍射",
+    "en": "SINGLE-SLIT DIFFRACTION",
+    "tagline": "I = (sin β / β)²，中央明纹宽度 2λL/a",
+    "category": "optics"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "a",
+    "lam",
+    "L",
+    "x",
+    "log"
+  ],
+  "preferredMeasurements": [
+    "I"
+  ],
+  "parameters": {
+    "a": {
+      "type": "number",
+      "unit": "mm",
+      "min": 0.05,
+      "max": 0.5,
+      "step": 0.01,
+      "default": 0.1,
+      "label": "缝宽 a",
+      "description": "狭缝 · SLIT；改变后重建狭缝 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "a"
+    },
+    "lam": {
+      "type": "number",
+      "unit": "nm",
+      "min": 400,
+      "max": 700,
+      "step": 1,
+      "default": 650,
+      "label": "激光波长 λ",
+      "description": "光源 · LASER；红光 650 nm；绿光 532 nm 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "lam"
+    },
+    "L": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.05,
+      "default": 1.5,
+      "label": "屏距 L",
+      "description": "观察屏 · SCREEN；缝到屏的距离 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "L"
+    },
+    "x": {
+      "type": "number",
+      "unit": "mm",
+      "min": -30,
+      "max": 30,
+      "step": 0.01,
+      "default": 0,
+      "label": "探测器位置 x",
+      "description": "测量 · DETECTOR；也可直接拖拽探测器 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "x"
+    },
+    "log": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "图像用对数坐标",
+      "description": "测量 · DETECTOR；对数坐标下能看清次级明纹",
+      "sourceKey": "log"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.1,
+      "default": 1,
+      "label": "时间流速",
+      "description": "测量 · DETECTOR；放慢后可以看清探测器移动 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    }
+  },
+  "presets": [
+    {
+      "id": "red",
+      "name": "红光（650 nm）",
+      "description": "a = 0.1 mm、L = 1.5 m：第一级暗纹在 ±9.75 mm，中央明纹宽 19.5 mm。"
+    },
+    {
+      "id": "green",
+      "name": "绿光（532 nm）",
+      "description": "波长变短：条纹变窄，第一级暗纹在 ±7.98 mm。"
+    },
+    {
+      "id": "wide",
+      "name": "宽缝（0.2 mm）",
+      "description": "缝宽加倍：中央明纹宽度减半（约 9.75 mm）。"
+    },
+    {
+      "id": "narrow",
+      "name": "窄缝（0.05 mm）",
+      "description": "缝宽减半：条纹变宽（约 39 mm），衍射更明显。"
+    },
+    {
+      "id": "far",
+      "name": "远屏（L = 3 m）",
+      "description": "屏距加倍：条纹间距按比例加倍。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "red",
+            "green",
+            "wide",
+            "narrow",
+            "far"
+          ]
+        }
+      }
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录当前点",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "记录探测器位置与光强（暗纹处光强接近 0）"
+    },
+    "do_dark": {
+      "actionType": "experiment_action",
+      "label": "自动寻暗纹",
+      "argsSchema": {},
+      "sourceActionId": "dark",
+      "description": "把探测器移到离当前位置最近的暗纹上"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "x": {
+      "unit": "mm",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "x",
+      "description": "exp.series().x 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    },
+    "I": {
+      "unit": "相对强度",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "I",
+      "description": "exp.series().I 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_graph_axis"
+    },
+    "beta": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "beta",
+      "description": "exp.series().beta 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "theta": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "theta",
+      "description": "exp.series().theta 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "central_width": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "central_width",
+      "description": "exp.series().central_width 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "a": {
+      "unit": "mm",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "a",
+      "description": "exp.series().a 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    },
+    "lambda": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "lambda",
+      "description": "exp.series().lambda 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "L": {
+      "unit": "m",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "L",
+      "description": "exp.series().L 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_parameter"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_singleslit_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "I = (sin β / β)²，中央明纹宽度 2λL/a。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "a": {
+      "label": "缝宽 a",
+      "group": "狭缝 · SLIT",
+      "hint": "改变后重建狭缝",
+      "reset": true,
+      "log": false
+    },
+    "lam": {
+      "label": "激光波长 λ",
+      "group": "光源 · LASER",
+      "hint": "红光 650 nm；绿光 532 nm",
+      "reset": false,
+      "log": false
+    },
+    "L": {
+      "label": "屏距 L",
+      "group": "观察屏 · SCREEN",
+      "hint": "缝到屏的距离",
+      "reset": true,
+      "log": false
+    },
+    "x": {
+      "label": "探测器位置 x",
+      "group": "测量 · DETECTOR",
+      "hint": "也可直接拖拽探测器",
+      "reset": false,
+      "log": false
+    },
+    "log": {
+      "label": "图像用对数坐标",
+      "group": "测量 · DETECTOR",
+      "hint": "对数坐标下能看清次级明纹",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "测量 · DETECTOR",
+      "hint": "放慢后可以看清探测器移动",
+      "reset": false,
+      "log": false
+    }
+  }
+}

@@ -1,0 +1,694 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "cloudchamber",
+  "title": "威尔逊云室",
+  "station": {
+    "no": 27,
+    "id": "cloudchamber",
+    "name": "威尔逊云室",
+    "en": "WILSON CLOUD CHAMBER",
+    "tagline": "过饱和蒸气中的粒子径迹：α 粒子的射程与 β 粒子的磁偏转",
+    "category": "atomic"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "B",
+    "source",
+    "energy",
+    "muonE",
+    "activity",
+    "srcR"
+  ],
+  "preferredMeasurements": [
+    "B_T",
+    "E0_MeV",
+    "activity_per_s",
+    "pressure_kPa",
+    "saturation",
+    "clearV_V"
+  ],
+  "parameters": {
+    "B": {
+      "type": "number",
+      "unit": "T",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.005,
+      "default": 0.1,
+      "label": "磁场 B（亥姆霍兹线圈）",
+      "description": "磁场 · FIELD；竖直方向；可直接拖拽励磁电源的旋钮 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "B"
+    },
+    "source": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "alpha",
+        "beta-",
+        "beta+",
+        "muon"
+      ],
+      "default": "alpha",
+      "enumLabels": {
+        "alpha": "α 粒子（⁴He²⁺）",
+        "beta-": "β⁻ 粒子（电子）",
+        "beta+": "β⁺ 粒子（正电子）",
+        "muon": "宇宙线 μ 子"
+      },
+      "optionValues": {
+        "alpha": "alpha",
+        "beta-": "beta-",
+        "beta+": "beta+",
+        "muon": "muon"
+      },
+      "sourceType": "string",
+      "label": "放射源种类",
+      "description": "放射源 · SOURCE 使用枚举中的显式选项 ID；适配器映射到源码原始字符串。",
+      "sourceKey": "source"
+    },
+    "energy": {
+      "type": "number",
+      "unit": "MeV",
+      "min": 0.1,
+      "max": 8,
+      "step": 0.05,
+      "default": 5,
+      "label": "源能量 E₀（α / β）",
+      "description": "放射源 · SOURCE；α：4–8 MeV；β：0.1–2 MeV 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "energy"
+    },
+    "muonE": {
+      "type": "number",
+      "unit": "GeV",
+      "min": 0.5,
+      "max": 10,
+      "step": 0.1,
+      "default": 2,
+      "label": "μ 子能量 E_μ",
+      "description": "放射源 · SOURCE；仅在选择\"宇宙线 μ 子\"时使用 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "muonE"
+    },
+    "activity": {
+      "type": "number",
+      "unit": "s⁻¹",
+      "min": 1,
+      "max": 20,
+      "step": 0.5,
+      "default": 4,
+      "label": "源活度（每秒发射数）",
+      "description": "放射源 · SOURCE 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "activity"
+    },
+    "srcR": {
+      "type": "number",
+      "unit": "cm",
+      "min": 2,
+      "max": 10,
+      "step": 0.1,
+      "default": 8,
+      "label": "源位置（距腔体中心）",
+      "description": "放射源 · SOURCE；可直接拖拽放射源托架 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "srcR"
+    },
+    "srcAz": {
+      "type": "number",
+      "unit": "°",
+      "min": 0,
+      "max": 360,
+      "step": 1,
+      "default": 155,
+      "label": "源方位角",
+      "description": "放射源 · SOURCE；可直接拖拽放射源托架 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "srcAz"
+    },
+    "pressure": {
+      "type": "number",
+      "unit": "kPa",
+      "min": 20,
+      "max": 120,
+      "step": 1,
+      "default": 101,
+      "label": "气体压强 p",
+      "description": "云室 · CHAMBER；射程与压强成反比 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "pressure"
+    },
+    "sat": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 1,
+      "max": 4,
+      "step": 0.1,
+      "default": 2,
+      "label": "过饱和度（饱和比）",
+      "description": "云室 · CHAMBER；越大：雾滴越密、越大 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "sat"
+    },
+    "clearV": {
+      "type": "number",
+      "unit": "V",
+      "min": 0,
+      "max": 300,
+      "step": 5,
+      "default": 60,
+      "label": "清除电场电压 U",
+      "description": "云室 · CHAMBER；离子被电场扫走：雾滴变疏、寿命变短并向上漂移 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "clearV"
+    },
+    "speed": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.2,
+      "max": 3,
+      "step": 0.1,
+      "default": 1,
+      "label": "时间流速",
+      "description": "显示 · VIEW；粒子推进与雾滴演化同步放慢或加快 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "speed"
+    }
+  },
+  "presets": [
+    {
+      "id": "alpha",
+      "name": "α 粒子径迹",
+      "description": "5 MeV 的 α 粒子：径迹粗而短，长度约 3.6 cm，就是它在空气中的射程。"
+    },
+    {
+      "id": "betaCurve",
+      "name": "β 粒子在磁场中的弯曲",
+      "description": "1 MeV 电子在 0.15 T 磁场中：回旋半径约 3.2 cm，径迹细而弯曲。"
+    },
+    {
+      "id": "betaStraight",
+      "name": "无磁场时的 β 径迹",
+      "description": "把磁场调到零：1 MeV 电子的径迹几乎是直线（它的射程达数米，远大于腔体）。"
+    },
+    {
+      "id": "positron",
+      "name": "正电子的相反偏转",
+      "description": "同样 1 MeV、同样 0.15 T，但换成 β⁺：径迹向相反方向弯曲。"
+    },
+    {
+      "id": "cosmic",
+      "name": "宇宙线 μ 子",
+      "description": "高能 μ 子从腔体四周随机入射：穿透性强，径迹近似直线，几乎不损失能量。"
+    },
+    {
+      "id": "intense",
+      "name": "高活度 · 密集径迹",
+      "description": "活度提高到 20 s⁻¹：腔体内同时出现大量径迹（每个示意雾滴代表更多离子对）。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "alpha",
+            "betaCurve",
+            "betaStraight",
+            "positron",
+            "cosmic",
+            "intense"
+          ]
+        }
+      }
+    },
+    "do_single": {
+      "actionType": "experiment_action",
+      "label": "单发一个粒子",
+      "argsSchema": {},
+      "sourceActionId": "single",
+      "description": "立即发射一个粒子，便于观察与测量单条径迹"
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录数据点",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "把最近一条径迹的测量结果记入表格与图像"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清除测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "B_T": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "B_T",
+      "description": "exp.series().B_T 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "E0_MeV": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "E0_MeV",
+      "description": "exp.series().E0_MeV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "activity_per_s": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "activity_per_s",
+      "description": "exp.series().activity_per_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "pressure_kPa": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "pressure_kPa",
+      "description": "exp.series().pressure_kPa 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "saturation": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "saturation",
+      "description": "exp.series().saturation 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "clearV_V": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "clearV_V",
+      "description": "exp.series().clearV_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "dEdx_MeV_per_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "dEdx_MeV_per_cm",
+      "description": "exp.series().dEdx_MeV_per_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "R_theory_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "R_theory_cm",
+      "description": "exp.series().R_theory_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "p_MeV_per_c": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "p_MeV_per_c",
+      "description": "exp.series().p_MeV_per_c 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "r_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "r_cm",
+      "description": "exp.series().r_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "tracks": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "tracks",
+      "description": "exp.series().tracks 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "rate_per_s": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "rate_per_s",
+      "description": "exp.series().rate_per_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "droplets": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "droplets",
+      "description": "exp.series().droplets 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "last_len_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "last_len_cm",
+      "description": "exp.series().last_len_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "last_r_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "last_r_cm",
+      "description": "exp.series().last_r_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "last_width_mm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "last_width_mm",
+      "description": "exp.series().last_width_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "ion_rate_per_s": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "ion_rate_per_s",
+      "description": "exp.series().ion_rate_per_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_cloudchamber_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "过饱和蒸气中的粒子径迹：α 粒子的射程与 β 粒子的磁偏转。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "source：series 返回非数值 string；不伪造标准数值读数。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [
+    {
+      "key": "source",
+      "reason": "series 返回非数值 string；不伪造标准数值读数。"
+    }
+  ],
+  "sourceParamIndex": {
+    "B": {
+      "label": "磁场 B（亥姆霍兹线圈）",
+      "group": "磁场 · FIELD",
+      "hint": "竖直方向；可直接拖拽励磁电源的旋钮",
+      "reset": false,
+      "log": false
+    },
+    "source": {
+      "label": "放射源种类",
+      "group": "放射源 · SOURCE",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "energy": {
+      "label": "源能量 E₀（α / β）",
+      "group": "放射源 · SOURCE",
+      "hint": "α：4–8 MeV；β：0.1–2 MeV",
+      "reset": false,
+      "log": false
+    },
+    "muonE": {
+      "label": "μ 子能量 E_μ",
+      "group": "放射源 · SOURCE",
+      "hint": "仅在选择\"宇宙线 μ 子\"时使用",
+      "reset": false,
+      "log": false
+    },
+    "activity": {
+      "label": "源活度（每秒发射数）",
+      "group": "放射源 · SOURCE",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "srcR": {
+      "label": "源位置（距腔体中心）",
+      "group": "放射源 · SOURCE",
+      "hint": "可直接拖拽放射源托架",
+      "reset": false,
+      "log": false
+    },
+    "srcAz": {
+      "label": "源方位角",
+      "group": "放射源 · SOURCE",
+      "hint": "可直接拖拽放射源托架",
+      "reset": false,
+      "log": false
+    },
+    "pressure": {
+      "label": "气体压强 p",
+      "group": "云室 · CHAMBER",
+      "hint": "射程与压强成反比",
+      "reset": false,
+      "log": false
+    },
+    "sat": {
+      "label": "过饱和度（饱和比）",
+      "group": "云室 · CHAMBER",
+      "hint": "越大：雾滴越密、越大",
+      "reset": false,
+      "log": false
+    },
+    "clearV": {
+      "label": "清除电场电压 U",
+      "group": "云室 · CHAMBER",
+      "hint": "离子被电场扫走：雾滴变疏、寿命变短并向上漂移",
+      "reset": false,
+      "log": false
+    },
+    "speed": {
+      "label": "时间流速",
+      "group": "显示 · VIEW",
+      "hint": "粒子推进与雾滴演化同步放慢或加快",
+      "reset": false,
+      "log": false
+    }
+  }
+}

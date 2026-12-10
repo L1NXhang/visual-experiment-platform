@@ -1,0 +1,453 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "lens",
+  "title": "凸透镜成像",
+  "station": {
+    "no": 24,
+    "id": "lens",
+    "name": "凸透镜成像",
+    "en": "CONVEX LENS IMAGING",
+    "tagline": "1/u + 1/v = 1/f：光线追迹、球差与色差",
+    "category": "optics"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "u",
+    "h",
+    "f",
+    "D"
+  ],
+  "preferredMeasurements": [
+    "blur_mm"
+  ],
+  "parameters": {
+    "u": {
+      "type": "number",
+      "unit": "cm",
+      "min": 5,
+      "max": 60,
+      "step": 0.5,
+      "default": 25,
+      "label": "物距 u",
+      "description": "物与屏 · OBJECT；可直接拖拽透镜 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "u"
+    },
+    "h": {
+      "type": "number",
+      "unit": "cm",
+      "min": 0.5,
+      "max": 4,
+      "step": 0.1,
+      "default": 2,
+      "label": "物高 h",
+      "description": "物与屏 · OBJECT 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "h"
+    },
+    "s": {
+      "type": "object",
+      "unit": "cm",
+      "default": {
+        "value": 16.7
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 5,
+          "max": 60
+        }
+      },
+      "valueWrapper": true,
+      "label": "屏距 s",
+      "description": "物与屏 · OBJECT；可直接拖拽观察屏 对数/自由数值字段使用 {\"value\": number}；只接受 [5, 60] 内有限数值，不做 clamp。",
+      "sourceKey": "s",
+      "sourceType": "number",
+      "sourceMin": 5,
+      "sourceMax": 60,
+      "sourceStep": 0.5,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    },
+    "f": {
+      "type": "number",
+      "unit": "cm",
+      "min": 5,
+      "max": 20,
+      "step": 0.5,
+      "default": 10,
+      "label": "焦距 f",
+      "description": "透镜 · LENS 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "f"
+    },
+    "D": {
+      "type": "number",
+      "unit": "cm",
+      "min": 0.6,
+      "max": 5,
+      "step": 0.1,
+      "default": 3,
+      "label": "口径 D（光阑）",
+      "description": "透镜 · LENS；口径越大球差越明显 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "D"
+    },
+    "lambda": {
+      "type": "object",
+      "unit": "nm",
+      "default": {
+        "value": 589
+      },
+      "requiredKeys": [
+        "value"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "properties": {
+        "value": {
+          "type": "number",
+          "min": 400,
+          "max": 700
+        }
+      },
+      "valueWrapper": true,
+      "label": "波长 λ",
+      "description": "透镜 · LENS；决定折射率（色散） 对数/自由数值字段使用 {\"value\": number}；只接受 [400, 700] 内有限数值，不做 clamp。",
+      "sourceKey": "lambda",
+      "sourceType": "number",
+      "sourceMin": 400,
+      "sourceMax": 700,
+      "sourceStep": 5,
+      "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
+    }
+  },
+  "presets": [
+    {
+      "id": "standard",
+      "name": "标准成像",
+      "description": "u = 25 cm、f = 10 cm：成倒立缩小的实像，像距 v ≈ 16.7 cm。"
+    },
+    {
+      "id": "magnify",
+      "name": "放大镜（虚像）",
+      "description": "u = 6 cm < f：成正立放大的虚像，观察屏上得不到像。"
+    },
+    {
+      "id": "equal",
+      "name": "等大倒立",
+      "description": "u = 2f = 20 cm：像距也是 20 cm，像与物等大、倒立。"
+    },
+    {
+      "id": "far",
+      "name": "远物成像",
+      "description": "u = 50 cm：像距 v ≈ 12.5 cm，接近焦距——平行光成像的极限。"
+    },
+    {
+      "id": "sphere",
+      "name": "大口径球差",
+      "description": "口径 5 cm：边缘光线焦点前移，像面弥散圆变大。"
+    },
+    {
+      "id": "chroma",
+      "name": "短波长色差",
+      "description": "λ = 420 nm：折射率变大，焦距变短，像距变小。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "magnify",
+            "equal",
+            "far",
+            "sphere",
+            "chroma"
+          ]
+        }
+      }
+    },
+    "do_focus": {
+      "actionType": "experiment_action",
+      "label": "自动对焦",
+      "argsSchema": {},
+      "sourceActionId": "focus",
+      "description": "把观察屏移到像距 v 处（薄透镜公式）"
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录数据点",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "记录当前的 (u, v, 像高, f, λ, D)"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清除测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    }
+  },
+  "measurements": {
+    "u_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "u_cm",
+      "description": "exp.series().u_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "f_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "f_cm",
+      "description": "exp.series().f_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "s_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "s_cm",
+      "description": "exp.series().s_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "v_theory_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "v_theory_cm",
+      "description": "exp.series().v_theory_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "v_trace_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "v_trace_cm",
+      "description": "exp.series().v_trace_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "h_img_cm": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "h_img_cm",
+      "description": "exp.series().h_img_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "blur_mm": {
+      "unit": "mm",
+      "unitStatus": "declared",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "弥散圆",
+      "description": "exp.series().blur_mm 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "declared_by_graph_axis"
+    },
+    "n": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "n",
+      "description": "exp.series().n 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_lens_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "1/u + 1/v = 1/f：光线追迹、球差与色差。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。",
+      "标记 valueWrapper 的参数使用 {\"value\": number}，因为源控件是对数或自由数值，不能伪造线性步长。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "nrays：只改变画出的光线数量。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [
+    {
+      "key": "nrays",
+      "reason": "只改变画出的光线数量。"
+    }
+  ],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "u": {
+      "label": "物距 u",
+      "group": "物与屏 · OBJECT",
+      "hint": "可直接拖拽透镜",
+      "reset": false,
+      "log": false
+    },
+    "h": {
+      "label": "物高 h",
+      "group": "物与屏 · OBJECT",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "s": {
+      "label": "屏距 s",
+      "group": "物与屏 · OBJECT",
+      "hint": "可直接拖拽观察屏",
+      "reset": false,
+      "log": false
+    },
+    "f": {
+      "label": "焦距 f",
+      "group": "透镜 · LENS",
+      "hint": "",
+      "reset": false,
+      "log": false
+    },
+    "D": {
+      "label": "口径 D（光阑）",
+      "group": "透镜 · LENS",
+      "hint": "口径越大球差越明显",
+      "reset": false,
+      "log": false
+    },
+    "lambda": {
+      "label": "波长 λ",
+      "group": "透镜 · LENS",
+      "hint": "决定折射率（色散）",
+      "reset": false,
+      "log": false
+    }
+  }
+}

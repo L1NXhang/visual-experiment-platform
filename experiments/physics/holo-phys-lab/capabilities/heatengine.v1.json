@@ -1,0 +1,520 @@
+{
+  "experimentId": "physics.holo-phys-lab",
+  "variantId": "heatengine",
+  "title": "热机与卡诺循环",
+  "station": {
+    "no": 10,
+    "id": "heatengine",
+    "name": "热机与卡诺循环",
+    "en": "HEAT ENGINE & CARNOT CYCLE",
+    "tagline": "斯特林热机、p-V 循环与卡诺极限",
+    "category": "thermo"
+  },
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "basicParameterFields": [
+    "Th",
+    "Tc",
+    "ratio",
+    "n",
+    "gas",
+    "regen"
+  ],
+  "preferredMeasurements": [
+    "W_J",
+    "Qh_J",
+    "Qc_J",
+    "eta",
+    "eta_carnot",
+    "P_W"
+  ],
+  "parameters": {
+    "Th": {
+      "type": "number",
+      "unit": "K",
+      "min": 400,
+      "max": 1200,
+      "step": 10,
+      "default": 600,
+      "label": "高温热源 T_h",
+      "description": "热源 · RESERVOIRS；电热源的温度 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "Th"
+    },
+    "Tc": {
+      "type": "number",
+      "unit": "K",
+      "min": 250,
+      "max": 400,
+      "step": 5,
+      "default": 300,
+      "label": "低温热源 T_c",
+      "description": "热源 · RESERVOIRS；水冷套的温度（T_c 必须低于 T_h） 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "Tc"
+    },
+    "ratio": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 1.5,
+      "max": 6,
+      "step": 0.1,
+      "default": 2.5,
+      "label": "压缩比 V₂/V₁",
+      "description": "气缸 · CYLINDER；等温膨胀的体积比：越大做功越多 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "ratio"
+    },
+    "n": {
+      "type": "number",
+      "unit": "mol",
+      "min": 0.002,
+      "max": 0.05,
+      "step": 0.001,
+      "default": 0.01,
+      "label": "工质物质的量 n",
+      "description": "气缸 · CYLINDER；工质越多，每个循环的功与热量越大 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "n"
+    },
+    "gas": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "diatomic",
+        "monoatomic"
+      ],
+      "default": "diatomic",
+      "enumLabels": {
+        "diatomic": "双原子气体（空气，γ = 1.4）",
+        "monoatomic": "单原子气体（氦，γ = 5/3）"
+      },
+      "optionValues": {
+        "diatomic": "diatomic",
+        "monoatomic": "monoatomic"
+      },
+      "sourceType": "string",
+      "label": "工质气体",
+      "description": "气缸 · CYLINDER；决定定容摩尔热容 C_V = R/(γ − 1) 使用枚举中的显式选项 ID；适配器映射到源码原始字符串。",
+      "sourceKey": "gas"
+    },
+    "regen": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 1,
+      "label": "回热器效率",
+      "description": "损耗 · LOSSES；等容换热时回热器回收的热量比例 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "regen"
+    },
+    "loss": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0,
+      "max": 0.5,
+      "step": 0.01,
+      "default": 0,
+      "label": "摩擦与寄生损耗",
+      "description": "损耗 · LOSSES；损失的功变成热排入冷源 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "loss"
+    },
+    "rpm": {
+      "type": "number",
+      "unit": "r/min",
+      "min": 60,
+      "max": 600,
+      "step": 10,
+      "default": 240,
+      "label": "飞轮转速",
+      "description": "运行 · DRIVE；也可拖拽飞轮调节 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rpm"
+    },
+    "rate": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.1,
+      "max": 2,
+      "step": 0.1,
+      "default": 1,
+      "label": "时间流速",
+      "description": "运行 · DRIVE；放慢后可以看清四个分支的切换 严格校验类型、范围与步长；越界不会自动截断。",
+      "sourceKey": "rate"
+    }
+  },
+  "presets": [
+    {
+      "id": "ideal",
+      "name": "理想回热（η = η_C）",
+      "description": "回热器效率 1、无摩擦：斯特林循环的效率等于卡诺极限 1 − T_c/T_h = 50%。"
+    },
+    {
+      "id": "real",
+      "name": "实际热机",
+      "description": "回热效率 0.9、摩擦损耗 5%：效率降到卡诺极限以下，这是真实热机的处境。"
+    },
+    {
+      "id": "highTh",
+      "name": "提高热源温度",
+      "description": "把 T_h 提到 1000 K：卡诺极限升到 70%，同样的损耗下效率也更高。"
+    },
+    {
+      "id": "noRegen",
+      "name": "无回热器",
+      "description": "回热效率 0：等容换热全部由热源/冷源承担，效率明显下降。"
+    },
+    {
+      "id": "slow",
+      "name": "慢速观察四个分支",
+      "description": "把转速降到 60 r/min 并放慢时间流速：可以逐个看清等温膨胀、等容冷却、等温压缩、等容加热。"
+    },
+    {
+      "id": "fast",
+      "name": "高速运转",
+      "description": "转速 600 r/min：输出功率随转速成正比增加，灯泡更亮。"
+    }
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "单步推进一个物理步长",
+      "argsSchema": {}
+    },
+    "apply_preset": {
+      "actionType": "experiment_action",
+      "label": "应用教学预设",
+      "argsSchema": {
+        "presetId": {
+          "type": "string",
+          "enum": [
+            "ideal",
+            "real",
+            "highTh",
+            "noRegen",
+            "slow",
+            "fast"
+          ]
+        }
+      }
+    },
+    "do_record": {
+      "actionType": "experiment_action",
+      "label": "记录当前循环",
+      "argsSchema": {},
+      "sourceActionId": "record",
+      "description": "把当前工况的效率、净功、吸热记入测量表"
+    },
+    "do_clear": {
+      "actionType": "experiment_action",
+      "label": "清空测量数据",
+      "argsSchema": {},
+      "sourceActionId": "clear"
+    },
+    "do_zero": {
+      "actionType": "experiment_action",
+      "label": "累计量清零",
+      "argsSchema": {},
+      "sourceActionId": "zero",
+      "description": "把累计输出功与累计吸热归零，重新统计平均效率"
+    }
+  },
+  "measurements": {
+    "W_J": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "W_J",
+      "description": "exp.series().W_J 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "Qh_J": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "Qh_J",
+      "description": "exp.series().Qh_J 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "Qc_J": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "Qc_J",
+      "description": "exp.series().Qc_J 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "eta": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "eta",
+      "description": "exp.series().eta 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "eta_carnot": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "eta_carnot",
+      "description": "exp.series().eta_carnot 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "P_W": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "P_W",
+      "description": "exp.series().P_W 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "T_K": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "T_K",
+      "description": "exp.series().T_K 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "p_kPa": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "p_kPa",
+      "description": "exp.series().p_kPa 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "V_cm3": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "V_cm3",
+      "description": "exp.series().V_cm3 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    },
+    "cycles": {
+      "unit": "not_declared",
+      "displayUnit": "",
+      "unitStatus": "unavailable",
+      "nullable": true,
+      "nullReasonCodes": [
+        "measurement_pending",
+        "not_applicable_in_current_state",
+        "non_finite_model_value",
+        "station_unavailable"
+      ],
+      "valueType": "number",
+      "label": "cycles",
+      "description": "exp.series().cycles 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
+      "precision": 0.000001,
+      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "unitSource": "not_declared_by_source"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "holo_heatengine_series_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端三维仿真与 exp.series() 原始模型值",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "斯特林热机、p-V 循环与卡诺极限。仅控制该站 defineParams 中声明的学习参数、预设和已注册动作；读数为客户端模型/显示序列值。",
+    "assumptions": [
+      "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
+      "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
+      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。"
+    ],
+    "notSupported": [
+      "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
+      "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
+    ]
+  },
+  "excludedParameters": [],
+  "excludedSeries": [],
+  "sourceParamIndex": {
+    "Th": {
+      "label": "高温热源 T_h",
+      "group": "热源 · RESERVOIRS",
+      "hint": "电热源的温度",
+      "reset": false,
+      "log": false
+    },
+    "Tc": {
+      "label": "低温热源 T_c",
+      "group": "热源 · RESERVOIRS",
+      "hint": "水冷套的温度（T_c 必须低于 T_h）",
+      "reset": false,
+      "log": false
+    },
+    "ratio": {
+      "label": "压缩比 V₂/V₁",
+      "group": "气缸 · CYLINDER",
+      "hint": "等温膨胀的体积比：越大做功越多",
+      "reset": false,
+      "log": false
+    },
+    "n": {
+      "label": "工质物质的量 n",
+      "group": "气缸 · CYLINDER",
+      "hint": "工质越多，每个循环的功与热量越大",
+      "reset": false,
+      "log": false
+    },
+    "gas": {
+      "label": "工质气体",
+      "group": "气缸 · CYLINDER",
+      "hint": "决定定容摩尔热容 C_V = R/(γ − 1)",
+      "reset": false,
+      "log": false
+    },
+    "regen": {
+      "label": "回热器效率",
+      "group": "损耗 · LOSSES",
+      "hint": "等容换热时回热器回收的热量比例",
+      "reset": false,
+      "log": false
+    },
+    "loss": {
+      "label": "摩擦与寄生损耗",
+      "group": "损耗 · LOSSES",
+      "hint": "损失的功变成热排入冷源",
+      "reset": false,
+      "log": false
+    },
+    "rpm": {
+      "label": "飞轮转速",
+      "group": "运行 · DRIVE",
+      "hint": "也可拖拽飞轮调节",
+      "reset": false,
+      "log": false
+    },
+    "rate": {
+      "label": "时间流速",
+      "group": "运行 · DRIVE",
+      "hint": "放慢后可以看清四个分支的切换",
+      "reset": false,
+      "log": false
+    }
+  }
+}
