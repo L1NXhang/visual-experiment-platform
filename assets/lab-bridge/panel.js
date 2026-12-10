@@ -1,5 +1,6 @@
 /** Portal-host schema-driven control card for controlled experiments. */
 import { LabHost } from './host.js';
+import { formatLabParams } from './format.js';
 
 const CART = 'physics.student-07-acceleration-force-mass';
 const BINARY = 'physics.solar-system';
@@ -84,16 +85,7 @@ function parseField(input, definition) {
   return input.value;
 }
 
-function formatParams(params, capability) {
-  return Object.entries(params || {}).map(([name, value]) => {
-    const definition = capability.parameters[name] || {};
-    let display = value;
-    if (definition.enumLabels?.[value] !== undefined) display = definition.enumLabels[value];
-    else if (typeof value === 'object' && value !== null) display = `${Array.isArray(value) ? value.length : Object.keys(value).length} 项`;
-    else if (typeof value === 'boolean') display = value ? '开启' : '关闭';
-    return `${definition.label || name}=${display}${definition.unit && definition.unit !== 'dimensionless' ? ` ${definition.unit}` : ''}`;
-  }).join('；');
-}
+const formatParams = (params, capability, options) => formatLabParams(params, capability, options);
 
 function canonicalParams(params) {
   return JSON.stringify(Object.fromEntries(Object.entries(params || {}).sort(([a], [b]) => a.localeCompare(b))));

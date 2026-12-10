@@ -828,15 +828,20 @@ class APIHandler(BaseHTTPRequestHandler):
         # Deterministic controlled-intent workflow is available even when the
         # model is not configured and can only create a proposed action.
         controlled_experiment = False
-        if experiment_id:
+        theory_question = bool(
+            lab_agent.QUESTION_INTENT.search(message)
+            and not lab_agent.ASSIGNMENT_INTENT.search(message)
+            and not lab_agent.CONTROL_INTENT.search(message)
+        )
+        if experiment_id and not theory_question:
             try:
                 lab_runs.get_capability(PROJECT_ROOT, experiment_id, context.get("variant_id", ""))
                 controlled_experiment = True
             except lab_runs.LabError:
                 controlled_experiment = False
-        if controlled_experiment or experiment_id in {lab_agent.CART, lab_agent.BINARY} or any(
+        if not theory_question and (controlled_experiment or experiment_id in {lab_agent.CART, lab_agent.BINARY} or any(
             word in message for word in ("小车", "双星", "槽码", "纸带")
-        ):
+        )):
             plan = lab_agent.plan(
                 self.server.database, context.get("user_id", 0),
                 {
@@ -1097,15 +1102,20 @@ class APIHandler(BaseHTTPRequestHandler):
         experiment_id = agent.validate_experiment_id(data.get("experiment_id"))
         variant_id = turns.clean_id(data.get("variant_id"), "variant_id", 80)
         controlled_experiment = False
-        if experiment_id:
+        theory_question = bool(
+            lab_agent.QUESTION_INTENT.search(message)
+            and not lab_agent.ASSIGNMENT_INTENT.search(message)
+            and not lab_agent.CONTROL_INTENT.search(message)
+        )
+        if experiment_id and not theory_question:
             try:
                 lab_runs.get_capability(PROJECT_ROOT, experiment_id, variant_id)
                 controlled_experiment = True
             except lab_runs.LabError:
                 controlled_experiment = False
-        if controlled_experiment or experiment_id in {lab_agent.CART, lab_agent.BINARY} or any(
+        if not theory_question and (controlled_experiment or experiment_id in {lab_agent.CART, lab_agent.BINARY} or any(
             word in message for word in ("小车", "双星", "槽码", "纸带")
-        ):
+        )):
             if user is None:
                 self._require_user()
             try:

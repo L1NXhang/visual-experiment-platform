@@ -110,6 +110,14 @@ class LabRunsTest(unittest.TestCase):
         self.assertEqual(proposed["args"], {"kind": "series", "r1": 15})
         confirmed = self.confirm(proposed)
         self.assertEqual(confirmed["state"], "confirmed")
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            lab_runs.record_run(self.db, 1, {
+                "run_id": "semantic-as-run-0001", "action_id": proposed["id"],
+                "experiment_id": experiment, "variant_id": "", "revision": 0,
+                "params": {}, "result": {}, "measurements": {},
+                "provenance": "client_simulation", "status": "succeeded",
+            }, ROOT)
+        self.assertEqual(ctx.exception.code, "SEMANTIC_ACTION_NOT_A_RUN")
         completed = lab_runs.complete_semantic_action(self.db, 1, proposed["id"])
         self.assertEqual(completed["state"], "used")
         self.assertEqual(lab_runs.complete_semantic_action(self.db, 1, proposed["id"])["state"], "used")

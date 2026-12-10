@@ -702,6 +702,9 @@ def record_run(database, user_id: int, data: dict[str, Any], project_root: Path)
                 raise LabError(404, "ACTION_NOT_FOUND", "实验动作不存在")
             if action["state"] != "confirmed":
                 raise LabError(409, "ACTION_NOT_CONFIRMED", "动作尚未确认或已使用")
+            if "semantic_action" in action.keys() and action["semantic_action"]:
+                raise LabError(409, "SEMANTIC_ACTION_NOT_A_RUN",
+                               "该记录是语义动作，不是实验运行；请通过动作完成接口消费")
             if action["experiment_id"] != experiment_id or action["variant_id"] != variant_id:
                 raise LabError(409, "ACTION_EXPERIMENT_MISMATCH", "动作与实验不匹配")
             if action["expires_at"] <= timestamp:
