@@ -155,7 +155,7 @@
   - `rule` TR-11.2: 支持集合外的结构返回 UNSUPPORTED_STRUCTURE，不伪造成功或生成任意代码。
 
 ## Task 12: Agent 规划、澄清与统一面板
-- **Status**: `pending`
+- **Status**: `in_progress`
 - **Priority**: high
 - **Depends On**: Task 4, Task 7, Task 8, Task 9, Task 10, Task 11
 - **Description**:
@@ -167,6 +167,7 @@
   - `rule` TR-12.1: 每类至少一条自然语言指令生成正确 canonical action；歧义/越界/不存在装置/提示注入用例全部通过。
   - `rule` TR-12.2: 未确认不执行；重复 request、双标签、快速切换、换号和迟到响应不产生越权或重复记录。
   - `rubric` TR-12.3: 三类代表实验的方案确认与错误反馈独立评分 >=4，证据为桌面/手机截图。
+- **Current Evidence (2026-12-10)**: 独立复评 AC-8 为物理 4/5、化学 4/5、结构化 4/5，总体 4.0/5，达到阈值。证据目录 `C:/Users/13882/Desktop/VEP-P3/teaching/`（01–08 截图、`teaching-ui-results.json`）；真实 Chromium 覆盖电路样例载入→闭合→运行→保存（I=0.19622 A、R=30.078 Ω）、分子/有机摘要、路线温度条件与步长提示、中文测量/空值原因、隐藏提案字段保留、390px 无横向溢出。该评分仅覆盖代表页面，不等于 90 页逐一教学评审。
 
 ## Task 13: 90 实验全量回归、分批部署与生产验收
 - **Status**: `pending`

@@ -371,7 +371,8 @@ try {
             record.measurementsVerified.push(name);
             record.measurementEvidence[name] = {
               name,
-              status: 'pass',
+              status: 'computed',
+              verificationStatus: 'pass',
               value: item.value,
               unit: measured.value.values[name]?.unit ?? null,
               method: item.method,

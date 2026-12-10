@@ -160,6 +160,7 @@ for (const experiment of registry) {
   let portalVerified = expectedTargetIds.length > 0;
   let portalPartial = false;
   for (const targetId of expectedTargetIds) {
+    const errorCountBeforeTarget = errors.length;
     const target = actualTargets[targetId];
     totalTargets += 1;
     if (!target) {
@@ -230,8 +231,10 @@ for (const experiment of registry) {
             const matchingResult = matchingEntry?.[1] || null;
             const matchedIdentity = matchingEntry
               && matchesIdentity(matchingEntry[0], matchingResult);
-            if (report.status !== "pass" || !matchingResult || !matchedIdentity
-                || matchingResult.status !== "pass") {
+            // Batch-level failure may belong to another experiment.  Judge
+            // this target by its own result; final coverage still fails any
+            // target whose own status/evidence is incomplete.
+            if (!matchingResult || !matchedIdentity || matchingResult.status !== "pass") {
               fail(`${experiment.id}/${targetId}: 证据报告不匹配或未通过`);
             } else {
               // Only the matching portal/target result is runtime evidence.
@@ -310,7 +313,8 @@ for (const experiment of registry) {
                   const raw = Object.hasOwn(item, "value") ? item.value : item;
                   const valueType = capability?.measurements?.[name]?.valueType;
                   if (valueType === "string") return typeof raw === "string" && raw.length > 0;
-                  if (valueType === "boolean") return typeof raw === "boolean";
+                  if (valueType === "boolean") return typeof raw === "boolean"
+                    || (typeof raw === "number" && Number.isInteger(raw) && [0, 1].includes(raw));
                   if (["integer", "number"].includes(valueType)) {
                     return typeof raw === "number" && Number.isFinite(raw)
                       && (valueType !== "integer" || Number.isInteger(raw));
@@ -320,14 +324,6 @@ for (const experiment of registry) {
                 });
                 if (valid) measurementEvidence.add(name);
                 else if (observations.length) rejectedMeasurements.push(name);
-              }
-              // Compact reports may list names only when they also carry an
-              // explicit all-measurement finite audit from the same runtime.
-              if (matchingResult.allMeasurementsFinite === true
-                  && Array.isArray(matchingResult.measurementsVerified)) {
-                for (const name of matchingResult.measurementsVerified) {
-                  if (declaredMeasurements.includes(name)) measurementEvidence.add(name);
-                }
               }
               const parameterComplete = parameterEvidence === declaredParameters.length
                 || (matchingResult.allParametersRoundtrip === true);
@@ -344,7 +340,8 @@ for (const experiment of registry) {
         }
       }
     }
-    if (target.status === "verified") verifiedTargets += 1;
+    const targetPassed = target.status === "verified" && errors.length === errorCountBeforeTarget;
+    if (targetPassed) verifiedTargets += 1;
     else portalVerified = false;
     if (target.status === "partial") portalPartial = true;
     if (target.status === "unverified") unverified.push(`${experiment.id}/${targetId}`);

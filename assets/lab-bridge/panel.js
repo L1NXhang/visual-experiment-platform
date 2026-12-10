@@ -55,8 +55,12 @@ const NULL_REASONS = {
 };
 const UNIT_TEXT = {
   ohm: 'Ω', degree_C: '°C', degC: '°C', count: '', boolean: '', not_declared: '',
-  dimensionless: '无单位', electron: '个电子', step: '阶段', bond: '个键',
+  dimensionless: '无单位', electron: '个电子', step: '阶段', bond: '个键', angstrom: 'Å',
 };
+const BOOLEAN_MEASUREMENTS = new Set([
+  'conditionSatisfied', 'solverOk', 'shortCircuit', 'ammeterOverrange',
+  'voltmeterOverrange', 'galvanometerOverrange', 'atomMappingComplete',
+]);
 
 function capabilityFor(experimentId, variantId) {
   const item = registry().find((entry) => entry.id === experimentId);
@@ -123,7 +127,7 @@ function canonicalParams(params) {
   return JSON.stringify(Object.fromEntries(Object.entries(params || {}).sort(([a], [b]) => a.localeCompare(b))));
 }
 
-function formatMeasurement(item, definition = {}) {
+function formatMeasurement(item, definition = {}, name = '') {
   if (item == null) return { text: '暂无读数', reason: '请先运行或完成所需实验操作' };
   const value = typeof item === 'object' ? item.value : item;
   if (value == null || (typeof value === 'number' && !Number.isFinite(value))) {
@@ -132,6 +136,7 @@ function formatMeasurement(item, definition = {}) {
     return { text: '暂无有效读数', reason: NULL_REASONS[code] || (code && code !== 'computed' ? code : '请完成所需操作后重试') };
   }
   if (definition.valueType === 'boolean' || typeof value === 'boolean'
+      || BOOLEAN_MEASUREMENTS.has(name)
       || (definition.unit === 'boolean' && [0, 1].includes(value))) {
     return { text: value === true || value === 1 ? '是' : '否', reason: '' };
   }
@@ -705,7 +710,7 @@ class LabPanelController {
         definitions[name].label || MEASUREMENT_LABELS[name] || name,
         this.run.measurements[name],
         definitions[name].displayUnit || definitions[name].unit || '',
-        definitions[name],
+        definitions[name], name,
       ]);
     }
     if (this.experimentId === CART) {
@@ -733,10 +738,11 @@ class LabPanelController {
   }
 
   renderReadingRows(entries) {
-    return entries.map(([label, item, rawUnit, definition = {}]) => {
-      const formatted = formatMeasurement(item, definition);
+    return entries.map(([label, item, rawUnit, definition = {}, name = '']) => {
       const unit = UNIT_TEXT[rawUnit] ?? rawUnit;
-      return `<p class="${formatted.reason ? 'has-reason' : ''}"><span>${esc(label)}</span><b>${esc(formatted.text)}</b><em>${esc(unit === 'not_declared' ? '' : unit)}</em>${formatted.reason ? `<small>${esc(formatted.reason)}</small>` : ''}</p>`;
+      const formatted = formatMeasurement(item, definition, name);
+      const showUnit = BOOLEAN_MEASUREMENTS.has(name) ? '' : (unit === 'not_declared' ? '' : unit);
+      return `<p class="${formatted.reason ? 'has-reason' : ''}"><span>${esc(label)}</span><b>${esc(formatted.text)}</b><em>${esc(showUnit)}</em>${formatted.reason ? `<small>${esc(formatted.reason)}</small>` : ''}</p>`;
     }).join('');
   }
 
@@ -751,11 +757,11 @@ class LabPanelController {
     const other = preferredNames
       ? Object.entries(definitions).filter(([name]) => !primaryNames.has(name)).map(([name, definition]) => [
         definition.label || MEASUREMENT_LABELS[name] || name,
-        this.run.measurements[name], definition.displayUnit || definition.unit || '', definition,
+        this.run.measurements[name], definition.displayUnit || definition.unit || '', definition, name,
       ])
       : Object.entries(definitions).slice(6).map(([name, definition]) => [
         definition.label || MEASUREMENT_LABELS[name] || name,
-        this.run.measurements[name], definition.displayUnit || definition.unit || '', definition,
+        this.run.measurements[name], definition.displayUnit || definition.unit || '', definition, name,
       ]);
     box.innerHTML = `<h3>本次读数 <small>客户端仿真</small></h3><div>${this.renderReadingRows(primary)}</div>${other.length ? `<details class="vep-lab-more-readings"><summary>全部测量与诊断 · 另有 ${other.length} 项</summary><div>${this.renderReadingRows(other)}</div></details>` : ''}<details class="vep-lab-run-id"><summary>运行编号与证据状态</summary><code>${esc(this.run.runId)}</code><small>客户端仿真报告，不作为权威实测或成绩。</small></details><p class="vep-lab-saved">${this.client()?.state.user ? '正在保存运行回执…' : '游客运行仅保留在当前页面，登录后可保存学习记录。'}</p>`;
     box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
