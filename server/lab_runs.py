@@ -114,7 +114,7 @@ CREATE INDEX IF NOT EXISTS idx_lab_actions_user ON lab_actions(user_id, created_
 CREATE INDEX IF NOT EXISTS idx_lab_actions_turn ON lab_actions(turn_id);
 """
 
-ACTION_COLUMNS = {"client_request_id": "TEXT", "semantic_action": "TEXT"}
+ACTION_COLUMNS = {"client_request_id": "TEXT", "semantic_action": "TEXT", "action_args_json": "TEXT"}
 
 RUN_COLUMNS = {
     "action_id": "TEXT",
@@ -370,8 +370,18 @@ def create_action(database, user_id: int, data: dict[str, Any], project_root: Pa
     action_type = data.get("action_type", "configure_and_run")
     if action_type not in ALLOWED_ACTION_TYPES:
         raise LabError(400, "INVALID_ACTION_TYPE", "不支持的实验动作")
+    raw_params = data.get("params", {})
+    if action_type not in {"configure_experiment", "run_experiment", "configure_and_run"} \
+            and isinstance(raw_params, dict):
+        # Semantic commands do not configure the experiment.  In particular,
+        # an empty document editor must not block load_sample/select_model.
+        raw_params = {
+            name: value for name, value in raw_params.items()
+            if not (isinstance(value, (dict, list)) and not value
+                    and "default" not in (capability.get("parameters", {}).get(name) or {}))
+        }
     params = validate_params(
-        capability, data.get("params", {}), apply_defaults=True,
+        capability, raw_params, apply_defaults=True,
         require_study_variables=action_type in {
             "configure_experiment", "run_experiment", "configure_and_run",
         },
@@ -385,12 +395,21 @@ def create_action(database, user_id: int, data: dict[str, Any], project_root: Pa
     if allowed_types is not None and action_type not in allowed_types:
         raise LabError(403, "ACTION_NOT_ALLOWED", "该实验能力不支持此动作",
                        {"actionType": action_type})
+    action_args: dict[str, Any] = {}
     if action_type not in {"configure_experiment", "run_experiment", "configure_and_run"}:
         semantic_name = data.get("semantic_action")
         semantic = capability.get("semanticActions") or {}
         if not isinstance(semantic, dict) or semantic_name not in semantic:
             raise LabError(403, "ACTION_NOT_ALLOWED", "该实验未声明此语义动作",
                            {"semanticAction": semantic_name})
+        definition = semantic[semantic_name]
+        declared_type = definition.get("actionType") if isinstance(definition, dict) else None
+        if declared_type is None and semantic_name in ALLOWED_ACTION_TYPES:
+            declared_type = semantic_name
+        if not isinstance(definition, dict) or declared_type != action_type:
+            raise LabError(403, "ACTION_TYPE_MISMATCH", "语义动作与 action_type 不一致",
+                           {"semanticAction": semantic_name, "actionType": action_type})
+        action_args = validate_action_args(definition, data.get("args", data.get("action_args", {})))
     expected_revision = data.get("expected_revision")
     if expected_revision is not None and (
         not isinstance(expected_revision, int) or isinstance(expected_revision, bool)
@@ -407,6 +426,7 @@ def create_action(database, user_id: int, data: dict[str, Any], project_root: Pa
         "experiment_id": experiment_id, "variant_id": variant_id,
         "params": params, "expected_revision": expected_revision,
         "action_type": action_type, "semantic_action": data.get("semantic_action"),
+        "args": action_args,
         "conversation_id": data.get("conversation_id"), "turn_id": turn_id,
     })
     with database.connect() as connection:
@@ -444,11 +464,11 @@ def create_action(database, user_id: int, data: dict[str, Any], project_root: Pa
             """INSERT INTO lab_actions(
                    id,user_id,conversation_id,turn_id,experiment_id,variant_id,action_type,
                    params_json,expected_revision,client_request_id,request_fingerprint,
-                   state,expires_at,created_at,updated_at,semantic_action)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?, 'proposed',?,?,?,?)""",
+                   state,expires_at,created_at,updated_at,semantic_action,action_args_json)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?, 'proposed',?,?,?,?,?)""",
             (action_id, user_id, conversation_id, turn_id, experiment_id, variant_id,
              action_type, canonical(params), expected_revision, request_id, request_fingerprint,
-             expires, timestamp, timestamp, data.get("semantic_action")),
+             expires, timestamp, timestamp, data.get("semantic_action"), canonical(action_args)),
         )
         row = connection.execute("SELECT * FROM lab_actions WHERE id=?", (action_id,)).fetchone()
     return public_action(row)
@@ -461,6 +481,8 @@ def public_action(row) -> dict[str, Any]:
         "variant_id": row["variant_id"], "action_type": row["action_type"],
         "semantic_action": row["semantic_action"] if "semantic_action" in row.keys() else None,
         "params": json.loads(row["params_json"]),
+        "args": json.loads(row["action_args_json"])
+        if "action_args_json" in row.keys() and row["action_args_json"] else {},
         "expected_revision": row["expected_revision"], "state": row["state"],
         "expires_at": row["expires_at"], "run_id": row["run_id"],
         "created_at": row["created_at"], "updated_at": row["updated_at"],
@@ -490,8 +512,10 @@ def confirm_action(database, user_id: int, action_id: str, data: dict[str, Any])
         ).fetchone()
         if row is None:
             raise LabError(404, "ACTION_NOT_FOUND", "实验动作不存在")
-        if row["state"] in {"confirmed", "used"}:
+        if row["state"] == "confirmed":
             return public_action(row)
+        if row["state"] == "used":
+            raise LabError(409, "ACTION_ALREADY_USED", "该动作已执行，不能重复确认")
         if row["state"] != "proposed":
             raise LabError(409, "ACTION_NOT_CONFIRMABLE", "当前动作状态不可确认")
         if row["expires_at"] <= now():
@@ -505,6 +529,106 @@ def confirm_action(database, user_id: int, action_id: str, data: dict[str, Any])
         connection.execute(
             "UPDATE lab_actions SET state='confirmed',confirmed_at=?,expected_revision=?,updated_at=? WHERE id=?",
             (now(), revision, now(), action_id),
+        )
+        row = connection.execute("SELECT * FROM lab_actions WHERE id=?", (action_id,)).fetchone()
+    return public_action(row)
+
+
+def validate_action_args(definition: dict[str, Any], value: Any) -> dict[str, Any]:
+    """Validate semantic-action arguments against their explicit JSON schema."""
+    args = _json_object(value if value is not None else {}, "args")
+    schema = definition.get("argsSchema") or {}
+    if not isinstance(schema, dict):
+        raise LabError(409, "INVALID_CAPABILITY", "语义动作 argsSchema 无效")
+    properties = schema.get("properties") or {}
+    if not isinstance(properties, dict):
+        raise LabError(409, "INVALID_CAPABILITY", "语义动作 argsSchema.properties 无效")
+    required = schema.get("requiredKeys") or schema.get("required") or []
+    if not isinstance(required, list) or any(not isinstance(key, str) for key in required):
+        raise LabError(409, "INVALID_CAPABILITY", "语义动作必填参数声明无效")
+    missing = [key for key in required if key not in args]
+    if missing:
+        raise LabError(422, "MISSING_ACTION_ARGS", "动作缺少必填参数", {"fields": missing})
+    if schema.get("additionalProperties") is False:
+        extra = sorted(set(args) - set(properties))
+        if extra:
+            raise LabError(422, "UNKNOWN_ACTION_ARGS", "动作包含未声明参数", {"fields": extra})
+    if len(canonical(args)) > int(schema.get("maxJsonLength", MAX_JSON)):
+        raise LabError(413, "PAYLOAD_TOO_LARGE", "动作参数过大")
+    if _json_depth(args) > int(schema.get("maxDepth", MAX_JSON_DEPTH)):
+        raise LabError(422, "JSON_DEPTH_EXCEEDED", "动作参数嵌套过深")
+    cleaned = {}
+    for name, item in args.items():
+        rule = properties.get(name)
+        if not isinstance(rule, dict):
+            raise LabError(422, "UNKNOWN_ACTION_ARGS", "动作包含未声明参数", {"fields": [name]})
+        kind = rule.get("type")
+        valid = True
+        if kind == "number":
+            valid = isinstance(item, (int, float)) and not isinstance(item, bool) and math.isfinite(item)
+        elif kind == "integer":
+            valid = isinstance(item, int) and not isinstance(item, bool)
+        elif kind == "string":
+            valid = isinstance(item, str) and len(item) <= int(rule.get("maxLength", 500))
+        elif kind == "boolean":
+            valid = isinstance(item, bool)
+        elif kind == "object":
+            valid = isinstance(item, dict)
+        elif kind == "array":
+            valid = isinstance(item, list)
+        else:
+            raise LabError(409, "INVALID_CAPABILITY", f"动作参数 {name} 类型不受支持")
+        if not valid:
+            raise LabError(422, "INVALID_ACTION_ARGS", f"动作参数 {name} 类型或长度无效", {"field": name})
+        if "enum" in rule and item not in rule["enum"]:
+            raise LabError(422, "INVALID_ACTION_ARGS", f"动作参数 {name} 不在允许集合内",
+                           {"field": name, "allowed": rule["enum"]})
+        if kind in {"number", "integer"}:
+            if "min" in rule and item < rule["min"] or "max" in rule and item > rule["max"]:
+                raise LabError(422, "INVALID_ACTION_ARGS", f"动作参数 {name} 超出范围",
+                               {"field": name, "min": rule.get("min"), "max": rule.get("max")})
+        if kind in {"object", "array"}:
+            encoded = canonical(item)
+            if len(encoded) > int(rule.get("maxJsonLength", MAX_JSON)):
+                raise LabError(413, "PAYLOAD_TOO_LARGE", f"动作参数 {name} 过大")
+            if _json_depth(item) > int(rule.get("maxDepth", MAX_JSON_DEPTH)):
+                raise LabError(422, "JSON_DEPTH_EXCEEDED", f"动作参数 {name} 嵌套过深")
+            if kind == "object":
+                required_keys = rule.get("requiredKeys") or rule.get("required") or []
+                missing_keys = [key for key in required_keys if key not in item]
+                if missing_keys:
+                    raise LabError(422, "INVALID_ACTION_ARGS", f"动作参数 {name} 缺少必需字段",
+                                   {"field": name, "fields": missing_keys})
+                allowed = rule.get("properties")
+                if rule.get("additionalProperties") is False and isinstance(allowed, dict):
+                    extra_keys = sorted(set(item) - set(allowed))
+                    if extra_keys:
+                        raise LabError(422, "INVALID_ACTION_ARGS", f"动作参数 {name} 含未声明字段",
+                                       {"field": name, "fields": extra_keys})
+        cleaned[name] = item
+    return cleaned
+
+
+def complete_semantic_action(database, user_id: int, action_id: str) -> dict[str, Any]:
+    """Consume a confirmed one-shot command without inventing a run receipt."""
+    action_id = _id(action_id, "action_id")
+    with database.connect() as connection:
+        ensure_schema(connection)
+        connection.execute("BEGIN IMMEDIATE")
+        row = connection.execute(
+            "SELECT * FROM lab_actions WHERE id=? AND user_id=?", (action_id, user_id)
+        ).fetchone()
+        if row is None:
+            raise LabError(404, "ACTION_NOT_FOUND", "实验动作不存在")
+        if not row["semantic_action"]:
+            raise LabError(409, "NOT_A_SEMANTIC_ACTION", "普通运行必须通过实验回执消费")
+        if row["state"] == "used":
+            return public_action(row)
+        if row["state"] != "confirmed":
+            raise LabError(409, "ACTION_NOT_CONFIRMED", "动作尚未确认")
+        connection.execute(
+            "UPDATE lab_actions SET state='used',used_at=?,updated_at=? WHERE id=?",
+            (now(), now(), action_id),
         )
         row = connection.execute("SELECT * FROM lab_actions WHERE id=?", (action_id,)).fetchone()
     return public_action(row)

@@ -73796,7 +73796,546 @@ window.__EXPERIMENTS__ = [
     "order": 130,
     "directory": "experiments/chemistry/macro/chem-30-ethanol-oxidation",
     "entry": "experiments/chemistry/macro/chem-30-ethanol-oxidation/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.30-ethanol-oxidation",
+      "title": "乙醇的催化氧化与乙醛检验",
+      "basicParameterFields": [
+        "flameTemperature",
+        "wireTurns",
+        "ethanolVolumeML",
+        "flameZone",
+        "insertionMode",
+        "cuoh2Condition"
+      ],
+      "preferredMeasurements": [
+        "wireTemperatureC",
+        "cuoFractionPercent",
+        "acetaldehydeMMol",
+        "releasedCu2oMMol",
+        "ethanolVolumeML",
+        "sampleAcetaldehydeMMol"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "flameTemperature": {
+          "type": "integer",
+          "unit": "℃",
+          "min": 400,
+          "max": 900,
+          "step": 10,
+          "default": 700,
+          "label": "酒精灯火焰温度",
+          "description": "酒精灯外焰约 700 ℃。温度太低（＜ 520 ℃）铜丝烧不红，表面氧化得很慢，几乎不变黑。"
+        },
+        "wireTurns": {
+          "type": "integer",
+          "unit": "匝",
+          "min": 2,
+          "max": 5,
+          "step": 1,
+          "default": 3,
+          "label": "铜丝螺旋匝数",
+          "description": "绕成螺旋是为了增大与空气、与乙醇的接触面积。匝数少（2 匝）变黑、变红都慢；匝数太多（5 匝）螺旋太长，插入乙醇时上半截露在液面上，黑色褪不干净。"
+        },
+        "ethanolVolumeML": {
+          "type": "number",
+          "unit": "mL",
+          "min": 1,
+          "max": 5,
+          "step": 0.5,
+          "default": 3,
+          "label": "乙醇用量",
+          "description": "教材用 3～5 mL 乙醇，液面要能把螺旋完全浸没。用量太少（＜ 2.0 mL）液面太低，螺旋上半截接触不到乙醇，黑色只褪去一部分。"
+        },
+        "flameZone": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "outer",
+            "inner",
+            "core"
+          ],
+          "default": "outer",
+          "label": "铜丝灼烧的位置",
+          "enumLabels": {
+            "outer": "外焰",
+            "inner": "内焰",
+            "core": "焰心"
+          },
+          "description": "外焰与空气接触充分、温度最高，铜丝要在外焰上灼烧。内焰（约外焰的 72 %）和焰心（约 52 %）里是酒精蒸气和 CO、H₂，既有还原性又缺氧，生成的 CuO 会被立刻还原回去，铜丝烧不黑。"
+        },
+        "insertionMode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "center",
+            "wall"
+          ],
+          "default": "center",
+          "label": "插入乙醇的方式",
+          "enumLabels": {
+            "center": "垂直居中",
+            "wall": "贴管壁"
+          },
+          "description": "铜丝要垂直插到液面以下，不能碰到试管壁。贴住管壁时螺旋上的 CuO 会被蹭到管壁上，管壁留下黑色痕迹，能参与反应的 CuO 变少，生成的乙醛也变少。"
+        },
+        "cuoh2Condition": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "fresh",
+            "old"
+          ],
+          "default": "fresh",
+          "label": "Cu(OH)₂ 悬浊液",
+          "enumLabels": {
+            "fresh": "新制",
+            "old": "久置"
+          },
+          "description": "检验乙醛必须用新制的 Cu(OH)₂ 悬浊液。久置的 Cu(OH)₂ 已经分解成黑色 CuO，加热也不出现砖红色沉淀。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 1 秒固定仿真",
+          "argsSchema": {}
+        },
+        "lightLamp": {
+          "actionType": "experiment_action",
+          "label": "lightLamp",
+          "argsSchema": {}
+        },
+        "capLamp": {
+          "actionType": "experiment_action",
+          "label": "capLamp",
+          "argsSchema": {}
+        },
+        "heatCopperWire": {
+          "actionType": "experiment_action",
+          "label": "heatCopperWire",
+          "argsSchema": {}
+        },
+        "insertWireIntoEthanol": {
+          "actionType": "experiment_action",
+          "label": "insertWireIntoEthanol",
+          "argsSchema": {}
+        },
+        "drawSample": {
+          "actionType": "experiment_action",
+          "label": "drawSample",
+          "argsSchema": {}
+        },
+        "addSampleToCuoh2": {
+          "actionType": "experiment_action",
+          "label": "addSampleToCuoh2",
+          "argsSchema": {}
+        },
+        "heatCuoh2Tube": {
+          "actionType": "experiment_action",
+          "label": "heatCuoh2Tube",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "wireTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "label": "wireTemperatureC",
+          "method": "flame_and_ethanol_heat_transfer"
+        },
+        "cuoFractionPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "cuoFractionPercent",
+          "method": "surface_cuo_capacity_fraction"
+        },
+        "cuoAmountMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "cuoAmountMMol",
+          "method": "wire_surface_oxidation_model"
+        },
+        "oxidationReductionCycles": {
+          "unit": "cycle",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "oxidationReductionCycles",
+          "method": "black_to_red_cycle_counter"
+        },
+        "acetaldehydeMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "acetaldehydeMMol",
+          "method": "cuo_ethanol_stoichiometry"
+        },
+        "ethanolVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "ethanolVolumeML",
+          "method": "initial_volume_reaction_and_evaporation"
+        },
+        "sampleAcetaldehydeMMol": {
+          "unit": "mmol",
+          "nullable": true,
+          "valueType": "number",
+          "label": "sampleAcetaldehydeMMol",
+          "method": "fixed_sample_fraction_of_acetaldehyde",
+          "nullReasonCodes": [
+            "SAMPLE_NOT_DRAWN"
+          ],
+          "description": "模型值不可用时返回 null；原因码 SAMPLE_NOT_DRAWN。"
+        },
+        "releasedCu2oMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "releasedCu2oMMol",
+          "method": "acetaldehyde_cuoh2_redox_product"
+        },
+        "testTubeBTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "label": "testTubeBTemperatureC",
+          "method": "water_bath_or_direct_heating_model"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "elapsedSeconds",
+          "method": "model_simulation_clock"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "procedureStep",
+          "method": "guided_mode_step_index"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "copper_wire_ethanol_oxidation_acetaldehyde_cuoh2_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+      },
+      "modelBoundary": {
+        "summary": "铜丝灼烧生成 CuO、乙醇中还原为 Cu 并生成乙醛、取样与新制 Cu(OH)₂ 加热生成 Cu₂O 的模型。",
+        "assumptions": [
+          "铜丝表面容量由匝数决定，氧化/还原速率由温度与位置控制；取样按固定体积比例。",
+          "Cu₂O 生成受乙醛量、Cu(OH)₂ 可用量和温度限制，久置 Cu(OH)₂ 已分解。"
+        ],
+        "notSupported": [
+          "任意醇、真实铜催化剂形貌或副产物；真实气味、颜色识别、银镜反应和任意有机合成路线。",
+          "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.30-ethanol-oxidation",
+        "title": "乙醇的催化氧化与乙醛检验",
+        "basicParameterFields": [
+          "flameTemperature",
+          "wireTurns",
+          "ethanolVolumeML",
+          "flameZone",
+          "insertionMode",
+          "cuoh2Condition"
+        ],
+        "preferredMeasurements": [
+          "wireTemperatureC",
+          "cuoFractionPercent",
+          "acetaldehydeMMol",
+          "releasedCu2oMMol",
+          "ethanolVolumeML",
+          "sampleAcetaldehydeMMol"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "flameTemperature": {
+            "type": "integer",
+            "unit": "℃",
+            "min": 400,
+            "max": 900,
+            "step": 10,
+            "default": 700,
+            "label": "酒精灯火焰温度",
+            "description": "酒精灯外焰约 700 ℃。温度太低（＜ 520 ℃）铜丝烧不红，表面氧化得很慢，几乎不变黑。"
+          },
+          "wireTurns": {
+            "type": "integer",
+            "unit": "匝",
+            "min": 2,
+            "max": 5,
+            "step": 1,
+            "default": 3,
+            "label": "铜丝螺旋匝数",
+            "description": "绕成螺旋是为了增大与空气、与乙醇的接触面积。匝数少（2 匝）变黑、变红都慢；匝数太多（5 匝）螺旋太长，插入乙醇时上半截露在液面上，黑色褪不干净。"
+          },
+          "ethanolVolumeML": {
+            "type": "number",
+            "unit": "mL",
+            "min": 1,
+            "max": 5,
+            "step": 0.5,
+            "default": 3,
+            "label": "乙醇用量",
+            "description": "教材用 3～5 mL 乙醇，液面要能把螺旋完全浸没。用量太少（＜ 2.0 mL）液面太低，螺旋上半截接触不到乙醇，黑色只褪去一部分。"
+          },
+          "flameZone": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "outer",
+              "inner",
+              "core"
+            ],
+            "default": "outer",
+            "label": "铜丝灼烧的位置",
+            "enumLabels": {
+              "outer": "外焰",
+              "inner": "内焰",
+              "core": "焰心"
+            },
+            "description": "外焰与空气接触充分、温度最高，铜丝要在外焰上灼烧。内焰（约外焰的 72 %）和焰心（约 52 %）里是酒精蒸气和 CO、H₂，既有还原性又缺氧，生成的 CuO 会被立刻还原回去，铜丝烧不黑。"
+          },
+          "insertionMode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "center",
+              "wall"
+            ],
+            "default": "center",
+            "label": "插入乙醇的方式",
+            "enumLabels": {
+              "center": "垂直居中",
+              "wall": "贴管壁"
+            },
+            "description": "铜丝要垂直插到液面以下，不能碰到试管壁。贴住管壁时螺旋上的 CuO 会被蹭到管壁上，管壁留下黑色痕迹，能参与反应的 CuO 变少，生成的乙醛也变少。"
+          },
+          "cuoh2Condition": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "fresh",
+              "old"
+            ],
+            "default": "fresh",
+            "label": "Cu(OH)₂ 悬浊液",
+            "enumLabels": {
+              "fresh": "新制",
+              "old": "久置"
+            },
+            "description": "检验乙醛必须用新制的 Cu(OH)₂ 悬浊液。久置的 Cu(OH)₂ 已经分解成黑色 CuO，加热也不出现砖红色沉淀。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 1 秒固定仿真",
+            "argsSchema": {}
+          },
+          "lightLamp": {
+            "actionType": "experiment_action",
+            "label": "lightLamp",
+            "argsSchema": {}
+          },
+          "capLamp": {
+            "actionType": "experiment_action",
+            "label": "capLamp",
+            "argsSchema": {}
+          },
+          "heatCopperWire": {
+            "actionType": "experiment_action",
+            "label": "heatCopperWire",
+            "argsSchema": {}
+          },
+          "insertWireIntoEthanol": {
+            "actionType": "experiment_action",
+            "label": "insertWireIntoEthanol",
+            "argsSchema": {}
+          },
+          "drawSample": {
+            "actionType": "experiment_action",
+            "label": "drawSample",
+            "argsSchema": {}
+          },
+          "addSampleToCuoh2": {
+            "actionType": "experiment_action",
+            "label": "addSampleToCuoh2",
+            "argsSchema": {}
+          },
+          "heatCuoh2Tube": {
+            "actionType": "experiment_action",
+            "label": "heatCuoh2Tube",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "wireTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "label": "wireTemperatureC",
+            "method": "flame_and_ethanol_heat_transfer"
+          },
+          "cuoFractionPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "cuoFractionPercent",
+            "method": "surface_cuo_capacity_fraction"
+          },
+          "cuoAmountMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "cuoAmountMMol",
+            "method": "wire_surface_oxidation_model"
+          },
+          "oxidationReductionCycles": {
+            "unit": "cycle",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "oxidationReductionCycles",
+            "method": "black_to_red_cycle_counter"
+          },
+          "acetaldehydeMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "acetaldehydeMMol",
+            "method": "cuo_ethanol_stoichiometry"
+          },
+          "ethanolVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "ethanolVolumeML",
+            "method": "initial_volume_reaction_and_evaporation"
+          },
+          "sampleAcetaldehydeMMol": {
+            "unit": "mmol",
+            "nullable": true,
+            "valueType": "number",
+            "label": "sampleAcetaldehydeMMol",
+            "method": "fixed_sample_fraction_of_acetaldehyde",
+            "nullReasonCodes": [
+              "SAMPLE_NOT_DRAWN"
+            ],
+            "description": "模型值不可用时返回 null；原因码 SAMPLE_NOT_DRAWN。"
+          },
+          "releasedCu2oMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "releasedCu2oMMol",
+            "method": "acetaldehyde_cuoh2_redox_product"
+          },
+          "testTubeBTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "label": "testTubeBTemperatureC",
+            "method": "water_bath_or_direct_heating_model"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "elapsedSeconds",
+            "method": "model_simulation_clock"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "procedureStep",
+            "method": "guided_mode_step_index"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "copper_wire_ethanol_oxidation_acetaldehyde_cuoh2_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+        },
+        "modelBoundary": {
+          "summary": "铜丝灼烧生成 CuO、乙醇中还原为 Cu 并生成乙醛、取样与新制 Cu(OH)₂ 加热生成 Cu₂O 的模型。",
+          "assumptions": [
+            "铜丝表面容量由匝数决定，氧化/还原速率由温度与位置控制；取样按固定体积比例。",
+            "Cu₂O 生成受乙醛量、Cu(OH)₂ 可用量和温度限制，久置 Cu(OH)₂ 已分解。"
+          ],
+          "notSupported": [
+            "任意醇、真实铜催化剂形貌或副产物；真实气味、颜色识别、银镜反应和任意有机合成路线。",
+            "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.29-methane-chlorination",
@@ -73814,7 +74353,572 @@ window.__EXPERIMENTS__ = [
     "order": 129,
     "directory": "experiments/chemistry/macro/chem-29-methane-chlorination",
     "entry": "experiments/chemistry/macro/chem-29-methane-chlorination/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.29-methane-chlorination",
+      "title": "甲烷与氯气的取代反应",
+      "basicParameterFields": [
+        "light",
+        "flow",
+        "ratio",
+        "bath",
+        "hood"
+      ],
+      "preferredMeasurements": [
+        "methaneVolumeML",
+        "chlorineVolumeML",
+        "hydrogenChlorideML",
+        "oilProductML",
+        "tubeLiquidLevelCM",
+        "litmusRedLevel"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "light": {
+          "type": "integer",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 60,
+          "label": "光照强度",
+          "description": "干燥的甲烷和氯气在黑暗中不反应，光照是必要条件。强度为 0 时试管里不会出现任何现象；超过 90%（相当于日光直射）时反应过于剧烈，会发生爆炸。"
+        },
+        "flow": {
+          "type": "number",
+          "unit": "mL/s",
+          "min": 0.4,
+          "max": 2.4,
+          "step": 0.1,
+          "default": 1,
+          "label": "通气速率",
+          "description": "气体靠压强差从储气瓶经导管通入试管（排水法收集）。通得越快收集越快，但超过 1.6 mL/s 时气体来不及被试管收住，会从管口逸出到空气中。"
+        },
+        "ratio": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "1:1",
+            "1:2",
+            "1:4"
+          ],
+          "default": "1:1",
+          "label": "CH₄:Cl₂ 体积比",
+          "enumLabels": {
+            "1:1": "1:1",
+            "1:2": "1:2",
+            "1:4": "1:4"
+          },
+          "description": "教材用排饱和食盐水法先后收集半试管甲烷和半试管氯气（1 : 1）。氯气用量超过甲烷时取代更充分：1 : 4 时油状液滴最多、液面升得最高，但剩余的氯气会让黄绿色褪不尽。1 : 1 时氯气先耗尽，黄绿色褪得最干净，油状液滴却很少。"
+        },
+        "bath": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "brineLit",
+            "brine",
+            "water"
+          ],
+          "default": "brineLit",
+          "label": "水槽液体",
+          "enumLabels": {
+            "brineLit": "食盐水+石蕊",
+            "brine": "饱和食盐水",
+            "water": "蒸馏水"
+          },
+          "description": "必须用饱和食盐水：氯气在饱和食盐水中溶解度很小。改用蒸馏水，氯气会大量溶于水，「黄绿色变浅」和「液面上升」就都不再是取代反应的证据。滴加紫色石蕊试液是为了检验 HCl：升入试管的液体遇酸变红。"
+        },
+        "hood": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "hood",
+            "open"
+          ],
+          "default": "hood",
+          "label": "实验环境",
+          "enumLabels": {
+            "hood": "通风橱",
+            "open": "敞开台面"
+          },
+          "description": "氯气有毒。通气太快或试管已经收满时，多余的氯气会从管口逸出；在敞开台面上这些氯气直接进入空气，通风橱里则被抽走。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 1 秒固定仿真",
+          "argsSchema": {}
+        },
+        "openMethaneClip": {
+          "actionType": "experiment_action",
+          "label": "openMethaneClip",
+          "argsSchema": {}
+        },
+        "closeMethaneClip": {
+          "actionType": "experiment_action",
+          "label": "closeMethaneClip",
+          "argsSchema": {}
+        },
+        "openChlorineClip": {
+          "actionType": "experiment_action",
+          "label": "openChlorineClip",
+          "argsSchema": {}
+        },
+        "closeChlorineClip": {
+          "actionType": "experiment_action",
+          "label": "closeChlorineClip",
+          "argsSchema": {}
+        },
+        "turnOnLamp": {
+          "actionType": "experiment_action",
+          "label": "turnOnLamp",
+          "argsSchema": {}
+        },
+        "turnOffLamp": {
+          "actionType": "experiment_action",
+          "label": "turnOffLamp",
+          "argsSchema": {}
+        },
+        "collectMethane": {
+          "actionType": "experiment_action",
+          "label": "collectMethane",
+          "argsSchema": {}
+        },
+        "collectChlorine": {
+          "actionType": "experiment_action",
+          "label": "collectChlorine",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "methaneVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "methaneVolumeML",
+          "method": "water_displacement_methane_inventory"
+        },
+        "chlorineVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "chlorineVolumeML",
+          "method": "water_displacement_chlorine_inventory"
+        },
+        "methylChlorideML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "methylChlorideML",
+          "method": "first_substitution_product"
+        },
+        "dichloromethaneML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "dichloromethaneML",
+          "method": "second_substitution_product"
+        },
+        "chloroformML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "chloroformML",
+          "method": "third_substitution_product"
+        },
+        "carbonTetrachlorideML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "carbonTetrachlorideML",
+          "method": "fourth_substitution_product"
+        },
+        "hydrogenChlorideML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "hydrogenChlorideML",
+          "method": "substitution_hcl_generation"
+        },
+        "oilProductML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "oilProductML",
+          "method": "liquid_chlorinated_product_model"
+        },
+        "gasReactionRateMLPerSecond": {
+          "unit": "mL/s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "gasReactionRateMLPerSecond",
+          "method": "light_dependent_substitution_rate"
+        },
+        "tubeLiquidLevelCM": {
+          "unit": "cm",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tubeLiquidLevelCM",
+          "method": "pressure_and_water_displacement_level"
+        },
+        "litmusRedLevel": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "litmusRedLevel",
+          "method": "dissolved_hcl_acid_response"
+        },
+        "escapedGasML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "escapedGasML",
+          "method": "uncollected_gas_escape_model"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "elapsedSeconds",
+          "method": "model_simulation_clock"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "procedureStep",
+          "method": "guided_mode_step_index"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "methane_chlorine_light_substitution_water_displacement_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+      },
+      "modelBoundary": {
+        "summary": "固定配比甲烷/氯气收集、光照四步取代、HCl 溶于石蕊、油状产物、液面上升和强光爆炸模型。",
+        "assumptions": [
+          "试管 50 mL，配比对应固定目标体积；四步反应速率随取代程度递减。",
+          "饱和食盐水降低 Cl₂ 溶解，水槽和液面由气体体积与几何关系近似。"
+        ],
+        "notSupported": [
+          "任意烷烃、氯气纯度、光谱或光照方式；自由基机理细节、真实爆炸风险和任意产物定量分析。",
+          "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.29-methane-chlorination",
+        "title": "甲烷与氯气的取代反应",
+        "basicParameterFields": [
+          "light",
+          "flow",
+          "ratio",
+          "bath",
+          "hood"
+        ],
+        "preferredMeasurements": [
+          "methaneVolumeML",
+          "chlorineVolumeML",
+          "hydrogenChlorideML",
+          "oilProductML",
+          "tubeLiquidLevelCM",
+          "litmusRedLevel"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "light": {
+            "type": "integer",
+            "unit": "%",
+            "min": 0,
+            "max": 100,
+            "step": 5,
+            "default": 60,
+            "label": "光照强度",
+            "description": "干燥的甲烷和氯气在黑暗中不反应，光照是必要条件。强度为 0 时试管里不会出现任何现象；超过 90%（相当于日光直射）时反应过于剧烈，会发生爆炸。"
+          },
+          "flow": {
+            "type": "number",
+            "unit": "mL/s",
+            "min": 0.4,
+            "max": 2.4,
+            "step": 0.1,
+            "default": 1,
+            "label": "通气速率",
+            "description": "气体靠压强差从储气瓶经导管通入试管（排水法收集）。通得越快收集越快，但超过 1.6 mL/s 时气体来不及被试管收住，会从管口逸出到空气中。"
+          },
+          "ratio": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "1:1",
+              "1:2",
+              "1:4"
+            ],
+            "default": "1:1",
+            "label": "CH₄:Cl₂ 体积比",
+            "enumLabels": {
+              "1:1": "1:1",
+              "1:2": "1:2",
+              "1:4": "1:4"
+            },
+            "description": "教材用排饱和食盐水法先后收集半试管甲烷和半试管氯气（1 : 1）。氯气用量超过甲烷时取代更充分：1 : 4 时油状液滴最多、液面升得最高，但剩余的氯气会让黄绿色褪不尽。1 : 1 时氯气先耗尽，黄绿色褪得最干净，油状液滴却很少。"
+          },
+          "bath": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "brineLit",
+              "brine",
+              "water"
+            ],
+            "default": "brineLit",
+            "label": "水槽液体",
+            "enumLabels": {
+              "brineLit": "食盐水+石蕊",
+              "brine": "饱和食盐水",
+              "water": "蒸馏水"
+            },
+            "description": "必须用饱和食盐水：氯气在饱和食盐水中溶解度很小。改用蒸馏水，氯气会大量溶于水，「黄绿色变浅」和「液面上升」就都不再是取代反应的证据。滴加紫色石蕊试液是为了检验 HCl：升入试管的液体遇酸变红。"
+          },
+          "hood": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "hood",
+              "open"
+            ],
+            "default": "hood",
+            "label": "实验环境",
+            "enumLabels": {
+              "hood": "通风橱",
+              "open": "敞开台面"
+            },
+            "description": "氯气有毒。通气太快或试管已经收满时，多余的氯气会从管口逸出；在敞开台面上这些氯气直接进入空气，通风橱里则被抽走。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 1 秒固定仿真",
+            "argsSchema": {}
+          },
+          "openMethaneClip": {
+            "actionType": "experiment_action",
+            "label": "openMethaneClip",
+            "argsSchema": {}
+          },
+          "closeMethaneClip": {
+            "actionType": "experiment_action",
+            "label": "closeMethaneClip",
+            "argsSchema": {}
+          },
+          "openChlorineClip": {
+            "actionType": "experiment_action",
+            "label": "openChlorineClip",
+            "argsSchema": {}
+          },
+          "closeChlorineClip": {
+            "actionType": "experiment_action",
+            "label": "closeChlorineClip",
+            "argsSchema": {}
+          },
+          "turnOnLamp": {
+            "actionType": "experiment_action",
+            "label": "turnOnLamp",
+            "argsSchema": {}
+          },
+          "turnOffLamp": {
+            "actionType": "experiment_action",
+            "label": "turnOffLamp",
+            "argsSchema": {}
+          },
+          "collectMethane": {
+            "actionType": "experiment_action",
+            "label": "collectMethane",
+            "argsSchema": {}
+          },
+          "collectChlorine": {
+            "actionType": "experiment_action",
+            "label": "collectChlorine",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "methaneVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "methaneVolumeML",
+            "method": "water_displacement_methane_inventory"
+          },
+          "chlorineVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "chlorineVolumeML",
+            "method": "water_displacement_chlorine_inventory"
+          },
+          "methylChlorideML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "methylChlorideML",
+            "method": "first_substitution_product"
+          },
+          "dichloromethaneML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "dichloromethaneML",
+            "method": "second_substitution_product"
+          },
+          "chloroformML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "chloroformML",
+            "method": "third_substitution_product"
+          },
+          "carbonTetrachlorideML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "carbonTetrachlorideML",
+            "method": "fourth_substitution_product"
+          },
+          "hydrogenChlorideML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "hydrogenChlorideML",
+            "method": "substitution_hcl_generation"
+          },
+          "oilProductML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "oilProductML",
+            "method": "liquid_chlorinated_product_model"
+          },
+          "gasReactionRateMLPerSecond": {
+            "unit": "mL/s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "gasReactionRateMLPerSecond",
+            "method": "light_dependent_substitution_rate"
+          },
+          "tubeLiquidLevelCM": {
+            "unit": "cm",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tubeLiquidLevelCM",
+            "method": "pressure_and_water_displacement_level"
+          },
+          "litmusRedLevel": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "litmusRedLevel",
+            "method": "dissolved_hcl_acid_response"
+          },
+          "escapedGasML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "escapedGasML",
+            "method": "uncollected_gas_escape_model"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "elapsedSeconds",
+            "method": "model_simulation_clock"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "procedureStep",
+            "method": "guided_mode_step_index"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "methane_chlorine_light_substitution_water_displacement_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+        },
+        "modelBoundary": {
+          "summary": "固定配比甲烷/氯气收集、光照四步取代、HCl 溶于石蕊、油状产物、液面上升和强光爆炸模型。",
+          "assumptions": [
+            "试管 50 mL，配比对应固定目标体积；四步反应速率随取代程度递减。",
+            "饱和食盐水降低 Cl₂ 溶解，水槽和液面由气体体积与几何关系近似。"
+          ],
+          "notSupported": [
+            "任意烷烃、氯气纯度、光谱或光照方式；自由基机理细节、真实爆炸风险和任意产物定量分析。",
+            "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.28-galvanic-cell",
@@ -73832,7 +74936,520 @@ window.__EXPERIMENTS__ = [
     "order": 128,
     "directory": "experiments/chemistry/macro/chem-28-galvanic-cell",
     "entry": "experiments/chemistry/macro/chem-28-galvanic-cell/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.28-galvanic-cell",
+      "title": "原电池与电解池基础：铜锌原电池",
+      "basicParameterFields": [
+        "acidConcentration",
+        "electrodeGapCM",
+        "temperatureC",
+        "electrolyte",
+        "meterRangeA"
+      ],
+      "preferredMeasurements": [
+        "currentA",
+        "electromotiveForceV",
+        "solutionResistanceOhm",
+        "copperHydrogenML",
+        "zincDissolvedMG",
+        "meterDeflectionFraction"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "acidConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.1,
+          "max": 2,
+          "step": 0.1,
+          "default": 1,
+          "label": "稀硫酸浓度",
+          "description": "浓度越高，溶液中离子越多、导电能力越强，电流越大。低于 0.3 mol/L 时电流明显变小。"
+        },
+        "electrodeGapCM": {
+          "type": "number",
+          "unit": "cm",
+          "min": 1,
+          "max": 5,
+          "step": 0.5,
+          "default": 2,
+          "label": "两极板间距",
+          "description": "溶液这一段的电阻与间距成正比：极板离得越远，离子要走的路越长，电流越小。改间距时烧杯里的两片电极会跟着移动。"
+        },
+        "temperatureC": {
+          "type": "integer",
+          "unit": "℃",
+          "min": 15,
+          "max": 50,
+          "step": 1,
+          "default": 25,
+          "label": "溶液温度",
+          "description": "升温使离子迁移加快、溶液电阻下降，电流略增大；同时氢气在溶液里的溶解度下降，气泡更容易长大。"
+        },
+        "electrolyte": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "acid",
+            "sucrose"
+          ],
+          "default": "acid",
+          "label": "电解质",
+          "enumLabels": {
+            "acid": "稀硫酸",
+            "sucrose": "蔗糖溶液"
+          },
+          "description": "蔗糖是非电解质，溶于水不电离，溶液几乎不导电：接好线也几乎没有电流。两种溶液都是无色透明的，看不出区别，只能靠电流表判断。"
+        },
+        "meterRangeA": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "0.6",
+            "3"
+          ],
+          "default": "0.6",
+          "label": "电流表量程",
+          "enumLabels": {
+            "3": "3 A",
+            "0.6": "0.6 A"
+          },
+          "description": "量程越大，同样的电流指针偏转越小。电流只有几十毫安时用 3 A 量程几乎看不出偏转。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 1 秒固定仿真",
+          "argsSchema": {}
+        },
+        "polishElectrodes": {
+          "actionType": "experiment_action",
+          "label": "polishElectrodes",
+          "argsSchema": {}
+        },
+        "addAcid": {
+          "actionType": "experiment_action",
+          "label": "addAcid",
+          "argsSchema": {}
+        },
+        "insertZinc": {
+          "actionType": "experiment_action",
+          "label": "insertZinc",
+          "argsSchema": {}
+        },
+        "insertCopper": {
+          "actionType": "experiment_action",
+          "label": "insertCopper",
+          "argsSchema": {}
+        },
+        "connectCircuit": {
+          "actionType": "experiment_action",
+          "label": "connectCircuit",
+          "argsSchema": {}
+        },
+        "reversePolarity": {
+          "actionType": "experiment_action",
+          "label": "reversePolarity",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "electromotiveForceV": {
+          "unit": "V",
+          "nullable": false,
+          "valueType": "number",
+          "label": "electromotiveForceV",
+          "method": "fixed_daniell_cell_potential_model"
+        },
+        "solutionResistanceOhm": {
+          "unit": "ohm",
+          "nullable": false,
+          "valueType": "number",
+          "label": "solutionResistanceOhm",
+          "method": "concentration_gap_temperature_and_geometry"
+        },
+        "totalResistanceOhm": {
+          "unit": "ohm",
+          "nullable": false,
+          "valueType": "number",
+          "label": "totalResistanceOhm",
+          "method": "solution_meter_and_polarization_resistance"
+        },
+        "currentA": {
+          "unit": "A",
+          "nullable": false,
+          "valueType": "number",
+          "label": "currentA",
+          "method": "E/Rtotal"
+        },
+        "meterDeflectionFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "meterDeflectionFraction",
+          "method": "current_selected_range_ratio"
+        },
+        "acidVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "acidVolumeML",
+          "method": "0.25_L_maximum_electrolyte_addition"
+        },
+        "zincPolishFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "zincPolishFraction",
+          "method": "electrode_oxide_film_removal"
+        },
+        "copperPolishFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "copperPolishFraction",
+          "method": "electrode_oxide_film_removal"
+        },
+        "copperHydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "copperHydrogenML",
+          "method": "faraday_law_hydrogen_accumulation"
+        },
+        "zincHydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "zincHydrogenML",
+          "method": "local_zinc_reaction_hydrogen_model"
+        },
+        "zincDissolvedMG": {
+          "unit": "mg",
+          "nullable": false,
+          "valueType": "number",
+          "label": "zincDissolvedMG",
+          "method": "faraday_law_zinc_mass_loss"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "elapsedSeconds",
+          "method": "model_simulation_clock"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "procedureStep",
+          "method": "guided_mode_step_index"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "zn_cu_galvanic_cell_resistance_polarization_faraday_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+      },
+      "modelBoundary": {
+        "summary": "铜锌电极、稀硫酸/蔗糖、间距、温度、电流表量程和极性对电流及累计反应量的影响。",
+        "assumptions": [
+          "电动势、电导率、极化电阻与面积采用页面固定近似；氢气和锌溶解按法拉第定律换算。",
+          "电流表量程只改变显示偏转，不改变模型电流。"
+        ],
+        "notSupported": [
+          "任意金属电极、盐桥、离子活度、真实电动势与内阻谱；电解池、充电和任意水果电池参数。",
+          "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.28-galvanic-cell",
+        "title": "原电池与电解池基础：铜锌原电池",
+        "basicParameterFields": [
+          "acidConcentration",
+          "electrodeGapCM",
+          "temperatureC",
+          "electrolyte",
+          "meterRangeA"
+        ],
+        "preferredMeasurements": [
+          "currentA",
+          "electromotiveForceV",
+          "solutionResistanceOhm",
+          "copperHydrogenML",
+          "zincDissolvedMG",
+          "meterDeflectionFraction"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "acidConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.1,
+            "max": 2,
+            "step": 0.1,
+            "default": 1,
+            "label": "稀硫酸浓度",
+            "description": "浓度越高，溶液中离子越多、导电能力越强，电流越大。低于 0.3 mol/L 时电流明显变小。"
+          },
+          "electrodeGapCM": {
+            "type": "number",
+            "unit": "cm",
+            "min": 1,
+            "max": 5,
+            "step": 0.5,
+            "default": 2,
+            "label": "两极板间距",
+            "description": "溶液这一段的电阻与间距成正比：极板离得越远，离子要走的路越长，电流越小。改间距时烧杯里的两片电极会跟着移动。"
+          },
+          "temperatureC": {
+            "type": "integer",
+            "unit": "℃",
+            "min": 15,
+            "max": 50,
+            "step": 1,
+            "default": 25,
+            "label": "溶液温度",
+            "description": "升温使离子迁移加快、溶液电阻下降，电流略增大；同时氢气在溶液里的溶解度下降，气泡更容易长大。"
+          },
+          "electrolyte": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "acid",
+              "sucrose"
+            ],
+            "default": "acid",
+            "label": "电解质",
+            "enumLabels": {
+              "acid": "稀硫酸",
+              "sucrose": "蔗糖溶液"
+            },
+            "description": "蔗糖是非电解质，溶于水不电离，溶液几乎不导电：接好线也几乎没有电流。两种溶液都是无色透明的，看不出区别，只能靠电流表判断。"
+          },
+          "meterRangeA": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "0.6",
+              "3"
+            ],
+            "default": "0.6",
+            "label": "电流表量程",
+            "enumLabels": {
+              "3": "3 A",
+              "0.6": "0.6 A"
+            },
+            "description": "量程越大，同样的电流指针偏转越小。电流只有几十毫安时用 3 A 量程几乎看不出偏转。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 1 秒固定仿真",
+            "argsSchema": {}
+          },
+          "polishElectrodes": {
+            "actionType": "experiment_action",
+            "label": "polishElectrodes",
+            "argsSchema": {}
+          },
+          "addAcid": {
+            "actionType": "experiment_action",
+            "label": "addAcid",
+            "argsSchema": {}
+          },
+          "insertZinc": {
+            "actionType": "experiment_action",
+            "label": "insertZinc",
+            "argsSchema": {}
+          },
+          "insertCopper": {
+            "actionType": "experiment_action",
+            "label": "insertCopper",
+            "argsSchema": {}
+          },
+          "connectCircuit": {
+            "actionType": "experiment_action",
+            "label": "connectCircuit",
+            "argsSchema": {}
+          },
+          "reversePolarity": {
+            "actionType": "experiment_action",
+            "label": "reversePolarity",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "electromotiveForceV": {
+            "unit": "V",
+            "nullable": false,
+            "valueType": "number",
+            "label": "electromotiveForceV",
+            "method": "fixed_daniell_cell_potential_model"
+          },
+          "solutionResistanceOhm": {
+            "unit": "ohm",
+            "nullable": false,
+            "valueType": "number",
+            "label": "solutionResistanceOhm",
+            "method": "concentration_gap_temperature_and_geometry"
+          },
+          "totalResistanceOhm": {
+            "unit": "ohm",
+            "nullable": false,
+            "valueType": "number",
+            "label": "totalResistanceOhm",
+            "method": "solution_meter_and_polarization_resistance"
+          },
+          "currentA": {
+            "unit": "A",
+            "nullable": false,
+            "valueType": "number",
+            "label": "currentA",
+            "method": "E/Rtotal"
+          },
+          "meterDeflectionFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "meterDeflectionFraction",
+            "method": "current_selected_range_ratio"
+          },
+          "acidVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "acidVolumeML",
+            "method": "0.25_L_maximum_electrolyte_addition"
+          },
+          "zincPolishFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "zincPolishFraction",
+            "method": "electrode_oxide_film_removal"
+          },
+          "copperPolishFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "copperPolishFraction",
+            "method": "electrode_oxide_film_removal"
+          },
+          "copperHydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "copperHydrogenML",
+            "method": "faraday_law_hydrogen_accumulation"
+          },
+          "zincHydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "zincHydrogenML",
+            "method": "local_zinc_reaction_hydrogen_model"
+          },
+          "zincDissolvedMG": {
+            "unit": "mg",
+            "nullable": false,
+            "valueType": "number",
+            "label": "zincDissolvedMG",
+            "method": "faraday_law_zinc_mass_loss"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "elapsedSeconds",
+            "method": "model_simulation_clock"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "procedureStep",
+            "method": "guided_mode_step_index"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "zn_cu_galvanic_cell_resistance_polarization_faraday_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+        },
+        "modelBoundary": {
+          "summary": "铜锌电极、稀硫酸/蔗糖、间距、温度、电流表量程和极性对电流及累计反应量的影响。",
+          "assumptions": [
+            "电动势、电导率、极化电阻与面积采用页面固定近似；氢气和锌溶解按法拉第定律换算。",
+            "电流表量程只改变显示偏转，不改变模型电流。"
+          ],
+          "notSupported": [
+            "任意金属电极、盐桥、离子活度、真实电动势与内阻谱；电解池、充电和任意水果电池参数。",
+            "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.27-fountain",
@@ -73850,7 +75467,560 @@ window.__EXPERIMENTS__ = [
     "order": 127,
     "directory": "experiments/chemistry/macro/chem-27-fountain",
     "entry": "experiments/chemistry/macro/chem-27-fountain/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.27-fountain",
+      "title": "氨气/氯化氢喷泉实验",
+      "basicParameterFields": [
+        "fillFraction",
+        "dropWaterML",
+        "beakerWaterL",
+        "leak",
+        "temperatureC",
+        "gas",
+        "liquid",
+        "indicator"
+      ],
+      "preferredMeasurements": [
+        "flaskPressureKPa",
+        "fountainFlowMLPerSecond",
+        "flaskLiquidVolumeML",
+        "dissolvedGasFractionPercent",
+        "flaskPH",
+        "sprayLevel"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "fillFraction": {
+          "type": "number",
+          "unit": "dimensionless",
+          "min": 0.4,
+          "max": 1,
+          "step": 0.05,
+          "default": 1,
+          "label": "气体充满度",
+          "description": "瓶里没被气体占满的部分是空气，它不溶于水：气体越少，水喷到一半就被空气顶住。"
+        },
+        "dropWaterML": {
+          "type": "number",
+          "unit": "mL",
+          "min": 0.2,
+          "max": 2,
+          "step": 0.1,
+          "default": 0.4,
+          "label": "滴管预吸水量",
+          "description": "水挤得越多，溶解的气体越多，瓶内压强降得越低，喷泉一开始喷得越猛。"
+        },
+        "beakerWaterL": {
+          "type": "number",
+          "unit": "mL",
+          "min": 0.2,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.75,
+          "label": "烧杯液量",
+          "description": "烧瓶要装下大约 560 mL 液体。液量太少，喷到一半水位就低于导管口，水路断开，液面停在半路。"
+        },
+        "leak": {
+          "type": "number",
+          "unit": "dimensionless",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0,
+          "label": "漏气程度",
+          "description": "接口不严时外界空气会补进瓶里。漏气越严重，瓶内压强回升越快，喷泉很快停止；把塞子、滴管或导管拔出来等于完全漏气，压强根本降不下来。"
+        },
+        "temperatureC": {
+          "type": "integer",
+          "unit": "℃",
+          "min": 5,
+          "max": 60,
+          "step": 5,
+          "default": 25,
+          "label": "液体温度",
+          "description": "气体溶解是放热过程：温度越高溶解度越低。60 ℃ 的水溶解的氨只有 25 ℃ 时的三成左右，瓶内压强降得少，喷泉变弱。"
+        },
+        "gas": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "nh3",
+            "hcl",
+            "co2"
+          ],
+          "default": "nh3",
+          "label": "烧瓶内气体",
+          "enumLabels": {
+            "nh3": "NH₃",
+            "hcl": "HCl",
+            "co2": "CO₂"
+          },
+          "description": "NH₃ 极易溶于水（1 体积水约溶 700 体积），HCl 约 500 体积，都能形成喷泉；CO₂ 在水里只能溶 1 体积左右，压强几乎降不下来 —— 除非烧杯里是 NaOH 溶液。实验开始后不能更换。"
+        },
+        "liquid": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "water",
+            "naoh"
+          ],
+          "default": "water",
+          "label": "烧杯中液体",
+          "enumLabels": {
+            "water": "水",
+            "naoh": "NaOH 溶液"
+          },
+          "description": "NaOH 溶液能化学吸收 CO₂ 和 HCl，所以 CO₂ 也能形成喷泉；但 OH⁻ 会抑制 NH₃·H₂O 电离，NH₃ 在 NaOH 溶液里的溶解度反而下降。实验开始后不能更换。"
+        },
+        "indicator": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "phenol",
+            "none"
+          ],
+          "default": "phenol",
+          "label": "指示剂",
+          "enumLabels": {
+            "phenol": "酚酞",
+            "none": "不加指示剂"
+          },
+          "description": "酚酞遇碱变红，喷泉才是红色的；不加指示剂，溶液无色，看不出喷泉。把酚酞试剂瓶拖到烧杯上方可以补加。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 1 秒固定仿真",
+          "argsSchema": {}
+        },
+        "injectDropperWater": {
+          "actionType": "experiment_action",
+          "label": "injectDropperWater",
+          "argsSchema": {}
+        },
+        "openClamp": {
+          "actionType": "experiment_action",
+          "label": "openClamp",
+          "argsSchema": {}
+        },
+        "closeClamp": {
+          "actionType": "experiment_action",
+          "label": "closeClamp",
+          "argsSchema": {}
+        },
+        "observeFountain": {
+          "actionType": "experiment_action",
+          "label": "observeFountain",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "flaskPressureKPa": {
+          "unit": "kPa",
+          "nullable": false,
+          "valueType": "number",
+          "label": "flaskPressureKPa",
+          "method": "gas_dissolution_and_headspace_pressure_model"
+        },
+        "flaskLiquidVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "flaskLiquidVolumeML",
+          "method": "injected_and_fountain_liquid_volume"
+        },
+        "beakerLiquidVolumeL": {
+          "unit": "L",
+          "nullable": false,
+          "valueType": "number",
+          "label": "beakerLiquidVolumeL",
+          "method": "beaker_liquid_inventory"
+        },
+        "dissolvedGasFractionPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "dissolvedGasFractionPercent",
+          "method": "nAq/nTotal"
+        },
+        "fountainFlowMLPerSecond": {
+          "unit": "mL/s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "fountainFlowMLPerSecond",
+          "method": "pressure_difference_and_tube_flow"
+        },
+        "sprayLevel": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "sprayLevel",
+          "method": "fountain_visual_intensity_model"
+        },
+        "tubeLiquidHeightCM": {
+          "unit": "cm",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tubeLiquidHeightCM",
+          "method": "pressure_supported_liquid_column"
+        },
+        "flaskPH": {
+          "unit": "pH",
+          "nullable": true,
+          "valueType": "number",
+          "label": "flaskPH",
+          "method": "dissolved_acid_base_equilibrium_approx",
+          "nullReasonCodes": [
+            "NO_INJECTED_LIQUID"
+          ],
+          "description": "模型值不可用时返回 null；原因码 NO_INJECTED_LIQUID。"
+        },
+        "beakerPH": {
+          "unit": "pH",
+          "nullable": false,
+          "valueType": "number",
+          "label": "beakerPH",
+          "method": "initial_water_or_naoh_value"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "elapsedSeconds",
+          "method": "model_simulation_clock"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "procedureStep",
+          "method": "guided_mode_step_index"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "gas_solubility_pressure_fountain_indicator_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+      },
+      "modelBoundary": {
+        "summary": "NH₃/HCl/CO₂ 在水或 NaOH 中的溶解、瓶内压强、喷泉流量、液量与指示剂模型。",
+        "assumptions": [
+          "烧瓶约 560 mL，溶解度随温度变化采用页面亨利常数和焓近似；NaOH 化学吸收仅用于 CO₂/HCl。",
+          "泄漏、空气残留、液量不足与导管离开液面会终止喷泉。"
+        ],
+        "notSupported": [
+          "任意气体、混合溶剂、真实喷雾液滴和传感器；任意烧瓶几何与真实实验安全判定。",
+          "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.27-fountain",
+        "title": "氨气/氯化氢喷泉实验",
+        "basicParameterFields": [
+          "fillFraction",
+          "dropWaterML",
+          "beakerWaterL",
+          "leak",
+          "temperatureC",
+          "gas",
+          "liquid",
+          "indicator"
+        ],
+        "preferredMeasurements": [
+          "flaskPressureKPa",
+          "fountainFlowMLPerSecond",
+          "flaskLiquidVolumeML",
+          "dissolvedGasFractionPercent",
+          "flaskPH",
+          "sprayLevel"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "fillFraction": {
+            "type": "number",
+            "unit": "dimensionless",
+            "min": 0.4,
+            "max": 1,
+            "step": 0.05,
+            "default": 1,
+            "label": "气体充满度",
+            "description": "瓶里没被气体占满的部分是空气，它不溶于水：气体越少，水喷到一半就被空气顶住。"
+          },
+          "dropWaterML": {
+            "type": "number",
+            "unit": "mL",
+            "min": 0.2,
+            "max": 2,
+            "step": 0.1,
+            "default": 0.4,
+            "label": "滴管预吸水量",
+            "description": "水挤得越多，溶解的气体越多，瓶内压强降得越低，喷泉一开始喷得越猛。"
+          },
+          "beakerWaterL": {
+            "type": "number",
+            "unit": "mL",
+            "min": 0.2,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.75,
+            "label": "烧杯液量",
+            "description": "烧瓶要装下大约 560 mL 液体。液量太少，喷到一半水位就低于导管口，水路断开，液面停在半路。"
+          },
+          "leak": {
+            "type": "number",
+            "unit": "dimensionless",
+            "min": 0,
+            "max": 1,
+            "step": 0.05,
+            "default": 0,
+            "label": "漏气程度",
+            "description": "接口不严时外界空气会补进瓶里。漏气越严重，瓶内压强回升越快，喷泉很快停止；把塞子、滴管或导管拔出来等于完全漏气，压强根本降不下来。"
+          },
+          "temperatureC": {
+            "type": "integer",
+            "unit": "℃",
+            "min": 5,
+            "max": 60,
+            "step": 5,
+            "default": 25,
+            "label": "液体温度",
+            "description": "气体溶解是放热过程：温度越高溶解度越低。60 ℃ 的水溶解的氨只有 25 ℃ 时的三成左右，瓶内压强降得少，喷泉变弱。"
+          },
+          "gas": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "nh3",
+              "hcl",
+              "co2"
+            ],
+            "default": "nh3",
+            "label": "烧瓶内气体",
+            "enumLabels": {
+              "nh3": "NH₃",
+              "hcl": "HCl",
+              "co2": "CO₂"
+            },
+            "description": "NH₃ 极易溶于水（1 体积水约溶 700 体积），HCl 约 500 体积，都能形成喷泉；CO₂ 在水里只能溶 1 体积左右，压强几乎降不下来 —— 除非烧杯里是 NaOH 溶液。实验开始后不能更换。"
+          },
+          "liquid": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "water",
+              "naoh"
+            ],
+            "default": "water",
+            "label": "烧杯中液体",
+            "enumLabels": {
+              "water": "水",
+              "naoh": "NaOH 溶液"
+            },
+            "description": "NaOH 溶液能化学吸收 CO₂ 和 HCl，所以 CO₂ 也能形成喷泉；但 OH⁻ 会抑制 NH₃·H₂O 电离，NH₃ 在 NaOH 溶液里的溶解度反而下降。实验开始后不能更换。"
+          },
+          "indicator": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "phenol",
+              "none"
+            ],
+            "default": "phenol",
+            "label": "指示剂",
+            "enumLabels": {
+              "phenol": "酚酞",
+              "none": "不加指示剂"
+            },
+            "description": "酚酞遇碱变红，喷泉才是红色的；不加指示剂，溶液无色，看不出喷泉。把酚酞试剂瓶拖到烧杯上方可以补加。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 1 秒固定仿真",
+            "argsSchema": {}
+          },
+          "injectDropperWater": {
+            "actionType": "experiment_action",
+            "label": "injectDropperWater",
+            "argsSchema": {}
+          },
+          "openClamp": {
+            "actionType": "experiment_action",
+            "label": "openClamp",
+            "argsSchema": {}
+          },
+          "closeClamp": {
+            "actionType": "experiment_action",
+            "label": "closeClamp",
+            "argsSchema": {}
+          },
+          "observeFountain": {
+            "actionType": "experiment_action",
+            "label": "observeFountain",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "flaskPressureKPa": {
+            "unit": "kPa",
+            "nullable": false,
+            "valueType": "number",
+            "label": "flaskPressureKPa",
+            "method": "gas_dissolution_and_headspace_pressure_model"
+          },
+          "flaskLiquidVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "flaskLiquidVolumeML",
+            "method": "injected_and_fountain_liquid_volume"
+          },
+          "beakerLiquidVolumeL": {
+            "unit": "L",
+            "nullable": false,
+            "valueType": "number",
+            "label": "beakerLiquidVolumeL",
+            "method": "beaker_liquid_inventory"
+          },
+          "dissolvedGasFractionPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "dissolvedGasFractionPercent",
+            "method": "nAq/nTotal"
+          },
+          "fountainFlowMLPerSecond": {
+            "unit": "mL/s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "fountainFlowMLPerSecond",
+            "method": "pressure_difference_and_tube_flow"
+          },
+          "sprayLevel": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "sprayLevel",
+            "method": "fountain_visual_intensity_model"
+          },
+          "tubeLiquidHeightCM": {
+            "unit": "cm",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tubeLiquidHeightCM",
+            "method": "pressure_supported_liquid_column"
+          },
+          "flaskPH": {
+            "unit": "pH",
+            "nullable": true,
+            "valueType": "number",
+            "label": "flaskPH",
+            "method": "dissolved_acid_base_equilibrium_approx",
+            "nullReasonCodes": [
+              "NO_INJECTED_LIQUID"
+            ],
+            "description": "模型值不可用时返回 null；原因码 NO_INJECTED_LIQUID。"
+          },
+          "beakerPH": {
+            "unit": "pH",
+            "nullable": false,
+            "valueType": "number",
+            "label": "beakerPH",
+            "method": "initial_water_or_naoh_value"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "elapsedSeconds",
+            "method": "model_simulation_clock"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "procedureStep",
+            "method": "guided_mode_step_index"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "gas_solubility_pressure_fountain_indicator_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+        },
+        "modelBoundary": {
+          "summary": "NH₃/HCl/CO₂ 在水或 NaOH 中的溶解、瓶内压强、喷泉流量、液量与指示剂模型。",
+          "assumptions": [
+            "烧瓶约 560 mL，溶解度随温度变化采用页面亨利常数和焓近似；NaOH 化学吸收仅用于 CO₂/HCl。",
+            "泄漏、空气残留、液量不足与导管离开液面会终止喷泉。"
+          ],
+          "notSupported": [
+            "任意气体、混合溶剂、真实喷雾液滴和传感器；任意烧瓶几何与真实实验安全判定。",
+            "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.26-nh3-preparation",
@@ -73868,7 +76038,668 @@ window.__EXPERIMENTS__ = [
     "order": 126,
     "directory": "experiments/chemistry/macro/chem-26-nh3-preparation",
     "entry": "experiments/chemistry/macro/chem-26-nh3-preparation/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.26-nh3-preparation",
+      "title": "氨气的实验室制取与验满",
+      "basicParameterFields": [
+        "heat",
+        "mixtureMass",
+        "tilt",
+        "dryer",
+        "preheat",
+        "seal",
+        "testPaper"
+      ],
+      "preferredMeasurements": [
+        "ammoniaGeneratedML",
+        "theoreticalAmmoniaML",
+        "gasRateMLPerSecond",
+        "purgeFractionPercent",
+        "ammoniaPurityPercent",
+        "paperBlueLevel"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "heat": {
+          "type": "number",
+          "unit": "℃",
+          "min": 0.5,
+          "max": 1.4,
+          "step": 0.05,
+          "default": 1,
+          "label": "加热强度",
+          "description": "NH₄Cl 与 Ca(OH)₂ 的混合物约 115 ℃ 才开始反应。温度越低产气越慢；低于约 115 ℃ 根本不反应，导管里没有气。"
+        },
+        "mixtureMass": {
+          "type": "number",
+          "unit": "g",
+          "min": 0.3,
+          "max": 3,
+          "step": 0.05,
+          "default": 2,
+          "label": "药品用量",
+          "description": "1 g NH₄Cl + Ca(OH)₂ 混合物完全反应约放出 246 mL 氨气。收集试管容积约 76 mL，还要先把装置里的空气（约 100 mL）顶出去、再把试管里的空气置换干净——药太少就收集不满。"
+        },
+        "tilt": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "down",
+            "flat",
+            "up"
+          ],
+          "default": "down",
+          "label": "试管口朝向",
+          "enumLabels": {
+            "down": "略向下",
+            "flat": "水平",
+            "up": "略向上"
+          },
+          "description": "反应生成的水在较冷的管口凝结成小水珠。试管口略向下倾斜，水珠流向管口；不向下倾斜，水珠会流到灼热的管底，把试管炸裂。"
+        },
+        "dryer": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "soda",
+            "cacl2",
+            "h2so4"
+          ],
+          "default": "soda",
+          "label": "干燥剂",
+          "enumLabels": {
+            "soda": "碱石灰",
+            "cacl2": "无水 CaCl₂",
+            "h2so4": "浓硫酸"
+          },
+          "description": "氨气只能用碱石灰干燥：无水 CaCl₂ 会与 NH₃ 生成 CaCl₂·8NH₃，浓硫酸会与 NH₃ 生成 (NH₄)₂SO₄ —— 两种情况下氨气都被干燥剂吃掉，收集试管里没有氨气。干燥管里也不能装液体。"
+        },
+        "preheat": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "yes",
+            "no"
+          ],
+          "default": "yes",
+          "label": "预热方式",
+          "enumLabels": {
+            "yes": "先预热",
+            "no": "直接加热"
+          },
+          "description": "点燃酒精灯后先在试管下方来回移动预热，再对准药品部位用外焰加热。直接对准药品，试管受热不均会炸裂。"
+        },
+        "seal": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "good",
+            "leak"
+          ],
+          "default": "good",
+          "label": "气密性",
+          "enumLabels": {
+            "good": "良好",
+            "leak": "漏气"
+          },
+          "description": "漏气时：握住试管，导管口没有气泡；产气时氨气从接口处跑掉，导管里没有气，收集不到。"
+        },
+        "testPaper": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "wetRed",
+            "wetBlue",
+            "dryRed"
+          ],
+          "default": "wetRed",
+          "label": "验满试纸",
+          "enumLabels": {
+            "wetRed": "湿润红色石蕊",
+            "wetBlue": "湿润蓝色石蕊",
+            "dryRed": "干燥红色石蕊"
+          },
+          "description": "验满必须用湿润的红色石蕊试纸：氨气溶于试纸上的水显碱性，使红色石蕊变蓝。蓝色石蕊本来就是蓝的，看不出变化；干燥的试纸没有水，氨气无法显碱性。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 1 秒固定仿真",
+          "argsSchema": {}
+        },
+        "immerseTubeInWater": {
+          "actionType": "experiment_action",
+          "label": "immerseTubeInWater",
+          "argsSchema": {}
+        },
+        "checkSealByWarming": {
+          "actionType": "experiment_action",
+          "label": "checkSealByWarming",
+          "argsSchema": {}
+        },
+        "returnTubeToCollection": {
+          "actionType": "experiment_action",
+          "label": "returnTubeToCollection",
+          "argsSchema": {}
+        },
+        "loadMixture": {
+          "actionType": "experiment_action",
+          "label": "loadMixture",
+          "argsSchema": {}
+        },
+        "clampTube": {
+          "actionType": "experiment_action",
+          "label": "clampTube",
+          "argsSchema": {}
+        },
+        "removeLampCap": {
+          "actionType": "experiment_action",
+          "label": "removeLampCap",
+          "argsSchema": {}
+        },
+        "lightLamp": {
+          "actionType": "experiment_action",
+          "label": "lightLamp",
+          "argsSchema": {}
+        },
+        "preheatTube": {
+          "actionType": "experiment_action",
+          "label": "preheatTube",
+          "argsSchema": {}
+        },
+        "collectAmmonia": {
+          "actionType": "experiment_action",
+          "label": "collectAmmonia",
+          "argsSchema": {}
+        },
+        "placeCotton": {
+          "actionType": "experiment_action",
+          "label": "placeCotton",
+          "argsSchema": {}
+        },
+        "testFullWithPaper": {
+          "actionType": "experiment_action",
+          "label": "testFullWithPaper",
+          "argsSchema": {}
+        },
+        "capLamp": {
+          "actionType": "experiment_action",
+          "label": "capLamp",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "reactionTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "label": "reactionTemperatureC",
+          "method": "20+180*heat"
+        },
+        "ammoniaGeneratedML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "ammoniaGeneratedML",
+          "method": "mixture_mass_246_mL_per_g"
+        },
+        "theoreticalAmmoniaML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "theoreticalAmmoniaML",
+          "method": "mixtureMass*246"
+        },
+        "gasRateMLPerSecond": {
+          "unit": "mL/s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "gasRateMLPerSecond",
+          "method": "heated_ammonia_generation_model"
+        },
+        "purgeFractionPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "purgeFractionPercent",
+          "method": "100_mL_dead_volume_displacement"
+        },
+        "dryingLossML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "dryingLossML",
+          "method": "incompatible_dryer_absorption"
+        },
+        "collectedGasVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "collectedGasVolumeML",
+          "method": "upward_delivery_collection_volume"
+        },
+        "ammoniaInCollectionTubeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "ammoniaInCollectionTubeML",
+          "method": "purge_weighted_ammonia_collection"
+        },
+        "ammoniaPurityPercent": {
+          "unit": "%",
+          "nullable": true,
+          "valueType": "number",
+          "label": "ammoniaPurityPercent",
+          "method": "nh3InTube/Vc*100",
+          "nullReasonCodes": [
+            "INSUFFICIENT_COLLECTED_GAS"
+          ],
+          "description": "模型值不可用时返回 null；原因码 INSUFFICIENT_COLLECTED_GAS。"
+        },
+        "paperBlueLevel": {
+          "unit": "fraction",
+          "nullable": true,
+          "valueType": "number",
+          "label": "paperBlueLevel",
+          "method": "wet_red_litmus_blue_response",
+          "nullReasonCodes": [
+            "TEST_PAPER_NOT_PLACED"
+          ],
+          "description": "模型值不可用时返回 null；原因码 TEST_PAPER_NOT_PLACED。"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "elapsedSeconds",
+          "method": "model_simulation_clock"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "procedureStep",
+          "method": "guided_mode_step_index"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "nh3_ammonium_chloride_calcium_hydroxide_drying_collection_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+      },
+      "modelBoundary": {
+        "summary": "NH₄Cl/Ca(OH)₂ 加热制氨、气密性、预热、干燥剂、向下排空气收集与石蕊验满模型。",
+        "assumptions": [
+          "每克混合物理论产氨 246 mL，发生与导管死体积合计约 100 mL，收集管容积由页面固定。",
+          "只有碱石灰可有效干燥；错误倾斜和未预热会触发页面既定炸裂模型。"
+        ],
+        "notSupported": [
+          "其他铵盐/碱、任意发生装置、真实气体纯度与湿度测量；自定义导管、喷头和真实安全事故模拟。",
+          "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.26-nh3-preparation",
+        "title": "氨气的实验室制取与验满",
+        "basicParameterFields": [
+          "heat",
+          "mixtureMass",
+          "tilt",
+          "dryer",
+          "preheat",
+          "seal",
+          "testPaper"
+        ],
+        "preferredMeasurements": [
+          "ammoniaGeneratedML",
+          "theoreticalAmmoniaML",
+          "gasRateMLPerSecond",
+          "purgeFractionPercent",
+          "ammoniaPurityPercent",
+          "paperBlueLevel"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "heat": {
+            "type": "number",
+            "unit": "℃",
+            "min": 0.5,
+            "max": 1.4,
+            "step": 0.05,
+            "default": 1,
+            "label": "加热强度",
+            "description": "NH₄Cl 与 Ca(OH)₂ 的混合物约 115 ℃ 才开始反应。温度越低产气越慢；低于约 115 ℃ 根本不反应，导管里没有气。"
+          },
+          "mixtureMass": {
+            "type": "number",
+            "unit": "g",
+            "min": 0.3,
+            "max": 3,
+            "step": 0.05,
+            "default": 2,
+            "label": "药品用量",
+            "description": "1 g NH₄Cl + Ca(OH)₂ 混合物完全反应约放出 246 mL 氨气。收集试管容积约 76 mL，还要先把装置里的空气（约 100 mL）顶出去、再把试管里的空气置换干净——药太少就收集不满。"
+          },
+          "tilt": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "down",
+              "flat",
+              "up"
+            ],
+            "default": "down",
+            "label": "试管口朝向",
+            "enumLabels": {
+              "down": "略向下",
+              "flat": "水平",
+              "up": "略向上"
+            },
+            "description": "反应生成的水在较冷的管口凝结成小水珠。试管口略向下倾斜，水珠流向管口；不向下倾斜，水珠会流到灼热的管底，把试管炸裂。"
+          },
+          "dryer": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "soda",
+              "cacl2",
+              "h2so4"
+            ],
+            "default": "soda",
+            "label": "干燥剂",
+            "enumLabels": {
+              "soda": "碱石灰",
+              "cacl2": "无水 CaCl₂",
+              "h2so4": "浓硫酸"
+            },
+            "description": "氨气只能用碱石灰干燥：无水 CaCl₂ 会与 NH₃ 生成 CaCl₂·8NH₃，浓硫酸会与 NH₃ 生成 (NH₄)₂SO₄ —— 两种情况下氨气都被干燥剂吃掉，收集试管里没有氨气。干燥管里也不能装液体。"
+          },
+          "preheat": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "default": "yes",
+            "label": "预热方式",
+            "enumLabels": {
+              "yes": "先预热",
+              "no": "直接加热"
+            },
+            "description": "点燃酒精灯后先在试管下方来回移动预热，再对准药品部位用外焰加热。直接对准药品，试管受热不均会炸裂。"
+          },
+          "seal": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "good",
+              "leak"
+            ],
+            "default": "good",
+            "label": "气密性",
+            "enumLabels": {
+              "good": "良好",
+              "leak": "漏气"
+            },
+            "description": "漏气时：握住试管，导管口没有气泡；产气时氨气从接口处跑掉，导管里没有气，收集不到。"
+          },
+          "testPaper": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "wetRed",
+              "wetBlue",
+              "dryRed"
+            ],
+            "default": "wetRed",
+            "label": "验满试纸",
+            "enumLabels": {
+              "wetRed": "湿润红色石蕊",
+              "wetBlue": "湿润蓝色石蕊",
+              "dryRed": "干燥红色石蕊"
+            },
+            "description": "验满必须用湿润的红色石蕊试纸：氨气溶于试纸上的水显碱性，使红色石蕊变蓝。蓝色石蕊本来就是蓝的，看不出变化；干燥的试纸没有水，氨气无法显碱性。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 1 秒固定仿真",
+            "argsSchema": {}
+          },
+          "immerseTubeInWater": {
+            "actionType": "experiment_action",
+            "label": "immerseTubeInWater",
+            "argsSchema": {}
+          },
+          "checkSealByWarming": {
+            "actionType": "experiment_action",
+            "label": "checkSealByWarming",
+            "argsSchema": {}
+          },
+          "returnTubeToCollection": {
+            "actionType": "experiment_action",
+            "label": "returnTubeToCollection",
+            "argsSchema": {}
+          },
+          "loadMixture": {
+            "actionType": "experiment_action",
+            "label": "loadMixture",
+            "argsSchema": {}
+          },
+          "clampTube": {
+            "actionType": "experiment_action",
+            "label": "clampTube",
+            "argsSchema": {}
+          },
+          "removeLampCap": {
+            "actionType": "experiment_action",
+            "label": "removeLampCap",
+            "argsSchema": {}
+          },
+          "lightLamp": {
+            "actionType": "experiment_action",
+            "label": "lightLamp",
+            "argsSchema": {}
+          },
+          "preheatTube": {
+            "actionType": "experiment_action",
+            "label": "preheatTube",
+            "argsSchema": {}
+          },
+          "collectAmmonia": {
+            "actionType": "experiment_action",
+            "label": "collectAmmonia",
+            "argsSchema": {}
+          },
+          "placeCotton": {
+            "actionType": "experiment_action",
+            "label": "placeCotton",
+            "argsSchema": {}
+          },
+          "testFullWithPaper": {
+            "actionType": "experiment_action",
+            "label": "testFullWithPaper",
+            "argsSchema": {}
+          },
+          "capLamp": {
+            "actionType": "experiment_action",
+            "label": "capLamp",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "reactionTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "label": "reactionTemperatureC",
+            "method": "20+180*heat"
+          },
+          "ammoniaGeneratedML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "ammoniaGeneratedML",
+            "method": "mixture_mass_246_mL_per_g"
+          },
+          "theoreticalAmmoniaML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "theoreticalAmmoniaML",
+            "method": "mixtureMass*246"
+          },
+          "gasRateMLPerSecond": {
+            "unit": "mL/s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "gasRateMLPerSecond",
+            "method": "heated_ammonia_generation_model"
+          },
+          "purgeFractionPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "purgeFractionPercent",
+            "method": "100_mL_dead_volume_displacement"
+          },
+          "dryingLossML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "dryingLossML",
+            "method": "incompatible_dryer_absorption"
+          },
+          "collectedGasVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "collectedGasVolumeML",
+            "method": "upward_delivery_collection_volume"
+          },
+          "ammoniaInCollectionTubeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "ammoniaInCollectionTubeML",
+            "method": "purge_weighted_ammonia_collection"
+          },
+          "ammoniaPurityPercent": {
+            "unit": "%",
+            "nullable": true,
+            "valueType": "number",
+            "label": "ammoniaPurityPercent",
+            "method": "nh3InTube/Vc*100",
+            "nullReasonCodes": [
+              "INSUFFICIENT_COLLECTED_GAS"
+            ],
+            "description": "模型值不可用时返回 null；原因码 INSUFFICIENT_COLLECTED_GAS。"
+          },
+          "paperBlueLevel": {
+            "unit": "fraction",
+            "nullable": true,
+            "valueType": "number",
+            "label": "paperBlueLevel",
+            "method": "wet_red_litmus_blue_response",
+            "nullReasonCodes": [
+              "TEST_PAPER_NOT_PLACED"
+            ],
+            "description": "模型值不可用时返回 null；原因码 TEST_PAPER_NOT_PLACED。"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "elapsedSeconds",
+            "method": "model_simulation_clock"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "procedureStep",
+            "method": "guided_mode_step_index"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "nh3_ammonium_chloride_calcium_hydroxide_drying_collection_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+        },
+        "modelBoundary": {
+          "summary": "NH₄Cl/Ca(OH)₂ 加热制氨、气密性、预热、干燥剂、向下排空气收集与石蕊验满模型。",
+          "assumptions": [
+            "每克混合物理论产氨 246 mL，发生与导管死体积合计约 100 mL，收集管容积由页面固定。",
+            "只有碱石灰可有效干燥；错误倾斜和未预热会触发页面既定炸裂模型。"
+          ],
+          "notSupported": [
+            "其他铵盐/碱、任意发生装置、真实气体纯度与湿度测量；自定义导管、喷头和真实安全事故模拟。",
+            "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.25-conc-h2so4",
@@ -73886,7 +76717,658 @@ window.__EXPERIMENTS__ = [
     "order": 125,
     "directory": "experiments/chemistry/macro/chem-25-conc-h2so4",
     "entry": "experiments/chemistry/macro/chem-25-conc-h2so4/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.25-conc-h2so4",
+      "title": "浓硫酸的性质",
+      "basicParameterFields": [
+        "acidVolume",
+        "copperMass",
+        "flameTemperature",
+        "waterVolume",
+        "pourRate",
+        "sugarAcidVolume",
+        "dryingGas"
+      ],
+      "preferredMeasurements": [
+        "reactionTemperatureC",
+        "copperConversionPercent",
+        "so2GeneratedML",
+        "solutionBlueLevel",
+        "sugarCarbonizationLevel",
+        "dryingReactionLevel"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "acidVolume": {
+          "type": "number",
+          "unit": "mL",
+          "min": 1,
+          "max": 6,
+          "step": 0.5,
+          "default": 3,
+          "label": "浓硫酸用量",
+          "description": "酸的量越多，稀释时放出的热越多（越容易暴沸）；少于 2 mL 时铜片不能完全溶解，反应会提前停止。"
+        },
+        "copperMass": {
+          "type": "number",
+          "unit": "g",
+          "min": 0.2,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.5,
+          "label": "铜片质量",
+          "description": "铜片越多，生成的 CuSO₄ 和 SO₂ 越多。0.5 g 铜片完全反应需要 0.0315 mol 硫酸（约 1.7 mL 浓硫酸），酸不够时反应会提前停止，溶液颜色也浅。"
+        },
+        "flameTemperature": {
+          "type": "integer",
+          "unit": "℃",
+          "min": 300,
+          "max": 800,
+          "step": 10,
+          "default": 550,
+          "label": "酒精灯火焰温度",
+          "description": "试管里液体的温度大约是火焰温度的 62%。铜与浓硫酸要 150 ℃ 以上才明显反应，火焰低于 380 ℃ 时液体达不到这个温度，铜片几乎不溶解。"
+        },
+        "waterVolume": {
+          "type": "integer",
+          "unit": "mL",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "default": 15,
+          "label": "加水量",
+          "description": "CuSO₄ 在浓硫酸中溶解度很小，反应后是黑褐色浑浊。要加到 5 mL 以上（把酸的质量分数稀释到 60 % 以下）CuSO₄ 才溶解、溶液才显蓝色。"
+        },
+        "pourRate": {
+          "type": "number",
+          "unit": "mL/s",
+          "min": 0.5,
+          "max": 8,
+          "step": 0.5,
+          "default": 1.5,
+          "label": "加水速度",
+          "description": "必须沿器壁缓慢注入并不断搅拌。超过 4 mL/s 时水与浓硫酸界面上的稀释热来不及散开，水会暴沸，酸液飞溅。"
+        },
+        "sugarAcidVolume": {
+          "type": "integer",
+          "unit": "mL",
+          "min": 5,
+          "max": 30,
+          "step": 1,
+          "default": 15,
+          "label": "蔗糖实验浓硫酸用量",
+          "description": "20 g 蔗糖要 12 mL 以上浓硫酸才能完全炭化。酸太少时蔗糖只会部分变黑，碳柱也长不高。"
+        },
+        "dryingGas": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "co2",
+            "o2",
+            "so2",
+            "nh3",
+            "h2s",
+            "hi"
+          ],
+          "default": "co2",
+          "label": "干燥的气体",
+          "enumLabels": {
+            "co2": "CO₂",
+            "o2": "O₂",
+            "so2": "SO₂",
+            "nh3": "NH₃",
+            "h2s": "H₂S",
+            "hi": "HI"
+          },
+          "description": "浓硫酸有吸水性，可干燥中性和酸性气体。NH₃ 是碱性气体，会被浓硫酸吸收；H₂S、HI 有还原性，会被浓硫酸氧化——这三种气体都不能用浓硫酸干燥。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 1 秒固定仿真",
+          "argsSchema": {}
+        },
+        "unplugStopper": {
+          "actionType": "experiment_action",
+          "label": "unplugStopper",
+          "argsSchema": {}
+        },
+        "plugStopper": {
+          "actionType": "experiment_action",
+          "label": "plugStopper",
+          "argsSchema": {}
+        },
+        "checkSealByGrip": {
+          "actionType": "experiment_action",
+          "label": "checkSealByGrip",
+          "argsSchema": {}
+        },
+        "addCopper": {
+          "actionType": "experiment_action",
+          "label": "addCopper",
+          "argsSchema": {}
+        },
+        "addAcid": {
+          "actionType": "experiment_action",
+          "label": "addAcid",
+          "argsSchema": {}
+        },
+        "lightLamp": {
+          "actionType": "experiment_action",
+          "label": "lightLamp",
+          "argsSchema": {}
+        },
+        "capLamp": {
+          "actionType": "experiment_action",
+          "label": "capLamp",
+          "argsSchema": {}
+        },
+        "addWater": {
+          "actionType": "experiment_action",
+          "label": "addWater",
+          "argsSchema": {}
+        },
+        "stirMixture": {
+          "actionType": "experiment_action",
+          "label": "stirMixture",
+          "argsSchema": {}
+        },
+        "addAcidToSugar": {
+          "actionType": "experiment_action",
+          "label": "addAcidToSugar",
+          "argsSchema": {}
+        },
+        "openDryingClamp": {
+          "actionType": "experiment_action",
+          "label": "openDryingClamp",
+          "argsSchema": {}
+        },
+        "dryConfiguredGas": {
+          "actionType": "experiment_action",
+          "label": "dryConfiguredGas",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "reactionTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "label": "reactionTemperatureC",
+          "method": "acid_dilution_and_reaction_heat_model"
+        },
+        "copperConversionPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "copperConversionPercent",
+          "method": "remaining_copper_stoichiometry"
+        },
+        "copperRemainingMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "copperRemainingMMol",
+          "method": "copper_reaction_balance"
+        },
+        "cuso4FormedMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "cuso4FormedMMol",
+          "method": "copper_oxidation_product"
+        },
+        "so2GeneratedML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "so2GeneratedML",
+          "method": "so2_mmol_molar_volume_model"
+        },
+        "so2ReactionRateMmolPerSecond": {
+          "unit": "mmol/s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "so2ReactionRateMmolPerSecond",
+          "method": "copper_acid_reaction_rate"
+        },
+        "dilutionWaterML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "dilutionWaterML",
+          "method": "controlled_water_addition"
+        },
+        "solutionBlueLevel": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "solutionBlueLevel",
+          "method": "cuso4_dissolution_color_model"
+        },
+        "fuchsinAbsorptionFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "fuchsinAbsorptionFraction",
+          "method": "so2_fuchsin_absorption_model"
+        },
+        "sugarCarbonizationLevel": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "sugarCarbonizationLevel",
+          "method": "sucrose_dehydration_model"
+        },
+        "sugarColumnRise": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "sugarColumnRise",
+          "method": "carbon_column_expansion_model"
+        },
+        "dryingGasVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "dryingGasVolumeML",
+          "method": "fixed_drying_gas_flow_integral"
+        },
+        "dryingReactionLevel": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "dryingReactionLevel",
+          "method": "drying_agent_compatibility_model"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "elapsedSeconds",
+          "method": "model_simulation_clock"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "procedureStep",
+          "method": "guided_mode_step_index"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "concentrated_sulfuric_acid_dilution_copper_sugar_drying_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+      },
+      "modelBoundary": {
+        "summary": "浓硫酸吸水/脱水、稀释放热、铜反应、蔗糖炭化和气体干燥的固定宏模型。",
+        "assumptions": [
+          "浓硫酸密度、质量分数、反应热与气体摩尔体积采用页面常量；铜反应需酸浓度与温度满足阈值。",
+          "干燥结果按页面既定气体与干燥剂相容性计算。"
+        ],
+        "notSupported": [
+          "任意酸浓度、铜用量以外的金属或气体；真实喷溅预测、炭化结构、传感器和危险操作建议。",
+          "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.25-conc-h2so4",
+        "title": "浓硫酸的性质",
+        "basicParameterFields": [
+          "acidVolume",
+          "copperMass",
+          "flameTemperature",
+          "waterVolume",
+          "pourRate",
+          "sugarAcidVolume",
+          "dryingGas"
+        ],
+        "preferredMeasurements": [
+          "reactionTemperatureC",
+          "copperConversionPercent",
+          "so2GeneratedML",
+          "solutionBlueLevel",
+          "sugarCarbonizationLevel",
+          "dryingReactionLevel"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "acidVolume": {
+            "type": "number",
+            "unit": "mL",
+            "min": 1,
+            "max": 6,
+            "step": 0.5,
+            "default": 3,
+            "label": "浓硫酸用量",
+            "description": "酸的量越多，稀释时放出的热越多（越容易暴沸）；少于 2 mL 时铜片不能完全溶解，反应会提前停止。"
+          },
+          "copperMass": {
+            "type": "number",
+            "unit": "g",
+            "min": 0.2,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.5,
+            "label": "铜片质量",
+            "description": "铜片越多，生成的 CuSO₄ 和 SO₂ 越多。0.5 g 铜片完全反应需要 0.0315 mol 硫酸（约 1.7 mL 浓硫酸），酸不够时反应会提前停止，溶液颜色也浅。"
+          },
+          "flameTemperature": {
+            "type": "integer",
+            "unit": "℃",
+            "min": 300,
+            "max": 800,
+            "step": 10,
+            "default": 550,
+            "label": "酒精灯火焰温度",
+            "description": "试管里液体的温度大约是火焰温度的 62%。铜与浓硫酸要 150 ℃ 以上才明显反应，火焰低于 380 ℃ 时液体达不到这个温度，铜片几乎不溶解。"
+          },
+          "waterVolume": {
+            "type": "integer",
+            "unit": "mL",
+            "min": 0,
+            "max": 30,
+            "step": 1,
+            "default": 15,
+            "label": "加水量",
+            "description": "CuSO₄ 在浓硫酸中溶解度很小，反应后是黑褐色浑浊。要加到 5 mL 以上（把酸的质量分数稀释到 60 % 以下）CuSO₄ 才溶解、溶液才显蓝色。"
+          },
+          "pourRate": {
+            "type": "number",
+            "unit": "mL/s",
+            "min": 0.5,
+            "max": 8,
+            "step": 0.5,
+            "default": 1.5,
+            "label": "加水速度",
+            "description": "必须沿器壁缓慢注入并不断搅拌。超过 4 mL/s 时水与浓硫酸界面上的稀释热来不及散开，水会暴沸，酸液飞溅。"
+          },
+          "sugarAcidVolume": {
+            "type": "integer",
+            "unit": "mL",
+            "min": 5,
+            "max": 30,
+            "step": 1,
+            "default": 15,
+            "label": "蔗糖实验浓硫酸用量",
+            "description": "20 g 蔗糖要 12 mL 以上浓硫酸才能完全炭化。酸太少时蔗糖只会部分变黑，碳柱也长不高。"
+          },
+          "dryingGas": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "co2",
+              "o2",
+              "so2",
+              "nh3",
+              "h2s",
+              "hi"
+            ],
+            "default": "co2",
+            "label": "干燥的气体",
+            "enumLabels": {
+              "co2": "CO₂",
+              "o2": "O₂",
+              "so2": "SO₂",
+              "nh3": "NH₃",
+              "h2s": "H₂S",
+              "hi": "HI"
+            },
+            "description": "浓硫酸有吸水性，可干燥中性和酸性气体。NH₃ 是碱性气体，会被浓硫酸吸收；H₂S、HI 有还原性，会被浓硫酸氧化——这三种气体都不能用浓硫酸干燥。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 1 秒固定仿真",
+            "argsSchema": {}
+          },
+          "unplugStopper": {
+            "actionType": "experiment_action",
+            "label": "unplugStopper",
+            "argsSchema": {}
+          },
+          "plugStopper": {
+            "actionType": "experiment_action",
+            "label": "plugStopper",
+            "argsSchema": {}
+          },
+          "checkSealByGrip": {
+            "actionType": "experiment_action",
+            "label": "checkSealByGrip",
+            "argsSchema": {}
+          },
+          "addCopper": {
+            "actionType": "experiment_action",
+            "label": "addCopper",
+            "argsSchema": {}
+          },
+          "addAcid": {
+            "actionType": "experiment_action",
+            "label": "addAcid",
+            "argsSchema": {}
+          },
+          "lightLamp": {
+            "actionType": "experiment_action",
+            "label": "lightLamp",
+            "argsSchema": {}
+          },
+          "capLamp": {
+            "actionType": "experiment_action",
+            "label": "capLamp",
+            "argsSchema": {}
+          },
+          "addWater": {
+            "actionType": "experiment_action",
+            "label": "addWater",
+            "argsSchema": {}
+          },
+          "stirMixture": {
+            "actionType": "experiment_action",
+            "label": "stirMixture",
+            "argsSchema": {}
+          },
+          "addAcidToSugar": {
+            "actionType": "experiment_action",
+            "label": "addAcidToSugar",
+            "argsSchema": {}
+          },
+          "openDryingClamp": {
+            "actionType": "experiment_action",
+            "label": "openDryingClamp",
+            "argsSchema": {}
+          },
+          "dryConfiguredGas": {
+            "actionType": "experiment_action",
+            "label": "dryConfiguredGas",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "reactionTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "label": "reactionTemperatureC",
+            "method": "acid_dilution_and_reaction_heat_model"
+          },
+          "copperConversionPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "copperConversionPercent",
+            "method": "remaining_copper_stoichiometry"
+          },
+          "copperRemainingMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "copperRemainingMMol",
+            "method": "copper_reaction_balance"
+          },
+          "cuso4FormedMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "cuso4FormedMMol",
+            "method": "copper_oxidation_product"
+          },
+          "so2GeneratedML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "so2GeneratedML",
+            "method": "so2_mmol_molar_volume_model"
+          },
+          "so2ReactionRateMmolPerSecond": {
+            "unit": "mmol/s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "so2ReactionRateMmolPerSecond",
+            "method": "copper_acid_reaction_rate"
+          },
+          "dilutionWaterML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "dilutionWaterML",
+            "method": "controlled_water_addition"
+          },
+          "solutionBlueLevel": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "solutionBlueLevel",
+            "method": "cuso4_dissolution_color_model"
+          },
+          "fuchsinAbsorptionFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "fuchsinAbsorptionFraction",
+            "method": "so2_fuchsin_absorption_model"
+          },
+          "sugarCarbonizationLevel": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "sugarCarbonizationLevel",
+            "method": "sucrose_dehydration_model"
+          },
+          "sugarColumnRise": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "sugarColumnRise",
+            "method": "carbon_column_expansion_model"
+          },
+          "dryingGasVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "dryingGasVolumeML",
+            "method": "fixed_drying_gas_flow_integral"
+          },
+          "dryingReactionLevel": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "dryingReactionLevel",
+            "method": "drying_agent_compatibility_model"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "elapsedSeconds",
+            "method": "model_simulation_clock"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "procedureStep",
+            "method": "guided_mode_step_index"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "concentrated_sulfuric_acid_dilution_copper_sugar_drying_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+        },
+        "modelBoundary": {
+          "summary": "浓硫酸吸水/脱水、稀释放热、铜反应、蔗糖炭化和气体干燥的固定宏模型。",
+          "assumptions": [
+            "浓硫酸密度、质量分数、反应热与气体摩尔体积采用页面常量；铜反应需酸浓度与温度满足阈值。",
+            "干燥结果按页面既定气体与干燥剂相容性计算。"
+          ],
+          "notSupported": [
+            "任意酸浓度、铜用量以外的金属或气体；真实喷溅预测、炭化结构、传感器和危险操作建议。",
+            "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.24-so2-properties",
@@ -73904,7 +77386,514 @@ window.__EXPERIMENTS__ = [
     "order": 124,
     "directory": "experiments/chemistry/macro/chem-24-so2-properties",
     "entry": "experiments/chemistry/macro/chem-24-so2-properties/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.24-so2-properties",
+      "title": "SO₂ 的性质",
+      "basicParameterFields": [
+        "flow",
+        "heat",
+        "fuchsinConcentration",
+        "tail",
+        "limewater"
+      ],
+      "preferredMeasurements": [
+        "so2PassedML",
+        "fuchsinRemainingPercent",
+        "fuchsinRecoveredPercent",
+        "permanganateRemainingPercent",
+        "limeTurbidityPercent",
+        "litmusRedLevel"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "flow": {
+          "type": "number",
+          "unit": "mL/s",
+          "min": 0.4,
+          "max": 2.4,
+          "step": 0.1,
+          "default": 1,
+          "label": "SO₂ 通入速率",
+          "description": "储气瓶里的 SO₂ 靠压强差流出。通得越快，各溶液反应越快；但来不及被吸收的 SO₂ 也越多，尾气端气泡明显变多，吸收液消耗加快。"
+        },
+        "heat": {
+          "type": "number",
+          "unit": "×",
+          "min": 0.3,
+          "max": 1.6,
+          "step": 0.05,
+          "default": 1,
+          "label": "酒精灯火力",
+          "description": "火力决定品红溶液的升温速度。火力低于 0.45× 时溶液到不了 70 ℃，无色加成物不分解，等多久都看不到红色恢复；火力高于 1.4× 时溶液暴沸，SO₂ 剧烈逸出。"
+        },
+        "fuchsinConcentration": {
+          "type": "number",
+          "unit": "×",
+          "min": 0.4,
+          "max": 1.6,
+          "step": 0.05,
+          "default": 1,
+          "label": "品红溶液浓度",
+          "description": "品红越浓，颜色越深，需要的 SO₂ 也越多；太稀时颜色很浅，褪色和恢复都不明显。通气开始后浓度就锁定了。"
+        },
+        "tail": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "naoh",
+            "none"
+          ],
+          "default": "naoh",
+          "label": "尾气吸收",
+          "enumLabels": {
+            "naoh": "NaOH 溶液",
+            "none": "不吸收"
+          },
+          "description": "SO₂ 有毒、有刺激性气味，必须在通风橱里做。多余的尾气要用 NaOH 溶液吸收：SO₂ + 2NaOH → Na₂SO₃ + H₂O。去掉吸收装置，SO₂ 会直接排到空气中。"
+        },
+        "limewater": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "fresh",
+            "old"
+          ],
+          "default": "fresh",
+          "label": "澄清石灰水",
+          "enumLabels": {
+            "fresh": "新制澄清",
+            "old": "久置变质"
+          },
+          "description": "久置的石灰水吸收了空气中的 CO₂ 生成 CaCO₃ 悬浊液，本身就是浑浊的，而且 Ca(OH)₂ 已经很少：通 SO₂ 看不到「先变浑浊」的现象，不能用来检验 SO₂。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 1 秒固定仿真",
+          "argsSchema": {}
+        },
+        "openClip": {
+          "actionType": "experiment_action",
+          "label": "openClip",
+          "argsSchema": {}
+        },
+        "lightLamp": {
+          "actionType": "experiment_action",
+          "label": "lightLamp",
+          "argsSchema": {}
+        },
+        "capLamp": {
+          "actionType": "experiment_action",
+          "label": "capLamp",
+          "argsSchema": {}
+        },
+        "heatFuchsinToRecover": {
+          "actionType": "experiment_action",
+          "label": "heatFuchsinToRecover",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "so2FlowMLPerSecond": {
+          "unit": "mL/s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "so2FlowMLPerSecond",
+          "method": "so2_gas_flow_model"
+        },
+        "so2PassedML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "so2PassedML",
+          "method": "integrated_so2_flow"
+        },
+        "gasReserveML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "gasReserveML",
+          "method": "250_mL_so2_reserve"
+        },
+        "fuchsinRemainingPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "fuchsinRemainingPercent",
+          "method": "so2_colorless_addition_compound_model"
+        },
+        "fuchsinRecoveredPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "fuchsinRecoveredPercent",
+          "method": "heat_induced_color_recovery"
+        },
+        "permanganateRemainingPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "permanganateRemainingPercent",
+          "method": "so2_permanganate_redox_model"
+        },
+        "limeTurbidityPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "limeTurbidityPercent",
+          "method": "caso3_precipitation_and_bisulfite_dissolution"
+        },
+        "limePeakTurbidityPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "limePeakTurbidityPercent",
+          "method": "maximum_observed_lime_turbidity"
+        },
+        "litmusRedLevel": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "litmusRedLevel",
+          "method": "so2_acid_response_without_bleaching"
+        },
+        "solutionTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "label": "solutionTemperatureC",
+          "method": "fuchsin_heating_model"
+        },
+        "naohTailAbsorptionRemaining": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "naohTailAbsorptionRemaining",
+          "method": "tail_gas_absorption_capacity"
+        },
+        "escapedSo2ML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "escapedSo2ML",
+          "method": "tail_gas_escape_model"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "elapsedSeconds",
+          "method": "model_simulation_clock"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "procedureStep",
+          "method": "guided_mode_step_index"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "so2_bleaching_redox_limewater_acid_heat_recovery_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+      },
+      "modelBoundary": {
+        "summary": "SO₂ 通入品红、KMnO₄、石灰水、石蕊和 NaOH 尾气的连续固定模型，以及加热恢复颜色。",
+        "assumptions": [
+          "气源固定 250 mL；品红、KMnO₄ 和石灰水按页面固定容量与速率消耗。",
+          "石灰水包含 CaSO₃ 沉淀和过量 SO₂ 生成可溶性 Ca(HSO₃)₂ 的近似。"
+        ],
+        "notSupported": [
+          "任意 SO₂ 制备、真实浓度或通风条件；任意漂白剂、酸碱滴定与真实环境安全判定。",
+          "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.24-so2-properties",
+        "title": "SO₂ 的性质",
+        "basicParameterFields": [
+          "flow",
+          "heat",
+          "fuchsinConcentration",
+          "tail",
+          "limewater"
+        ],
+        "preferredMeasurements": [
+          "so2PassedML",
+          "fuchsinRemainingPercent",
+          "fuchsinRecoveredPercent",
+          "permanganateRemainingPercent",
+          "limeTurbidityPercent",
+          "litmusRedLevel"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "flow": {
+            "type": "number",
+            "unit": "mL/s",
+            "min": 0.4,
+            "max": 2.4,
+            "step": 0.1,
+            "default": 1,
+            "label": "SO₂ 通入速率",
+            "description": "储气瓶里的 SO₂ 靠压强差流出。通得越快，各溶液反应越快；但来不及被吸收的 SO₂ 也越多，尾气端气泡明显变多，吸收液消耗加快。"
+          },
+          "heat": {
+            "type": "number",
+            "unit": "×",
+            "min": 0.3,
+            "max": 1.6,
+            "step": 0.05,
+            "default": 1,
+            "label": "酒精灯火力",
+            "description": "火力决定品红溶液的升温速度。火力低于 0.45× 时溶液到不了 70 ℃，无色加成物不分解，等多久都看不到红色恢复；火力高于 1.4× 时溶液暴沸，SO₂ 剧烈逸出。"
+          },
+          "fuchsinConcentration": {
+            "type": "number",
+            "unit": "×",
+            "min": 0.4,
+            "max": 1.6,
+            "step": 0.05,
+            "default": 1,
+            "label": "品红溶液浓度",
+            "description": "品红越浓，颜色越深，需要的 SO₂ 也越多；太稀时颜色很浅，褪色和恢复都不明显。通气开始后浓度就锁定了。"
+          },
+          "tail": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "naoh",
+              "none"
+            ],
+            "default": "naoh",
+            "label": "尾气吸收",
+            "enumLabels": {
+              "naoh": "NaOH 溶液",
+              "none": "不吸收"
+            },
+            "description": "SO₂ 有毒、有刺激性气味，必须在通风橱里做。多余的尾气要用 NaOH 溶液吸收：SO₂ + 2NaOH → Na₂SO₃ + H₂O。去掉吸收装置，SO₂ 会直接排到空气中。"
+          },
+          "limewater": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "fresh",
+              "old"
+            ],
+            "default": "fresh",
+            "label": "澄清石灰水",
+            "enumLabels": {
+              "fresh": "新制澄清",
+              "old": "久置变质"
+            },
+            "description": "久置的石灰水吸收了空气中的 CO₂ 生成 CaCO₃ 悬浊液，本身就是浑浊的，而且 Ca(OH)₂ 已经很少：通 SO₂ 看不到「先变浑浊」的现象，不能用来检验 SO₂。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 1 秒固定仿真",
+            "argsSchema": {}
+          },
+          "openClip": {
+            "actionType": "experiment_action",
+            "label": "openClip",
+            "argsSchema": {}
+          },
+          "lightLamp": {
+            "actionType": "experiment_action",
+            "label": "lightLamp",
+            "argsSchema": {}
+          },
+          "capLamp": {
+            "actionType": "experiment_action",
+            "label": "capLamp",
+            "argsSchema": {}
+          },
+          "heatFuchsinToRecover": {
+            "actionType": "experiment_action",
+            "label": "heatFuchsinToRecover",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "so2FlowMLPerSecond": {
+            "unit": "mL/s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "so2FlowMLPerSecond",
+            "method": "so2_gas_flow_model"
+          },
+          "so2PassedML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "so2PassedML",
+            "method": "integrated_so2_flow"
+          },
+          "gasReserveML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "gasReserveML",
+            "method": "250_mL_so2_reserve"
+          },
+          "fuchsinRemainingPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "fuchsinRemainingPercent",
+            "method": "so2_colorless_addition_compound_model"
+          },
+          "fuchsinRecoveredPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "fuchsinRecoveredPercent",
+            "method": "heat_induced_color_recovery"
+          },
+          "permanganateRemainingPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "permanganateRemainingPercent",
+            "method": "so2_permanganate_redox_model"
+          },
+          "limeTurbidityPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "limeTurbidityPercent",
+            "method": "caso3_precipitation_and_bisulfite_dissolution"
+          },
+          "limePeakTurbidityPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "limePeakTurbidityPercent",
+            "method": "maximum_observed_lime_turbidity"
+          },
+          "litmusRedLevel": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "litmusRedLevel",
+            "method": "so2_acid_response_without_bleaching"
+          },
+          "solutionTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "label": "solutionTemperatureC",
+            "method": "fuchsin_heating_model"
+          },
+          "naohTailAbsorptionRemaining": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "naohTailAbsorptionRemaining",
+            "method": "tail_gas_absorption_capacity"
+          },
+          "escapedSo2ML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "escapedSo2ML",
+            "method": "tail_gas_escape_model"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "elapsedSeconds",
+            "method": "model_simulation_clock"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "procedureStep",
+            "method": "guided_mode_step_index"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "so2_bleaching_redox_limewater_acid_heat_recovery_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+        },
+        "modelBoundary": {
+          "summary": "SO₂ 通入品红、KMnO₄、石灰水、石蕊和 NaOH 尾气的连续固定模型，以及加热恢复颜色。",
+          "assumptions": [
+            "气源固定 250 mL；品红、KMnO₄ 和石灰水按页面固定容量与速率消耗。",
+            "石灰水包含 CaSO₃ 沉淀和过量 SO₂ 生成可溶性 Ca(HSO₃)₂ 的近似。"
+          ],
+          "notSupported": [
+            "任意 SO₂ 制备、真实浓度或通风条件；任意漂白剂、酸碱滴定与真实环境安全判定。",
+            "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.23-fe2-fe3",
@@ -73922,7 +77911,734 @@ window.__EXPERIMENTS__ = [
     "order": 123,
     "directory": "experiments/chemistry/macro/chem-23-fe2-fe3",
     "entry": "experiments/chemistry/macro/chem-23-fe2-fe3/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.23-fe2-fe3",
+      "title": "Fe²⁺ 与 Fe³⁺ 的检验和转化",
+      "basicParameterFields": [
+        "ironConcentration",
+        "dropVolume",
+        "sample1",
+        "oxidant",
+        "fecl2Freshness"
+      ],
+      "preferredMeasurements": [
+        "tube1FeSCNMMol",
+        "tube2FeSCNMMol",
+        "tube2Fe3MMol",
+        "tube3PermanganateMMol",
+        "tube4Fe2MMol",
+        "tube5Cu2MMol"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "ironConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.02,
+          "max": 0.2,
+          "step": 0.01,
+          "default": 0.1,
+          "label": "待测液浓度 c(Fe)",
+          "description": "FeCl₃ / FeCl₂ 溶液的物质的量浓度。浓度越低，KSCN 显色越浅；浓度越高，Fe²⁺ 越多，氯水要加得更多才能完全氧化。"
+        },
+        "dropVolume": {
+          "type": "number",
+          "unit": "mL",
+          "min": 0.5,
+          "max": 2,
+          "step": 0.1,
+          "default": 1,
+          "label": "每次滴加体积",
+          "description": "滴管每按一下加入的体积。滴太少 KSCN / 氯水不够，红色偏浅；滴太多会稀释溶液，氯水过量还会让溶液带上浅黄绿色。"
+        },
+        "sample1": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "fecl3",
+            "fe2so43",
+            "fecl2"
+          ],
+          "default": "fecl3",
+          "label": "① 号试管待测液",
+          "enumLabels": {
+            "fecl3": "FeCl₃",
+            "fe2so43": "Fe₂(SO₄)₃",
+            "fecl2": "FeCl₂"
+          },
+          "description": "三种溶液里的 Fe 都是 +3 价或 +2 价：只有含 Fe³⁺ 的溶液遇 KSCN 才会变血红色。"
+        },
+        "oxidant": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "cl2",
+            "h2o2",
+            "hno3"
+          ],
+          "default": "cl2",
+          "label": "② 号试管用的氧化剂",
+          "enumLabels": {
+            "cl2": "氯水",
+            "h2o2": "H₂O₂",
+            "hno3": "稀硝酸"
+          },
+          "description": "三者都能把 Fe²⁺ 氧化成 Fe³⁺。氯水本身浅黄绿色；H₂O₂ 氧化后不产生气体；稀硝酸会产生 NO 气泡（遇空气变棕褐色）。"
+        },
+        "fecl2Freshness": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "fresh",
+            "aged"
+          ],
+          "default": "fresh",
+          "label": "FeCl₂ 溶液",
+          "enumLabels": {
+            "fresh": "现用现配",
+            "aged": "久置"
+          },
+          "description": "FeCl₂ 溶液必须现用现配。久置后部分 Fe²⁺ 被空气里的 O₂ 氧化成 Fe³⁺，加 KSCN 就直接变红，会误判成\"含有 Fe³⁺\"。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 1 秒固定仿真",
+          "argsSchema": {}
+        },
+        "addKscnToFe3": {
+          "actionType": "experiment_action",
+          "label": "addKscnToFe3",
+          "argsSchema": {}
+        },
+        "addKscnToFe2": {
+          "actionType": "experiment_action",
+          "label": "addKscnToFe2",
+          "argsSchema": {}
+        },
+        "addOxidantToFe2": {
+          "actionType": "experiment_action",
+          "label": "addOxidantToFe2",
+          "argsSchema": {}
+        },
+        "addPermanganateToTube3": {
+          "actionType": "experiment_action",
+          "label": "addPermanganateToTube3",
+          "argsSchema": {}
+        },
+        "addIronPowderToTube4": {
+          "actionType": "experiment_action",
+          "label": "addIronPowderToTube4",
+          "argsSchema": {}
+        },
+        "addCopperPowderToTube5": {
+          "actionType": "experiment_action",
+          "label": "addCopperPowderToTube5",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "elapsedSeconds",
+          "method": "model_simulation_clock"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "procedureStep",
+          "method": "guided_mode_step_index"
+        },
+        "tube1VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube1VolumeML",
+          "method": "sample_and_added_reagent_volume"
+        },
+        "tube1Fe2MMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube1Fe2MMol",
+          "method": "fe2_species_balance"
+        },
+        "tube1Fe3MMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube1Fe3MMol",
+          "method": "fe3_species_balance"
+        },
+        "tube1FeSCNMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube1FeSCNMMol",
+          "method": "thiocyanate_complex_formation"
+        },
+        "tube2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube2VolumeML",
+          "method": "sample_and_added_reagent_volume"
+        },
+        "tube2Fe2MMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube2Fe2MMol",
+          "method": "fe2_species_balance"
+        },
+        "tube2Fe3MMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube2Fe3MMol",
+          "method": "fe3_species_balance"
+        },
+        "tube2FeSCNMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube2FeSCNMMol",
+          "method": "thiocyanate_complex_formation"
+        },
+        "tube3VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube3VolumeML",
+          "method": "sample_and_added_reagent_volume"
+        },
+        "tube3Fe2MMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube3Fe2MMol",
+          "method": "fe2_species_balance"
+        },
+        "tube3Fe3MMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube3Fe3MMol",
+          "method": "fe3_species_balance"
+        },
+        "tube3FeSCNMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube3FeSCNMMol",
+          "method": "thiocyanate_complex_formation"
+        },
+        "tube4VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube4VolumeML",
+          "method": "sample_and_added_reagent_volume"
+        },
+        "tube4Fe2MMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube4Fe2MMol",
+          "method": "fe2_species_balance"
+        },
+        "tube4Fe3MMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube4Fe3MMol",
+          "method": "fe3_species_balance"
+        },
+        "tube4FeSCNMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube4FeSCNMMol",
+          "method": "thiocyanate_complex_formation"
+        },
+        "tube5VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube5VolumeML",
+          "method": "sample_and_added_reagent_volume"
+        },
+        "tube5Fe2MMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube5Fe2MMol",
+          "method": "fe2_species_balance"
+        },
+        "tube5Fe3MMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube5Fe3MMol",
+          "method": "fe3_species_balance"
+        },
+        "tube5FeSCNMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube5FeSCNMMol",
+          "method": "thiocyanate_complex_formation"
+        },
+        "tube3PermanganateMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube3PermanganateMMol",
+          "method": "permanganate_redox_consumption"
+        },
+        "tube4IronPowderMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube4IronPowderMMol",
+          "method": "solid_iron_remaining"
+        },
+        "tube5CopperPowderMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube5CopperPowderMMol",
+          "method": "solid_copper_remaining"
+        },
+        "tube5Cu2MMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube5Cu2MMol",
+          "method": "copper_oxidation_product"
+        },
+        "tube2NoGasMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube2NoGasMMol",
+          "method": "nitrate_oxidation_no_gas_model"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "iron_oxidation_state_scn_redox_powder_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+      },
+      "modelBoundary": {
+        "summary": "五支试管中 Fe³⁺/Fe²⁺ 的 KSCN 显色、氧化、KMnO₄ 褪色及 Fe/Cu 还原模型。",
+        "assumptions": [
+          "每管初始 8 mL，试剂滴加体积由 vAdd 控制，Fe(SCN)₃ 作为显色配合物简化记号。",
+          "氯水、H₂O₂、稀硝酸按固定浓度与即时反应系数计算；固体还原需要固定时间推进。"
+        ],
+        "notSupported": [
+          "任意配离子、真实颜色光谱或氧化还原动力学；任意试剂用量、试管编号、强酸条件与未知固体。",
+          "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.23-fe2-fe3",
+        "title": "Fe²⁺ 与 Fe³⁺ 的检验和转化",
+        "basicParameterFields": [
+          "ironConcentration",
+          "dropVolume",
+          "sample1",
+          "oxidant",
+          "fecl2Freshness"
+        ],
+        "preferredMeasurements": [
+          "tube1FeSCNMMol",
+          "tube2FeSCNMMol",
+          "tube2Fe3MMol",
+          "tube3PermanganateMMol",
+          "tube4Fe2MMol",
+          "tube5Cu2MMol"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "ironConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.02,
+            "max": 0.2,
+            "step": 0.01,
+            "default": 0.1,
+            "label": "待测液浓度 c(Fe)",
+            "description": "FeCl₃ / FeCl₂ 溶液的物质的量浓度。浓度越低，KSCN 显色越浅；浓度越高，Fe²⁺ 越多，氯水要加得更多才能完全氧化。"
+          },
+          "dropVolume": {
+            "type": "number",
+            "unit": "mL",
+            "min": 0.5,
+            "max": 2,
+            "step": 0.1,
+            "default": 1,
+            "label": "每次滴加体积",
+            "description": "滴管每按一下加入的体积。滴太少 KSCN / 氯水不够，红色偏浅；滴太多会稀释溶液，氯水过量还会让溶液带上浅黄绿色。"
+          },
+          "sample1": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "fecl3",
+              "fe2so43",
+              "fecl2"
+            ],
+            "default": "fecl3",
+            "label": "① 号试管待测液",
+            "enumLabels": {
+              "fecl3": "FeCl₃",
+              "fe2so43": "Fe₂(SO₄)₃",
+              "fecl2": "FeCl₂"
+            },
+            "description": "三种溶液里的 Fe 都是 +3 价或 +2 价：只有含 Fe³⁺ 的溶液遇 KSCN 才会变血红色。"
+          },
+          "oxidant": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "cl2",
+              "h2o2",
+              "hno3"
+            ],
+            "default": "cl2",
+            "label": "② 号试管用的氧化剂",
+            "enumLabels": {
+              "cl2": "氯水",
+              "h2o2": "H₂O₂",
+              "hno3": "稀硝酸"
+            },
+            "description": "三者都能把 Fe²⁺ 氧化成 Fe³⁺。氯水本身浅黄绿色；H₂O₂ 氧化后不产生气体；稀硝酸会产生 NO 气泡（遇空气变棕褐色）。"
+          },
+          "fecl2Freshness": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "fresh",
+              "aged"
+            ],
+            "default": "fresh",
+            "label": "FeCl₂ 溶液",
+            "enumLabels": {
+              "fresh": "现用现配",
+              "aged": "久置"
+            },
+            "description": "FeCl₂ 溶液必须现用现配。久置后部分 Fe²⁺ 被空气里的 O₂ 氧化成 Fe³⁺，加 KSCN 就直接变红，会误判成\"含有 Fe³⁺\"。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 1 秒固定仿真",
+            "argsSchema": {}
+          },
+          "addKscnToFe3": {
+            "actionType": "experiment_action",
+            "label": "addKscnToFe3",
+            "argsSchema": {}
+          },
+          "addKscnToFe2": {
+            "actionType": "experiment_action",
+            "label": "addKscnToFe2",
+            "argsSchema": {}
+          },
+          "addOxidantToFe2": {
+            "actionType": "experiment_action",
+            "label": "addOxidantToFe2",
+            "argsSchema": {}
+          },
+          "addPermanganateToTube3": {
+            "actionType": "experiment_action",
+            "label": "addPermanganateToTube3",
+            "argsSchema": {}
+          },
+          "addIronPowderToTube4": {
+            "actionType": "experiment_action",
+            "label": "addIronPowderToTube4",
+            "argsSchema": {}
+          },
+          "addCopperPowderToTube5": {
+            "actionType": "experiment_action",
+            "label": "addCopperPowderToTube5",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "elapsedSeconds",
+            "method": "model_simulation_clock"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "procedureStep",
+            "method": "guided_mode_step_index"
+          },
+          "tube1VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube1VolumeML",
+            "method": "sample_and_added_reagent_volume"
+          },
+          "tube1Fe2MMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube1Fe2MMol",
+            "method": "fe2_species_balance"
+          },
+          "tube1Fe3MMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube1Fe3MMol",
+            "method": "fe3_species_balance"
+          },
+          "tube1FeSCNMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube1FeSCNMMol",
+            "method": "thiocyanate_complex_formation"
+          },
+          "tube2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube2VolumeML",
+            "method": "sample_and_added_reagent_volume"
+          },
+          "tube2Fe2MMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube2Fe2MMol",
+            "method": "fe2_species_balance"
+          },
+          "tube2Fe3MMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube2Fe3MMol",
+            "method": "fe3_species_balance"
+          },
+          "tube2FeSCNMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube2FeSCNMMol",
+            "method": "thiocyanate_complex_formation"
+          },
+          "tube3VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube3VolumeML",
+            "method": "sample_and_added_reagent_volume"
+          },
+          "tube3Fe2MMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube3Fe2MMol",
+            "method": "fe2_species_balance"
+          },
+          "tube3Fe3MMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube3Fe3MMol",
+            "method": "fe3_species_balance"
+          },
+          "tube3FeSCNMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube3FeSCNMMol",
+            "method": "thiocyanate_complex_formation"
+          },
+          "tube4VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube4VolumeML",
+            "method": "sample_and_added_reagent_volume"
+          },
+          "tube4Fe2MMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube4Fe2MMol",
+            "method": "fe2_species_balance"
+          },
+          "tube4Fe3MMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube4Fe3MMol",
+            "method": "fe3_species_balance"
+          },
+          "tube4FeSCNMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube4FeSCNMMol",
+            "method": "thiocyanate_complex_formation"
+          },
+          "tube5VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube5VolumeML",
+            "method": "sample_and_added_reagent_volume"
+          },
+          "tube5Fe2MMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube5Fe2MMol",
+            "method": "fe2_species_balance"
+          },
+          "tube5Fe3MMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube5Fe3MMol",
+            "method": "fe3_species_balance"
+          },
+          "tube5FeSCNMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube5FeSCNMMol",
+            "method": "thiocyanate_complex_formation"
+          },
+          "tube3PermanganateMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube3PermanganateMMol",
+            "method": "permanganate_redox_consumption"
+          },
+          "tube4IronPowderMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube4IronPowderMMol",
+            "method": "solid_iron_remaining"
+          },
+          "tube5CopperPowderMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube5CopperPowderMMol",
+            "method": "solid_copper_remaining"
+          },
+          "tube5Cu2MMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube5Cu2MMol",
+            "method": "copper_oxidation_product"
+          },
+          "tube2NoGasMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube2NoGasMMol",
+            "method": "nitrate_oxidation_no_gas_model"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "iron_oxidation_state_scn_redox_powder_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+        },
+        "modelBoundary": {
+          "summary": "五支试管中 Fe³⁺/Fe²⁺ 的 KSCN 显色、氧化、KMnO₄ 褪色及 Fe/Cu 还原模型。",
+          "assumptions": [
+            "每管初始 8 mL，试剂滴加体积由 vAdd 控制，Fe(SCN)₃ 作为显色配合物简化记号。",
+            "氯水、H₂O₂、稀硝酸按固定浓度与即时反应系数计算；固体还原需要固定时间推进。"
+          ],
+          "notSupported": [
+            "任意配离子、真实颜色光谱或氧化还原动力学；任意试剂用量、试管编号、强酸条件与未知固体。",
+            "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.22-feoh2-preparation",
@@ -73940,7 +78656,580 @@ window.__EXPERIMENTS__ = [
     "order": 122,
     "directory": "experiments/chemistry/macro/chem-22-feoh2-preparation",
     "entry": "experiments/chemistry/macro/chem-22-feoh2-preparation/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.22-feoh2-preparation",
+      "title": "Fe(OH)₂ 的制备与氧化",
+      "basicParameterFields": [
+        "feso4C",
+        "naohC",
+        "dropRate",
+        "observationTime",
+        "water",
+        "oilSeal",
+        "tipMode"
+      ],
+      "preferredMeasurements": [
+        "ironOH2MMol",
+        "oxidizedFractionPercent",
+        "dissolvedOxygenMGPerL",
+        "naohVolumeML",
+        "oilLayerThicknessMM",
+        "observationSeconds"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "feso4C": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.1,
+          "max": 0.4,
+          "step": 0.05,
+          "default": 0.3,
+          "label": "FeSO₄ 浓度",
+          "description": "新制的 FeSO₄ 溶液是浅绿色的。浓度越低，溶液颜色越浅、生成的沉淀越少，现象越不明显。"
+        },
+        "naohC": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 2,
+          "max": 4,
+          "step": 0.5,
+          "default": 2.5,
+          "label": "NaOH 浓度",
+          "description": "NaOH 浓度越低，中和同样的 Fe²⁺ 需要滴的滴数越多（2 n(Fe²⁺)/c），液面也涨得越高。"
+        },
+        "dropRate": {
+          "type": "integer",
+          "unit": "滴/秒",
+          "min": 1,
+          "max": 10,
+          "step": 1,
+          "default": 5,
+          "label": "滴加速度",
+          "description": "每滴约 0.05 mL。滴得越慢越容易控制，但要注意：滴管一旦在液面上方滴加，滴得越久带进的空气越多。"
+        },
+        "observationTime": {
+          "type": "integer",
+          "unit": "s",
+          "min": 5,
+          "max": 120,
+          "step": 5,
+          "default": 30,
+          "label": "静置观察时间",
+          "description": "加完 NaOH 后静置观察多久。即使油封、蒸馏水都除过氧，苯层也不是绝对隔氧，放得越久白色越容易变灰绿。"
+        },
+        "water": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "boiled",
+            "raw"
+          ],
+          "default": "boiled",
+          "label": "配制用水",
+          "enumLabels": {
+            "boiled": "煮沸并冷却",
+            "raw": "未煮沸"
+          },
+          "description": "水里的溶解氧会把 Fe(OH)₂ 氧化。必须先把蒸馏水煮沸赶出溶解的 O₂，冷却后再用来配 FeSO₄ 溶液。"
+        },
+        "oilSeal": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "benzene",
+            "none"
+          ],
+          "default": "benzene",
+          "label": "② 液面覆盖",
+          "enumLabels": {
+            "benzene": "苯封",
+            "none": "无油封"
+          },
+          "description": "苯的密度（0.88 g/cm³）比水小且不溶于水，浮在液面上把下层溶液与空气隔开。"
+        },
+        "tipMode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "below",
+            "above"
+          ],
+          "default": "below",
+          "label": "滴管位置",
+          "enumLabels": {
+            "below": "液面下",
+            "above": "液面上方"
+          },
+          "description": "把长滴管的尖嘴穿过苯层伸到液面以下再挤出 NaOH，可以避免滴加时把空气带进溶液。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 1 秒固定仿真",
+          "argsSchema": {}
+        },
+        "lightLamp": {
+          "actionType": "experiment_action",
+          "label": "lightLamp",
+          "argsSchema": {}
+        },
+        "capLamp": {
+          "actionType": "experiment_action",
+          "label": "capLamp",
+          "argsSchema": {}
+        },
+        "boilWater": {
+          "actionType": "experiment_action",
+          "label": "boilWater",
+          "argsSchema": {}
+        },
+        "pourWater": {
+          "actionType": "experiment_action",
+          "label": "pourWater",
+          "argsSchema": {}
+        },
+        "addOilLayer": {
+          "actionType": "experiment_action",
+          "label": "addOilLayer",
+          "argsSchema": {}
+        },
+        "addNaoh": {
+          "actionType": "experiment_action",
+          "label": "addNaoh",
+          "argsSchema": {}
+        },
+        "stirRod": {
+          "actionType": "experiment_action",
+          "label": "stirRod",
+          "argsSchema": {}
+        },
+        "observeConfiguredTime": {
+          "actionType": "experiment_action",
+          "label": "observeConfiguredTime",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "dissolvedOxygenMGPerL": {
+          "unit": "mg/L",
+          "nullable": false,
+          "valueType": "number",
+          "label": "dissolvedOxygenMGPerL",
+          "method": "boiling_oxygen_removal_model"
+        },
+        "waterTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "label": "waterTemperatureC",
+          "method": "distilled_water_heating_model"
+        },
+        "tubeLiquidVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tubeLiquidVolumeML",
+          "method": "water_oil_naoh_volume_sum"
+        },
+        "naohVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "naohVolumeML",
+          "method": "0.05_mL_per_drop"
+        },
+        "naohRequiredVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "naohRequiredVolumeML",
+          "method": "2*nFe2/cNaOH"
+        },
+        "oilLayerThicknessMM": {
+          "unit": "mm",
+          "nullable": false,
+          "valueType": "number",
+          "label": "oilLayerThicknessMM",
+          "method": "oil_volume_over_tube_cross_section"
+        },
+        "ironOH2MMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "ironOH2MMol",
+          "method": "min(Fe2+,OH-/2)"
+        },
+        "oxidizedFractionPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "oxidizedFractionPercent",
+          "method": "oxygen_supply_and_first_order_oxidation"
+        },
+        "ironOH3MMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "ironOH3MMol",
+          "method": "oxidized_feoh2_amount"
+        },
+        "observationSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "observationSeconds",
+          "method": "time_after_naoh_completion"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "elapsedSeconds",
+          "method": "model_simulation_clock"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "procedureStep",
+          "method": "guided_mode_step_index"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "feoh2_preparation_oxygen_barrier_oxidation_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+      },
+      "modelBoundary": {
+        "summary": "FeSO₄ 浓度、NaOH 滴加、煮沸除氧、苯封、滴管位置和静置氧化模型。",
+        "assumptions": [
+          "试管内 FeSO₄ 溶液固定 8 mL，每滴 0.05 mL；NaOH 需求按 2n(Fe²⁺)/c 计算。",
+          "氧化由相对供氧速率的一阶模型控制，颜色由氧化比例映射。"
+        ],
+        "notSupported": [
+          "任意亚铁盐、真实晶体纯度或溶解氧测量；真实絮状沉淀、苯毒性与实验安全判定。",
+          "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.22-feoh2-preparation",
+        "title": "Fe(OH)₂ 的制备与氧化",
+        "basicParameterFields": [
+          "feso4C",
+          "naohC",
+          "dropRate",
+          "observationTime",
+          "water",
+          "oilSeal",
+          "tipMode"
+        ],
+        "preferredMeasurements": [
+          "ironOH2MMol",
+          "oxidizedFractionPercent",
+          "dissolvedOxygenMGPerL",
+          "naohVolumeML",
+          "oilLayerThicknessMM",
+          "observationSeconds"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "feso4C": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.1,
+            "max": 0.4,
+            "step": 0.05,
+            "default": 0.3,
+            "label": "FeSO₄ 浓度",
+            "description": "新制的 FeSO₄ 溶液是浅绿色的。浓度越低，溶液颜色越浅、生成的沉淀越少，现象越不明显。"
+          },
+          "naohC": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 2,
+            "max": 4,
+            "step": 0.5,
+            "default": 2.5,
+            "label": "NaOH 浓度",
+            "description": "NaOH 浓度越低，中和同样的 Fe²⁺ 需要滴的滴数越多（2 n(Fe²⁺)/c），液面也涨得越高。"
+          },
+          "dropRate": {
+            "type": "integer",
+            "unit": "滴/秒",
+            "min": 1,
+            "max": 10,
+            "step": 1,
+            "default": 5,
+            "label": "滴加速度",
+            "description": "每滴约 0.05 mL。滴得越慢越容易控制，但要注意：滴管一旦在液面上方滴加，滴得越久带进的空气越多。"
+          },
+          "observationTime": {
+            "type": "integer",
+            "unit": "s",
+            "min": 5,
+            "max": 120,
+            "step": 5,
+            "default": 30,
+            "label": "静置观察时间",
+            "description": "加完 NaOH 后静置观察多久。即使油封、蒸馏水都除过氧，苯层也不是绝对隔氧，放得越久白色越容易变灰绿。"
+          },
+          "water": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "boiled",
+              "raw"
+            ],
+            "default": "boiled",
+            "label": "配制用水",
+            "enumLabels": {
+              "boiled": "煮沸并冷却",
+              "raw": "未煮沸"
+            },
+            "description": "水里的溶解氧会把 Fe(OH)₂ 氧化。必须先把蒸馏水煮沸赶出溶解的 O₂，冷却后再用来配 FeSO₄ 溶液。"
+          },
+          "oilSeal": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "benzene",
+              "none"
+            ],
+            "default": "benzene",
+            "label": "② 液面覆盖",
+            "enumLabels": {
+              "benzene": "苯封",
+              "none": "无油封"
+            },
+            "description": "苯的密度（0.88 g/cm³）比水小且不溶于水，浮在液面上把下层溶液与空气隔开。"
+          },
+          "tipMode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "below",
+              "above"
+            ],
+            "default": "below",
+            "label": "滴管位置",
+            "enumLabels": {
+              "below": "液面下",
+              "above": "液面上方"
+            },
+            "description": "把长滴管的尖嘴穿过苯层伸到液面以下再挤出 NaOH，可以避免滴加时把空气带进溶液。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 1 秒固定仿真",
+            "argsSchema": {}
+          },
+          "lightLamp": {
+            "actionType": "experiment_action",
+            "label": "lightLamp",
+            "argsSchema": {}
+          },
+          "capLamp": {
+            "actionType": "experiment_action",
+            "label": "capLamp",
+            "argsSchema": {}
+          },
+          "boilWater": {
+            "actionType": "experiment_action",
+            "label": "boilWater",
+            "argsSchema": {}
+          },
+          "pourWater": {
+            "actionType": "experiment_action",
+            "label": "pourWater",
+            "argsSchema": {}
+          },
+          "addOilLayer": {
+            "actionType": "experiment_action",
+            "label": "addOilLayer",
+            "argsSchema": {}
+          },
+          "addNaoh": {
+            "actionType": "experiment_action",
+            "label": "addNaoh",
+            "argsSchema": {}
+          },
+          "stirRod": {
+            "actionType": "experiment_action",
+            "label": "stirRod",
+            "argsSchema": {}
+          },
+          "observeConfiguredTime": {
+            "actionType": "experiment_action",
+            "label": "observeConfiguredTime",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "dissolvedOxygenMGPerL": {
+            "unit": "mg/L",
+            "nullable": false,
+            "valueType": "number",
+            "label": "dissolvedOxygenMGPerL",
+            "method": "boiling_oxygen_removal_model"
+          },
+          "waterTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "label": "waterTemperatureC",
+            "method": "distilled_water_heating_model"
+          },
+          "tubeLiquidVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tubeLiquidVolumeML",
+            "method": "water_oil_naoh_volume_sum"
+          },
+          "naohVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "naohVolumeML",
+            "method": "0.05_mL_per_drop"
+          },
+          "naohRequiredVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "naohRequiredVolumeML",
+            "method": "2*nFe2/cNaOH"
+          },
+          "oilLayerThicknessMM": {
+            "unit": "mm",
+            "nullable": false,
+            "valueType": "number",
+            "label": "oilLayerThicknessMM",
+            "method": "oil_volume_over_tube_cross_section"
+          },
+          "ironOH2MMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "ironOH2MMol",
+            "method": "min(Fe2+,OH-/2)"
+          },
+          "oxidizedFractionPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "oxidizedFractionPercent",
+            "method": "oxygen_supply_and_first_order_oxidation"
+          },
+          "ironOH3MMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "ironOH3MMol",
+            "method": "oxidized_feoh2_amount"
+          },
+          "observationSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "observationSeconds",
+            "method": "time_after_naoh_completion"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "elapsedSeconds",
+            "method": "model_simulation_clock"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "procedureStep",
+            "method": "guided_mode_step_index"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "feoh2_preparation_oxygen_barrier_oxidation_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+        },
+        "modelBoundary": {
+          "summary": "FeSO₄ 浓度、NaOH 滴加、煮沸除氧、苯封、滴管位置和静置氧化模型。",
+          "assumptions": [
+            "试管内 FeSO₄ 溶液固定 8 mL，每滴 0.05 mL；NaOH 需求按 2n(Fe²⁺)/c 计算。",
+            "氧化由相对供氧速率的一阶模型控制，颜色由氧化比例映射。"
+          ],
+          "notSupported": [
+            "任意亚铁盐、真实晶体纯度或溶解氧测量；真实絮状沉淀、苯毒性与实验安全判定。",
+            "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.21-molar-solution",
@@ -73958,7 +79247,652 @@ window.__EXPERIMENTS__ = [
     "order": 121,
     "directory": "experiments/chemistry/macro/chem-21-molar-solution",
     "entry": "experiments/chemistry/macro/chem-21-molar-solution/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.21-molar-solution",
+      "title": "一定物质的量浓度溶液的配制",
+      "basicParameterFields": [
+        "cTarget",
+        "solidMass",
+        "washes",
+        "sight",
+        "cool"
+      ],
+      "preferredMeasurements": [
+        "requiredSolidMassG",
+        "weighedSolidMassG",
+        "actualConcentrationMolPerL",
+        "relativeConcentrationErrorPercent",
+        "washCount",
+        "finalVolumeML"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "cTarget": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.5,
+          "max": 2,
+          "step": 0.25,
+          "default": 1,
+          "label": "目标浓度",
+          "description": "要配制的 100 mL 溶液的物质的量浓度。需要的 NaOH 质量 = c × 0.100 L × 40 g/mol。"
+        },
+        "solidMass": {
+          "type": "number",
+          "unit": "g",
+          "min": 1,
+          "max": 9,
+          "step": 0.1,
+          "default": 4,
+          "label": "实际称得的 NaOH",
+          "description": "真正进入烧杯的 NaOH 质量。正常应等于计算值；称错、药品洒出或 NaOH 潮解都会让它偏离，浓度随之偏高或偏低。"
+        },
+        "washes": {
+          "type": "integer",
+          "unit": "次",
+          "min": 0,
+          "max": 3,
+          "step": 1,
+          "default": 2,
+          "label": "洗涤次数",
+          "description": "用蒸馏水洗涤烧杯和玻璃棒、把洗涤液并入容量瓶的次数。规范操作是 2～3 次；不洗或只洗 1 次，残留的 NaOH 留在烧杯里，浓度偏低。"
+        },
+        "sight": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "level",
+            "up",
+            "down"
+          ],
+          "default": "level",
+          "label": "定容时的视线",
+          "enumLabels": {
+            "level": "平视",
+            "up": "仰视",
+            "down": "俯视"
+          },
+          "description": "定容时视线要与刻度线、凹液面最低处在同一水平面上。仰视会多加水（浓度偏低），俯视会少加水（浓度偏高）。"
+        },
+        "cool": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "yes",
+            "no"
+          ],
+          "default": "yes",
+          "label": "溶解后是否冷却",
+          "enumLabels": {
+            "yes": "冷却至室温",
+            "no": "未冷却"
+          },
+          "description": "NaOH 溶解时放热，溶液要冷却到室温才能转移定容。未冷却就转移，定容后溶液冷却收缩、液面降到刻度线以下，浓度偏高。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 1 秒固定仿真",
+          "argsSchema": {}
+        },
+        "checkLeak": {
+          "actionType": "experiment_action",
+          "label": "checkLeak",
+          "argsSchema": {}
+        },
+        "levelBalance": {
+          "actionType": "experiment_action",
+          "label": "levelBalance",
+          "argsSchema": {}
+        },
+        "placeBeakerOnPan": {
+          "actionType": "experiment_action",
+          "label": "placeBeakerOnPan",
+          "argsSchema": {}
+        },
+        "addWeights": {
+          "actionType": "experiment_action",
+          "label": "addWeights",
+          "argsSchema": {}
+        },
+        "setRider": {
+          "actionType": "experiment_action",
+          "label": "setRider",
+          "argsSchema": {}
+        },
+        "addSolid": {
+          "actionType": "experiment_action",
+          "label": "addSolid",
+          "argsSchema": {}
+        },
+        "addDissolutionWater": {
+          "actionType": "experiment_action",
+          "label": "addDissolutionWater",
+          "argsSchema": {}
+        },
+        "stirToDissolve": {
+          "actionType": "experiment_action",
+          "label": "stirToDissolve",
+          "argsSchema": {}
+        },
+        "coolSolution": {
+          "actionType": "experiment_action",
+          "label": "coolSolution",
+          "argsSchema": {}
+        },
+        "insertGlassRod": {
+          "actionType": "experiment_action",
+          "label": "insertGlassRod",
+          "argsSchema": {}
+        },
+        "transferSolution": {
+          "actionType": "experiment_action",
+          "label": "transferSolution",
+          "argsSchema": {}
+        },
+        "washAndTransfer": {
+          "actionType": "experiment_action",
+          "label": "washAndTransfer",
+          "argsSchema": {}
+        },
+        "fillToNearMark": {
+          "actionType": "experiment_action",
+          "label": "fillToNearMark",
+          "argsSchema": {}
+        },
+        "addDropsToMark": {
+          "actionType": "experiment_action",
+          "label": "addDropsToMark",
+          "argsSchema": {}
+        },
+        "mixSolution": {
+          "actionType": "experiment_action",
+          "label": "mixSolution",
+          "argsSchema": {}
+        },
+        "addWaterAfterMix": {
+          "actionType": "experiment_action",
+          "label": "addWaterAfterMix",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "requiredSolidMassG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "requiredSolidMassG",
+          "method": "cTarget*0.100_L*40_g/mol"
+        },
+        "balanceReadingG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "balanceReadingG",
+          "method": "weights_plus_rider"
+        },
+        "weighedSolidMassG": {
+          "unit": "g",
+          "nullable": true,
+          "valueType": "number",
+          "label": "weighedSolidMassG",
+          "method": "balanced_NaOH_mass",
+          "nullReasonCodes": [
+            "SOLID_NOT_WEIGHED"
+          ],
+          "description": "模型值不可用时返回 null；原因码 SOLID_NOT_WEIGHED。"
+        },
+        "solutionTemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "label": "solutionTemperatureC",
+          "method": "naoh_dissolution_heat_model",
+          "nullReasonCodes": [
+            "NO_DISSOLUTION_SOLUTION"
+          ],
+          "description": "模型值不可用时返回 null；原因码 NO_DISSOLUTION_SOLUTION。"
+        },
+        "flaskVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "flaskVolumeML",
+          "method": "volume_transfer_and_water_addition"
+        },
+        "naohInFlaskG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "naohInFlaskG",
+          "method": "transferred_and_washed_naoh"
+        },
+        "actualConcentrationMolPerL": {
+          "unit": "mol/L",
+          "nullable": true,
+          "valueType": "number",
+          "label": "actualConcentrationMolPerL",
+          "method": "flaskN/(volume_L)",
+          "nullReasonCodes": [
+            "INSUFFICIENT_FLASK_SOLUTION"
+          ],
+          "description": "模型值不可用时返回 null；原因码 INSUFFICIENT_FLASK_SOLUTION。"
+        },
+        "relativeConcentrationErrorPercent": {
+          "unit": "%",
+          "nullable": true,
+          "valueType": "number",
+          "label": "relativeConcentrationErrorPercent",
+          "method": "final_vs_target_concentration",
+          "nullReasonCodes": [
+            "SOLUTION_NOT_MIXED"
+          ],
+          "description": "模型值不可用时返回 null；原因码 SOLUTION_NOT_MIXED。"
+        },
+        "washCount": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "number",
+          "label": "washCount",
+          "method": "completed_wash_cycles"
+        },
+        "finalVolumeML": {
+          "unit": "mL",
+          "nullable": true,
+          "valueType": "number",
+          "label": "finalVolumeML",
+          "method": "final_mixed_volume_with_thermal_correction",
+          "nullReasonCodes": [
+            "SOLUTION_NOT_MIXED"
+          ],
+          "description": "模型值不可用时返回 null；原因码 SOLUTION_NOT_MIXED。"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "elapsedSeconds",
+          "method": "model_simulation_clock"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "procedureStep",
+          "method": "guided_mode_step_index"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "naoh_100ml_preparation_transfer_wash_meniscus_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+      },
+      "modelBoundary": {
+        "summary": "100 mL NaOH 溶液的称量、溶解、冷却、转移、洗涤、定容和摇匀模型。",
+        "assumptions": [
+          "NaOH 摩尔质量 40 g/mol，容量瓶标称 100 mL，溶解用水 40 mL，每次洗涤 5 mL。",
+          "转移保留 2% 残留，每次洗涤回收 90%；仰视/俯视产生 ±0.6 mL 体积偏差。",
+          "cool=no 主要影响操作评价；最终体积公式没有独立使用未冷却温差修正。"
+        ],
+        "notSupported": [
+          "任意溶质、容量瓶体积或真实天平/移液操作；潮解、转移洒漏的任意自定义和真实温度膨胀修正。",
+          "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.21-molar-solution",
+        "title": "一定物质的量浓度溶液的配制",
+        "basicParameterFields": [
+          "cTarget",
+          "solidMass",
+          "washes",
+          "sight",
+          "cool"
+        ],
+        "preferredMeasurements": [
+          "requiredSolidMassG",
+          "weighedSolidMassG",
+          "actualConcentrationMolPerL",
+          "relativeConcentrationErrorPercent",
+          "washCount",
+          "finalVolumeML"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "cTarget": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.5,
+            "max": 2,
+            "step": 0.25,
+            "default": 1,
+            "label": "目标浓度",
+            "description": "要配制的 100 mL 溶液的物质的量浓度。需要的 NaOH 质量 = c × 0.100 L × 40 g/mol。"
+          },
+          "solidMass": {
+            "type": "number",
+            "unit": "g",
+            "min": 1,
+            "max": 9,
+            "step": 0.1,
+            "default": 4,
+            "label": "实际称得的 NaOH",
+            "description": "真正进入烧杯的 NaOH 质量。正常应等于计算值；称错、药品洒出或 NaOH 潮解都会让它偏离，浓度随之偏高或偏低。"
+          },
+          "washes": {
+            "type": "integer",
+            "unit": "次",
+            "min": 0,
+            "max": 3,
+            "step": 1,
+            "default": 2,
+            "label": "洗涤次数",
+            "description": "用蒸馏水洗涤烧杯和玻璃棒、把洗涤液并入容量瓶的次数。规范操作是 2～3 次；不洗或只洗 1 次，残留的 NaOH 留在烧杯里，浓度偏低。"
+          },
+          "sight": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "level",
+              "up",
+              "down"
+            ],
+            "default": "level",
+            "label": "定容时的视线",
+            "enumLabels": {
+              "level": "平视",
+              "up": "仰视",
+              "down": "俯视"
+            },
+            "description": "定容时视线要与刻度线、凹液面最低处在同一水平面上。仰视会多加水（浓度偏低），俯视会少加水（浓度偏高）。"
+          },
+          "cool": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "default": "yes",
+            "label": "溶解后是否冷却",
+            "enumLabels": {
+              "yes": "冷却至室温",
+              "no": "未冷却"
+            },
+            "description": "NaOH 溶解时放热，溶液要冷却到室温才能转移定容。未冷却就转移，定容后溶液冷却收缩、液面降到刻度线以下，浓度偏高。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 1 秒固定仿真",
+            "argsSchema": {}
+          },
+          "checkLeak": {
+            "actionType": "experiment_action",
+            "label": "checkLeak",
+            "argsSchema": {}
+          },
+          "levelBalance": {
+            "actionType": "experiment_action",
+            "label": "levelBalance",
+            "argsSchema": {}
+          },
+          "placeBeakerOnPan": {
+            "actionType": "experiment_action",
+            "label": "placeBeakerOnPan",
+            "argsSchema": {}
+          },
+          "addWeights": {
+            "actionType": "experiment_action",
+            "label": "addWeights",
+            "argsSchema": {}
+          },
+          "setRider": {
+            "actionType": "experiment_action",
+            "label": "setRider",
+            "argsSchema": {}
+          },
+          "addSolid": {
+            "actionType": "experiment_action",
+            "label": "addSolid",
+            "argsSchema": {}
+          },
+          "addDissolutionWater": {
+            "actionType": "experiment_action",
+            "label": "addDissolutionWater",
+            "argsSchema": {}
+          },
+          "stirToDissolve": {
+            "actionType": "experiment_action",
+            "label": "stirToDissolve",
+            "argsSchema": {}
+          },
+          "coolSolution": {
+            "actionType": "experiment_action",
+            "label": "coolSolution",
+            "argsSchema": {}
+          },
+          "insertGlassRod": {
+            "actionType": "experiment_action",
+            "label": "insertGlassRod",
+            "argsSchema": {}
+          },
+          "transferSolution": {
+            "actionType": "experiment_action",
+            "label": "transferSolution",
+            "argsSchema": {}
+          },
+          "washAndTransfer": {
+            "actionType": "experiment_action",
+            "label": "washAndTransfer",
+            "argsSchema": {}
+          },
+          "fillToNearMark": {
+            "actionType": "experiment_action",
+            "label": "fillToNearMark",
+            "argsSchema": {}
+          },
+          "addDropsToMark": {
+            "actionType": "experiment_action",
+            "label": "addDropsToMark",
+            "argsSchema": {}
+          },
+          "mixSolution": {
+            "actionType": "experiment_action",
+            "label": "mixSolution",
+            "argsSchema": {}
+          },
+          "addWaterAfterMix": {
+            "actionType": "experiment_action",
+            "label": "addWaterAfterMix",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "requiredSolidMassG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "requiredSolidMassG",
+            "method": "cTarget*0.100_L*40_g/mol"
+          },
+          "balanceReadingG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "balanceReadingG",
+            "method": "weights_plus_rider"
+          },
+          "weighedSolidMassG": {
+            "unit": "g",
+            "nullable": true,
+            "valueType": "number",
+            "label": "weighedSolidMassG",
+            "method": "balanced_NaOH_mass",
+            "nullReasonCodes": [
+              "SOLID_NOT_WEIGHED"
+            ],
+            "description": "模型值不可用时返回 null；原因码 SOLID_NOT_WEIGHED。"
+          },
+          "solutionTemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "label": "solutionTemperatureC",
+            "method": "naoh_dissolution_heat_model",
+            "nullReasonCodes": [
+              "NO_DISSOLUTION_SOLUTION"
+            ],
+            "description": "模型值不可用时返回 null；原因码 NO_DISSOLUTION_SOLUTION。"
+          },
+          "flaskVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "flaskVolumeML",
+            "method": "volume_transfer_and_water_addition"
+          },
+          "naohInFlaskG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "naohInFlaskG",
+            "method": "transferred_and_washed_naoh"
+          },
+          "actualConcentrationMolPerL": {
+            "unit": "mol/L",
+            "nullable": true,
+            "valueType": "number",
+            "label": "actualConcentrationMolPerL",
+            "method": "flaskN/(volume_L)",
+            "nullReasonCodes": [
+              "INSUFFICIENT_FLASK_SOLUTION"
+            ],
+            "description": "模型值不可用时返回 null；原因码 INSUFFICIENT_FLASK_SOLUTION。"
+          },
+          "relativeConcentrationErrorPercent": {
+            "unit": "%",
+            "nullable": true,
+            "valueType": "number",
+            "label": "relativeConcentrationErrorPercent",
+            "method": "final_vs_target_concentration",
+            "nullReasonCodes": [
+              "SOLUTION_NOT_MIXED"
+            ],
+            "description": "模型值不可用时返回 null；原因码 SOLUTION_NOT_MIXED。"
+          },
+          "washCount": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "number",
+            "label": "washCount",
+            "method": "completed_wash_cycles"
+          },
+          "finalVolumeML": {
+            "unit": "mL",
+            "nullable": true,
+            "valueType": "number",
+            "label": "finalVolumeML",
+            "method": "final_mixed_volume_with_thermal_correction",
+            "nullReasonCodes": [
+              "SOLUTION_NOT_MIXED"
+            ],
+            "description": "模型值不可用时返回 null；原因码 SOLUTION_NOT_MIXED。"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "elapsedSeconds",
+            "method": "model_simulation_clock"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "procedureStep",
+            "method": "guided_mode_step_index"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "naoh_100ml_preparation_transfer_wash_meniscus_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+        },
+        "modelBoundary": {
+          "summary": "100 mL NaOH 溶液的称量、溶解、冷却、转移、洗涤、定容和摇匀模型。",
+          "assumptions": [
+            "NaOH 摩尔质量 40 g/mol，容量瓶标称 100 mL，溶解用水 40 mL，每次洗涤 5 mL。",
+            "转移保留 2% 残留，每次洗涤回收 90%；仰视/俯视产生 ±0.6 mL 体积偏差。",
+            "cool=no 主要影响操作评价；最终体积公式没有独立使用未冷却温差修正。"
+          ],
+          "notSupported": [
+            "任意溶质、容量瓶体积或真实天平/移液操作；潮解、转移洒漏的任意自定义和真实温度膨胀修正。",
+            "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.20-chlorine-water",
@@ -73976,7 +79910,512 @@ window.__EXPERIMENTS__ = [
     "order": 120,
     "directory": "experiments/chemistry/macro/chem-20-chlorine-water",
     "entry": "experiments/chemistry/macro/chem-20-chlorine-water/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.20-chlorine-water",
+      "title": "氯水成分与氯气漂白性",
+      "basicParameterFields": [
+        "flow",
+        "light",
+        "tail",
+        "clothPair"
+      ],
+      "preferredMeasurements": [
+        "chlorineWaterConcentrationPercent",
+        "wetClothBleachPercent",
+        "dryClothBleachPercent",
+        "litmusRedLevel",
+        "agclPrecipitateLevel",
+        "oxygenAccumulationLevel"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "flow": {
+          "type": "number",
+          "unit": "mL/s",
+          "min": 0.4,
+          "max": 2.4,
+          "step": 0.1,
+          "default": 1,
+          "label": "氯气通入速率",
+          "description": "储气瓶里的氯气靠压强差和密度差流出。通得越快，氯水达到饱和越快，但溶解不完全时逸出的氯气也越多。"
+        },
+        "light": {
+          "type": "integer",
+          "unit": "%",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "default": 60,
+          "label": "紫外灯强度",
+          "description": "HClO 见光分解：2HClO —光→ 2HCl + O₂↑。灯越强分解越快；强度为 0 时试管里不会出现气泡。"
+        },
+        "tail": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "naoh",
+            "none"
+          ],
+          "default": "naoh",
+          "label": "尾气吸收",
+          "enumLabels": {
+            "naoh": "NaOH 溶液",
+            "none": "不吸收"
+          },
+          "description": "氯气有毒。多余的氯气必须用 NaOH 溶液吸收：Cl₂ + 2NaOH → NaCl + NaClO + H₂O。去掉吸收装置，氯气会直接逸出到空气中。"
+        },
+        "clothPair": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "drywet",
+            "dry",
+            "wet"
+          ],
+          "default": "drywet",
+          "label": "放入的布条",
+          "enumLabels": {
+            "drywet": "干燥+湿润",
+            "dry": "只放干燥",
+            "wet": "只放湿润"
+          },
+          "description": "漂白性实验必须做对照：干燥有色布条和湿润有色布条同时放入盛干燥氯气的集气瓶。只放一种就得不到结论。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 1 秒固定仿真",
+          "argsSchema": {}
+        },
+        "openClip": {
+          "actionType": "experiment_action",
+          "label": "openClip",
+          "argsSchema": {}
+        },
+        "placeCloths": {
+          "actionType": "experiment_action",
+          "label": "placeCloths",
+          "argsSchema": {}
+        },
+        "fillChlorineWater": {
+          "actionType": "experiment_action",
+          "label": "fillChlorineWater",
+          "argsSchema": {}
+        },
+        "addLitmus": {
+          "actionType": "experiment_action",
+          "label": "addLitmus",
+          "argsSchema": {}
+        },
+        "addSilverNitrate": {
+          "actionType": "experiment_action",
+          "label": "addSilverNitrate",
+          "argsSchema": {}
+        },
+        "turnOnUvLamp": {
+          "actionType": "experiment_action",
+          "label": "turnOnUvLamp",
+          "argsSchema": {}
+        },
+        "testWithSplint": {
+          "actionType": "experiment_action",
+          "label": "testWithSplint",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "chlorineFlowMLPerSecond": {
+          "unit": "mL/s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "chlorineFlowMLPerSecond",
+          "method": "chlorine_gas_flow_model"
+        },
+        "gasReserveML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "gasReserveML",
+          "method": "250_mL_chlorine_reserve"
+        },
+        "chlorineWaterConcentrationPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "chlorineWaterConcentrationPercent",
+          "method": "chlorine_dissolution_saturation_model"
+        },
+        "escapedChlorineML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "escapedChlorineML",
+          "method": "uncovered_tail_gas_escape_model"
+        },
+        "dryClothBleachPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "dryClothBleachPercent",
+          "method": "dry_chlorine_no_bleaching_model"
+        },
+        "wetClothBleachPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "wetClothBleachPercent",
+          "method": "hypochlorous_acid_bleaching_model"
+        },
+        "litmusRedLevel": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "litmusRedLevel",
+          "method": "acid_red_color_development"
+        },
+        "litmusBleachLevel": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "litmusBleachLevel",
+          "method": "hclo_bleaching_after_red"
+        },
+        "agclPrecipitateLevel": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "agclPrecipitateLevel",
+          "method": "chloride_silver_nitrate_precipitation"
+        },
+        "oxygenAccumulationLevel": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "oxygenAccumulationLevel",
+          "method": "hclo_photodecomposition_oxygen_model"
+        },
+        "splintCombustionLevel": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "splintCombustionLevel",
+          "method": "glowing_splint_rekindle_model"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "elapsedSeconds",
+          "method": "model_simulation_clock"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "procedureStep",
+          "method": "guided_mode_step_index"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chlorine_water_bleaching_litmus_agcl_hclo_photolysis_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+      },
+      "modelBoundary": {
+        "summary": "固定 250 mL 氯气气源、氯水制备、干湿布条对照、石蕊、AgNO₃ 和 HClO 光解模型。",
+        "assumptions": [
+          "烧杯含 200 mL 蒸馏水，氯气溶解和饱和使用页面固定系数。",
+          "布条、试管与光解进度均为归一化状态，不代表真实浓度或仪器测量。"
+        ],
+        "notSupported": [
+          "任意氯气制备、氯水浓度或真实光照光谱；任意试剂滴加量、真实 pH/氯离子浓度和传感器。",
+          "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.20-chlorine-water",
+        "title": "氯水成分与氯气漂白性",
+        "basicParameterFields": [
+          "flow",
+          "light",
+          "tail",
+          "clothPair"
+        ],
+        "preferredMeasurements": [
+          "chlorineWaterConcentrationPercent",
+          "wetClothBleachPercent",
+          "dryClothBleachPercent",
+          "litmusRedLevel",
+          "agclPrecipitateLevel",
+          "oxygenAccumulationLevel"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "flow": {
+            "type": "number",
+            "unit": "mL/s",
+            "min": 0.4,
+            "max": 2.4,
+            "step": 0.1,
+            "default": 1,
+            "label": "氯气通入速率",
+            "description": "储气瓶里的氯气靠压强差和密度差流出。通得越快，氯水达到饱和越快，但溶解不完全时逸出的氯气也越多。"
+          },
+          "light": {
+            "type": "integer",
+            "unit": "%",
+            "min": 0,
+            "max": 100,
+            "step": 5,
+            "default": 60,
+            "label": "紫外灯强度",
+            "description": "HClO 见光分解：2HClO —光→ 2HCl + O₂↑。灯越强分解越快；强度为 0 时试管里不会出现气泡。"
+          },
+          "tail": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "naoh",
+              "none"
+            ],
+            "default": "naoh",
+            "label": "尾气吸收",
+            "enumLabels": {
+              "naoh": "NaOH 溶液",
+              "none": "不吸收"
+            },
+            "description": "氯气有毒。多余的氯气必须用 NaOH 溶液吸收：Cl₂ + 2NaOH → NaCl + NaClO + H₂O。去掉吸收装置，氯气会直接逸出到空气中。"
+          },
+          "clothPair": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "drywet",
+              "dry",
+              "wet"
+            ],
+            "default": "drywet",
+            "label": "放入的布条",
+            "enumLabels": {
+              "drywet": "干燥+湿润",
+              "dry": "只放干燥",
+              "wet": "只放湿润"
+            },
+            "description": "漂白性实验必须做对照：干燥有色布条和湿润有色布条同时放入盛干燥氯气的集气瓶。只放一种就得不到结论。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 1 秒固定仿真",
+            "argsSchema": {}
+          },
+          "openClip": {
+            "actionType": "experiment_action",
+            "label": "openClip",
+            "argsSchema": {}
+          },
+          "placeCloths": {
+            "actionType": "experiment_action",
+            "label": "placeCloths",
+            "argsSchema": {}
+          },
+          "fillChlorineWater": {
+            "actionType": "experiment_action",
+            "label": "fillChlorineWater",
+            "argsSchema": {}
+          },
+          "addLitmus": {
+            "actionType": "experiment_action",
+            "label": "addLitmus",
+            "argsSchema": {}
+          },
+          "addSilverNitrate": {
+            "actionType": "experiment_action",
+            "label": "addSilverNitrate",
+            "argsSchema": {}
+          },
+          "turnOnUvLamp": {
+            "actionType": "experiment_action",
+            "label": "turnOnUvLamp",
+            "argsSchema": {}
+          },
+          "testWithSplint": {
+            "actionType": "experiment_action",
+            "label": "testWithSplint",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "chlorineFlowMLPerSecond": {
+            "unit": "mL/s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "chlorineFlowMLPerSecond",
+            "method": "chlorine_gas_flow_model"
+          },
+          "gasReserveML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "gasReserveML",
+            "method": "250_mL_chlorine_reserve"
+          },
+          "chlorineWaterConcentrationPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "chlorineWaterConcentrationPercent",
+            "method": "chlorine_dissolution_saturation_model"
+          },
+          "escapedChlorineML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "escapedChlorineML",
+            "method": "uncovered_tail_gas_escape_model"
+          },
+          "dryClothBleachPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "dryClothBleachPercent",
+            "method": "dry_chlorine_no_bleaching_model"
+          },
+          "wetClothBleachPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "wetClothBleachPercent",
+            "method": "hypochlorous_acid_bleaching_model"
+          },
+          "litmusRedLevel": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "litmusRedLevel",
+            "method": "acid_red_color_development"
+          },
+          "litmusBleachLevel": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "litmusBleachLevel",
+            "method": "hclo_bleaching_after_red"
+          },
+          "agclPrecipitateLevel": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "agclPrecipitateLevel",
+            "method": "chloride_silver_nitrate_precipitation"
+          },
+          "oxygenAccumulationLevel": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "oxygenAccumulationLevel",
+            "method": "hclo_photodecomposition_oxygen_model"
+          },
+          "splintCombustionLevel": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "splintCombustionLevel",
+            "method": "glowing_splint_rekindle_model"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "elapsedSeconds",
+            "method": "model_simulation_clock"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "procedureStep",
+            "method": "guided_mode_step_index"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chlorine_water_bleaching_litmus_agcl_hclo_photolysis_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+        },
+        "modelBoundary": {
+          "summary": "固定 250 mL 氯气气源、氯水制备、干湿布条对照、石蕊、AgNO₃ 和 HClO 光解模型。",
+          "assumptions": [
+            "烧杯含 200 mL 蒸馏水，氯气溶解和饱和使用页面固定系数。",
+            "布条、试管与光解进度均为归一化状态，不代表真实浓度或仪器测量。"
+          ],
+          "notSupported": [
+            "任意氯气制备、氯水浓度或真实光照光谱；任意试剂滴加量、真实 pH/氯离子浓度和传感器。",
+            "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.19-na2co3-nahco3",
@@ -73994,7 +80433,678 @@ window.__EXPERIMENTS__ = [
     "order": 119,
     "directory": "experiments/chemistry/macro/chem-19-na2co3-nahco3",
     "entry": "experiments/chemistry/macro/chem-19-na2co3-nahco3/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.19-na2co3-nahco3",
+      "title": "Na₂CO₃ 与 NaHCO₃ 的性质对比",
+      "basicParameterFields": [
+        "flameTemp",
+        "acidConc",
+        "outerSample",
+        "innerSample",
+        "nested",
+        "reagent"
+      ],
+      "preferredMeasurements": [
+        "outerTemperatureC",
+        "innerTemperatureC",
+        "innerDecomposedMMol",
+        "innerCo2ML",
+        "limeBTurbidityPercent",
+        "tube5PrecipitateLevel"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "flameTemp": {
+          "type": "integer",
+          "unit": "℃",
+          "min": 300,
+          "max": 700,
+          "step": 50,
+          "default": 550,
+          "label": "酒精灯火焰温度",
+          "description": "酒精灯外焰约 500～600 ℃。火焰温度越高，外管与内管升得越快、NaHCO₃ 分解越剧烈；300 ℃ 时内管只有 120 ℃ 左右，分解很慢。"
+        },
+        "acidConc": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.5,
+          "max": 6,
+          "step": 0.5,
+          "default": 2,
+          "label": "稀盐酸浓度",
+          "description": "浓度越大反应越快。NaHCO₃ 加酸立即冒泡；Na₂CO₃ 要先把 CO₃²⁻ 变成 HCO₃⁻（这一步不放气），酸过量后才冒泡。0.5 mol/L 时酸不足量，Na₂CO₃ 几乎不冒泡。"
+        },
+        "outerSample": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "na2co3",
+            "nahco3"
+          ],
+          "default": "na2co3",
+          "label": "外管样品",
+          "enumLabels": {
+            "na2co3": "Na₂CO₃",
+            "nahco3": "NaHCO₃"
+          },
+          "description": "外管直接被火焰加热，温度最高。标准做法是装 Na₂CO₃：温度高却不见分解。"
+        },
+        "innerSample": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "nahco3",
+            "na2co3"
+          ],
+          "default": "nahco3",
+          "label": "内管样品",
+          "enumLabels": {
+            "nahco3": "NaHCO₃",
+            "na2co3": "Na₂CO₃"
+          },
+          "description": "内管隔着一层空气被间接加热，温度比外管低。标准做法是装 NaHCO₃：温度低却分解了，说明它更易分解。"
+        },
+        "nested": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "yes",
+            "no"
+          ],
+          "default": "no",
+          "label": "是否套管",
+          "enumLabels": {
+            "yes": "套管",
+            "no": "不套管"
+          },
+          "description": "套管实验的关键是「外管温度高、内管温度低」。不套管时内管根本不受热，两支石灰水都不变浑浊，无法比较热稳定性。"
+        },
+        "reagent": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "cacl2",
+            "lime"
+          ],
+          "default": "cacl2",
+          "label": "检验试剂",
+          "enumLabels": {
+            "cacl2": "CaCl₂ 溶液",
+            "lime": "澄清石灰水"
+          },
+          "description": "区分 Na₂CO₃ 与 NaHCO₃ 用 CaCl₂：只有 Na₂CO₃ 生成白色沉淀。澄清石灰水与两者都生成白色 CaCO₃ 沉淀，不能区分。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 1 秒固定仿真",
+          "argsSchema": {}
+        },
+        "addOuterSample": {
+          "actionType": "experiment_action",
+          "label": "addOuterSample",
+          "argsSchema": {}
+        },
+        "addInnerSample": {
+          "actionType": "experiment_action",
+          "label": "addInnerSample",
+          "argsSchema": {}
+        },
+        "assembleApparatus": {
+          "actionType": "experiment_action",
+          "label": "assembleApparatus",
+          "argsSchema": {}
+        },
+        "lightLamp": {
+          "actionType": "experiment_action",
+          "label": "lightLamp",
+          "argsSchema": {}
+        },
+        "extinguishLamp": {
+          "actionType": "experiment_action",
+          "label": "extinguishLamp",
+          "argsSchema": {}
+        },
+        "liftDeliveryTube": {
+          "actionType": "experiment_action",
+          "label": "liftDeliveryTube",
+          "argsSchema": {}
+        },
+        "addNa2CO3ToTube3": {
+          "actionType": "experiment_action",
+          "label": "addNa2CO3ToTube3",
+          "argsSchema": {}
+        },
+        "addNaHCO3ToTube4": {
+          "actionType": "experiment_action",
+          "label": "addNaHCO3ToTube4",
+          "argsSchema": {}
+        },
+        "addAcidToTube3": {
+          "actionType": "experiment_action",
+          "label": "addAcidToTube3",
+          "argsSchema": {}
+        },
+        "addAcidToTube4": {
+          "actionType": "experiment_action",
+          "label": "addAcidToTube4",
+          "argsSchema": {}
+        },
+        "addReagentToTube5": {
+          "actionType": "experiment_action",
+          "label": "addReagentToTube5",
+          "argsSchema": {}
+        },
+        "addReagentToTube6": {
+          "actionType": "experiment_action",
+          "label": "addReagentToTube6",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "outerTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "label": "outerTemperatureC",
+          "method": "outer_tube_heat_balance"
+        },
+        "innerTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "label": "innerTemperatureC",
+          "method": "inner_tube_indirect_heat_balance"
+        },
+        "outerDecomposedMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "outerDecomposedMMol",
+          "method": "nahco3_decomposition_stoichiometry"
+        },
+        "innerDecomposedMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "innerDecomposedMMol",
+          "method": "nahco3_decomposition_stoichiometry"
+        },
+        "outerCo2ML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "outerCo2ML",
+          "method": "co2_mol_volume_and_reaction_extent"
+        },
+        "innerCo2ML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "innerCo2ML",
+          "method": "co2_mol_volume_and_reaction_extent"
+        },
+        "outerGasRateMLPerSecond": {
+          "unit": "mL/s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "outerGasRateMLPerSecond",
+          "method": "gas_flow_and_acid_reaction_rate"
+        },
+        "innerGasRateMLPerSecond": {
+          "unit": "mL/s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "innerGasRateMLPerSecond",
+          "method": "gas_flow_and_acid_reaction_rate"
+        },
+        "limeATurbidityPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "limeATurbidityPercent",
+          "method": "caCO3_turbidity_model"
+        },
+        "limeBTurbidityPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "limeBTurbidityPercent",
+          "method": "caCO3_turbidity_model"
+        },
+        "tube3AcidVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube3AcidVolumeML",
+          "method": "fixed_acid_addition_and_cap"
+        },
+        "tube4AcidVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube4AcidVolumeML",
+          "method": "fixed_acid_addition_and_cap"
+        },
+        "tube5PrecipitateLevel": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube5PrecipitateLevel",
+          "method": "cacl2_or_lime_precipitation_model"
+        },
+        "tube6PrecipitateLevel": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "tube6PrecipitateLevel",
+          "method": "cacl2_or_lime_precipitation_model"
+        },
+        "backflowMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "backflowMMol",
+          "method": "cooling_contraction_backflow_model"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "elapsedSeconds",
+          "method": "model_simulation_clock"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "procedureStep",
+          "method": "guided_mode_step_index"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "carbonate_bicarbonate_thermal_acid_precipitation_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+      },
+      "modelBoundary": {
+        "summary": "套管热稳定性、与稀盐酸反应速率、CaCl₂/石灰水沉淀和倒吸的固定宏观模型。",
+        "assumptions": [
+          "样品为固定 4 mmol，③④ 固体各 3 mmol，稀盐酸每次最多加至 8 mL。",
+          "CO₂ 体积按页面 22400 mL/mol 换算；浑浊度由石灰水消耗与过量 CO₂ 溶解近似。"
+        ],
+        "notSupported": [
+          "任意碳酸盐、浓度或用量；任意套管和导管连接；真实沉淀、气体体积或倒吸安全判定。",
+          "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.19-na2co3-nahco3",
+        "title": "Na₂CO₃ 与 NaHCO₃ 的性质对比",
+        "basicParameterFields": [
+          "flameTemp",
+          "acidConc",
+          "outerSample",
+          "innerSample",
+          "nested",
+          "reagent"
+        ],
+        "preferredMeasurements": [
+          "outerTemperatureC",
+          "innerTemperatureC",
+          "innerDecomposedMMol",
+          "innerCo2ML",
+          "limeBTurbidityPercent",
+          "tube5PrecipitateLevel"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "flameTemp": {
+            "type": "integer",
+            "unit": "℃",
+            "min": 300,
+            "max": 700,
+            "step": 50,
+            "default": 550,
+            "label": "酒精灯火焰温度",
+            "description": "酒精灯外焰约 500～600 ℃。火焰温度越高，外管与内管升得越快、NaHCO₃ 分解越剧烈；300 ℃ 时内管只有 120 ℃ 左右，分解很慢。"
+          },
+          "acidConc": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.5,
+            "max": 6,
+            "step": 0.5,
+            "default": 2,
+            "label": "稀盐酸浓度",
+            "description": "浓度越大反应越快。NaHCO₃ 加酸立即冒泡；Na₂CO₃ 要先把 CO₃²⁻ 变成 HCO₃⁻（这一步不放气），酸过量后才冒泡。0.5 mol/L 时酸不足量，Na₂CO₃ 几乎不冒泡。"
+          },
+          "outerSample": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "na2co3",
+              "nahco3"
+            ],
+            "default": "na2co3",
+            "label": "外管样品",
+            "enumLabels": {
+              "na2co3": "Na₂CO₃",
+              "nahco3": "NaHCO₃"
+            },
+            "description": "外管直接被火焰加热，温度最高。标准做法是装 Na₂CO₃：温度高却不见分解。"
+          },
+          "innerSample": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "nahco3",
+              "na2co3"
+            ],
+            "default": "nahco3",
+            "label": "内管样品",
+            "enumLabels": {
+              "nahco3": "NaHCO₃",
+              "na2co3": "Na₂CO₃"
+            },
+            "description": "内管隔着一层空气被间接加热，温度比外管低。标准做法是装 NaHCO₃：温度低却分解了，说明它更易分解。"
+          },
+          "nested": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "default": "no",
+            "label": "是否套管",
+            "enumLabels": {
+              "yes": "套管",
+              "no": "不套管"
+            },
+            "description": "套管实验的关键是「外管温度高、内管温度低」。不套管时内管根本不受热，两支石灰水都不变浑浊，无法比较热稳定性。"
+          },
+          "reagent": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "cacl2",
+              "lime"
+            ],
+            "default": "cacl2",
+            "label": "检验试剂",
+            "enumLabels": {
+              "cacl2": "CaCl₂ 溶液",
+              "lime": "澄清石灰水"
+            },
+            "description": "区分 Na₂CO₃ 与 NaHCO₃ 用 CaCl₂：只有 Na₂CO₃ 生成白色沉淀。澄清石灰水与两者都生成白色 CaCO₃ 沉淀，不能区分。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 1 秒固定仿真",
+            "argsSchema": {}
+          },
+          "addOuterSample": {
+            "actionType": "experiment_action",
+            "label": "addOuterSample",
+            "argsSchema": {}
+          },
+          "addInnerSample": {
+            "actionType": "experiment_action",
+            "label": "addInnerSample",
+            "argsSchema": {}
+          },
+          "assembleApparatus": {
+            "actionType": "experiment_action",
+            "label": "assembleApparatus",
+            "argsSchema": {}
+          },
+          "lightLamp": {
+            "actionType": "experiment_action",
+            "label": "lightLamp",
+            "argsSchema": {}
+          },
+          "extinguishLamp": {
+            "actionType": "experiment_action",
+            "label": "extinguishLamp",
+            "argsSchema": {}
+          },
+          "liftDeliveryTube": {
+            "actionType": "experiment_action",
+            "label": "liftDeliveryTube",
+            "argsSchema": {}
+          },
+          "addNa2CO3ToTube3": {
+            "actionType": "experiment_action",
+            "label": "addNa2CO3ToTube3",
+            "argsSchema": {}
+          },
+          "addNaHCO3ToTube4": {
+            "actionType": "experiment_action",
+            "label": "addNaHCO3ToTube4",
+            "argsSchema": {}
+          },
+          "addAcidToTube3": {
+            "actionType": "experiment_action",
+            "label": "addAcidToTube3",
+            "argsSchema": {}
+          },
+          "addAcidToTube4": {
+            "actionType": "experiment_action",
+            "label": "addAcidToTube4",
+            "argsSchema": {}
+          },
+          "addReagentToTube5": {
+            "actionType": "experiment_action",
+            "label": "addReagentToTube5",
+            "argsSchema": {}
+          },
+          "addReagentToTube6": {
+            "actionType": "experiment_action",
+            "label": "addReagentToTube6",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "outerTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "label": "outerTemperatureC",
+            "method": "outer_tube_heat_balance"
+          },
+          "innerTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "label": "innerTemperatureC",
+            "method": "inner_tube_indirect_heat_balance"
+          },
+          "outerDecomposedMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "outerDecomposedMMol",
+            "method": "nahco3_decomposition_stoichiometry"
+          },
+          "innerDecomposedMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "innerDecomposedMMol",
+            "method": "nahco3_decomposition_stoichiometry"
+          },
+          "outerCo2ML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "outerCo2ML",
+            "method": "co2_mol_volume_and_reaction_extent"
+          },
+          "innerCo2ML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "innerCo2ML",
+            "method": "co2_mol_volume_and_reaction_extent"
+          },
+          "outerGasRateMLPerSecond": {
+            "unit": "mL/s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "outerGasRateMLPerSecond",
+            "method": "gas_flow_and_acid_reaction_rate"
+          },
+          "innerGasRateMLPerSecond": {
+            "unit": "mL/s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "innerGasRateMLPerSecond",
+            "method": "gas_flow_and_acid_reaction_rate"
+          },
+          "limeATurbidityPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "limeATurbidityPercent",
+            "method": "caCO3_turbidity_model"
+          },
+          "limeBTurbidityPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "limeBTurbidityPercent",
+            "method": "caCO3_turbidity_model"
+          },
+          "tube3AcidVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube3AcidVolumeML",
+            "method": "fixed_acid_addition_and_cap"
+          },
+          "tube4AcidVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube4AcidVolumeML",
+            "method": "fixed_acid_addition_and_cap"
+          },
+          "tube5PrecipitateLevel": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube5PrecipitateLevel",
+            "method": "cacl2_or_lime_precipitation_model"
+          },
+          "tube6PrecipitateLevel": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "tube6PrecipitateLevel",
+            "method": "cacl2_or_lime_precipitation_model"
+          },
+          "backflowMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "backflowMMol",
+            "method": "cooling_contraction_backflow_model"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "elapsedSeconds",
+            "method": "model_simulation_clock"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "procedureStep",
+            "method": "guided_mode_step_index"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "carbonate_bicarbonate_thermal_acid_precipitation_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+        },
+        "modelBoundary": {
+          "summary": "套管热稳定性、与稀盐酸反应速率、CaCl₂/石灰水沉淀和倒吸的固定宏观模型。",
+          "assumptions": [
+            "样品为固定 4 mmol，③④ 固体各 3 mmol，稀盐酸每次最多加至 8 mL。",
+            "CO₂ 体积按页面 22400 mL/mol 换算；浑浊度由石灰水消耗与过量 CO₂ 溶解近似。"
+          ],
+          "notSupported": [
+            "任意碳酸盐、浓度或用量；任意套管和导管连接；真实沉淀、气体体积或倒吸安全判定。",
+            "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.18-na2o2-water",

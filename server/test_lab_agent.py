@@ -60,6 +60,30 @@ class LabAgentTest(unittest.TestCase):
         self.assertEqual(proposal["kind"], "action_proposal", proposal)
         self.assertEqual(proposal["action"]["variant_id"], "M6")
         self.assertEqual(proposal["action"]["state"], "proposed")
+        theory = lab_agent.plan(self.db, 1, {
+            "message": "小车为什么要平衡摩擦力？", "experiment_id": lab_agent.CART,
+        }, ROOT)
+        self.assertNotEqual(theory["kind"], "action_proposal")
+
+    def test_semantic_action_requires_declared_args_and_detects_station_mismatch(self):
+        circuit = "physics.circuit-lab"
+        missing = lab_agent.plan(self.db, 1, {
+            "message": "加载示例电路", "experiment_id": circuit,
+        }, ROOT)
+        self.assertEqual(missing["kind"], "clarification")
+        self.assertIsNone(missing["action"])
+        proposal = lab_agent.plan(self.db, 1, {
+            "message": "加载示例电路，kind=series", "experiment_id": circuit,
+        }, ROOT)
+        self.assertEqual(proposal["kind"], "action_proposal", proposal)
+        self.assertEqual(proposal["action"]["args"], {"kind": "series"})
+
+        mismatch = lab_agent.plan(self.db, 1, {
+            "message": "把牛顿摆的 g 设为 1.2", "experiment_id": "physics.holo-phys-lab",
+            "variant_id": "chaos",
+        }, ROOT)
+        self.assertEqual(mismatch["kind"], "clarification")
+        self.assertIsNone(mismatch["action"])
 
     def test_generic_capability_intent_uses_registry_and_owner(self):
         result = lab_agent.plan(self.db, 1, {
