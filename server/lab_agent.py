@@ -133,11 +133,13 @@ def _generic_capability_plan(database, user_id: int, message: str, experiment_id
         for candidate in labels:
             if not candidate:
                 continue
-            pattern = rf"(?<![A-Za-z0-9_]){re.escape(str(candidate))}\s*(?:设置为|设为|为|是|=|：|:)\s*(-?\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_.-]*|true|false|开|关)"
+            pattern = rf"(?<![A-Za-z0-9_]){re.escape(str(candidate))}\s*(?:设置为|设为|为|是|=|：|:)\s*(\"[^\"]+\"|'[^']+'|-?\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_.-]*|[\u4e00-\u9fff][\u4e00-\u9fffA-Za-z0-9_.-]{{0,30}})"
             match = re.search(pattern, message, re.I)
             if not match:
                 continue
             raw = match.group(1)
+            if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in {"'", '"'}:
+                raw = raw[1:-1]
             kind = definition.get("type")
             value: Any = raw
             if kind in {"number", "integer"}:
@@ -185,8 +187,41 @@ def _generic_capability_plan(database, user_id: int, message: str, experiment_id
         return {"kind": "clarification", "action": None, "tools": ["propose_setup"],
                 "message": f"有参数值无法按能力清单解析：{'、'.join(unknown)}。请给出允许的数值或选项。"}
     if not params:
+        # Semantic actions are also capability-declared; never infer an
+        # arbitrary method from model-generated text.
+        action_words = {
+            "reset": ("重置", "重新开始"), "pause": ("暂停",),
+            "resume": ("继续", "恢复", "发射", "接通电源"),
+            "step": ("单步", "前进一步", "下一步"),
+        }
+        for name, action in capability.get("semanticActions", {}).items():
+            label = action.get("label", name)
+            words = (name, label, *action_words.get(name, ()))
+            if not any(word and word in message for word in words):
+                continue
+            if not isinstance(action, dict) or not action.get("actionType"):
+                continue
+            payload = {
+                "experiment_id": experiment_id, "variant_id": variant_id,
+                "params": data.get("current_params") or capability.get("defaultParams") or {
+                    key: definition["default"] for key, definition in capability.get("parameters", {}).items()
+                    if "default" in definition
+                },
+                "conversation_id": data.get("conversation_id"),
+                "turn_id": data.get("turn_id"),
+                "expected_revision": data.get("expected_revision"),
+                "client_request_id": data.get("client_request_id"),
+                "action_type": action["actionType"], "semantic_action": name,
+            }
+            try:
+                proposed = lab_runs.create_action(database, user_id, payload, project_root)
+            except lab_runs.LabError as error:
+                return {"kind": "clarification", "action": None, "tools": ["propose_setup"],
+                        "error": error.code, "details": error.details, "message": error.message}
+            return {"kind": "action_proposal", "action": proposed, "tools": ["propose_setup"],
+                    "message": f"准备执行“{label}”。请核对后确认；未确认前不会操作实验。"}
         return {"kind": "clarification", "action": None, "tools": ["propose_setup"],
-                "message": "请明确要设置的实验参数，例如“初速度=2.2 m/s，高度=0.65 m”；也可以直接在实验控制面板中修改。"}
+                "message": "请明确要设置的实验参数或动作，例如“初速度=2.2 m/s，高度=0.65 m”或“重置实验”；也可以直接使用控制面板。"}
     payload = {
         "experiment_id": experiment_id, "variant_id": variant_id,
         "params": params, "conversation_id": data.get("conversation_id"),

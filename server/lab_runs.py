@@ -374,6 +374,11 @@ def create_action(database, user_id: int, data: dict[str, Any], project_root: Pa
         },
     )
     allowed_types = capability.get("allowedActionTypes")
+    # Every capability with parameters and a run measurement supports the
+    # three foundational proposal types; semantic action lists control the
+    # additional reset/pause/step/document operations only.
+    if action_type in {"configure_experiment", "run_experiment", "configure_and_run"}:
+        allowed_types = None
     if allowed_types is not None and action_type not in allowed_types:
         raise LabError(403, "ACTION_NOT_ALLOWED", "该实验能力不支持此动作",
                        {"actionType": action_type})
