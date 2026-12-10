@@ -1637,23 +1637,25 @@
       "targets": {
         "default": {
           "id": "default",
-          "status": "partial",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 10,
-            "verified": 0
+            "verified": 10
           },
           "actions": {
             "required": 5,
-            "verified": 0
+            "verified": 5
           },
           "measurements": {
             "required": 7,
-            "verified": 0
+            "verified": 7
           },
-          "evidence": [],
-          "notes": ""
+          "evidence": [
+            "scripts/lab-results/cart-actions.json"
+          ],
+          "notes": "真实门户 iframe + LabHost：理想读数固定种子，10 参数、5 动作、7 测量通过；原 P3 计算/幂等测试保留。"
         }
       }
     },
