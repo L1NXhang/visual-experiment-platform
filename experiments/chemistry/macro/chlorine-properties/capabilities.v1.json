@@ -1,0 +1,308 @@
+{
+  "experimentId": "chemistry.macro.chlorine-properties",
+  "title": "氯气的制备与性质验证",
+  "basicParameterFields": [
+    "hydrochloricAcidConcentration",
+    "manganeseDioxideAmountMol",
+    "drippingRateFactor",
+    "heatingFactor",
+    "naohConcentration",
+    "tailGasRoute"
+  ],
+  "preferredMeasurements": [
+    "elapsedSeconds",
+    "reactionTemperatureC",
+    "chlorineGenerationRateMolPerS",
+    "chlorineFlowMolPerS",
+    "chlorineInFlaskMol",
+    "collectedChlorineFraction",
+    "propertyBottleChlorineFraction",
+    "dryClothBleachFraction"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "hydrochloricAcidConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 2,
+      "max": 12,
+      "step": 0.5,
+      "default": 12,
+      "label": "盐酸浓度"
+    },
+    "manganeseDioxideAmountMol": {
+      "type": "number",
+      "unit": "mol",
+      "min": 0.05,
+      "max": 0.3,
+      "step": 0.01,
+      "default": 0.15,
+      "label": "MnO₂ 用量",
+      "description": "模型内部单位为 mol；UI 的克数是该摩尔量乘 86.94。"
+    },
+    "drippingRateFactor": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.1,
+      "default": 1,
+      "label": "滴加速率倍数"
+    },
+    "heatingFactor": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.2,
+      "max": 1.6,
+      "step": 0.05,
+      "default": 1,
+      "label": "酒精灯火力倍数"
+    },
+    "naohConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.5,
+      "max": 4,
+      "step": 0.1,
+      "default": 2,
+      "label": "尾气 NaOH 浓度"
+    },
+    "tailGasRoute": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "funnel",
+        "tube",
+        "none"
+      ],
+      "default": "funnel",
+      "label": "尾气吸收装置",
+      "enumLabels": {
+        "funnel": "倒扣漏斗",
+        "tube": "导管插入液面",
+        "none": "不吸收"
+      }
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进固定 1 秒仿真",
+      "argsSchema": {}
+    },
+    "addMno2ToFlask": {
+      "actionType": "experiment_action",
+      "label": "向烧瓶加入 MnO₂",
+      "argsSchema": {}
+    },
+    "addHclToFunnel": {
+      "actionType": "experiment_action",
+      "label": "向分液漏斗加入 60 mL 浓盐酸",
+      "argsSchema": {}
+    },
+    "openFunnelCock": {
+      "actionType": "experiment_action",
+      "label": "打开分液漏斗活塞",
+      "argsSchema": {}
+    },
+    "closeFunnelCock": {
+      "actionType": "experiment_action",
+      "label": "关闭分液漏斗活塞",
+      "argsSchema": {}
+    },
+    "lightLamp": {
+      "actionType": "experiment_action",
+      "label": "点燃酒精灯",
+      "argsSchema": {}
+    },
+    "extinguishLamp": {
+      "actionType": "experiment_action",
+      "label": "熄灭酒精灯",
+      "argsSchema": {}
+    },
+    "burnSodiumInChlorine": {
+      "actionType": "experiment_action",
+      "label": "钠在氯气中燃烧",
+      "argsSchema": {}
+    },
+    "burnCopperInChlorine": {
+      "actionType": "experiment_action",
+      "label": "铜在氯气中燃烧",
+      "argsSchema": {}
+    },
+    "burnIronInChlorine": {
+      "actionType": "experiment_action",
+      "label": "铁在氯气中燃烧",
+      "argsSchema": {}
+    },
+    "startHydrogenPurge": {
+      "actionType": "experiment_action",
+      "label": "氢气排尽空气",
+      "argsSchema": {}
+    },
+    "igniteHydrogen": {
+      "actionType": "experiment_action",
+      "label": "点燃氢气（先完成固定吹扫）",
+      "argsSchema": {}
+    },
+    "startChlorideSilverTest": {
+      "actionType": "experiment_action",
+      "label": "完成 Cl⁻ 的 AgNO₃ 自动检验流程",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "reactionTemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "chlorineGenerationRateMolPerS": {
+      "unit": "mol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "chlorineFlowMolPerS": {
+      "unit": "mol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "chlorineInFlaskMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "collectedChlorineFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "propertyBottleChlorineFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "dryClothBleachFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "wetClothBleachFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "starchKiBlueFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "litmusRedFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "litmusBleachFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "naohRemainingMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "escapedChlorineMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tailSuckbackFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "leakLossChlorineMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "hydrogenExplosionCount": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "integer",
+      "method": "direct_client_model_state"
+    },
+    "silverChloridePrecipitateFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "chemistry.macro.chlorine-properties",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "氯气的制备与性质验证",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+  },
+  "modelBoundary": {
+    "summary": "浓盐酸与 MnO₂ 制氯、固定洗气/收集/尾气装置，以及燃烧、氯水漂白、石蕊/KI 和 AgNO₃ 检验的汇总模型。",
+    "assumptions": [
+      "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+    ],
+    "notSupported": [
+      "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+      "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+      "未开放检漏分段动画、自由连接装置、氯水光照分解的独立操作、任意金属/试剂或真实气体安全控制；vNaOH 固定 0.200 L。"
+    ]
+  }
+}

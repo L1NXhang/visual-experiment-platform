@@ -1,0 +1,269 @@
+{
+  "experimentId": "chemistry.macro.30-ethanol-oxidation",
+  "title": "乙醇的催化氧化与乙醛检验",
+  "basicParameterFields": [
+    "flameTemperature",
+    "wireTurns",
+    "ethanolVolumeML",
+    "flameZone",
+    "insertionMode",
+    "cuoh2Condition"
+  ],
+  "preferredMeasurements": [
+    "wireTemperatureC",
+    "cuoFractionPercent",
+    "acetaldehydeMMol",
+    "releasedCu2oMMol",
+    "ethanolVolumeML",
+    "sampleAcetaldehydeMMol"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "flameTemperature": {
+      "type": "integer",
+      "unit": "℃",
+      "min": 400,
+      "max": 900,
+      "step": 10,
+      "default": 700,
+      "label": "酒精灯火焰温度",
+      "description": "酒精灯外焰约 700 ℃。温度太低（＜ 520 ℃）铜丝烧不红，表面氧化得很慢，几乎不变黑。"
+    },
+    "wireTurns": {
+      "type": "integer",
+      "unit": "匝",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 3,
+      "label": "铜丝螺旋匝数",
+      "description": "绕成螺旋是为了增大与空气、与乙醇的接触面积。匝数少（2 匝）变黑、变红都慢；匝数太多（5 匝）螺旋太长，插入乙醇时上半截露在液面上，黑色褪不干净。"
+    },
+    "ethanolVolumeML": {
+      "type": "number",
+      "unit": "mL",
+      "min": 1,
+      "max": 5,
+      "step": 0.5,
+      "default": 3,
+      "label": "乙醇用量",
+      "description": "教材用 3～5 mL 乙醇，液面要能把螺旋完全浸没。用量太少（＜ 2.0 mL）液面太低，螺旋上半截接触不到乙醇，黑色只褪去一部分。"
+    },
+    "flameZone": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "outer",
+        "inner",
+        "core"
+      ],
+      "default": "outer",
+      "label": "铜丝灼烧的位置",
+      "enumLabels": {
+        "outer": "外焰",
+        "inner": "内焰",
+        "core": "焰心"
+      },
+      "description": "外焰与空气接触充分、温度最高，铜丝要在外焰上灼烧。内焰（约外焰的 72 %）和焰心（约 52 %）里是酒精蒸气和 CO、H₂，既有还原性又缺氧，生成的 CuO 会被立刻还原回去，铜丝烧不黑。"
+    },
+    "insertionMode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "center",
+        "wall"
+      ],
+      "default": "center",
+      "label": "插入乙醇的方式",
+      "enumLabels": {
+        "center": "垂直居中",
+        "wall": "贴管壁"
+      },
+      "description": "铜丝要垂直插到液面以下，不能碰到试管壁。贴住管壁时螺旋上的 CuO 会被蹭到管壁上，管壁留下黑色痕迹，能参与反应的 CuO 变少，生成的乙醛也变少。"
+    },
+    "cuoh2Condition": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "fresh",
+        "old"
+      ],
+      "default": "fresh",
+      "label": "Cu(OH)₂ 悬浊液",
+      "enumLabels": {
+        "fresh": "新制",
+        "old": "久置"
+      },
+      "description": "检验乙醛必须用新制的 Cu(OH)₂ 悬浊液。久置的 Cu(OH)₂ 已经分解成黑色 CuO，加热也不出现砖红色沉淀。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 1 秒固定仿真",
+      "argsSchema": {}
+    },
+    "lightLamp": {
+      "actionType": "experiment_action",
+      "label": "lightLamp",
+      "argsSchema": {}
+    },
+    "capLamp": {
+      "actionType": "experiment_action",
+      "label": "capLamp",
+      "argsSchema": {}
+    },
+    "heatCopperWire": {
+      "actionType": "experiment_action",
+      "label": "heatCopperWire",
+      "argsSchema": {}
+    },
+    "insertWireIntoEthanol": {
+      "actionType": "experiment_action",
+      "label": "insertWireIntoEthanol",
+      "argsSchema": {}
+    },
+    "drawSample": {
+      "actionType": "experiment_action",
+      "label": "drawSample",
+      "argsSchema": {}
+    },
+    "addSampleToCuoh2": {
+      "actionType": "experiment_action",
+      "label": "addSampleToCuoh2",
+      "argsSchema": {}
+    },
+    "heatCuoh2Tube": {
+      "actionType": "experiment_action",
+      "label": "heatCuoh2Tube",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "wireTemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "label": "wireTemperatureC",
+      "method": "flame_and_ethanol_heat_transfer"
+    },
+    "cuoFractionPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "cuoFractionPercent",
+      "method": "surface_cuo_capacity_fraction"
+    },
+    "cuoAmountMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "cuoAmountMMol",
+      "method": "wire_surface_oxidation_model"
+    },
+    "oxidationReductionCycles": {
+      "unit": "cycle",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "oxidationReductionCycles",
+      "method": "black_to_red_cycle_counter"
+    },
+    "acetaldehydeMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "acetaldehydeMMol",
+      "method": "cuo_ethanol_stoichiometry"
+    },
+    "ethanolVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "ethanolVolumeML",
+      "method": "initial_volume_reaction_and_evaporation"
+    },
+    "sampleAcetaldehydeMMol": {
+      "unit": "mmol",
+      "nullable": true,
+      "valueType": "number",
+      "label": "sampleAcetaldehydeMMol",
+      "method": "fixed_sample_fraction_of_acetaldehyde",
+      "nullReasonCodes": [
+        "SAMPLE_NOT_DRAWN"
+      ],
+      "description": "模型值不可用时返回 null；原因码 SAMPLE_NOT_DRAWN。"
+    },
+    "releasedCu2oMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "releasedCu2oMMol",
+      "method": "acetaldehyde_cuoh2_redox_product"
+    },
+    "testTubeBTemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "label": "testTubeBTemperatureC",
+      "method": "water_bath_or_direct_heating_model"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "elapsedSeconds",
+      "method": "model_simulation_clock"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "procedureStep",
+      "method": "guided_mode_step_index"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "copper_wire_ethanol_oxidation_acetaldehyde_cuoh2_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+  },
+  "modelBoundary": {
+    "summary": "铜丝灼烧生成 CuO、乙醇中还原为 Cu 并生成乙醛、取样与新制 Cu(OH)₂ 加热生成 Cu₂O 的模型。",
+    "assumptions": [
+      "铜丝表面容量由匝数决定，氧化/还原速率由温度与位置控制；取样按固定体积比例。",
+      "Cu₂O 生成受乙醛量、Cu(OH)₂ 可用量和温度限制，久置 Cu(OH)₂ 已分解。"
+    ],
+    "notSupported": [
+      "任意醇、真实铜催化剂形貌或副产物；真实气味、颜色识别、银镜反应和任意有机合成路线。",
+      "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+    ]
+  }
+}

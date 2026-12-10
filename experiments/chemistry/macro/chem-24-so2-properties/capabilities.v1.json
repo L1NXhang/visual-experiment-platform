@@ -1,0 +1,253 @@
+{
+  "experimentId": "chemistry.macro.24-so2-properties",
+  "title": "SO₂ 的性质",
+  "basicParameterFields": [
+    "flow",
+    "heat",
+    "fuchsinConcentration",
+    "tail",
+    "limewater"
+  ],
+  "preferredMeasurements": [
+    "so2PassedML",
+    "fuchsinRemainingPercent",
+    "fuchsinRecoveredPercent",
+    "permanganateRemainingPercent",
+    "limeTurbidityPercent",
+    "litmusRedLevel"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "flow": {
+      "type": "number",
+      "unit": "mL/s",
+      "min": 0.4,
+      "max": 2.4,
+      "step": 0.1,
+      "default": 1,
+      "label": "SO₂ 通入速率",
+      "description": "储气瓶里的 SO₂ 靠压强差流出。通得越快，各溶液反应越快；但来不及被吸收的 SO₂ 也越多，尾气端气泡明显变多，吸收液消耗加快。"
+    },
+    "heat": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.3,
+      "max": 1.6,
+      "step": 0.05,
+      "default": 1,
+      "label": "酒精灯火力",
+      "description": "火力决定品红溶液的升温速度。火力低于 0.45× 时溶液到不了 70 ℃，无色加成物不分解，等多久都看不到红色恢复；火力高于 1.4× 时溶液暴沸，SO₂ 剧烈逸出。"
+    },
+    "fuchsinConcentration": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.4,
+      "max": 1.6,
+      "step": 0.05,
+      "default": 1,
+      "label": "品红溶液浓度",
+      "description": "品红越浓，颜色越深，需要的 SO₂ 也越多；太稀时颜色很浅，褪色和恢复都不明显。通气开始后浓度就锁定了。"
+    },
+    "tail": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "naoh",
+        "none"
+      ],
+      "default": "naoh",
+      "label": "尾气吸收",
+      "enumLabels": {
+        "naoh": "NaOH 溶液",
+        "none": "不吸收"
+      },
+      "description": "SO₂ 有毒、有刺激性气味，必须在通风橱里做。多余的尾气要用 NaOH 溶液吸收：SO₂ + 2NaOH → Na₂SO₃ + H₂O。去掉吸收装置，SO₂ 会直接排到空气中。"
+    },
+    "limewater": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "fresh",
+        "old"
+      ],
+      "default": "fresh",
+      "label": "澄清石灰水",
+      "enumLabels": {
+        "fresh": "新制澄清",
+        "old": "久置变质"
+      },
+      "description": "久置的石灰水吸收了空气中的 CO₂ 生成 CaCO₃ 悬浊液，本身就是浑浊的，而且 Ca(OH)₂ 已经很少：通 SO₂ 看不到「先变浑浊」的现象，不能用来检验 SO₂。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 1 秒固定仿真",
+      "argsSchema": {}
+    },
+    "openClip": {
+      "actionType": "experiment_action",
+      "label": "openClip",
+      "argsSchema": {}
+    },
+    "lightLamp": {
+      "actionType": "experiment_action",
+      "label": "lightLamp",
+      "argsSchema": {}
+    },
+    "capLamp": {
+      "actionType": "experiment_action",
+      "label": "capLamp",
+      "argsSchema": {}
+    },
+    "heatFuchsinToRecover": {
+      "actionType": "experiment_action",
+      "label": "heatFuchsinToRecover",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "so2FlowMLPerSecond": {
+      "unit": "mL/s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "so2FlowMLPerSecond",
+      "method": "so2_gas_flow_model"
+    },
+    "so2PassedML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "so2PassedML",
+      "method": "integrated_so2_flow"
+    },
+    "gasReserveML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "gasReserveML",
+      "method": "250_mL_so2_reserve"
+    },
+    "fuchsinRemainingPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "fuchsinRemainingPercent",
+      "method": "so2_colorless_addition_compound_model"
+    },
+    "fuchsinRecoveredPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "fuchsinRecoveredPercent",
+      "method": "heat_induced_color_recovery"
+    },
+    "permanganateRemainingPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "permanganateRemainingPercent",
+      "method": "so2_permanganate_redox_model"
+    },
+    "limeTurbidityPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "limeTurbidityPercent",
+      "method": "caso3_precipitation_and_bisulfite_dissolution"
+    },
+    "limePeakTurbidityPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "limePeakTurbidityPercent",
+      "method": "maximum_observed_lime_turbidity"
+    },
+    "litmusRedLevel": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "litmusRedLevel",
+      "method": "so2_acid_response_without_bleaching"
+    },
+    "solutionTemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "label": "solutionTemperatureC",
+      "method": "fuchsin_heating_model"
+    },
+    "naohTailAbsorptionRemaining": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "naohTailAbsorptionRemaining",
+      "method": "tail_gas_absorption_capacity"
+    },
+    "escapedSo2ML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "escapedSo2ML",
+      "method": "tail_gas_escape_model"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "elapsedSeconds",
+      "method": "model_simulation_clock"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "procedureStep",
+      "method": "guided_mode_step_index"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "so2_bleaching_redox_limewater_acid_heat_recovery_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+  },
+  "modelBoundary": {
+    "summary": "SO₂ 通入品红、KMnO₄、石灰水、石蕊和 NaOH 尾气的连续固定模型，以及加热恢复颜色。",
+    "assumptions": [
+      "气源固定 250 mL；品红、KMnO₄ 和石灰水按页面固定容量与速率消耗。",
+      "石灰水包含 CaSO₃ 沉淀和过量 SO₂ 生成可溶性 Ca(HSO₃)₂ 的近似。"
+    ],
+    "notSupported": [
+      "任意 SO₂ 制备、真实浓度或通风条件；任意漂白剂、酸碱滴定与真实环境安全判定。",
+      "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+    ]
+  }
+}

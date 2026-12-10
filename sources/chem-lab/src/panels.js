@@ -619,9 +619,10 @@ function applyRequiredCond() {
   const r = current;
   const [lo, hi] = r.cond.temp;
   const s = $('#c-temp');
-  const min = +s.min, max = +s.max;
-  // 取区间中点；若中点超出滑块范围，夹回来
-  cond.temp = Math.max(min, Math.min(max, Math.round((lo + Math.min(hi, max)) / 2 / 5) * 5));
+  const min = +s.min, max = +s.max, step = +s.step || 5;
+  // 取区间中点并对齐当前滑块步长；大跨度路线的步长可能是 10。
+  const midpoint = (lo + Math.min(hi, max)) / 2;
+  cond.temp = Math.max(min, Math.min(max, min + Math.round((midpoint - min) / step) * step));
   s.value = cond.temp;
   $('#c-tempv').textContent = cond.temp + ' ℃';
   rv.setTemp(cond.temp);
@@ -640,6 +641,143 @@ function openReaction(r, { push = true } = {}) {
   if (push) window.__gotoTab?.('react'); else window.__switchTab?.('react');
   selectReaction(r);
 }
+
+/* ------------------------------------------------ 正式 API 门面（手动 UI 共用） */
+function ensureReact() {
+  if (!reactReady) initReact();
+  window.__switchTab?.('react');
+  return { rv, current, cond, condOk };
+}
+
+function reactionState() {
+  if (!current || !rv) return null;
+  return {
+    reactionId: current.id,
+    progress: rv.t,
+    playing: rv.playing,
+    stage: rv.stage,
+    temperatureC: cond.temp,
+    catalyst: !!cond.cat,
+    reactantStates: { ...cond.states },
+    conditionSatisfied: !!condOk,
+    mode: rv.mode,
+    speed: rv.speed,
+    autoRotate: !!rv.autoRotate,
+  };
+}
+
+/** 程序化设置条件；调用方负责严格校验。这里只同步原有控件与判定。 */
+function setReactionConditions(next = {}) {
+  ensureReact();
+  if (!current) throw new Error('尚未选择反应');
+  if (next.temperatureC !== undefined) {
+    cond.temp = next.temperatureC;
+    const slider = $('#c-temp');
+    if (slider) slider.value = String(next.temperatureC);
+    const value = $('#c-tempv');
+    if (value) value.textContent = `${cond.temp} ℃`;
+    rv.setTemp(cond.temp);
+  }
+  if (next.catalyst !== undefined) {
+    cond.cat = !!next.catalyst;
+    const select = $('#c-cat');
+    if (select) select.value = cond.cat ? 'yes' : '';
+  }
+  if (next.reactantStates !== undefined) {
+    cond.states = {};
+    for (const id of current.react) {
+      cond.states[id] = next.reactantStates[id]
+        || (SUBSTANCES[id] && SUBSTANCES[id].state) || 'solid';
+    }
+    renderStatePickers();
+  }
+  checkCond();
+  return reactionState();
+}
+
+function selectReactionById(id) {
+  const reaction = REACTIONS.find((item) => item.id === id);
+  if (!reaction) {
+    const error = new Error(`未收录反应：${id}`);
+    error.code = 'UNSUPPORTED_REACTION_ROUTE';
+    throw error;
+  }
+  ensureReact();
+  if (current?.id !== id) selectReaction(reaction);
+  return reactionState();
+}
+
+function reactionControl(command) {
+  ensureReact();
+  if (!current) throw new Error('尚未选择反应');
+  if (command === 'reset') {
+    rv.reset();
+    $('#r-hint').textContent = '已重置';
+  } else if (command === 'pause') {
+    rv.pause();
+  } else if (command === 'play') {
+    if (!condOk) {
+      const error = new Error('当前温度、催化剂或物态不满足该路线条件');
+      error.code = 'REACTION_CONDITIONS_NOT_SATISFIED';
+      error.details = reactionState();
+      throw error;
+    }
+    if (!rv.atomObjs || rv.stage === 'unsupported') {
+      const error = new Error('该路线缺少可渲染结构');
+      error.code = 'UNSUPPORTED_REACTION_ROUTE';
+      throw error;
+    }
+    if (rv.t >= 1) rv.reset();
+    rv.play();
+  } else if (command === 'step') {
+    if (!condOk) {
+      const error = new Error('条件不足，不能推进反应');
+      error.code = 'REACTION_CONDITIONS_NOT_SATISFIED';
+      throw error;
+    }
+    const thresholds = [0.02, 0.3, 0.55, 0.85, 1];
+    const next = thresholds.find((value) => value > rv.t + 1e-4) ?? 0;
+    rv.pause();
+    rv.t = next;
+    rv.stage = rv.stageOf(next);
+    rv._apply(next);
+    onReactFrame();
+  } else if (command === 'required') {
+    applyRequiredCond();
+  } else if (command === 'mode') {
+    // mode 的合法性由能力 schema 校验；保留与手动按钮一致的提示。
+    const mode = arguments[1];
+    rv.setMode(mode);
+    document.querySelectorAll('#r-mode button').forEach((button) => {
+      button.classList.toggle('on', button.dataset.mode === mode);
+    });
+  } else if (command === 'speed') {
+    rv.setSpeed(arguments[1]);
+    const input = $('#r-speed');
+    if (input) input.value = String(arguments[1]);
+  } else if (command === 'autoRotate') {
+    rv.setAutoRotate(!!arguments[1]);
+    const input = $('#r-rot');
+    if (input) input.checked = !!arguments[1];
+  }
+  return reactionState();
+}
+
+window.__moleculeReaction = {
+  getState: reactionState,
+  select: selectReactionById,
+  setConditions: setReactionConditions,
+  control: reactionControl,
+  catalog: () => REACTIONS.map((route) => ({
+    id: route.id,
+    plain: route.plain,
+    reactants: [...route.react],
+    products: [...route.prod],
+    condition: route.cond,
+    requiredStates: route.state || {},
+    micro: [...(route.micro || [])],
+  })),
+};
 
 /* ------------------------------------------------------------ 每帧 */
 const STAGE_TXT = {

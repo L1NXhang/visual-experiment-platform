@@ -1,0 +1,280 @@
+{
+  "experimentId": "physics.circuit-lab",
+  "title": "电路实验室 · 版本化网表与元件控制",
+  "basicParameterFields": ["document"],
+  "preferredMeasurements": [
+    "ammeterReading",
+    "voltmeterReading",
+    "probeCurrent",
+    "probeVoltage",
+    "equivalentResistance",
+    "sourceVoltage",
+    "sourceCurrent",
+    "faultCount",
+    "shortCircuit"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "run_experiment",
+    "configure_and_run",
+    "apply_document",
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "document": {
+      "type": "object",
+      "unit": "dimensionless",
+      "requiredKeys": ["schemaVersion", "nodes", "components", "edges", "reference"],
+      "additionalProperties": false,
+      "allowedKeys": [
+        "schemaVersion",
+        "name",
+        "nodes",
+        "components",
+        "edges",
+        "reference",
+        "probeComponent",
+        "allowShortCircuit"
+      ],
+      "maxProperties": 8,
+      "maxJsonLength": 48000,
+      "label": "版本化电路网表",
+      "description": "schemaVersion=1。nodes 为 {id}；components 为 {id,type,nodes,params,state}，nodes 按元件端子顺序引用节点；edges 为 {id,from,to} 理想导线；reference 为 0 V 节点。v1 最多 24 节点、24 元件、48 条导线、每元件 12 个参数/状态字段，至多一个直流电源。详细字段范围由 circuit-core.mjs 校验。",
+      "properties": {
+        "schemaVersion": {"type": "integer", "enum": [1], "unit": "dimensionless"},
+        "name": {"type": "string", "unit": "dimensionless", "maxLength": 80},
+        "nodes": {
+          "type": "array",
+          "unit": "dimensionless",
+          "minItems": 2,
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "requiredKeys": ["id"],
+            "allowedKeys": ["id"],
+            "additionalProperties": false,
+            "properties": {"id": {"type": "string", "unit": "dimensionless"}}
+          }
+        },
+        "components": {
+          "type": "array",
+          "unit": "dimensionless",
+          "minItems": 1,
+          "maxItems": 24,
+          "items": {
+            "type": "object",
+            "requiredKeys": ["id", "type", "nodes"],
+            "allowedKeys": ["id", "type", "nodes", "params", "state"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string", "unit": "dimensionless"},
+              "type": {
+                "type": "string",
+                "unit": "dimensionless",
+                "enum": [
+                  "battery",
+                  "powerSupply",
+                  "bulb",
+                  "switch",
+                  "ammeter",
+                  "voltmeter",
+                  "galvanometer",
+                  "rheostat",
+                  "resistor",
+                  "resistorBox",
+                  "fuse",
+                  "capacitor",
+                  "diode",
+                  "led",
+                  "motor",
+                  "thermistor",
+                  "photoresistor",
+                  "gate"
+                ]
+              },
+              "nodes": {"type": "array", "unit": "dimensionless", "minItems": 2, "maxItems": 4},
+              "params": {"type": "object", "unit": "dimensionless", "maxProperties": 12, "additionalProperties": true},
+              "state": {"type": "object", "unit": "dimensionless", "maxProperties": 12, "additionalProperties": true}
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "unit": "dimensionless",
+          "minItems": 0,
+          "maxItems": 48,
+          "items": {
+            "type": "object",
+            "requiredKeys": ["id", "from", "to"],
+            "allowedKeys": ["id", "from", "to"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"type": "string", "unit": "dimensionless"},
+              "from": {"type": "string", "unit": "dimensionless"},
+              "to": {"type": "string", "unit": "dimensionless"}
+            }
+          }
+        },
+        "reference": {"type": "string", "unit": "dimensionless"},
+        "probeComponent": {"type": "string", "unit": "dimensionless"},
+        "allowShortCircuit": {"type": "boolean", "unit": "dimensionless", "default": false}
+      }
+    }
+  },
+  "semanticActions": {
+    "apply_document": {
+      "actionType": "apply_document",
+      "label": "校验并加载完整电路网表",
+      "argsSchema": {
+        "type": "object",
+        "requiredKeys": ["document"],
+        "allowedKeys": ["document"],
+        "additionalProperties": false,
+        "properties": {"document": {"type": "object", "unit": "dimensionless"}}
+      }
+    },
+    "update_component": {
+      "actionType": "experiment_action",
+      "label": "修改一个元件的参数或受控状态",
+      "argsSchema": {
+        "type": "object",
+        "requiredKeys": ["id"],
+        "allowedKeys": ["id", "params", "state"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "unit": "dimensionless"},
+          "params": {"type": "object", "unit": "ohm_or_V_or_A_or_F_or_W", "maxProperties": 12},
+          "state": {"type": "object", "unit": "mixed_declared_state_units", "maxProperties": 12}
+        }
+      }
+    },
+    "set_switch": {
+      "actionType": "experiment_action",
+      "label": "按 ID 闭合或断开开关",
+      "argsSchema": {
+        "type": "object",
+        "requiredKeys": ["id", "closed"],
+        "allowedKeys": ["id", "closed"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"type": "string", "unit": "dimensionless"},
+          "closed": {"type": "boolean", "unit": "dimensionless"}
+        }
+      }
+    },
+    "load_sample": {
+      "actionType": "experiment_action",
+      "label": "加载串联、并联或受保护短路样例",
+      "argsSchema": {
+        "type": "object",
+        "requiredKeys": ["kind"],
+        "allowedKeys": ["kind", "r1", "r2", "emf", "closed"],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {"type": "string", "unit": "dimensionless", "enum": ["series", "parallel", "short"]},
+          "r1": {"type": "number", "unit": "ohm", "min": 1, "max": 1000},
+          "r2": {"type": "number", "unit": "ohm", "min": 1, "max": 1000},
+          "emf": {"type": "number", "unit": "V", "min": 1.5, "max": 12},
+          "closed": {"type": "boolean", "unit": "dimensionless"}
+        }
+      }
+    },
+    "reset": {
+      "actionType": "reset",
+      "label": "复位保护、损坏、热和瞬态状态",
+      "argsSchema": {"type": "object", "allowedKeys": [], "additionalProperties": false, "properties": {}}
+    },
+    "reset_document": {
+      "actionType": "experiment_action",
+      "label": "恢复网表声明的初始开关、量程和器件参数",
+      "argsSchema": {"type": "object", "allowedKeys": [], "additionalProperties": false, "properties": {}}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "推进现有模型一个直流/瞬态步长",
+      "argsSchema": {
+        "type": "object",
+        "allowedKeys": ["seconds"],
+        "additionalProperties": false,
+        "properties": {"seconds": {"type": "number", "unit": "s", "min": 0.001, "max": 0.25, "default": 0.05}}
+      }
+    },
+    "clear_records": {
+      "actionType": "experiment_action",
+      "label": "清空页面实验记录",
+      "argsSchema": {"type": "object", "allowedKeys": [], "additionalProperties": false, "properties": {}}
+    }
+  },
+  "measurements": {
+    "sourceVoltage": {"unit": "V", "nullable": true, "valueType": "number", "nullReasonCodes": ["SOLVER_FAILED"], "description": "电源端子电压，符号按端子 0 减端子 1。"},
+    "sourceCurrent": {"unit": "A", "nullable": true, "valueType": "number", "nullReasonCodes": ["SOLVER_FAILED"], "description": "电源输出电流绝对值。"},
+    "equivalentResistance": {"unit": "ohm", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_SOURCE", "SOLVER_FAILED", "OPEN_CIRCUIT", "SHORT_CIRCUIT"], "description": "电源端电压/输出电流的等效负载诊断值；开路和理想短路不伪造有限电阻。"},
+    "probeCurrent": {"unit": "A", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_PROBE_COMPONENT", "SOLVER_FAILED", "PROBE_OPEN_OR_ZERO_CURRENT"]},
+    "probeVoltage": {"unit": "V", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_PROBE_COMPONENT", "SOLVER_FAILED", "PROBE_OPEN_OR_ZERO_CURRENT"]},
+    "probeResistance": {"unit": "ohm", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_PROBE_COMPONENT", "SOLVER_FAILED", "PROBE_OPEN_OR_ZERO_CURRENT"]},
+    "seriesLoadResistance": {"unit": "ohm", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_ACTIVE_LOAD", "SOLVER_FAILED"], "description": "当前有源负载 |U/I| 的代数和诊断；不用于自动识别任意拓扑。"},
+    "parallelLoadResistance": {"unit": "ohm", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_ACTIVE_LOAD", "SOLVER_FAILED"], "description": "当前有源负载电导和的倒数诊断；不用于自动识别任意拓扑。"},
+    "faultCount": {"unit": "count", "nullable": false, "valueType": "integer"},
+    "shortCircuit": {"unit": "boolean", "nullable": false, "valueType": "integer"},
+    "openSwitchCount": {"unit": "count", "nullable": false, "valueType": "integer"},
+    "solverOk": {"unit": "boolean", "nullable": false, "valueType": "integer"},
+    "simulationTime": {"unit": "s", "nullable": false, "valueType": "number"},
+    "ammeterReading": {"unit": "A", "nullable": true, "valueType": "number", "nullReasonCodes": ["METER_NOT_PRESENT", "METER_DAMAGED", "SOLVER_FAILED"], "description": "文档中第一只电流表；其他电表在 run.result.devices 中按 ID 返回。"},
+    "ammeterRange": {"unit": "A", "nullable": true, "valueType": "number", "nullReasonCodes": ["METER_NOT_PRESENT"]},
+    "ammeterOverrange": {"unit": "boolean", "nullable": true, "valueType": "integer", "nullReasonCodes": ["METER_NOT_PRESENT"]},
+    "voltmeterReading": {"unit": "V", "nullable": true, "valueType": "number", "nullReasonCodes": ["METER_NOT_PRESENT", "METER_DAMAGED", "SOLVER_FAILED"], "description": "文档中第一只电压表；其他电表在 run.result.devices 中按 ID 返回。"},
+    "voltmeterRange": {"unit": "V", "nullable": true, "valueType": "number", "nullReasonCodes": ["METER_NOT_PRESENT"]},
+    "voltmeterOverrange": {"unit": "boolean", "nullable": true, "valueType": "integer", "nullReasonCodes": ["METER_NOT_PRESENT"]},
+    "galvanometerReading": {"unit": "A", "nullable": true, "valueType": "number", "nullReasonCodes": ["METER_NOT_PRESENT", "METER_DAMAGED", "SOLVER_FAILED"]},
+    "galvanometerRange": {"unit": "A", "nullable": true, "valueType": "number", "nullReasonCodes": ["METER_NOT_PRESENT"]},
+    "galvanometerOverrange": {"unit": "boolean", "nullable": true, "valueType": "integer", "nullReasonCodes": ["METER_NOT_PRESENT"]},
+    "componentCount": {"unit": "count", "nullable": false, "valueType": "integer"},
+    "nodeCount": {"unit": "count", "nullable": false, "valueType": "integer"},
+    "edgeCount": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "componentUnits": {
+    "battery": {"params": {"emf": "V", "r": "ohm"}, "state": {"dead": "boolean"}},
+    "powerSupply": {"params": {"r": "ohm", "maxI": "A"}, "state": {"emf": "V", "tripped": "boolean"}},
+    "bulb": {"params": {"ratedU": "V", "ratedP": "W", "ratio": "ratio"}, "state": {"damaged": "boolean"}},
+    "switch": {"params": {}, "state": {"closed": "boolean"}},
+    "ammeter": {"params": {"r06": "ohm", "r3": "ohm"}, "state": {"range": "A", "damaged": "boolean"}},
+    "voltmeter": {"params": {"rPerV": "ohm/V"}, "state": {"range": "V", "damaged": "boolean"}},
+    "galvanometer": {"params": {"Ig": "A", "Rg": "ohm"}, "state": {"damaged": "boolean"}},
+    "rheostat": {"params": {"maxR": "ohm"}, "state": {"pos": "fraction"}},
+    "resistor": {"params": {"R": "ohm"}, "state": {}},
+    "resistorBox": {"params": {"maxR": "ohm"}, "state": {"R": "ohm"}},
+    "fuse": {"params": {"maxI": "A", "r": "ohm"}, "state": {"blown": "boolean"}},
+    "capacitor": {"params": {"C": "F"}, "state": {"v": "V"}},
+    "diode": {"params": {"Vf": "V", "rOn": "ohm"}, "state": {}},
+    "led": {"params": {"Vf": "V", "rOn": "ohm", "maxI": "A", "color": "enum"}, "state": {"damaged": "boolean"}},
+    "motor": {"params": {"rCoil": "ohm", "k": "V/(rad/s)", "load": "N*m"}, "state": {}},
+    "thermistor": {"params": {"R25": "ohm", "B": "K"}, "state": {"temp": "degree_C"}},
+    "photoresistor": {"params": {"Rdark": "ohm", "Rlight": "ohm"}, "state": {"lux": "lx"}},
+    "gate": {"params": {"kind": "enum", "vcc": "V"}, "state": {}}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "circuit_lab_modal_analysis_and_component_models", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "现有电路实验室直流 MNA 与器件模型", "authority": "client_report", "observationUsesAnimationClock": false},
+  "modelBoundary": {
+    "summary": "只支持一个直流电源的显式两端/四端元件网络；节点是接线端点的等价锚点，edges 表示理想导线。加载前执行结构、范围、电表角色、短路风险和独立数值预检，通过现有 useLab 命令加载。",
+    "assumptions": [
+      "直流工作点采用改进节点分析；导线 1mΩ、闭合开关 0.1mΩ、电流表按量程使用小内阻，电压表约 1kΩ/V。",
+      "电阻、电阻箱、热敏/光敏电阻、灯泡热态、二极管、LED、电机、电容稳态和逻辑门沿用页面现有模型。",
+      "reference 是声明的 0V 参考节点；电源负端不自动等同于参考地，节点电压会整体平移到该参考。",
+      "等价电阻是电源端口 |U/I|，不是拆除电源后的无源二端网络扫描；开路、短路和零电流不返回 Infinity。",
+      "seriesLoadResistance 与 parallelLoadResistance 只是对当前有源负载的诊断汇总，不声称自动完成任意串并联拓扑识别。",
+      "preview/run 不推进动画时钟；step 才调用现有 tick。reset 只复位保护/瞬态，reset_document 恢复网表初始状态。"
+    ],
+    "notSupported": [
+      "任意多电源交流网络、三相电、变压器、真实电磁波/分布参数、电弧和电化学详细模型。",
+      "未列出的元件类型、任意 JS/表达式/URL/选择器、坐标拖拽作为 Agent 接口、隐藏字段和未声明嵌套键。",
+      "未连接子电路、重复 ID、悬空节点/端子、重复导线、同一元件端子自环、无参考地、多电源和数值奇异网络。",
+      "默认拒绝无保护的电源低阻短路；只有显式 allowShortCircuit=true 才允许故障仿真，保险丝/电源保护仍按原模型动作。",
+      "任意桥式网络的自动化简、真实仪表误差/校准、真实导线电阻与安全认证；超量程和故障标志不等于真实实验安全结论。"
+    ]
+  }
+}

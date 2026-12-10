@@ -5,6 +5,7 @@ import { orbitalLabel, zeffFromConfig } from './orbital.js';
 import { initDrawers } from './drawer.js';
 import './panels.js';
 import './explore.js';
+import { installMoleculeLabApi } from './lab/moleculeAdapter.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -209,3 +210,10 @@ requestAnimationFrame(loop);
 
 window.__state = state;
 window.__atomView = atomView;
+window.__refreshAtomUI = refreshAtomUI;
+window.__refreshAtomNote = updateOrbitalNote;
+window.__syncAtomControls = syncAtomControls;
+// 正式桥接在所有模块与全局视图就绪后挂载；失败不得阻断手动实验。
+installMoleculeLabApi().catch((error) => {
+  console.error('[molecule-lab] Agent adapter unavailable:', error);
+});

@@ -1,0 +1,296 @@
+{
+  "experimentId": "chemistry.macro.16-ion-tests",
+  "title": "常见阴离子的检验",
+  "basicParameterFields": [
+    "sample",
+    "acid",
+    "reagentOrder",
+    "reagentConcentration",
+    "acidConcentration"
+  ],
+  "preferredMeasurements": [
+    "tube2SolidMmol",
+    "tube1SolidMmol",
+    "tube3BubbleIndex",
+    "tube4Turbidity",
+    "gasFlowMmolPerSecond"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "sample": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "sulfate",
+        "sulfateCarbonate",
+        "sulfite",
+        "silver"
+      ],
+      "default": "sulfate",
+      "label": "②号待测液",
+      "enumLabels": {
+        "sulfate": "Na2SO4",
+        "sulfateCarbonate": "Na2SO4+Na2CO3",
+        "sulfite": "Na2SO3",
+        "silver": "AgNO3（含 Ag+ 干扰）"
+      },
+      "description": "加试剂后锁定。"
+    },
+    "acid": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "hcl",
+        "hno3",
+        "h2so4"
+      ],
+      "default": "hcl",
+      "label": "②号酸化用酸",
+      "enumLabels": {
+        "hcl": "稀盐酸",
+        "hno3": "稀硝酸",
+        "h2so4": "稀硫酸"
+      },
+      "description": "硝酸可氧化亚硫酸根，硫酸引入硫酸根；加试剂后锁定。"
+    },
+    "reagentOrder": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "acidFirst",
+        "bacl2First"
+      ],
+      "default": "acidFirst",
+      "label": "②号加料顺序",
+      "enumLabels": {
+        "acidFirst": "先加酸",
+        "bacl2First": "先加 BaCl2"
+      },
+      "description": "用于观察干扰沉淀；加试剂后锁定。"
+    },
+    "reagentConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.5,
+      "label": "待测液/AgNO3/BaCl2 浓度",
+      "description": "加试剂后锁定。"
+    },
+    "acidConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.05,
+      "max": 2,
+      "step": 0.05,
+      "default": 1,
+      "label": "稀酸 H+ 浓度",
+      "description": "加试剂后锁定。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 2 秒仿真",
+      "argsSchema": {}
+    },
+    "addSilverNitrateToChlorideTube": {
+      "actionType": "experiment_action",
+      "label": "①号管加 AgNO3",
+      "argsSchema": {}
+    },
+    "addNitricAcidToChlorideTube": {
+      "actionType": "experiment_action",
+      "label": "①号管加稀硝酸",
+      "argsSchema": {}
+    },
+    "addHydrochloricAcidToChlorideTube": {
+      "actionType": "experiment_action",
+      "label": "①号管加稀盐酸（错误对照）",
+      "argsSchema": {}
+    },
+    "addSulfuricAcidToChlorideTube": {
+      "actionType": "experiment_action",
+      "label": "①号管加稀硫酸（错误对照）",
+      "argsSchema": {}
+    },
+    "addBariumChlorideToSulfateTube": {
+      "actionType": "experiment_action",
+      "label": "②号管加 BaCl2",
+      "argsSchema": {}
+    },
+    "addConfiguredAcidToSulfateTube": {
+      "actionType": "experiment_action",
+      "label": "②号管加所选稀酸",
+      "argsSchema": {}
+    },
+    "addHydrochloricAcidToCarbonateTube": {
+      "actionType": "experiment_action",
+      "label": "③号管加稀盐酸",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "incomingGasMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "进入④号石灰水的气体余量"
+    },
+    "gasFlowMmolPerSecond": {
+      "unit": "mmol/s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "进入石灰水的气流速率"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    },
+    "tube1VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "1号管液体体积"
+    },
+    "tube1SolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "1号管沉淀总量"
+    },
+    "tube1Turbidity": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "1号管悬浮浑浊指标"
+    },
+    "tube1BubbleIndex": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "1号管气泡强度"
+    },
+    "tube2VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "2号管液体体积"
+    },
+    "tube2SolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "2号管沉淀总量"
+    },
+    "tube2Turbidity": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "2号管悬浮浑浊指标"
+    },
+    "tube2BubbleIndex": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "2号管气泡强度"
+    },
+    "tube3VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "3号管液体体积"
+    },
+    "tube3SolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "3号管沉淀总量"
+    },
+    "tube3Turbidity": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "3号管悬浮浑浊指标"
+    },
+    "tube3BubbleIndex": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "3号管气泡强度"
+    },
+    "tube4VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "4号管液体体积"
+    },
+    "tube4SolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "4号管沉淀总量"
+    },
+    "tube4Turbidity": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "4号管悬浮浑浊指标"
+    },
+    "tube4BubbleIndex": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "4号管气泡强度"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "chloride_sulfate_carbonate_ion_equilibrium_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "固定四管的 Cl-、SO4²-、CO3²- 检验及 Ag+/CO3²-/SO3²- 干扰、酸种类与加料顺序模型。",
+    "assumptions": [
+      "初始样品体积 5 mL、石灰水 8 mL，每次试剂 1.5 mL，每种试剂每管最多 5 次。",
+      "离子反应通过沉淀、酸碱、氧化和溶解平衡迭代计算；CO2 可从③号管进入④号石灰水。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "任意未知液定性分析、其他离子（如 Fe3+、NH4+）、真实活度/Ksp 全量数据库或仪器分析",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}

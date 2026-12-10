@@ -5,6 +5,9 @@
 
 import { MODELS } from '../models/index.js';
 import { setupCanvas, paintSpace } from '../models/kit.js';
+import {
+  initialModelState, applyModelParams, resetModelState, readModelParams,
+} from '../lab/state.js';
 
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
@@ -13,6 +16,8 @@ export function createModelShell({ root, onNavigate }) {
   let s = null;
   let raf = 0;
   let t0 = 0;
+  let lastFrame = 0;
+  let animTime = 0;
   let lastRead = 0;
   let bg = null, bgW = 0, bgH = 0, bgDpr = 0;
   let answer = null; // 自测题已选的选项下标
@@ -105,13 +110,22 @@ export function createModelShell({ root, onNavigate }) {
     // 构型切换等场景：公式卡 / 题目可能随状态变化，强制重渲染
     update() { renderFormula(); renderQuiz(); readSig = ''; lastRead = 0; },
     redraw() { readSig = ''; lastRead = 0; },
-    reset() { s = initState(cur); if (cur.init) cur.init(s, api); renderControls(); api.update(); },
+    reset() {
+      s = resetModelState(cur, s, api);
+      animTime = 0;
+      lastFrame = performance.now();
+      syncAllControls();
+      renderButtons();
+      api.update();
+    },
   };
 
   function initState(model) {
-    const st = {};
-    for (const c of model.controls || []) st[c.id] = c.value;
-    return st;
+    return initialModelState(model);
+  }
+
+  function syncAllControls() {
+    for (const c of cur.controls || []) syncControl(c.id);
   }
 
   function fmtVal(c, v) {
@@ -139,6 +153,7 @@ export function createModelShell({ root, onNavigate }) {
     if (cur === model) return true;
     cur = model;
     s = initState(model);
+    // Keep the controller's API getter pointed at the newly selected state.
     answer = null;
     readSig = '';
     if (model.init) model.init(s, api);
@@ -158,6 +173,8 @@ export function createModelShell({ root, onNavigate }) {
 
     cancelAnimationFrame(raf);
     t0 = performance.now();
+    lastFrame = t0;
+    animTime = 0;
     lastRead = 0;
     raf = requestAnimationFrame(tick);
     return true;
@@ -309,8 +326,12 @@ export function createModelShell({ root, onNavigate }) {
         bgW = w; bgH = h; bgDpr = dpr;
       }
       ctx.drawImage(bg, 0, 0, w, h);
-      // rAF 的时间戳可能略早于 open() 里取的 performance.now()，这里钳到非负
-      cur.draw(ctx, w, h, s, Math.max(0, (now - t0) / 1000), api);
+      // Model clocks exclude paused intervals. The timestamp is clamped both
+      // ways because rAF can be slightly earlier than performance.now().
+      const frameDt = Math.max(0, Math.min(0.1, (now - lastFrame) / 1000));
+      lastFrame = now;
+      if (!s._paused && !s.paused) animTime += frameDt;
+      cur.draw(ctx, w, h, s, animTime, api);
       if (now - lastRead > 110) { renderReadouts(true); }
     } catch (err) {
       // 单帧出错不能让整个界面停摆：只报一次，然后继续出帧
@@ -319,5 +340,62 @@ export function createModelShell({ root, onNavigate }) {
     raf = requestAnimationFrame(tick);
   }
 
-  return { open, close, isOpen: () => !!cur, current: () => cur };
+  // Formal same-origin state API used by the versioned lab adapter. It never
+  // accepts selectors, code or arbitrary property paths.
+  function getState() {
+    if (!cur || !s) return null;
+    return {
+      variantId: cur.id,
+      params: readModelParams(cur, s),
+      paused: Boolean(s._paused || s.paused),
+      phase: s._phase ?? s.config ?? null,
+      atApoapsis: Boolean(s._atApo),
+      canBurn1: cur.id === 'M4' && s._phase === 'c1',
+      canBurn2: cur.id === 'M4' && s._phase === 'tr' && Boolean(s._atApo),
+      chaosTimeYears: cur.id === 'M9' && s.config === 'chaos' && s._ch ? s._ch.t : null,
+    };
+  }
+
+  function setParams(params) {
+    if (!cur || !s) throw new Error('MODEL_NOT_READY');
+    applyModelParams(cur, s, params, api);
+    syncAllControls();
+    renderButtons();
+    api.update();
+    return getState();
+  }
+
+  function reset() {
+    if (!cur || !s) throw new Error('MODEL_NOT_READY');
+    api.reset();
+    return getState();
+  }
+
+  function setPaused(paused) {
+    if (!cur || !s) throw new Error('MODEL_NOT_READY');
+    s._paused = paused;
+    if (cur.id === 'M9') s.paused = paused;
+    renderButtons();
+    return getState();
+  }
+
+  function press(id) {
+    if (!cur || !s || typeof cur.onButton !== 'function') throw new Error('ACTION_NOT_ALLOWED');
+    const button = (typeof cur.buttons === 'function' ? cur.buttons(s) : cur.buttons || [])
+      .find((item) => item.id === id);
+    if (!button) throw new Error('ACTION_NOT_ALLOWED');
+    if (button.disabled) throw new Error('ACTION_NOT_AVAILABLE');
+    cur.onButton(id, s, api);
+    syncAllControls();
+    renderButtons();
+    api.update();
+    return getState();
+  }
+
+  return {
+    open, close, isOpen: () => !!cur, current: () => cur,
+    getState, setParams, reset, pause: () => setPaused(true), resume: () => setPaused(false), press,
+    // Read-only input for deterministic snapshots; callers must not mutate it.
+    getPhysicsState: () => s,
+  };
 }

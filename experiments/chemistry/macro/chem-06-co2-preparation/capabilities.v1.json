@@ -1,0 +1,240 @@
+{
+  "experimentId": "chemistry.macro.06-co2-preparation",
+  "title": "二氧化碳的实验室制取",
+  "basicParameterFields": [
+    "acidConcentration",
+    "marbleGrain",
+    "temperatureC"
+  ],
+  "preferredMeasurements": [
+    "collectionFillPercent",
+    "reactionRateMLPerSecond",
+    "reactedCO2Mol",
+    "limewaterTurbidity",
+    "gasColumnHeight"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "acidConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.5,
+      "max": 6,
+      "step": 0.1,
+      "default": 2,
+      "label": "盐酸浓度",
+      "description": "稀盐酸参数；浓盐酸动作另使用页面固定 11 mol/L 模型。"
+    },
+    "marbleGrain": {
+      "type": "number",
+      "unit": "index",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0,
+      "label": "大理石粒径系数",
+      "description": "0 为块状，越大表示颗粒/粉末比表面积越大。"
+    },
+    "temperatureC": {
+      "type": "number",
+      "unit": "degC",
+      "min": 10,
+      "max": 50,
+      "step": 1,
+      "default": 20,
+      "label": "反应温度",
+      "description": "页面固液常温模型的温度修正。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 2 秒仿真",
+      "argsSchema": {}
+    },
+    "stopperFlask": {
+      "actionType": "experiment_action",
+      "label": "塞紧双孔塞",
+      "argsSchema": {}
+    },
+    "unstopperFlask": {
+      "actionType": "experiment_action",
+      "label": "取下双孔塞",
+      "argsSchema": {}
+    },
+    "addWaterForLiquidSeal": {
+      "actionType": "experiment_action",
+      "label": "加水形成长颈漏斗液封",
+      "argsSchema": {}
+    },
+    "putDeliveryTubeInLimewater": {
+      "actionType": "experiment_action",
+      "label": "将导管末端通入澄清石灰水",
+      "argsSchema": {}
+    },
+    "putDeliveryTubeInGasJar": {
+      "actionType": "experiment_action",
+      "label": "将导管移至集气瓶",
+      "argsSchema": {}
+    },
+    "checkAirTightness": {
+      "actionType": "experiment_action",
+      "label": "手握法检查气密性并形成水柱",
+      "argsSchema": {}
+    },
+    "addMarble": {
+      "actionType": "experiment_action",
+      "label": "加入块状大理石",
+      "argsSchema": {}
+    },
+    "addSodiumCarbonate": {
+      "actionType": "experiment_action",
+      "label": "加入碳酸钠粉末",
+      "argsSchema": {}
+    },
+    "addDiluteHydrochloricAcid": {
+      "actionType": "experiment_action",
+      "label": "加入 40 mL 稀盐酸",
+      "argsSchema": {}
+    },
+    "addDiluteSulfuricAcid": {
+      "actionType": "experiment_action",
+      "label": "加入 40 mL 稀硫酸",
+      "argsSchema": {}
+    },
+    "addConcentratedHydrochloricAcid": {
+      "actionType": "experiment_action",
+      "label": "加入 40 mL 浓盐酸（错误对照）",
+      "argsSchema": {}
+    },
+    "lightSplint": {
+      "actionType": "experiment_action",
+      "label": "点燃木条",
+      "argsSchema": {}
+    },
+    "testGasJarFull": {
+      "actionType": "experiment_action",
+      "label": "在瓶口用燃着木条验满",
+      "argsSchema": {}
+    },
+    "coverGasJar": {
+      "actionType": "experiment_action",
+      "label": "盖上毛玻璃片",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "reactionRateMLPerSecond": {
+      "unit": "mL/s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "当前 CO2 生成流量"
+    },
+    "reactedCO2Mol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "累计生成 CO2"
+    },
+    "carbonDioxideEscapedMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "逸出 CO2"
+    },
+    "collectionFillPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "向上排空气收集进度"
+    },
+    "limewaterTurbidity": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "石灰水浑浊度及过量 CO2 变清"
+    },
+    "caso4Coverage": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "硫酸钙覆盖程度"
+    },
+    "funnelBackflowML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "压入长颈漏斗的液体体积"
+    },
+    "hclMistIndex": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "浓盐酸挥发雾指标"
+    },
+    "gasColumnHeight": {
+      "unit": "cm",
+      "nullable": false,
+      "valueType": "number",
+      "label": "气密性检验水柱高度"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "引导步骤索引"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "co2_marble_acid_upward_air_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "大理石/碳酸钠与盐酸或硫酸反应、液封和气密性、向上排空气收集、石灰水检验与瓶口验满。",
+    "assumptions": [
+      "固体和酸采用页面固定份数：大理石 0.080 mol、碳酸钠 0.030 mol、每次酸 40 mL；液封水 80 mL。",
+      "向上排空气置换效率固定 90%，硫酸钙覆盖和浓盐酸挥发采用页面经验系数。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "任意酸浓度单独设置硫酸/浓盐酸路线、启普发生器、排水收集或气体净化干燥",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}

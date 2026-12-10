@@ -27608,11 +27608,12 @@
           rev3d: s.rev3d + 1
         });
       },
-      loadCircuit: (c, layout2d) => {
+      loadCircuit: (c, layout2d, options = {}) => {
         const s = get();
         const circuit = cloneCircuit(c);
+        const preserveSession = options.preserveSession === true;
         const l2 = layout2d ?? autoLayout2D(circuit).layout;
-        const l3 = place3d(circuit, emptyLayout3D(), l2);
+        const l3 = place3d(circuit, preserveSession ? s.layout3d : emptyLayout3D(), l2);
         simulator = new Simulator(circuit);
         const solution = simulator.preview();
         live.solution = solution;
@@ -27622,16 +27623,15 @@
           layout2d: l2,
           layout3d: l3,
           solution,
-          past: pushHistory(s),
-          future: [],
-          selected: null,
+          past: preserveSession ? s.past : pushHistory(s),
+          future: preserveSession ? s.future : [],
+          selected: preserveSession ? s.selected : null,
           pending: null,
           rev3d: s.rev3d + 1,
-          layoutRev: s.layoutRev + 1,
-          taskId: null,
-          autoArranged: false,
-          records: []
+          layoutRev: preserveSession ? s.layoutRev : s.layoutRev + 1,
+          ...(preserveSession ? {} : { taskId: null, autoArranged: false, records: [] })
         });
+        return { ok: true };
       },
       exportCircuit: () => {
         const s = get();
@@ -57737,7 +57737,13 @@ ${input.text ?? ""}`.trim() }
   hydrateFromStorage();
   if (true) {
     window.__lab = useLab;
+    // Formal read-only/preflight access for the adjacent netlist adapter.
+    // Commands still go through useLab; this exposes no eval or DOM selector.
+    window.__vepCircuitModel = Object.freeze({ Simulator, DEVICE_DEFS, buildNets, getSolution: () => live.solution });
   }
+  import("./lab-adapter.mjs").catch((error) => {
+    console.error("VEP circuit adapter failed", error);
+  });
   (0, import_client2.createRoot)(document.getElementById("root")).render(
     /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(import_react18.StrictMode, { children: /* @__PURE__ */ (0, import_jsx_runtime20.jsx)(App, {}) })
   );

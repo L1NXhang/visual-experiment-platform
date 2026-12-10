@@ -8,7 +8,7 @@ import { G, C, GM_SUN, num, sci, dot, label, solid, dashed } from './kit.js';
 const MSUN = GM_SUN / G;
 const RS_SUN = (2 * GM_SUN) / C ** 2; // 太阳的史瓦西半径 ≈ 2953 m
 
-function fate(M) {
+export function fate(M) {
   if (M < 0.5) return { seq: ['分子云', '红矮星', '白矮星'], end: '白矮星', note: '质量很小，寿命极长' };
   if (M < 8) return { seq: ['分子云', '主序星', '红巨星', '白矮星'], end: '白矮星', note: '与太阳同量级' };
   if (M < 20) return { seq: ['分子云', '主序星', '超巨星', '中子星'], end: '中子星', note: '大质量恒星，超新星爆发' };

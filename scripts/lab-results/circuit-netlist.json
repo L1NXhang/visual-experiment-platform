@@ -1,0 +1,493 @@
+{
+  "schemaVersion": 1,
+  "status": "pass",
+  "startedAt": "2026-12-10T09:12:14.959Z",
+  "base": "http://127.0.0.1:4174",
+  "transport": "direct same-origin iframe + LabHost postMessage v1 (registry unchanged)",
+  "results": [
+    {
+      "experimentId": "physics.circuit-lab",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "load_formal_adapter_and_bridge",
+          "status": "pass",
+          "revision": 0,
+          "frameUrl": "http://127.0.0.1:4174/experiments/physics/circuit-lab/index.html?theme=off"
+        },
+        {
+          "check": "series_topology_params_readback",
+          "status": "pass",
+          "components": 6,
+          "revision": 0
+        },
+        {
+          "check": "series_independent_numeric_assertions",
+          "status": "pass",
+          "currentA": 0.19622037592789354,
+          "r1VoltageV": 1.9556835145476166,
+          "r2VoltageV": 3.924407517749069,
+          "equivalentResistanceOhm": 30.077864150128686,
+          "sourceCurrentA": 0.1962203759733412
+        },
+        {
+          "check": "configure_document_nondefault_full_roundtrip",
+          "status": "pass",
+          "revision": 1,
+          "parameter": "document",
+          "changes": {
+            "r1": [
+              10,
+              15
+            ],
+            "r2": [
+              20,
+              25
+            ],
+            "emf": [
+              6,
+              7.5
+            ],
+            "probeComponent": [
+              "r1",
+              "r2"
+            ]
+          },
+          "nodes": 6,
+          "components": 6,
+          "edges": 1,
+          "deepEqualAck": true,
+          "deepEqualModelReadback": true
+        },
+        {
+          "check": "meter_range_control",
+          "status": "pass",
+          "range": 15,
+          "unit": "V"
+        },
+        {
+          "check": "component_parameter_command_readback",
+          "status": "pass",
+          "R": 30
+        },
+        {
+          "check": "step_reset_and_reset_document",
+          "status": "pass",
+          "steppedTime": 0.06389999999999964
+        },
+        {
+          "check": "parallel_topology_and_numeric_assertions",
+          "status": "pass",
+          "branchCurrentsA": [
+            0.13744302428987037,
+            0.27485856547150445
+          ],
+          "voltageV": 2.7488604857974077,
+          "totalCurrentA": 0.4132179676218284,
+          "equivalentResistanceOhm": 6.760090884018356
+        },
+        {
+          "check": "atomic_reject_unknown_type",
+          "status": "pass",
+          "code": "UNKNOWN_COMPONENT_TYPE"
+        },
+        {
+          "check": "atomic_reject_dangling_node",
+          "status": "pass",
+          "code": "DANGLING_NODE_REFERENCE"
+        },
+        {
+          "check": "atomic_reject_duplicate_id",
+          "status": "pass",
+          "code": "DUPLICATE_ID"
+        },
+        {
+          "check": "atomic_reject_oversize",
+          "status": "pass",
+          "code": "TOO_MANY_NODES"
+        },
+        {
+          "check": "atomic_reject_illegal_connection",
+          "status": "pass",
+          "code": "SELF_CONNECTION"
+        },
+        {
+          "check": "atomic_reject_arbitrary_js",
+          "status": "pass",
+          "code": "UNKNOWN_DOCUMENT_KEY"
+        },
+        {
+          "check": "unregistered_action_rejected",
+          "status": "pass",
+          "code": "ACTION_NOT_ALLOWED"
+        },
+        {
+          "check": "open_circuit_nullable_resistance",
+          "status": "pass",
+          "reason": "OPEN_CIRCUIT"
+        },
+        {
+          "check": "short_circuit_denied_atomically",
+          "status": "pass"
+        },
+        {
+          "check": "explicit_short_fault_simulation",
+          "status": "pass",
+          "shortCircuit": 1,
+          "faults": 7
+        },
+        {
+          "check": "clear_records_before_after",
+          "status": "pass",
+          "recordsBefore": 2,
+          "recordsAfter": 0,
+          "readingsBefore": {
+            "sourceVoltage": 2.7933910161783304,
+            "sourceCurrent": 0.41321796764333935,
+            "equivalentResistance": 6.760090884018356,
+            "ammeterReading": 0.4132179676218284,
+            "voltmeterReading": 2.749133539090295,
+            "shortCircuit": 0,
+            "simulationTime": 0
+          },
+          "readingsAfter": {
+            "sourceVoltage": 2.7933910161783304,
+            "sourceCurrent": 0.41321796764333935,
+            "equivalentResistance": 6.760090884018356,
+            "ammeterReading": 0.4132179676218284,
+            "voltmeterReading": 2.749133539090295,
+            "shortCircuit": 0,
+            "simulationTime": 0
+          }
+        },
+        {
+          "check": "load_sample_series_before_after",
+          "status": "pass",
+          "kind": "series",
+          "args": {
+            "kind": "series",
+            "r1": 40,
+            "r2": 60,
+            "emf": 9,
+            "closed": true
+          },
+          "before": {
+            "name": "并联电阻与测量电路",
+            "components": 6,
+            "reference": "n3",
+            "nodeVoltageN0": 2.7933910161783304,
+            "readings": {
+              "sourceVoltage": 2.7933910161783304,
+              "sourceCurrent": 0.41321796764333935,
+              "equivalentResistance": 6.760090884018356,
+              "ammeterReading": 0.4132179676218284,
+              "voltmeterReading": 2.749133539090295,
+              "shortCircuit": 0,
+              "simulationTime": 0
+            },
+            "sourceCurrentA": 0.41321796764333935
+          },
+          "after": {
+            "name": "串联电阻与测量电路",
+            "components": 6,
+            "reference": "n4",
+            "nodeVoltageN0": 8.955038097182175,
+            "simulationTimeS": 0,
+            "sourceCurrentA": 0.08992380563564478,
+            "equivalentResistanceOhm": 99.58473213941136,
+            "shortCircuit": 0,
+            "readings": {
+              "sourceVoltage": 8.955038097182175,
+              "sourceCurrent": 0.08992380563564478,
+              "equivalentResistance": 99.58473213941136,
+              "ammeterReading": 0.08992380556669843,
+              "voltmeterReading": 3.549796712911424,
+              "shortCircuit": 0,
+              "simulationTime": 0
+            }
+          }
+        },
+        {
+          "check": "load_sample_parallel_before_after",
+          "status": "pass",
+          "kind": "parallel",
+          "args": {
+            "kind": "parallel",
+            "r1": 30,
+            "r2": 15,
+            "emf": 6,
+            "closed": true
+          },
+          "before": {
+            "name": "串联电阻与测量电路",
+            "components": 6,
+            "reference": "n4",
+            "nodeVoltageN0": 8.955038097182175,
+            "readings": {
+              "sourceVoltage": 8.955038097182175,
+              "sourceCurrent": 0.08992380563564478,
+              "equivalentResistance": 99.58473213941136,
+              "ammeterReading": 0.08992380556669843,
+              "voltmeterReading": 3.549796712911424,
+              "shortCircuit": 0,
+              "simulationTime": 0
+            },
+            "sourceCurrentA": 0.08992380563564478
+          },
+          "after": {
+            "name": "并联电阻与测量电路",
+            "components": 6,
+            "reference": "n3",
+            "nodeVoltageN0": 5.716311551324061,
+            "simulationTimeS": 0,
+            "sourceCurrentA": 0.5673768973518779,
+            "equivalentResistanceOhm": 10.074981159796673,
+            "shortCircuit": 0,
+            "readings": {
+              "sourceVoltage": 5.716311551324061,
+              "sourceCurrent": 0.5673768973518779,
+              "equivalentResistance": 10.074981159796673,
+              "ammeterReading": 0.567376897307863,
+              "voltmeterReading": 5.655541715261155,
+              "shortCircuit": 0,
+              "simulationTime": 0
+            }
+          }
+        },
+        {
+          "check": "load_sample_short_before_after",
+          "status": "pass",
+          "kind": "short",
+          "args": {
+            "kind": "short",
+            "closed": true
+          },
+          "before": {
+            "name": "并联电阻与测量电路",
+            "components": 6,
+            "reference": "n3",
+            "nodeVoltageN0": 5.716311551324061,
+            "readings": {
+              "sourceVoltage": 5.716311551324061,
+              "sourceCurrent": 0.5673768973518779,
+              "equivalentResistance": 10.074981159796673,
+              "ammeterReading": 0.567376897307863,
+              "voltmeterReading": 5.655541715261155,
+              "shortCircuit": 0,
+              "simulationTime": 0
+            },
+            "sourceCurrentA": 0.5673768973518779
+          },
+          "after": {
+            "name": "允许的电源短路故障（含保险丝）",
+            "components": 3,
+            "reference": "n2",
+            "nodeVoltageN0": 0.30264340945868756,
+            "simulationTimeS": 0,
+            "sourceCurrentA": 5.394713181082625,
+            "equivalentResistanceOhm": 0.056099999999991164,
+            "shortCircuit": 1,
+            "readings": {
+              "sourceVoltage": 0.30264340945868756,
+              "sourceCurrent": 5.394713181082625,
+              "equivalentResistance": 0.056099999999991164,
+              "ammeterReading": null,
+              "voltmeterReading": null,
+              "shortCircuit": 1,
+              "simulationTime": 0
+            }
+          }
+        },
+        {
+          "check": "all_declared_measurements_present",
+          "status": "pass",
+          "count": 25
+        }
+      ],
+      "parameterCount": 1,
+      "parametersVerified": 1,
+      "parameterEvidence": {
+        "document": "configure_document_nondefault_full_roundtrip"
+      },
+      "actionCount": 8,
+      "actionsVerifiedCount": 8,
+      "actionsVerified": [
+        "apply_document",
+        "update_component",
+        "set_switch",
+        "load_sample",
+        "reset",
+        "reset_document",
+        "step",
+        "clear_records"
+      ],
+      "allDeclaredActionsVerified": true,
+      "measurementCount": 25,
+      "measurementsVerified": [
+        "sourceVoltage",
+        "sourceCurrent",
+        "equivalentResistance",
+        "probeCurrent",
+        "probeVoltage",
+        "probeResistance",
+        "seriesLoadResistance",
+        "parallelLoadResistance",
+        "faultCount",
+        "shortCircuit",
+        "openSwitchCount",
+        "solverOk",
+        "simulationTime",
+        "ammeterReading",
+        "ammeterRange",
+        "ammeterOverrange",
+        "voltmeterReading",
+        "voltmeterRange",
+        "voltmeterOverrange",
+        "galvanometerReading",
+        "galvanometerRange",
+        "galvanometerOverrange",
+        "componentCount",
+        "nodeCount",
+        "edgeCount"
+      ],
+      "sampleEvidence": [
+        {
+          "kind": "series",
+          "args": {
+            "kind": "series",
+            "r1": 40,
+            "r2": 60,
+            "emf": 9,
+            "closed": true
+          },
+          "before": {
+            "name": "并联电阻与测量电路",
+            "components": 6,
+            "reference": "n3",
+            "nodeVoltageN0": 2.7933910161783304,
+            "readings": {
+              "sourceVoltage": 2.7933910161783304,
+              "sourceCurrent": 0.41321796764333935,
+              "equivalentResistance": 6.760090884018356,
+              "ammeterReading": 0.4132179676218284,
+              "voltmeterReading": 2.749133539090295,
+              "shortCircuit": 0,
+              "simulationTime": 0
+            },
+            "sourceCurrentA": 0.41321796764333935
+          },
+          "after": {
+            "name": "串联电阻与测量电路",
+            "components": 6,
+            "reference": "n4",
+            "nodeVoltageN0": 8.955038097182175,
+            "simulationTimeS": 0,
+            "sourceCurrentA": 0.08992380563564478,
+            "equivalentResistanceOhm": 99.58473213941136,
+            "shortCircuit": 0,
+            "readings": {
+              "sourceVoltage": 8.955038097182175,
+              "sourceCurrent": 0.08992380563564478,
+              "equivalentResistance": 99.58473213941136,
+              "ammeterReading": 0.08992380556669843,
+              "voltmeterReading": 3.549796712911424,
+              "shortCircuit": 0,
+              "simulationTime": 0
+            }
+          }
+        },
+        {
+          "kind": "parallel",
+          "args": {
+            "kind": "parallel",
+            "r1": 30,
+            "r2": 15,
+            "emf": 6,
+            "closed": true
+          },
+          "before": {
+            "name": "串联电阻与测量电路",
+            "components": 6,
+            "reference": "n4",
+            "nodeVoltageN0": 8.955038097182175,
+            "readings": {
+              "sourceVoltage": 8.955038097182175,
+              "sourceCurrent": 0.08992380563564478,
+              "equivalentResistance": 99.58473213941136,
+              "ammeterReading": 0.08992380556669843,
+              "voltmeterReading": 3.549796712911424,
+              "shortCircuit": 0,
+              "simulationTime": 0
+            },
+            "sourceCurrentA": 0.08992380563564478
+          },
+          "after": {
+            "name": "并联电阻与测量电路",
+            "components": 6,
+            "reference": "n3",
+            "nodeVoltageN0": 5.716311551324061,
+            "simulationTimeS": 0,
+            "sourceCurrentA": 0.5673768973518779,
+            "equivalentResistanceOhm": 10.074981159796673,
+            "shortCircuit": 0,
+            "readings": {
+              "sourceVoltage": 5.716311551324061,
+              "sourceCurrent": 0.5673768973518779,
+              "equivalentResistance": 10.074981159796673,
+              "ammeterReading": 0.567376897307863,
+              "voltmeterReading": 5.655541715261155,
+              "shortCircuit": 0,
+              "simulationTime": 0
+            }
+          }
+        },
+        {
+          "kind": "short",
+          "args": {
+            "kind": "short",
+            "closed": true
+          },
+          "before": {
+            "name": "并联电阻与测量电路",
+            "components": 6,
+            "reference": "n3",
+            "nodeVoltageN0": 5.716311551324061,
+            "readings": {
+              "sourceVoltage": 5.716311551324061,
+              "sourceCurrent": 0.5673768973518779,
+              "equivalentResistance": 10.074981159796673,
+              "ammeterReading": 0.567376897307863,
+              "voltmeterReading": 5.655541715261155,
+              "shortCircuit": 0,
+              "simulationTime": 0
+            },
+            "sourceCurrentA": 0.5673768973518779
+          },
+          "after": {
+            "name": "允许的电源短路故障（含保险丝）",
+            "components": 3,
+            "reference": "n2",
+            "nodeVoltageN0": 0.30264340945868756,
+            "simulationTimeS": 0,
+            "sourceCurrentA": 5.394713181082625,
+            "equivalentResistanceOhm": 0.056099999999991164,
+            "shortCircuit": 1,
+            "readings": {
+              "sourceVoltage": 0.30264340945868756,
+              "sourceCurrent": 5.394713181082625,
+              "equivalentResistance": 0.056099999999991164,
+              "ammeterReading": null,
+              "voltmeterReading": null,
+              "shortCircuit": 1,
+              "simulationTime": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "finishedAt": "2026-12-10T09:12:26.087Z"
+}

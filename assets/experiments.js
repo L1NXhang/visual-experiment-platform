@@ -48847,7 +48847,1572 @@ window.__EXPERIMENTS__ = [
     "order": 55,
     "directory": "experiments/physics/circuit-lab",
     "entry": "experiments/physics/circuit-lab/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "physics.circuit-lab",
+      "title": "电路实验室 · 版本化网表与元件控制",
+      "basicParameterFields": [
+        "document"
+      ],
+      "preferredMeasurements": [
+        "ammeterReading",
+        "voltmeterReading",
+        "probeCurrent",
+        "probeVoltage",
+        "equivalentResistance",
+        "sourceVoltage",
+        "sourceCurrent",
+        "faultCount",
+        "shortCircuit"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "configure_experiment",
+        "run_experiment",
+        "configure_and_run",
+        "apply_document",
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "document": {
+          "type": "object",
+          "unit": "dimensionless",
+          "requiredKeys": [
+            "schemaVersion",
+            "nodes",
+            "components",
+            "edges",
+            "reference"
+          ],
+          "additionalProperties": false,
+          "allowedKeys": [
+            "schemaVersion",
+            "name",
+            "nodes",
+            "components",
+            "edges",
+            "reference",
+            "probeComponent",
+            "allowShortCircuit"
+          ],
+          "maxProperties": 8,
+          "maxJsonLength": 48000,
+          "label": "版本化电路网表",
+          "description": "schemaVersion=1。nodes 为 {id}；components 为 {id,type,nodes,params,state}，nodes 按元件端子顺序引用节点；edges 为 {id,from,to} 理想导线；reference 为 0 V 节点。v1 最多 24 节点、24 元件、48 条导线、每元件 12 个参数/状态字段，至多一个直流电源。详细字段范围由 circuit-core.mjs 校验。",
+          "properties": {
+            "schemaVersion": {
+              "type": "integer",
+              "enum": [
+                1
+              ],
+              "unit": "dimensionless"
+            },
+            "name": {
+              "type": "string",
+              "unit": "dimensionless",
+              "maxLength": 80
+            },
+            "nodes": {
+              "type": "array",
+              "unit": "dimensionless",
+              "minItems": 2,
+              "maxItems": 24,
+              "items": {
+                "type": "object",
+                "requiredKeys": [
+                  "id"
+                ],
+                "allowedKeys": [
+                  "id"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "unit": "dimensionless"
+                  }
+                }
+              }
+            },
+            "components": {
+              "type": "array",
+              "unit": "dimensionless",
+              "minItems": 1,
+              "maxItems": 24,
+              "items": {
+                "type": "object",
+                "requiredKeys": [
+                  "id",
+                  "type",
+                  "nodes"
+                ],
+                "allowedKeys": [
+                  "id",
+                  "type",
+                  "nodes",
+                  "params",
+                  "state"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "unit": "dimensionless"
+                  },
+                  "type": {
+                    "type": "string",
+                    "unit": "dimensionless",
+                    "enum": [
+                      "battery",
+                      "powerSupply",
+                      "bulb",
+                      "switch",
+                      "ammeter",
+                      "voltmeter",
+                      "galvanometer",
+                      "rheostat",
+                      "resistor",
+                      "resistorBox",
+                      "fuse",
+                      "capacitor",
+                      "diode",
+                      "led",
+                      "motor",
+                      "thermistor",
+                      "photoresistor",
+                      "gate"
+                    ]
+                  },
+                  "nodes": {
+                    "type": "array",
+                    "unit": "dimensionless",
+                    "minItems": 2,
+                    "maxItems": 4
+                  },
+                  "params": {
+                    "type": "object",
+                    "unit": "dimensionless",
+                    "maxProperties": 12,
+                    "additionalProperties": true
+                  },
+                  "state": {
+                    "type": "object",
+                    "unit": "dimensionless",
+                    "maxProperties": 12,
+                    "additionalProperties": true
+                  }
+                }
+              }
+            },
+            "edges": {
+              "type": "array",
+              "unit": "dimensionless",
+              "minItems": 0,
+              "maxItems": 48,
+              "items": {
+                "type": "object",
+                "requiredKeys": [
+                  "id",
+                  "from",
+                  "to"
+                ],
+                "allowedKeys": [
+                  "id",
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "unit": "dimensionless"
+                  },
+                  "from": {
+                    "type": "string",
+                    "unit": "dimensionless"
+                  },
+                  "to": {
+                    "type": "string",
+                    "unit": "dimensionless"
+                  }
+                }
+              }
+            },
+            "reference": {
+              "type": "string",
+              "unit": "dimensionless"
+            },
+            "probeComponent": {
+              "type": "string",
+              "unit": "dimensionless"
+            },
+            "allowShortCircuit": {
+              "type": "boolean",
+              "unit": "dimensionless",
+              "default": false
+            }
+          }
+        }
+      },
+      "semanticActions": {
+        "apply_document": {
+          "actionType": "apply_document",
+          "label": "校验并加载完整电路网表",
+          "argsSchema": {
+            "type": "object",
+            "requiredKeys": [
+              "document"
+            ],
+            "allowedKeys": [
+              "document"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "document": {
+                "type": "object",
+                "unit": "dimensionless"
+              }
+            }
+          }
+        },
+        "update_component": {
+          "actionType": "experiment_action",
+          "label": "修改一个元件的参数或受控状态",
+          "argsSchema": {
+            "type": "object",
+            "requiredKeys": [
+              "id"
+            ],
+            "allowedKeys": [
+              "id",
+              "params",
+              "state"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "unit": "dimensionless"
+              },
+              "params": {
+                "type": "object",
+                "unit": "ohm_or_V_or_A_or_F_or_W",
+                "maxProperties": 12
+              },
+              "state": {
+                "type": "object",
+                "unit": "mixed_declared_state_units",
+                "maxProperties": 12
+              }
+            }
+          }
+        },
+        "set_switch": {
+          "actionType": "experiment_action",
+          "label": "按 ID 闭合或断开开关",
+          "argsSchema": {
+            "type": "object",
+            "requiredKeys": [
+              "id",
+              "closed"
+            ],
+            "allowedKeys": [
+              "id",
+              "closed"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "unit": "dimensionless"
+              },
+              "closed": {
+                "type": "boolean",
+                "unit": "dimensionless"
+              }
+            }
+          }
+        },
+        "load_sample": {
+          "actionType": "experiment_action",
+          "label": "加载串联、并联或受保护短路样例",
+          "argsSchema": {
+            "type": "object",
+            "requiredKeys": [
+              "kind"
+            ],
+            "allowedKeys": [
+              "kind",
+              "r1",
+              "r2",
+              "emf",
+              "closed"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "type": "string",
+                "unit": "dimensionless",
+                "enum": [
+                  "series",
+                  "parallel",
+                  "short"
+                ]
+              },
+              "r1": {
+                "type": "number",
+                "unit": "ohm",
+                "min": 1,
+                "max": 1000
+              },
+              "r2": {
+                "type": "number",
+                "unit": "ohm",
+                "min": 1,
+                "max": 1000
+              },
+              "emf": {
+                "type": "number",
+                "unit": "V",
+                "min": 1.5,
+                "max": 12
+              },
+              "closed": {
+                "type": "boolean",
+                "unit": "dimensionless"
+              }
+            }
+          }
+        },
+        "reset": {
+          "actionType": "reset",
+          "label": "复位保护、损坏、热和瞬态状态",
+          "argsSchema": {
+            "type": "object",
+            "allowedKeys": [],
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        "reset_document": {
+          "actionType": "experiment_action",
+          "label": "恢复网表声明的初始开关、量程和器件参数",
+          "argsSchema": {
+            "type": "object",
+            "allowedKeys": [],
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        "step": {
+          "actionType": "step",
+          "label": "推进现有模型一个直流/瞬态步长",
+          "argsSchema": {
+            "type": "object",
+            "allowedKeys": [
+              "seconds"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "seconds": {
+                "type": "number",
+                "unit": "s",
+                "min": 0.001,
+                "max": 0.25,
+                "default": 0.05
+              }
+            }
+          }
+        },
+        "clear_records": {
+          "actionType": "experiment_action",
+          "label": "清空页面实验记录",
+          "argsSchema": {
+            "type": "object",
+            "allowedKeys": [],
+            "additionalProperties": false,
+            "properties": {}
+          }
+        }
+      },
+      "measurements": {
+        "sourceVoltage": {
+          "unit": "V",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "SOLVER_FAILED"
+          ],
+          "description": "电源端子电压，符号按端子 0 减端子 1。"
+        },
+        "sourceCurrent": {
+          "unit": "A",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "SOLVER_FAILED"
+          ],
+          "description": "电源输出电流绝对值。"
+        },
+        "equivalentResistance": {
+          "unit": "ohm",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "NO_SOURCE",
+            "SOLVER_FAILED",
+            "OPEN_CIRCUIT",
+            "SHORT_CIRCUIT"
+          ],
+          "description": "电源端电压/输出电流的等效负载诊断值；开路和理想短路不伪造有限电阻。"
+        },
+        "probeCurrent": {
+          "unit": "A",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "NO_PROBE_COMPONENT",
+            "SOLVER_FAILED",
+            "PROBE_OPEN_OR_ZERO_CURRENT"
+          ]
+        },
+        "probeVoltage": {
+          "unit": "V",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "NO_PROBE_COMPONENT",
+            "SOLVER_FAILED",
+            "PROBE_OPEN_OR_ZERO_CURRENT"
+          ]
+        },
+        "probeResistance": {
+          "unit": "ohm",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "NO_PROBE_COMPONENT",
+            "SOLVER_FAILED",
+            "PROBE_OPEN_OR_ZERO_CURRENT"
+          ]
+        },
+        "seriesLoadResistance": {
+          "unit": "ohm",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "NO_ACTIVE_LOAD",
+            "SOLVER_FAILED"
+          ],
+          "description": "当前有源负载 |U/I| 的代数和诊断；不用于自动识别任意拓扑。"
+        },
+        "parallelLoadResistance": {
+          "unit": "ohm",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "NO_ACTIVE_LOAD",
+            "SOLVER_FAILED"
+          ],
+          "description": "当前有源负载电导和的倒数诊断；不用于自动识别任意拓扑。"
+        },
+        "faultCount": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "integer"
+        },
+        "shortCircuit": {
+          "unit": "boolean",
+          "nullable": false,
+          "valueType": "integer"
+        },
+        "openSwitchCount": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "integer"
+        },
+        "solverOk": {
+          "unit": "boolean",
+          "nullable": false,
+          "valueType": "integer"
+        },
+        "simulationTime": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number"
+        },
+        "ammeterReading": {
+          "unit": "A",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "METER_NOT_PRESENT",
+            "METER_DAMAGED",
+            "SOLVER_FAILED"
+          ],
+          "description": "文档中第一只电流表；其他电表在 run.result.devices 中按 ID 返回。"
+        },
+        "ammeterRange": {
+          "unit": "A",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "METER_NOT_PRESENT"
+          ]
+        },
+        "ammeterOverrange": {
+          "unit": "boolean",
+          "nullable": true,
+          "valueType": "integer",
+          "nullReasonCodes": [
+            "METER_NOT_PRESENT"
+          ]
+        },
+        "voltmeterReading": {
+          "unit": "V",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "METER_NOT_PRESENT",
+            "METER_DAMAGED",
+            "SOLVER_FAILED"
+          ],
+          "description": "文档中第一只电压表；其他电表在 run.result.devices 中按 ID 返回。"
+        },
+        "voltmeterRange": {
+          "unit": "V",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "METER_NOT_PRESENT"
+          ]
+        },
+        "voltmeterOverrange": {
+          "unit": "boolean",
+          "nullable": true,
+          "valueType": "integer",
+          "nullReasonCodes": [
+            "METER_NOT_PRESENT"
+          ]
+        },
+        "galvanometerReading": {
+          "unit": "A",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "METER_NOT_PRESENT",
+            "METER_DAMAGED",
+            "SOLVER_FAILED"
+          ]
+        },
+        "galvanometerRange": {
+          "unit": "A",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "METER_NOT_PRESENT"
+          ]
+        },
+        "galvanometerOverrange": {
+          "unit": "boolean",
+          "nullable": true,
+          "valueType": "integer",
+          "nullReasonCodes": [
+            "METER_NOT_PRESENT"
+          ]
+        },
+        "componentCount": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "integer"
+        },
+        "nodeCount": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "integer"
+        },
+        "edgeCount": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "integer"
+        }
+      },
+      "componentUnits": {
+        "battery": {
+          "params": {
+            "emf": "V",
+            "r": "ohm"
+          },
+          "state": {
+            "dead": "boolean"
+          }
+        },
+        "powerSupply": {
+          "params": {
+            "r": "ohm",
+            "maxI": "A"
+          },
+          "state": {
+            "emf": "V",
+            "tripped": "boolean"
+          }
+        },
+        "bulb": {
+          "params": {
+            "ratedU": "V",
+            "ratedP": "W",
+            "ratio": "ratio"
+          },
+          "state": {
+            "damaged": "boolean"
+          }
+        },
+        "switch": {
+          "params": {},
+          "state": {
+            "closed": "boolean"
+          }
+        },
+        "ammeter": {
+          "params": {
+            "r06": "ohm",
+            "r3": "ohm"
+          },
+          "state": {
+            "range": "A",
+            "damaged": "boolean"
+          }
+        },
+        "voltmeter": {
+          "params": {
+            "rPerV": "ohm/V"
+          },
+          "state": {
+            "range": "V",
+            "damaged": "boolean"
+          }
+        },
+        "galvanometer": {
+          "params": {
+            "Ig": "A",
+            "Rg": "ohm"
+          },
+          "state": {
+            "damaged": "boolean"
+          }
+        },
+        "rheostat": {
+          "params": {
+            "maxR": "ohm"
+          },
+          "state": {
+            "pos": "fraction"
+          }
+        },
+        "resistor": {
+          "params": {
+            "R": "ohm"
+          },
+          "state": {}
+        },
+        "resistorBox": {
+          "params": {
+            "maxR": "ohm"
+          },
+          "state": {
+            "R": "ohm"
+          }
+        },
+        "fuse": {
+          "params": {
+            "maxI": "A",
+            "r": "ohm"
+          },
+          "state": {
+            "blown": "boolean"
+          }
+        },
+        "capacitor": {
+          "params": {
+            "C": "F"
+          },
+          "state": {
+            "v": "V"
+          }
+        },
+        "diode": {
+          "params": {
+            "Vf": "V",
+            "rOn": "ohm"
+          },
+          "state": {}
+        },
+        "led": {
+          "params": {
+            "Vf": "V",
+            "rOn": "ohm",
+            "maxI": "A",
+            "color": "enum"
+          },
+          "state": {
+            "damaged": "boolean"
+          }
+        },
+        "motor": {
+          "params": {
+            "rCoil": "ohm",
+            "k": "V/(rad/s)",
+            "load": "N*m"
+          },
+          "state": {}
+        },
+        "thermistor": {
+          "params": {
+            "R25": "ohm",
+            "B": "K"
+          },
+          "state": {
+            "temp": "degree_C"
+          }
+        },
+        "photoresistor": {
+          "params": {
+            "Rdark": "ohm",
+            "Rlight": "ohm"
+          },
+          "state": {
+            "lux": "lx"
+          }
+        },
+        "gate": {
+          "params": {
+            "kind": "enum",
+            "vcc": "V"
+          },
+          "state": {}
+        }
+      },
+      "run": {
+        "kind": "current_model_snapshot",
+        "model": "circuit_lab_modal_analysis_and_component_models",
+        "immediate": true
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "现有电路实验室直流 MNA 与器件模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": false
+      },
+      "modelBoundary": {
+        "summary": "只支持一个直流电源的显式两端/四端元件网络；节点是接线端点的等价锚点，edges 表示理想导线。加载前执行结构、范围、电表角色、短路风险和独立数值预检，通过现有 useLab 命令加载。",
+        "assumptions": [
+          "直流工作点采用改进节点分析；导线 1mΩ、闭合开关 0.1mΩ、电流表按量程使用小内阻，电压表约 1kΩ/V。",
+          "电阻、电阻箱、热敏/光敏电阻、灯泡热态、二极管、LED、电机、电容稳态和逻辑门沿用页面现有模型。",
+          "reference 是声明的 0V 参考节点；电源负端不自动等同于参考地，节点电压会整体平移到该参考。",
+          "等价电阻是电源端口 |U/I|，不是拆除电源后的无源二端网络扫描；开路、短路和零电流不返回 Infinity。",
+          "seriesLoadResistance 与 parallelLoadResistance 只是对当前有源负载的诊断汇总，不声称自动完成任意串并联拓扑识别。",
+          "preview/run 不推进动画时钟；step 才调用现有 tick。reset 只复位保护/瞬态，reset_document 恢复网表初始状态。"
+        ],
+        "notSupported": [
+          "任意多电源交流网络、三相电、变压器、真实电磁波/分布参数、电弧和电化学详细模型。",
+          "未列出的元件类型、任意 JS/表达式/URL/选择器、坐标拖拽作为 Agent 接口、隐藏字段和未声明嵌套键。",
+          "未连接子电路、重复 ID、悬空节点/端子、重复导线、同一元件端子自环、无参考地、多电源和数值奇异网络。",
+          "默认拒绝无保护的电源低阻短路；只有显式 allowShortCircuit=true 才允许故障仿真，保险丝/电源保护仍按原模型动作。",
+          "任意桥式网络的自动化简、真实仪表误差/校准、真实导线电阻与安全认证；超量程和故障标志不等于真实实验安全结论。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "physics.circuit-lab",
+        "title": "电路实验室 · 版本化网表与元件控制",
+        "basicParameterFields": [
+          "document"
+        ],
+        "preferredMeasurements": [
+          "ammeterReading",
+          "voltmeterReading",
+          "probeCurrent",
+          "probeVoltage",
+          "equivalentResistance",
+          "sourceVoltage",
+          "sourceCurrent",
+          "faultCount",
+          "shortCircuit"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "configure_experiment",
+          "run_experiment",
+          "configure_and_run",
+          "apply_document",
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "document": {
+            "type": "object",
+            "unit": "dimensionless",
+            "requiredKeys": [
+              "schemaVersion",
+              "nodes",
+              "components",
+              "edges",
+              "reference"
+            ],
+            "additionalProperties": false,
+            "allowedKeys": [
+              "schemaVersion",
+              "name",
+              "nodes",
+              "components",
+              "edges",
+              "reference",
+              "probeComponent",
+              "allowShortCircuit"
+            ],
+            "maxProperties": 8,
+            "maxJsonLength": 48000,
+            "label": "版本化电路网表",
+            "description": "schemaVersion=1。nodes 为 {id}；components 为 {id,type,nodes,params,state}，nodes 按元件端子顺序引用节点；edges 为 {id,from,to} 理想导线；reference 为 0 V 节点。v1 最多 24 节点、24 元件、48 条导线、每元件 12 个参数/状态字段，至多一个直流电源。详细字段范围由 circuit-core.mjs 校验。",
+            "properties": {
+              "schemaVersion": {
+                "type": "integer",
+                "enum": [
+                  1
+                ],
+                "unit": "dimensionless"
+              },
+              "name": {
+                "type": "string",
+                "unit": "dimensionless",
+                "maxLength": 80
+              },
+              "nodes": {
+                "type": "array",
+                "unit": "dimensionless",
+                "minItems": 2,
+                "maxItems": 24,
+                "items": {
+                  "type": "object",
+                  "requiredKeys": [
+                    "id"
+                  ],
+                  "allowedKeys": [
+                    "id"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "unit": "dimensionless"
+                    }
+                  }
+                }
+              },
+              "components": {
+                "type": "array",
+                "unit": "dimensionless",
+                "minItems": 1,
+                "maxItems": 24,
+                "items": {
+                  "type": "object",
+                  "requiredKeys": [
+                    "id",
+                    "type",
+                    "nodes"
+                  ],
+                  "allowedKeys": [
+                    "id",
+                    "type",
+                    "nodes",
+                    "params",
+                    "state"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "unit": "dimensionless"
+                    },
+                    "type": {
+                      "type": "string",
+                      "unit": "dimensionless",
+                      "enum": [
+                        "battery",
+                        "powerSupply",
+                        "bulb",
+                        "switch",
+                        "ammeter",
+                        "voltmeter",
+                        "galvanometer",
+                        "rheostat",
+                        "resistor",
+                        "resistorBox",
+                        "fuse",
+                        "capacitor",
+                        "diode",
+                        "led",
+                        "motor",
+                        "thermistor",
+                        "photoresistor",
+                        "gate"
+                      ]
+                    },
+                    "nodes": {
+                      "type": "array",
+                      "unit": "dimensionless",
+                      "minItems": 2,
+                      "maxItems": 4
+                    },
+                    "params": {
+                      "type": "object",
+                      "unit": "dimensionless",
+                      "maxProperties": 12,
+                      "additionalProperties": true
+                    },
+                    "state": {
+                      "type": "object",
+                      "unit": "dimensionless",
+                      "maxProperties": 12,
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              },
+              "edges": {
+                "type": "array",
+                "unit": "dimensionless",
+                "minItems": 0,
+                "maxItems": 48,
+                "items": {
+                  "type": "object",
+                  "requiredKeys": [
+                    "id",
+                    "from",
+                    "to"
+                  ],
+                  "allowedKeys": [
+                    "id",
+                    "from",
+                    "to"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "unit": "dimensionless"
+                    },
+                    "from": {
+                      "type": "string",
+                      "unit": "dimensionless"
+                    },
+                    "to": {
+                      "type": "string",
+                      "unit": "dimensionless"
+                    }
+                  }
+                }
+              },
+              "reference": {
+                "type": "string",
+                "unit": "dimensionless"
+              },
+              "probeComponent": {
+                "type": "string",
+                "unit": "dimensionless"
+              },
+              "allowShortCircuit": {
+                "type": "boolean",
+                "unit": "dimensionless",
+                "default": false
+              }
+            }
+          }
+        },
+        "semanticActions": {
+          "apply_document": {
+            "actionType": "apply_document",
+            "label": "校验并加载完整电路网表",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "document"
+              ],
+              "allowedKeys": [
+                "document"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "document": {
+                  "type": "object",
+                  "unit": "dimensionless"
+                }
+              }
+            }
+          },
+          "update_component": {
+            "actionType": "experiment_action",
+            "label": "修改一个元件的参数或受控状态",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "id"
+              ],
+              "allowedKeys": [
+                "id",
+                "params",
+                "state"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "unit": "dimensionless"
+                },
+                "params": {
+                  "type": "object",
+                  "unit": "ohm_or_V_or_A_or_F_or_W",
+                  "maxProperties": 12
+                },
+                "state": {
+                  "type": "object",
+                  "unit": "mixed_declared_state_units",
+                  "maxProperties": 12
+                }
+              }
+            }
+          },
+          "set_switch": {
+            "actionType": "experiment_action",
+            "label": "按 ID 闭合或断开开关",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "id",
+                "closed"
+              ],
+              "allowedKeys": [
+                "id",
+                "closed"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "unit": "dimensionless"
+                },
+                "closed": {
+                  "type": "boolean",
+                  "unit": "dimensionless"
+                }
+              }
+            }
+          },
+          "load_sample": {
+            "actionType": "experiment_action",
+            "label": "加载串联、并联或受保护短路样例",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "kind"
+              ],
+              "allowedKeys": [
+                "kind",
+                "r1",
+                "r2",
+                "emf",
+                "closed"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "unit": "dimensionless",
+                  "enum": [
+                    "series",
+                    "parallel",
+                    "short"
+                  ]
+                },
+                "r1": {
+                  "type": "number",
+                  "unit": "ohm",
+                  "min": 1,
+                  "max": 1000
+                },
+                "r2": {
+                  "type": "number",
+                  "unit": "ohm",
+                  "min": 1,
+                  "max": 1000
+                },
+                "emf": {
+                  "type": "number",
+                  "unit": "V",
+                  "min": 1.5,
+                  "max": 12
+                },
+                "closed": {
+                  "type": "boolean",
+                  "unit": "dimensionless"
+                }
+              }
+            }
+          },
+          "reset": {
+            "actionType": "reset",
+            "label": "复位保护、损坏、热和瞬态状态",
+            "argsSchema": {
+              "type": "object",
+              "allowedKeys": [],
+              "additionalProperties": false,
+              "properties": {}
+            }
+          },
+          "reset_document": {
+            "actionType": "experiment_action",
+            "label": "恢复网表声明的初始开关、量程和器件参数",
+            "argsSchema": {
+              "type": "object",
+              "allowedKeys": [],
+              "additionalProperties": false,
+              "properties": {}
+            }
+          },
+          "step": {
+            "actionType": "step",
+            "label": "推进现有模型一个直流/瞬态步长",
+            "argsSchema": {
+              "type": "object",
+              "allowedKeys": [
+                "seconds"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "seconds": {
+                  "type": "number",
+                  "unit": "s",
+                  "min": 0.001,
+                  "max": 0.25,
+                  "default": 0.05
+                }
+              }
+            }
+          },
+          "clear_records": {
+            "actionType": "experiment_action",
+            "label": "清空页面实验记录",
+            "argsSchema": {
+              "type": "object",
+              "allowedKeys": [],
+              "additionalProperties": false,
+              "properties": {}
+            }
+          }
+        },
+        "measurements": {
+          "sourceVoltage": {
+            "unit": "V",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "SOLVER_FAILED"
+            ],
+            "description": "电源端子电压，符号按端子 0 减端子 1。"
+          },
+          "sourceCurrent": {
+            "unit": "A",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "SOLVER_FAILED"
+            ],
+            "description": "电源输出电流绝对值。"
+          },
+          "equivalentResistance": {
+            "unit": "ohm",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "NO_SOURCE",
+              "SOLVER_FAILED",
+              "OPEN_CIRCUIT",
+              "SHORT_CIRCUIT"
+            ],
+            "description": "电源端电压/输出电流的等效负载诊断值；开路和理想短路不伪造有限电阻。"
+          },
+          "probeCurrent": {
+            "unit": "A",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "NO_PROBE_COMPONENT",
+              "SOLVER_FAILED",
+              "PROBE_OPEN_OR_ZERO_CURRENT"
+            ]
+          },
+          "probeVoltage": {
+            "unit": "V",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "NO_PROBE_COMPONENT",
+              "SOLVER_FAILED",
+              "PROBE_OPEN_OR_ZERO_CURRENT"
+            ]
+          },
+          "probeResistance": {
+            "unit": "ohm",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "NO_PROBE_COMPONENT",
+              "SOLVER_FAILED",
+              "PROBE_OPEN_OR_ZERO_CURRENT"
+            ]
+          },
+          "seriesLoadResistance": {
+            "unit": "ohm",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "NO_ACTIVE_LOAD",
+              "SOLVER_FAILED"
+            ],
+            "description": "当前有源负载 |U/I| 的代数和诊断；不用于自动识别任意拓扑。"
+          },
+          "parallelLoadResistance": {
+            "unit": "ohm",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "NO_ACTIVE_LOAD",
+              "SOLVER_FAILED"
+            ],
+            "description": "当前有源负载电导和的倒数诊断；不用于自动识别任意拓扑。"
+          },
+          "faultCount": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "integer"
+          },
+          "shortCircuit": {
+            "unit": "boolean",
+            "nullable": false,
+            "valueType": "integer"
+          },
+          "openSwitchCount": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "integer"
+          },
+          "solverOk": {
+            "unit": "boolean",
+            "nullable": false,
+            "valueType": "integer"
+          },
+          "simulationTime": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number"
+          },
+          "ammeterReading": {
+            "unit": "A",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "METER_NOT_PRESENT",
+              "METER_DAMAGED",
+              "SOLVER_FAILED"
+            ],
+            "description": "文档中第一只电流表；其他电表在 run.result.devices 中按 ID 返回。"
+          },
+          "ammeterRange": {
+            "unit": "A",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "METER_NOT_PRESENT"
+            ]
+          },
+          "ammeterOverrange": {
+            "unit": "boolean",
+            "nullable": true,
+            "valueType": "integer",
+            "nullReasonCodes": [
+              "METER_NOT_PRESENT"
+            ]
+          },
+          "voltmeterReading": {
+            "unit": "V",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "METER_NOT_PRESENT",
+              "METER_DAMAGED",
+              "SOLVER_FAILED"
+            ],
+            "description": "文档中第一只电压表；其他电表在 run.result.devices 中按 ID 返回。"
+          },
+          "voltmeterRange": {
+            "unit": "V",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "METER_NOT_PRESENT"
+            ]
+          },
+          "voltmeterOverrange": {
+            "unit": "boolean",
+            "nullable": true,
+            "valueType": "integer",
+            "nullReasonCodes": [
+              "METER_NOT_PRESENT"
+            ]
+          },
+          "galvanometerReading": {
+            "unit": "A",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "METER_NOT_PRESENT",
+              "METER_DAMAGED",
+              "SOLVER_FAILED"
+            ]
+          },
+          "galvanometerRange": {
+            "unit": "A",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "METER_NOT_PRESENT"
+            ]
+          },
+          "galvanometerOverrange": {
+            "unit": "boolean",
+            "nullable": true,
+            "valueType": "integer",
+            "nullReasonCodes": [
+              "METER_NOT_PRESENT"
+            ]
+          },
+          "componentCount": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "integer"
+          },
+          "nodeCount": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "integer"
+          },
+          "edgeCount": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "integer"
+          }
+        },
+        "componentUnits": {
+          "battery": {
+            "params": {
+              "emf": "V",
+              "r": "ohm"
+            },
+            "state": {
+              "dead": "boolean"
+            }
+          },
+          "powerSupply": {
+            "params": {
+              "r": "ohm",
+              "maxI": "A"
+            },
+            "state": {
+              "emf": "V",
+              "tripped": "boolean"
+            }
+          },
+          "bulb": {
+            "params": {
+              "ratedU": "V",
+              "ratedP": "W",
+              "ratio": "ratio"
+            },
+            "state": {
+              "damaged": "boolean"
+            }
+          },
+          "switch": {
+            "params": {},
+            "state": {
+              "closed": "boolean"
+            }
+          },
+          "ammeter": {
+            "params": {
+              "r06": "ohm",
+              "r3": "ohm"
+            },
+            "state": {
+              "range": "A",
+              "damaged": "boolean"
+            }
+          },
+          "voltmeter": {
+            "params": {
+              "rPerV": "ohm/V"
+            },
+            "state": {
+              "range": "V",
+              "damaged": "boolean"
+            }
+          },
+          "galvanometer": {
+            "params": {
+              "Ig": "A",
+              "Rg": "ohm"
+            },
+            "state": {
+              "damaged": "boolean"
+            }
+          },
+          "rheostat": {
+            "params": {
+              "maxR": "ohm"
+            },
+            "state": {
+              "pos": "fraction"
+            }
+          },
+          "resistor": {
+            "params": {
+              "R": "ohm"
+            },
+            "state": {}
+          },
+          "resistorBox": {
+            "params": {
+              "maxR": "ohm"
+            },
+            "state": {
+              "R": "ohm"
+            }
+          },
+          "fuse": {
+            "params": {
+              "maxI": "A",
+              "r": "ohm"
+            },
+            "state": {
+              "blown": "boolean"
+            }
+          },
+          "capacitor": {
+            "params": {
+              "C": "F"
+            },
+            "state": {
+              "v": "V"
+            }
+          },
+          "diode": {
+            "params": {
+              "Vf": "V",
+              "rOn": "ohm"
+            },
+            "state": {}
+          },
+          "led": {
+            "params": {
+              "Vf": "V",
+              "rOn": "ohm",
+              "maxI": "A",
+              "color": "enum"
+            },
+            "state": {
+              "damaged": "boolean"
+            }
+          },
+          "motor": {
+            "params": {
+              "rCoil": "ohm",
+              "k": "V/(rad/s)",
+              "load": "N*m"
+            },
+            "state": {}
+          },
+          "thermistor": {
+            "params": {
+              "R25": "ohm",
+              "B": "K"
+            },
+            "state": {
+              "temp": "degree_C"
+            }
+          },
+          "photoresistor": {
+            "params": {
+              "Rdark": "ohm",
+              "Rlight": "ohm"
+            },
+            "state": {
+              "lux": "lx"
+            }
+          },
+          "gate": {
+            "params": {
+              "kind": "enum",
+              "vcc": "V"
+            },
+            "state": {}
+          }
+        },
+        "run": {
+          "kind": "current_model_snapshot",
+          "model": "circuit_lab_modal_analysis_and_component_models",
+          "immediate": true
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "现有电路实验室直流 MNA 与器件模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": false
+        },
+        "modelBoundary": {
+          "summary": "只支持一个直流电源的显式两端/四端元件网络；节点是接线端点的等价锚点，edges 表示理想导线。加载前执行结构、范围、电表角色、短路风险和独立数值预检，通过现有 useLab 命令加载。",
+          "assumptions": [
+            "直流工作点采用改进节点分析；导线 1mΩ、闭合开关 0.1mΩ、电流表按量程使用小内阻，电压表约 1kΩ/V。",
+            "电阻、电阻箱、热敏/光敏电阻、灯泡热态、二极管、LED、电机、电容稳态和逻辑门沿用页面现有模型。",
+            "reference 是声明的 0V 参考节点；电源负端不自动等同于参考地，节点电压会整体平移到该参考。",
+            "等价电阻是电源端口 |U/I|，不是拆除电源后的无源二端网络扫描；开路、短路和零电流不返回 Infinity。",
+            "seriesLoadResistance 与 parallelLoadResistance 只是对当前有源负载的诊断汇总，不声称自动完成任意串并联拓扑识别。",
+            "preview/run 不推进动画时钟；step 才调用现有 tick。reset 只复位保护/瞬态，reset_document 恢复网表初始状态。"
+          ],
+          "notSupported": [
+            "任意多电源交流网络、三相电、变压器、真实电磁波/分布参数、电弧和电化学详细模型。",
+            "未列出的元件类型、任意 JS/表达式/URL/选择器、坐标拖拽作为 Agent 接口、隐藏字段和未声明嵌套键。",
+            "未连接子电路、重复 ID、悬空节点/端子、重复导线、同一元件端子自环、无参考地、多电源和数值奇异网络。",
+            "默认拒绝无保护的电源低阻短路；只有显式 allowShortCircuit=true 才允许故障仿真，保险丝/电源保护仍按原模型动作。",
+            "任意桥式网络的自动化简、真实仪表误差/校准、真实导线电阻与安全认证；超量程和故障标志不等于真实实验安全结论。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.micro.organic-chemistry",
@@ -48866,7 +50431,6052 @@ window.__EXPERIMENTS__ = [
     "order": 20,
     "directory": "experiments/chemistry/micro/organic-chemistry",
     "entry": "experiments/chemistry/micro/organic-chemistry/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.micro.organic-chemistry",
+      "title": "有机分子实验室",
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "resume",
+        "pause",
+        "step",
+        "experiment_action",
+        "select",
+        "apply_document"
+      ],
+      "basicParameterFields": [
+        "workspace",
+        "structure",
+        "routeId",
+        "temperatureC",
+        "catalyst",
+        "reactantStates",
+        "displayMode"
+      ],
+      "preferredMeasurements": [
+        "atomCount",
+        "bondCount",
+        "meanBondLengthPm",
+        "reactionProgress",
+        "conditionSatisfied",
+        "brokenBondCount",
+        "formedBondCount"
+      ],
+      "parameters": {
+        "workspace": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "molecule",
+            "route"
+          ],
+          "default": "molecule",
+          "label": "观察工作台",
+          "enumLabels": {
+            "molecule": "有机分子",
+            "route": "反应路线与机理"
+          }
+        },
+        "structure": {
+          "type": "object",
+          "unit": "dimensionless",
+          "requiredKeys": [
+            "schemaVersion",
+            "moleculeId"
+          ],
+          "additionalProperties": false,
+          "maxProperties": 5,
+          "maxDepth": 5,
+          "maxJsonLength": 20000,
+          "properties": {
+            "schemaVersion": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
+            },
+            "moleculeId": {
+              "type": "string",
+              "enum": [
+                "AgNH32OH",
+                "C2H2",
+                "C2H2Br2",
+                "C2H3Cl",
+                "C2H4",
+                "C2H4Br2",
+                "C2H5Br",
+                "C2H5Cl",
+                "C2H5ONa",
+                "C2H6",
+                "C2H6O",
+                "C2H6O2",
+                "C3H6",
+                "C3H6Br2",
+                "C3H8",
+                "C3H8O",
+                "C3H8O3",
+                "C4H10",
+                "C4H10O",
+                "C4H8",
+                "C5H8",
+                "C6H10O4",
+                "C6H12",
+                "C6H12O6",
+                "C6H12O6F",
+                "C6H16N2",
+                "C6H3Br3O",
+                "C6H5Br",
+                "C6H5CH3",
+                "C6H5COOH",
+                "C6H5NH2",
+                "C6H5NH3Cl",
+                "C6H5NO2",
+                "C6H5OH",
+                "C6H5ONa",
+                "C6H6",
+                "C7H7Br",
+                "C8H6O4",
+                "C8H8",
+                "CH2O",
+                "CH3CHO",
+                "CH3COCH3",
+                "CH3COOC2H5",
+                "CH3COOH",
+                "CH3COONH4",
+                "CH3COONa",
+                "CH3Cl",
+                "CH3NH2",
+                "CH3OH",
+                "CH4",
+                "H2NCH2COOH",
+                "H2NCH2COOHHCl",
+                "H2NCH2COONa",
+                "HCOOCH3",
+                "HCOOH",
+                "HCOONa",
+                "PA66",
+                "PE",
+                "PET",
+                "PF",
+                "PIP",
+                "PP",
+                "PS",
+                "PVC"
+              ]
+            },
+            "atomIndices": {
+              "type": "array",
+              "maxItems": 38,
+              "description": "可选的 0-based 原子下标；用于结构检查与测量，不删除原子、不改几何。",
+              "items": {
+                "type": "integer",
+                "min": 0,
+                "max": 37
+              }
+            },
+            "bondIndices": {
+              "type": "array",
+              "maxItems": 37,
+              "description": "可选的 0-based 键下标；用于结构检查与测量，不新增或修改键。",
+              "items": {
+                "type": "integer",
+                "min": 0,
+                "max": 36
+              }
+            },
+            "display": {
+              "type": "object",
+              "additionalProperties": false,
+              "maxProperties": 1,
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "ball",
+                    "space",
+                    "skeleton"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "schemaVersion": 1,
+            "moleculeId": "C2H6O",
+            "display": {
+              "mode": "ball"
+            }
+          },
+          "label": "受支持结构文档",
+          "description": "只能引用目录内 moleculeId 及该几何已有原子/键下标；不接受 atoms、bonds、坐标、元素替换或任意化学式。"
+        },
+        "routeId": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "org-ch4-cl2",
+            "org-ch4-o2",
+            "org-c2h4-h2",
+            "org-c2h4-br2",
+            "org-c2h4-hcl",
+            "org-c2h4-h2o",
+            "org-c3h6-br2",
+            "org-c2h2-h2",
+            "org-c2h2-br2",
+            "org-c2h2-hcl",
+            "org-c2h2-o2",
+            "org-c6h6-br2",
+            "org-c6h6-hno3",
+            "org-c6h6-h2",
+            "org-c6h5ch3-br2",
+            "org-c6h5oh-br2",
+            "org-c6h5oh-naoh",
+            "org-c6h5nh2-hcl",
+            "org-c2h5cl-naoh",
+            "org-c2h5br-koh",
+            "org-c2h6o-na",
+            "org-c2h6o-o2",
+            "org-c2h6o-elim",
+            "org-c2h6o-dehyd",
+            "org-ch3cho-h2",
+            "org-ch3cho-ag",
+            "org-ch3cho-o2",
+            "org-ch3cooh-naoh",
+            "org-ch3cooh-nahco3",
+            "org-ch3cooh-na",
+            "org-ch3cooh-c2h6o",
+            "org-ch3cooc2h5-h2o",
+            "org-ch3cooc2h5-naoh",
+            "org-hcooh-ch3oh",
+            "org-c2h4-pe",
+            "org-c3h6-pp",
+            "org-c2h3cl-pvc",
+            "org-c8h8-ps",
+            "org-c5h8-pip",
+            "org-pet",
+            "org-pa66",
+            "org-pf",
+            "org-gly-naoh",
+            "org-gly-hcl"
+          ],
+          "default": "org-ch4-cl2",
+          "label": "已支持反应路线",
+          "enumLabels": {
+            "org-ch4-cl2": "CH4 + Cl2 → CH3Cl + HCl",
+            "org-ch4-o2": "CH4 + 2O2 → CO2 + 2H2O",
+            "org-c2h4-h2": "C2H4 + H2 → C2H6",
+            "org-c2h4-br2": "C2H4 + Br2 → C2H4Br2",
+            "org-c2h4-hcl": "C2H4 + HCl → C2H5Cl",
+            "org-c2h4-h2o": "C2H4 + H2O → C2H6O",
+            "org-c3h6-br2": "C3H6 + Br2 → C3H6Br2",
+            "org-c2h2-h2": "C2H2 + H2 → C2H4",
+            "org-c2h2-br2": "C2H2 + Br2 → C2H2Br2",
+            "org-c2h2-hcl": "C2H2 + HCl → C2H3Cl",
+            "org-c2h2-o2": "2C2H2 + 5O2 → 4CO2 + 2H2O",
+            "org-c6h6-br2": "C6H6 + Br2 → C6H5Br + HBr",
+            "org-c6h6-hno3": "C6H6 + HNO3 → C6H5NO2 + H2O",
+            "org-c6h6-h2": "C6H6 + 3H2 → C6H12",
+            "org-c6h5ch3-br2": "C6H5CH3 + Br2 → C7H7Br + HBr",
+            "org-c6h5oh-br2": "C6H5OH + 3Br2 → C6H3Br3O + 3HBr",
+            "org-c6h5oh-naoh": "C6H5OH + NaOH → C6H5ONa + H2O",
+            "org-c6h5nh2-hcl": "C6H5NH2 + HCl → C6H5NH3Cl",
+            "org-c2h5cl-naoh": "C2H5Cl + NaOH → C2H6O + NaCl",
+            "org-c2h5br-koh": "C2H5Br + KOH → C2H4 + KBr + H2O",
+            "org-c2h6o-na": "2C2H6O + 2Na → 2C2H5ONa + H2",
+            "org-c2h6o-o2": "2C2H6O + O2 → 2CH3CHO + 2H2O",
+            "org-c2h6o-elim": "C2H6O → C2H4 + H2O",
+            "org-c2h6o-dehyd": "2C2H6O → C4H10O + H2O",
+            "org-ch3cho-h2": "CH3CHO + H2 → C2H5OH",
+            "org-ch3cho-ag": "CH3CHO + 2AgNH32OH → CH3COONH4 + 2Ag + 3NH3 + H2O",
+            "org-ch3cho-o2": "2CH3CHO + O2 → 2CH3COOH",
+            "org-ch3cooh-naoh": "CH3COOH + NaOH → CH3COONa + H2O",
+            "org-ch3cooh-nahco3": "CH3COOH + NaHCO3 → CH3COONa + CO2 + H2O",
+            "org-ch3cooh-na": "2CH3COOH + 2Na → 2CH3COONa + H2",
+            "org-ch3cooh-c2h6o": "CH3COOH + C2H6O → CH3COOC2H5 + H2O",
+            "org-ch3cooc2h5-h2o": "CH3COOC2H5 + H2O → CH3COOH + C2H6O",
+            "org-ch3cooc2h5-naoh": "CH3COOC2H5 + NaOH → CH3COONa + C2H6O",
+            "org-hcooh-ch3oh": "HCOOH + CH3OH → HCOOCH3 + H2O",
+            "org-c2h4-pe": "n C2H4 → [C2H4]n",
+            "org-c3h6-pp": "n C3H6 → [C3H6]n",
+            "org-c2h3cl-pvc": "n C2H3Cl → [C2H3Cl]n",
+            "org-c8h8-ps": "n C8H8 → [C8H8]n",
+            "org-c5h8-pip": "n C5H8 → [C5H8]n",
+            "org-pet": "n C8H6O4 + n C2H6O2 → [C10H8O4]n + 2n H2O",
+            "org-pa66": "n C6H10O4 + n C6H16N2 → [C12H22N2O2]n + 2n H2O",
+            "org-pf": "n C6H5OH + n CH2O → [C7H6O]n + n H2O",
+            "org-gly-naoh": "H2NCH2COOH + NaOH → H2NCH2COONa + H2O",
+            "org-gly-hcl": "H2NCH2COOH + HCl → H2NCH2COOHHCl"
+          },
+          "description": "仅 44 条教材反应；每条路线的反应物、产物、系数、条件与机理步骤均来自反应库。"
+        },
+        "temperatureC": {
+          "type": "number",
+          "unit": "degC",
+          "min": -20,
+          "max": 1200,
+          "step": 5,
+          "default": 25,
+          "label": "演示温度",
+          "description": "全局声明基础范围；实际合法上下限与步长随当前路线滑块变化（最高 1200 ℃，大跨度时步长 10），由适配器按 routeId 精确校验。是否满足路线由登记温度区间判定。"
+        },
+        "catalyst": {
+          "type": "boolean",
+          "unit": "dimensionless",
+          "default": false,
+          "label": "是否加入当前路线登记的催化剂",
+          "description": "路线不需要催化剂时该值不影响条件判定；不能指定目录外催化剂。"
+        },
+        "reactantStates": {
+          "type": "object",
+          "unit": "dimensionless",
+          "default": {},
+          "maxProperties": 2,
+          "maxDepth": 2,
+          "maxJsonLength": 4000,
+          "additionalProperties": false,
+          "properties": {
+            "CH4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Cl2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "O2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C2H4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "H2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Br2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "HCl": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "H2O": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C3H6": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C2H2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C6H6": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "HNO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C6H5CH3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C6H5OH": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NaOH": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C6H5NH2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C2H5Cl": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C2H5Br": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "KOH": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C2H6O": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Na": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CH3CHO": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "AgNH32OH": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CH3COOH": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NaHCO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CH3COOC2H5": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "HCOOH": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CH3OH": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C2H3Cl": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C8H8": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C5H8": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C8H6O4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C2H6O2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C6H10O4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "C6H16N2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CH2O": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "H2NCH2COOH": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            }
+          },
+          "label": "反应物物态映射",
+          "description": "只允许当前路线的反应物 ID；值为 solid/liquid/gas/aq。省略的反应物沿用当前/标准物态，切换路线时先恢复该路线标准物态。"
+        },
+        "displayMode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "ball",
+            "space",
+            "skeleton"
+          ],
+          "default": "ball",
+          "label": "显示模式",
+          "enumLabels": {
+            "ball": "球棍",
+            "space": "空间填充",
+            "skeleton": "骨架"
+          }
+        },
+        "speed": {
+          "type": "number",
+          "unit": "x",
+          "min": 0.2,
+          "max": 3,
+          "step": 0.1,
+          "default": 1,
+          "label": "动画速度",
+          "description": "只控制播放速度，不是反应速率常数。"
+        },
+        "autoRotate": {
+          "type": "boolean",
+          "unit": "dimensionless",
+          "default": false,
+          "label": "自动旋转"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置当前分子视角或反应进度",
+          "argsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        "play": {
+          "actionType": "resume",
+          "label": "在条件满足且机理可推导时播放/继续",
+          "argsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        "pause": {
+          "actionType": "pause",
+          "label": "暂停机理动画",
+          "argsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        "nextStep": {
+          "actionType": "step",
+          "label": "前进到下一个机理/教学阶段",
+          "argsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        "applyRequiredConditions": {
+          "actionType": "experiment_action",
+          "label": "按当前路线登记条件配置温度、催化剂和物态",
+          "argsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        "loadStructure": {
+          "actionType": "apply_document",
+          "label": "加载目录内有机分子/重复单元文档",
+          "argsSchema": {
+            "type": "object",
+            "requiredKeys": [
+              "document"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "document": {
+                "type": "object",
+                "unit": "dimensionless",
+                "requiredKeys": [
+                  "schemaVersion",
+                  "moleculeId"
+                ],
+                "additionalProperties": false,
+                "maxProperties": 5,
+                "maxDepth": 5,
+                "maxJsonLength": 20000,
+                "properties": {
+                  "schemaVersion": {
+                    "type": "integer",
+                    "enum": [
+                      1
+                    ]
+                  },
+                  "moleculeId": {
+                    "type": "string",
+                    "enum": [
+                      "AgNH32OH",
+                      "C2H2",
+                      "C2H2Br2",
+                      "C2H3Cl",
+                      "C2H4",
+                      "C2H4Br2",
+                      "C2H5Br",
+                      "C2H5Cl",
+                      "C2H5ONa",
+                      "C2H6",
+                      "C2H6O",
+                      "C2H6O2",
+                      "C3H6",
+                      "C3H6Br2",
+                      "C3H8",
+                      "C3H8O",
+                      "C3H8O3",
+                      "C4H10",
+                      "C4H10O",
+                      "C4H8",
+                      "C5H8",
+                      "C6H10O4",
+                      "C6H12",
+                      "C6H12O6",
+                      "C6H12O6F",
+                      "C6H16N2",
+                      "C6H3Br3O",
+                      "C6H5Br",
+                      "C6H5CH3",
+                      "C6H5COOH",
+                      "C6H5NH2",
+                      "C6H5NH3Cl",
+                      "C6H5NO2",
+                      "C6H5OH",
+                      "C6H5ONa",
+                      "C6H6",
+                      "C7H7Br",
+                      "C8H6O4",
+                      "C8H8",
+                      "CH2O",
+                      "CH3CHO",
+                      "CH3COCH3",
+                      "CH3COOC2H5",
+                      "CH3COOH",
+                      "CH3COONH4",
+                      "CH3COONa",
+                      "CH3Cl",
+                      "CH3NH2",
+                      "CH3OH",
+                      "CH4",
+                      "H2NCH2COOH",
+                      "H2NCH2COOHHCl",
+                      "H2NCH2COONa",
+                      "HCOOCH3",
+                      "HCOOH",
+                      "HCOONa",
+                      "PA66",
+                      "PE",
+                      "PET",
+                      "PF",
+                      "PIP",
+                      "PP",
+                      "PS",
+                      "PVC"
+                    ]
+                  },
+                  "atomIndices": {
+                    "type": "array",
+                    "maxItems": 250,
+                    "description": "可选的 0-based 原子下标；用于结构检查与测量，不删除原子、不改几何。",
+                    "items": {
+                      "type": "integer",
+                      "min": 0,
+                      "max": 249
+                    }
+                  },
+                  "bondIndices": {
+                    "type": "array",
+                    "maxItems": 300,
+                    "description": "可选的 0-based 键下标；用于结构检查与测量，不新增或修改键。",
+                    "items": {
+                      "type": "integer",
+                      "min": 0,
+                      "max": 299
+                    }
+                  },
+                  "display": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "maxProperties": 1,
+                    "properties": {
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "ball",
+                          "space",
+                          "skeleton"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "selectRoute": {
+          "actionType": "select",
+          "label": "加载已支持反应路线",
+          "argsSchema": {
+            "type": "object",
+            "requiredKeys": [
+              "routeId"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "routeId": {
+                "type": "string",
+                "enum": [
+                  "org-ch4-cl2",
+                  "org-ch4-o2",
+                  "org-c2h4-h2",
+                  "org-c2h4-br2",
+                  "org-c2h4-hcl",
+                  "org-c2h4-h2o",
+                  "org-c3h6-br2",
+                  "org-c2h2-h2",
+                  "org-c2h2-br2",
+                  "org-c2h2-hcl",
+                  "org-c2h2-o2",
+                  "org-c6h6-br2",
+                  "org-c6h6-hno3",
+                  "org-c6h6-h2",
+                  "org-c6h5ch3-br2",
+                  "org-c6h5oh-br2",
+                  "org-c6h5oh-naoh",
+                  "org-c6h5nh2-hcl",
+                  "org-c2h5cl-naoh",
+                  "org-c2h5br-koh",
+                  "org-c2h6o-na",
+                  "org-c2h6o-o2",
+                  "org-c2h6o-elim",
+                  "org-c2h6o-dehyd",
+                  "org-ch3cho-h2",
+                  "org-ch3cho-ag",
+                  "org-ch3cho-o2",
+                  "org-ch3cooh-naoh",
+                  "org-ch3cooh-nahco3",
+                  "org-ch3cooh-na",
+                  "org-ch3cooh-c2h6o",
+                  "org-ch3cooc2h5-h2o",
+                  "org-ch3cooc2h5-naoh",
+                  "org-hcooh-ch3oh",
+                  "org-c2h4-pe",
+                  "org-c3h6-pp",
+                  "org-c2h3cl-pvc",
+                  "org-c8h8-ps",
+                  "org-c5h8-pip",
+                  "org-pet",
+                  "org-pa66",
+                  "org-pf",
+                  "org-gly-naoh",
+                  "org-gly-hcl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "measurements": {
+        "atomCount": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "number",
+          "description": "当前检查结构（选中分子，或路线的第一个反应物）的原子数。"
+        },
+        "bondCount": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "number",
+          "description": "当前检查结构的键数。"
+        },
+        "meanBondLengthPm": {
+          "unit": "pm",
+          "nullable": true,
+          "valueType": "number",
+          "description": "当前检查结构的模型键长平均值。",
+          "nullReasonCodes": [
+            "NO_BONDS_IN_SELECTION"
+          ]
+        },
+        "minBondLengthPm": {
+          "unit": "pm",
+          "nullable": true,
+          "valueType": "number",
+          "description": "当前检查结构的最短键长。",
+          "nullReasonCodes": [
+            "NO_BONDS_IN_SELECTION"
+          ]
+        },
+        "maxBondLengthPm": {
+          "unit": "pm",
+          "nullable": true,
+          "valueType": "number",
+          "description": "当前检查结构的最长键长。",
+          "nullReasonCodes": [
+            "NO_BONDS_IN_SELECTION"
+          ]
+        },
+        "maxRadiusAngstrom": {
+          "unit": "angstrom",
+          "nullable": false,
+          "valueType": "number",
+          "description": "当前检查结构原子相对质心的最大距离。"
+        },
+        "reactionProgress": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "description": "机理动画进度 0..1，不是转化率。"
+        },
+        "reactionTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "description": "当前路线条件面板温度；分子工作台返回最近路线配置温度。"
+        },
+        "conditionSatisfied": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "description": "温度、催化剂和物态是否满足当前路线；1=满足，0=不满足。"
+        },
+        "mechanismStepIndex": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "number",
+          "description": "当前微观教学阶段索引：0 idle、1 approach、2 break、3 form、4 product。"
+        },
+        "brokenBondCount": {
+          "unit": "bond",
+          "nullable": false,
+          "valueType": "number",
+          "description": "原子映射推导的断键事件数；未选择路线时为 0。"
+        },
+        "formedBondCount": {
+          "unit": "bond",
+          "nullable": false,
+          "valueType": "number",
+          "description": "原子映射推导的成键事件数；未选择路线时为 0。"
+        },
+        "bondOrderChangeCount": {
+          "unit": "bond",
+          "nullable": false,
+          "valueType": "number",
+          "description": "原子映射推导的键级变化数，不含苯环凯库勒画法差异。"
+        },
+        "atomMappingComplete": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "description": "当前路线原子映射是否完整且守恒；1=是，0=否。"
+        }
+      },
+      "run": {
+        "kind": "current_model_snapshot",
+        "model": "catalog_organic_route_mechanism_snapshot",
+        "immediate": true
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端有机结构与教材路线机理动画",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "断键/成键来自目录几何与原子映射；自动映射不替代完整量子化学或真实反应动力学。"
+      },
+      "modelBoundary": {
+        "summary": "仅支持 64 个有机分子/聚合物重复单元和 44 条既有路线；路线条件、三步文字说明与原子映射均有限枚举。",
+        "assumptions": [
+          "结构坐标来自页面既有文献键长/VSEPR 或教学近似几何，单位为 Å；测量按这些既有坐标计算。",
+          "原子/键下标均为 0-based，选择下标只规定检查与测量范围，不修改结构。",
+          "离子化合物、盐、混合物和聚合物条目按页面既有结构单元或重复单元解释，不把它们都当作独立共价分子。",
+          "机理步骤是教材级阶段说明；断键/成键由显式关键原子映射及同元素环境匹配推导。",
+          "聚合物条目是带开放化合价的重复单元，不表示具有确定分子量的一条完整高分子链。"
+        ],
+        "notSupported": [
+          "任意化学式、SMILES、坐标、元素替换、原子/键新增、键级修改或自定义分子构建",
+          "目录外分子、自由探索中的临时推测结构、任意晶体结构或真实构象搜索",
+          "任意 DOM/JavaScript/URL/selector 指令与自定义动画时长",
+          "任意有机合成、逆合成、路线组合、新反应物/产物/系数、自定义催化剂或给定题目中的新反应",
+          "任意温度、压强、浓度、投料比、产率、反应速率、平衡或真实实验安全评估",
+          "把自动原子映射当作唯一真实机理；不支持立体选择性、中间体全枚举或量子化学计算"
+        ]
+      },
+      "catalog": {
+        "moleculeIds": [
+          "AgNH32OH",
+          "C2H2",
+          "C2H2Br2",
+          "C2H3Cl",
+          "C2H4",
+          "C2H4Br2",
+          "C2H5Br",
+          "C2H5Cl",
+          "C2H5ONa",
+          "C2H6",
+          "C2H6O",
+          "C2H6O2",
+          "C3H6",
+          "C3H6Br2",
+          "C3H8",
+          "C3H8O",
+          "C3H8O3",
+          "C4H10",
+          "C4H10O",
+          "C4H8",
+          "C5H8",
+          "C6H10O4",
+          "C6H12",
+          "C6H12O6",
+          "C6H12O6F",
+          "C6H16N2",
+          "C6H3Br3O",
+          "C6H5Br",
+          "C6H5CH3",
+          "C6H5COOH",
+          "C6H5NH2",
+          "C6H5NH3Cl",
+          "C6H5NO2",
+          "C6H5OH",
+          "C6H5ONa",
+          "C6H6",
+          "C7H7Br",
+          "C8H6O4",
+          "C8H8",
+          "CH2O",
+          "CH3CHO",
+          "CH3COCH3",
+          "CH3COOC2H5",
+          "CH3COOH",
+          "CH3COONH4",
+          "CH3COONa",
+          "CH3Cl",
+          "CH3NH2",
+          "CH3OH",
+          "CH4",
+          "H2NCH2COOH",
+          "H2NCH2COOHHCl",
+          "H2NCH2COONa",
+          "HCOOCH3",
+          "HCOOH",
+          "HCOONa",
+          "PA66",
+          "PE",
+          "PET",
+          "PF",
+          "PIP",
+          "PP",
+          "PS",
+          "PVC"
+        ],
+        "routeIds": [
+          "org-ch4-cl2",
+          "org-ch4-o2",
+          "org-c2h4-h2",
+          "org-c2h4-br2",
+          "org-c2h4-hcl",
+          "org-c2h4-h2o",
+          "org-c3h6-br2",
+          "org-c2h2-h2",
+          "org-c2h2-br2",
+          "org-c2h2-hcl",
+          "org-c2h2-o2",
+          "org-c6h6-br2",
+          "org-c6h6-hno3",
+          "org-c6h6-h2",
+          "org-c6h5ch3-br2",
+          "org-c6h5oh-br2",
+          "org-c6h5oh-naoh",
+          "org-c6h5nh2-hcl",
+          "org-c2h5cl-naoh",
+          "org-c2h5br-koh",
+          "org-c2h6o-na",
+          "org-c2h6o-o2",
+          "org-c2h6o-elim",
+          "org-c2h6o-dehyd",
+          "org-ch3cho-h2",
+          "org-ch3cho-ag",
+          "org-ch3cho-o2",
+          "org-ch3cooh-naoh",
+          "org-ch3cooh-nahco3",
+          "org-ch3cooh-na",
+          "org-ch3cooh-c2h6o",
+          "org-ch3cooc2h5-h2o",
+          "org-ch3cooc2h5-naoh",
+          "org-hcooh-ch3oh",
+          "org-c2h4-pe",
+          "org-c3h6-pp",
+          "org-c2h3cl-pvc",
+          "org-c8h8-ps",
+          "org-c5h8-pip",
+          "org-pet",
+          "org-pa66",
+          "org-pf",
+          "org-gly-naoh",
+          "org-gly-hcl"
+        ],
+        "reactantStates": [
+          "solid",
+          "liquid",
+          "gas",
+          "aq"
+        ],
+        "displayModes": [
+          "ball",
+          "space",
+          "skeleton"
+        ],
+        "routes": [
+          {
+            "id": "org-ch4-cl2",
+            "type": "substitution",
+            "plain": "CH4 + Cl2 → CH3Cl + HCl",
+            "reactants": [
+              "CH4",
+              "Cl2"
+            ],
+            "products": [
+              "CH3Cl",
+              "HCl"
+            ],
+            "coefficients": {
+              "react": {
+                "CH4": 1,
+                "Cl2": 1
+              },
+              "prod": {
+                "CH3Cl": 1,
+                "HCl": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                30
+              ],
+              "cat": null,
+              "medium": "气相",
+              "need": "光照"
+            },
+            "requiredStates": {
+              "CH4": "gas",
+              "Cl2": "gas"
+            },
+            "mechanismSteps": [
+              "光照下 Cl—Cl 键均裂为氯自由基 Cl·",
+              "Cl· 夺取 CH₄ 上的 H，生成 HCl 和甲基自由基 ·CH₃",
+              "·CH₃ 与 Cl₂ 结合生成 CH₃Cl，链反应继续进行"
+            ],
+            "mechanismNote": "光照引发 Cl₂ 均裂为氯自由基，逐步取代氢原子。",
+            "source": "人教版必修第二册 第七章 §7.1"
+          },
+          {
+            "id": "org-ch4-o2",
+            "type": "combustion",
+            "plain": "CH4 + 2O2 → CO2 + 2H2O",
+            "reactants": [
+              "CH4",
+              "O2"
+            ],
+            "products": [
+              "CO2",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "CH4": 1,
+                "O2": 2
+              },
+              "prod": {
+                "CO2": 1,
+                "H2O": 2
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                700
+              ],
+              "cat": null,
+              "medium": "气相",
+              "need": "点燃"
+            },
+            "requiredStates": {
+              "CH4": "gas",
+              "O2": "gas"
+            },
+            "mechanismSteps": [
+              "甲烷中的 C、H 与 O₂ 发生剧烈氧化反应",
+              "C 被氧化到 +4 价，生成 CO₂",
+              "H 与 O 结合生成 H₂O"
+            ],
+            "mechanismNote": "完全燃烧，碳、氢分别氧化为 CO₂ 和 H₂O。",
+            "source": "人教版必修第二册 第七章 §7.1"
+          },
+          {
+            "id": "org-c2h4-h2",
+            "type": "addition",
+            "plain": "C2H4 + H2 → C2H6",
+            "reactants": [
+              "C2H4",
+              "H2"
+            ],
+            "products": [
+              "C2H6"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H4": 1,
+                "H2": 1
+              },
+              "prod": {
+                "C2H6": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                100,
+                200
+              ],
+              "cat": "Ni",
+              "medium": "气相",
+              "need": "催化剂 + 加热"
+            },
+            "requiredStates": {
+              "C2H4": "gas",
+              "H2": "gas"
+            },
+            "mechanismSteps": [
+              "C=C 的 π 键断裂",
+              "H—H 键断裂，两个 H 分别加到双键两端的碳上",
+              "π 键变成 C—C σ 键，生成乙烷"
+            ],
+            "mechanismNote": "C=C 的 π 键断裂，H₂ 加成到双键两端。",
+            "source": "人教版选择性必修3 第二章 §2.2"
+          },
+          {
+            "id": "org-c2h4-br2",
+            "type": "addition",
+            "plain": "C2H4 + Br2 → C2H4Br2",
+            "reactants": [
+              "C2H4",
+              "Br2"
+            ],
+            "products": [
+              "C2H4Br2"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H4": 1,
+                "Br2": 1
+              },
+              "prod": {
+                "C2H4Br2": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                30
+              ],
+              "cat": null,
+              "medium": "液相",
+              "need": "常温（溴水或溴的四氯化碳溶液）"
+            },
+            "requiredStates": {
+              "C2H4": "gas",
+              "Br2": "liquid"
+            },
+            "mechanismSteps": [
+              "π 键电子云进攻 Br₂，Br—Br 键断裂",
+              "形成溴鎓离子中间体",
+              "Br⁻ 从背面开环，两个 Br 加到双键两端，得到邻二溴代物"
+            ],
+            "mechanismNote": "溴分子加成到双键两端，生成 1,2-二溴乙烷。",
+            "source": "人教版必修第二册 第七章 §7.2"
+          },
+          {
+            "id": "org-c2h4-hcl",
+            "type": "addition",
+            "plain": "C2H4 + HCl → C2H5Cl",
+            "reactants": [
+              "C2H4",
+              "HCl"
+            ],
+            "products": [
+              "C2H5Cl"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H4": 1,
+                "HCl": 1
+              },
+              "prod": {
+                "C2H5Cl": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                100,
+                200
+              ],
+              "cat": "催化剂",
+              "medium": "气相",
+              "need": "催化剂 + 加热"
+            },
+            "requiredStates": {
+              "C2H4": "gas",
+              "HCl": "gas"
+            },
+            "mechanismSteps": [
+              "C=C 的 π 键断裂",
+              "H—Cl 键断裂，H 加到一个碳上、Cl 加到另一个碳上",
+              "生成氯乙烷"
+            ],
+            "mechanismNote": "HX 加成到双键两端，π 键断裂形成 C—H 与 C—X 键。",
+            "source": "人教版选择性必修3 第二章 §2.2"
+          },
+          {
+            "id": "org-c2h4-h2o",
+            "type": "addition",
+            "plain": "C2H4 + H2O → C2H6O",
+            "reactants": [
+              "C2H4",
+              "H2O"
+            ],
+            "products": [
+              "C2H6O"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H4": 1,
+                "H2O": 1
+              },
+              "prod": {
+                "C2H6O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                250,
+                300
+              ],
+              "cat": "磷酸/硅藻土",
+              "medium": "气相",
+              "need": "催化剂、约 300 ℃、加压"
+            },
+            "requiredStates": {
+              "C2H4": "gas",
+              "H2O": "liquid"
+            },
+            "mechanismSteps": [
+              "酸催化下双键质子化，形成碳正离子",
+              "水分子进攻碳正离子，脱去质子",
+              "H 和 OH 分别加到双键两端碳上，生成乙醇"
+            ],
+            "mechanismNote": "酸催化下双键质子化，再与水结合生成乙醇。",
+            "source": "人教版必修第二册 第七章 §7.2"
+          },
+          {
+            "id": "org-c3h6-br2",
+            "type": "addition",
+            "plain": "C3H6 + Br2 → C3H6Br2",
+            "reactants": [
+              "C3H6",
+              "Br2"
+            ],
+            "products": [
+              "C3H6Br2"
+            ],
+            "coefficients": {
+              "react": {
+                "C3H6": 1,
+                "Br2": 1
+              },
+              "prod": {
+                "C3H6Br2": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                30
+              ],
+              "cat": null,
+              "medium": "液相",
+              "need": "常温（溴水或溴的四氯化碳溶液）"
+            },
+            "requiredStates": {
+              "C3H6": "gas",
+              "Br2": "liquid"
+            },
+            "mechanismSteps": [
+              "丙烯 C=C 双键的 π 键断裂",
+              "Br—Br 键断裂",
+              "两个 Br 加到双键两端碳上，生成 1,2-二溴丙烷"
+            ],
+            "mechanismNote": "溴加成到丙烯双键两端，生成邻二溴代物。",
+            "source": "人教版选择性必修3 第二章 §2.2"
+          },
+          {
+            "id": "org-c2h2-h2",
+            "type": "addition",
+            "plain": "C2H2 + H2 → C2H4",
+            "reactants": [
+              "C2H2",
+              "H2"
+            ],
+            "products": [
+              "C2H4"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H2": 1,
+                "H2": 1
+              },
+              "prod": {
+                "C2H4": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                100,
+                200
+              ],
+              "cat": "Ni",
+              "medium": "气相",
+              "need": "催化剂 + 加热"
+            },
+            "requiredStates": {
+              "C2H2": "gas",
+              "H2": "gas"
+            },
+            "mechanismSteps": [
+              "C≡C 中一个 π 键断裂",
+              "H—H 键断裂，两个 H 加到三键两端",
+              "三键变成双键，生成乙烯"
+            ],
+            "mechanismNote": "三键分步加成，先加一分子 H₂ 变成双键。",
+            "source": "人教版选择性必修3 第二章 §2.2"
+          },
+          {
+            "id": "org-c2h2-br2",
+            "type": "addition",
+            "plain": "C2H2 + Br2 → C2H2Br2",
+            "reactants": [
+              "C2H2",
+              "Br2"
+            ],
+            "products": [
+              "C2H2Br2"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H2": 1,
+                "Br2": 1
+              },
+              "prod": {
+                "C2H2Br2": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                30
+              ],
+              "cat": null,
+              "medium": "液相",
+              "need": "常温（溴水或溴的四氯化碳溶液）"
+            },
+            "requiredStates": {
+              "C2H2": "gas",
+              "Br2": "liquid"
+            },
+            "mechanismSteps": [
+              "C≡C 的一个 π 键断裂",
+              "Br—Br 键断裂",
+              "两个 Br 加成到三键两端，三键变双键"
+            ],
+            "mechanismNote": "炔键与溴分步加成，先得到二溴代烯烃。",
+            "source": "人教版选择性必修3 第二章 §2.2"
+          },
+          {
+            "id": "org-c2h2-hcl",
+            "type": "addition",
+            "plain": "C2H2 + HCl → C2H3Cl",
+            "reactants": [
+              "C2H2",
+              "HCl"
+            ],
+            "products": [
+              "C2H3Cl"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H2": 1,
+                "HCl": 1
+              },
+              "prod": {
+                "C2H3Cl": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                100,
+                180
+              ],
+              "cat": "HgCl₂",
+              "medium": "气相",
+              "need": "催化剂 + 加热"
+            },
+            "requiredStates": {
+              "C2H2": "gas",
+              "HCl": "gas"
+            },
+            "mechanismSteps": [
+              "C≡C 的一个 π 键断裂",
+              "H—Cl 键断裂，H、Cl 分别加到三键两端碳上",
+              "三键变双键，生成氯乙烯"
+            ],
+            "mechanismNote": "HCl 加成到炔键上，工业制氯乙烯。",
+            "source": "人教版选择性必修3 第二章 §2.2"
+          },
+          {
+            "id": "org-c2h2-o2",
+            "type": "combustion",
+            "plain": "2C2H2 + 5O2 → 4CO2 + 2H2O",
+            "reactants": [
+              "C2H2",
+              "O2"
+            ],
+            "products": [
+              "CO2",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H2": 2,
+                "O2": 5
+              },
+              "prod": {
+                "CO2": 4,
+                "H2O": 2
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                700
+              ],
+              "cat": null,
+              "medium": "气气",
+              "need": "点燃（氧炔焰）"
+            },
+            "requiredStates": {
+              "C2H2": "gas",
+              "O2": "gas"
+            },
+            "mechanismSteps": [
+              "乙炔中的 C、H 被完全氧化",
+              "O₂ 得到电子",
+              "生成 CO₂ 和 H₂O，放出大量热"
+            ],
+            "mechanismNote": "完全燃烧放出大量热，形成氧炔焰。",
+            "source": "人教版选择性必修3 第二章 §2.2"
+          },
+          {
+            "id": "org-c6h6-br2",
+            "type": "substitution",
+            "plain": "C6H6 + Br2 → C6H5Br + HBr",
+            "reactants": [
+              "C6H6",
+              "Br2"
+            ],
+            "products": [
+              "C6H5Br",
+              "HBr"
+            ],
+            "coefficients": {
+              "react": {
+                "C6H6": 1,
+                "Br2": 1
+              },
+              "prod": {
+                "C6H5Br": 1,
+                "HBr": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                80
+              ],
+              "cat": "FeBr3",
+              "medium": "液相",
+              "need": "催化剂"
+            },
+            "requiredStates": {
+              "C6H6": "liquid",
+              "Br2": "liquid"
+            },
+            "mechanismSteps": [
+              "FeBr₃ 催化下 Br₂ 极化生成 Br⁺ 活性物种",
+              "Br⁺ 进攻苯环上的碳，形成 σ-络合物",
+              "脱去一个 H⁺，苯环恢复芳香性，生成溴苯"
+            ],
+            "mechanismNote": "亲电取代：Br⁺ 进攻苯环，脱去 H⁺ 恢复芳香性。",
+            "source": "人教版选择性必修3 第二章 §2.3"
+          },
+          {
+            "id": "org-c6h6-hno3",
+            "type": "substitution",
+            "plain": "C6H6 + HNO3 → C6H5NO2 + H2O",
+            "reactants": [
+              "C6H6",
+              "HNO3"
+            ],
+            "products": [
+              "C6H5NO2",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "C6H6": 1,
+                "HNO3": 1
+              },
+              "prod": {
+                "C6H5NO2": 1,
+                "H2O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                50,
+                70
+              ],
+              "cat": "浓硫酸",
+              "medium": "液相",
+              "need": "浓硫酸催化、水浴 50–70 ℃"
+            },
+            "requiredStates": {
+              "C6H6": "liquid",
+              "HNO3": "liquid"
+            },
+            "mechanismSteps": [
+              "浓硫酸把 HNO₃ 质子化，生成 NO₂⁺（硝𬭩离子）",
+              "NO₂⁺ 进攻苯环，形成 σ-络合物",
+              "脱去一个 H⁺，生成硝基苯"
+            ],
+            "mechanismNote": "硝𬭩离子 NO₂⁺ 亲电进攻苯环，取代一个 H。",
+            "source": "人教版选择性必修3 第二章 §2.3"
+          },
+          {
+            "id": "org-c6h6-h2",
+            "type": "addition",
+            "plain": "C6H6 + 3H2 → C6H12",
+            "reactants": [
+              "C6H6",
+              "H2"
+            ],
+            "products": [
+              "C6H12"
+            ],
+            "coefficients": {
+              "react": {
+                "C6H6": 1,
+                "H2": 3
+              },
+              "prod": {
+                "C6H12": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                100,
+                200
+              ],
+              "cat": "Ni",
+              "medium": "气液",
+              "need": "催化剂 + 加热"
+            },
+            "requiredStates": {
+              "C6H6": "liquid",
+              "H2": "gas"
+            },
+            "mechanismSteps": [
+              "苯环的大 π 键被打开",
+              "3 mol H₂ 的 H—H 键断裂",
+              "6 个 H 加到环上，生成环己烷"
+            ],
+            "mechanismNote": "苯环大 π 键打开，3 mol H₂ 加成生成环己烷。",
+            "source": "人教版选择性必修3 第二章 §2.3"
+          },
+          {
+            "id": "org-c6h5ch3-br2",
+            "type": "substitution",
+            "plain": "C6H5CH3 + Br2 → C7H7Br + HBr",
+            "reactants": [
+              "C6H5CH3",
+              "Br2"
+            ],
+            "products": [
+              "C7H7Br",
+              "HBr"
+            ],
+            "coefficients": {
+              "react": {
+                "C6H5CH3": 1,
+                "Br2": 1
+              },
+              "prod": {
+                "C7H7Br": 1,
+                "HBr": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                30
+              ],
+              "cat": null,
+              "medium": "气相",
+              "need": "光照（侧链 α-H 取代）"
+            },
+            "requiredStates": {
+              "C6H5CH3": "liquid",
+              "Br2": "liquid"
+            },
+            "mechanismSteps": [
+              "光照下 Br₂ 均裂成 Br·",
+              "Br· 夺取侧链甲基上的 H，生成苄基自由基",
+              "苄基自由基与 Br₂ 结合，侧链 α-H 被 Br 取代"
+            ],
+            "mechanismNote": "自由基侧链取代，光照下 α-H 被溴取代。",
+            "source": "人教版选择性必修3 第二章 §2.3"
+          },
+          {
+            "id": "org-c6h5oh-br2",
+            "type": "substitution",
+            "plain": "C6H5OH + 3Br2 → C6H3Br3O + 3HBr",
+            "reactants": [
+              "C6H5OH",
+              "Br2"
+            ],
+            "products": [
+              "C6H3Br3O",
+              "HBr"
+            ],
+            "coefficients": {
+              "react": {
+                "C6H5OH": 1,
+                "Br2": 3
+              },
+              "prod": {
+                "C6H3Br3O": 1,
+                "HBr": 3
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                30
+              ],
+              "cat": null,
+              "medium": "液相",
+              "need": "浓溴水"
+            },
+            "requiredStates": {
+              "C6H5OH": "aq",
+              "Br2": "liquid"
+            },
+            "mechanismSteps": [
+              "羟基使苯环邻、对位活化",
+              "Br₂ 亲电进攻邻位和对位",
+              "先后取代 3 个 H，生成三溴苯酚白色沉淀"
+            ],
+            "mechanismNote": "羟基活化苯环，邻对位先后溴代生成三溴苯酚。",
+            "source": "人教版选择性必修3 第三章 §3.2"
+          },
+          {
+            "id": "org-c6h5oh-naoh",
+            "type": "acidbase",
+            "plain": "C6H5OH + NaOH → C6H5ONa + H2O",
+            "reactants": [
+              "C6H5OH",
+              "NaOH"
+            ],
+            "products": [
+              "C6H5ONa",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "C6H5OH": 1,
+                "NaOH": 1
+              },
+              "prod": {
+                "C6H5ONa": 1,
+                "H2O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                30
+              ],
+              "cat": null,
+              "medium": "液相",
+              "need": "常温"
+            },
+            "requiredStates": {
+              "C6H5OH": "aq",
+              "NaOH": "aq"
+            },
+            "mechanismSteps": [
+              "受苯环影响，苯酚 O—H 键极性增强，能电离出 H⁺",
+              "OH⁻ 夺取 H⁺ 生成 H₂O",
+              "C₆H₅O⁻ 与 Na⁺ 结合成苯酚钠"
+            ],
+            "mechanismNote": "酚羟基电离出 H⁺，与碱中和成酚钠。",
+            "source": "人教版选择性必修3 第三章 §3.2"
+          },
+          {
+            "id": "org-c6h5nh2-hcl",
+            "type": "acidbase",
+            "plain": "C6H5NH2 + HCl → C6H5NH3Cl",
+            "reactants": [
+              "C6H5NH2",
+              "HCl"
+            ],
+            "products": [
+              "C6H5NH3Cl"
+            ],
+            "coefficients": {
+              "react": {
+                "C6H5NH2": 1,
+                "HCl": 1
+              },
+              "prod": {
+                "C6H5NH3Cl": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                30
+              ],
+              "cat": null,
+              "medium": "液相",
+              "need": "常温"
+            },
+            "requiredStates": {
+              "C6H5NH2": "liquid",
+              "HCl": "aq"
+            },
+            "mechanismSteps": [
+              "—NH₂ 上的 N 有孤电子对，结合 H⁺",
+              "形成 —NH₃⁺ 铵基",
+              "与 Cl⁻ 结合成盐酸苯胺"
+            ],
+            "mechanismNote": "氨基作为碱接受质子，生成铵盐。",
+            "source": "人教版选择性必修3 第三章 烃的衍生物"
+          },
+          {
+            "id": "org-c2h5cl-naoh",
+            "type": "substitution",
+            "plain": "C2H5Cl + NaOH → C2H6O + NaCl",
+            "reactants": [
+              "C2H5Cl",
+              "NaOH"
+            ],
+            "products": [
+              "C2H6O",
+              "NaCl"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H5Cl": 1,
+                "NaOH": 1
+              },
+              "prod": {
+                "C2H6O": 1,
+                "NaCl": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                60,
+                100
+              ],
+              "cat": null,
+              "medium": "液相",
+              "need": "NaOH 水溶液 + 加热"
+            },
+            "requiredStates": {
+              "C2H5Cl": "gas",
+              "NaOH": "aq"
+            },
+            "mechanismSteps": [
+              "OH⁻ 从背面进攻与 Cl 相连的碳",
+              "C—Cl 键断裂，Cl⁻ 离去",
+              "生成乙醇和 NaCl"
+            ],
+            "mechanismNote": "OH⁻ 亲核取代卤素原子，C—X 键断裂生成醇。",
+            "source": "人教版选择性必修3 第三章 §3.1"
+          },
+          {
+            "id": "org-c2h5br-koh",
+            "type": "elimination",
+            "plain": "C2H5Br + KOH → C2H4 + KBr + H2O",
+            "reactants": [
+              "C2H5Br",
+              "KOH"
+            ],
+            "products": [
+              "C2H4",
+              "KBr",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H5Br": 1,
+                "KOH": 1
+              },
+              "prod": {
+                "C2H4": 1,
+                "KBr": 1,
+                "H2O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                60,
+                100
+              ],
+              "cat": null,
+              "medium": "醇溶液",
+              "need": "KOH 醇溶液 + 加热"
+            },
+            "requiredStates": {
+              "C2H5Br": "liquid",
+              "KOH": "solid"
+            },
+            "mechanismSteps": [
+              "KOH 醇溶液中的碱夺取 β-碳上的 H",
+              "C—Br 键同时断裂，Br⁻ 离去",
+              "两个相邻碳之间形成 C=C 双键，生成乙烯"
+            ],
+            "mechanismNote": "β-H 与卤素一并脱去，邻碳之间形成双键。",
+            "source": "人教版选择性必修3 第三章 §3.1"
+          },
+          {
+            "id": "org-c2h6o-na",
+            "type": "redox",
+            "plain": "2C2H6O + 2Na → 2C2H5ONa + H2",
+            "reactants": [
+              "C2H6O",
+              "Na"
+            ],
+            "products": [
+              "C2H5ONa",
+              "H2"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H6O": 2,
+                "Na": 2
+              },
+              "prod": {
+                "C2H5ONa": 2,
+                "H2": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                30
+              ],
+              "cat": null,
+              "medium": "固液",
+              "need": "常温"
+            },
+            "requiredStates": {
+              "C2H6O": "liquid",
+              "Na": "solid"
+            },
+            "mechanismSteps": [
+              "钠原子失去 1 个电子变成 Na⁺",
+              "电子转移给羟基上的 H⁺，生成 H₂",
+              "Na⁺ 与 C₂H₅O⁻ 结合成乙醇钠"
+            ],
+            "mechanismNote": "钠置换羟基氢，电子转移生成 H₂。",
+            "source": "人教版必修第二册 第七章 §7.3"
+          },
+          {
+            "id": "org-c2h6o-o2",
+            "type": "redox",
+            "plain": "2C2H6O + O2 → 2CH3CHO + 2H2O",
+            "reactants": [
+              "C2H6O",
+              "O2"
+            ],
+            "products": [
+              "CH3CHO",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H6O": 2,
+                "O2": 1
+              },
+              "prod": {
+                "CH3CHO": 2,
+                "H2O": 2
+              }
+            },
+            "condition": {
+              "temp": [
+                50,
+                100
+              ],
+              "cat": "Cu/Ag",
+              "medium": "气液",
+              "need": "铜或银催化、加热"
+            },
+            "requiredStates": {
+              "C2H6O": "liquid",
+              "O2": "gas"
+            },
+            "mechanismSteps": [
+              "Cu/Ag 催化下脱去羟基 H 和 α-碳上的 H",
+              "C—O 变成 C=O",
+              "O₂ 参与氧化，生成乙醛和水"
+            ],
+            "mechanismNote": "催化氧化：脱去两个 H，伯醇氧化为醛。",
+            "source": "人教版必修第二册 第七章 §7.3"
+          },
+          {
+            "id": "org-c2h6o-elim",
+            "type": "elimination",
+            "plain": "C2H6O → C2H4 + H2O",
+            "reactants": [
+              "C2H6O"
+            ],
+            "products": [
+              "C2H4",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H6O": 1
+              },
+              "prod": {
+                "C2H4": 1,
+                "H2O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                160,
+                180
+              ],
+              "cat": "浓硫酸",
+              "medium": "液相",
+              "need": "浓硫酸、迅速升温到 170 ℃"
+            },
+            "requiredStates": {
+              "C2H6O": "liquid"
+            },
+            "mechanismSteps": [
+              "羟基被质子化后脱去，形成碳正离子",
+              "β-碳上脱去一个 H",
+              "相邻碳之间形成 C=C 双键，生成乙烯和水"
+            ],
+            "mechanismNote": "分子内脱水消去 β-H，形成 C=C 双键。",
+            "source": "人教版选择性必修3 第三章 §3.2"
+          },
+          {
+            "id": "org-c2h6o-dehyd",
+            "type": "substitution",
+            "plain": "2C2H6O → C4H10O + H2O",
+            "reactants": [
+              "C2H6O"
+            ],
+            "products": [
+              "C4H10O",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H6O": 2
+              },
+              "prod": {
+                "C4H10O": 1,
+                "H2O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                135,
+                145
+              ],
+              "cat": "浓硫酸",
+              "medium": "液相",
+              "need": "浓硫酸、140 ℃"
+            },
+            "requiredStates": {
+              "C2H6O": "liquid"
+            },
+            "mechanismSteps": [
+              "一个乙醇的羟基被质子化后脱水",
+              "另一分子乙醇的 O 进攻该碳",
+              "脱去一分子水，形成 C—O—C 醚键"
+            ],
+            "mechanismNote": "分子间脱水：亲核取代生成醚键。",
+            "source": "人教版选择性必修3 第三章 §3.2"
+          },
+          {
+            "id": "org-ch3cho-h2",
+            "type": "addition",
+            "plain": "CH3CHO + H2 → C2H5OH",
+            "reactants": [
+              "CH3CHO",
+              "H2"
+            ],
+            "products": [
+              "C2H6O"
+            ],
+            "coefficients": {
+              "react": {
+                "CH3CHO": 1,
+                "H2": 1
+              },
+              "prod": {
+                "C2H6O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                100,
+                300
+              ],
+              "cat": "Ni",
+              "medium": "气相",
+              "need": "催化剂 + 加热"
+            },
+            "requiredStates": {
+              "CH3CHO": "liquid",
+              "H2": "gas"
+            },
+            "mechanismSteps": [
+              "醛基 C=O 的 π 键断裂",
+              "H—H 键断裂，两个 H 分别加到 C 和 O 上",
+              "C=O 变成 C—O—H，生成乙醇"
+            ],
+            "mechanismNote": "羰基加氢，C=O 还原为 C—O（加成即还原）。",
+            "source": "人教版选择性必修3 第三章 §3.3"
+          },
+          {
+            "id": "org-ch3cho-ag",
+            "type": "redox",
+            "plain": "CH3CHO + 2AgNH32OH → CH3COONH4 + 2Ag + 3NH3 + H2O",
+            "reactants": [
+              "CH3CHO",
+              "AgNH32OH"
+            ],
+            "products": [
+              "CH3COONH4",
+              "Ag",
+              "NH3",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "CH3CHO": 1,
+                "AgNH32OH": 2
+              },
+              "prod": {
+                "CH3COONH4": 1,
+                "Ag": 2,
+                "NH3": 3,
+                "H2O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                50,
+                80
+              ],
+              "cat": null,
+              "medium": "液相",
+              "need": "银氨溶液、水浴加热"
+            },
+            "requiredStates": {
+              "CH3CHO": "liquid",
+              "AgNH32OH": "aq"
+            },
+            "mechanismSteps": [
+              "醛基 —CHO 被氧化成 —COO⁻",
+              "Ag⁺ 得到电子还原成 Ag，沉积在试管壁上",
+              "剩余 NH₃ 以游离氨和铵盐形式存在"
+            ],
+            "mechanismNote": "醛基被银氨溶液氧化，Ag⁺ 还原为银（银镜反应）。",
+            "source": "人教版选择性必修3 第三章 §3.3"
+          },
+          {
+            "id": "org-ch3cho-o2",
+            "type": "redox",
+            "plain": "2CH3CHO + O2 → 2CH3COOH",
+            "reactants": [
+              "CH3CHO",
+              "O2"
+            ],
+            "products": [
+              "CH3COOH"
+            ],
+            "coefficients": {
+              "react": {
+                "CH3CHO": 2,
+                "O2": 1
+              },
+              "prod": {
+                "CH3COOH": 2
+              }
+            },
+            "condition": {
+              "temp": [
+                40,
+                100
+              ],
+              "cat": "催化剂",
+              "medium": "气液",
+              "need": "催化剂 + 加热"
+            },
+            "requiredStates": {
+              "CH3CHO": "liquid",
+              "O2": "gas"
+            },
+            "mechanismSteps": [
+              "醛基 α-碳上的 C—H 被氧化",
+              "—CHO 变成 —COOH",
+              "O₂ 得到电子，生成乙酸"
+            ],
+            "mechanismNote": "醛基被氧气氧化为羧基。",
+            "source": "人教版选择性必修3 第三章 §3.3"
+          },
+          {
+            "id": "org-ch3cooh-naoh",
+            "type": "acidbase",
+            "plain": "CH3COOH + NaOH → CH3COONa + H2O",
+            "reactants": [
+              "CH3COOH",
+              "NaOH"
+            ],
+            "products": [
+              "CH3COONa",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "CH3COOH": 1,
+                "NaOH": 1
+              },
+              "prod": {
+                "CH3COONa": 1,
+                "H2O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                30
+              ],
+              "cat": null,
+              "medium": "液相",
+              "need": "常温"
+            },
+            "requiredStates": {
+              "CH3COOH": "aq",
+              "NaOH": "aq"
+            },
+            "mechanismSteps": [
+              "CH₃COOH 是弱酸，部分电离出 H⁺",
+              "OH⁻ 夺取 H⁺ 生成 H₂O",
+              "CH₃COO⁻ 与 Na⁺ 结合成乙酸钠"
+            ],
+            "mechanismNote": "羧基电离出 H⁺，与 OH⁻ 中和成盐。",
+            "source": "人教版必修第二册 第七章 §7.3"
+          },
+          {
+            "id": "org-ch3cooh-nahco3",
+            "type": "acidbase",
+            "plain": "CH3COOH + NaHCO3 → CH3COONa + CO2 + H2O",
+            "reactants": [
+              "CH3COOH",
+              "NaHCO3"
+            ],
+            "products": [
+              "CH3COONa",
+              "CO2",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "CH3COOH": 1,
+                "NaHCO3": 1
+              },
+              "prod": {
+                "CH3COONa": 1,
+                "CO2": 1,
+                "H2O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                30
+              ],
+              "cat": null,
+              "medium": "液相",
+              "need": "常温"
+            },
+            "requiredStates": {
+              "CH3COOH": "aq",
+              "NaHCO3": "aq"
+            },
+            "mechanismSteps": [
+              "CH₃COOH 的酸性比 H₂CO₃ 强",
+              "CH₃COOH 电离出的 H⁺ 与 HCO₃⁻ 结合成 H₂CO₃",
+              "H₂CO₃ 分解成 H₂O 和 CO₂，CO₂ 逸出"
+            ],
+            "mechanismNote": "羧基提供 H⁺，与碳酸氢根反应放出 CO₂。",
+            "source": "人教版必修第二册 第七章 §7.3"
+          },
+          {
+            "id": "org-ch3cooh-na",
+            "type": "redox",
+            "plain": "2CH3COOH + 2Na → 2CH3COONa + H2",
+            "reactants": [
+              "CH3COOH",
+              "Na"
+            ],
+            "products": [
+              "CH3COONa",
+              "H2"
+            ],
+            "coefficients": {
+              "react": {
+                "CH3COOH": 2,
+                "Na": 2
+              },
+              "prod": {
+                "CH3COONa": 2,
+                "H2": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                30
+              ],
+              "cat": null,
+              "medium": "固液",
+              "need": "常温"
+            },
+            "requiredStates": {
+              "CH3COOH": "liquid",
+              "Na": "solid"
+            },
+            "mechanismSteps": [
+              "钠原子失去 1 个电子变成 Na⁺",
+              "电子转移给羧基电离出的 H⁺，生成 H₂",
+              "Na⁺ 与 CH₃COO⁻ 结合成乙酸钠"
+            ],
+            "mechanismNote": "钠置换羧基氢，电子转移生成 H₂。",
+            "source": "人教版必修第二册 第七章 §7.3"
+          },
+          {
+            "id": "org-ch3cooh-c2h6o",
+            "type": "esterification",
+            "plain": "CH3COOH + C2H6O → CH3COOC2H5 + H2O",
+            "reactants": [
+              "CH3COOH",
+              "C2H6O"
+            ],
+            "products": [
+              "CH3COOC2H5",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "CH3COOH": 1,
+                "C2H6O": 1
+              },
+              "prod": {
+                "CH3COOC2H5": 1,
+                "H2O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                60,
+                90
+              ],
+              "cat": "浓硫酸",
+              "medium": "液相",
+              "need": "浓硫酸催化、加热（可逆）"
+            },
+            "requiredStates": {
+              "CH3COOH": "liquid",
+              "C2H6O": "liquid"
+            },
+            "mechanismSteps": [
+              "浓硫酸使羧基的 C=O 质子化，碳原子更易被进攻",
+              "乙醇的 O 提供孤电子对进攻羧基碳",
+              "脱去一分子 H₂O（酸脱羟基、醇脱氢），形成酯键"
+            ],
+            "mechanismNote": "酸脱羟基、醇脱氢，脱去一分子水形成酯键。",
+            "source": "人教版必修第二册 第七章 §7.3"
+          },
+          {
+            "id": "org-ch3cooc2h5-h2o",
+            "type": "hydrolysis",
+            "plain": "CH3COOC2H5 + H2O → CH3COOH + C2H6O",
+            "reactants": [
+              "CH3COOC2H5",
+              "H2O"
+            ],
+            "products": [
+              "CH3COOH",
+              "C2H6O"
+            ],
+            "coefficients": {
+              "react": {
+                "CH3COOC2H5": 1,
+                "H2O": 1
+              },
+              "prod": {
+                "CH3COOH": 1,
+                "C2H6O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                60,
+                100
+              ],
+              "cat": "稀硫酸",
+              "medium": "液相",
+              "need": "稀硫酸催化、加热（可逆）"
+            },
+            "requiredStates": {
+              "CH3COOC2H5": "liquid",
+              "H2O": "liquid"
+            },
+            "mechanismSteps": [
+              "H⁺ 进攻酯基的羰基氧，使羰基碳带正电",
+              "水分子进攻羰基碳，形成四面体中间体",
+              "酯键断裂，脱去一分子醇，生成羧酸和醇"
+            ],
+            "mechanismNote": "酸催化酯键水解，断开 C—O 键生成羧酸与醇。",
+            "source": "人教版选择性必修3 第三章 §3.4"
+          },
+          {
+            "id": "org-ch3cooc2h5-naoh",
+            "type": "hydrolysis",
+            "plain": "CH3COOC2H5 + NaOH → CH3COONa + C2H6O",
+            "reactants": [
+              "CH3COOC2H5",
+              "NaOH"
+            ],
+            "products": [
+              "CH3COONa",
+              "C2H6O"
+            ],
+            "coefficients": {
+              "react": {
+                "CH3COOC2H5": 1,
+                "NaOH": 1
+              },
+              "prod": {
+                "CH3COONa": 1,
+                "C2H6O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                60,
+                100
+              ],
+              "cat": null,
+              "medium": "液相",
+              "need": "加热"
+            },
+            "requiredStates": {
+              "CH3COOC2H5": "liquid",
+              "NaOH": "aq"
+            },
+            "mechanismSteps": [
+              "OH⁻ 进攻酯基的羰基碳",
+              "形成四面体中间体，脱去乙醇",
+              "生成的乙酸立即与 OH⁻ 中和成乙酸钠，反应不可逆"
+            ],
+            "mechanismNote": "碱催化水解：酯键断裂后羧基被中和，反应进行到底。",
+            "source": "人教版选择性必修3 第三章 §3.4"
+          },
+          {
+            "id": "org-hcooh-ch3oh",
+            "type": "esterification",
+            "plain": "HCOOH + CH3OH → HCOOCH3 + H2O",
+            "reactants": [
+              "HCOOH",
+              "CH3OH"
+            ],
+            "products": [
+              "HCOOCH3",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "HCOOH": 1,
+                "CH3OH": 1
+              },
+              "prod": {
+                "HCOOCH3": 1,
+                "H2O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                60,
+                90
+              ],
+              "cat": "浓硫酸",
+              "medium": "液相",
+              "need": "浓硫酸催化、加热（可逆）"
+            },
+            "requiredStates": {
+              "HCOOH": "liquid",
+              "CH3OH": "liquid"
+            },
+            "mechanismSteps": [
+              "甲酸羧基的 C=O 被质子化",
+              "甲醇的 O 进攻羧基碳",
+              "脱去一分子水，形成甲酸甲酯的酯键"
+            ],
+            "mechanismNote": "酸脱羟基、醇脱氢，甲酸与甲醇脱水成酯。",
+            "source": "人教版选择性必修3 第三章 §3.4"
+          },
+          {
+            "id": "org-c2h4-pe",
+            "type": "polymerization",
+            "plain": "n C2H4 → [C2H4]n",
+            "reactants": [
+              "C2H4"
+            ],
+            "products": [
+              "PE"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H4": 1
+              },
+              "prod": {
+                "PE": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                100,
+                300
+              ],
+              "cat": "引发剂",
+              "medium": "液相",
+              "need": "引发剂、加热（高压或低压工艺）"
+            },
+            "requiredStates": {
+              "C2H4": "gas"
+            },
+            "mechanismSteps": [
+              "引发剂使单体 C=C 的 π 键断裂，形成自由基活性中心",
+              "活性中心与下一单体加成，链端长出新的活性中心",
+              "链反复增长，单体彼此连成 C—C σ 键长链"
+            ],
+            "mechanismNote": "C=C 的 π 键断裂，彼此连成 C—C σ 键（加聚）。",
+            "source": "人教版选择性必修3 第五章 §5.1"
+          },
+          {
+            "id": "org-c3h6-pp",
+            "type": "polymerization",
+            "plain": "n C3H6 → [C3H6]n",
+            "reactants": [
+              "C3H6"
+            ],
+            "products": [
+              "PP"
+            ],
+            "coefficients": {
+              "react": {
+                "C3H6": 1
+              },
+              "prod": {
+                "PP": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                100,
+                300
+              ],
+              "cat": "引发剂",
+              "medium": "液相",
+              "need": "引发剂、加热"
+            },
+            "requiredStates": {
+              "C3H6": "gas"
+            },
+            "mechanismSteps": [
+              "丙烯 C=C 的 π 键断裂，形成活性中心",
+              "单体逐个加成到链端，甲基作为侧基保留",
+              "连成 C—C 主链，得到聚丙烯重复单元"
+            ],
+            "mechanismNote": "双键 π 键断裂加聚，甲基留在侧链上。",
+            "source": "人教版选择性必修3 第五章 §5.1"
+          },
+          {
+            "id": "org-c2h3cl-pvc",
+            "type": "polymerization",
+            "plain": "n C2H3Cl → [C2H3Cl]n",
+            "reactants": [
+              "C2H3Cl"
+            ],
+            "products": [
+              "PVC"
+            ],
+            "coefficients": {
+              "react": {
+                "C2H3Cl": 1
+              },
+              "prod": {
+                "PVC": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                100,
+                200
+              ],
+              "cat": "引发剂",
+              "medium": "液相",
+              "need": "引发剂、加热"
+            },
+            "requiredStates": {
+              "C2H3Cl": "gas"
+            },
+            "mechanismSteps": [
+              "氯乙烯 C=C 的 π 键断裂",
+              "单体逐个加成到链端，Cl 作为侧基保留",
+              "连成 C—C 主链，得到聚氯乙烯重复单元"
+            ],
+            "mechanismNote": "氯乙烯双键加聚，氯原子留在侧链上。",
+            "source": "人教版选择性必修3 第五章 §5.1"
+          },
+          {
+            "id": "org-c8h8-ps",
+            "type": "polymerization",
+            "plain": "n C8H8 → [C8H8]n",
+            "reactants": [
+              "C8H8"
+            ],
+            "products": [
+              "PS"
+            ],
+            "coefficients": {
+              "react": {
+                "C8H8": 1
+              },
+              "prod": {
+                "PS": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                100,
+                200
+              ],
+              "cat": "引发剂",
+              "medium": "液相",
+              "need": "引发剂、加热"
+            },
+            "requiredStates": {
+              "C8H8": "liquid"
+            },
+            "mechanismSteps": [
+              "苯乙烯 C=C 的 π 键断裂",
+              "单体逐个加成到链端，苯环作为侧基保留",
+              "连成 C—C 主链，得到聚苯乙烯重复单元"
+            ],
+            "mechanismNote": "苯乙烯双键加聚，苯环留在侧链上。",
+            "source": "人教版选择性必修3 第五章 §5.1"
+          },
+          {
+            "id": "org-c5h8-pip",
+            "type": "polymerization",
+            "plain": "n C5H8 → [C5H8]n",
+            "reactants": [
+              "C5H8"
+            ],
+            "products": [
+              "PIP"
+            ],
+            "coefficients": {
+              "react": {
+                "C5H8": 1
+              },
+              "prod": {
+                "PIP": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                60,
+                150
+              ],
+              "cat": "引发剂",
+              "medium": "液相",
+              "need": "引发剂、加热（定向聚合）"
+            },
+            "requiredStates": {
+              "C5H8": "liquid"
+            },
+            "mechanismSteps": [
+              "两个双键各打开一个 π 键",
+              "单体按 1,4-位置彼此相连，中间留下一个 C=C",
+              "主链由 C—C 与 C=C 交替构成，重复单元为 C₅H₈"
+            ],
+            "mechanismNote": "共轭二烯烃 1,4-加成聚合，主链保留一个双键。",
+            "source": "人教版选择性必修3 第五章 §5.1"
+          },
+          {
+            "id": "org-pet",
+            "type": "condensation",
+            "plain": "n C8H6O4 + n C2H6O2 → [C10H8O4]n + 2n H2O",
+            "reactants": [
+              "C8H6O4",
+              "C2H6O2"
+            ],
+            "products": [
+              "PET",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "C8H6O4": 1,
+                "C2H6O2": 1
+              },
+              "prod": {
+                "PET": 1,
+                "H2O": 2
+              }
+            },
+            "condition": {
+              "temp": [
+                150,
+                280
+              ],
+              "cat": "催化剂",
+              "medium": "熔融",
+              "need": "催化剂、加热减压"
+            },
+            "requiredStates": {
+              "C8H6O4": "solid",
+              "C2H6O2": "liquid"
+            },
+            "mechanismSteps": [
+              "羧基与羟基发生酯化，形成酯键",
+              "每成一个酯键脱去一分子水",
+              "链在两端不断增长，得到聚酯重复单元"
+            ],
+            "mechanismNote": "二元酸与二元醇酯化缩聚，形成酯键、脱去小分子水。",
+            "source": "人教版选择性必修3 第五章 §5.1"
+          },
+          {
+            "id": "org-pa66",
+            "type": "condensation",
+            "plain": "n C6H10O4 + n C6H16N2 → [C12H22N2O2]n + 2n H2O",
+            "reactants": [
+              "C6H10O4",
+              "C6H16N2"
+            ],
+            "products": [
+              "PA66",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "C6H10O4": 1,
+                "C6H16N2": 1
+              },
+              "prod": {
+                "PA66": 1,
+                "H2O": 2
+              }
+            },
+            "condition": {
+              "temp": [
+                150,
+                280
+              ],
+              "cat": "催化剂",
+              "medium": "熔融",
+              "need": "催化剂、加热减压"
+            },
+            "requiredStates": {
+              "C6H10O4": "solid",
+              "C6H16N2": "solid"
+            },
+            "mechanismSteps": [
+              "羧基与氨基缩合，形成酰胺键（肽键）",
+              "每成一个酰胺键脱去一分子水",
+              "链在两端不断增长，得到聚酰胺重复单元"
+            ],
+            "mechanismNote": "羧基与氨基缩合成酰胺键，脱去水（缩聚）。",
+            "source": "人教版选择性必修3 第五章 §5.1"
+          },
+          {
+            "id": "org-pf",
+            "type": "condensation",
+            "plain": "n C6H5OH + n CH2O → [C7H6O]n + n H2O",
+            "reactants": [
+              "C6H5OH",
+              "CH2O"
+            ],
+            "products": [
+              "PF",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "C6H5OH": 1,
+                "CH2O": 1
+              },
+              "prod": {
+                "PF": 1,
+                "H2O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                60,
+                120
+              ],
+              "cat": "酸/碱催化",
+              "medium": "液相",
+              "need": "催化剂、加热"
+            },
+            "requiredStates": {
+              "C6H5OH": "solid",
+              "CH2O": "gas"
+            },
+            "mechanismSteps": [
+              "甲醛在酚环邻、对位引入羟甲基",
+              "酚环上的 H 与甲醛的 O 缩合脱水",
+              "亚甲基桥把酚单元连成网状结构"
+            ],
+            "mechanismNote": "酚与甲醛缩合，亚甲基桥连、脱水形成酚醛树脂。",
+            "source": "人教版选择性必修3 第五章 §5.1"
+          },
+          {
+            "id": "org-gly-naoh",
+            "type": "acidbase",
+            "plain": "H2NCH2COOH + NaOH → H2NCH2COONa + H2O",
+            "reactants": [
+              "H2NCH2COOH",
+              "NaOH"
+            ],
+            "products": [
+              "H2NCH2COONa",
+              "H2O"
+            ],
+            "coefficients": {
+              "react": {
+                "H2NCH2COOH": 1,
+                "NaOH": 1
+              },
+              "prod": {
+                "H2NCH2COONa": 1,
+                "H2O": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                30
+              ],
+              "cat": null,
+              "medium": "液相",
+              "need": "常温"
+            },
+            "requiredStates": {
+              "H2NCH2COOH": "solid",
+              "NaOH": "aq"
+            },
+            "mechanismSteps": [
+              "羧基 —COOH 电离出 H⁺",
+              "OH⁻ 夺取 H⁺ 生成水",
+              "生成甘氨酸钠；氨基在碱中保持游离"
+            ],
+            "mechanismNote": "羧基与碱中和，氨基不参与反应。",
+            "source": "人教版选择性必修3 第四章 §4.1"
+          },
+          {
+            "id": "org-gly-hcl",
+            "type": "acidbase",
+            "plain": "H2NCH2COOH + HCl → H2NCH2COOHHCl",
+            "reactants": [
+              "H2NCH2COOH",
+              "HCl"
+            ],
+            "products": [
+              "H2NCH2COOHHCl"
+            ],
+            "coefficients": {
+              "react": {
+                "H2NCH2COOH": 1,
+                "HCl": 1
+              },
+              "prod": {
+                "H2NCH2COOHHCl": 1
+              }
+            },
+            "condition": {
+              "temp": [
+                20,
+                30
+              ],
+              "cat": null,
+              "medium": "液相",
+              "need": "常温"
+            },
+            "requiredStates": {
+              "H2NCH2COOH": "solid",
+              "HCl": "aq"
+            },
+            "mechanismSteps": [
+              "—NH₂ 上的 N 有孤电子对，结合 H⁺",
+              "形成 —NH₃⁺ 铵基",
+              "与 Cl⁻ 结合成盐酸甘氨酸；羧基保持不变"
+            ],
+            "mechanismNote": "氨基接受质子成铵盐，羧基不参与反应。",
+            "source": "人教版选择性必修3 第四章 §4.1"
+          }
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.micro.organic-chemistry",
+        "title": "有机分子实验室",
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "resume",
+          "pause",
+          "step",
+          "experiment_action",
+          "select",
+          "apply_document"
+        ],
+        "basicParameterFields": [
+          "workspace",
+          "structure",
+          "routeId",
+          "temperatureC",
+          "catalyst",
+          "reactantStates",
+          "displayMode"
+        ],
+        "preferredMeasurements": [
+          "atomCount",
+          "bondCount",
+          "meanBondLengthPm",
+          "reactionProgress",
+          "conditionSatisfied",
+          "brokenBondCount",
+          "formedBondCount"
+        ],
+        "parameters": {
+          "workspace": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "molecule",
+              "route"
+            ],
+            "default": "molecule",
+            "label": "观察工作台",
+            "enumLabels": {
+              "molecule": "有机分子",
+              "route": "反应路线与机理"
+            }
+          },
+          "structure": {
+            "type": "object",
+            "unit": "dimensionless",
+            "requiredKeys": [
+              "schemaVersion",
+              "moleculeId"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 5,
+            "maxDepth": 5,
+            "maxJsonLength": 20000,
+            "properties": {
+              "schemaVersion": {
+                "type": "integer",
+                "enum": [
+                  1
+                ]
+              },
+              "moleculeId": {
+                "type": "string",
+                "enum": [
+                  "AgNH32OH",
+                  "C2H2",
+                  "C2H2Br2",
+                  "C2H3Cl",
+                  "C2H4",
+                  "C2H4Br2",
+                  "C2H5Br",
+                  "C2H5Cl",
+                  "C2H5ONa",
+                  "C2H6",
+                  "C2H6O",
+                  "C2H6O2",
+                  "C3H6",
+                  "C3H6Br2",
+                  "C3H8",
+                  "C3H8O",
+                  "C3H8O3",
+                  "C4H10",
+                  "C4H10O",
+                  "C4H8",
+                  "C5H8",
+                  "C6H10O4",
+                  "C6H12",
+                  "C6H12O6",
+                  "C6H12O6F",
+                  "C6H16N2",
+                  "C6H3Br3O",
+                  "C6H5Br",
+                  "C6H5CH3",
+                  "C6H5COOH",
+                  "C6H5NH2",
+                  "C6H5NH3Cl",
+                  "C6H5NO2",
+                  "C6H5OH",
+                  "C6H5ONa",
+                  "C6H6",
+                  "C7H7Br",
+                  "C8H6O4",
+                  "C8H8",
+                  "CH2O",
+                  "CH3CHO",
+                  "CH3COCH3",
+                  "CH3COOC2H5",
+                  "CH3COOH",
+                  "CH3COONH4",
+                  "CH3COONa",
+                  "CH3Cl",
+                  "CH3NH2",
+                  "CH3OH",
+                  "CH4",
+                  "H2NCH2COOH",
+                  "H2NCH2COOHHCl",
+                  "H2NCH2COONa",
+                  "HCOOCH3",
+                  "HCOOH",
+                  "HCOONa",
+                  "PA66",
+                  "PE",
+                  "PET",
+                  "PF",
+                  "PIP",
+                  "PP",
+                  "PS",
+                  "PVC"
+                ]
+              },
+              "atomIndices": {
+                "type": "array",
+                "maxItems": 38,
+                "description": "可选的 0-based 原子下标；用于结构检查与测量，不删除原子、不改几何。",
+                "items": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 37
+                }
+              },
+              "bondIndices": {
+                "type": "array",
+                "maxItems": 37,
+                "description": "可选的 0-based 键下标；用于结构检查与测量，不新增或修改键。",
+                "items": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 36
+                }
+              },
+              "display": {
+                "type": "object",
+                "additionalProperties": false,
+                "maxProperties": 1,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "ball",
+                      "space",
+                      "skeleton"
+                    ]
+                  }
+                }
+              }
+            },
+            "default": {
+              "schemaVersion": 1,
+              "moleculeId": "C2H6O",
+              "display": {
+                "mode": "ball"
+              }
+            },
+            "label": "受支持结构文档",
+            "description": "只能引用目录内 moleculeId 及该几何已有原子/键下标；不接受 atoms、bonds、坐标、元素替换或任意化学式。"
+          },
+          "routeId": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "org-ch4-cl2",
+              "org-ch4-o2",
+              "org-c2h4-h2",
+              "org-c2h4-br2",
+              "org-c2h4-hcl",
+              "org-c2h4-h2o",
+              "org-c3h6-br2",
+              "org-c2h2-h2",
+              "org-c2h2-br2",
+              "org-c2h2-hcl",
+              "org-c2h2-o2",
+              "org-c6h6-br2",
+              "org-c6h6-hno3",
+              "org-c6h6-h2",
+              "org-c6h5ch3-br2",
+              "org-c6h5oh-br2",
+              "org-c6h5oh-naoh",
+              "org-c6h5nh2-hcl",
+              "org-c2h5cl-naoh",
+              "org-c2h5br-koh",
+              "org-c2h6o-na",
+              "org-c2h6o-o2",
+              "org-c2h6o-elim",
+              "org-c2h6o-dehyd",
+              "org-ch3cho-h2",
+              "org-ch3cho-ag",
+              "org-ch3cho-o2",
+              "org-ch3cooh-naoh",
+              "org-ch3cooh-nahco3",
+              "org-ch3cooh-na",
+              "org-ch3cooh-c2h6o",
+              "org-ch3cooc2h5-h2o",
+              "org-ch3cooc2h5-naoh",
+              "org-hcooh-ch3oh",
+              "org-c2h4-pe",
+              "org-c3h6-pp",
+              "org-c2h3cl-pvc",
+              "org-c8h8-ps",
+              "org-c5h8-pip",
+              "org-pet",
+              "org-pa66",
+              "org-pf",
+              "org-gly-naoh",
+              "org-gly-hcl"
+            ],
+            "default": "org-ch4-cl2",
+            "label": "已支持反应路线",
+            "enumLabels": {
+              "org-ch4-cl2": "CH4 + Cl2 → CH3Cl + HCl",
+              "org-ch4-o2": "CH4 + 2O2 → CO2 + 2H2O",
+              "org-c2h4-h2": "C2H4 + H2 → C2H6",
+              "org-c2h4-br2": "C2H4 + Br2 → C2H4Br2",
+              "org-c2h4-hcl": "C2H4 + HCl → C2H5Cl",
+              "org-c2h4-h2o": "C2H4 + H2O → C2H6O",
+              "org-c3h6-br2": "C3H6 + Br2 → C3H6Br2",
+              "org-c2h2-h2": "C2H2 + H2 → C2H4",
+              "org-c2h2-br2": "C2H2 + Br2 → C2H2Br2",
+              "org-c2h2-hcl": "C2H2 + HCl → C2H3Cl",
+              "org-c2h2-o2": "2C2H2 + 5O2 → 4CO2 + 2H2O",
+              "org-c6h6-br2": "C6H6 + Br2 → C6H5Br + HBr",
+              "org-c6h6-hno3": "C6H6 + HNO3 → C6H5NO2 + H2O",
+              "org-c6h6-h2": "C6H6 + 3H2 → C6H12",
+              "org-c6h5ch3-br2": "C6H5CH3 + Br2 → C7H7Br + HBr",
+              "org-c6h5oh-br2": "C6H5OH + 3Br2 → C6H3Br3O + 3HBr",
+              "org-c6h5oh-naoh": "C6H5OH + NaOH → C6H5ONa + H2O",
+              "org-c6h5nh2-hcl": "C6H5NH2 + HCl → C6H5NH3Cl",
+              "org-c2h5cl-naoh": "C2H5Cl + NaOH → C2H6O + NaCl",
+              "org-c2h5br-koh": "C2H5Br + KOH → C2H4 + KBr + H2O",
+              "org-c2h6o-na": "2C2H6O + 2Na → 2C2H5ONa + H2",
+              "org-c2h6o-o2": "2C2H6O + O2 → 2CH3CHO + 2H2O",
+              "org-c2h6o-elim": "C2H6O → C2H4 + H2O",
+              "org-c2h6o-dehyd": "2C2H6O → C4H10O + H2O",
+              "org-ch3cho-h2": "CH3CHO + H2 → C2H5OH",
+              "org-ch3cho-ag": "CH3CHO + 2AgNH32OH → CH3COONH4 + 2Ag + 3NH3 + H2O",
+              "org-ch3cho-o2": "2CH3CHO + O2 → 2CH3COOH",
+              "org-ch3cooh-naoh": "CH3COOH + NaOH → CH3COONa + H2O",
+              "org-ch3cooh-nahco3": "CH3COOH + NaHCO3 → CH3COONa + CO2 + H2O",
+              "org-ch3cooh-na": "2CH3COOH + 2Na → 2CH3COONa + H2",
+              "org-ch3cooh-c2h6o": "CH3COOH + C2H6O → CH3COOC2H5 + H2O",
+              "org-ch3cooc2h5-h2o": "CH3COOC2H5 + H2O → CH3COOH + C2H6O",
+              "org-ch3cooc2h5-naoh": "CH3COOC2H5 + NaOH → CH3COONa + C2H6O",
+              "org-hcooh-ch3oh": "HCOOH + CH3OH → HCOOCH3 + H2O",
+              "org-c2h4-pe": "n C2H4 → [C2H4]n",
+              "org-c3h6-pp": "n C3H6 → [C3H6]n",
+              "org-c2h3cl-pvc": "n C2H3Cl → [C2H3Cl]n",
+              "org-c8h8-ps": "n C8H8 → [C8H8]n",
+              "org-c5h8-pip": "n C5H8 → [C5H8]n",
+              "org-pet": "n C8H6O4 + n C2H6O2 → [C10H8O4]n + 2n H2O",
+              "org-pa66": "n C6H10O4 + n C6H16N2 → [C12H22N2O2]n + 2n H2O",
+              "org-pf": "n C6H5OH + n CH2O → [C7H6O]n + n H2O",
+              "org-gly-naoh": "H2NCH2COOH + NaOH → H2NCH2COONa + H2O",
+              "org-gly-hcl": "H2NCH2COOH + HCl → H2NCH2COOHHCl"
+            },
+            "description": "仅 44 条教材反应；每条路线的反应物、产物、系数、条件与机理步骤均来自反应库。"
+          },
+          "temperatureC": {
+            "type": "number",
+            "unit": "degC",
+            "min": -20,
+            "max": 1200,
+            "step": 5,
+            "default": 25,
+            "label": "演示温度",
+            "description": "全局声明基础范围；实际合法上下限与步长随当前路线滑块变化（最高 1200 ℃，大跨度时步长 10），由适配器按 routeId 精确校验。是否满足路线由登记温度区间判定。"
+          },
+          "catalyst": {
+            "type": "boolean",
+            "unit": "dimensionless",
+            "default": false,
+            "label": "是否加入当前路线登记的催化剂",
+            "description": "路线不需要催化剂时该值不影响条件判定；不能指定目录外催化剂。"
+          },
+          "reactantStates": {
+            "type": "object",
+            "unit": "dimensionless",
+            "default": {},
+            "maxProperties": 2,
+            "maxDepth": 2,
+            "maxJsonLength": 4000,
+            "additionalProperties": false,
+            "properties": {
+              "CH4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Cl2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "O2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C2H4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "H2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Br2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "HCl": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "H2O": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C3H6": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C2H2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C6H6": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "HNO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C6H5CH3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C6H5OH": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NaOH": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C6H5NH2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C2H5Cl": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C2H5Br": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "KOH": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C2H6O": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Na": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CH3CHO": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "AgNH32OH": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CH3COOH": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NaHCO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CH3COOC2H5": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "HCOOH": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CH3OH": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C2H3Cl": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C8H8": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C5H8": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C8H6O4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C2H6O2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C6H10O4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "C6H16N2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CH2O": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "H2NCH2COOH": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              }
+            },
+            "label": "反应物物态映射",
+            "description": "只允许当前路线的反应物 ID；值为 solid/liquid/gas/aq。省略的反应物沿用当前/标准物态，切换路线时先恢复该路线标准物态。"
+          },
+          "displayMode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "ball",
+              "space",
+              "skeleton"
+            ],
+            "default": "ball",
+            "label": "显示模式",
+            "enumLabels": {
+              "ball": "球棍",
+              "space": "空间填充",
+              "skeleton": "骨架"
+            }
+          },
+          "speed": {
+            "type": "number",
+            "unit": "x",
+            "min": 0.2,
+            "max": 3,
+            "step": 0.1,
+            "default": 1,
+            "label": "动画速度",
+            "description": "只控制播放速度，不是反应速率常数。"
+          },
+          "autoRotate": {
+            "type": "boolean",
+            "unit": "dimensionless",
+            "default": false,
+            "label": "自动旋转"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置当前分子视角或反应进度",
+            "argsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            }
+          },
+          "play": {
+            "actionType": "resume",
+            "label": "在条件满足且机理可推导时播放/继续",
+            "argsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            }
+          },
+          "pause": {
+            "actionType": "pause",
+            "label": "暂停机理动画",
+            "argsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            }
+          },
+          "nextStep": {
+            "actionType": "step",
+            "label": "前进到下一个机理/教学阶段",
+            "argsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            }
+          },
+          "applyRequiredConditions": {
+            "actionType": "experiment_action",
+            "label": "按当前路线登记条件配置温度、催化剂和物态",
+            "argsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            }
+          },
+          "loadStructure": {
+            "actionType": "apply_document",
+            "label": "加载目录内有机分子/重复单元文档",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "document"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "document": {
+                  "type": "object",
+                  "unit": "dimensionless",
+                  "requiredKeys": [
+                    "schemaVersion",
+                    "moleculeId"
+                  ],
+                  "additionalProperties": false,
+                  "maxProperties": 5,
+                  "maxDepth": 5,
+                  "maxJsonLength": 20000,
+                  "properties": {
+                    "schemaVersion": {
+                      "type": "integer",
+                      "enum": [
+                        1
+                      ]
+                    },
+                    "moleculeId": {
+                      "type": "string",
+                      "enum": [
+                        "AgNH32OH",
+                        "C2H2",
+                        "C2H2Br2",
+                        "C2H3Cl",
+                        "C2H4",
+                        "C2H4Br2",
+                        "C2H5Br",
+                        "C2H5Cl",
+                        "C2H5ONa",
+                        "C2H6",
+                        "C2H6O",
+                        "C2H6O2",
+                        "C3H6",
+                        "C3H6Br2",
+                        "C3H8",
+                        "C3H8O",
+                        "C3H8O3",
+                        "C4H10",
+                        "C4H10O",
+                        "C4H8",
+                        "C5H8",
+                        "C6H10O4",
+                        "C6H12",
+                        "C6H12O6",
+                        "C6H12O6F",
+                        "C6H16N2",
+                        "C6H3Br3O",
+                        "C6H5Br",
+                        "C6H5CH3",
+                        "C6H5COOH",
+                        "C6H5NH2",
+                        "C6H5NH3Cl",
+                        "C6H5NO2",
+                        "C6H5OH",
+                        "C6H5ONa",
+                        "C6H6",
+                        "C7H7Br",
+                        "C8H6O4",
+                        "C8H8",
+                        "CH2O",
+                        "CH3CHO",
+                        "CH3COCH3",
+                        "CH3COOC2H5",
+                        "CH3COOH",
+                        "CH3COONH4",
+                        "CH3COONa",
+                        "CH3Cl",
+                        "CH3NH2",
+                        "CH3OH",
+                        "CH4",
+                        "H2NCH2COOH",
+                        "H2NCH2COOHHCl",
+                        "H2NCH2COONa",
+                        "HCOOCH3",
+                        "HCOOH",
+                        "HCOONa",
+                        "PA66",
+                        "PE",
+                        "PET",
+                        "PF",
+                        "PIP",
+                        "PP",
+                        "PS",
+                        "PVC"
+                      ]
+                    },
+                    "atomIndices": {
+                      "type": "array",
+                      "maxItems": 250,
+                      "description": "可选的 0-based 原子下标；用于结构检查与测量，不删除原子、不改几何。",
+                      "items": {
+                        "type": "integer",
+                        "min": 0,
+                        "max": 249
+                      }
+                    },
+                    "bondIndices": {
+                      "type": "array",
+                      "maxItems": 300,
+                      "description": "可选的 0-based 键下标；用于结构检查与测量，不新增或修改键。",
+                      "items": {
+                        "type": "integer",
+                        "min": 0,
+                        "max": 299
+                      }
+                    },
+                    "display": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "maxProperties": 1,
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "ball",
+                            "space",
+                            "skeleton"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selectRoute": {
+            "actionType": "select",
+            "label": "加载已支持反应路线",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "routeId"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "routeId": {
+                  "type": "string",
+                  "enum": [
+                    "org-ch4-cl2",
+                    "org-ch4-o2",
+                    "org-c2h4-h2",
+                    "org-c2h4-br2",
+                    "org-c2h4-hcl",
+                    "org-c2h4-h2o",
+                    "org-c3h6-br2",
+                    "org-c2h2-h2",
+                    "org-c2h2-br2",
+                    "org-c2h2-hcl",
+                    "org-c2h2-o2",
+                    "org-c6h6-br2",
+                    "org-c6h6-hno3",
+                    "org-c6h6-h2",
+                    "org-c6h5ch3-br2",
+                    "org-c6h5oh-br2",
+                    "org-c6h5oh-naoh",
+                    "org-c6h5nh2-hcl",
+                    "org-c2h5cl-naoh",
+                    "org-c2h5br-koh",
+                    "org-c2h6o-na",
+                    "org-c2h6o-o2",
+                    "org-c2h6o-elim",
+                    "org-c2h6o-dehyd",
+                    "org-ch3cho-h2",
+                    "org-ch3cho-ag",
+                    "org-ch3cho-o2",
+                    "org-ch3cooh-naoh",
+                    "org-ch3cooh-nahco3",
+                    "org-ch3cooh-na",
+                    "org-ch3cooh-c2h6o",
+                    "org-ch3cooc2h5-h2o",
+                    "org-ch3cooc2h5-naoh",
+                    "org-hcooh-ch3oh",
+                    "org-c2h4-pe",
+                    "org-c3h6-pp",
+                    "org-c2h3cl-pvc",
+                    "org-c8h8-ps",
+                    "org-c5h8-pip",
+                    "org-pet",
+                    "org-pa66",
+                    "org-pf",
+                    "org-gly-naoh",
+                    "org-gly-hcl"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "measurements": {
+          "atomCount": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "number",
+            "description": "当前检查结构（选中分子，或路线的第一个反应物）的原子数。"
+          },
+          "bondCount": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "number",
+            "description": "当前检查结构的键数。"
+          },
+          "meanBondLengthPm": {
+            "unit": "pm",
+            "nullable": true,
+            "valueType": "number",
+            "description": "当前检查结构的模型键长平均值。",
+            "nullReasonCodes": [
+              "NO_BONDS_IN_SELECTION"
+            ]
+          },
+          "minBondLengthPm": {
+            "unit": "pm",
+            "nullable": true,
+            "valueType": "number",
+            "description": "当前检查结构的最短键长。",
+            "nullReasonCodes": [
+              "NO_BONDS_IN_SELECTION"
+            ]
+          },
+          "maxBondLengthPm": {
+            "unit": "pm",
+            "nullable": true,
+            "valueType": "number",
+            "description": "当前检查结构的最长键长。",
+            "nullReasonCodes": [
+              "NO_BONDS_IN_SELECTION"
+            ]
+          },
+          "maxRadiusAngstrom": {
+            "unit": "angstrom",
+            "nullable": false,
+            "valueType": "number",
+            "description": "当前检查结构原子相对质心的最大距离。"
+          },
+          "reactionProgress": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "description": "机理动画进度 0..1，不是转化率。"
+          },
+          "reactionTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "description": "当前路线条件面板温度；分子工作台返回最近路线配置温度。"
+          },
+          "conditionSatisfied": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "description": "温度、催化剂和物态是否满足当前路线；1=满足，0=不满足。"
+          },
+          "mechanismStepIndex": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "number",
+            "description": "当前微观教学阶段索引：0 idle、1 approach、2 break、3 form、4 product。"
+          },
+          "brokenBondCount": {
+            "unit": "bond",
+            "nullable": false,
+            "valueType": "number",
+            "description": "原子映射推导的断键事件数；未选择路线时为 0。"
+          },
+          "formedBondCount": {
+            "unit": "bond",
+            "nullable": false,
+            "valueType": "number",
+            "description": "原子映射推导的成键事件数；未选择路线时为 0。"
+          },
+          "bondOrderChangeCount": {
+            "unit": "bond",
+            "nullable": false,
+            "valueType": "number",
+            "description": "原子映射推导的键级变化数，不含苯环凯库勒画法差异。"
+          },
+          "atomMappingComplete": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "description": "当前路线原子映射是否完整且守恒；1=是，0=否。"
+          }
+        },
+        "run": {
+          "kind": "current_model_snapshot",
+          "model": "catalog_organic_route_mechanism_snapshot",
+          "immediate": true
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端有机结构与教材路线机理动画",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "断键/成键来自目录几何与原子映射；自动映射不替代完整量子化学或真实反应动力学。"
+        },
+        "modelBoundary": {
+          "summary": "仅支持 64 个有机分子/聚合物重复单元和 44 条既有路线；路线条件、三步文字说明与原子映射均有限枚举。",
+          "assumptions": [
+            "结构坐标来自页面既有文献键长/VSEPR 或教学近似几何，单位为 Å；测量按这些既有坐标计算。",
+            "原子/键下标均为 0-based，选择下标只规定检查与测量范围，不修改结构。",
+            "离子化合物、盐、混合物和聚合物条目按页面既有结构单元或重复单元解释，不把它们都当作独立共价分子。",
+            "机理步骤是教材级阶段说明；断键/成键由显式关键原子映射及同元素环境匹配推导。",
+            "聚合物条目是带开放化合价的重复单元，不表示具有确定分子量的一条完整高分子链。"
+          ],
+          "notSupported": [
+            "任意化学式、SMILES、坐标、元素替换、原子/键新增、键级修改或自定义分子构建",
+            "目录外分子、自由探索中的临时推测结构、任意晶体结构或真实构象搜索",
+            "任意 DOM/JavaScript/URL/selector 指令与自定义动画时长",
+            "任意有机合成、逆合成、路线组合、新反应物/产物/系数、自定义催化剂或给定题目中的新反应",
+            "任意温度、压强、浓度、投料比、产率、反应速率、平衡或真实实验安全评估",
+            "把自动原子映射当作唯一真实机理；不支持立体选择性、中间体全枚举或量子化学计算"
+          ]
+        },
+        "catalog": {
+          "moleculeIds": [
+            "AgNH32OH",
+            "C2H2",
+            "C2H2Br2",
+            "C2H3Cl",
+            "C2H4",
+            "C2H4Br2",
+            "C2H5Br",
+            "C2H5Cl",
+            "C2H5ONa",
+            "C2H6",
+            "C2H6O",
+            "C2H6O2",
+            "C3H6",
+            "C3H6Br2",
+            "C3H8",
+            "C3H8O",
+            "C3H8O3",
+            "C4H10",
+            "C4H10O",
+            "C4H8",
+            "C5H8",
+            "C6H10O4",
+            "C6H12",
+            "C6H12O6",
+            "C6H12O6F",
+            "C6H16N2",
+            "C6H3Br3O",
+            "C6H5Br",
+            "C6H5CH3",
+            "C6H5COOH",
+            "C6H5NH2",
+            "C6H5NH3Cl",
+            "C6H5NO2",
+            "C6H5OH",
+            "C6H5ONa",
+            "C6H6",
+            "C7H7Br",
+            "C8H6O4",
+            "C8H8",
+            "CH2O",
+            "CH3CHO",
+            "CH3COCH3",
+            "CH3COOC2H5",
+            "CH3COOH",
+            "CH3COONH4",
+            "CH3COONa",
+            "CH3Cl",
+            "CH3NH2",
+            "CH3OH",
+            "CH4",
+            "H2NCH2COOH",
+            "H2NCH2COOHHCl",
+            "H2NCH2COONa",
+            "HCOOCH3",
+            "HCOOH",
+            "HCOONa",
+            "PA66",
+            "PE",
+            "PET",
+            "PF",
+            "PIP",
+            "PP",
+            "PS",
+            "PVC"
+          ],
+          "routeIds": [
+            "org-ch4-cl2",
+            "org-ch4-o2",
+            "org-c2h4-h2",
+            "org-c2h4-br2",
+            "org-c2h4-hcl",
+            "org-c2h4-h2o",
+            "org-c3h6-br2",
+            "org-c2h2-h2",
+            "org-c2h2-br2",
+            "org-c2h2-hcl",
+            "org-c2h2-o2",
+            "org-c6h6-br2",
+            "org-c6h6-hno3",
+            "org-c6h6-h2",
+            "org-c6h5ch3-br2",
+            "org-c6h5oh-br2",
+            "org-c6h5oh-naoh",
+            "org-c6h5nh2-hcl",
+            "org-c2h5cl-naoh",
+            "org-c2h5br-koh",
+            "org-c2h6o-na",
+            "org-c2h6o-o2",
+            "org-c2h6o-elim",
+            "org-c2h6o-dehyd",
+            "org-ch3cho-h2",
+            "org-ch3cho-ag",
+            "org-ch3cho-o2",
+            "org-ch3cooh-naoh",
+            "org-ch3cooh-nahco3",
+            "org-ch3cooh-na",
+            "org-ch3cooh-c2h6o",
+            "org-ch3cooc2h5-h2o",
+            "org-ch3cooc2h5-naoh",
+            "org-hcooh-ch3oh",
+            "org-c2h4-pe",
+            "org-c3h6-pp",
+            "org-c2h3cl-pvc",
+            "org-c8h8-ps",
+            "org-c5h8-pip",
+            "org-pet",
+            "org-pa66",
+            "org-pf",
+            "org-gly-naoh",
+            "org-gly-hcl"
+          ],
+          "reactantStates": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ],
+          "displayModes": [
+            "ball",
+            "space",
+            "skeleton"
+          ],
+          "routes": [
+            {
+              "id": "org-ch4-cl2",
+              "type": "substitution",
+              "plain": "CH4 + Cl2 → CH3Cl + HCl",
+              "reactants": [
+                "CH4",
+                "Cl2"
+              ],
+              "products": [
+                "CH3Cl",
+                "HCl"
+              ],
+              "coefficients": {
+                "react": {
+                  "CH4": 1,
+                  "Cl2": 1
+                },
+                "prod": {
+                  "CH3Cl": 1,
+                  "HCl": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  30
+                ],
+                "cat": null,
+                "medium": "气相",
+                "need": "光照"
+              },
+              "requiredStates": {
+                "CH4": "gas",
+                "Cl2": "gas"
+              },
+              "mechanismSteps": [
+                "光照下 Cl—Cl 键均裂为氯自由基 Cl·",
+                "Cl· 夺取 CH₄ 上的 H，生成 HCl 和甲基自由基 ·CH₃",
+                "·CH₃ 与 Cl₂ 结合生成 CH₃Cl，链反应继续进行"
+              ],
+              "mechanismNote": "光照引发 Cl₂ 均裂为氯自由基，逐步取代氢原子。",
+              "source": "人教版必修第二册 第七章 §7.1"
+            },
+            {
+              "id": "org-ch4-o2",
+              "type": "combustion",
+              "plain": "CH4 + 2O2 → CO2 + 2H2O",
+              "reactants": [
+                "CH4",
+                "O2"
+              ],
+              "products": [
+                "CO2",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "CH4": 1,
+                  "O2": 2
+                },
+                "prod": {
+                  "CO2": 1,
+                  "H2O": 2
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  700
+                ],
+                "cat": null,
+                "medium": "气相",
+                "need": "点燃"
+              },
+              "requiredStates": {
+                "CH4": "gas",
+                "O2": "gas"
+              },
+              "mechanismSteps": [
+                "甲烷中的 C、H 与 O₂ 发生剧烈氧化反应",
+                "C 被氧化到 +4 价，生成 CO₂",
+                "H 与 O 结合生成 H₂O"
+              ],
+              "mechanismNote": "完全燃烧，碳、氢分别氧化为 CO₂ 和 H₂O。",
+              "source": "人教版必修第二册 第七章 §7.1"
+            },
+            {
+              "id": "org-c2h4-h2",
+              "type": "addition",
+              "plain": "C2H4 + H2 → C2H6",
+              "reactants": [
+                "C2H4",
+                "H2"
+              ],
+              "products": [
+                "C2H6"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H4": 1,
+                  "H2": 1
+                },
+                "prod": {
+                  "C2H6": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  100,
+                  200
+                ],
+                "cat": "Ni",
+                "medium": "气相",
+                "need": "催化剂 + 加热"
+              },
+              "requiredStates": {
+                "C2H4": "gas",
+                "H2": "gas"
+              },
+              "mechanismSteps": [
+                "C=C 的 π 键断裂",
+                "H—H 键断裂，两个 H 分别加到双键两端的碳上",
+                "π 键变成 C—C σ 键，生成乙烷"
+              ],
+              "mechanismNote": "C=C 的 π 键断裂，H₂ 加成到双键两端。",
+              "source": "人教版选择性必修3 第二章 §2.2"
+            },
+            {
+              "id": "org-c2h4-br2",
+              "type": "addition",
+              "plain": "C2H4 + Br2 → C2H4Br2",
+              "reactants": [
+                "C2H4",
+                "Br2"
+              ],
+              "products": [
+                "C2H4Br2"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H4": 1,
+                  "Br2": 1
+                },
+                "prod": {
+                  "C2H4Br2": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  30
+                ],
+                "cat": null,
+                "medium": "液相",
+                "need": "常温（溴水或溴的四氯化碳溶液）"
+              },
+              "requiredStates": {
+                "C2H4": "gas",
+                "Br2": "liquid"
+              },
+              "mechanismSteps": [
+                "π 键电子云进攻 Br₂，Br—Br 键断裂",
+                "形成溴鎓离子中间体",
+                "Br⁻ 从背面开环，两个 Br 加到双键两端，得到邻二溴代物"
+              ],
+              "mechanismNote": "溴分子加成到双键两端，生成 1,2-二溴乙烷。",
+              "source": "人教版必修第二册 第七章 §7.2"
+            },
+            {
+              "id": "org-c2h4-hcl",
+              "type": "addition",
+              "plain": "C2H4 + HCl → C2H5Cl",
+              "reactants": [
+                "C2H4",
+                "HCl"
+              ],
+              "products": [
+                "C2H5Cl"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H4": 1,
+                  "HCl": 1
+                },
+                "prod": {
+                  "C2H5Cl": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  100,
+                  200
+                ],
+                "cat": "催化剂",
+                "medium": "气相",
+                "need": "催化剂 + 加热"
+              },
+              "requiredStates": {
+                "C2H4": "gas",
+                "HCl": "gas"
+              },
+              "mechanismSteps": [
+                "C=C 的 π 键断裂",
+                "H—Cl 键断裂，H 加到一个碳上、Cl 加到另一个碳上",
+                "生成氯乙烷"
+              ],
+              "mechanismNote": "HX 加成到双键两端，π 键断裂形成 C—H 与 C—X 键。",
+              "source": "人教版选择性必修3 第二章 §2.2"
+            },
+            {
+              "id": "org-c2h4-h2o",
+              "type": "addition",
+              "plain": "C2H4 + H2O → C2H6O",
+              "reactants": [
+                "C2H4",
+                "H2O"
+              ],
+              "products": [
+                "C2H6O"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H4": 1,
+                  "H2O": 1
+                },
+                "prod": {
+                  "C2H6O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  250,
+                  300
+                ],
+                "cat": "磷酸/硅藻土",
+                "medium": "气相",
+                "need": "催化剂、约 300 ℃、加压"
+              },
+              "requiredStates": {
+                "C2H4": "gas",
+                "H2O": "liquid"
+              },
+              "mechanismSteps": [
+                "酸催化下双键质子化，形成碳正离子",
+                "水分子进攻碳正离子，脱去质子",
+                "H 和 OH 分别加到双键两端碳上，生成乙醇"
+              ],
+              "mechanismNote": "酸催化下双键质子化，再与水结合生成乙醇。",
+              "source": "人教版必修第二册 第七章 §7.2"
+            },
+            {
+              "id": "org-c3h6-br2",
+              "type": "addition",
+              "plain": "C3H6 + Br2 → C3H6Br2",
+              "reactants": [
+                "C3H6",
+                "Br2"
+              ],
+              "products": [
+                "C3H6Br2"
+              ],
+              "coefficients": {
+                "react": {
+                  "C3H6": 1,
+                  "Br2": 1
+                },
+                "prod": {
+                  "C3H6Br2": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  30
+                ],
+                "cat": null,
+                "medium": "液相",
+                "need": "常温（溴水或溴的四氯化碳溶液）"
+              },
+              "requiredStates": {
+                "C3H6": "gas",
+                "Br2": "liquid"
+              },
+              "mechanismSteps": [
+                "丙烯 C=C 双键的 π 键断裂",
+                "Br—Br 键断裂",
+                "两个 Br 加到双键两端碳上，生成 1,2-二溴丙烷"
+              ],
+              "mechanismNote": "溴加成到丙烯双键两端，生成邻二溴代物。",
+              "source": "人教版选择性必修3 第二章 §2.2"
+            },
+            {
+              "id": "org-c2h2-h2",
+              "type": "addition",
+              "plain": "C2H2 + H2 → C2H4",
+              "reactants": [
+                "C2H2",
+                "H2"
+              ],
+              "products": [
+                "C2H4"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H2": 1,
+                  "H2": 1
+                },
+                "prod": {
+                  "C2H4": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  100,
+                  200
+                ],
+                "cat": "Ni",
+                "medium": "气相",
+                "need": "催化剂 + 加热"
+              },
+              "requiredStates": {
+                "C2H2": "gas",
+                "H2": "gas"
+              },
+              "mechanismSteps": [
+                "C≡C 中一个 π 键断裂",
+                "H—H 键断裂，两个 H 加到三键两端",
+                "三键变成双键，生成乙烯"
+              ],
+              "mechanismNote": "三键分步加成，先加一分子 H₂ 变成双键。",
+              "source": "人教版选择性必修3 第二章 §2.2"
+            },
+            {
+              "id": "org-c2h2-br2",
+              "type": "addition",
+              "plain": "C2H2 + Br2 → C2H2Br2",
+              "reactants": [
+                "C2H2",
+                "Br2"
+              ],
+              "products": [
+                "C2H2Br2"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H2": 1,
+                  "Br2": 1
+                },
+                "prod": {
+                  "C2H2Br2": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  30
+                ],
+                "cat": null,
+                "medium": "液相",
+                "need": "常温（溴水或溴的四氯化碳溶液）"
+              },
+              "requiredStates": {
+                "C2H2": "gas",
+                "Br2": "liquid"
+              },
+              "mechanismSteps": [
+                "C≡C 的一个 π 键断裂",
+                "Br—Br 键断裂",
+                "两个 Br 加成到三键两端，三键变双键"
+              ],
+              "mechanismNote": "炔键与溴分步加成，先得到二溴代烯烃。",
+              "source": "人教版选择性必修3 第二章 §2.2"
+            },
+            {
+              "id": "org-c2h2-hcl",
+              "type": "addition",
+              "plain": "C2H2 + HCl → C2H3Cl",
+              "reactants": [
+                "C2H2",
+                "HCl"
+              ],
+              "products": [
+                "C2H3Cl"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H2": 1,
+                  "HCl": 1
+                },
+                "prod": {
+                  "C2H3Cl": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  100,
+                  180
+                ],
+                "cat": "HgCl₂",
+                "medium": "气相",
+                "need": "催化剂 + 加热"
+              },
+              "requiredStates": {
+                "C2H2": "gas",
+                "HCl": "gas"
+              },
+              "mechanismSteps": [
+                "C≡C 的一个 π 键断裂",
+                "H—Cl 键断裂，H、Cl 分别加到三键两端碳上",
+                "三键变双键，生成氯乙烯"
+              ],
+              "mechanismNote": "HCl 加成到炔键上，工业制氯乙烯。",
+              "source": "人教版选择性必修3 第二章 §2.2"
+            },
+            {
+              "id": "org-c2h2-o2",
+              "type": "combustion",
+              "plain": "2C2H2 + 5O2 → 4CO2 + 2H2O",
+              "reactants": [
+                "C2H2",
+                "O2"
+              ],
+              "products": [
+                "CO2",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H2": 2,
+                  "O2": 5
+                },
+                "prod": {
+                  "CO2": 4,
+                  "H2O": 2
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  700
+                ],
+                "cat": null,
+                "medium": "气气",
+                "need": "点燃（氧炔焰）"
+              },
+              "requiredStates": {
+                "C2H2": "gas",
+                "O2": "gas"
+              },
+              "mechanismSteps": [
+                "乙炔中的 C、H 被完全氧化",
+                "O₂ 得到电子",
+                "生成 CO₂ 和 H₂O，放出大量热"
+              ],
+              "mechanismNote": "完全燃烧放出大量热，形成氧炔焰。",
+              "source": "人教版选择性必修3 第二章 §2.2"
+            },
+            {
+              "id": "org-c6h6-br2",
+              "type": "substitution",
+              "plain": "C6H6 + Br2 → C6H5Br + HBr",
+              "reactants": [
+                "C6H6",
+                "Br2"
+              ],
+              "products": [
+                "C6H5Br",
+                "HBr"
+              ],
+              "coefficients": {
+                "react": {
+                  "C6H6": 1,
+                  "Br2": 1
+                },
+                "prod": {
+                  "C6H5Br": 1,
+                  "HBr": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  80
+                ],
+                "cat": "FeBr3",
+                "medium": "液相",
+                "need": "催化剂"
+              },
+              "requiredStates": {
+                "C6H6": "liquid",
+                "Br2": "liquid"
+              },
+              "mechanismSteps": [
+                "FeBr₃ 催化下 Br₂ 极化生成 Br⁺ 活性物种",
+                "Br⁺ 进攻苯环上的碳，形成 σ-络合物",
+                "脱去一个 H⁺，苯环恢复芳香性，生成溴苯"
+              ],
+              "mechanismNote": "亲电取代：Br⁺ 进攻苯环，脱去 H⁺ 恢复芳香性。",
+              "source": "人教版选择性必修3 第二章 §2.3"
+            },
+            {
+              "id": "org-c6h6-hno3",
+              "type": "substitution",
+              "plain": "C6H6 + HNO3 → C6H5NO2 + H2O",
+              "reactants": [
+                "C6H6",
+                "HNO3"
+              ],
+              "products": [
+                "C6H5NO2",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "C6H6": 1,
+                  "HNO3": 1
+                },
+                "prod": {
+                  "C6H5NO2": 1,
+                  "H2O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  50,
+                  70
+                ],
+                "cat": "浓硫酸",
+                "medium": "液相",
+                "need": "浓硫酸催化、水浴 50–70 ℃"
+              },
+              "requiredStates": {
+                "C6H6": "liquid",
+                "HNO3": "liquid"
+              },
+              "mechanismSteps": [
+                "浓硫酸把 HNO₃ 质子化，生成 NO₂⁺（硝𬭩离子）",
+                "NO₂⁺ 进攻苯环，形成 σ-络合物",
+                "脱去一个 H⁺，生成硝基苯"
+              ],
+              "mechanismNote": "硝𬭩离子 NO₂⁺ 亲电进攻苯环，取代一个 H。",
+              "source": "人教版选择性必修3 第二章 §2.3"
+            },
+            {
+              "id": "org-c6h6-h2",
+              "type": "addition",
+              "plain": "C6H6 + 3H2 → C6H12",
+              "reactants": [
+                "C6H6",
+                "H2"
+              ],
+              "products": [
+                "C6H12"
+              ],
+              "coefficients": {
+                "react": {
+                  "C6H6": 1,
+                  "H2": 3
+                },
+                "prod": {
+                  "C6H12": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  100,
+                  200
+                ],
+                "cat": "Ni",
+                "medium": "气液",
+                "need": "催化剂 + 加热"
+              },
+              "requiredStates": {
+                "C6H6": "liquid",
+                "H2": "gas"
+              },
+              "mechanismSteps": [
+                "苯环的大 π 键被打开",
+                "3 mol H₂ 的 H—H 键断裂",
+                "6 个 H 加到环上，生成环己烷"
+              ],
+              "mechanismNote": "苯环大 π 键打开，3 mol H₂ 加成生成环己烷。",
+              "source": "人教版选择性必修3 第二章 §2.3"
+            },
+            {
+              "id": "org-c6h5ch3-br2",
+              "type": "substitution",
+              "plain": "C6H5CH3 + Br2 → C7H7Br + HBr",
+              "reactants": [
+                "C6H5CH3",
+                "Br2"
+              ],
+              "products": [
+                "C7H7Br",
+                "HBr"
+              ],
+              "coefficients": {
+                "react": {
+                  "C6H5CH3": 1,
+                  "Br2": 1
+                },
+                "prod": {
+                  "C7H7Br": 1,
+                  "HBr": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  30
+                ],
+                "cat": null,
+                "medium": "气相",
+                "need": "光照（侧链 α-H 取代）"
+              },
+              "requiredStates": {
+                "C6H5CH3": "liquid",
+                "Br2": "liquid"
+              },
+              "mechanismSteps": [
+                "光照下 Br₂ 均裂成 Br·",
+                "Br· 夺取侧链甲基上的 H，生成苄基自由基",
+                "苄基自由基与 Br₂ 结合，侧链 α-H 被 Br 取代"
+              ],
+              "mechanismNote": "自由基侧链取代，光照下 α-H 被溴取代。",
+              "source": "人教版选择性必修3 第二章 §2.3"
+            },
+            {
+              "id": "org-c6h5oh-br2",
+              "type": "substitution",
+              "plain": "C6H5OH + 3Br2 → C6H3Br3O + 3HBr",
+              "reactants": [
+                "C6H5OH",
+                "Br2"
+              ],
+              "products": [
+                "C6H3Br3O",
+                "HBr"
+              ],
+              "coefficients": {
+                "react": {
+                  "C6H5OH": 1,
+                  "Br2": 3
+                },
+                "prod": {
+                  "C6H3Br3O": 1,
+                  "HBr": 3
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  30
+                ],
+                "cat": null,
+                "medium": "液相",
+                "need": "浓溴水"
+              },
+              "requiredStates": {
+                "C6H5OH": "aq",
+                "Br2": "liquid"
+              },
+              "mechanismSteps": [
+                "羟基使苯环邻、对位活化",
+                "Br₂ 亲电进攻邻位和对位",
+                "先后取代 3 个 H，生成三溴苯酚白色沉淀"
+              ],
+              "mechanismNote": "羟基活化苯环，邻对位先后溴代生成三溴苯酚。",
+              "source": "人教版选择性必修3 第三章 §3.2"
+            },
+            {
+              "id": "org-c6h5oh-naoh",
+              "type": "acidbase",
+              "plain": "C6H5OH + NaOH → C6H5ONa + H2O",
+              "reactants": [
+                "C6H5OH",
+                "NaOH"
+              ],
+              "products": [
+                "C6H5ONa",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "C6H5OH": 1,
+                  "NaOH": 1
+                },
+                "prod": {
+                  "C6H5ONa": 1,
+                  "H2O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  30
+                ],
+                "cat": null,
+                "medium": "液相",
+                "need": "常温"
+              },
+              "requiredStates": {
+                "C6H5OH": "aq",
+                "NaOH": "aq"
+              },
+              "mechanismSteps": [
+                "受苯环影响，苯酚 O—H 键极性增强，能电离出 H⁺",
+                "OH⁻ 夺取 H⁺ 生成 H₂O",
+                "C₆H₅O⁻ 与 Na⁺ 结合成苯酚钠"
+              ],
+              "mechanismNote": "酚羟基电离出 H⁺，与碱中和成酚钠。",
+              "source": "人教版选择性必修3 第三章 §3.2"
+            },
+            {
+              "id": "org-c6h5nh2-hcl",
+              "type": "acidbase",
+              "plain": "C6H5NH2 + HCl → C6H5NH3Cl",
+              "reactants": [
+                "C6H5NH2",
+                "HCl"
+              ],
+              "products": [
+                "C6H5NH3Cl"
+              ],
+              "coefficients": {
+                "react": {
+                  "C6H5NH2": 1,
+                  "HCl": 1
+                },
+                "prod": {
+                  "C6H5NH3Cl": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  30
+                ],
+                "cat": null,
+                "medium": "液相",
+                "need": "常温"
+              },
+              "requiredStates": {
+                "C6H5NH2": "liquid",
+                "HCl": "aq"
+              },
+              "mechanismSteps": [
+                "—NH₂ 上的 N 有孤电子对，结合 H⁺",
+                "形成 —NH₃⁺ 铵基",
+                "与 Cl⁻ 结合成盐酸苯胺"
+              ],
+              "mechanismNote": "氨基作为碱接受质子，生成铵盐。",
+              "source": "人教版选择性必修3 第三章 烃的衍生物"
+            },
+            {
+              "id": "org-c2h5cl-naoh",
+              "type": "substitution",
+              "plain": "C2H5Cl + NaOH → C2H6O + NaCl",
+              "reactants": [
+                "C2H5Cl",
+                "NaOH"
+              ],
+              "products": [
+                "C2H6O",
+                "NaCl"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H5Cl": 1,
+                  "NaOH": 1
+                },
+                "prod": {
+                  "C2H6O": 1,
+                  "NaCl": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  60,
+                  100
+                ],
+                "cat": null,
+                "medium": "液相",
+                "need": "NaOH 水溶液 + 加热"
+              },
+              "requiredStates": {
+                "C2H5Cl": "gas",
+                "NaOH": "aq"
+              },
+              "mechanismSteps": [
+                "OH⁻ 从背面进攻与 Cl 相连的碳",
+                "C—Cl 键断裂，Cl⁻ 离去",
+                "生成乙醇和 NaCl"
+              ],
+              "mechanismNote": "OH⁻ 亲核取代卤素原子，C—X 键断裂生成醇。",
+              "source": "人教版选择性必修3 第三章 §3.1"
+            },
+            {
+              "id": "org-c2h5br-koh",
+              "type": "elimination",
+              "plain": "C2H5Br + KOH → C2H4 + KBr + H2O",
+              "reactants": [
+                "C2H5Br",
+                "KOH"
+              ],
+              "products": [
+                "C2H4",
+                "KBr",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H5Br": 1,
+                  "KOH": 1
+                },
+                "prod": {
+                  "C2H4": 1,
+                  "KBr": 1,
+                  "H2O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  60,
+                  100
+                ],
+                "cat": null,
+                "medium": "醇溶液",
+                "need": "KOH 醇溶液 + 加热"
+              },
+              "requiredStates": {
+                "C2H5Br": "liquid",
+                "KOH": "solid"
+              },
+              "mechanismSteps": [
+                "KOH 醇溶液中的碱夺取 β-碳上的 H",
+                "C—Br 键同时断裂，Br⁻ 离去",
+                "两个相邻碳之间形成 C=C 双键，生成乙烯"
+              ],
+              "mechanismNote": "β-H 与卤素一并脱去，邻碳之间形成双键。",
+              "source": "人教版选择性必修3 第三章 §3.1"
+            },
+            {
+              "id": "org-c2h6o-na",
+              "type": "redox",
+              "plain": "2C2H6O + 2Na → 2C2H5ONa + H2",
+              "reactants": [
+                "C2H6O",
+                "Na"
+              ],
+              "products": [
+                "C2H5ONa",
+                "H2"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H6O": 2,
+                  "Na": 2
+                },
+                "prod": {
+                  "C2H5ONa": 2,
+                  "H2": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  30
+                ],
+                "cat": null,
+                "medium": "固液",
+                "need": "常温"
+              },
+              "requiredStates": {
+                "C2H6O": "liquid",
+                "Na": "solid"
+              },
+              "mechanismSteps": [
+                "钠原子失去 1 个电子变成 Na⁺",
+                "电子转移给羟基上的 H⁺，生成 H₂",
+                "Na⁺ 与 C₂H₅O⁻ 结合成乙醇钠"
+              ],
+              "mechanismNote": "钠置换羟基氢，电子转移生成 H₂。",
+              "source": "人教版必修第二册 第七章 §7.3"
+            },
+            {
+              "id": "org-c2h6o-o2",
+              "type": "redox",
+              "plain": "2C2H6O + O2 → 2CH3CHO + 2H2O",
+              "reactants": [
+                "C2H6O",
+                "O2"
+              ],
+              "products": [
+                "CH3CHO",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H6O": 2,
+                  "O2": 1
+                },
+                "prod": {
+                  "CH3CHO": 2,
+                  "H2O": 2
+                }
+              },
+              "condition": {
+                "temp": [
+                  50,
+                  100
+                ],
+                "cat": "Cu/Ag",
+                "medium": "气液",
+                "need": "铜或银催化、加热"
+              },
+              "requiredStates": {
+                "C2H6O": "liquid",
+                "O2": "gas"
+              },
+              "mechanismSteps": [
+                "Cu/Ag 催化下脱去羟基 H 和 α-碳上的 H",
+                "C—O 变成 C=O",
+                "O₂ 参与氧化，生成乙醛和水"
+              ],
+              "mechanismNote": "催化氧化：脱去两个 H，伯醇氧化为醛。",
+              "source": "人教版必修第二册 第七章 §7.3"
+            },
+            {
+              "id": "org-c2h6o-elim",
+              "type": "elimination",
+              "plain": "C2H6O → C2H4 + H2O",
+              "reactants": [
+                "C2H6O"
+              ],
+              "products": [
+                "C2H4",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H6O": 1
+                },
+                "prod": {
+                  "C2H4": 1,
+                  "H2O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  160,
+                  180
+                ],
+                "cat": "浓硫酸",
+                "medium": "液相",
+                "need": "浓硫酸、迅速升温到 170 ℃"
+              },
+              "requiredStates": {
+                "C2H6O": "liquid"
+              },
+              "mechanismSteps": [
+                "羟基被质子化后脱去，形成碳正离子",
+                "β-碳上脱去一个 H",
+                "相邻碳之间形成 C=C 双键，生成乙烯和水"
+              ],
+              "mechanismNote": "分子内脱水消去 β-H，形成 C=C 双键。",
+              "source": "人教版选择性必修3 第三章 §3.2"
+            },
+            {
+              "id": "org-c2h6o-dehyd",
+              "type": "substitution",
+              "plain": "2C2H6O → C4H10O + H2O",
+              "reactants": [
+                "C2H6O"
+              ],
+              "products": [
+                "C4H10O",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H6O": 2
+                },
+                "prod": {
+                  "C4H10O": 1,
+                  "H2O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  135,
+                  145
+                ],
+                "cat": "浓硫酸",
+                "medium": "液相",
+                "need": "浓硫酸、140 ℃"
+              },
+              "requiredStates": {
+                "C2H6O": "liquid"
+              },
+              "mechanismSteps": [
+                "一个乙醇的羟基被质子化后脱水",
+                "另一分子乙醇的 O 进攻该碳",
+                "脱去一分子水，形成 C—O—C 醚键"
+              ],
+              "mechanismNote": "分子间脱水：亲核取代生成醚键。",
+              "source": "人教版选择性必修3 第三章 §3.2"
+            },
+            {
+              "id": "org-ch3cho-h2",
+              "type": "addition",
+              "plain": "CH3CHO + H2 → C2H5OH",
+              "reactants": [
+                "CH3CHO",
+                "H2"
+              ],
+              "products": [
+                "C2H6O"
+              ],
+              "coefficients": {
+                "react": {
+                  "CH3CHO": 1,
+                  "H2": 1
+                },
+                "prod": {
+                  "C2H6O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  100,
+                  300
+                ],
+                "cat": "Ni",
+                "medium": "气相",
+                "need": "催化剂 + 加热"
+              },
+              "requiredStates": {
+                "CH3CHO": "liquid",
+                "H2": "gas"
+              },
+              "mechanismSteps": [
+                "醛基 C=O 的 π 键断裂",
+                "H—H 键断裂，两个 H 分别加到 C 和 O 上",
+                "C=O 变成 C—O—H，生成乙醇"
+              ],
+              "mechanismNote": "羰基加氢，C=O 还原为 C—O（加成即还原）。",
+              "source": "人教版选择性必修3 第三章 §3.3"
+            },
+            {
+              "id": "org-ch3cho-ag",
+              "type": "redox",
+              "plain": "CH3CHO + 2AgNH32OH → CH3COONH4 + 2Ag + 3NH3 + H2O",
+              "reactants": [
+                "CH3CHO",
+                "AgNH32OH"
+              ],
+              "products": [
+                "CH3COONH4",
+                "Ag",
+                "NH3",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "CH3CHO": 1,
+                  "AgNH32OH": 2
+                },
+                "prod": {
+                  "CH3COONH4": 1,
+                  "Ag": 2,
+                  "NH3": 3,
+                  "H2O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  50,
+                  80
+                ],
+                "cat": null,
+                "medium": "液相",
+                "need": "银氨溶液、水浴加热"
+              },
+              "requiredStates": {
+                "CH3CHO": "liquid",
+                "AgNH32OH": "aq"
+              },
+              "mechanismSteps": [
+                "醛基 —CHO 被氧化成 —COO⁻",
+                "Ag⁺ 得到电子还原成 Ag，沉积在试管壁上",
+                "剩余 NH₃ 以游离氨和铵盐形式存在"
+              ],
+              "mechanismNote": "醛基被银氨溶液氧化，Ag⁺ 还原为银（银镜反应）。",
+              "source": "人教版选择性必修3 第三章 §3.3"
+            },
+            {
+              "id": "org-ch3cho-o2",
+              "type": "redox",
+              "plain": "2CH3CHO + O2 → 2CH3COOH",
+              "reactants": [
+                "CH3CHO",
+                "O2"
+              ],
+              "products": [
+                "CH3COOH"
+              ],
+              "coefficients": {
+                "react": {
+                  "CH3CHO": 2,
+                  "O2": 1
+                },
+                "prod": {
+                  "CH3COOH": 2
+                }
+              },
+              "condition": {
+                "temp": [
+                  40,
+                  100
+                ],
+                "cat": "催化剂",
+                "medium": "气液",
+                "need": "催化剂 + 加热"
+              },
+              "requiredStates": {
+                "CH3CHO": "liquid",
+                "O2": "gas"
+              },
+              "mechanismSteps": [
+                "醛基 α-碳上的 C—H 被氧化",
+                "—CHO 变成 —COOH",
+                "O₂ 得到电子，生成乙酸"
+              ],
+              "mechanismNote": "醛基被氧气氧化为羧基。",
+              "source": "人教版选择性必修3 第三章 §3.3"
+            },
+            {
+              "id": "org-ch3cooh-naoh",
+              "type": "acidbase",
+              "plain": "CH3COOH + NaOH → CH3COONa + H2O",
+              "reactants": [
+                "CH3COOH",
+                "NaOH"
+              ],
+              "products": [
+                "CH3COONa",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "CH3COOH": 1,
+                  "NaOH": 1
+                },
+                "prod": {
+                  "CH3COONa": 1,
+                  "H2O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  30
+                ],
+                "cat": null,
+                "medium": "液相",
+                "need": "常温"
+              },
+              "requiredStates": {
+                "CH3COOH": "aq",
+                "NaOH": "aq"
+              },
+              "mechanismSteps": [
+                "CH₃COOH 是弱酸，部分电离出 H⁺",
+                "OH⁻ 夺取 H⁺ 生成 H₂O",
+                "CH₃COO⁻ 与 Na⁺ 结合成乙酸钠"
+              ],
+              "mechanismNote": "羧基电离出 H⁺，与 OH⁻ 中和成盐。",
+              "source": "人教版必修第二册 第七章 §7.3"
+            },
+            {
+              "id": "org-ch3cooh-nahco3",
+              "type": "acidbase",
+              "plain": "CH3COOH + NaHCO3 → CH3COONa + CO2 + H2O",
+              "reactants": [
+                "CH3COOH",
+                "NaHCO3"
+              ],
+              "products": [
+                "CH3COONa",
+                "CO2",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "CH3COOH": 1,
+                  "NaHCO3": 1
+                },
+                "prod": {
+                  "CH3COONa": 1,
+                  "CO2": 1,
+                  "H2O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  30
+                ],
+                "cat": null,
+                "medium": "液相",
+                "need": "常温"
+              },
+              "requiredStates": {
+                "CH3COOH": "aq",
+                "NaHCO3": "aq"
+              },
+              "mechanismSteps": [
+                "CH₃COOH 的酸性比 H₂CO₃ 强",
+                "CH₃COOH 电离出的 H⁺ 与 HCO₃⁻ 结合成 H₂CO₃",
+                "H₂CO₃ 分解成 H₂O 和 CO₂，CO₂ 逸出"
+              ],
+              "mechanismNote": "羧基提供 H⁺，与碳酸氢根反应放出 CO₂。",
+              "source": "人教版必修第二册 第七章 §7.3"
+            },
+            {
+              "id": "org-ch3cooh-na",
+              "type": "redox",
+              "plain": "2CH3COOH + 2Na → 2CH3COONa + H2",
+              "reactants": [
+                "CH3COOH",
+                "Na"
+              ],
+              "products": [
+                "CH3COONa",
+                "H2"
+              ],
+              "coefficients": {
+                "react": {
+                  "CH3COOH": 2,
+                  "Na": 2
+                },
+                "prod": {
+                  "CH3COONa": 2,
+                  "H2": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  30
+                ],
+                "cat": null,
+                "medium": "固液",
+                "need": "常温"
+              },
+              "requiredStates": {
+                "CH3COOH": "liquid",
+                "Na": "solid"
+              },
+              "mechanismSteps": [
+                "钠原子失去 1 个电子变成 Na⁺",
+                "电子转移给羧基电离出的 H⁺，生成 H₂",
+                "Na⁺ 与 CH₃COO⁻ 结合成乙酸钠"
+              ],
+              "mechanismNote": "钠置换羧基氢，电子转移生成 H₂。",
+              "source": "人教版必修第二册 第七章 §7.3"
+            },
+            {
+              "id": "org-ch3cooh-c2h6o",
+              "type": "esterification",
+              "plain": "CH3COOH + C2H6O → CH3COOC2H5 + H2O",
+              "reactants": [
+                "CH3COOH",
+                "C2H6O"
+              ],
+              "products": [
+                "CH3COOC2H5",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "CH3COOH": 1,
+                  "C2H6O": 1
+                },
+                "prod": {
+                  "CH3COOC2H5": 1,
+                  "H2O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  60,
+                  90
+                ],
+                "cat": "浓硫酸",
+                "medium": "液相",
+                "need": "浓硫酸催化、加热（可逆）"
+              },
+              "requiredStates": {
+                "CH3COOH": "liquid",
+                "C2H6O": "liquid"
+              },
+              "mechanismSteps": [
+                "浓硫酸使羧基的 C=O 质子化，碳原子更易被进攻",
+                "乙醇的 O 提供孤电子对进攻羧基碳",
+                "脱去一分子 H₂O（酸脱羟基、醇脱氢），形成酯键"
+              ],
+              "mechanismNote": "酸脱羟基、醇脱氢，脱去一分子水形成酯键。",
+              "source": "人教版必修第二册 第七章 §7.3"
+            },
+            {
+              "id": "org-ch3cooc2h5-h2o",
+              "type": "hydrolysis",
+              "plain": "CH3COOC2H5 + H2O → CH3COOH + C2H6O",
+              "reactants": [
+                "CH3COOC2H5",
+                "H2O"
+              ],
+              "products": [
+                "CH3COOH",
+                "C2H6O"
+              ],
+              "coefficients": {
+                "react": {
+                  "CH3COOC2H5": 1,
+                  "H2O": 1
+                },
+                "prod": {
+                  "CH3COOH": 1,
+                  "C2H6O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  60,
+                  100
+                ],
+                "cat": "稀硫酸",
+                "medium": "液相",
+                "need": "稀硫酸催化、加热（可逆）"
+              },
+              "requiredStates": {
+                "CH3COOC2H5": "liquid",
+                "H2O": "liquid"
+              },
+              "mechanismSteps": [
+                "H⁺ 进攻酯基的羰基氧，使羰基碳带正电",
+                "水分子进攻羰基碳，形成四面体中间体",
+                "酯键断裂，脱去一分子醇，生成羧酸和醇"
+              ],
+              "mechanismNote": "酸催化酯键水解，断开 C—O 键生成羧酸与醇。",
+              "source": "人教版选择性必修3 第三章 §3.4"
+            },
+            {
+              "id": "org-ch3cooc2h5-naoh",
+              "type": "hydrolysis",
+              "plain": "CH3COOC2H5 + NaOH → CH3COONa + C2H6O",
+              "reactants": [
+                "CH3COOC2H5",
+                "NaOH"
+              ],
+              "products": [
+                "CH3COONa",
+                "C2H6O"
+              ],
+              "coefficients": {
+                "react": {
+                  "CH3COOC2H5": 1,
+                  "NaOH": 1
+                },
+                "prod": {
+                  "CH3COONa": 1,
+                  "C2H6O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  60,
+                  100
+                ],
+                "cat": null,
+                "medium": "液相",
+                "need": "加热"
+              },
+              "requiredStates": {
+                "CH3COOC2H5": "liquid",
+                "NaOH": "aq"
+              },
+              "mechanismSteps": [
+                "OH⁻ 进攻酯基的羰基碳",
+                "形成四面体中间体，脱去乙醇",
+                "生成的乙酸立即与 OH⁻ 中和成乙酸钠，反应不可逆"
+              ],
+              "mechanismNote": "碱催化水解：酯键断裂后羧基被中和，反应进行到底。",
+              "source": "人教版选择性必修3 第三章 §3.4"
+            },
+            {
+              "id": "org-hcooh-ch3oh",
+              "type": "esterification",
+              "plain": "HCOOH + CH3OH → HCOOCH3 + H2O",
+              "reactants": [
+                "HCOOH",
+                "CH3OH"
+              ],
+              "products": [
+                "HCOOCH3",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "HCOOH": 1,
+                  "CH3OH": 1
+                },
+                "prod": {
+                  "HCOOCH3": 1,
+                  "H2O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  60,
+                  90
+                ],
+                "cat": "浓硫酸",
+                "medium": "液相",
+                "need": "浓硫酸催化、加热（可逆）"
+              },
+              "requiredStates": {
+                "HCOOH": "liquid",
+                "CH3OH": "liquid"
+              },
+              "mechanismSteps": [
+                "甲酸羧基的 C=O 被质子化",
+                "甲醇的 O 进攻羧基碳",
+                "脱去一分子水，形成甲酸甲酯的酯键"
+              ],
+              "mechanismNote": "酸脱羟基、醇脱氢，甲酸与甲醇脱水成酯。",
+              "source": "人教版选择性必修3 第三章 §3.4"
+            },
+            {
+              "id": "org-c2h4-pe",
+              "type": "polymerization",
+              "plain": "n C2H4 → [C2H4]n",
+              "reactants": [
+                "C2H4"
+              ],
+              "products": [
+                "PE"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H4": 1
+                },
+                "prod": {
+                  "PE": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  100,
+                  300
+                ],
+                "cat": "引发剂",
+                "medium": "液相",
+                "need": "引发剂、加热（高压或低压工艺）"
+              },
+              "requiredStates": {
+                "C2H4": "gas"
+              },
+              "mechanismSteps": [
+                "引发剂使单体 C=C 的 π 键断裂，形成自由基活性中心",
+                "活性中心与下一单体加成，链端长出新的活性中心",
+                "链反复增长，单体彼此连成 C—C σ 键长链"
+              ],
+              "mechanismNote": "C=C 的 π 键断裂，彼此连成 C—C σ 键（加聚）。",
+              "source": "人教版选择性必修3 第五章 §5.1"
+            },
+            {
+              "id": "org-c3h6-pp",
+              "type": "polymerization",
+              "plain": "n C3H6 → [C3H6]n",
+              "reactants": [
+                "C3H6"
+              ],
+              "products": [
+                "PP"
+              ],
+              "coefficients": {
+                "react": {
+                  "C3H6": 1
+                },
+                "prod": {
+                  "PP": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  100,
+                  300
+                ],
+                "cat": "引发剂",
+                "medium": "液相",
+                "need": "引发剂、加热"
+              },
+              "requiredStates": {
+                "C3H6": "gas"
+              },
+              "mechanismSteps": [
+                "丙烯 C=C 的 π 键断裂，形成活性中心",
+                "单体逐个加成到链端，甲基作为侧基保留",
+                "连成 C—C 主链，得到聚丙烯重复单元"
+              ],
+              "mechanismNote": "双键 π 键断裂加聚，甲基留在侧链上。",
+              "source": "人教版选择性必修3 第五章 §5.1"
+            },
+            {
+              "id": "org-c2h3cl-pvc",
+              "type": "polymerization",
+              "plain": "n C2H3Cl → [C2H3Cl]n",
+              "reactants": [
+                "C2H3Cl"
+              ],
+              "products": [
+                "PVC"
+              ],
+              "coefficients": {
+                "react": {
+                  "C2H3Cl": 1
+                },
+                "prod": {
+                  "PVC": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  100,
+                  200
+                ],
+                "cat": "引发剂",
+                "medium": "液相",
+                "need": "引发剂、加热"
+              },
+              "requiredStates": {
+                "C2H3Cl": "gas"
+              },
+              "mechanismSteps": [
+                "氯乙烯 C=C 的 π 键断裂",
+                "单体逐个加成到链端，Cl 作为侧基保留",
+                "连成 C—C 主链，得到聚氯乙烯重复单元"
+              ],
+              "mechanismNote": "氯乙烯双键加聚，氯原子留在侧链上。",
+              "source": "人教版选择性必修3 第五章 §5.1"
+            },
+            {
+              "id": "org-c8h8-ps",
+              "type": "polymerization",
+              "plain": "n C8H8 → [C8H8]n",
+              "reactants": [
+                "C8H8"
+              ],
+              "products": [
+                "PS"
+              ],
+              "coefficients": {
+                "react": {
+                  "C8H8": 1
+                },
+                "prod": {
+                  "PS": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  100,
+                  200
+                ],
+                "cat": "引发剂",
+                "medium": "液相",
+                "need": "引发剂、加热"
+              },
+              "requiredStates": {
+                "C8H8": "liquid"
+              },
+              "mechanismSteps": [
+                "苯乙烯 C=C 的 π 键断裂",
+                "单体逐个加成到链端，苯环作为侧基保留",
+                "连成 C—C 主链，得到聚苯乙烯重复单元"
+              ],
+              "mechanismNote": "苯乙烯双键加聚，苯环留在侧链上。",
+              "source": "人教版选择性必修3 第五章 §5.1"
+            },
+            {
+              "id": "org-c5h8-pip",
+              "type": "polymerization",
+              "plain": "n C5H8 → [C5H8]n",
+              "reactants": [
+                "C5H8"
+              ],
+              "products": [
+                "PIP"
+              ],
+              "coefficients": {
+                "react": {
+                  "C5H8": 1
+                },
+                "prod": {
+                  "PIP": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  60,
+                  150
+                ],
+                "cat": "引发剂",
+                "medium": "液相",
+                "need": "引发剂、加热（定向聚合）"
+              },
+              "requiredStates": {
+                "C5H8": "liquid"
+              },
+              "mechanismSteps": [
+                "两个双键各打开一个 π 键",
+                "单体按 1,4-位置彼此相连，中间留下一个 C=C",
+                "主链由 C—C 与 C=C 交替构成，重复单元为 C₅H₈"
+              ],
+              "mechanismNote": "共轭二烯烃 1,4-加成聚合，主链保留一个双键。",
+              "source": "人教版选择性必修3 第五章 §5.1"
+            },
+            {
+              "id": "org-pet",
+              "type": "condensation",
+              "plain": "n C8H6O4 + n C2H6O2 → [C10H8O4]n + 2n H2O",
+              "reactants": [
+                "C8H6O4",
+                "C2H6O2"
+              ],
+              "products": [
+                "PET",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "C8H6O4": 1,
+                  "C2H6O2": 1
+                },
+                "prod": {
+                  "PET": 1,
+                  "H2O": 2
+                }
+              },
+              "condition": {
+                "temp": [
+                  150,
+                  280
+                ],
+                "cat": "催化剂",
+                "medium": "熔融",
+                "need": "催化剂、加热减压"
+              },
+              "requiredStates": {
+                "C8H6O4": "solid",
+                "C2H6O2": "liquid"
+              },
+              "mechanismSteps": [
+                "羧基与羟基发生酯化，形成酯键",
+                "每成一个酯键脱去一分子水",
+                "链在两端不断增长，得到聚酯重复单元"
+              ],
+              "mechanismNote": "二元酸与二元醇酯化缩聚，形成酯键、脱去小分子水。",
+              "source": "人教版选择性必修3 第五章 §5.1"
+            },
+            {
+              "id": "org-pa66",
+              "type": "condensation",
+              "plain": "n C6H10O4 + n C6H16N2 → [C12H22N2O2]n + 2n H2O",
+              "reactants": [
+                "C6H10O4",
+                "C6H16N2"
+              ],
+              "products": [
+                "PA66",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "C6H10O4": 1,
+                  "C6H16N2": 1
+                },
+                "prod": {
+                  "PA66": 1,
+                  "H2O": 2
+                }
+              },
+              "condition": {
+                "temp": [
+                  150,
+                  280
+                ],
+                "cat": "催化剂",
+                "medium": "熔融",
+                "need": "催化剂、加热减压"
+              },
+              "requiredStates": {
+                "C6H10O4": "solid",
+                "C6H16N2": "solid"
+              },
+              "mechanismSteps": [
+                "羧基与氨基缩合，形成酰胺键（肽键）",
+                "每成一个酰胺键脱去一分子水",
+                "链在两端不断增长，得到聚酰胺重复单元"
+              ],
+              "mechanismNote": "羧基与氨基缩合成酰胺键，脱去水（缩聚）。",
+              "source": "人教版选择性必修3 第五章 §5.1"
+            },
+            {
+              "id": "org-pf",
+              "type": "condensation",
+              "plain": "n C6H5OH + n CH2O → [C7H6O]n + n H2O",
+              "reactants": [
+                "C6H5OH",
+                "CH2O"
+              ],
+              "products": [
+                "PF",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "C6H5OH": 1,
+                  "CH2O": 1
+                },
+                "prod": {
+                  "PF": 1,
+                  "H2O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  60,
+                  120
+                ],
+                "cat": "酸/碱催化",
+                "medium": "液相",
+                "need": "催化剂、加热"
+              },
+              "requiredStates": {
+                "C6H5OH": "solid",
+                "CH2O": "gas"
+              },
+              "mechanismSteps": [
+                "甲醛在酚环邻、对位引入羟甲基",
+                "酚环上的 H 与甲醛的 O 缩合脱水",
+                "亚甲基桥把酚单元连成网状结构"
+              ],
+              "mechanismNote": "酚与甲醛缩合，亚甲基桥连、脱水形成酚醛树脂。",
+              "source": "人教版选择性必修3 第五章 §5.1"
+            },
+            {
+              "id": "org-gly-naoh",
+              "type": "acidbase",
+              "plain": "H2NCH2COOH + NaOH → H2NCH2COONa + H2O",
+              "reactants": [
+                "H2NCH2COOH",
+                "NaOH"
+              ],
+              "products": [
+                "H2NCH2COONa",
+                "H2O"
+              ],
+              "coefficients": {
+                "react": {
+                  "H2NCH2COOH": 1,
+                  "NaOH": 1
+                },
+                "prod": {
+                  "H2NCH2COONa": 1,
+                  "H2O": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  30
+                ],
+                "cat": null,
+                "medium": "液相",
+                "need": "常温"
+              },
+              "requiredStates": {
+                "H2NCH2COOH": "solid",
+                "NaOH": "aq"
+              },
+              "mechanismSteps": [
+                "羧基 —COOH 电离出 H⁺",
+                "OH⁻ 夺取 H⁺ 生成水",
+                "生成甘氨酸钠；氨基在碱中保持游离"
+              ],
+              "mechanismNote": "羧基与碱中和，氨基不参与反应。",
+              "source": "人教版选择性必修3 第四章 §4.1"
+            },
+            {
+              "id": "org-gly-hcl",
+              "type": "acidbase",
+              "plain": "H2NCH2COOH + HCl → H2NCH2COOHHCl",
+              "reactants": [
+                "H2NCH2COOH",
+                "HCl"
+              ],
+              "products": [
+                "H2NCH2COOHHCl"
+              ],
+              "coefficients": {
+                "react": {
+                  "H2NCH2COOH": 1,
+                  "HCl": 1
+                },
+                "prod": {
+                  "H2NCH2COOHHCl": 1
+                }
+              },
+              "condition": {
+                "temp": [
+                  20,
+                  30
+                ],
+                "cat": null,
+                "medium": "液相",
+                "need": "常温"
+              },
+              "requiredStates": {
+                "H2NCH2COOH": "solid",
+                "HCl": "aq"
+              },
+              "mechanismSteps": [
+                "—NH₂ 上的 N 有孤电子对，结合 H⁺",
+                "形成 —NH₃⁺ 铵基",
+                "与 Cl⁻ 结合成盐酸甘氨酸；羧基保持不变"
+              ],
+              "mechanismNote": "氨基接受质子成铵盐，羧基不参与反应。",
+              "source": "人教版选择性必修3 第四章 §4.1"
+            }
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.micro.molecule-lab",
@@ -48885,7 +56495,8492 @@ window.__EXPERIMENTS__ = [
     "order": 10,
     "directory": "experiments/chemistry/micro/molecule-lab",
     "entry": "experiments/chemistry/micro/molecule-lab/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.micro.molecule-lab",
+      "title": "无机分子实验室",
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "resume",
+        "pause",
+        "step",
+        "experiment_action",
+        "select",
+        "apply_document"
+      ],
+      "basicParameterFields": [
+        "workspace",
+        "structure",
+        "atomElement",
+        "atomMode",
+        "orbital",
+        "reactionId",
+        "temperatureC",
+        "catalyst",
+        "reactantStates",
+        "displayMode"
+      ],
+      "preferredMeasurements": [
+        "atomCount",
+        "bondCount",
+        "meanBondLengthPm",
+        "maxBondLengthPm",
+        "maxRadiusAngstrom",
+        "reactionProgress"
+      ],
+      "parameters": {
+        "workspace": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "structure",
+            "atom",
+            "reaction"
+          ],
+          "default": "structure",
+          "label": "观察工作台",
+          "enumLabels": {
+            "structure": "分子结构",
+            "atom": "原子与轨道",
+            "reaction": "反应微观过程"
+          }
+        },
+        "structure": {
+          "type": "object",
+          "unit": "dimensionless",
+          "requiredKeys": [
+            "schemaVersion",
+            "moleculeId"
+          ],
+          "additionalProperties": false,
+          "maxProperties": 5,
+          "maxDepth": 5,
+          "maxJsonLength": 20000,
+          "properties": {
+            "schemaVersion": {
+              "type": "integer",
+              "enum": [
+                1
+              ]
+            },
+            "moleculeId": {
+              "type": "string",
+              "enum": [
+                "Ag",
+                "Ag2O",
+                "AgBr",
+                "AgCl",
+                "AgI",
+                "AgNO3",
+                "Al",
+                "Al2O3",
+                "Al2SO43",
+                "AlCl3",
+                "AlNO33",
+                "AlOH3",
+                "As",
+                "As2O3",
+                "AsCl3",
+                "Au",
+                "AuCl3",
+                "B",
+                "B2O3",
+                "BaCO3",
+                "BaCl2",
+                "BaNO32",
+                "BaOH2",
+                "BaSO4",
+                "Bi",
+                "Bi2O3",
+                "BiCl3",
+                "Br2",
+                "Br2H2O",
+                "C",
+                "C2H2",
+                "C2H4",
+                "C2H4Br2",
+                "C2H5Br",
+                "C2H5Cl",
+                "C2H5ONa",
+                "C2H6",
+                "C2H6O",
+                "C2H6O2",
+                "C3H6",
+                "C3H8O3",
+                "C4H10",
+                "C6H12O6",
+                "C6H12O6F",
+                "C6H5Br",
+                "C6H5CH3",
+                "C6H5NO2",
+                "C6H5OH",
+                "C6H5ONa",
+                "C6H6",
+                "CH2O",
+                "CH3CHO",
+                "CH3COCH3",
+                "CH3COOC2H5",
+                "CH3COOH",
+                "CH3COONa",
+                "CH3Cl",
+                "CH3OH",
+                "CH4",
+                "CO",
+                "CO2",
+                "Ca",
+                "CaC2",
+                "CaCO3",
+                "CaCl2",
+                "CaHCO32",
+                "CaHPO4",
+                "CaNO32",
+                "CaO",
+                "CaOH2",
+                "CaSO4",
+                "CaSiO3",
+                "Cd",
+                "CdCl2",
+                "CdS",
+                "Cl2",
+                "Cl2H2O",
+                "Co",
+                "Co3O4",
+                "CoCl2",
+                "Cr",
+                "Cr2O3",
+                "CrCl3",
+                "Cs",
+                "CsOH",
+                "Cu",
+                "Cu2O",
+                "Cu2OH2CO3",
+                "Cu2S",
+                "CuCl2",
+                "CuNO32",
+                "CuO",
+                "CuOH2",
+                "CuS",
+                "CuSO4",
+                "F2",
+                "Fe",
+                "Fe2O3",
+                "Fe2SO43",
+                "Fe3O4",
+                "FeCl2",
+                "FeCl3",
+                "FeNO32",
+                "FeNO33",
+                "FeO",
+                "FeOH2",
+                "FeOH3",
+                "FeS",
+                "FeSCN",
+                "FeSO4",
+                "H2",
+                "H2CO3",
+                "H2NCH2COOH",
+                "H2O",
+                "H2O2",
+                "H2S",
+                "H2SO3",
+                "H2SO4",
+                "H2Se",
+                "H2SiO3",
+                "H3BO3",
+                "H3PO4",
+                "HBr",
+                "HCOOH",
+                "HCOONa",
+                "HCl",
+                "HClO",
+                "HF",
+                "HI",
+                "HNO3",
+                "Hg",
+                "HgO",
+                "HgS",
+                "I2",
+                "I2KI",
+                "K",
+                "K2CO3",
+                "K2Cr2O7",
+                "K2MnO4",
+                "K2SO4",
+                "KAlSO42",
+                "KBr",
+                "KCl",
+                "KClO3",
+                "KI",
+                "KMnO4",
+                "KNO3",
+                "KOH",
+                "KSCN",
+                "Li",
+                "Li2O",
+                "LiOH",
+                "Mg",
+                "MgCl2",
+                "MgNO32",
+                "MgO",
+                "MgOH2",
+                "MgSO4",
+                "MnCl2",
+                "MnO2",
+                "MnSO4",
+                "Mo",
+                "MoO3",
+                "N2",
+                "NH3",
+                "NH3H2O",
+                "NH42SO4",
+                "NH4Cl",
+                "NH4HCO3",
+                "NH4NO3",
+                "NO",
+                "NO2",
+                "Na",
+                "Na2CO3",
+                "Na2O",
+                "Na2O2",
+                "Na2S",
+                "Na2S2O3",
+                "Na2S4O6",
+                "Na2SO3",
+                "Na2SO4",
+                "Na2SiO3",
+                "NaAlO2",
+                "NaBr",
+                "NaCl",
+                "NaClO",
+                "NaClO3",
+                "NaF",
+                "NaHCO3",
+                "NaHSO4",
+                "NaI",
+                "NaNO3",
+                "NaOH",
+                "Ni",
+                "NiCl2",
+                "NiO",
+                "O2",
+                "P",
+                "P2O5",
+                "PH3",
+                "Pb",
+                "PbI2",
+                "PbNO32",
+                "PbO",
+                "PbO2",
+                "PbS",
+                "Pt",
+                "PtO2",
+                "S",
+                "SO2",
+                "SO3",
+                "Se",
+                "SeO2",
+                "Si",
+                "SiH4",
+                "SiO2",
+                "Sn",
+                "SnCl2",
+                "SnO2",
+                "Sr",
+                "SrCO3",
+                "SrO",
+                "SrOH2",
+                "Ti",
+                "TiO2",
+                "V",
+                "V2O5",
+                "W",
+                "WO3",
+                "Xe",
+                "XeF2",
+                "XeF4",
+                "XeF6",
+                "Zn",
+                "ZnCl2",
+                "ZnNO32",
+                "ZnO",
+                "ZnOH2",
+                "ZnSO4"
+              ]
+            },
+            "atomIndices": {
+              "type": "array",
+              "maxItems": 38,
+              "description": "可选的 0-based 原子下标；用于结构检查与测量，不删除原子、不改几何。",
+              "items": {
+                "type": "integer",
+                "min": 0,
+                "max": 37
+              }
+            },
+            "bondIndices": {
+              "type": "array",
+              "maxItems": 37,
+              "description": "可选的 0-based 键下标；用于结构检查与测量，不新增或修改键。",
+              "items": {
+                "type": "integer",
+                "min": 0,
+                "max": 36
+              }
+            },
+            "display": {
+              "type": "object",
+              "additionalProperties": false,
+              "maxProperties": 1,
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "ball",
+                    "space"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "schemaVersion": 1,
+            "moleculeId": "H2O",
+            "display": {
+              "mode": "ball"
+            }
+          },
+          "label": "受支持结构文档",
+          "description": "只能引用目录内 moleculeId 及该几何已有原子/键下标；不接受 atoms、bonds、坐标、元素替换或任意化学式。"
+        },
+        "atomElement": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "H",
+            "He",
+            "Li",
+            "Be",
+            "B",
+            "C",
+            "N",
+            "O",
+            "F",
+            "Ne",
+            "Na",
+            "Mg",
+            "Al",
+            "Si",
+            "P",
+            "S",
+            "Cl",
+            "Ar",
+            "K",
+            "Ca",
+            "Sc",
+            "Ti",
+            "V",
+            "Cr",
+            "Mn",
+            "Fe",
+            "Co",
+            "Ni",
+            "Cu",
+            "Zn",
+            "Ga",
+            "Ge",
+            "As",
+            "Se",
+            "Br",
+            "Kr",
+            "Rb",
+            "Sr",
+            "Y",
+            "Zr",
+            "Nb",
+            "Mo",
+            "Tc",
+            "Ru",
+            "Rh",
+            "Pd",
+            "Ag",
+            "Cd",
+            "In",
+            "Sn",
+            "Sb",
+            "Te",
+            "I",
+            "Xe",
+            "Cs",
+            "Ba",
+            "La",
+            "Ce",
+            "Pr",
+            "Nd",
+            "Pm",
+            "Sm",
+            "Eu",
+            "Gd",
+            "Tb",
+            "Dy",
+            "Ho",
+            "Er",
+            "Tm",
+            "Yb",
+            "Lu",
+            "Hf",
+            "Ta",
+            "W",
+            "Re",
+            "Os",
+            "Ir",
+            "Pt",
+            "Au",
+            "Hg",
+            "Tl",
+            "Pb",
+            "Bi",
+            "Po",
+            "At",
+            "Rn",
+            "Fr",
+            "Ra",
+            "Ac",
+            "Th",
+            "Pa",
+            "U",
+            "Np",
+            "Pu",
+            "Am",
+            "Cm",
+            "Bk",
+            "Cf",
+            "Es",
+            "Fm",
+            "Md",
+            "No",
+            "Lr",
+            "Rf",
+            "Db",
+            "Sg",
+            "Bh",
+            "Hs",
+            "Mt",
+            "Ds",
+            "Rg",
+            "Cn",
+            "Nh",
+            "Fl",
+            "Mc",
+            "Lv",
+            "Ts",
+            "Og"
+          ],
+          "default": "C",
+          "label": "原子元素",
+          "enumLabels": {
+            "H": "H · 氢",
+            "He": "He · 氦",
+            "Li": "Li · 锂",
+            "Be": "Be · 铍",
+            "B": "B · 硼",
+            "C": "C · 碳",
+            "N": "N · 氮",
+            "O": "O · 氧",
+            "F": "F · 氟",
+            "Ne": "Ne · 氖",
+            "Na": "Na · 钠",
+            "Mg": "Mg · 镁",
+            "Al": "Al · 铝",
+            "Si": "Si · 硅",
+            "P": "P · 磷",
+            "S": "S · 硫",
+            "Cl": "Cl · 氯",
+            "Ar": "Ar · 氩",
+            "K": "K · 钾",
+            "Ca": "Ca · 钙",
+            "Sc": "Sc · 钪",
+            "Ti": "Ti · 钛",
+            "V": "V · 钒",
+            "Cr": "Cr · 铬",
+            "Mn": "Mn · 锰",
+            "Fe": "Fe · 铁",
+            "Co": "Co · 钴",
+            "Ni": "Ni · 镍",
+            "Cu": "Cu · 铜",
+            "Zn": "Zn · 锌",
+            "Ga": "Ga · 镓",
+            "Ge": "Ge · 锗",
+            "As": "As · 砷",
+            "Se": "Se · 硒",
+            "Br": "Br · 溴",
+            "Kr": "Kr · 氪",
+            "Rb": "Rb · 铷",
+            "Sr": "Sr · 锶",
+            "Y": "Y · 钇",
+            "Zr": "Zr · 锆",
+            "Nb": "Nb · 铌",
+            "Mo": "Mo · 钼",
+            "Tc": "Tc · 锝",
+            "Ru": "Ru · 钌",
+            "Rh": "Rh · 铑",
+            "Pd": "Pd · 钯",
+            "Ag": "Ag · 银",
+            "Cd": "Cd · 镉",
+            "In": "In · 铟",
+            "Sn": "Sn · 锡",
+            "Sb": "Sb · 锑",
+            "Te": "Te · 碲",
+            "I": "I · 碘",
+            "Xe": "Xe · 氙",
+            "Cs": "Cs · 铯",
+            "Ba": "Ba · 钡",
+            "La": "La · 镧",
+            "Ce": "Ce · 铈",
+            "Pr": "Pr · 镨",
+            "Nd": "Nd · 钕",
+            "Pm": "Pm · 钷",
+            "Sm": "Sm · 钐",
+            "Eu": "Eu · 铕",
+            "Gd": "Gd · 钆",
+            "Tb": "Tb · 铽",
+            "Dy": "Dy · 镝",
+            "Ho": "Ho · 钬",
+            "Er": "Er · 铒",
+            "Tm": "Tm · 铥",
+            "Yb": "Yb · 镱",
+            "Lu": "Lu · 镥",
+            "Hf": "Hf · 铪",
+            "Ta": "Ta · 钽",
+            "W": "W · 钨",
+            "Re": "Re · 铼",
+            "Os": "Os · 锇",
+            "Ir": "Ir · 铱",
+            "Pt": "Pt · 铂",
+            "Au": "Au · 金",
+            "Hg": "Hg · 汞",
+            "Tl": "Tl · 铊",
+            "Pb": "Pb · 铅",
+            "Bi": "Bi · 铋",
+            "Po": "Po · 钋",
+            "At": "At · 砹",
+            "Rn": "Rn · 氡",
+            "Fr": "Fr · 钫",
+            "Ra": "Ra · 镭",
+            "Ac": "Ac · 锕",
+            "Th": "Th · 钍",
+            "Pa": "Pa · 镤",
+            "U": "U · 铀",
+            "Np": "Np · 镎",
+            "Pu": "Pu · 钚",
+            "Am": "Am · 镅",
+            "Cm": "Cm · 锔",
+            "Bk": "Bk · 锫",
+            "Cf": "Cf · 锎",
+            "Es": "Es · 锿",
+            "Fm": "Fm · 镄",
+            "Md": "Md · 钔",
+            "No": "No · 锘",
+            "Lr": "Lr · 铹",
+            "Rf": "Rf · 𬬻",
+            "Db": "Db · 𬭊",
+            "Sg": "Sg · 𬭳",
+            "Bh": "Bh · 𬭛",
+            "Hs": "Hs · 𬭶",
+            "Mt": "Mt · 鿏",
+            "Ds": "Ds · 𫟼",
+            "Rg": "Rg · 𬬭",
+            "Cn": "Cn · 鎶",
+            "Nh": "Nh · 鉨",
+            "Fl": "Fl · 𫓧",
+            "Mc": "Mc · 镆",
+            "Lv": "Lv · 𫟷",
+            "Ts": "Ts · 鿬",
+            "Og": "Og · 鿫"
+          }
+        },
+        "atomMode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "cloud",
+            "shell",
+            "ball"
+          ],
+          "default": "cloud",
+          "label": "原子显示模式",
+          "enumLabels": {
+            "cloud": "电子云",
+            "shell": "电子层",
+            "ball": "球棍/原子球"
+          }
+        },
+        "orbital": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "auto",
+            "1s",
+            "2p",
+            "2s",
+            "3d",
+            "3p",
+            "3s",
+            "4d",
+            "4f",
+            "4p",
+            "4s",
+            "5d",
+            "5f",
+            "5p",
+            "5s",
+            "6d",
+            "6p",
+            "6s",
+            "7p",
+            "7s"
+          ],
+          "default": "auto",
+          "label": "亚层轨道",
+          "enumLabels": {
+            "auto": "最外层全部轨道"
+          },
+          "description": "只接受该元素电子排布中实际存在的亚层；auto 表示最外层。"
+        },
+        "reactionId": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "c-o2-co2",
+            "h2-o2-h2o",
+            "mg-o2-mgo",
+            "fe-o2-fe3o4",
+            "na-o2-na2o2",
+            "s-o2-so2",
+            "p-o2-p2o5",
+            "h2-cl2-hcl",
+            "n2-h2-nh3",
+            "na-cl2-nacl",
+            "cao-h2o-caoh2",
+            "so3-h2o-h2so4",
+            "co2-h2o-h2co3",
+            "h2o-elec",
+            "caco3-decomp",
+            "h2o2-decomp",
+            "kclo3-decomp",
+            "kmno4-decomp",
+            "nahco3-decomp",
+            "nh4cl-decomp",
+            "h2co3-decomp",
+            "zn-hcl",
+            "fe-hcl",
+            "mg-hcl",
+            "cu-agno3",
+            "fe-cuso4",
+            "zn-cuso4",
+            "al-fe2o3",
+            "cl2-ki",
+            "br2-ki",
+            "c-h2o-co",
+            "c-cuo",
+            "h2-cuo",
+            "co-fe2o3",
+            "na-h2o",
+            "hcl-naoh",
+            "h2so4-naoh",
+            "hcl-caoh2",
+            "caco3-hcl",
+            "na2co3-hcl",
+            "nahco3-hcl",
+            "bacl2-h2so4",
+            "agno3-hcl",
+            "agno3-ki",
+            "cuso4-naoh",
+            "fecl3-naoh",
+            "fecl2-naoh",
+            "alcl3-naoh",
+            "na2co3-caoh2",
+            "nh4cl-naoh",
+            "nh4cl-caoh2",
+            "nh3-h2o",
+            "mno2-hcl",
+            "kmno4-hcl",
+            "cu-hno3-dil",
+            "cu-hno3-conc",
+            "cu-h2so4-conc",
+            "fe-hno3",
+            "al-naoh",
+            "al-hcl",
+            "cl2-naoh",
+            "cl2-h2o",
+            "so2-cl2",
+            "so2-kmno4",
+            "h2o2-kmno4",
+            "fes-h2so4",
+            "h2s-so2",
+            "fecl3-fe",
+            "fecl3-cu",
+            "fecl3-ki",
+            "fecl3-kscn",
+            "n2-o2-no",
+            "no-o2-no2",
+            "no2-h2o",
+            "f2-h2-hf",
+            "f2-h2o",
+            "f2-nacl",
+            "li-o2-li2o",
+            "li-h2o",
+            "b-o2-b2o3",
+            "b2o3-h2o-h3bo3",
+            "cr-o2-cr2o3",
+            "cr2o3-al",
+            "cr2o3-hcl",
+            "ti-o2-tio2",
+            "tio2-mg",
+            "sn-o2-sno2",
+            "sn-hcl",
+            "ni-o2-nio",
+            "ni-hcl",
+            "co-hcl",
+            "co-o2-co3o4",
+            "cd-hcl",
+            "cdcl2-h2s",
+            "cs-h2o",
+            "sr-h2o",
+            "srco3-decomp",
+            "w-o2-wo3",
+            "mo-o2-moo3",
+            "v-o2-v2o5",
+            "se-o2-seo2",
+            "se-h2-h2se",
+            "as-o2-as2o3",
+            "as2o3-hcl",
+            "bi-o2-bi2o3",
+            "bi2o3-hcl",
+            "xe-f2-xef2",
+            "xe-f2-xef4",
+            "xe-f2-xef6",
+            "au-cl2-aucl3",
+            "pt-o2-pto2",
+            "na-o2-na2o",
+            "na2o-h2o",
+            "na2o-co2",
+            "na2o2-h2o",
+            "na2o2-co2",
+            "na2co3-co2-h2o",
+            "nahco3-naoh",
+            "na2co3-cacl2",
+            "na2co3-bacl2",
+            "na2co3-h2so4",
+            "nahco3-h2so4",
+            "naoh-co2",
+            "naoh-co2-excess",
+            "na2so3-hcl",
+            "na2so3-o2",
+            "na2s-hcl",
+            "na2s-cuso4",
+            "na2s-pbno32",
+            "na2sio3-hcl",
+            "na2sio3-co2",
+            "nacl-h2so4-conc",
+            "nano3-h2so4-conc",
+            "na2s2o3-hcl",
+            "nabr-cl2",
+            "nai-cl2",
+            "nai-br2",
+            "nabr-agno3",
+            "nai-agno3",
+            "nacl-agno3",
+            "k-h2o",
+            "k-cl2",
+            "koh-hcl",
+            "koh-co2",
+            "koh-h2so4",
+            "k2co3-hcl",
+            "k2cr2o7-hcl",
+            "ca-o2",
+            "ca-h2o",
+            "ca-cl2",
+            "cao-co2",
+            "cao-sio2",
+            "caco3-co2-h2o",
+            "cahco32-decomp",
+            "caoh2-co2",
+            "caoh2-h2so4",
+            "caoh2-hno3",
+            "caco3-h2so4",
+            "cahpo4-h2so4",
+            "cacl2-agno3",
+            "mg-co2",
+            "mg-h2o",
+            "mgo-hcl",
+            "mgoh2-hcl",
+            "mgso4-naoh",
+            "mgso4-bacl2",
+            "mgcl2-agno3",
+            "mg-h2so4",
+            "al-o2",
+            "al-cl2",
+            "al2o3-hcl",
+            "al2o3-naoh",
+            "aloh3-naoh",
+            "aloh3-hcl",
+            "alcl3-nh3h2o",
+            "al2so43-bacl2",
+            "al2so43-naoh",
+            "al2so43-nh3h2o",
+            "al-h2so4",
+            "fe-o2-fe2o3",
+            "fe-h2o",
+            "fe-cl2",
+            "fe-s",
+            "fe-cucl2",
+            "feoh2-o2",
+            "fe2o3-hcl",
+            "fe2o3-h2so4",
+            "fe3o4-hcl",
+            "fecl2-cl2",
+            "feoh3-decomp",
+            "feoh2-decomp",
+            "fes-hcl",
+            "fes-o2",
+            "feso4-naoh",
+            "fe2so43-naoh",
+            "fe-hno3-conc",
+            "fe-h2so4",
+            "feso4-bacl2",
+            "cu-o2",
+            "cu-s",
+            "cu-cl2",
+            "cu2oh2co3-decomp",
+            "cuo-h2so4",
+            "cuo-hcl",
+            "cuo-co",
+            "cu2o-h2",
+            "cu2o-o2",
+            "cuoh2-decomp",
+            "cuoh2-hcl",
+            "cuso4-bacl2",
+            "cuso4-h2s",
+            "cuno32-decomp",
+            "zn-o2",
+            "zn-h2o",
+            "zno-hcl",
+            "znoh2-hcl",
+            "znoh2-decomp",
+            "znso4-bacl2",
+            "zncl2-agno3",
+            "zn-h2so4",
+            "si-o2",
+            "si-naoh",
+            "sio2-naoh",
+            "sio2-c",
+            "h2sio3-decomp",
+            "sih4-decomp",
+            "sih4-o2",
+            "cl2-kbr",
+            "hclo-decomp",
+            "hclo-naoh",
+            "naclo-hcl",
+            "naclo-co2",
+            "h2-br2",
+            "h2-i2",
+            "hbr-cl2",
+            "hi-cl2",
+            "hbr-agno3",
+            "hi-agno3",
+            "agbr-decomp",
+            "cl2h2o-ki",
+            "br2h2o-ki",
+            "i2ki-na2s2o3",
+            "hg-o2",
+            "hgo-decomp",
+            "hg-s",
+            "pb-o2",
+            "pbno32-ki",
+            "ag2o-decomp",
+            "ag2o-hno3",
+            "s-h2",
+            "h2s-o2",
+            "h2s-o2-s",
+            "h2s-naoh",
+            "so2-h2o",
+            "so2-naoh",
+            "so2-o2",
+            "so2-br2",
+            "h2so3-o2",
+            "h2so3-naoh",
+            "h2so4-c",
+            "h2so4-s",
+            "h2so4-h2s",
+            "h2so4-nh3",
+            "na2so4-bacl2",
+            "h2so4-baoh2",
+            "nh3-o2",
+            "nh3-hcl",
+            "nh3-hno3",
+            "nh4no3-decomp",
+            "nh42so4-naoh",
+            "nh4hco3-decomp",
+            "no2-o2-h2o",
+            "hno3-decomp",
+            "hno3-c",
+            "hno3-ag",
+            "hno3-ag-dil",
+            "hno3-naoh",
+            "hno3-nh3h2o",
+            "ph3-o2",
+            "c-o2-co",
+            "co-o2",
+            "co2-c",
+            "h2co3-naoh",
+            "pbo2-decomp",
+            "kalso42-nh3h2o",
+            "feoh2-hno3",
+            "baoh2-hno3",
+            "aloh3-hno3",
+            "naclo3-decomp"
+          ],
+          "default": "c-o2-co2",
+          "label": "已收录反应路线",
+          "enumLabels": {
+            "c-o2-co2": "C + O2 → CO2",
+            "h2-o2-h2o": "2H2 + O2 → 2H2O",
+            "mg-o2-mgo": "2Mg + O2 → 2MgO",
+            "fe-o2-fe3o4": "3Fe + 2O2 → Fe3O4",
+            "na-o2-na2o2": "2Na + O2 → Na2O2",
+            "s-o2-so2": "S + O2 → SO2",
+            "p-o2-p2o5": "4P + 5O2 → 2P2O5",
+            "h2-cl2-hcl": "H2 + Cl2 → 2HCl",
+            "n2-h2-nh3": "N2 + 3H2 ⇌ 2NH3",
+            "na-cl2-nacl": "2Na + Cl2 → 2NaCl",
+            "cao-h2o-caoh2": "CaO + H2O → Ca(OH)2",
+            "so3-h2o-h2so4": "SO3 + H2O → H2SO4",
+            "co2-h2o-h2co3": "CO2 + H2O ⇌ H2CO3",
+            "h2o-elec": "2H2O → 2H2 + O2",
+            "caco3-decomp": "CaCO3 → CaO + CO2",
+            "h2o2-decomp": "2H2O2 → 2H2O + O2",
+            "kclo3-decomp": "2KClO3 → 2KCl + 3O2",
+            "kmno4-decomp": "2KMnO4 → K2MnO4 + MnO2 + O2",
+            "nahco3-decomp": "2NaHCO3 → Na2CO3 + H2O + CO2",
+            "nh4cl-decomp": "NH4Cl → NH3 + HCl",
+            "h2co3-decomp": "H2CO3 → H2O + CO2",
+            "zn-hcl": "Zn + 2HCl → ZnCl2 + H2",
+            "fe-hcl": "Fe + 2HCl → FeCl2 + H2",
+            "mg-hcl": "Mg + 2HCl → MgCl2 + H2",
+            "cu-agno3": "Cu + 2AgNO3 → Cu(NO3)2 + 2Ag",
+            "fe-cuso4": "Fe + CuSO4 → FeSO4 + Cu",
+            "zn-cuso4": "Zn + CuSO4 → ZnSO4 + Cu",
+            "al-fe2o3": "2Al + Fe2O3 → Al2O3 + 2Fe",
+            "cl2-ki": "Cl2 + 2KI → 2KCl + I2",
+            "br2-ki": "Br2 + 2KI → 2KBr + I2",
+            "c-h2o-co": "C + H2O → CO + H2",
+            "c-cuo": "C + 2CuO → 2Cu + CO2",
+            "h2-cuo": "H2 + CuO → Cu + H2O",
+            "co-fe2o3": "3CO + Fe2O3 → 2Fe + 3CO2",
+            "na-h2o": "2Na + 2H2O → 2NaOH + H2",
+            "hcl-naoh": "HCl + NaOH → NaCl + H2O",
+            "h2so4-naoh": "H2SO4 + 2NaOH → Na2SO4 + 2H2O",
+            "hcl-caoh2": "2HCl + Ca(OH)2 → CaCl2 + 2H2O",
+            "caco3-hcl": "CaCO3 + 2HCl → CaCl2 + H2O + CO2",
+            "na2co3-hcl": "Na2CO3 + 2HCl → 2NaCl + H2O + CO2",
+            "nahco3-hcl": "NaHCO3 + HCl → NaCl + H2O + CO2",
+            "bacl2-h2so4": "BaCl2 + H2SO4 → BaSO4↓ + 2HCl",
+            "agno3-hcl": "AgNO3 + HCl → AgCl↓ + HNO3",
+            "agno3-ki": "AgNO3 + KI → AgI↓ + KNO3",
+            "cuso4-naoh": "CuSO4 + 2NaOH → Cu(OH)2↓ + Na2SO4",
+            "fecl3-naoh": "FeCl3 + 3NaOH → Fe(OH)3↓ + 3NaCl",
+            "fecl2-naoh": "FeCl2 + 2NaOH → Fe(OH)2↓ + 2NaCl",
+            "alcl3-naoh": "AlCl3 + 3NaOH → Al(OH)3↓ + 3NaCl",
+            "na2co3-caoh2": "Na2CO3 + Ca(OH)2 → CaCO3↓ + 2NaOH",
+            "nh4cl-naoh": "NH4Cl + NaOH → NaCl + NH3 + H2O",
+            "nh4cl-caoh2": "2NH4Cl + Ca(OH)2 → CaCl2 + 2NH3 + 2H2O",
+            "nh3-h2o": "NH3 + H2O ⇌ NH3·H2O",
+            "mno2-hcl": "MnO2 + 4HCl → MnCl2 + Cl2 + 2H2O",
+            "kmno4-hcl": "2KMnO4 + 16HCl → 2KCl + 2MnCl2 + 5Cl2 + 8H2O",
+            "cu-hno3-dil": "3Cu + 8HNO3 → 3Cu(NO3)2 + 2NO + 4H2O",
+            "cu-hno3-conc": "Cu + 4HNO3 → Cu(NO3)2 + 2NO2 + 2H2O",
+            "cu-h2so4-conc": "Cu + 2H2SO4 → CuSO4 + SO2 + 2H2O",
+            "fe-hno3": "Fe + 4HNO3 → Fe(NO3)3 + NO + 2H2O",
+            "al-naoh": "2Al + 2NaOH + 2H2O → 2NaAlO2 + 3H2",
+            "al-hcl": "2Al + 6HCl → 2AlCl3 + 3H2",
+            "cl2-naoh": "Cl2 + 2NaOH → NaCl + NaClO + H2O",
+            "cl2-h2o": "Cl2 + H2O ⇌ HCl + HClO",
+            "so2-cl2": "SO2 + Cl2 + 2H2O → H2SO4 + 2HCl",
+            "so2-kmno4": "5SO2 + 2KMnO4 + 2H2O → K2SO4 + 2MnSO4 + 2H2SO4",
+            "h2o2-kmno4": "5H2O2 + 2KMnO4 + 3H2SO4 → K2SO4 + 2MnSO4 + 5O2 + 8H2O",
+            "fes-h2so4": "FeS + H2SO4 → FeSO4 + H2S",
+            "h2s-so2": "2H2S + SO2 → 3S + 2H2O",
+            "fecl3-fe": "2FeCl3 + Fe → 3FeCl2",
+            "fecl3-cu": "2FeCl3 + Cu → 2FeCl2 + CuCl2",
+            "fecl3-ki": "2FeCl3 + 2KI → 2FeCl2 + I2 + 2KCl",
+            "fecl3-kscn": "FeCl3 + 3KSCN ⇌ Fe(SCN)3 + 3KCl",
+            "n2-o2-no": "N2 + O2 → 2NO",
+            "no-o2-no2": "2NO + O2 → 2NO2",
+            "no2-h2o": "3NO2 + H2O → 2HNO3 + NO",
+            "f2-h2-hf": "F2 + H2 → 2HF",
+            "f2-h2o": "2F2 + 2H2O → 4HF + O2",
+            "f2-nacl": "F2 + 2NaCl → 2NaF + Cl2",
+            "li-o2-li2o": "4Li + O2 → 2Li2O",
+            "li-h2o": "2Li + 2H2O → 2LiOH + H2",
+            "b-o2-b2o3": "4B + 3O2 → 2B2O3",
+            "b2o3-h2o-h3bo3": "B2O3 + 3H2O → 2H3BO3",
+            "cr-o2-cr2o3": "4Cr + 3O2 → 2Cr2O3",
+            "cr2o3-al": "Cr2O3 + 2Al → Al2O3 + 2Cr",
+            "cr2o3-hcl": "Cr2O3 + 6HCl → 2CrCl3 + 3H2O",
+            "ti-o2-tio2": "Ti + O2 → TiO2",
+            "tio2-mg": "TiO2 + 2Mg → Ti + 2MgO",
+            "sn-o2-sno2": "Sn + O2 → SnO2",
+            "sn-hcl": "Sn + 2HCl → SnCl2 + H2",
+            "ni-o2-nio": "2Ni + O2 → 2NiO",
+            "ni-hcl": "Ni + 2HCl → NiCl2 + H2",
+            "co-hcl": "Co + 2HCl → CoCl2 + H2",
+            "co-o2-co3o4": "3Co + 2O2 → Co3O4",
+            "cd-hcl": "Cd + 2HCl → CdCl2 + H2",
+            "cdcl2-h2s": "CdCl2 + H2S → CdS + 2HCl",
+            "cs-h2o": "2Cs + 2H2O → 2CsOH + H2",
+            "sr-h2o": "Sr + 2H2O → Sr(OH)2 + H2",
+            "srco3-decomp": "SrCO3 → SrO + CO2",
+            "w-o2-wo3": "2W + 3O2 → 2WO3",
+            "mo-o2-moo3": "2Mo + 3O2 → 2MoO3",
+            "v-o2-v2o5": "4V + 5O2 → 2V2O5",
+            "se-o2-seo2": "Se + O2 → SeO2",
+            "se-h2-h2se": "Se + H2 → H2Se",
+            "as-o2-as2o3": "4As + 3O2 → 2As2O3",
+            "as2o3-hcl": "As2O3 + 6HCl → 2AsCl3 + 3H2O",
+            "bi-o2-bi2o3": "4Bi + 3O2 → 2Bi2O3",
+            "bi2o3-hcl": "Bi2O3 + 6HCl → 2BiCl3 + 3H2O",
+            "xe-f2-xef2": "Xe + F2 → XeF2",
+            "xe-f2-xef4": "Xe + 2F2 → XeF4",
+            "xe-f2-xef6": "Xe + 3F2 → XeF6",
+            "au-cl2-aucl3": "2Au + 3Cl2 → 2AuCl3",
+            "pt-o2-pto2": "Pt + O2 → PtO2",
+            "na-o2-na2o": "4Na + O2 → 2Na2O",
+            "na2o-h2o": "Na2O + H2O → 2NaOH",
+            "na2o-co2": "Na2O + CO2 → Na2CO3",
+            "na2o2-h2o": "2Na2O2 + 2H2O → 4NaOH + O2",
+            "na2o2-co2": "2Na2O2 + 2CO2 → 2Na2CO3 + O2",
+            "na2co3-co2-h2o": "Na2CO3 + CO2 + H2O → 2NaHCO3",
+            "nahco3-naoh": "NaHCO3 + NaOH → Na2CO3 + H2O",
+            "na2co3-cacl2": "Na2CO3 + CaCl2 → CaCO3↓ + 2NaCl",
+            "na2co3-bacl2": "Na2CO3 + BaCl2 → BaCO3↓ + 2NaCl",
+            "na2co3-h2so4": "Na2CO3 + H2SO4 → Na2SO4 + H2O + CO2",
+            "nahco3-h2so4": "2NaHCO3 + H2SO4 → Na2SO4 + 2H2O + 2CO2",
+            "naoh-co2": "2NaOH + CO2 → Na2CO3 + H2O",
+            "naoh-co2-excess": "NaOH + CO2 → NaHCO3",
+            "na2so3-hcl": "Na2SO3 + 2HCl → 2NaCl + H2O + SO2",
+            "na2so3-o2": "2Na2SO3 + O2 → 2Na2SO4",
+            "na2s-hcl": "Na2S + 2HCl → 2NaCl + H2S",
+            "na2s-cuso4": "Na2S + CuSO4 → CuS↓ + Na2SO4",
+            "na2s-pbno32": "Na2S + Pb(NO3)2 → PbS↓ + 2NaNO3",
+            "na2sio3-hcl": "Na2SiO3 + 2HCl → H2SiO3↓ + 2NaCl",
+            "na2sio3-co2": "Na2SiO3 + CO2 + H2O → H2SiO3↓ + Na2CO3",
+            "nacl-h2so4-conc": "NaCl + H2SO4 → NaHSO4 + HCl",
+            "nano3-h2so4-conc": "NaNO3 + H2SO4 → NaHSO4 + HNO3",
+            "na2s2o3-hcl": "Na2S2O3 + 2HCl → 2NaCl + S + SO2 + H2O",
+            "nabr-cl2": "2NaBr + Cl2 → 2NaCl + Br2",
+            "nai-cl2": "2NaI + Cl2 → 2NaCl + I2",
+            "nai-br2": "2NaI + Br2 → 2NaBr + I2",
+            "nabr-agno3": "NaBr + AgNO3 → AgBr↓ + NaNO3",
+            "nai-agno3": "NaI + AgNO3 → AgI↓ + NaNO3",
+            "nacl-agno3": "NaCl + AgNO3 → AgCl↓ + NaNO3",
+            "k-h2o": "2K + 2H2O → 2KOH + H2",
+            "k-cl2": "2K + Cl2 → 2KCl",
+            "koh-hcl": "KOH + HCl → KCl + H2O",
+            "koh-co2": "2KOH + CO2 → K2CO3 + H2O",
+            "koh-h2so4": "2KOH + H2SO4 → K2SO4 + 2H2O",
+            "k2co3-hcl": "K2CO3 + 2HCl → 2KCl + H2O + CO2",
+            "k2cr2o7-hcl": "K2Cr2O7 + 14HCl → 2KCl + 2CrCl3 + 3Cl2 + 7H2O",
+            "ca-o2": "2Ca + O2 → 2CaO",
+            "ca-h2o": "Ca + 2H2O → Ca(OH)2 + H2",
+            "ca-cl2": "Ca + Cl2 → CaCl2",
+            "cao-co2": "CaO + CO2 → CaCO3",
+            "cao-sio2": "CaO + SiO2 → CaSiO3",
+            "caco3-co2-h2o": "CaCO3 + CO2 + H2O → Ca(HCO3)2",
+            "cahco32-decomp": "Ca(HCO3)2 → CaCO3 + CO2 + H2O",
+            "caoh2-co2": "Ca(OH)2 + CO2 → CaCO3↓ + H2O",
+            "caoh2-h2so4": "Ca(OH)2 + H2SO4 → CaSO4 + 2H2O",
+            "caoh2-hno3": "Ca(OH)2 + 2HNO3 → Ca(NO3)2 + 2H2O",
+            "caco3-h2so4": "CaCO3 + H2SO4 → CaSO4 + H2O + CO2",
+            "cahpo4-h2so4": "CaHPO4 + H2SO4 → CaSO4 + H3PO4",
+            "cacl2-agno3": "CaCl2 + 2AgNO3 → 2AgCl↓ + Ca(NO3)2",
+            "mg-co2": "2Mg + CO2 → 2MgO + C",
+            "mg-h2o": "Mg + 2H2O → Mg(OH)2 + H2",
+            "mgo-hcl": "MgO + 2HCl → MgCl2 + H2O",
+            "mgoh2-hcl": "Mg(OH)2 + 2HCl → MgCl2 + 2H2O",
+            "mgso4-naoh": "MgSO4 + 2NaOH → Mg(OH)2↓ + Na2SO4",
+            "mgso4-bacl2": "MgSO4 + BaCl2 → BaSO4↓ + MgCl2",
+            "mgcl2-agno3": "MgCl2 + 2AgNO3 → 2AgCl↓ + Mg(NO3)2",
+            "mg-h2so4": "Mg + H2SO4 → MgSO4 + H2",
+            "al-o2": "4Al + 3O2 → 2Al2O3",
+            "al-cl2": "2Al + 3Cl2 → 2AlCl3",
+            "al2o3-hcl": "Al2O3 + 6HCl → 2AlCl3 + 3H2O",
+            "al2o3-naoh": "Al2O3 + 2NaOH → 2NaAlO2 + H2O",
+            "aloh3-naoh": "Al(OH)3 + NaOH → NaAlO2 + 2H2O",
+            "aloh3-hcl": "Al(OH)3 + 3HCl → AlCl3 + 3H2O",
+            "alcl3-nh3h2o": "AlCl3 + 3NH3·H2O → Al(OH)3↓ + 3NH4Cl",
+            "al2so43-bacl2": "Al2(SO4)3 + 3BaCl2 → 3BaSO4↓ + 2AlCl3",
+            "al2so43-naoh": "Al2(SO4)3 + 6NaOH → 2Al(OH)3↓ + 3Na2SO4",
+            "al2so43-nh3h2o": "Al2(SO4)3 + 6NH3·H2O → 2Al(OH)3↓ + 3(NH4)2SO4",
+            "al-h2so4": "2Al + 3H2SO4 → Al2(SO4)3 + 3H2",
+            "fe-o2-fe2o3": "4Fe + 3O2 → 2Fe2O3",
+            "fe-h2o": "3Fe + 4H2O → Fe3O4 + 4H2",
+            "fe-cl2": "2Fe + 3Cl2 → 2FeCl3",
+            "fe-s": "Fe + S → FeS",
+            "fe-cucl2": "Fe + CuCl2 → FeCl2 + Cu",
+            "feoh2-o2": "4Fe(OH)2 + O2 + 2H2O → 4Fe(OH)3",
+            "fe2o3-hcl": "Fe2O3 + 6HCl → 2FeCl3 + 3H2O",
+            "fe2o3-h2so4": "Fe2O3 + 3H2SO4 → Fe2(SO4)3 + 3H2O",
+            "fe3o4-hcl": "Fe3O4 + 8HCl → FeCl2 + 2FeCl3 + 4H2O",
+            "fecl2-cl2": "2FeCl2 + Cl2 → 2FeCl3",
+            "feoh3-decomp": "2Fe(OH)3 → Fe2O3 + 3H2O",
+            "feoh2-decomp": "Fe(OH)2 → FeO + H2O",
+            "fes-hcl": "FeS + 2HCl → FeCl2 + H2S",
+            "fes-o2": "4FeS + 7O2 → 2Fe2O3 + 4SO2",
+            "feso4-naoh": "FeSO4 + 2NaOH → Fe(OH)2↓ + Na2SO4",
+            "fe2so43-naoh": "Fe2(SO4)3 + 6NaOH → 2Fe(OH)3↓ + 3Na2SO4",
+            "fe-hno3-conc": "Fe + 6HNO3 → Fe(NO3)3 + 3NO2 + 3H2O",
+            "fe-h2so4": "Fe + H2SO4 → FeSO4 + H2",
+            "feso4-bacl2": "FeSO4 + BaCl2 → BaSO4↓ + FeCl2",
+            "cu-o2": "2Cu + O2 → 2CuO",
+            "cu-s": "2Cu + S → Cu2S",
+            "cu-cl2": "Cu + Cl2 → CuCl2",
+            "cu2oh2co3-decomp": "Cu2(OH)2CO3 → 2CuO + H2O + CO2",
+            "cuo-h2so4": "CuO + H2SO4 → CuSO4 + H2O",
+            "cuo-hcl": "CuO + 2HCl → CuCl2 + H2O",
+            "cuo-co": "CuO + CO → Cu + CO2",
+            "cu2o-h2": "Cu2O + H2 → 2Cu + H2O",
+            "cu2o-o2": "2Cu2O + O2 → 4CuO",
+            "cuoh2-decomp": "Cu(OH)2 → CuO + H2O",
+            "cuoh2-hcl": "Cu(OH)2 + 2HCl → CuCl2 + 2H2O",
+            "cuso4-bacl2": "CuSO4 + BaCl2 → BaSO4↓ + CuCl2",
+            "cuso4-h2s": "CuSO4 + H2S → CuS↓ + H2SO4",
+            "cuno32-decomp": "2Cu(NO3)2 → 2CuO + 4NO2 + O2",
+            "zn-o2": "2Zn + O2 → 2ZnO",
+            "zn-h2o": "Zn + H2O → ZnO + H2",
+            "zno-hcl": "ZnO + 2HCl → ZnCl2 + H2O",
+            "znoh2-hcl": "Zn(OH)2 + 2HCl → ZnCl2 + 2H2O",
+            "znoh2-decomp": "Zn(OH)2 → ZnO + H2O",
+            "znso4-bacl2": "ZnSO4 + BaCl2 → BaSO4↓ + ZnCl2",
+            "zncl2-agno3": "ZnCl2 + 2AgNO3 → 2AgCl↓ + Zn(NO3)2",
+            "zn-h2so4": "Zn + H2SO4 → ZnSO4 + H2",
+            "si-o2": "Si + O2 → SiO2",
+            "si-naoh": "Si + 2NaOH + H2O → Na2SiO3 + 2H2",
+            "sio2-naoh": "SiO2 + 2NaOH → Na2SiO3 + H2O",
+            "sio2-c": "SiO2 + 2C → Si + 2CO",
+            "h2sio3-decomp": "H2SiO3 → SiO2 + H2O",
+            "sih4-decomp": "SiH4 → Si + 2H2",
+            "sih4-o2": "SiH4 + 2O2 → SiO2 + 2H2O",
+            "cl2-kbr": "Cl2 + 2KBr → 2KCl + Br2",
+            "hclo-decomp": "2HClO → 2HCl + O2",
+            "hclo-naoh": "HClO + NaOH → NaClO + H2O",
+            "naclo-hcl": "NaClO + HCl → HClO + NaCl",
+            "naclo-co2": "NaClO + CO2 + H2O → HClO + NaHCO3",
+            "h2-br2": "H2 + Br2 → 2HBr",
+            "h2-i2": "H2 + I2 → 2HI",
+            "hbr-cl2": "2HBr + Cl2 → 2HCl + Br2",
+            "hi-cl2": "2HI + Cl2 → 2HCl + I2",
+            "hbr-agno3": "HBr + AgNO3 → AgBr↓ + HNO3",
+            "hi-agno3": "HI + AgNO3 → AgI↓ + HNO3",
+            "agbr-decomp": "2AgBr → 2Ag + Br2",
+            "cl2h2o-ki": "Cl2/H2O + 2KI → 2KCl + I2 + H2O",
+            "br2h2o-ki": "Br2/H2O + 2KI → 2KBr + I2 + H2O",
+            "i2ki-na2s2o3": "I2/KI + 2Na2S2O3 → Na2S4O6 + 2NaI + KI",
+            "hg-o2": "2Hg + O2 → 2HgO",
+            "hgo-decomp": "2HgO → 2Hg + O2",
+            "hg-s": "Hg + S → HgS",
+            "pb-o2": "2Pb + O2 → 2PbO",
+            "pbno32-ki": "Pb(NO3)2 + 2KI → PbI2↓ + 2KNO3",
+            "ag2o-decomp": "2Ag2O → 4Ag + O2",
+            "ag2o-hno3": "Ag2O + 2HNO3 → 2AgNO3 + H2O",
+            "s-h2": "H2 + S → H2S",
+            "h2s-o2": "2H2S + 3O2 → 2SO2 + 2H2O",
+            "h2s-o2-s": "2H2S + O2 → 2S + 2H2O",
+            "h2s-naoh": "H2S + 2NaOH → Na2S + 2H2O",
+            "so2-h2o": "SO2 + H2O → H2SO3",
+            "so2-naoh": "SO2 + 2NaOH → Na2SO3 + H2O",
+            "so2-o2": "2SO2 + O2 → 2SO3",
+            "so2-br2": "SO2 + Br2 + 2H2O → H2SO4 + 2HBr",
+            "h2so3-o2": "2H2SO3 + O2 → 2H2SO4",
+            "h2so3-naoh": "H2SO3 + 2NaOH → Na2SO3 + 2H2O",
+            "h2so4-c": "C + 2H2SO4 → CO2 + 2SO2 + 2H2O",
+            "h2so4-s": "S + 2H2SO4 → 3SO2 + 2H2O",
+            "h2so4-h2s": "H2S + H2SO4 → S + SO2 + 2H2O",
+            "h2so4-nh3": "2NH3 + H2SO4 → (NH4)2SO4",
+            "na2so4-bacl2": "Na2SO4 + BaCl2 → BaSO4↓ + 2NaCl",
+            "h2so4-baoh2": "Ba(OH)2 + H2SO4 → BaSO4↓ + 2H2O",
+            "nh3-o2": "4NH3 + 5O2 → 4NO + 6H2O",
+            "nh3-hcl": "NH3 + HCl → NH4Cl",
+            "nh3-hno3": "NH3 + HNO3 → NH4NO3",
+            "nh4no3-decomp": "2NH4NO3 → 2N2 + O2 + 4H2O",
+            "nh42so4-naoh": "(NH4)2SO4 + 2NaOH → Na2SO4 + 2NH3 + 2H2O",
+            "nh4hco3-decomp": "NH4HCO3 → NH3 + CO2 + H2O",
+            "no2-o2-h2o": "4NO2 + O2 + 2H2O → 4HNO3",
+            "hno3-decomp": "4HNO3 → 4NO2 + O2 + 2H2O",
+            "hno3-c": "C + 4HNO3 → CO2 + 4NO2 + 2H2O",
+            "hno3-ag": "Ag + 2HNO3 → AgNO3 + NO2 + H2O",
+            "hno3-ag-dil": "3Ag + 4HNO3 → 3AgNO3 + NO + 2H2O",
+            "hno3-naoh": "HNO3 + NaOH → NaNO3 + H2O",
+            "hno3-nh3h2o": "HNO3 + NH3·H2O → NH4NO3 + H2O",
+            "ph3-o2": "4PH3 + 8O2 → 2P2O5 + 6H2O",
+            "c-o2-co": "2C + O2 → 2CO",
+            "co-o2": "2CO + O2 → 2CO2",
+            "co2-c": "CO2 + C → 2CO",
+            "h2co3-naoh": "H2CO3 + 2NaOH → Na2CO3 + 2H2O",
+            "pbo2-decomp": "2PbO2 → 2PbO + O2",
+            "kalso42-nh3h2o": "KAl(SO4)2 + 4NH3·H2O → Al(OH)3↓ + 2(NH4)2SO4 + KOH",
+            "feoh2-hno3": "Fe(OH)2 + 2HNO3 → Fe(NO3)2 + 2H2O",
+            "baoh2-hno3": "Ba(OH)2 + 2HNO3 → Ba(NO3)2 + 2H2O",
+            "aloh3-hno3": "Al(OH)3 + 3HNO3 → Al(NO3)3 + 3H2O",
+            "naclo3-decomp": "2NaClO3 → 2NaCl + 3O2"
+          },
+          "description": "仅加载既有反应库；不接受任意反应物、产物、方程式或条件。"
+        },
+        "temperatureC": {
+          "type": "number",
+          "unit": "degC",
+          "min": -200,
+          "max": 5000,
+          "step": 5,
+          "default": 25,
+          "label": "反应演示温度",
+          "description": "全局覆盖既有反应滑块范围；具体路线是否满足由该路线登记区间判定，不会自动改成所需温度。"
+        },
+        "catalyst": {
+          "type": "boolean",
+          "unit": "dimensionless",
+          "default": false,
+          "label": "是否加入当前路线登记的催化剂"
+        },
+        "reactantStates": {
+          "type": "object",
+          "unit": "dimensionless",
+          "default": {},
+          "maxProperties": 2,
+          "maxDepth": 2,
+          "maxJsonLength": 4000,
+          "additionalProperties": false,
+          "properties": {
+            "C": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "O2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "H2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Mg": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Fe": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Na": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "S": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "P": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Cl2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "N2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CaO": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "H2O": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "SO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CO2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CaCO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "H2O2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "KClO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "KMnO4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NaHCO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NH4Cl": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "H2CO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Zn": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "HCl": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Cu": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "AgNO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CuSO4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Al": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Fe2O3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "KI": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Br2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CuO": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CO": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NaOH": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "H2SO4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CaOH2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Na2CO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "BaCl2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "FeCl3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "FeCl2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "AlCl3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NH3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "MnO2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "HNO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "SO2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "FeS": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "H2S": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "KSCN": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NO": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NO2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "F2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NaCl": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Li": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "B": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "B2O3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Cr": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Cr2O3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Ti": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "TiO2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Sn": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Ni": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Co": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Cd": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CdCl2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Cs": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Sr": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "SrCO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "W": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Mo": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "V": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Se": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "As": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "As2O3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Bi": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Bi2O3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Xe": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Au": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Pt": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Na2O": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Na2O2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CaCl2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Na2SO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Na2S": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "PbNO32": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Na2SiO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NaNO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Na2S2O3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NaBr": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NaI": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "K": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "KOH": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "K2CO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "K2Cr2O7": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Ca": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "SiO2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CaHCO32": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CaHPO4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "MgO": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "MgOH2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "MgSO4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "MgCl2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Al2O3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "AlOH3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NH3H2O": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Al2SO43": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CuCl2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "FeOH2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Fe3O4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "FeOH3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "FeSO4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Fe2SO43": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Cu2OH2CO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Cu2O": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CuOH2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "CuNO32": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "ZnO": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "ZnOH2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "ZnSO4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "ZnCl2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Si": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "H2SiO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "SiH4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "KBr": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "HClO": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NaClO": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "I2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "HBr": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "HI": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "AgBr": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Cl2H2O": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Br2H2O": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "I2KI": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Hg": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "HgO": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Pb": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Ag2O": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "H2SO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Na2SO4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "BaOH2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NH4NO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NH42SO4": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NH4HCO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "Ag": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "PH3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "PbO2": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "KAlSO42": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            },
+            "NaClO3": {
+              "type": "string",
+              "enum": [
+                "solid",
+                "liquid",
+                "gas",
+                "aq"
+              ]
+            }
+          },
+          "label": "反应物物态映射",
+          "description": "只允许当前路线的反应物 ID；省略项沿用该路线标准物态。切换路线会恢复中立条件。"
+        },
+        "displayMode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "ball",
+            "space"
+          ],
+          "default": "ball",
+          "label": "分子显示模式",
+          "enumLabels": {
+            "ball": "球棍",
+            "space": "空间填充"
+          }
+        },
+        "speed": {
+          "type": "number",
+          "unit": "x",
+          "min": 0.2,
+          "max": 3,
+          "step": 0.1,
+          "default": 1,
+          "label": "动画速度",
+          "description": "只影响演示播放，不影响结构测量。"
+        },
+        "autoRotate": {
+          "type": "boolean",
+          "unit": "dimensionless",
+          "default": false,
+          "label": "自动旋转"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置当前视图或反应进度",
+          "argsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        "play": {
+          "actionType": "resume",
+          "label": "播放/继续反应动画",
+          "argsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        "pause": {
+          "actionType": "pause",
+          "label": "暂停反应动画",
+          "argsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        "nextStep": {
+          "actionType": "step",
+          "label": "前进到下一个教学阶段",
+          "argsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        "applyRequiredConditions": {
+          "actionType": "experiment_action",
+          "label": "按当前反应已登记条件配置温度、催化剂和物态",
+          "argsSchema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {}
+          }
+        },
+        "loadStructure": {
+          "actionType": "apply_document",
+          "label": "加载目录内结构文档",
+          "argsSchema": {
+            "type": "object",
+            "requiredKeys": [
+              "document"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "document": {
+                "type": "object",
+                "unit": "dimensionless",
+                "requiredKeys": [
+                  "schemaVersion",
+                  "moleculeId"
+                ],
+                "additionalProperties": false,
+                "maxProperties": 5,
+                "maxDepth": 5,
+                "maxJsonLength": 20000,
+                "properties": {
+                  "schemaVersion": {
+                    "type": "integer",
+                    "enum": [
+                      1
+                    ]
+                  },
+                  "moleculeId": {
+                    "type": "string",
+                    "enum": [
+                      "Ag",
+                      "Ag2O",
+                      "AgBr",
+                      "AgCl",
+                      "AgI",
+                      "AgNO3",
+                      "Al",
+                      "Al2O3",
+                      "Al2SO43",
+                      "AlCl3",
+                      "AlNO33",
+                      "AlOH3",
+                      "As",
+                      "As2O3",
+                      "AsCl3",
+                      "Au",
+                      "AuCl3",
+                      "B",
+                      "B2O3",
+                      "BaCO3",
+                      "BaCl2",
+                      "BaNO32",
+                      "BaOH2",
+                      "BaSO4",
+                      "Bi",
+                      "Bi2O3",
+                      "BiCl3",
+                      "Br2",
+                      "Br2H2O",
+                      "C",
+                      "C2H2",
+                      "C2H4",
+                      "C2H4Br2",
+                      "C2H5Br",
+                      "C2H5Cl",
+                      "C2H5ONa",
+                      "C2H6",
+                      "C2H6O",
+                      "C2H6O2",
+                      "C3H6",
+                      "C3H8O3",
+                      "C4H10",
+                      "C6H12O6",
+                      "C6H12O6F",
+                      "C6H5Br",
+                      "C6H5CH3",
+                      "C6H5NO2",
+                      "C6H5OH",
+                      "C6H5ONa",
+                      "C6H6",
+                      "CH2O",
+                      "CH3CHO",
+                      "CH3COCH3",
+                      "CH3COOC2H5",
+                      "CH3COOH",
+                      "CH3COONa",
+                      "CH3Cl",
+                      "CH3OH",
+                      "CH4",
+                      "CO",
+                      "CO2",
+                      "Ca",
+                      "CaC2",
+                      "CaCO3",
+                      "CaCl2",
+                      "CaHCO32",
+                      "CaHPO4",
+                      "CaNO32",
+                      "CaO",
+                      "CaOH2",
+                      "CaSO4",
+                      "CaSiO3",
+                      "Cd",
+                      "CdCl2",
+                      "CdS",
+                      "Cl2",
+                      "Cl2H2O",
+                      "Co",
+                      "Co3O4",
+                      "CoCl2",
+                      "Cr",
+                      "Cr2O3",
+                      "CrCl3",
+                      "Cs",
+                      "CsOH",
+                      "Cu",
+                      "Cu2O",
+                      "Cu2OH2CO3",
+                      "Cu2S",
+                      "CuCl2",
+                      "CuNO32",
+                      "CuO",
+                      "CuOH2",
+                      "CuS",
+                      "CuSO4",
+                      "F2",
+                      "Fe",
+                      "Fe2O3",
+                      "Fe2SO43",
+                      "Fe3O4",
+                      "FeCl2",
+                      "FeCl3",
+                      "FeNO32",
+                      "FeNO33",
+                      "FeO",
+                      "FeOH2",
+                      "FeOH3",
+                      "FeS",
+                      "FeSCN",
+                      "FeSO4",
+                      "H2",
+                      "H2CO3",
+                      "H2NCH2COOH",
+                      "H2O",
+                      "H2O2",
+                      "H2S",
+                      "H2SO3",
+                      "H2SO4",
+                      "H2Se",
+                      "H2SiO3",
+                      "H3BO3",
+                      "H3PO4",
+                      "HBr",
+                      "HCOOH",
+                      "HCOONa",
+                      "HCl",
+                      "HClO",
+                      "HF",
+                      "HI",
+                      "HNO3",
+                      "Hg",
+                      "HgO",
+                      "HgS",
+                      "I2",
+                      "I2KI",
+                      "K",
+                      "K2CO3",
+                      "K2Cr2O7",
+                      "K2MnO4",
+                      "K2SO4",
+                      "KAlSO42",
+                      "KBr",
+                      "KCl",
+                      "KClO3",
+                      "KI",
+                      "KMnO4",
+                      "KNO3",
+                      "KOH",
+                      "KSCN",
+                      "Li",
+                      "Li2O",
+                      "LiOH",
+                      "Mg",
+                      "MgCl2",
+                      "MgNO32",
+                      "MgO",
+                      "MgOH2",
+                      "MgSO4",
+                      "MnCl2",
+                      "MnO2",
+                      "MnSO4",
+                      "Mo",
+                      "MoO3",
+                      "N2",
+                      "NH3",
+                      "NH3H2O",
+                      "NH42SO4",
+                      "NH4Cl",
+                      "NH4HCO3",
+                      "NH4NO3",
+                      "NO",
+                      "NO2",
+                      "Na",
+                      "Na2CO3",
+                      "Na2O",
+                      "Na2O2",
+                      "Na2S",
+                      "Na2S2O3",
+                      "Na2S4O6",
+                      "Na2SO3",
+                      "Na2SO4",
+                      "Na2SiO3",
+                      "NaAlO2",
+                      "NaBr",
+                      "NaCl",
+                      "NaClO",
+                      "NaClO3",
+                      "NaF",
+                      "NaHCO3",
+                      "NaHSO4",
+                      "NaI",
+                      "NaNO3",
+                      "NaOH",
+                      "Ni",
+                      "NiCl2",
+                      "NiO",
+                      "O2",
+                      "P",
+                      "P2O5",
+                      "PH3",
+                      "Pb",
+                      "PbI2",
+                      "PbNO32",
+                      "PbO",
+                      "PbO2",
+                      "PbS",
+                      "Pt",
+                      "PtO2",
+                      "S",
+                      "SO2",
+                      "SO3",
+                      "Se",
+                      "SeO2",
+                      "Si",
+                      "SiH4",
+                      "SiO2",
+                      "Sn",
+                      "SnCl2",
+                      "SnO2",
+                      "Sr",
+                      "SrCO3",
+                      "SrO",
+                      "SrOH2",
+                      "Ti",
+                      "TiO2",
+                      "V",
+                      "V2O5",
+                      "W",
+                      "WO3",
+                      "Xe",
+                      "XeF2",
+                      "XeF4",
+                      "XeF6",
+                      "Zn",
+                      "ZnCl2",
+                      "ZnNO32",
+                      "ZnO",
+                      "ZnOH2",
+                      "ZnSO4"
+                    ]
+                  },
+                  "atomIndices": {
+                    "type": "array",
+                    "maxItems": 250,
+                    "description": "可选的 0-based 原子下标；用于结构检查与测量，不删除原子、不改几何。",
+                    "items": {
+                      "type": "integer",
+                      "min": 0,
+                      "max": 249
+                    }
+                  },
+                  "bondIndices": {
+                    "type": "array",
+                    "maxItems": 300,
+                    "description": "可选的 0-based 键下标；用于结构检查与测量，不新增或修改键。",
+                    "items": {
+                      "type": "integer",
+                      "min": 0,
+                      "max": 299
+                    }
+                  },
+                  "display": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "maxProperties": 1,
+                    "properties": {
+                      "mode": {
+                        "type": "string",
+                        "enum": [
+                          "ball",
+                          "space"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "selectReaction": {
+          "actionType": "select",
+          "label": "加载已收录反应路线",
+          "argsSchema": {
+            "type": "object",
+            "requiredKeys": [
+              "reactionId"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "reactionId": {
+                "type": "string",
+                "enum": [
+                  "c-o2-co2",
+                  "h2-o2-h2o",
+                  "mg-o2-mgo",
+                  "fe-o2-fe3o4",
+                  "na-o2-na2o2",
+                  "s-o2-so2",
+                  "p-o2-p2o5",
+                  "h2-cl2-hcl",
+                  "n2-h2-nh3",
+                  "na-cl2-nacl",
+                  "cao-h2o-caoh2",
+                  "so3-h2o-h2so4",
+                  "co2-h2o-h2co3",
+                  "h2o-elec",
+                  "caco3-decomp",
+                  "h2o2-decomp",
+                  "kclo3-decomp",
+                  "kmno4-decomp",
+                  "nahco3-decomp",
+                  "nh4cl-decomp",
+                  "h2co3-decomp",
+                  "zn-hcl",
+                  "fe-hcl",
+                  "mg-hcl",
+                  "cu-agno3",
+                  "fe-cuso4",
+                  "zn-cuso4",
+                  "al-fe2o3",
+                  "cl2-ki",
+                  "br2-ki",
+                  "c-h2o-co",
+                  "c-cuo",
+                  "h2-cuo",
+                  "co-fe2o3",
+                  "na-h2o",
+                  "hcl-naoh",
+                  "h2so4-naoh",
+                  "hcl-caoh2",
+                  "caco3-hcl",
+                  "na2co3-hcl",
+                  "nahco3-hcl",
+                  "bacl2-h2so4",
+                  "agno3-hcl",
+                  "agno3-ki",
+                  "cuso4-naoh",
+                  "fecl3-naoh",
+                  "fecl2-naoh",
+                  "alcl3-naoh",
+                  "na2co3-caoh2",
+                  "nh4cl-naoh",
+                  "nh4cl-caoh2",
+                  "nh3-h2o",
+                  "mno2-hcl",
+                  "kmno4-hcl",
+                  "cu-hno3-dil",
+                  "cu-hno3-conc",
+                  "cu-h2so4-conc",
+                  "fe-hno3",
+                  "al-naoh",
+                  "al-hcl",
+                  "cl2-naoh",
+                  "cl2-h2o",
+                  "so2-cl2",
+                  "so2-kmno4",
+                  "h2o2-kmno4",
+                  "fes-h2so4",
+                  "h2s-so2",
+                  "fecl3-fe",
+                  "fecl3-cu",
+                  "fecl3-ki",
+                  "fecl3-kscn",
+                  "n2-o2-no",
+                  "no-o2-no2",
+                  "no2-h2o",
+                  "f2-h2-hf",
+                  "f2-h2o",
+                  "f2-nacl",
+                  "li-o2-li2o",
+                  "li-h2o",
+                  "b-o2-b2o3",
+                  "b2o3-h2o-h3bo3",
+                  "cr-o2-cr2o3",
+                  "cr2o3-al",
+                  "cr2o3-hcl",
+                  "ti-o2-tio2",
+                  "tio2-mg",
+                  "sn-o2-sno2",
+                  "sn-hcl",
+                  "ni-o2-nio",
+                  "ni-hcl",
+                  "co-hcl",
+                  "co-o2-co3o4",
+                  "cd-hcl",
+                  "cdcl2-h2s",
+                  "cs-h2o",
+                  "sr-h2o",
+                  "srco3-decomp",
+                  "w-o2-wo3",
+                  "mo-o2-moo3",
+                  "v-o2-v2o5",
+                  "se-o2-seo2",
+                  "se-h2-h2se",
+                  "as-o2-as2o3",
+                  "as2o3-hcl",
+                  "bi-o2-bi2o3",
+                  "bi2o3-hcl",
+                  "xe-f2-xef2",
+                  "xe-f2-xef4",
+                  "xe-f2-xef6",
+                  "au-cl2-aucl3",
+                  "pt-o2-pto2",
+                  "na-o2-na2o",
+                  "na2o-h2o",
+                  "na2o-co2",
+                  "na2o2-h2o",
+                  "na2o2-co2",
+                  "na2co3-co2-h2o",
+                  "nahco3-naoh",
+                  "na2co3-cacl2",
+                  "na2co3-bacl2",
+                  "na2co3-h2so4",
+                  "nahco3-h2so4",
+                  "naoh-co2",
+                  "naoh-co2-excess",
+                  "na2so3-hcl",
+                  "na2so3-o2",
+                  "na2s-hcl",
+                  "na2s-cuso4",
+                  "na2s-pbno32",
+                  "na2sio3-hcl",
+                  "na2sio3-co2",
+                  "nacl-h2so4-conc",
+                  "nano3-h2so4-conc",
+                  "na2s2o3-hcl",
+                  "nabr-cl2",
+                  "nai-cl2",
+                  "nai-br2",
+                  "nabr-agno3",
+                  "nai-agno3",
+                  "nacl-agno3",
+                  "k-h2o",
+                  "k-cl2",
+                  "koh-hcl",
+                  "koh-co2",
+                  "koh-h2so4",
+                  "k2co3-hcl",
+                  "k2cr2o7-hcl",
+                  "ca-o2",
+                  "ca-h2o",
+                  "ca-cl2",
+                  "cao-co2",
+                  "cao-sio2",
+                  "caco3-co2-h2o",
+                  "cahco32-decomp",
+                  "caoh2-co2",
+                  "caoh2-h2so4",
+                  "caoh2-hno3",
+                  "caco3-h2so4",
+                  "cahpo4-h2so4",
+                  "cacl2-agno3",
+                  "mg-co2",
+                  "mg-h2o",
+                  "mgo-hcl",
+                  "mgoh2-hcl",
+                  "mgso4-naoh",
+                  "mgso4-bacl2",
+                  "mgcl2-agno3",
+                  "mg-h2so4",
+                  "al-o2",
+                  "al-cl2",
+                  "al2o3-hcl",
+                  "al2o3-naoh",
+                  "aloh3-naoh",
+                  "aloh3-hcl",
+                  "alcl3-nh3h2o",
+                  "al2so43-bacl2",
+                  "al2so43-naoh",
+                  "al2so43-nh3h2o",
+                  "al-h2so4",
+                  "fe-o2-fe2o3",
+                  "fe-h2o",
+                  "fe-cl2",
+                  "fe-s",
+                  "fe-cucl2",
+                  "feoh2-o2",
+                  "fe2o3-hcl",
+                  "fe2o3-h2so4",
+                  "fe3o4-hcl",
+                  "fecl2-cl2",
+                  "feoh3-decomp",
+                  "feoh2-decomp",
+                  "fes-hcl",
+                  "fes-o2",
+                  "feso4-naoh",
+                  "fe2so43-naoh",
+                  "fe-hno3-conc",
+                  "fe-h2so4",
+                  "feso4-bacl2",
+                  "cu-o2",
+                  "cu-s",
+                  "cu-cl2",
+                  "cu2oh2co3-decomp",
+                  "cuo-h2so4",
+                  "cuo-hcl",
+                  "cuo-co",
+                  "cu2o-h2",
+                  "cu2o-o2",
+                  "cuoh2-decomp",
+                  "cuoh2-hcl",
+                  "cuso4-bacl2",
+                  "cuso4-h2s",
+                  "cuno32-decomp",
+                  "zn-o2",
+                  "zn-h2o",
+                  "zno-hcl",
+                  "znoh2-hcl",
+                  "znoh2-decomp",
+                  "znso4-bacl2",
+                  "zncl2-agno3",
+                  "zn-h2so4",
+                  "si-o2",
+                  "si-naoh",
+                  "sio2-naoh",
+                  "sio2-c",
+                  "h2sio3-decomp",
+                  "sih4-decomp",
+                  "sih4-o2",
+                  "cl2-kbr",
+                  "hclo-decomp",
+                  "hclo-naoh",
+                  "naclo-hcl",
+                  "naclo-co2",
+                  "h2-br2",
+                  "h2-i2",
+                  "hbr-cl2",
+                  "hi-cl2",
+                  "hbr-agno3",
+                  "hi-agno3",
+                  "agbr-decomp",
+                  "cl2h2o-ki",
+                  "br2h2o-ki",
+                  "i2ki-na2s2o3",
+                  "hg-o2",
+                  "hgo-decomp",
+                  "hg-s",
+                  "pb-o2",
+                  "pbno32-ki",
+                  "ag2o-decomp",
+                  "ag2o-hno3",
+                  "s-h2",
+                  "h2s-o2",
+                  "h2s-o2-s",
+                  "h2s-naoh",
+                  "so2-h2o",
+                  "so2-naoh",
+                  "so2-o2",
+                  "so2-br2",
+                  "h2so3-o2",
+                  "h2so3-naoh",
+                  "h2so4-c",
+                  "h2so4-s",
+                  "h2so4-h2s",
+                  "h2so4-nh3",
+                  "na2so4-bacl2",
+                  "h2so4-baoh2",
+                  "nh3-o2",
+                  "nh3-hcl",
+                  "nh3-hno3",
+                  "nh4no3-decomp",
+                  "nh42so4-naoh",
+                  "nh4hco3-decomp",
+                  "no2-o2-h2o",
+                  "hno3-decomp",
+                  "hno3-c",
+                  "hno3-ag",
+                  "hno3-ag-dil",
+                  "hno3-naoh",
+                  "hno3-nh3h2o",
+                  "ph3-o2",
+                  "c-o2-co",
+                  "co-o2",
+                  "co2-c",
+                  "h2co3-naoh",
+                  "pbo2-decomp",
+                  "kalso42-nh3h2o",
+                  "feoh2-hno3",
+                  "baoh2-hno3",
+                  "aloh3-hno3",
+                  "naclo3-decomp"
+                ]
+              }
+            }
+          }
+        },
+        "selectAtom": {
+          "actionType": "select",
+          "label": "选择元素、原子显示模式与亚层",
+          "argsSchema": {
+            "type": "object",
+            "requiredKeys": [
+              "element"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "element": {
+                "type": "string",
+                "enum": [
+                  "H",
+                  "He",
+                  "Li",
+                  "Be",
+                  "B",
+                  "C",
+                  "N",
+                  "O",
+                  "F",
+                  "Ne",
+                  "Na",
+                  "Mg",
+                  "Al",
+                  "Si",
+                  "P",
+                  "S",
+                  "Cl",
+                  "Ar",
+                  "K",
+                  "Ca",
+                  "Sc",
+                  "Ti",
+                  "V",
+                  "Cr",
+                  "Mn",
+                  "Fe",
+                  "Co",
+                  "Ni",
+                  "Cu",
+                  "Zn",
+                  "Ga",
+                  "Ge",
+                  "As",
+                  "Se",
+                  "Br",
+                  "Kr",
+                  "Rb",
+                  "Sr",
+                  "Y",
+                  "Zr",
+                  "Nb",
+                  "Mo",
+                  "Tc",
+                  "Ru",
+                  "Rh",
+                  "Pd",
+                  "Ag",
+                  "Cd",
+                  "In",
+                  "Sn",
+                  "Sb",
+                  "Te",
+                  "I",
+                  "Xe",
+                  "Cs",
+                  "Ba",
+                  "La",
+                  "Ce",
+                  "Pr",
+                  "Nd",
+                  "Pm",
+                  "Sm",
+                  "Eu",
+                  "Gd",
+                  "Tb",
+                  "Dy",
+                  "Ho",
+                  "Er",
+                  "Tm",
+                  "Yb",
+                  "Lu",
+                  "Hf",
+                  "Ta",
+                  "W",
+                  "Re",
+                  "Os",
+                  "Ir",
+                  "Pt",
+                  "Au",
+                  "Hg",
+                  "Tl",
+                  "Pb",
+                  "Bi",
+                  "Po",
+                  "At",
+                  "Rn",
+                  "Fr",
+                  "Ra",
+                  "Ac",
+                  "Th",
+                  "Pa",
+                  "U",
+                  "Np",
+                  "Pu",
+                  "Am",
+                  "Cm",
+                  "Bk",
+                  "Cf",
+                  "Es",
+                  "Fm",
+                  "Md",
+                  "No",
+                  "Lr",
+                  "Rf",
+                  "Db",
+                  "Sg",
+                  "Bh",
+                  "Hs",
+                  "Mt",
+                  "Ds",
+                  "Rg",
+                  "Cn",
+                  "Nh",
+                  "Fl",
+                  "Mc",
+                  "Lv",
+                  "Ts",
+                  "Og"
+                ]
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "cloud",
+                  "shell",
+                  "ball"
+                ]
+              },
+              "orbital": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "1s",
+                  "2p",
+                  "2s",
+                  "3d",
+                  "3p",
+                  "3s",
+                  "4d",
+                  "4f",
+                  "4p",
+                  "4s",
+                  "5d",
+                  "5f",
+                  "5p",
+                  "5s",
+                  "6d",
+                  "6p",
+                  "6s",
+                  "7p",
+                  "7s"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "measurements": {
+        "atomCount": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "number",
+          "description": "当前结构检查选择中的原子数。"
+        },
+        "bondCount": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "number",
+          "description": "当前结构检查选择中的键数。"
+        },
+        "meanBondLengthPm": {
+          "unit": "pm",
+          "nullable": true,
+          "valueType": "number",
+          "description": "所选键的模型键长平均值，四舍五入到 0.1 pm。",
+          "nullReasonCodes": [
+            "NO_BONDS_IN_SELECTION"
+          ]
+        },
+        "minBondLengthPm": {
+          "unit": "pm",
+          "nullable": true,
+          "valueType": "number",
+          "description": "所选键的最短模型键长。",
+          "nullReasonCodes": [
+            "NO_BONDS_IN_SELECTION"
+          ]
+        },
+        "maxBondLengthPm": {
+          "unit": "pm",
+          "nullable": true,
+          "valueType": "number",
+          "description": "所选键的最长模型键长。",
+          "nullReasonCodes": [
+            "NO_BONDS_IN_SELECTION"
+          ]
+        },
+        "maxRadiusAngstrom": {
+          "unit": "angstrom",
+          "nullable": false,
+          "valueType": "number",
+          "description": "所选原子相对其几何质心的最大距离。"
+        },
+        "reactionProgress": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "description": "当前反应动画进度 0..1；不是反应转化率。"
+        },
+        "reactionTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "description": "当前反应演示温度；只影响热运动与条件判定。"
+        },
+        "reactionConditionSatisfied": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "description": "当前温度、催化剂和反应物物态是否满足登记条件；1=满足，0=不满足。"
+        },
+        "selectedOrbitalElectrons": {
+          "unit": "electron",
+          "nullable": true,
+          "valueType": "number",
+          "description": "显式选择且属于当前元素的亚层电子数；auto/非电子云模式下为空。",
+          "nullReasonCodes": [
+            "ORBITAL_NOT_EXPLICITLY_SELECTED"
+          ]
+        }
+      },
+      "run": {
+        "kind": "current_model_snapshot",
+        "model": "catalog_structure_and_reaction_snapshot",
+        "immediate": true
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端目录几何与反应动画快照",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "结构测量来自目录坐标；反应进度和温度是演示状态，不是真实反应动力学或转化率。"
+      },
+      "modelBoundary": {
+        "summary": "仅支持 239 个既有结构 ID、118 种元素的既有电子排布、19 个既有亚层和当前无机反应面板实际加载的 289 条已配平反应。",
+        "assumptions": [
+          "结构坐标来自页面既有文献键长/VSEPR 或教学近似几何，单位为 Å；测量按这些既有坐标计算。",
+          "原子/键下标均为 0-based，选择下标只规定检查与测量范围，不修改结构。",
+          "离子化合物、盐、混合物和聚合物条目按页面既有结构单元或重复单元解释，不把它们都当作独立共价分子。"
+        ],
+        "notSupported": [
+          "任意化学式、SMILES、坐标、元素替换、原子/键新增、键级修改或自定义分子构建",
+          "目录外分子、自由探索中的临时推测结构、任意晶体结构或真实构象搜索",
+          "任意 DOM/JavaScript/URL/selector 指令与自定义动画时长",
+          "由 Agent 指定任意温度区间、目录外催化剂/物态字段或新路线；只能选择既有路线并在既有全局温度范围内调整条件。",
+          "把反应动画进度、宏观现象或温度当作真实动力学、产率、转化率或实验测量。"
+        ]
+      },
+      "catalog": {
+        "structureIds": [
+          "Ag",
+          "Ag2O",
+          "AgBr",
+          "AgCl",
+          "AgI",
+          "AgNO3",
+          "Al",
+          "Al2O3",
+          "Al2SO43",
+          "AlCl3",
+          "AlNO33",
+          "AlOH3",
+          "As",
+          "As2O3",
+          "AsCl3",
+          "Au",
+          "AuCl3",
+          "B",
+          "B2O3",
+          "BaCO3",
+          "BaCl2",
+          "BaNO32",
+          "BaOH2",
+          "BaSO4",
+          "Bi",
+          "Bi2O3",
+          "BiCl3",
+          "Br2",
+          "Br2H2O",
+          "C",
+          "C2H2",
+          "C2H4",
+          "C2H4Br2",
+          "C2H5Br",
+          "C2H5Cl",
+          "C2H5ONa",
+          "C2H6",
+          "C2H6O",
+          "C2H6O2",
+          "C3H6",
+          "C3H8O3",
+          "C4H10",
+          "C6H12O6",
+          "C6H12O6F",
+          "C6H5Br",
+          "C6H5CH3",
+          "C6H5NO2",
+          "C6H5OH",
+          "C6H5ONa",
+          "C6H6",
+          "CH2O",
+          "CH3CHO",
+          "CH3COCH3",
+          "CH3COOC2H5",
+          "CH3COOH",
+          "CH3COONa",
+          "CH3Cl",
+          "CH3OH",
+          "CH4",
+          "CO",
+          "CO2",
+          "Ca",
+          "CaC2",
+          "CaCO3",
+          "CaCl2",
+          "CaHCO32",
+          "CaHPO4",
+          "CaNO32",
+          "CaO",
+          "CaOH2",
+          "CaSO4",
+          "CaSiO3",
+          "Cd",
+          "CdCl2",
+          "CdS",
+          "Cl2",
+          "Cl2H2O",
+          "Co",
+          "Co3O4",
+          "CoCl2",
+          "Cr",
+          "Cr2O3",
+          "CrCl3",
+          "Cs",
+          "CsOH",
+          "Cu",
+          "Cu2O",
+          "Cu2OH2CO3",
+          "Cu2S",
+          "CuCl2",
+          "CuNO32",
+          "CuO",
+          "CuOH2",
+          "CuS",
+          "CuSO4",
+          "F2",
+          "Fe",
+          "Fe2O3",
+          "Fe2SO43",
+          "Fe3O4",
+          "FeCl2",
+          "FeCl3",
+          "FeNO32",
+          "FeNO33",
+          "FeO",
+          "FeOH2",
+          "FeOH3",
+          "FeS",
+          "FeSCN",
+          "FeSO4",
+          "H2",
+          "H2CO3",
+          "H2NCH2COOH",
+          "H2O",
+          "H2O2",
+          "H2S",
+          "H2SO3",
+          "H2SO4",
+          "H2Se",
+          "H2SiO3",
+          "H3BO3",
+          "H3PO4",
+          "HBr",
+          "HCOOH",
+          "HCOONa",
+          "HCl",
+          "HClO",
+          "HF",
+          "HI",
+          "HNO3",
+          "Hg",
+          "HgO",
+          "HgS",
+          "I2",
+          "I2KI",
+          "K",
+          "K2CO3",
+          "K2Cr2O7",
+          "K2MnO4",
+          "K2SO4",
+          "KAlSO42",
+          "KBr",
+          "KCl",
+          "KClO3",
+          "KI",
+          "KMnO4",
+          "KNO3",
+          "KOH",
+          "KSCN",
+          "Li",
+          "Li2O",
+          "LiOH",
+          "Mg",
+          "MgCl2",
+          "MgNO32",
+          "MgO",
+          "MgOH2",
+          "MgSO4",
+          "MnCl2",
+          "MnO2",
+          "MnSO4",
+          "Mo",
+          "MoO3",
+          "N2",
+          "NH3",
+          "NH3H2O",
+          "NH42SO4",
+          "NH4Cl",
+          "NH4HCO3",
+          "NH4NO3",
+          "NO",
+          "NO2",
+          "Na",
+          "Na2CO3",
+          "Na2O",
+          "Na2O2",
+          "Na2S",
+          "Na2S2O3",
+          "Na2S4O6",
+          "Na2SO3",
+          "Na2SO4",
+          "Na2SiO3",
+          "NaAlO2",
+          "NaBr",
+          "NaCl",
+          "NaClO",
+          "NaClO3",
+          "NaF",
+          "NaHCO3",
+          "NaHSO4",
+          "NaI",
+          "NaNO3",
+          "NaOH",
+          "Ni",
+          "NiCl2",
+          "NiO",
+          "O2",
+          "P",
+          "P2O5",
+          "PH3",
+          "Pb",
+          "PbI2",
+          "PbNO32",
+          "PbO",
+          "PbO2",
+          "PbS",
+          "Pt",
+          "PtO2",
+          "S",
+          "SO2",
+          "SO3",
+          "Se",
+          "SeO2",
+          "Si",
+          "SiH4",
+          "SiO2",
+          "Sn",
+          "SnCl2",
+          "SnO2",
+          "Sr",
+          "SrCO3",
+          "SrO",
+          "SrOH2",
+          "Ti",
+          "TiO2",
+          "V",
+          "V2O5",
+          "W",
+          "WO3",
+          "Xe",
+          "XeF2",
+          "XeF4",
+          "XeF6",
+          "Zn",
+          "ZnCl2",
+          "ZnNO32",
+          "ZnO",
+          "ZnOH2",
+          "ZnSO4"
+        ],
+        "reactionIds": [
+          "c-o2-co2",
+          "h2-o2-h2o",
+          "mg-o2-mgo",
+          "fe-o2-fe3o4",
+          "na-o2-na2o2",
+          "s-o2-so2",
+          "p-o2-p2o5",
+          "h2-cl2-hcl",
+          "n2-h2-nh3",
+          "na-cl2-nacl",
+          "cao-h2o-caoh2",
+          "so3-h2o-h2so4",
+          "co2-h2o-h2co3",
+          "h2o-elec",
+          "caco3-decomp",
+          "h2o2-decomp",
+          "kclo3-decomp",
+          "kmno4-decomp",
+          "nahco3-decomp",
+          "nh4cl-decomp",
+          "h2co3-decomp",
+          "zn-hcl",
+          "fe-hcl",
+          "mg-hcl",
+          "cu-agno3",
+          "fe-cuso4",
+          "zn-cuso4",
+          "al-fe2o3",
+          "cl2-ki",
+          "br2-ki",
+          "c-h2o-co",
+          "c-cuo",
+          "h2-cuo",
+          "co-fe2o3",
+          "na-h2o",
+          "hcl-naoh",
+          "h2so4-naoh",
+          "hcl-caoh2",
+          "caco3-hcl",
+          "na2co3-hcl",
+          "nahco3-hcl",
+          "bacl2-h2so4",
+          "agno3-hcl",
+          "agno3-ki",
+          "cuso4-naoh",
+          "fecl3-naoh",
+          "fecl2-naoh",
+          "alcl3-naoh",
+          "na2co3-caoh2",
+          "nh4cl-naoh",
+          "nh4cl-caoh2",
+          "nh3-h2o",
+          "mno2-hcl",
+          "kmno4-hcl",
+          "cu-hno3-dil",
+          "cu-hno3-conc",
+          "cu-h2so4-conc",
+          "fe-hno3",
+          "al-naoh",
+          "al-hcl",
+          "cl2-naoh",
+          "cl2-h2o",
+          "so2-cl2",
+          "so2-kmno4",
+          "h2o2-kmno4",
+          "fes-h2so4",
+          "h2s-so2",
+          "fecl3-fe",
+          "fecl3-cu",
+          "fecl3-ki",
+          "fecl3-kscn",
+          "n2-o2-no",
+          "no-o2-no2",
+          "no2-h2o",
+          "f2-h2-hf",
+          "f2-h2o",
+          "f2-nacl",
+          "li-o2-li2o",
+          "li-h2o",
+          "b-o2-b2o3",
+          "b2o3-h2o-h3bo3",
+          "cr-o2-cr2o3",
+          "cr2o3-al",
+          "cr2o3-hcl",
+          "ti-o2-tio2",
+          "tio2-mg",
+          "sn-o2-sno2",
+          "sn-hcl",
+          "ni-o2-nio",
+          "ni-hcl",
+          "co-hcl",
+          "co-o2-co3o4",
+          "cd-hcl",
+          "cdcl2-h2s",
+          "cs-h2o",
+          "sr-h2o",
+          "srco3-decomp",
+          "w-o2-wo3",
+          "mo-o2-moo3",
+          "v-o2-v2o5",
+          "se-o2-seo2",
+          "se-h2-h2se",
+          "as-o2-as2o3",
+          "as2o3-hcl",
+          "bi-o2-bi2o3",
+          "bi2o3-hcl",
+          "xe-f2-xef2",
+          "xe-f2-xef4",
+          "xe-f2-xef6",
+          "au-cl2-aucl3",
+          "pt-o2-pto2",
+          "na-o2-na2o",
+          "na2o-h2o",
+          "na2o-co2",
+          "na2o2-h2o",
+          "na2o2-co2",
+          "na2co3-co2-h2o",
+          "nahco3-naoh",
+          "na2co3-cacl2",
+          "na2co3-bacl2",
+          "na2co3-h2so4",
+          "nahco3-h2so4",
+          "naoh-co2",
+          "naoh-co2-excess",
+          "na2so3-hcl",
+          "na2so3-o2",
+          "na2s-hcl",
+          "na2s-cuso4",
+          "na2s-pbno32",
+          "na2sio3-hcl",
+          "na2sio3-co2",
+          "nacl-h2so4-conc",
+          "nano3-h2so4-conc",
+          "na2s2o3-hcl",
+          "nabr-cl2",
+          "nai-cl2",
+          "nai-br2",
+          "nabr-agno3",
+          "nai-agno3",
+          "nacl-agno3",
+          "k-h2o",
+          "k-cl2",
+          "koh-hcl",
+          "koh-co2",
+          "koh-h2so4",
+          "k2co3-hcl",
+          "k2cr2o7-hcl",
+          "ca-o2",
+          "ca-h2o",
+          "ca-cl2",
+          "cao-co2",
+          "cao-sio2",
+          "caco3-co2-h2o",
+          "cahco32-decomp",
+          "caoh2-co2",
+          "caoh2-h2so4",
+          "caoh2-hno3",
+          "caco3-h2so4",
+          "cahpo4-h2so4",
+          "cacl2-agno3",
+          "mg-co2",
+          "mg-h2o",
+          "mgo-hcl",
+          "mgoh2-hcl",
+          "mgso4-naoh",
+          "mgso4-bacl2",
+          "mgcl2-agno3",
+          "mg-h2so4",
+          "al-o2",
+          "al-cl2",
+          "al2o3-hcl",
+          "al2o3-naoh",
+          "aloh3-naoh",
+          "aloh3-hcl",
+          "alcl3-nh3h2o",
+          "al2so43-bacl2",
+          "al2so43-naoh",
+          "al2so43-nh3h2o",
+          "al-h2so4",
+          "fe-o2-fe2o3",
+          "fe-h2o",
+          "fe-cl2",
+          "fe-s",
+          "fe-cucl2",
+          "feoh2-o2",
+          "fe2o3-hcl",
+          "fe2o3-h2so4",
+          "fe3o4-hcl",
+          "fecl2-cl2",
+          "feoh3-decomp",
+          "feoh2-decomp",
+          "fes-hcl",
+          "fes-o2",
+          "feso4-naoh",
+          "fe2so43-naoh",
+          "fe-hno3-conc",
+          "fe-h2so4",
+          "feso4-bacl2",
+          "cu-o2",
+          "cu-s",
+          "cu-cl2",
+          "cu2oh2co3-decomp",
+          "cuo-h2so4",
+          "cuo-hcl",
+          "cuo-co",
+          "cu2o-h2",
+          "cu2o-o2",
+          "cuoh2-decomp",
+          "cuoh2-hcl",
+          "cuso4-bacl2",
+          "cuso4-h2s",
+          "cuno32-decomp",
+          "zn-o2",
+          "zn-h2o",
+          "zno-hcl",
+          "znoh2-hcl",
+          "znoh2-decomp",
+          "znso4-bacl2",
+          "zncl2-agno3",
+          "zn-h2so4",
+          "si-o2",
+          "si-naoh",
+          "sio2-naoh",
+          "sio2-c",
+          "h2sio3-decomp",
+          "sih4-decomp",
+          "sih4-o2",
+          "cl2-kbr",
+          "hclo-decomp",
+          "hclo-naoh",
+          "naclo-hcl",
+          "naclo-co2",
+          "h2-br2",
+          "h2-i2",
+          "hbr-cl2",
+          "hi-cl2",
+          "hbr-agno3",
+          "hi-agno3",
+          "agbr-decomp",
+          "cl2h2o-ki",
+          "br2h2o-ki",
+          "i2ki-na2s2o3",
+          "hg-o2",
+          "hgo-decomp",
+          "hg-s",
+          "pb-o2",
+          "pbno32-ki",
+          "ag2o-decomp",
+          "ag2o-hno3",
+          "s-h2",
+          "h2s-o2",
+          "h2s-o2-s",
+          "h2s-naoh",
+          "so2-h2o",
+          "so2-naoh",
+          "so2-o2",
+          "so2-br2",
+          "h2so3-o2",
+          "h2so3-naoh",
+          "h2so4-c",
+          "h2so4-s",
+          "h2so4-h2s",
+          "h2so4-nh3",
+          "na2so4-bacl2",
+          "h2so4-baoh2",
+          "nh3-o2",
+          "nh3-hcl",
+          "nh3-hno3",
+          "nh4no3-decomp",
+          "nh42so4-naoh",
+          "nh4hco3-decomp",
+          "no2-o2-h2o",
+          "hno3-decomp",
+          "hno3-c",
+          "hno3-ag",
+          "hno3-ag-dil",
+          "hno3-naoh",
+          "hno3-nh3h2o",
+          "ph3-o2",
+          "c-o2-co",
+          "co-o2",
+          "co2-c",
+          "h2co3-naoh",
+          "pbo2-decomp",
+          "kalso42-nh3h2o",
+          "feoh2-hno3",
+          "baoh2-hno3",
+          "aloh3-hno3",
+          "naclo3-decomp"
+        ],
+        "atomElements": [
+          "H",
+          "He",
+          "Li",
+          "Be",
+          "B",
+          "C",
+          "N",
+          "O",
+          "F",
+          "Ne",
+          "Na",
+          "Mg",
+          "Al",
+          "Si",
+          "P",
+          "S",
+          "Cl",
+          "Ar",
+          "K",
+          "Ca",
+          "Sc",
+          "Ti",
+          "V",
+          "Cr",
+          "Mn",
+          "Fe",
+          "Co",
+          "Ni",
+          "Cu",
+          "Zn",
+          "Ga",
+          "Ge",
+          "As",
+          "Se",
+          "Br",
+          "Kr",
+          "Rb",
+          "Sr",
+          "Y",
+          "Zr",
+          "Nb",
+          "Mo",
+          "Tc",
+          "Ru",
+          "Rh",
+          "Pd",
+          "Ag",
+          "Cd",
+          "In",
+          "Sn",
+          "Sb",
+          "Te",
+          "I",
+          "Xe",
+          "Cs",
+          "Ba",
+          "La",
+          "Ce",
+          "Pr",
+          "Nd",
+          "Pm",
+          "Sm",
+          "Eu",
+          "Gd",
+          "Tb",
+          "Dy",
+          "Ho",
+          "Er",
+          "Tm",
+          "Yb",
+          "Lu",
+          "Hf",
+          "Ta",
+          "W",
+          "Re",
+          "Os",
+          "Ir",
+          "Pt",
+          "Au",
+          "Hg",
+          "Tl",
+          "Pb",
+          "Bi",
+          "Po",
+          "At",
+          "Rn",
+          "Fr",
+          "Ra",
+          "Ac",
+          "Th",
+          "Pa",
+          "U",
+          "Np",
+          "Pu",
+          "Am",
+          "Cm",
+          "Bk",
+          "Cf",
+          "Es",
+          "Fm",
+          "Md",
+          "No",
+          "Lr",
+          "Rf",
+          "Db",
+          "Sg",
+          "Bh",
+          "Hs",
+          "Mt",
+          "Ds",
+          "Rg",
+          "Cn",
+          "Nh",
+          "Fl",
+          "Mc",
+          "Lv",
+          "Ts",
+          "Og"
+        ],
+        "orbitals": [
+          "auto",
+          "1s",
+          "2p",
+          "2s",
+          "3d",
+          "3p",
+          "3s",
+          "4d",
+          "4f",
+          "4p",
+          "4s",
+          "5d",
+          "5f",
+          "5p",
+          "5s",
+          "6d",
+          "6p",
+          "6s",
+          "7p",
+          "7s"
+        ],
+        "displayModes": [
+          "ball",
+          "space"
+        ],
+        "atomDisplayModes": [
+          "cloud",
+          "shell",
+          "ball"
+        ],
+        "structureDocument": "schemaVersion=1 + moleculeId；可选 atomIndices/bondIndices/display.mode。"
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.micro.molecule-lab",
+        "title": "无机分子实验室",
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "resume",
+          "pause",
+          "step",
+          "experiment_action",
+          "select",
+          "apply_document"
+        ],
+        "basicParameterFields": [
+          "workspace",
+          "structure",
+          "atomElement",
+          "atomMode",
+          "orbital",
+          "reactionId",
+          "temperatureC",
+          "catalyst",
+          "reactantStates",
+          "displayMode"
+        ],
+        "preferredMeasurements": [
+          "atomCount",
+          "bondCount",
+          "meanBondLengthPm",
+          "maxBondLengthPm",
+          "maxRadiusAngstrom",
+          "reactionProgress"
+        ],
+        "parameters": {
+          "workspace": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "structure",
+              "atom",
+              "reaction"
+            ],
+            "default": "structure",
+            "label": "观察工作台",
+            "enumLabels": {
+              "structure": "分子结构",
+              "atom": "原子与轨道",
+              "reaction": "反应微观过程"
+            }
+          },
+          "structure": {
+            "type": "object",
+            "unit": "dimensionless",
+            "requiredKeys": [
+              "schemaVersion",
+              "moleculeId"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 5,
+            "maxDepth": 5,
+            "maxJsonLength": 20000,
+            "properties": {
+              "schemaVersion": {
+                "type": "integer",
+                "enum": [
+                  1
+                ]
+              },
+              "moleculeId": {
+                "type": "string",
+                "enum": [
+                  "Ag",
+                  "Ag2O",
+                  "AgBr",
+                  "AgCl",
+                  "AgI",
+                  "AgNO3",
+                  "Al",
+                  "Al2O3",
+                  "Al2SO43",
+                  "AlCl3",
+                  "AlNO33",
+                  "AlOH3",
+                  "As",
+                  "As2O3",
+                  "AsCl3",
+                  "Au",
+                  "AuCl3",
+                  "B",
+                  "B2O3",
+                  "BaCO3",
+                  "BaCl2",
+                  "BaNO32",
+                  "BaOH2",
+                  "BaSO4",
+                  "Bi",
+                  "Bi2O3",
+                  "BiCl3",
+                  "Br2",
+                  "Br2H2O",
+                  "C",
+                  "C2H2",
+                  "C2H4",
+                  "C2H4Br2",
+                  "C2H5Br",
+                  "C2H5Cl",
+                  "C2H5ONa",
+                  "C2H6",
+                  "C2H6O",
+                  "C2H6O2",
+                  "C3H6",
+                  "C3H8O3",
+                  "C4H10",
+                  "C6H12O6",
+                  "C6H12O6F",
+                  "C6H5Br",
+                  "C6H5CH3",
+                  "C6H5NO2",
+                  "C6H5OH",
+                  "C6H5ONa",
+                  "C6H6",
+                  "CH2O",
+                  "CH3CHO",
+                  "CH3COCH3",
+                  "CH3COOC2H5",
+                  "CH3COOH",
+                  "CH3COONa",
+                  "CH3Cl",
+                  "CH3OH",
+                  "CH4",
+                  "CO",
+                  "CO2",
+                  "Ca",
+                  "CaC2",
+                  "CaCO3",
+                  "CaCl2",
+                  "CaHCO32",
+                  "CaHPO4",
+                  "CaNO32",
+                  "CaO",
+                  "CaOH2",
+                  "CaSO4",
+                  "CaSiO3",
+                  "Cd",
+                  "CdCl2",
+                  "CdS",
+                  "Cl2",
+                  "Cl2H2O",
+                  "Co",
+                  "Co3O4",
+                  "CoCl2",
+                  "Cr",
+                  "Cr2O3",
+                  "CrCl3",
+                  "Cs",
+                  "CsOH",
+                  "Cu",
+                  "Cu2O",
+                  "Cu2OH2CO3",
+                  "Cu2S",
+                  "CuCl2",
+                  "CuNO32",
+                  "CuO",
+                  "CuOH2",
+                  "CuS",
+                  "CuSO4",
+                  "F2",
+                  "Fe",
+                  "Fe2O3",
+                  "Fe2SO43",
+                  "Fe3O4",
+                  "FeCl2",
+                  "FeCl3",
+                  "FeNO32",
+                  "FeNO33",
+                  "FeO",
+                  "FeOH2",
+                  "FeOH3",
+                  "FeS",
+                  "FeSCN",
+                  "FeSO4",
+                  "H2",
+                  "H2CO3",
+                  "H2NCH2COOH",
+                  "H2O",
+                  "H2O2",
+                  "H2S",
+                  "H2SO3",
+                  "H2SO4",
+                  "H2Se",
+                  "H2SiO3",
+                  "H3BO3",
+                  "H3PO4",
+                  "HBr",
+                  "HCOOH",
+                  "HCOONa",
+                  "HCl",
+                  "HClO",
+                  "HF",
+                  "HI",
+                  "HNO3",
+                  "Hg",
+                  "HgO",
+                  "HgS",
+                  "I2",
+                  "I2KI",
+                  "K",
+                  "K2CO3",
+                  "K2Cr2O7",
+                  "K2MnO4",
+                  "K2SO4",
+                  "KAlSO42",
+                  "KBr",
+                  "KCl",
+                  "KClO3",
+                  "KI",
+                  "KMnO4",
+                  "KNO3",
+                  "KOH",
+                  "KSCN",
+                  "Li",
+                  "Li2O",
+                  "LiOH",
+                  "Mg",
+                  "MgCl2",
+                  "MgNO32",
+                  "MgO",
+                  "MgOH2",
+                  "MgSO4",
+                  "MnCl2",
+                  "MnO2",
+                  "MnSO4",
+                  "Mo",
+                  "MoO3",
+                  "N2",
+                  "NH3",
+                  "NH3H2O",
+                  "NH42SO4",
+                  "NH4Cl",
+                  "NH4HCO3",
+                  "NH4NO3",
+                  "NO",
+                  "NO2",
+                  "Na",
+                  "Na2CO3",
+                  "Na2O",
+                  "Na2O2",
+                  "Na2S",
+                  "Na2S2O3",
+                  "Na2S4O6",
+                  "Na2SO3",
+                  "Na2SO4",
+                  "Na2SiO3",
+                  "NaAlO2",
+                  "NaBr",
+                  "NaCl",
+                  "NaClO",
+                  "NaClO3",
+                  "NaF",
+                  "NaHCO3",
+                  "NaHSO4",
+                  "NaI",
+                  "NaNO3",
+                  "NaOH",
+                  "Ni",
+                  "NiCl2",
+                  "NiO",
+                  "O2",
+                  "P",
+                  "P2O5",
+                  "PH3",
+                  "Pb",
+                  "PbI2",
+                  "PbNO32",
+                  "PbO",
+                  "PbO2",
+                  "PbS",
+                  "Pt",
+                  "PtO2",
+                  "S",
+                  "SO2",
+                  "SO3",
+                  "Se",
+                  "SeO2",
+                  "Si",
+                  "SiH4",
+                  "SiO2",
+                  "Sn",
+                  "SnCl2",
+                  "SnO2",
+                  "Sr",
+                  "SrCO3",
+                  "SrO",
+                  "SrOH2",
+                  "Ti",
+                  "TiO2",
+                  "V",
+                  "V2O5",
+                  "W",
+                  "WO3",
+                  "Xe",
+                  "XeF2",
+                  "XeF4",
+                  "XeF6",
+                  "Zn",
+                  "ZnCl2",
+                  "ZnNO32",
+                  "ZnO",
+                  "ZnOH2",
+                  "ZnSO4"
+                ]
+              },
+              "atomIndices": {
+                "type": "array",
+                "maxItems": 38,
+                "description": "可选的 0-based 原子下标；用于结构检查与测量，不删除原子、不改几何。",
+                "items": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 37
+                }
+              },
+              "bondIndices": {
+                "type": "array",
+                "maxItems": 37,
+                "description": "可选的 0-based 键下标；用于结构检查与测量，不新增或修改键。",
+                "items": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 36
+                }
+              },
+              "display": {
+                "type": "object",
+                "additionalProperties": false,
+                "maxProperties": 1,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "ball",
+                      "space"
+                    ]
+                  }
+                }
+              }
+            },
+            "default": {
+              "schemaVersion": 1,
+              "moleculeId": "H2O",
+              "display": {
+                "mode": "ball"
+              }
+            },
+            "label": "受支持结构文档",
+            "description": "只能引用目录内 moleculeId 及该几何已有原子/键下标；不接受 atoms、bonds、坐标、元素替换或任意化学式。"
+          },
+          "atomElement": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "H",
+              "He",
+              "Li",
+              "Be",
+              "B",
+              "C",
+              "N",
+              "O",
+              "F",
+              "Ne",
+              "Na",
+              "Mg",
+              "Al",
+              "Si",
+              "P",
+              "S",
+              "Cl",
+              "Ar",
+              "K",
+              "Ca",
+              "Sc",
+              "Ti",
+              "V",
+              "Cr",
+              "Mn",
+              "Fe",
+              "Co",
+              "Ni",
+              "Cu",
+              "Zn",
+              "Ga",
+              "Ge",
+              "As",
+              "Se",
+              "Br",
+              "Kr",
+              "Rb",
+              "Sr",
+              "Y",
+              "Zr",
+              "Nb",
+              "Mo",
+              "Tc",
+              "Ru",
+              "Rh",
+              "Pd",
+              "Ag",
+              "Cd",
+              "In",
+              "Sn",
+              "Sb",
+              "Te",
+              "I",
+              "Xe",
+              "Cs",
+              "Ba",
+              "La",
+              "Ce",
+              "Pr",
+              "Nd",
+              "Pm",
+              "Sm",
+              "Eu",
+              "Gd",
+              "Tb",
+              "Dy",
+              "Ho",
+              "Er",
+              "Tm",
+              "Yb",
+              "Lu",
+              "Hf",
+              "Ta",
+              "W",
+              "Re",
+              "Os",
+              "Ir",
+              "Pt",
+              "Au",
+              "Hg",
+              "Tl",
+              "Pb",
+              "Bi",
+              "Po",
+              "At",
+              "Rn",
+              "Fr",
+              "Ra",
+              "Ac",
+              "Th",
+              "Pa",
+              "U",
+              "Np",
+              "Pu",
+              "Am",
+              "Cm",
+              "Bk",
+              "Cf",
+              "Es",
+              "Fm",
+              "Md",
+              "No",
+              "Lr",
+              "Rf",
+              "Db",
+              "Sg",
+              "Bh",
+              "Hs",
+              "Mt",
+              "Ds",
+              "Rg",
+              "Cn",
+              "Nh",
+              "Fl",
+              "Mc",
+              "Lv",
+              "Ts",
+              "Og"
+            ],
+            "default": "C",
+            "label": "原子元素",
+            "enumLabels": {
+              "H": "H · 氢",
+              "He": "He · 氦",
+              "Li": "Li · 锂",
+              "Be": "Be · 铍",
+              "B": "B · 硼",
+              "C": "C · 碳",
+              "N": "N · 氮",
+              "O": "O · 氧",
+              "F": "F · 氟",
+              "Ne": "Ne · 氖",
+              "Na": "Na · 钠",
+              "Mg": "Mg · 镁",
+              "Al": "Al · 铝",
+              "Si": "Si · 硅",
+              "P": "P · 磷",
+              "S": "S · 硫",
+              "Cl": "Cl · 氯",
+              "Ar": "Ar · 氩",
+              "K": "K · 钾",
+              "Ca": "Ca · 钙",
+              "Sc": "Sc · 钪",
+              "Ti": "Ti · 钛",
+              "V": "V · 钒",
+              "Cr": "Cr · 铬",
+              "Mn": "Mn · 锰",
+              "Fe": "Fe · 铁",
+              "Co": "Co · 钴",
+              "Ni": "Ni · 镍",
+              "Cu": "Cu · 铜",
+              "Zn": "Zn · 锌",
+              "Ga": "Ga · 镓",
+              "Ge": "Ge · 锗",
+              "As": "As · 砷",
+              "Se": "Se · 硒",
+              "Br": "Br · 溴",
+              "Kr": "Kr · 氪",
+              "Rb": "Rb · 铷",
+              "Sr": "Sr · 锶",
+              "Y": "Y · 钇",
+              "Zr": "Zr · 锆",
+              "Nb": "Nb · 铌",
+              "Mo": "Mo · 钼",
+              "Tc": "Tc · 锝",
+              "Ru": "Ru · 钌",
+              "Rh": "Rh · 铑",
+              "Pd": "Pd · 钯",
+              "Ag": "Ag · 银",
+              "Cd": "Cd · 镉",
+              "In": "In · 铟",
+              "Sn": "Sn · 锡",
+              "Sb": "Sb · 锑",
+              "Te": "Te · 碲",
+              "I": "I · 碘",
+              "Xe": "Xe · 氙",
+              "Cs": "Cs · 铯",
+              "Ba": "Ba · 钡",
+              "La": "La · 镧",
+              "Ce": "Ce · 铈",
+              "Pr": "Pr · 镨",
+              "Nd": "Nd · 钕",
+              "Pm": "Pm · 钷",
+              "Sm": "Sm · 钐",
+              "Eu": "Eu · 铕",
+              "Gd": "Gd · 钆",
+              "Tb": "Tb · 铽",
+              "Dy": "Dy · 镝",
+              "Ho": "Ho · 钬",
+              "Er": "Er · 铒",
+              "Tm": "Tm · 铥",
+              "Yb": "Yb · 镱",
+              "Lu": "Lu · 镥",
+              "Hf": "Hf · 铪",
+              "Ta": "Ta · 钽",
+              "W": "W · 钨",
+              "Re": "Re · 铼",
+              "Os": "Os · 锇",
+              "Ir": "Ir · 铱",
+              "Pt": "Pt · 铂",
+              "Au": "Au · 金",
+              "Hg": "Hg · 汞",
+              "Tl": "Tl · 铊",
+              "Pb": "Pb · 铅",
+              "Bi": "Bi · 铋",
+              "Po": "Po · 钋",
+              "At": "At · 砹",
+              "Rn": "Rn · 氡",
+              "Fr": "Fr · 钫",
+              "Ra": "Ra · 镭",
+              "Ac": "Ac · 锕",
+              "Th": "Th · 钍",
+              "Pa": "Pa · 镤",
+              "U": "U · 铀",
+              "Np": "Np · 镎",
+              "Pu": "Pu · 钚",
+              "Am": "Am · 镅",
+              "Cm": "Cm · 锔",
+              "Bk": "Bk · 锫",
+              "Cf": "Cf · 锎",
+              "Es": "Es · 锿",
+              "Fm": "Fm · 镄",
+              "Md": "Md · 钔",
+              "No": "No · 锘",
+              "Lr": "Lr · 铹",
+              "Rf": "Rf · 𬬻",
+              "Db": "Db · 𬭊",
+              "Sg": "Sg · 𬭳",
+              "Bh": "Bh · 𬭛",
+              "Hs": "Hs · 𬭶",
+              "Mt": "Mt · 鿏",
+              "Ds": "Ds · 𫟼",
+              "Rg": "Rg · 𬬭",
+              "Cn": "Cn · 鎶",
+              "Nh": "Nh · 鉨",
+              "Fl": "Fl · 𫓧",
+              "Mc": "Mc · 镆",
+              "Lv": "Lv · 𫟷",
+              "Ts": "Ts · 鿬",
+              "Og": "Og · 鿫"
+            }
+          },
+          "atomMode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "cloud",
+              "shell",
+              "ball"
+            ],
+            "default": "cloud",
+            "label": "原子显示模式",
+            "enumLabels": {
+              "cloud": "电子云",
+              "shell": "电子层",
+              "ball": "球棍/原子球"
+            }
+          },
+          "orbital": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "auto",
+              "1s",
+              "2p",
+              "2s",
+              "3d",
+              "3p",
+              "3s",
+              "4d",
+              "4f",
+              "4p",
+              "4s",
+              "5d",
+              "5f",
+              "5p",
+              "5s",
+              "6d",
+              "6p",
+              "6s",
+              "7p",
+              "7s"
+            ],
+            "default": "auto",
+            "label": "亚层轨道",
+            "enumLabels": {
+              "auto": "最外层全部轨道"
+            },
+            "description": "只接受该元素电子排布中实际存在的亚层；auto 表示最外层。"
+          },
+          "reactionId": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "c-o2-co2",
+              "h2-o2-h2o",
+              "mg-o2-mgo",
+              "fe-o2-fe3o4",
+              "na-o2-na2o2",
+              "s-o2-so2",
+              "p-o2-p2o5",
+              "h2-cl2-hcl",
+              "n2-h2-nh3",
+              "na-cl2-nacl",
+              "cao-h2o-caoh2",
+              "so3-h2o-h2so4",
+              "co2-h2o-h2co3",
+              "h2o-elec",
+              "caco3-decomp",
+              "h2o2-decomp",
+              "kclo3-decomp",
+              "kmno4-decomp",
+              "nahco3-decomp",
+              "nh4cl-decomp",
+              "h2co3-decomp",
+              "zn-hcl",
+              "fe-hcl",
+              "mg-hcl",
+              "cu-agno3",
+              "fe-cuso4",
+              "zn-cuso4",
+              "al-fe2o3",
+              "cl2-ki",
+              "br2-ki",
+              "c-h2o-co",
+              "c-cuo",
+              "h2-cuo",
+              "co-fe2o3",
+              "na-h2o",
+              "hcl-naoh",
+              "h2so4-naoh",
+              "hcl-caoh2",
+              "caco3-hcl",
+              "na2co3-hcl",
+              "nahco3-hcl",
+              "bacl2-h2so4",
+              "agno3-hcl",
+              "agno3-ki",
+              "cuso4-naoh",
+              "fecl3-naoh",
+              "fecl2-naoh",
+              "alcl3-naoh",
+              "na2co3-caoh2",
+              "nh4cl-naoh",
+              "nh4cl-caoh2",
+              "nh3-h2o",
+              "mno2-hcl",
+              "kmno4-hcl",
+              "cu-hno3-dil",
+              "cu-hno3-conc",
+              "cu-h2so4-conc",
+              "fe-hno3",
+              "al-naoh",
+              "al-hcl",
+              "cl2-naoh",
+              "cl2-h2o",
+              "so2-cl2",
+              "so2-kmno4",
+              "h2o2-kmno4",
+              "fes-h2so4",
+              "h2s-so2",
+              "fecl3-fe",
+              "fecl3-cu",
+              "fecl3-ki",
+              "fecl3-kscn",
+              "n2-o2-no",
+              "no-o2-no2",
+              "no2-h2o",
+              "f2-h2-hf",
+              "f2-h2o",
+              "f2-nacl",
+              "li-o2-li2o",
+              "li-h2o",
+              "b-o2-b2o3",
+              "b2o3-h2o-h3bo3",
+              "cr-o2-cr2o3",
+              "cr2o3-al",
+              "cr2o3-hcl",
+              "ti-o2-tio2",
+              "tio2-mg",
+              "sn-o2-sno2",
+              "sn-hcl",
+              "ni-o2-nio",
+              "ni-hcl",
+              "co-hcl",
+              "co-o2-co3o4",
+              "cd-hcl",
+              "cdcl2-h2s",
+              "cs-h2o",
+              "sr-h2o",
+              "srco3-decomp",
+              "w-o2-wo3",
+              "mo-o2-moo3",
+              "v-o2-v2o5",
+              "se-o2-seo2",
+              "se-h2-h2se",
+              "as-o2-as2o3",
+              "as2o3-hcl",
+              "bi-o2-bi2o3",
+              "bi2o3-hcl",
+              "xe-f2-xef2",
+              "xe-f2-xef4",
+              "xe-f2-xef6",
+              "au-cl2-aucl3",
+              "pt-o2-pto2",
+              "na-o2-na2o",
+              "na2o-h2o",
+              "na2o-co2",
+              "na2o2-h2o",
+              "na2o2-co2",
+              "na2co3-co2-h2o",
+              "nahco3-naoh",
+              "na2co3-cacl2",
+              "na2co3-bacl2",
+              "na2co3-h2so4",
+              "nahco3-h2so4",
+              "naoh-co2",
+              "naoh-co2-excess",
+              "na2so3-hcl",
+              "na2so3-o2",
+              "na2s-hcl",
+              "na2s-cuso4",
+              "na2s-pbno32",
+              "na2sio3-hcl",
+              "na2sio3-co2",
+              "nacl-h2so4-conc",
+              "nano3-h2so4-conc",
+              "na2s2o3-hcl",
+              "nabr-cl2",
+              "nai-cl2",
+              "nai-br2",
+              "nabr-agno3",
+              "nai-agno3",
+              "nacl-agno3",
+              "k-h2o",
+              "k-cl2",
+              "koh-hcl",
+              "koh-co2",
+              "koh-h2so4",
+              "k2co3-hcl",
+              "k2cr2o7-hcl",
+              "ca-o2",
+              "ca-h2o",
+              "ca-cl2",
+              "cao-co2",
+              "cao-sio2",
+              "caco3-co2-h2o",
+              "cahco32-decomp",
+              "caoh2-co2",
+              "caoh2-h2so4",
+              "caoh2-hno3",
+              "caco3-h2so4",
+              "cahpo4-h2so4",
+              "cacl2-agno3",
+              "mg-co2",
+              "mg-h2o",
+              "mgo-hcl",
+              "mgoh2-hcl",
+              "mgso4-naoh",
+              "mgso4-bacl2",
+              "mgcl2-agno3",
+              "mg-h2so4",
+              "al-o2",
+              "al-cl2",
+              "al2o3-hcl",
+              "al2o3-naoh",
+              "aloh3-naoh",
+              "aloh3-hcl",
+              "alcl3-nh3h2o",
+              "al2so43-bacl2",
+              "al2so43-naoh",
+              "al2so43-nh3h2o",
+              "al-h2so4",
+              "fe-o2-fe2o3",
+              "fe-h2o",
+              "fe-cl2",
+              "fe-s",
+              "fe-cucl2",
+              "feoh2-o2",
+              "fe2o3-hcl",
+              "fe2o3-h2so4",
+              "fe3o4-hcl",
+              "fecl2-cl2",
+              "feoh3-decomp",
+              "feoh2-decomp",
+              "fes-hcl",
+              "fes-o2",
+              "feso4-naoh",
+              "fe2so43-naoh",
+              "fe-hno3-conc",
+              "fe-h2so4",
+              "feso4-bacl2",
+              "cu-o2",
+              "cu-s",
+              "cu-cl2",
+              "cu2oh2co3-decomp",
+              "cuo-h2so4",
+              "cuo-hcl",
+              "cuo-co",
+              "cu2o-h2",
+              "cu2o-o2",
+              "cuoh2-decomp",
+              "cuoh2-hcl",
+              "cuso4-bacl2",
+              "cuso4-h2s",
+              "cuno32-decomp",
+              "zn-o2",
+              "zn-h2o",
+              "zno-hcl",
+              "znoh2-hcl",
+              "znoh2-decomp",
+              "znso4-bacl2",
+              "zncl2-agno3",
+              "zn-h2so4",
+              "si-o2",
+              "si-naoh",
+              "sio2-naoh",
+              "sio2-c",
+              "h2sio3-decomp",
+              "sih4-decomp",
+              "sih4-o2",
+              "cl2-kbr",
+              "hclo-decomp",
+              "hclo-naoh",
+              "naclo-hcl",
+              "naclo-co2",
+              "h2-br2",
+              "h2-i2",
+              "hbr-cl2",
+              "hi-cl2",
+              "hbr-agno3",
+              "hi-agno3",
+              "agbr-decomp",
+              "cl2h2o-ki",
+              "br2h2o-ki",
+              "i2ki-na2s2o3",
+              "hg-o2",
+              "hgo-decomp",
+              "hg-s",
+              "pb-o2",
+              "pbno32-ki",
+              "ag2o-decomp",
+              "ag2o-hno3",
+              "s-h2",
+              "h2s-o2",
+              "h2s-o2-s",
+              "h2s-naoh",
+              "so2-h2o",
+              "so2-naoh",
+              "so2-o2",
+              "so2-br2",
+              "h2so3-o2",
+              "h2so3-naoh",
+              "h2so4-c",
+              "h2so4-s",
+              "h2so4-h2s",
+              "h2so4-nh3",
+              "na2so4-bacl2",
+              "h2so4-baoh2",
+              "nh3-o2",
+              "nh3-hcl",
+              "nh3-hno3",
+              "nh4no3-decomp",
+              "nh42so4-naoh",
+              "nh4hco3-decomp",
+              "no2-o2-h2o",
+              "hno3-decomp",
+              "hno3-c",
+              "hno3-ag",
+              "hno3-ag-dil",
+              "hno3-naoh",
+              "hno3-nh3h2o",
+              "ph3-o2",
+              "c-o2-co",
+              "co-o2",
+              "co2-c",
+              "h2co3-naoh",
+              "pbo2-decomp",
+              "kalso42-nh3h2o",
+              "feoh2-hno3",
+              "baoh2-hno3",
+              "aloh3-hno3",
+              "naclo3-decomp"
+            ],
+            "default": "c-o2-co2",
+            "label": "已收录反应路线",
+            "enumLabels": {
+              "c-o2-co2": "C + O2 → CO2",
+              "h2-o2-h2o": "2H2 + O2 → 2H2O",
+              "mg-o2-mgo": "2Mg + O2 → 2MgO",
+              "fe-o2-fe3o4": "3Fe + 2O2 → Fe3O4",
+              "na-o2-na2o2": "2Na + O2 → Na2O2",
+              "s-o2-so2": "S + O2 → SO2",
+              "p-o2-p2o5": "4P + 5O2 → 2P2O5",
+              "h2-cl2-hcl": "H2 + Cl2 → 2HCl",
+              "n2-h2-nh3": "N2 + 3H2 ⇌ 2NH3",
+              "na-cl2-nacl": "2Na + Cl2 → 2NaCl",
+              "cao-h2o-caoh2": "CaO + H2O → Ca(OH)2",
+              "so3-h2o-h2so4": "SO3 + H2O → H2SO4",
+              "co2-h2o-h2co3": "CO2 + H2O ⇌ H2CO3",
+              "h2o-elec": "2H2O → 2H2 + O2",
+              "caco3-decomp": "CaCO3 → CaO + CO2",
+              "h2o2-decomp": "2H2O2 → 2H2O + O2",
+              "kclo3-decomp": "2KClO3 → 2KCl + 3O2",
+              "kmno4-decomp": "2KMnO4 → K2MnO4 + MnO2 + O2",
+              "nahco3-decomp": "2NaHCO3 → Na2CO3 + H2O + CO2",
+              "nh4cl-decomp": "NH4Cl → NH3 + HCl",
+              "h2co3-decomp": "H2CO3 → H2O + CO2",
+              "zn-hcl": "Zn + 2HCl → ZnCl2 + H2",
+              "fe-hcl": "Fe + 2HCl → FeCl2 + H2",
+              "mg-hcl": "Mg + 2HCl → MgCl2 + H2",
+              "cu-agno3": "Cu + 2AgNO3 → Cu(NO3)2 + 2Ag",
+              "fe-cuso4": "Fe + CuSO4 → FeSO4 + Cu",
+              "zn-cuso4": "Zn + CuSO4 → ZnSO4 + Cu",
+              "al-fe2o3": "2Al + Fe2O3 → Al2O3 + 2Fe",
+              "cl2-ki": "Cl2 + 2KI → 2KCl + I2",
+              "br2-ki": "Br2 + 2KI → 2KBr + I2",
+              "c-h2o-co": "C + H2O → CO + H2",
+              "c-cuo": "C + 2CuO → 2Cu + CO2",
+              "h2-cuo": "H2 + CuO → Cu + H2O",
+              "co-fe2o3": "3CO + Fe2O3 → 2Fe + 3CO2",
+              "na-h2o": "2Na + 2H2O → 2NaOH + H2",
+              "hcl-naoh": "HCl + NaOH → NaCl + H2O",
+              "h2so4-naoh": "H2SO4 + 2NaOH → Na2SO4 + 2H2O",
+              "hcl-caoh2": "2HCl + Ca(OH)2 → CaCl2 + 2H2O",
+              "caco3-hcl": "CaCO3 + 2HCl → CaCl2 + H2O + CO2",
+              "na2co3-hcl": "Na2CO3 + 2HCl → 2NaCl + H2O + CO2",
+              "nahco3-hcl": "NaHCO3 + HCl → NaCl + H2O + CO2",
+              "bacl2-h2so4": "BaCl2 + H2SO4 → BaSO4↓ + 2HCl",
+              "agno3-hcl": "AgNO3 + HCl → AgCl↓ + HNO3",
+              "agno3-ki": "AgNO3 + KI → AgI↓ + KNO3",
+              "cuso4-naoh": "CuSO4 + 2NaOH → Cu(OH)2↓ + Na2SO4",
+              "fecl3-naoh": "FeCl3 + 3NaOH → Fe(OH)3↓ + 3NaCl",
+              "fecl2-naoh": "FeCl2 + 2NaOH → Fe(OH)2↓ + 2NaCl",
+              "alcl3-naoh": "AlCl3 + 3NaOH → Al(OH)3↓ + 3NaCl",
+              "na2co3-caoh2": "Na2CO3 + Ca(OH)2 → CaCO3↓ + 2NaOH",
+              "nh4cl-naoh": "NH4Cl + NaOH → NaCl + NH3 + H2O",
+              "nh4cl-caoh2": "2NH4Cl + Ca(OH)2 → CaCl2 + 2NH3 + 2H2O",
+              "nh3-h2o": "NH3 + H2O ⇌ NH3·H2O",
+              "mno2-hcl": "MnO2 + 4HCl → MnCl2 + Cl2 + 2H2O",
+              "kmno4-hcl": "2KMnO4 + 16HCl → 2KCl + 2MnCl2 + 5Cl2 + 8H2O",
+              "cu-hno3-dil": "3Cu + 8HNO3 → 3Cu(NO3)2 + 2NO + 4H2O",
+              "cu-hno3-conc": "Cu + 4HNO3 → Cu(NO3)2 + 2NO2 + 2H2O",
+              "cu-h2so4-conc": "Cu + 2H2SO4 → CuSO4 + SO2 + 2H2O",
+              "fe-hno3": "Fe + 4HNO3 → Fe(NO3)3 + NO + 2H2O",
+              "al-naoh": "2Al + 2NaOH + 2H2O → 2NaAlO2 + 3H2",
+              "al-hcl": "2Al + 6HCl → 2AlCl3 + 3H2",
+              "cl2-naoh": "Cl2 + 2NaOH → NaCl + NaClO + H2O",
+              "cl2-h2o": "Cl2 + H2O ⇌ HCl + HClO",
+              "so2-cl2": "SO2 + Cl2 + 2H2O → H2SO4 + 2HCl",
+              "so2-kmno4": "5SO2 + 2KMnO4 + 2H2O → K2SO4 + 2MnSO4 + 2H2SO4",
+              "h2o2-kmno4": "5H2O2 + 2KMnO4 + 3H2SO4 → K2SO4 + 2MnSO4 + 5O2 + 8H2O",
+              "fes-h2so4": "FeS + H2SO4 → FeSO4 + H2S",
+              "h2s-so2": "2H2S + SO2 → 3S + 2H2O",
+              "fecl3-fe": "2FeCl3 + Fe → 3FeCl2",
+              "fecl3-cu": "2FeCl3 + Cu → 2FeCl2 + CuCl2",
+              "fecl3-ki": "2FeCl3 + 2KI → 2FeCl2 + I2 + 2KCl",
+              "fecl3-kscn": "FeCl3 + 3KSCN ⇌ Fe(SCN)3 + 3KCl",
+              "n2-o2-no": "N2 + O2 → 2NO",
+              "no-o2-no2": "2NO + O2 → 2NO2",
+              "no2-h2o": "3NO2 + H2O → 2HNO3 + NO",
+              "f2-h2-hf": "F2 + H2 → 2HF",
+              "f2-h2o": "2F2 + 2H2O → 4HF + O2",
+              "f2-nacl": "F2 + 2NaCl → 2NaF + Cl2",
+              "li-o2-li2o": "4Li + O2 → 2Li2O",
+              "li-h2o": "2Li + 2H2O → 2LiOH + H2",
+              "b-o2-b2o3": "4B + 3O2 → 2B2O3",
+              "b2o3-h2o-h3bo3": "B2O3 + 3H2O → 2H3BO3",
+              "cr-o2-cr2o3": "4Cr + 3O2 → 2Cr2O3",
+              "cr2o3-al": "Cr2O3 + 2Al → Al2O3 + 2Cr",
+              "cr2o3-hcl": "Cr2O3 + 6HCl → 2CrCl3 + 3H2O",
+              "ti-o2-tio2": "Ti + O2 → TiO2",
+              "tio2-mg": "TiO2 + 2Mg → Ti + 2MgO",
+              "sn-o2-sno2": "Sn + O2 → SnO2",
+              "sn-hcl": "Sn + 2HCl → SnCl2 + H2",
+              "ni-o2-nio": "2Ni + O2 → 2NiO",
+              "ni-hcl": "Ni + 2HCl → NiCl2 + H2",
+              "co-hcl": "Co + 2HCl → CoCl2 + H2",
+              "co-o2-co3o4": "3Co + 2O2 → Co3O4",
+              "cd-hcl": "Cd + 2HCl → CdCl2 + H2",
+              "cdcl2-h2s": "CdCl2 + H2S → CdS + 2HCl",
+              "cs-h2o": "2Cs + 2H2O → 2CsOH + H2",
+              "sr-h2o": "Sr + 2H2O → Sr(OH)2 + H2",
+              "srco3-decomp": "SrCO3 → SrO + CO2",
+              "w-o2-wo3": "2W + 3O2 → 2WO3",
+              "mo-o2-moo3": "2Mo + 3O2 → 2MoO3",
+              "v-o2-v2o5": "4V + 5O2 → 2V2O5",
+              "se-o2-seo2": "Se + O2 → SeO2",
+              "se-h2-h2se": "Se + H2 → H2Se",
+              "as-o2-as2o3": "4As + 3O2 → 2As2O3",
+              "as2o3-hcl": "As2O3 + 6HCl → 2AsCl3 + 3H2O",
+              "bi-o2-bi2o3": "4Bi + 3O2 → 2Bi2O3",
+              "bi2o3-hcl": "Bi2O3 + 6HCl → 2BiCl3 + 3H2O",
+              "xe-f2-xef2": "Xe + F2 → XeF2",
+              "xe-f2-xef4": "Xe + 2F2 → XeF4",
+              "xe-f2-xef6": "Xe + 3F2 → XeF6",
+              "au-cl2-aucl3": "2Au + 3Cl2 → 2AuCl3",
+              "pt-o2-pto2": "Pt + O2 → PtO2",
+              "na-o2-na2o": "4Na + O2 → 2Na2O",
+              "na2o-h2o": "Na2O + H2O → 2NaOH",
+              "na2o-co2": "Na2O + CO2 → Na2CO3",
+              "na2o2-h2o": "2Na2O2 + 2H2O → 4NaOH + O2",
+              "na2o2-co2": "2Na2O2 + 2CO2 → 2Na2CO3 + O2",
+              "na2co3-co2-h2o": "Na2CO3 + CO2 + H2O → 2NaHCO3",
+              "nahco3-naoh": "NaHCO3 + NaOH → Na2CO3 + H2O",
+              "na2co3-cacl2": "Na2CO3 + CaCl2 → CaCO3↓ + 2NaCl",
+              "na2co3-bacl2": "Na2CO3 + BaCl2 → BaCO3↓ + 2NaCl",
+              "na2co3-h2so4": "Na2CO3 + H2SO4 → Na2SO4 + H2O + CO2",
+              "nahco3-h2so4": "2NaHCO3 + H2SO4 → Na2SO4 + 2H2O + 2CO2",
+              "naoh-co2": "2NaOH + CO2 → Na2CO3 + H2O",
+              "naoh-co2-excess": "NaOH + CO2 → NaHCO3",
+              "na2so3-hcl": "Na2SO3 + 2HCl → 2NaCl + H2O + SO2",
+              "na2so3-o2": "2Na2SO3 + O2 → 2Na2SO4",
+              "na2s-hcl": "Na2S + 2HCl → 2NaCl + H2S",
+              "na2s-cuso4": "Na2S + CuSO4 → CuS↓ + Na2SO4",
+              "na2s-pbno32": "Na2S + Pb(NO3)2 → PbS↓ + 2NaNO3",
+              "na2sio3-hcl": "Na2SiO3 + 2HCl → H2SiO3↓ + 2NaCl",
+              "na2sio3-co2": "Na2SiO3 + CO2 + H2O → H2SiO3↓ + Na2CO3",
+              "nacl-h2so4-conc": "NaCl + H2SO4 → NaHSO4 + HCl",
+              "nano3-h2so4-conc": "NaNO3 + H2SO4 → NaHSO4 + HNO3",
+              "na2s2o3-hcl": "Na2S2O3 + 2HCl → 2NaCl + S + SO2 + H2O",
+              "nabr-cl2": "2NaBr + Cl2 → 2NaCl + Br2",
+              "nai-cl2": "2NaI + Cl2 → 2NaCl + I2",
+              "nai-br2": "2NaI + Br2 → 2NaBr + I2",
+              "nabr-agno3": "NaBr + AgNO3 → AgBr↓ + NaNO3",
+              "nai-agno3": "NaI + AgNO3 → AgI↓ + NaNO3",
+              "nacl-agno3": "NaCl + AgNO3 → AgCl↓ + NaNO3",
+              "k-h2o": "2K + 2H2O → 2KOH + H2",
+              "k-cl2": "2K + Cl2 → 2KCl",
+              "koh-hcl": "KOH + HCl → KCl + H2O",
+              "koh-co2": "2KOH + CO2 → K2CO3 + H2O",
+              "koh-h2so4": "2KOH + H2SO4 → K2SO4 + 2H2O",
+              "k2co3-hcl": "K2CO3 + 2HCl → 2KCl + H2O + CO2",
+              "k2cr2o7-hcl": "K2Cr2O7 + 14HCl → 2KCl + 2CrCl3 + 3Cl2 + 7H2O",
+              "ca-o2": "2Ca + O2 → 2CaO",
+              "ca-h2o": "Ca + 2H2O → Ca(OH)2 + H2",
+              "ca-cl2": "Ca + Cl2 → CaCl2",
+              "cao-co2": "CaO + CO2 → CaCO3",
+              "cao-sio2": "CaO + SiO2 → CaSiO3",
+              "caco3-co2-h2o": "CaCO3 + CO2 + H2O → Ca(HCO3)2",
+              "cahco32-decomp": "Ca(HCO3)2 → CaCO3 + CO2 + H2O",
+              "caoh2-co2": "Ca(OH)2 + CO2 → CaCO3↓ + H2O",
+              "caoh2-h2so4": "Ca(OH)2 + H2SO4 → CaSO4 + 2H2O",
+              "caoh2-hno3": "Ca(OH)2 + 2HNO3 → Ca(NO3)2 + 2H2O",
+              "caco3-h2so4": "CaCO3 + H2SO4 → CaSO4 + H2O + CO2",
+              "cahpo4-h2so4": "CaHPO4 + H2SO4 → CaSO4 + H3PO4",
+              "cacl2-agno3": "CaCl2 + 2AgNO3 → 2AgCl↓ + Ca(NO3)2",
+              "mg-co2": "2Mg + CO2 → 2MgO + C",
+              "mg-h2o": "Mg + 2H2O → Mg(OH)2 + H2",
+              "mgo-hcl": "MgO + 2HCl → MgCl2 + H2O",
+              "mgoh2-hcl": "Mg(OH)2 + 2HCl → MgCl2 + 2H2O",
+              "mgso4-naoh": "MgSO4 + 2NaOH → Mg(OH)2↓ + Na2SO4",
+              "mgso4-bacl2": "MgSO4 + BaCl2 → BaSO4↓ + MgCl2",
+              "mgcl2-agno3": "MgCl2 + 2AgNO3 → 2AgCl↓ + Mg(NO3)2",
+              "mg-h2so4": "Mg + H2SO4 → MgSO4 + H2",
+              "al-o2": "4Al + 3O2 → 2Al2O3",
+              "al-cl2": "2Al + 3Cl2 → 2AlCl3",
+              "al2o3-hcl": "Al2O3 + 6HCl → 2AlCl3 + 3H2O",
+              "al2o3-naoh": "Al2O3 + 2NaOH → 2NaAlO2 + H2O",
+              "aloh3-naoh": "Al(OH)3 + NaOH → NaAlO2 + 2H2O",
+              "aloh3-hcl": "Al(OH)3 + 3HCl → AlCl3 + 3H2O",
+              "alcl3-nh3h2o": "AlCl3 + 3NH3·H2O → Al(OH)3↓ + 3NH4Cl",
+              "al2so43-bacl2": "Al2(SO4)3 + 3BaCl2 → 3BaSO4↓ + 2AlCl3",
+              "al2so43-naoh": "Al2(SO4)3 + 6NaOH → 2Al(OH)3↓ + 3Na2SO4",
+              "al2so43-nh3h2o": "Al2(SO4)3 + 6NH3·H2O → 2Al(OH)3↓ + 3(NH4)2SO4",
+              "al-h2so4": "2Al + 3H2SO4 → Al2(SO4)3 + 3H2",
+              "fe-o2-fe2o3": "4Fe + 3O2 → 2Fe2O3",
+              "fe-h2o": "3Fe + 4H2O → Fe3O4 + 4H2",
+              "fe-cl2": "2Fe + 3Cl2 → 2FeCl3",
+              "fe-s": "Fe + S → FeS",
+              "fe-cucl2": "Fe + CuCl2 → FeCl2 + Cu",
+              "feoh2-o2": "4Fe(OH)2 + O2 + 2H2O → 4Fe(OH)3",
+              "fe2o3-hcl": "Fe2O3 + 6HCl → 2FeCl3 + 3H2O",
+              "fe2o3-h2so4": "Fe2O3 + 3H2SO4 → Fe2(SO4)3 + 3H2O",
+              "fe3o4-hcl": "Fe3O4 + 8HCl → FeCl2 + 2FeCl3 + 4H2O",
+              "fecl2-cl2": "2FeCl2 + Cl2 → 2FeCl3",
+              "feoh3-decomp": "2Fe(OH)3 → Fe2O3 + 3H2O",
+              "feoh2-decomp": "Fe(OH)2 → FeO + H2O",
+              "fes-hcl": "FeS + 2HCl → FeCl2 + H2S",
+              "fes-o2": "4FeS + 7O2 → 2Fe2O3 + 4SO2",
+              "feso4-naoh": "FeSO4 + 2NaOH → Fe(OH)2↓ + Na2SO4",
+              "fe2so43-naoh": "Fe2(SO4)3 + 6NaOH → 2Fe(OH)3↓ + 3Na2SO4",
+              "fe-hno3-conc": "Fe + 6HNO3 → Fe(NO3)3 + 3NO2 + 3H2O",
+              "fe-h2so4": "Fe + H2SO4 → FeSO4 + H2",
+              "feso4-bacl2": "FeSO4 + BaCl2 → BaSO4↓ + FeCl2",
+              "cu-o2": "2Cu + O2 → 2CuO",
+              "cu-s": "2Cu + S → Cu2S",
+              "cu-cl2": "Cu + Cl2 → CuCl2",
+              "cu2oh2co3-decomp": "Cu2(OH)2CO3 → 2CuO + H2O + CO2",
+              "cuo-h2so4": "CuO + H2SO4 → CuSO4 + H2O",
+              "cuo-hcl": "CuO + 2HCl → CuCl2 + H2O",
+              "cuo-co": "CuO + CO → Cu + CO2",
+              "cu2o-h2": "Cu2O + H2 → 2Cu + H2O",
+              "cu2o-o2": "2Cu2O + O2 → 4CuO",
+              "cuoh2-decomp": "Cu(OH)2 → CuO + H2O",
+              "cuoh2-hcl": "Cu(OH)2 + 2HCl → CuCl2 + 2H2O",
+              "cuso4-bacl2": "CuSO4 + BaCl2 → BaSO4↓ + CuCl2",
+              "cuso4-h2s": "CuSO4 + H2S → CuS↓ + H2SO4",
+              "cuno32-decomp": "2Cu(NO3)2 → 2CuO + 4NO2 + O2",
+              "zn-o2": "2Zn + O2 → 2ZnO",
+              "zn-h2o": "Zn + H2O → ZnO + H2",
+              "zno-hcl": "ZnO + 2HCl → ZnCl2 + H2O",
+              "znoh2-hcl": "Zn(OH)2 + 2HCl → ZnCl2 + 2H2O",
+              "znoh2-decomp": "Zn(OH)2 → ZnO + H2O",
+              "znso4-bacl2": "ZnSO4 + BaCl2 → BaSO4↓ + ZnCl2",
+              "zncl2-agno3": "ZnCl2 + 2AgNO3 → 2AgCl↓ + Zn(NO3)2",
+              "zn-h2so4": "Zn + H2SO4 → ZnSO4 + H2",
+              "si-o2": "Si + O2 → SiO2",
+              "si-naoh": "Si + 2NaOH + H2O → Na2SiO3 + 2H2",
+              "sio2-naoh": "SiO2 + 2NaOH → Na2SiO3 + H2O",
+              "sio2-c": "SiO2 + 2C → Si + 2CO",
+              "h2sio3-decomp": "H2SiO3 → SiO2 + H2O",
+              "sih4-decomp": "SiH4 → Si + 2H2",
+              "sih4-o2": "SiH4 + 2O2 → SiO2 + 2H2O",
+              "cl2-kbr": "Cl2 + 2KBr → 2KCl + Br2",
+              "hclo-decomp": "2HClO → 2HCl + O2",
+              "hclo-naoh": "HClO + NaOH → NaClO + H2O",
+              "naclo-hcl": "NaClO + HCl → HClO + NaCl",
+              "naclo-co2": "NaClO + CO2 + H2O → HClO + NaHCO3",
+              "h2-br2": "H2 + Br2 → 2HBr",
+              "h2-i2": "H2 + I2 → 2HI",
+              "hbr-cl2": "2HBr + Cl2 → 2HCl + Br2",
+              "hi-cl2": "2HI + Cl2 → 2HCl + I2",
+              "hbr-agno3": "HBr + AgNO3 → AgBr↓ + HNO3",
+              "hi-agno3": "HI + AgNO3 → AgI↓ + HNO3",
+              "agbr-decomp": "2AgBr → 2Ag + Br2",
+              "cl2h2o-ki": "Cl2/H2O + 2KI → 2KCl + I2 + H2O",
+              "br2h2o-ki": "Br2/H2O + 2KI → 2KBr + I2 + H2O",
+              "i2ki-na2s2o3": "I2/KI + 2Na2S2O3 → Na2S4O6 + 2NaI + KI",
+              "hg-o2": "2Hg + O2 → 2HgO",
+              "hgo-decomp": "2HgO → 2Hg + O2",
+              "hg-s": "Hg + S → HgS",
+              "pb-o2": "2Pb + O2 → 2PbO",
+              "pbno32-ki": "Pb(NO3)2 + 2KI → PbI2↓ + 2KNO3",
+              "ag2o-decomp": "2Ag2O → 4Ag + O2",
+              "ag2o-hno3": "Ag2O + 2HNO3 → 2AgNO3 + H2O",
+              "s-h2": "H2 + S → H2S",
+              "h2s-o2": "2H2S + 3O2 → 2SO2 + 2H2O",
+              "h2s-o2-s": "2H2S + O2 → 2S + 2H2O",
+              "h2s-naoh": "H2S + 2NaOH → Na2S + 2H2O",
+              "so2-h2o": "SO2 + H2O → H2SO3",
+              "so2-naoh": "SO2 + 2NaOH → Na2SO3 + H2O",
+              "so2-o2": "2SO2 + O2 → 2SO3",
+              "so2-br2": "SO2 + Br2 + 2H2O → H2SO4 + 2HBr",
+              "h2so3-o2": "2H2SO3 + O2 → 2H2SO4",
+              "h2so3-naoh": "H2SO3 + 2NaOH → Na2SO3 + 2H2O",
+              "h2so4-c": "C + 2H2SO4 → CO2 + 2SO2 + 2H2O",
+              "h2so4-s": "S + 2H2SO4 → 3SO2 + 2H2O",
+              "h2so4-h2s": "H2S + H2SO4 → S + SO2 + 2H2O",
+              "h2so4-nh3": "2NH3 + H2SO4 → (NH4)2SO4",
+              "na2so4-bacl2": "Na2SO4 + BaCl2 → BaSO4↓ + 2NaCl",
+              "h2so4-baoh2": "Ba(OH)2 + H2SO4 → BaSO4↓ + 2H2O",
+              "nh3-o2": "4NH3 + 5O2 → 4NO + 6H2O",
+              "nh3-hcl": "NH3 + HCl → NH4Cl",
+              "nh3-hno3": "NH3 + HNO3 → NH4NO3",
+              "nh4no3-decomp": "2NH4NO3 → 2N2 + O2 + 4H2O",
+              "nh42so4-naoh": "(NH4)2SO4 + 2NaOH → Na2SO4 + 2NH3 + 2H2O",
+              "nh4hco3-decomp": "NH4HCO3 → NH3 + CO2 + H2O",
+              "no2-o2-h2o": "4NO2 + O2 + 2H2O → 4HNO3",
+              "hno3-decomp": "4HNO3 → 4NO2 + O2 + 2H2O",
+              "hno3-c": "C + 4HNO3 → CO2 + 4NO2 + 2H2O",
+              "hno3-ag": "Ag + 2HNO3 → AgNO3 + NO2 + H2O",
+              "hno3-ag-dil": "3Ag + 4HNO3 → 3AgNO3 + NO + 2H2O",
+              "hno3-naoh": "HNO3 + NaOH → NaNO3 + H2O",
+              "hno3-nh3h2o": "HNO3 + NH3·H2O → NH4NO3 + H2O",
+              "ph3-o2": "4PH3 + 8O2 → 2P2O5 + 6H2O",
+              "c-o2-co": "2C + O2 → 2CO",
+              "co-o2": "2CO + O2 → 2CO2",
+              "co2-c": "CO2 + C → 2CO",
+              "h2co3-naoh": "H2CO3 + 2NaOH → Na2CO3 + 2H2O",
+              "pbo2-decomp": "2PbO2 → 2PbO + O2",
+              "kalso42-nh3h2o": "KAl(SO4)2 + 4NH3·H2O → Al(OH)3↓ + 2(NH4)2SO4 + KOH",
+              "feoh2-hno3": "Fe(OH)2 + 2HNO3 → Fe(NO3)2 + 2H2O",
+              "baoh2-hno3": "Ba(OH)2 + 2HNO3 → Ba(NO3)2 + 2H2O",
+              "aloh3-hno3": "Al(OH)3 + 3HNO3 → Al(NO3)3 + 3H2O",
+              "naclo3-decomp": "2NaClO3 → 2NaCl + 3O2"
+            },
+            "description": "仅加载既有反应库；不接受任意反应物、产物、方程式或条件。"
+          },
+          "temperatureC": {
+            "type": "number",
+            "unit": "degC",
+            "min": -200,
+            "max": 5000,
+            "step": 5,
+            "default": 25,
+            "label": "反应演示温度",
+            "description": "全局覆盖既有反应滑块范围；具体路线是否满足由该路线登记区间判定，不会自动改成所需温度。"
+          },
+          "catalyst": {
+            "type": "boolean",
+            "unit": "dimensionless",
+            "default": false,
+            "label": "是否加入当前路线登记的催化剂"
+          },
+          "reactantStates": {
+            "type": "object",
+            "unit": "dimensionless",
+            "default": {},
+            "maxProperties": 2,
+            "maxDepth": 2,
+            "maxJsonLength": 4000,
+            "additionalProperties": false,
+            "properties": {
+              "C": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "O2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "H2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Mg": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Fe": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Na": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "S": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "P": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Cl2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "N2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CaO": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "H2O": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "SO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CO2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CaCO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "H2O2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "KClO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "KMnO4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NaHCO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NH4Cl": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "H2CO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Zn": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "HCl": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Cu": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "AgNO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CuSO4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Al": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Fe2O3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "KI": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Br2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CuO": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CO": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NaOH": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "H2SO4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CaOH2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Na2CO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "BaCl2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "FeCl3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "FeCl2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "AlCl3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NH3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "MnO2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "HNO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "SO2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "FeS": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "H2S": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "KSCN": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NO": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NO2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "F2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NaCl": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Li": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "B": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "B2O3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Cr": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Cr2O3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Ti": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "TiO2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Sn": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Ni": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Co": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Cd": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CdCl2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Cs": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Sr": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "SrCO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "W": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Mo": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "V": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Se": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "As": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "As2O3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Bi": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Bi2O3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Xe": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Au": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Pt": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Na2O": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Na2O2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CaCl2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Na2SO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Na2S": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "PbNO32": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Na2SiO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NaNO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Na2S2O3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NaBr": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NaI": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "K": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "KOH": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "K2CO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "K2Cr2O7": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Ca": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "SiO2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CaHCO32": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CaHPO4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "MgO": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "MgOH2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "MgSO4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "MgCl2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Al2O3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "AlOH3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NH3H2O": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Al2SO43": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CuCl2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "FeOH2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Fe3O4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "FeOH3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "FeSO4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Fe2SO43": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Cu2OH2CO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Cu2O": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CuOH2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "CuNO32": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "ZnO": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "ZnOH2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "ZnSO4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "ZnCl2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Si": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "H2SiO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "SiH4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "KBr": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "HClO": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NaClO": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "I2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "HBr": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "HI": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "AgBr": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Cl2H2O": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Br2H2O": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "I2KI": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Hg": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "HgO": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Pb": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Ag2O": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "H2SO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Na2SO4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "BaOH2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NH4NO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NH42SO4": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NH4HCO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "Ag": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "PH3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "PbO2": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "KAlSO42": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              },
+              "NaClO3": {
+                "type": "string",
+                "enum": [
+                  "solid",
+                  "liquid",
+                  "gas",
+                  "aq"
+                ]
+              }
+            },
+            "label": "反应物物态映射",
+            "description": "只允许当前路线的反应物 ID；省略项沿用该路线标准物态。切换路线会恢复中立条件。"
+          },
+          "displayMode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "ball",
+              "space"
+            ],
+            "default": "ball",
+            "label": "分子显示模式",
+            "enumLabels": {
+              "ball": "球棍",
+              "space": "空间填充"
+            }
+          },
+          "speed": {
+            "type": "number",
+            "unit": "x",
+            "min": 0.2,
+            "max": 3,
+            "step": 0.1,
+            "default": 1,
+            "label": "动画速度",
+            "description": "只影响演示播放，不影响结构测量。"
+          },
+          "autoRotate": {
+            "type": "boolean",
+            "unit": "dimensionless",
+            "default": false,
+            "label": "自动旋转"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置当前视图或反应进度",
+            "argsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            }
+          },
+          "play": {
+            "actionType": "resume",
+            "label": "播放/继续反应动画",
+            "argsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            }
+          },
+          "pause": {
+            "actionType": "pause",
+            "label": "暂停反应动画",
+            "argsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            }
+          },
+          "nextStep": {
+            "actionType": "step",
+            "label": "前进到下一个教学阶段",
+            "argsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            }
+          },
+          "applyRequiredConditions": {
+            "actionType": "experiment_action",
+            "label": "按当前反应已登记条件配置温度、催化剂和物态",
+            "argsSchema": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            }
+          },
+          "loadStructure": {
+            "actionType": "apply_document",
+            "label": "加载目录内结构文档",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "document"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "document": {
+                  "type": "object",
+                  "unit": "dimensionless",
+                  "requiredKeys": [
+                    "schemaVersion",
+                    "moleculeId"
+                  ],
+                  "additionalProperties": false,
+                  "maxProperties": 5,
+                  "maxDepth": 5,
+                  "maxJsonLength": 20000,
+                  "properties": {
+                    "schemaVersion": {
+                      "type": "integer",
+                      "enum": [
+                        1
+                      ]
+                    },
+                    "moleculeId": {
+                      "type": "string",
+                      "enum": [
+                        "Ag",
+                        "Ag2O",
+                        "AgBr",
+                        "AgCl",
+                        "AgI",
+                        "AgNO3",
+                        "Al",
+                        "Al2O3",
+                        "Al2SO43",
+                        "AlCl3",
+                        "AlNO33",
+                        "AlOH3",
+                        "As",
+                        "As2O3",
+                        "AsCl3",
+                        "Au",
+                        "AuCl3",
+                        "B",
+                        "B2O3",
+                        "BaCO3",
+                        "BaCl2",
+                        "BaNO32",
+                        "BaOH2",
+                        "BaSO4",
+                        "Bi",
+                        "Bi2O3",
+                        "BiCl3",
+                        "Br2",
+                        "Br2H2O",
+                        "C",
+                        "C2H2",
+                        "C2H4",
+                        "C2H4Br2",
+                        "C2H5Br",
+                        "C2H5Cl",
+                        "C2H5ONa",
+                        "C2H6",
+                        "C2H6O",
+                        "C2H6O2",
+                        "C3H6",
+                        "C3H8O3",
+                        "C4H10",
+                        "C6H12O6",
+                        "C6H12O6F",
+                        "C6H5Br",
+                        "C6H5CH3",
+                        "C6H5NO2",
+                        "C6H5OH",
+                        "C6H5ONa",
+                        "C6H6",
+                        "CH2O",
+                        "CH3CHO",
+                        "CH3COCH3",
+                        "CH3COOC2H5",
+                        "CH3COOH",
+                        "CH3COONa",
+                        "CH3Cl",
+                        "CH3OH",
+                        "CH4",
+                        "CO",
+                        "CO2",
+                        "Ca",
+                        "CaC2",
+                        "CaCO3",
+                        "CaCl2",
+                        "CaHCO32",
+                        "CaHPO4",
+                        "CaNO32",
+                        "CaO",
+                        "CaOH2",
+                        "CaSO4",
+                        "CaSiO3",
+                        "Cd",
+                        "CdCl2",
+                        "CdS",
+                        "Cl2",
+                        "Cl2H2O",
+                        "Co",
+                        "Co3O4",
+                        "CoCl2",
+                        "Cr",
+                        "Cr2O3",
+                        "CrCl3",
+                        "Cs",
+                        "CsOH",
+                        "Cu",
+                        "Cu2O",
+                        "Cu2OH2CO3",
+                        "Cu2S",
+                        "CuCl2",
+                        "CuNO32",
+                        "CuO",
+                        "CuOH2",
+                        "CuS",
+                        "CuSO4",
+                        "F2",
+                        "Fe",
+                        "Fe2O3",
+                        "Fe2SO43",
+                        "Fe3O4",
+                        "FeCl2",
+                        "FeCl3",
+                        "FeNO32",
+                        "FeNO33",
+                        "FeO",
+                        "FeOH2",
+                        "FeOH3",
+                        "FeS",
+                        "FeSCN",
+                        "FeSO4",
+                        "H2",
+                        "H2CO3",
+                        "H2NCH2COOH",
+                        "H2O",
+                        "H2O2",
+                        "H2S",
+                        "H2SO3",
+                        "H2SO4",
+                        "H2Se",
+                        "H2SiO3",
+                        "H3BO3",
+                        "H3PO4",
+                        "HBr",
+                        "HCOOH",
+                        "HCOONa",
+                        "HCl",
+                        "HClO",
+                        "HF",
+                        "HI",
+                        "HNO3",
+                        "Hg",
+                        "HgO",
+                        "HgS",
+                        "I2",
+                        "I2KI",
+                        "K",
+                        "K2CO3",
+                        "K2Cr2O7",
+                        "K2MnO4",
+                        "K2SO4",
+                        "KAlSO42",
+                        "KBr",
+                        "KCl",
+                        "KClO3",
+                        "KI",
+                        "KMnO4",
+                        "KNO3",
+                        "KOH",
+                        "KSCN",
+                        "Li",
+                        "Li2O",
+                        "LiOH",
+                        "Mg",
+                        "MgCl2",
+                        "MgNO32",
+                        "MgO",
+                        "MgOH2",
+                        "MgSO4",
+                        "MnCl2",
+                        "MnO2",
+                        "MnSO4",
+                        "Mo",
+                        "MoO3",
+                        "N2",
+                        "NH3",
+                        "NH3H2O",
+                        "NH42SO4",
+                        "NH4Cl",
+                        "NH4HCO3",
+                        "NH4NO3",
+                        "NO",
+                        "NO2",
+                        "Na",
+                        "Na2CO3",
+                        "Na2O",
+                        "Na2O2",
+                        "Na2S",
+                        "Na2S2O3",
+                        "Na2S4O6",
+                        "Na2SO3",
+                        "Na2SO4",
+                        "Na2SiO3",
+                        "NaAlO2",
+                        "NaBr",
+                        "NaCl",
+                        "NaClO",
+                        "NaClO3",
+                        "NaF",
+                        "NaHCO3",
+                        "NaHSO4",
+                        "NaI",
+                        "NaNO3",
+                        "NaOH",
+                        "Ni",
+                        "NiCl2",
+                        "NiO",
+                        "O2",
+                        "P",
+                        "P2O5",
+                        "PH3",
+                        "Pb",
+                        "PbI2",
+                        "PbNO32",
+                        "PbO",
+                        "PbO2",
+                        "PbS",
+                        "Pt",
+                        "PtO2",
+                        "S",
+                        "SO2",
+                        "SO3",
+                        "Se",
+                        "SeO2",
+                        "Si",
+                        "SiH4",
+                        "SiO2",
+                        "Sn",
+                        "SnCl2",
+                        "SnO2",
+                        "Sr",
+                        "SrCO3",
+                        "SrO",
+                        "SrOH2",
+                        "Ti",
+                        "TiO2",
+                        "V",
+                        "V2O5",
+                        "W",
+                        "WO3",
+                        "Xe",
+                        "XeF2",
+                        "XeF4",
+                        "XeF6",
+                        "Zn",
+                        "ZnCl2",
+                        "ZnNO32",
+                        "ZnO",
+                        "ZnOH2",
+                        "ZnSO4"
+                      ]
+                    },
+                    "atomIndices": {
+                      "type": "array",
+                      "maxItems": 250,
+                      "description": "可选的 0-based 原子下标；用于结构检查与测量，不删除原子、不改几何。",
+                      "items": {
+                        "type": "integer",
+                        "min": 0,
+                        "max": 249
+                      }
+                    },
+                    "bondIndices": {
+                      "type": "array",
+                      "maxItems": 300,
+                      "description": "可选的 0-based 键下标；用于结构检查与测量，不新增或修改键。",
+                      "items": {
+                        "type": "integer",
+                        "min": 0,
+                        "max": 299
+                      }
+                    },
+                    "display": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "maxProperties": 1,
+                      "properties": {
+                        "mode": {
+                          "type": "string",
+                          "enum": [
+                            "ball",
+                            "space"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selectReaction": {
+            "actionType": "select",
+            "label": "加载已收录反应路线",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "reactionId"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "reactionId": {
+                  "type": "string",
+                  "enum": [
+                    "c-o2-co2",
+                    "h2-o2-h2o",
+                    "mg-o2-mgo",
+                    "fe-o2-fe3o4",
+                    "na-o2-na2o2",
+                    "s-o2-so2",
+                    "p-o2-p2o5",
+                    "h2-cl2-hcl",
+                    "n2-h2-nh3",
+                    "na-cl2-nacl",
+                    "cao-h2o-caoh2",
+                    "so3-h2o-h2so4",
+                    "co2-h2o-h2co3",
+                    "h2o-elec",
+                    "caco3-decomp",
+                    "h2o2-decomp",
+                    "kclo3-decomp",
+                    "kmno4-decomp",
+                    "nahco3-decomp",
+                    "nh4cl-decomp",
+                    "h2co3-decomp",
+                    "zn-hcl",
+                    "fe-hcl",
+                    "mg-hcl",
+                    "cu-agno3",
+                    "fe-cuso4",
+                    "zn-cuso4",
+                    "al-fe2o3",
+                    "cl2-ki",
+                    "br2-ki",
+                    "c-h2o-co",
+                    "c-cuo",
+                    "h2-cuo",
+                    "co-fe2o3",
+                    "na-h2o",
+                    "hcl-naoh",
+                    "h2so4-naoh",
+                    "hcl-caoh2",
+                    "caco3-hcl",
+                    "na2co3-hcl",
+                    "nahco3-hcl",
+                    "bacl2-h2so4",
+                    "agno3-hcl",
+                    "agno3-ki",
+                    "cuso4-naoh",
+                    "fecl3-naoh",
+                    "fecl2-naoh",
+                    "alcl3-naoh",
+                    "na2co3-caoh2",
+                    "nh4cl-naoh",
+                    "nh4cl-caoh2",
+                    "nh3-h2o",
+                    "mno2-hcl",
+                    "kmno4-hcl",
+                    "cu-hno3-dil",
+                    "cu-hno3-conc",
+                    "cu-h2so4-conc",
+                    "fe-hno3",
+                    "al-naoh",
+                    "al-hcl",
+                    "cl2-naoh",
+                    "cl2-h2o",
+                    "so2-cl2",
+                    "so2-kmno4",
+                    "h2o2-kmno4",
+                    "fes-h2so4",
+                    "h2s-so2",
+                    "fecl3-fe",
+                    "fecl3-cu",
+                    "fecl3-ki",
+                    "fecl3-kscn",
+                    "n2-o2-no",
+                    "no-o2-no2",
+                    "no2-h2o",
+                    "f2-h2-hf",
+                    "f2-h2o",
+                    "f2-nacl",
+                    "li-o2-li2o",
+                    "li-h2o",
+                    "b-o2-b2o3",
+                    "b2o3-h2o-h3bo3",
+                    "cr-o2-cr2o3",
+                    "cr2o3-al",
+                    "cr2o3-hcl",
+                    "ti-o2-tio2",
+                    "tio2-mg",
+                    "sn-o2-sno2",
+                    "sn-hcl",
+                    "ni-o2-nio",
+                    "ni-hcl",
+                    "co-hcl",
+                    "co-o2-co3o4",
+                    "cd-hcl",
+                    "cdcl2-h2s",
+                    "cs-h2o",
+                    "sr-h2o",
+                    "srco3-decomp",
+                    "w-o2-wo3",
+                    "mo-o2-moo3",
+                    "v-o2-v2o5",
+                    "se-o2-seo2",
+                    "se-h2-h2se",
+                    "as-o2-as2o3",
+                    "as2o3-hcl",
+                    "bi-o2-bi2o3",
+                    "bi2o3-hcl",
+                    "xe-f2-xef2",
+                    "xe-f2-xef4",
+                    "xe-f2-xef6",
+                    "au-cl2-aucl3",
+                    "pt-o2-pto2",
+                    "na-o2-na2o",
+                    "na2o-h2o",
+                    "na2o-co2",
+                    "na2o2-h2o",
+                    "na2o2-co2",
+                    "na2co3-co2-h2o",
+                    "nahco3-naoh",
+                    "na2co3-cacl2",
+                    "na2co3-bacl2",
+                    "na2co3-h2so4",
+                    "nahco3-h2so4",
+                    "naoh-co2",
+                    "naoh-co2-excess",
+                    "na2so3-hcl",
+                    "na2so3-o2",
+                    "na2s-hcl",
+                    "na2s-cuso4",
+                    "na2s-pbno32",
+                    "na2sio3-hcl",
+                    "na2sio3-co2",
+                    "nacl-h2so4-conc",
+                    "nano3-h2so4-conc",
+                    "na2s2o3-hcl",
+                    "nabr-cl2",
+                    "nai-cl2",
+                    "nai-br2",
+                    "nabr-agno3",
+                    "nai-agno3",
+                    "nacl-agno3",
+                    "k-h2o",
+                    "k-cl2",
+                    "koh-hcl",
+                    "koh-co2",
+                    "koh-h2so4",
+                    "k2co3-hcl",
+                    "k2cr2o7-hcl",
+                    "ca-o2",
+                    "ca-h2o",
+                    "ca-cl2",
+                    "cao-co2",
+                    "cao-sio2",
+                    "caco3-co2-h2o",
+                    "cahco32-decomp",
+                    "caoh2-co2",
+                    "caoh2-h2so4",
+                    "caoh2-hno3",
+                    "caco3-h2so4",
+                    "cahpo4-h2so4",
+                    "cacl2-agno3",
+                    "mg-co2",
+                    "mg-h2o",
+                    "mgo-hcl",
+                    "mgoh2-hcl",
+                    "mgso4-naoh",
+                    "mgso4-bacl2",
+                    "mgcl2-agno3",
+                    "mg-h2so4",
+                    "al-o2",
+                    "al-cl2",
+                    "al2o3-hcl",
+                    "al2o3-naoh",
+                    "aloh3-naoh",
+                    "aloh3-hcl",
+                    "alcl3-nh3h2o",
+                    "al2so43-bacl2",
+                    "al2so43-naoh",
+                    "al2so43-nh3h2o",
+                    "al-h2so4",
+                    "fe-o2-fe2o3",
+                    "fe-h2o",
+                    "fe-cl2",
+                    "fe-s",
+                    "fe-cucl2",
+                    "feoh2-o2",
+                    "fe2o3-hcl",
+                    "fe2o3-h2so4",
+                    "fe3o4-hcl",
+                    "fecl2-cl2",
+                    "feoh3-decomp",
+                    "feoh2-decomp",
+                    "fes-hcl",
+                    "fes-o2",
+                    "feso4-naoh",
+                    "fe2so43-naoh",
+                    "fe-hno3-conc",
+                    "fe-h2so4",
+                    "feso4-bacl2",
+                    "cu-o2",
+                    "cu-s",
+                    "cu-cl2",
+                    "cu2oh2co3-decomp",
+                    "cuo-h2so4",
+                    "cuo-hcl",
+                    "cuo-co",
+                    "cu2o-h2",
+                    "cu2o-o2",
+                    "cuoh2-decomp",
+                    "cuoh2-hcl",
+                    "cuso4-bacl2",
+                    "cuso4-h2s",
+                    "cuno32-decomp",
+                    "zn-o2",
+                    "zn-h2o",
+                    "zno-hcl",
+                    "znoh2-hcl",
+                    "znoh2-decomp",
+                    "znso4-bacl2",
+                    "zncl2-agno3",
+                    "zn-h2so4",
+                    "si-o2",
+                    "si-naoh",
+                    "sio2-naoh",
+                    "sio2-c",
+                    "h2sio3-decomp",
+                    "sih4-decomp",
+                    "sih4-o2",
+                    "cl2-kbr",
+                    "hclo-decomp",
+                    "hclo-naoh",
+                    "naclo-hcl",
+                    "naclo-co2",
+                    "h2-br2",
+                    "h2-i2",
+                    "hbr-cl2",
+                    "hi-cl2",
+                    "hbr-agno3",
+                    "hi-agno3",
+                    "agbr-decomp",
+                    "cl2h2o-ki",
+                    "br2h2o-ki",
+                    "i2ki-na2s2o3",
+                    "hg-o2",
+                    "hgo-decomp",
+                    "hg-s",
+                    "pb-o2",
+                    "pbno32-ki",
+                    "ag2o-decomp",
+                    "ag2o-hno3",
+                    "s-h2",
+                    "h2s-o2",
+                    "h2s-o2-s",
+                    "h2s-naoh",
+                    "so2-h2o",
+                    "so2-naoh",
+                    "so2-o2",
+                    "so2-br2",
+                    "h2so3-o2",
+                    "h2so3-naoh",
+                    "h2so4-c",
+                    "h2so4-s",
+                    "h2so4-h2s",
+                    "h2so4-nh3",
+                    "na2so4-bacl2",
+                    "h2so4-baoh2",
+                    "nh3-o2",
+                    "nh3-hcl",
+                    "nh3-hno3",
+                    "nh4no3-decomp",
+                    "nh42so4-naoh",
+                    "nh4hco3-decomp",
+                    "no2-o2-h2o",
+                    "hno3-decomp",
+                    "hno3-c",
+                    "hno3-ag",
+                    "hno3-ag-dil",
+                    "hno3-naoh",
+                    "hno3-nh3h2o",
+                    "ph3-o2",
+                    "c-o2-co",
+                    "co-o2",
+                    "co2-c",
+                    "h2co3-naoh",
+                    "pbo2-decomp",
+                    "kalso42-nh3h2o",
+                    "feoh2-hno3",
+                    "baoh2-hno3",
+                    "aloh3-hno3",
+                    "naclo3-decomp"
+                  ]
+                }
+              }
+            }
+          },
+          "selectAtom": {
+            "actionType": "select",
+            "label": "选择元素、原子显示模式与亚层",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "element"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "element": {
+                  "type": "string",
+                  "enum": [
+                    "H",
+                    "He",
+                    "Li",
+                    "Be",
+                    "B",
+                    "C",
+                    "N",
+                    "O",
+                    "F",
+                    "Ne",
+                    "Na",
+                    "Mg",
+                    "Al",
+                    "Si",
+                    "P",
+                    "S",
+                    "Cl",
+                    "Ar",
+                    "K",
+                    "Ca",
+                    "Sc",
+                    "Ti",
+                    "V",
+                    "Cr",
+                    "Mn",
+                    "Fe",
+                    "Co",
+                    "Ni",
+                    "Cu",
+                    "Zn",
+                    "Ga",
+                    "Ge",
+                    "As",
+                    "Se",
+                    "Br",
+                    "Kr",
+                    "Rb",
+                    "Sr",
+                    "Y",
+                    "Zr",
+                    "Nb",
+                    "Mo",
+                    "Tc",
+                    "Ru",
+                    "Rh",
+                    "Pd",
+                    "Ag",
+                    "Cd",
+                    "In",
+                    "Sn",
+                    "Sb",
+                    "Te",
+                    "I",
+                    "Xe",
+                    "Cs",
+                    "Ba",
+                    "La",
+                    "Ce",
+                    "Pr",
+                    "Nd",
+                    "Pm",
+                    "Sm",
+                    "Eu",
+                    "Gd",
+                    "Tb",
+                    "Dy",
+                    "Ho",
+                    "Er",
+                    "Tm",
+                    "Yb",
+                    "Lu",
+                    "Hf",
+                    "Ta",
+                    "W",
+                    "Re",
+                    "Os",
+                    "Ir",
+                    "Pt",
+                    "Au",
+                    "Hg",
+                    "Tl",
+                    "Pb",
+                    "Bi",
+                    "Po",
+                    "At",
+                    "Rn",
+                    "Fr",
+                    "Ra",
+                    "Ac",
+                    "Th",
+                    "Pa",
+                    "U",
+                    "Np",
+                    "Pu",
+                    "Am",
+                    "Cm",
+                    "Bk",
+                    "Cf",
+                    "Es",
+                    "Fm",
+                    "Md",
+                    "No",
+                    "Lr",
+                    "Rf",
+                    "Db",
+                    "Sg",
+                    "Bh",
+                    "Hs",
+                    "Mt",
+                    "Ds",
+                    "Rg",
+                    "Cn",
+                    "Nh",
+                    "Fl",
+                    "Mc",
+                    "Lv",
+                    "Ts",
+                    "Og"
+                  ]
+                },
+                "mode": {
+                  "type": "string",
+                  "enum": [
+                    "cloud",
+                    "shell",
+                    "ball"
+                  ]
+                },
+                "orbital": {
+                  "type": "string",
+                  "enum": [
+                    "auto",
+                    "1s",
+                    "2p",
+                    "2s",
+                    "3d",
+                    "3p",
+                    "3s",
+                    "4d",
+                    "4f",
+                    "4p",
+                    "4s",
+                    "5d",
+                    "5f",
+                    "5p",
+                    "5s",
+                    "6d",
+                    "6p",
+                    "6s",
+                    "7p",
+                    "7s"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "measurements": {
+          "atomCount": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "number",
+            "description": "当前结构检查选择中的原子数。"
+          },
+          "bondCount": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "number",
+            "description": "当前结构检查选择中的键数。"
+          },
+          "meanBondLengthPm": {
+            "unit": "pm",
+            "nullable": true,
+            "valueType": "number",
+            "description": "所选键的模型键长平均值，四舍五入到 0.1 pm。",
+            "nullReasonCodes": [
+              "NO_BONDS_IN_SELECTION"
+            ]
+          },
+          "minBondLengthPm": {
+            "unit": "pm",
+            "nullable": true,
+            "valueType": "number",
+            "description": "所选键的最短模型键长。",
+            "nullReasonCodes": [
+              "NO_BONDS_IN_SELECTION"
+            ]
+          },
+          "maxBondLengthPm": {
+            "unit": "pm",
+            "nullable": true,
+            "valueType": "number",
+            "description": "所选键的最长模型键长。",
+            "nullReasonCodes": [
+              "NO_BONDS_IN_SELECTION"
+            ]
+          },
+          "maxRadiusAngstrom": {
+            "unit": "angstrom",
+            "nullable": false,
+            "valueType": "number",
+            "description": "所选原子相对其几何质心的最大距离。"
+          },
+          "reactionProgress": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "description": "当前反应动画进度 0..1；不是反应转化率。"
+          },
+          "reactionTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "description": "当前反应演示温度；只影响热运动与条件判定。"
+          },
+          "reactionConditionSatisfied": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "description": "当前温度、催化剂和反应物物态是否满足登记条件；1=满足，0=不满足。"
+          },
+          "selectedOrbitalElectrons": {
+            "unit": "electron",
+            "nullable": true,
+            "valueType": "number",
+            "description": "显式选择且属于当前元素的亚层电子数；auto/非电子云模式下为空。",
+            "nullReasonCodes": [
+              "ORBITAL_NOT_EXPLICITLY_SELECTED"
+            ]
+          }
+        },
+        "run": {
+          "kind": "current_model_snapshot",
+          "model": "catalog_structure_and_reaction_snapshot",
+          "immediate": true
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端目录几何与反应动画快照",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "结构测量来自目录坐标；反应进度和温度是演示状态，不是真实反应动力学或转化率。"
+        },
+        "modelBoundary": {
+          "summary": "仅支持 239 个既有结构 ID、118 种元素的既有电子排布、19 个既有亚层和当前无机反应面板实际加载的 289 条已配平反应。",
+          "assumptions": [
+            "结构坐标来自页面既有文献键长/VSEPR 或教学近似几何，单位为 Å；测量按这些既有坐标计算。",
+            "原子/键下标均为 0-based，选择下标只规定检查与测量范围，不修改结构。",
+            "离子化合物、盐、混合物和聚合物条目按页面既有结构单元或重复单元解释，不把它们都当作独立共价分子。"
+          ],
+          "notSupported": [
+            "任意化学式、SMILES、坐标、元素替换、原子/键新增、键级修改或自定义分子构建",
+            "目录外分子、自由探索中的临时推测结构、任意晶体结构或真实构象搜索",
+            "任意 DOM/JavaScript/URL/selector 指令与自定义动画时长",
+            "由 Agent 指定任意温度区间、目录外催化剂/物态字段或新路线；只能选择既有路线并在既有全局温度范围内调整条件。",
+            "把反应动画进度、宏观现象或温度当作真实动力学、产率、转化率或实验测量。"
+          ]
+        },
+        "catalog": {
+          "structureIds": [
+            "Ag",
+            "Ag2O",
+            "AgBr",
+            "AgCl",
+            "AgI",
+            "AgNO3",
+            "Al",
+            "Al2O3",
+            "Al2SO43",
+            "AlCl3",
+            "AlNO33",
+            "AlOH3",
+            "As",
+            "As2O3",
+            "AsCl3",
+            "Au",
+            "AuCl3",
+            "B",
+            "B2O3",
+            "BaCO3",
+            "BaCl2",
+            "BaNO32",
+            "BaOH2",
+            "BaSO4",
+            "Bi",
+            "Bi2O3",
+            "BiCl3",
+            "Br2",
+            "Br2H2O",
+            "C",
+            "C2H2",
+            "C2H4",
+            "C2H4Br2",
+            "C2H5Br",
+            "C2H5Cl",
+            "C2H5ONa",
+            "C2H6",
+            "C2H6O",
+            "C2H6O2",
+            "C3H6",
+            "C3H8O3",
+            "C4H10",
+            "C6H12O6",
+            "C6H12O6F",
+            "C6H5Br",
+            "C6H5CH3",
+            "C6H5NO2",
+            "C6H5OH",
+            "C6H5ONa",
+            "C6H6",
+            "CH2O",
+            "CH3CHO",
+            "CH3COCH3",
+            "CH3COOC2H5",
+            "CH3COOH",
+            "CH3COONa",
+            "CH3Cl",
+            "CH3OH",
+            "CH4",
+            "CO",
+            "CO2",
+            "Ca",
+            "CaC2",
+            "CaCO3",
+            "CaCl2",
+            "CaHCO32",
+            "CaHPO4",
+            "CaNO32",
+            "CaO",
+            "CaOH2",
+            "CaSO4",
+            "CaSiO3",
+            "Cd",
+            "CdCl2",
+            "CdS",
+            "Cl2",
+            "Cl2H2O",
+            "Co",
+            "Co3O4",
+            "CoCl2",
+            "Cr",
+            "Cr2O3",
+            "CrCl3",
+            "Cs",
+            "CsOH",
+            "Cu",
+            "Cu2O",
+            "Cu2OH2CO3",
+            "Cu2S",
+            "CuCl2",
+            "CuNO32",
+            "CuO",
+            "CuOH2",
+            "CuS",
+            "CuSO4",
+            "F2",
+            "Fe",
+            "Fe2O3",
+            "Fe2SO43",
+            "Fe3O4",
+            "FeCl2",
+            "FeCl3",
+            "FeNO32",
+            "FeNO33",
+            "FeO",
+            "FeOH2",
+            "FeOH3",
+            "FeS",
+            "FeSCN",
+            "FeSO4",
+            "H2",
+            "H2CO3",
+            "H2NCH2COOH",
+            "H2O",
+            "H2O2",
+            "H2S",
+            "H2SO3",
+            "H2SO4",
+            "H2Se",
+            "H2SiO3",
+            "H3BO3",
+            "H3PO4",
+            "HBr",
+            "HCOOH",
+            "HCOONa",
+            "HCl",
+            "HClO",
+            "HF",
+            "HI",
+            "HNO3",
+            "Hg",
+            "HgO",
+            "HgS",
+            "I2",
+            "I2KI",
+            "K",
+            "K2CO3",
+            "K2Cr2O7",
+            "K2MnO4",
+            "K2SO4",
+            "KAlSO42",
+            "KBr",
+            "KCl",
+            "KClO3",
+            "KI",
+            "KMnO4",
+            "KNO3",
+            "KOH",
+            "KSCN",
+            "Li",
+            "Li2O",
+            "LiOH",
+            "Mg",
+            "MgCl2",
+            "MgNO32",
+            "MgO",
+            "MgOH2",
+            "MgSO4",
+            "MnCl2",
+            "MnO2",
+            "MnSO4",
+            "Mo",
+            "MoO3",
+            "N2",
+            "NH3",
+            "NH3H2O",
+            "NH42SO4",
+            "NH4Cl",
+            "NH4HCO3",
+            "NH4NO3",
+            "NO",
+            "NO2",
+            "Na",
+            "Na2CO3",
+            "Na2O",
+            "Na2O2",
+            "Na2S",
+            "Na2S2O3",
+            "Na2S4O6",
+            "Na2SO3",
+            "Na2SO4",
+            "Na2SiO3",
+            "NaAlO2",
+            "NaBr",
+            "NaCl",
+            "NaClO",
+            "NaClO3",
+            "NaF",
+            "NaHCO3",
+            "NaHSO4",
+            "NaI",
+            "NaNO3",
+            "NaOH",
+            "Ni",
+            "NiCl2",
+            "NiO",
+            "O2",
+            "P",
+            "P2O5",
+            "PH3",
+            "Pb",
+            "PbI2",
+            "PbNO32",
+            "PbO",
+            "PbO2",
+            "PbS",
+            "Pt",
+            "PtO2",
+            "S",
+            "SO2",
+            "SO3",
+            "Se",
+            "SeO2",
+            "Si",
+            "SiH4",
+            "SiO2",
+            "Sn",
+            "SnCl2",
+            "SnO2",
+            "Sr",
+            "SrCO3",
+            "SrO",
+            "SrOH2",
+            "Ti",
+            "TiO2",
+            "V",
+            "V2O5",
+            "W",
+            "WO3",
+            "Xe",
+            "XeF2",
+            "XeF4",
+            "XeF6",
+            "Zn",
+            "ZnCl2",
+            "ZnNO32",
+            "ZnO",
+            "ZnOH2",
+            "ZnSO4"
+          ],
+          "reactionIds": [
+            "c-o2-co2",
+            "h2-o2-h2o",
+            "mg-o2-mgo",
+            "fe-o2-fe3o4",
+            "na-o2-na2o2",
+            "s-o2-so2",
+            "p-o2-p2o5",
+            "h2-cl2-hcl",
+            "n2-h2-nh3",
+            "na-cl2-nacl",
+            "cao-h2o-caoh2",
+            "so3-h2o-h2so4",
+            "co2-h2o-h2co3",
+            "h2o-elec",
+            "caco3-decomp",
+            "h2o2-decomp",
+            "kclo3-decomp",
+            "kmno4-decomp",
+            "nahco3-decomp",
+            "nh4cl-decomp",
+            "h2co3-decomp",
+            "zn-hcl",
+            "fe-hcl",
+            "mg-hcl",
+            "cu-agno3",
+            "fe-cuso4",
+            "zn-cuso4",
+            "al-fe2o3",
+            "cl2-ki",
+            "br2-ki",
+            "c-h2o-co",
+            "c-cuo",
+            "h2-cuo",
+            "co-fe2o3",
+            "na-h2o",
+            "hcl-naoh",
+            "h2so4-naoh",
+            "hcl-caoh2",
+            "caco3-hcl",
+            "na2co3-hcl",
+            "nahco3-hcl",
+            "bacl2-h2so4",
+            "agno3-hcl",
+            "agno3-ki",
+            "cuso4-naoh",
+            "fecl3-naoh",
+            "fecl2-naoh",
+            "alcl3-naoh",
+            "na2co3-caoh2",
+            "nh4cl-naoh",
+            "nh4cl-caoh2",
+            "nh3-h2o",
+            "mno2-hcl",
+            "kmno4-hcl",
+            "cu-hno3-dil",
+            "cu-hno3-conc",
+            "cu-h2so4-conc",
+            "fe-hno3",
+            "al-naoh",
+            "al-hcl",
+            "cl2-naoh",
+            "cl2-h2o",
+            "so2-cl2",
+            "so2-kmno4",
+            "h2o2-kmno4",
+            "fes-h2so4",
+            "h2s-so2",
+            "fecl3-fe",
+            "fecl3-cu",
+            "fecl3-ki",
+            "fecl3-kscn",
+            "n2-o2-no",
+            "no-o2-no2",
+            "no2-h2o",
+            "f2-h2-hf",
+            "f2-h2o",
+            "f2-nacl",
+            "li-o2-li2o",
+            "li-h2o",
+            "b-o2-b2o3",
+            "b2o3-h2o-h3bo3",
+            "cr-o2-cr2o3",
+            "cr2o3-al",
+            "cr2o3-hcl",
+            "ti-o2-tio2",
+            "tio2-mg",
+            "sn-o2-sno2",
+            "sn-hcl",
+            "ni-o2-nio",
+            "ni-hcl",
+            "co-hcl",
+            "co-o2-co3o4",
+            "cd-hcl",
+            "cdcl2-h2s",
+            "cs-h2o",
+            "sr-h2o",
+            "srco3-decomp",
+            "w-o2-wo3",
+            "mo-o2-moo3",
+            "v-o2-v2o5",
+            "se-o2-seo2",
+            "se-h2-h2se",
+            "as-o2-as2o3",
+            "as2o3-hcl",
+            "bi-o2-bi2o3",
+            "bi2o3-hcl",
+            "xe-f2-xef2",
+            "xe-f2-xef4",
+            "xe-f2-xef6",
+            "au-cl2-aucl3",
+            "pt-o2-pto2",
+            "na-o2-na2o",
+            "na2o-h2o",
+            "na2o-co2",
+            "na2o2-h2o",
+            "na2o2-co2",
+            "na2co3-co2-h2o",
+            "nahco3-naoh",
+            "na2co3-cacl2",
+            "na2co3-bacl2",
+            "na2co3-h2so4",
+            "nahco3-h2so4",
+            "naoh-co2",
+            "naoh-co2-excess",
+            "na2so3-hcl",
+            "na2so3-o2",
+            "na2s-hcl",
+            "na2s-cuso4",
+            "na2s-pbno32",
+            "na2sio3-hcl",
+            "na2sio3-co2",
+            "nacl-h2so4-conc",
+            "nano3-h2so4-conc",
+            "na2s2o3-hcl",
+            "nabr-cl2",
+            "nai-cl2",
+            "nai-br2",
+            "nabr-agno3",
+            "nai-agno3",
+            "nacl-agno3",
+            "k-h2o",
+            "k-cl2",
+            "koh-hcl",
+            "koh-co2",
+            "koh-h2so4",
+            "k2co3-hcl",
+            "k2cr2o7-hcl",
+            "ca-o2",
+            "ca-h2o",
+            "ca-cl2",
+            "cao-co2",
+            "cao-sio2",
+            "caco3-co2-h2o",
+            "cahco32-decomp",
+            "caoh2-co2",
+            "caoh2-h2so4",
+            "caoh2-hno3",
+            "caco3-h2so4",
+            "cahpo4-h2so4",
+            "cacl2-agno3",
+            "mg-co2",
+            "mg-h2o",
+            "mgo-hcl",
+            "mgoh2-hcl",
+            "mgso4-naoh",
+            "mgso4-bacl2",
+            "mgcl2-agno3",
+            "mg-h2so4",
+            "al-o2",
+            "al-cl2",
+            "al2o3-hcl",
+            "al2o3-naoh",
+            "aloh3-naoh",
+            "aloh3-hcl",
+            "alcl3-nh3h2o",
+            "al2so43-bacl2",
+            "al2so43-naoh",
+            "al2so43-nh3h2o",
+            "al-h2so4",
+            "fe-o2-fe2o3",
+            "fe-h2o",
+            "fe-cl2",
+            "fe-s",
+            "fe-cucl2",
+            "feoh2-o2",
+            "fe2o3-hcl",
+            "fe2o3-h2so4",
+            "fe3o4-hcl",
+            "fecl2-cl2",
+            "feoh3-decomp",
+            "feoh2-decomp",
+            "fes-hcl",
+            "fes-o2",
+            "feso4-naoh",
+            "fe2so43-naoh",
+            "fe-hno3-conc",
+            "fe-h2so4",
+            "feso4-bacl2",
+            "cu-o2",
+            "cu-s",
+            "cu-cl2",
+            "cu2oh2co3-decomp",
+            "cuo-h2so4",
+            "cuo-hcl",
+            "cuo-co",
+            "cu2o-h2",
+            "cu2o-o2",
+            "cuoh2-decomp",
+            "cuoh2-hcl",
+            "cuso4-bacl2",
+            "cuso4-h2s",
+            "cuno32-decomp",
+            "zn-o2",
+            "zn-h2o",
+            "zno-hcl",
+            "znoh2-hcl",
+            "znoh2-decomp",
+            "znso4-bacl2",
+            "zncl2-agno3",
+            "zn-h2so4",
+            "si-o2",
+            "si-naoh",
+            "sio2-naoh",
+            "sio2-c",
+            "h2sio3-decomp",
+            "sih4-decomp",
+            "sih4-o2",
+            "cl2-kbr",
+            "hclo-decomp",
+            "hclo-naoh",
+            "naclo-hcl",
+            "naclo-co2",
+            "h2-br2",
+            "h2-i2",
+            "hbr-cl2",
+            "hi-cl2",
+            "hbr-agno3",
+            "hi-agno3",
+            "agbr-decomp",
+            "cl2h2o-ki",
+            "br2h2o-ki",
+            "i2ki-na2s2o3",
+            "hg-o2",
+            "hgo-decomp",
+            "hg-s",
+            "pb-o2",
+            "pbno32-ki",
+            "ag2o-decomp",
+            "ag2o-hno3",
+            "s-h2",
+            "h2s-o2",
+            "h2s-o2-s",
+            "h2s-naoh",
+            "so2-h2o",
+            "so2-naoh",
+            "so2-o2",
+            "so2-br2",
+            "h2so3-o2",
+            "h2so3-naoh",
+            "h2so4-c",
+            "h2so4-s",
+            "h2so4-h2s",
+            "h2so4-nh3",
+            "na2so4-bacl2",
+            "h2so4-baoh2",
+            "nh3-o2",
+            "nh3-hcl",
+            "nh3-hno3",
+            "nh4no3-decomp",
+            "nh42so4-naoh",
+            "nh4hco3-decomp",
+            "no2-o2-h2o",
+            "hno3-decomp",
+            "hno3-c",
+            "hno3-ag",
+            "hno3-ag-dil",
+            "hno3-naoh",
+            "hno3-nh3h2o",
+            "ph3-o2",
+            "c-o2-co",
+            "co-o2",
+            "co2-c",
+            "h2co3-naoh",
+            "pbo2-decomp",
+            "kalso42-nh3h2o",
+            "feoh2-hno3",
+            "baoh2-hno3",
+            "aloh3-hno3",
+            "naclo3-decomp"
+          ],
+          "atomElements": [
+            "H",
+            "He",
+            "Li",
+            "Be",
+            "B",
+            "C",
+            "N",
+            "O",
+            "F",
+            "Ne",
+            "Na",
+            "Mg",
+            "Al",
+            "Si",
+            "P",
+            "S",
+            "Cl",
+            "Ar",
+            "K",
+            "Ca",
+            "Sc",
+            "Ti",
+            "V",
+            "Cr",
+            "Mn",
+            "Fe",
+            "Co",
+            "Ni",
+            "Cu",
+            "Zn",
+            "Ga",
+            "Ge",
+            "As",
+            "Se",
+            "Br",
+            "Kr",
+            "Rb",
+            "Sr",
+            "Y",
+            "Zr",
+            "Nb",
+            "Mo",
+            "Tc",
+            "Ru",
+            "Rh",
+            "Pd",
+            "Ag",
+            "Cd",
+            "In",
+            "Sn",
+            "Sb",
+            "Te",
+            "I",
+            "Xe",
+            "Cs",
+            "Ba",
+            "La",
+            "Ce",
+            "Pr",
+            "Nd",
+            "Pm",
+            "Sm",
+            "Eu",
+            "Gd",
+            "Tb",
+            "Dy",
+            "Ho",
+            "Er",
+            "Tm",
+            "Yb",
+            "Lu",
+            "Hf",
+            "Ta",
+            "W",
+            "Re",
+            "Os",
+            "Ir",
+            "Pt",
+            "Au",
+            "Hg",
+            "Tl",
+            "Pb",
+            "Bi",
+            "Po",
+            "At",
+            "Rn",
+            "Fr",
+            "Ra",
+            "Ac",
+            "Th",
+            "Pa",
+            "U",
+            "Np",
+            "Pu",
+            "Am",
+            "Cm",
+            "Bk",
+            "Cf",
+            "Es",
+            "Fm",
+            "Md",
+            "No",
+            "Lr",
+            "Rf",
+            "Db",
+            "Sg",
+            "Bh",
+            "Hs",
+            "Mt",
+            "Ds",
+            "Rg",
+            "Cn",
+            "Nh",
+            "Fl",
+            "Mc",
+            "Lv",
+            "Ts",
+            "Og"
+          ],
+          "orbitals": [
+            "auto",
+            "1s",
+            "2p",
+            "2s",
+            "3d",
+            "3p",
+            "3s",
+            "4d",
+            "4f",
+            "4p",
+            "4s",
+            "5d",
+            "5f",
+            "5p",
+            "5s",
+            "6d",
+            "6p",
+            "6s",
+            "7p",
+            "7s"
+          ],
+          "displayModes": [
+            "ball",
+            "space"
+          ],
+          "atomDisplayModes": [
+            "cloud",
+            "shell",
+            "ball"
+          ],
+          "structureDocument": "schemaVersion=1 + moleculeId；可选 atomIndices/bondIndices/display.mode。"
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.silver-mirror",
@@ -48904,7 +64999,644 @@ window.__EXPERIMENTS__ = [
     "order": 35,
     "directory": "experiments/chemistry/macro/silver-mirror",
     "entry": "experiments/chemistry/macro/silver-mirror/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.silver-mirror",
+      "title": "乙醛的银镜反应（独立页）",
+      "basicParameterFields": [
+        "silverNitratePercent",
+        "silverNitrateVolumeML",
+        "ammoniaPercent",
+        "acetaldehydeDrops",
+        "heatingFactor"
+      ],
+      "preferredMeasurements": [
+        "elapsedSeconds",
+        "cleanLevel",
+        "tubeVolumeML",
+        "silverAmountMol",
+        "ammoniaAmountMol",
+        "acetaldehydeAmountMol",
+        "silverComplexMol",
+        "silverOxidePrecipitateMol"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "silverNitratePercent": {
+          "type": "number",
+          "unit": "%",
+          "min": 0.5,
+          "max": 4,
+          "step": 0.1,
+          "default": 2,
+          "label": "AgNO₃ 浓度"
+        },
+        "silverNitrateVolumeML": {
+          "type": "number",
+          "unit": "mL",
+          "min": 0.5,
+          "max": 1.5,
+          "step": 0.1,
+          "default": 1,
+          "label": "AgNO₃ 用量"
+        },
+        "ammoniaPercent": {
+          "type": "number",
+          "unit": "%",
+          "min": 1,
+          "max": 5,
+          "step": 0.1,
+          "default": 2,
+          "label": "稀氨水浓度（以 NH₃ 计）"
+        },
+        "acetaldehydeDrops": {
+          "type": "number",
+          "unit": "drop",
+          "min": 1,
+          "max": 8,
+          "step": 1,
+          "default": 3,
+          "label": "乙醛用量"
+        },
+        "heatingFactor": {
+          "type": "number",
+          "unit": "×",
+          "min": 0.3,
+          "max": 1.8,
+          "step": 0.05,
+          "default": 1,
+          "label": "酒精灯火力倍数"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进固定 1 秒仿真",
+          "argsSchema": {}
+        },
+        "washWithNaoh": {
+          "actionType": "experiment_action",
+          "label": "用稀 NaOH 碱洗试管",
+          "argsSchema": {}
+        },
+        "rinseWithWater": {
+          "actionType": "experiment_action",
+          "label": "用水冲洗试管",
+          "argsSchema": {}
+        },
+        "dumpTube": {
+          "actionType": "experiment_action",
+          "label": "将试管液体倒入废液缸",
+          "argsSchema": {}
+        },
+        "shakeTube": {
+          "actionType": "experiment_action",
+          "label": "振荡试管",
+          "argsSchema": {}
+        },
+        "addAgno3Drop": {
+          "actionType": "experiment_action",
+          "label": "滴加 1 滴 AgNO₃",
+          "argsSchema": {}
+        },
+        "addNh3Drop": {
+          "actionType": "experiment_action",
+          "label": "滴加 1 滴稀氨水",
+          "argsSchema": {}
+        },
+        "addAcetaldehydeDrop": {
+          "actionType": "experiment_action",
+          "label": "滴加 1 滴乙醛",
+          "argsSchema": {}
+        },
+        "lightLamp": {
+          "actionType": "experiment_action",
+          "label": "点燃酒精灯",
+          "argsSchema": {}
+        },
+        "extinguishLamp": {
+          "actionType": "experiment_action",
+          "label": "熄灭酒精灯",
+          "argsSchema": {}
+        },
+        "placeTubeInBath": {
+          "actionType": "experiment_action",
+          "label": "将试管放入水浴",
+          "argsSchema": {}
+        },
+        "takeTubeFromBath": {
+          "actionType": "experiment_action",
+          "label": "从水浴取出试管",
+          "argsSchema": {}
+        },
+        "directFlameHeatOn": {
+          "actionType": "experiment_action",
+          "label": "切换为直接火焰加热",
+          "argsSchema": {}
+        },
+        "directFlameHeatOff": {
+          "actionType": "experiment_action",
+          "label": "停止直接火焰加热",
+          "argsSchema": {}
+        },
+        "addHclToTube": {
+          "actionType": "experiment_action",
+          "label": "向试管加入盐酸（错误操作）",
+          "argsSchema": {}
+        },
+        "treatWasteWithHcl": {
+          "actionType": "experiment_action",
+          "label": "用盐酸处理废液",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "cleanLevel": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "integer",
+          "description": "0 未洗，1 仅碱洗，2 碱洗并水洗且完成倾倒。",
+          "method": "direct_client_model_state"
+        },
+        "tubeVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverAmountMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "ammoniaAmountMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "acetaldehydeAmountMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverComplexMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverOxidePrecipitateMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverChlorideMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "reactedSilverMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "mirrorSilverMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "powderSilverMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "mirrorCoverage": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "mirrorQuality": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "bathTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tubeTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "ammoniaOverdoseFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "acetaldehydeOverdoseFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "conversionFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "wasteVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chemistry.macro.silver-mirror",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "乙醛的银镜反应（独立页）",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+      },
+      "modelBoundary": {
+        "summary": "独立页的碱洗-水洗-倾倒洁净流程、逐滴配银氨、乙醛还原、水浴/直接加热、振荡、盐酸破坏和废液处理模型。",
+        "assumptions": [
+          "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+        ],
+        "notSupported": [
+          "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+          "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+          "不把参数 vCHO 当作已加入体积；实际滴数由 dropCHO 推进。未模拟真实洗涤化验、危险废物处置或任意盐酸/碱液用量。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.silver-mirror",
+        "title": "乙醛的银镜反应（独立页）",
+        "basicParameterFields": [
+          "silverNitratePercent",
+          "silverNitrateVolumeML",
+          "ammoniaPercent",
+          "acetaldehydeDrops",
+          "heatingFactor"
+        ],
+        "preferredMeasurements": [
+          "elapsedSeconds",
+          "cleanLevel",
+          "tubeVolumeML",
+          "silverAmountMol",
+          "ammoniaAmountMol",
+          "acetaldehydeAmountMol",
+          "silverComplexMol",
+          "silverOxidePrecipitateMol"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "silverNitratePercent": {
+            "type": "number",
+            "unit": "%",
+            "min": 0.5,
+            "max": 4,
+            "step": 0.1,
+            "default": 2,
+            "label": "AgNO₃ 浓度"
+          },
+          "silverNitrateVolumeML": {
+            "type": "number",
+            "unit": "mL",
+            "min": 0.5,
+            "max": 1.5,
+            "step": 0.1,
+            "default": 1,
+            "label": "AgNO₃ 用量"
+          },
+          "ammoniaPercent": {
+            "type": "number",
+            "unit": "%",
+            "min": 1,
+            "max": 5,
+            "step": 0.1,
+            "default": 2,
+            "label": "稀氨水浓度（以 NH₃ 计）"
+          },
+          "acetaldehydeDrops": {
+            "type": "number",
+            "unit": "drop",
+            "min": 1,
+            "max": 8,
+            "step": 1,
+            "default": 3,
+            "label": "乙醛用量"
+          },
+          "heatingFactor": {
+            "type": "number",
+            "unit": "×",
+            "min": 0.3,
+            "max": 1.8,
+            "step": 0.05,
+            "default": 1,
+            "label": "酒精灯火力倍数"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进固定 1 秒仿真",
+            "argsSchema": {}
+          },
+          "washWithNaoh": {
+            "actionType": "experiment_action",
+            "label": "用稀 NaOH 碱洗试管",
+            "argsSchema": {}
+          },
+          "rinseWithWater": {
+            "actionType": "experiment_action",
+            "label": "用水冲洗试管",
+            "argsSchema": {}
+          },
+          "dumpTube": {
+            "actionType": "experiment_action",
+            "label": "将试管液体倒入废液缸",
+            "argsSchema": {}
+          },
+          "shakeTube": {
+            "actionType": "experiment_action",
+            "label": "振荡试管",
+            "argsSchema": {}
+          },
+          "addAgno3Drop": {
+            "actionType": "experiment_action",
+            "label": "滴加 1 滴 AgNO₃",
+            "argsSchema": {}
+          },
+          "addNh3Drop": {
+            "actionType": "experiment_action",
+            "label": "滴加 1 滴稀氨水",
+            "argsSchema": {}
+          },
+          "addAcetaldehydeDrop": {
+            "actionType": "experiment_action",
+            "label": "滴加 1 滴乙醛",
+            "argsSchema": {}
+          },
+          "lightLamp": {
+            "actionType": "experiment_action",
+            "label": "点燃酒精灯",
+            "argsSchema": {}
+          },
+          "extinguishLamp": {
+            "actionType": "experiment_action",
+            "label": "熄灭酒精灯",
+            "argsSchema": {}
+          },
+          "placeTubeInBath": {
+            "actionType": "experiment_action",
+            "label": "将试管放入水浴",
+            "argsSchema": {}
+          },
+          "takeTubeFromBath": {
+            "actionType": "experiment_action",
+            "label": "从水浴取出试管",
+            "argsSchema": {}
+          },
+          "directFlameHeatOn": {
+            "actionType": "experiment_action",
+            "label": "切换为直接火焰加热",
+            "argsSchema": {}
+          },
+          "directFlameHeatOff": {
+            "actionType": "experiment_action",
+            "label": "停止直接火焰加热",
+            "argsSchema": {}
+          },
+          "addHclToTube": {
+            "actionType": "experiment_action",
+            "label": "向试管加入盐酸（错误操作）",
+            "argsSchema": {}
+          },
+          "treatWasteWithHcl": {
+            "actionType": "experiment_action",
+            "label": "用盐酸处理废液",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "cleanLevel": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "integer",
+            "description": "0 未洗，1 仅碱洗，2 碱洗并水洗且完成倾倒。",
+            "method": "direct_client_model_state"
+          },
+          "tubeVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverAmountMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "ammoniaAmountMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "acetaldehydeAmountMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverComplexMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverOxidePrecipitateMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverChlorideMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "reactedSilverMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "mirrorSilverMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "powderSilverMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "mirrorCoverage": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "mirrorQuality": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "bathTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tubeTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "ammoniaOverdoseFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "acetaldehydeOverdoseFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "conversionFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "wasteVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chemistry.macro.silver-mirror",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "乙醛的银镜反应（独立页）",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+        },
+        "modelBoundary": {
+          "summary": "独立页的碱洗-水洗-倾倒洁净流程、逐滴配银氨、乙醛还原、水浴/直接加热、振荡、盐酸破坏和废液处理模型。",
+          "assumptions": [
+            "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+          ],
+          "notSupported": [
+            "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+            "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+            "不把参数 vCHO 当作已加入体积；实际滴数由 dropCHO 推进。未模拟真实洗涤化验、危险废物处置或任意盐酸/碱液用量。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.feoh3-tyndall",
@@ -48924,7 +65656,568 @@ window.__EXPERIMENTS__ = [
     "order": 40,
     "directory": "experiments/chemistry/macro/feoh3-tyndall",
     "entry": "experiments/chemistry/macro/feoh3-tyndall/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.feoh3-tyndall",
+      "title": "Fe(OH)₃ 胶体与丁达尔效应",
+      "basicParameterFields": [
+        "heatingFactor",
+        "waterKind",
+        "ferricChlorideConcentration",
+        "laserColor"
+      ],
+      "preferredMeasurements": [
+        "elapsedSeconds",
+        "waterVolumeML",
+        "solutionVolumeML",
+        "ferricChlorideDrops",
+        "temperatureC",
+        "boilingFraction",
+        "colloidFormationFraction",
+        "coagulationFraction"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "heatingFactor": {
+          "type": "number",
+          "unit": "×",
+          "min": 0.5,
+          "max": 1.5,
+          "step": 0.05,
+          "default": 1,
+          "label": "酒精灯火力倍数"
+        },
+        "waterKind": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "distilled",
+            "tap"
+          ],
+          "default": "distilled",
+          "label": "水的种类",
+          "enumLabels": {
+            "distilled": "蒸馏水",
+            "tap": "自来水"
+          }
+        },
+        "ferricChlorideConcentration": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "saturated",
+            "dilute"
+          ],
+          "default": "saturated",
+          "label": "FeCl₃ 溶液",
+          "enumLabels": {
+            "saturated": "饱和溶液",
+            "dilute": "稀溶液"
+          }
+        },
+        "laserColor": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "red",
+            "green",
+            "violet"
+          ],
+          "default": "red",
+          "label": "激光颜色",
+          "enumLabels": {
+            "red": "红 650 nm",
+            "green": "绿 532 nm",
+            "violet": "蓝紫 405 nm"
+          }
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进固定 1 秒仿真",
+          "argsSchema": {}
+        },
+        "addDistilledWater": {
+          "actionType": "experiment_action",
+          "label": "向制备烧杯加入 40 mL 水",
+          "argsSchema": {}
+        },
+        "fillDropper": {
+          "actionType": "experiment_action",
+          "label": "吸取 FeCl₃ 溶液",
+          "argsSchema": {}
+        },
+        "addFerricChlorideDrop": {
+          "actionType": "experiment_action",
+          "label": "滴加 1 滴 FeCl₃ 溶液",
+          "argsSchema": {}
+        },
+        "lightLamp": {
+          "actionType": "experiment_action",
+          "label": "点燃酒精灯",
+          "argsSchema": {}
+        },
+        "extinguishLampWithCap": {
+          "actionType": "experiment_action",
+          "label": "用灯帽熄灭酒精灯",
+          "argsSchema": {}
+        },
+        "moveBeakerToObservationBench": {
+          "actionType": "experiment_action",
+          "label": "将烧杯移到观察台",
+          "argsSchema": {}
+        },
+        "laserOnColloid": {
+          "actionType": "experiment_action",
+          "label": "激光照射胶体",
+          "argsSchema": {}
+        },
+        "laserOnNacl": {
+          "actionType": "experiment_action",
+          "label": "激光照射 NaCl 对照",
+          "argsSchema": {}
+        },
+        "laserOnCuso4": {
+          "actionType": "experiment_action",
+          "label": "激光照射 CuSO₄ 对照",
+          "argsSchema": {}
+        },
+        "laserOnWater": {
+          "actionType": "experiment_action",
+          "label": "激光照射纯水对照",
+          "argsSchema": {}
+        },
+        "laserOff": {
+          "actionType": "experiment_action",
+          "label": "关闭激光",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "waterVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "solutionVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "ferricChlorideDrops": {
+          "unit": "drop",
+          "nullable": false,
+          "valueType": "integer",
+          "method": "direct_client_model_state"
+        },
+        "temperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "BEAKER_EMPTY"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "boilingFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "colloidFormationFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "coagulationFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "overheatingSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "coldWaterDrops": {
+          "unit": "drop",
+          "nullable": false,
+          "valueType": "integer",
+          "method": "direct_client_model_state"
+        },
+        "laserScattering": {
+          "unit": "dimensionless",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "LASER_NOT_ON_TARGET"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "laserObservedColloid": {
+          "unit": "boolean",
+          "nullable": false,
+          "valueType": "integer",
+          "method": "boolean_as_0_1"
+        },
+        "laserObservedNacl": {
+          "unit": "boolean",
+          "nullable": false,
+          "valueType": "integer",
+          "method": "boolean_as_0_1"
+        },
+        "laserObservedCuso4": {
+          "unit": "boolean",
+          "nullable": false,
+          "valueType": "integer",
+          "method": "boolean_as_0_1"
+        },
+        "laserObservedWater": {
+          "unit": "boolean",
+          "nullable": false,
+          "valueType": "integer",
+          "method": "boolean_as_0_1"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chemistry.macro.feoh3-tyndall",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "Fe(OH)₃ 胶体与丁达尔效应",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+      },
+      "modelBoundary": {
+        "summary": "40 mL 水、FeCl₃ 水解成胶、聚沉与四类分散系在三种激光颜色下的简化散射模型。",
+        "assumptions": [
+          "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+        ],
+        "notSupported": [
+          "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+          "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+          "未开放玻璃棒搅拌和端走热烧杯的独立固定动作；不模拟真实粒径分布、光谱、激光功率或任意对照液体。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.feoh3-tyndall",
+        "title": "Fe(OH)₃ 胶体与丁达尔效应",
+        "basicParameterFields": [
+          "heatingFactor",
+          "waterKind",
+          "ferricChlorideConcentration",
+          "laserColor"
+        ],
+        "preferredMeasurements": [
+          "elapsedSeconds",
+          "waterVolumeML",
+          "solutionVolumeML",
+          "ferricChlorideDrops",
+          "temperatureC",
+          "boilingFraction",
+          "colloidFormationFraction",
+          "coagulationFraction"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "heatingFactor": {
+            "type": "number",
+            "unit": "×",
+            "min": 0.5,
+            "max": 1.5,
+            "step": 0.05,
+            "default": 1,
+            "label": "酒精灯火力倍数"
+          },
+          "waterKind": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "distilled",
+              "tap"
+            ],
+            "default": "distilled",
+            "label": "水的种类",
+            "enumLabels": {
+              "distilled": "蒸馏水",
+              "tap": "自来水"
+            }
+          },
+          "ferricChlorideConcentration": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "saturated",
+              "dilute"
+            ],
+            "default": "saturated",
+            "label": "FeCl₃ 溶液",
+            "enumLabels": {
+              "saturated": "饱和溶液",
+              "dilute": "稀溶液"
+            }
+          },
+          "laserColor": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "red",
+              "green",
+              "violet"
+            ],
+            "default": "red",
+            "label": "激光颜色",
+            "enumLabels": {
+              "red": "红 650 nm",
+              "green": "绿 532 nm",
+              "violet": "蓝紫 405 nm"
+            }
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进固定 1 秒仿真",
+            "argsSchema": {}
+          },
+          "addDistilledWater": {
+            "actionType": "experiment_action",
+            "label": "向制备烧杯加入 40 mL 水",
+            "argsSchema": {}
+          },
+          "fillDropper": {
+            "actionType": "experiment_action",
+            "label": "吸取 FeCl₃ 溶液",
+            "argsSchema": {}
+          },
+          "addFerricChlorideDrop": {
+            "actionType": "experiment_action",
+            "label": "滴加 1 滴 FeCl₃ 溶液",
+            "argsSchema": {}
+          },
+          "lightLamp": {
+            "actionType": "experiment_action",
+            "label": "点燃酒精灯",
+            "argsSchema": {}
+          },
+          "extinguishLampWithCap": {
+            "actionType": "experiment_action",
+            "label": "用灯帽熄灭酒精灯",
+            "argsSchema": {}
+          },
+          "moveBeakerToObservationBench": {
+            "actionType": "experiment_action",
+            "label": "将烧杯移到观察台",
+            "argsSchema": {}
+          },
+          "laserOnColloid": {
+            "actionType": "experiment_action",
+            "label": "激光照射胶体",
+            "argsSchema": {}
+          },
+          "laserOnNacl": {
+            "actionType": "experiment_action",
+            "label": "激光照射 NaCl 对照",
+            "argsSchema": {}
+          },
+          "laserOnCuso4": {
+            "actionType": "experiment_action",
+            "label": "激光照射 CuSO₄ 对照",
+            "argsSchema": {}
+          },
+          "laserOnWater": {
+            "actionType": "experiment_action",
+            "label": "激光照射纯水对照",
+            "argsSchema": {}
+          },
+          "laserOff": {
+            "actionType": "experiment_action",
+            "label": "关闭激光",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "waterVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "solutionVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "ferricChlorideDrops": {
+            "unit": "drop",
+            "nullable": false,
+            "valueType": "integer",
+            "method": "direct_client_model_state"
+          },
+          "temperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "BEAKER_EMPTY"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "boilingFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "colloidFormationFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "coagulationFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "overheatingSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "coldWaterDrops": {
+            "unit": "drop",
+            "nullable": false,
+            "valueType": "integer",
+            "method": "direct_client_model_state"
+          },
+          "laserScattering": {
+            "unit": "dimensionless",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "LASER_NOT_ON_TARGET"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "laserObservedColloid": {
+            "unit": "boolean",
+            "nullable": false,
+            "valueType": "integer",
+            "method": "boolean_as_0_1"
+          },
+          "laserObservedNacl": {
+            "unit": "boolean",
+            "nullable": false,
+            "valueType": "integer",
+            "method": "boolean_as_0_1"
+          },
+          "laserObservedCuso4": {
+            "unit": "boolean",
+            "nullable": false,
+            "valueType": "integer",
+            "method": "boolean_as_0_1"
+          },
+          "laserObservedWater": {
+            "unit": "boolean",
+            "nullable": false,
+            "valueType": "integer",
+            "method": "boolean_as_0_1"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chemistry.macro.feoh3-tyndall",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "Fe(OH)₃ 胶体与丁达尔效应",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+        },
+        "modelBoundary": {
+          "summary": "40 mL 水、FeCl₃ 水解成胶、聚沉与四类分散系在三种激光颜色下的简化散射模型。",
+          "assumptions": [
+            "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+          ],
+          "notSupported": [
+            "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+            "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+            "未开放玻璃棒搅拌和端走热烧杯的独立固定动作；不模拟真实粒径分布、光谱、激光功率或任意对照液体。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.chlorine-properties",
@@ -48943,7 +66236,624 @@ window.__EXPERIMENTS__ = [
     "order": 30,
     "directory": "experiments/chemistry/macro/chlorine-properties",
     "entry": "experiments/chemistry/macro/chlorine-properties/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.chlorine-properties",
+      "title": "氯气的制备与性质验证",
+      "basicParameterFields": [
+        "hydrochloricAcidConcentration",
+        "manganeseDioxideAmountMol",
+        "drippingRateFactor",
+        "heatingFactor",
+        "naohConcentration",
+        "tailGasRoute"
+      ],
+      "preferredMeasurements": [
+        "elapsedSeconds",
+        "reactionTemperatureC",
+        "chlorineGenerationRateMolPerS",
+        "chlorineFlowMolPerS",
+        "chlorineInFlaskMol",
+        "collectedChlorineFraction",
+        "propertyBottleChlorineFraction",
+        "dryClothBleachFraction"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "hydrochloricAcidConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 2,
+          "max": 12,
+          "step": 0.5,
+          "default": 12,
+          "label": "盐酸浓度"
+        },
+        "manganeseDioxideAmountMol": {
+          "type": "number",
+          "unit": "mol",
+          "min": 0.05,
+          "max": 0.3,
+          "step": 0.01,
+          "default": 0.15,
+          "label": "MnO₂ 用量",
+          "description": "模型内部单位为 mol；UI 的克数是该摩尔量乘 86.94。"
+        },
+        "drippingRateFactor": {
+          "type": "number",
+          "unit": "×",
+          "min": 0.3,
+          "max": 3,
+          "step": 0.1,
+          "default": 1,
+          "label": "滴加速率倍数"
+        },
+        "heatingFactor": {
+          "type": "number",
+          "unit": "×",
+          "min": 0.2,
+          "max": 1.6,
+          "step": 0.05,
+          "default": 1,
+          "label": "酒精灯火力倍数"
+        },
+        "naohConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.5,
+          "max": 4,
+          "step": 0.1,
+          "default": 2,
+          "label": "尾气 NaOH 浓度"
+        },
+        "tailGasRoute": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "funnel",
+            "tube",
+            "none"
+          ],
+          "default": "funnel",
+          "label": "尾气吸收装置",
+          "enumLabels": {
+            "funnel": "倒扣漏斗",
+            "tube": "导管插入液面",
+            "none": "不吸收"
+          }
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进固定 1 秒仿真",
+          "argsSchema": {}
+        },
+        "addMno2ToFlask": {
+          "actionType": "experiment_action",
+          "label": "向烧瓶加入 MnO₂",
+          "argsSchema": {}
+        },
+        "addHclToFunnel": {
+          "actionType": "experiment_action",
+          "label": "向分液漏斗加入 60 mL 浓盐酸",
+          "argsSchema": {}
+        },
+        "openFunnelCock": {
+          "actionType": "experiment_action",
+          "label": "打开分液漏斗活塞",
+          "argsSchema": {}
+        },
+        "closeFunnelCock": {
+          "actionType": "experiment_action",
+          "label": "关闭分液漏斗活塞",
+          "argsSchema": {}
+        },
+        "lightLamp": {
+          "actionType": "experiment_action",
+          "label": "点燃酒精灯",
+          "argsSchema": {}
+        },
+        "extinguishLamp": {
+          "actionType": "experiment_action",
+          "label": "熄灭酒精灯",
+          "argsSchema": {}
+        },
+        "burnSodiumInChlorine": {
+          "actionType": "experiment_action",
+          "label": "钠在氯气中燃烧",
+          "argsSchema": {}
+        },
+        "burnCopperInChlorine": {
+          "actionType": "experiment_action",
+          "label": "铜在氯气中燃烧",
+          "argsSchema": {}
+        },
+        "burnIronInChlorine": {
+          "actionType": "experiment_action",
+          "label": "铁在氯气中燃烧",
+          "argsSchema": {}
+        },
+        "startHydrogenPurge": {
+          "actionType": "experiment_action",
+          "label": "氢气排尽空气",
+          "argsSchema": {}
+        },
+        "igniteHydrogen": {
+          "actionType": "experiment_action",
+          "label": "点燃氢气（先完成固定吹扫）",
+          "argsSchema": {}
+        },
+        "startChlorideSilverTest": {
+          "actionType": "experiment_action",
+          "label": "完成 Cl⁻ 的 AgNO₃ 自动检验流程",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "reactionTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "chlorineGenerationRateMolPerS": {
+          "unit": "mol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "chlorineFlowMolPerS": {
+          "unit": "mol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "chlorineInFlaskMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "collectedChlorineFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "propertyBottleChlorineFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "dryClothBleachFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "wetClothBleachFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "starchKiBlueFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "litmusRedFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "litmusBleachFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "naohRemainingMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "escapedChlorineMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tailSuckbackFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "leakLossChlorineMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "hydrogenExplosionCount": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "integer",
+          "method": "direct_client_model_state"
+        },
+        "silverChloridePrecipitateFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chemistry.macro.chlorine-properties",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "氯气的制备与性质验证",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+      },
+      "modelBoundary": {
+        "summary": "浓盐酸与 MnO₂ 制氯、固定洗气/收集/尾气装置，以及燃烧、氯水漂白、石蕊/KI 和 AgNO₃ 检验的汇总模型。",
+        "assumptions": [
+          "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+        ],
+        "notSupported": [
+          "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+          "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+          "未开放检漏分段动画、自由连接装置、氯水光照分解的独立操作、任意金属/试剂或真实气体安全控制；vNaOH 固定 0.200 L。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.chlorine-properties",
+        "title": "氯气的制备与性质验证",
+        "basicParameterFields": [
+          "hydrochloricAcidConcentration",
+          "manganeseDioxideAmountMol",
+          "drippingRateFactor",
+          "heatingFactor",
+          "naohConcentration",
+          "tailGasRoute"
+        ],
+        "preferredMeasurements": [
+          "elapsedSeconds",
+          "reactionTemperatureC",
+          "chlorineGenerationRateMolPerS",
+          "chlorineFlowMolPerS",
+          "chlorineInFlaskMol",
+          "collectedChlorineFraction",
+          "propertyBottleChlorineFraction",
+          "dryClothBleachFraction"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "hydrochloricAcidConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 2,
+            "max": 12,
+            "step": 0.5,
+            "default": 12,
+            "label": "盐酸浓度"
+          },
+          "manganeseDioxideAmountMol": {
+            "type": "number",
+            "unit": "mol",
+            "min": 0.05,
+            "max": 0.3,
+            "step": 0.01,
+            "default": 0.15,
+            "label": "MnO₂ 用量",
+            "description": "模型内部单位为 mol；UI 的克数是该摩尔量乘 86.94。"
+          },
+          "drippingRateFactor": {
+            "type": "number",
+            "unit": "×",
+            "min": 0.3,
+            "max": 3,
+            "step": 0.1,
+            "default": 1,
+            "label": "滴加速率倍数"
+          },
+          "heatingFactor": {
+            "type": "number",
+            "unit": "×",
+            "min": 0.2,
+            "max": 1.6,
+            "step": 0.05,
+            "default": 1,
+            "label": "酒精灯火力倍数"
+          },
+          "naohConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.5,
+            "max": 4,
+            "step": 0.1,
+            "default": 2,
+            "label": "尾气 NaOH 浓度"
+          },
+          "tailGasRoute": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "funnel",
+              "tube",
+              "none"
+            ],
+            "default": "funnel",
+            "label": "尾气吸收装置",
+            "enumLabels": {
+              "funnel": "倒扣漏斗",
+              "tube": "导管插入液面",
+              "none": "不吸收"
+            }
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进固定 1 秒仿真",
+            "argsSchema": {}
+          },
+          "addMno2ToFlask": {
+            "actionType": "experiment_action",
+            "label": "向烧瓶加入 MnO₂",
+            "argsSchema": {}
+          },
+          "addHclToFunnel": {
+            "actionType": "experiment_action",
+            "label": "向分液漏斗加入 60 mL 浓盐酸",
+            "argsSchema": {}
+          },
+          "openFunnelCock": {
+            "actionType": "experiment_action",
+            "label": "打开分液漏斗活塞",
+            "argsSchema": {}
+          },
+          "closeFunnelCock": {
+            "actionType": "experiment_action",
+            "label": "关闭分液漏斗活塞",
+            "argsSchema": {}
+          },
+          "lightLamp": {
+            "actionType": "experiment_action",
+            "label": "点燃酒精灯",
+            "argsSchema": {}
+          },
+          "extinguishLamp": {
+            "actionType": "experiment_action",
+            "label": "熄灭酒精灯",
+            "argsSchema": {}
+          },
+          "burnSodiumInChlorine": {
+            "actionType": "experiment_action",
+            "label": "钠在氯气中燃烧",
+            "argsSchema": {}
+          },
+          "burnCopperInChlorine": {
+            "actionType": "experiment_action",
+            "label": "铜在氯气中燃烧",
+            "argsSchema": {}
+          },
+          "burnIronInChlorine": {
+            "actionType": "experiment_action",
+            "label": "铁在氯气中燃烧",
+            "argsSchema": {}
+          },
+          "startHydrogenPurge": {
+            "actionType": "experiment_action",
+            "label": "氢气排尽空气",
+            "argsSchema": {}
+          },
+          "igniteHydrogen": {
+            "actionType": "experiment_action",
+            "label": "点燃氢气（先完成固定吹扫）",
+            "argsSchema": {}
+          },
+          "startChlorideSilverTest": {
+            "actionType": "experiment_action",
+            "label": "完成 Cl⁻ 的 AgNO₃ 自动检验流程",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "reactionTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "chlorineGenerationRateMolPerS": {
+            "unit": "mol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "chlorineFlowMolPerS": {
+            "unit": "mol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "chlorineInFlaskMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "collectedChlorineFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "propertyBottleChlorineFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "dryClothBleachFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "wetClothBleachFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "starchKiBlueFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "litmusRedFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "litmusBleachFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "naohRemainingMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "escapedChlorineMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tailSuckbackFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "leakLossChlorineMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "hydrogenExplosionCount": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "integer",
+            "method": "direct_client_model_state"
+          },
+          "silverChloridePrecipitateFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chemistry.macro.chlorine-properties",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "氯气的制备与性质验证",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+        },
+        "modelBoundary": {
+          "summary": "浓盐酸与 MnO₂ 制氯、固定洗气/收集/尾气装置，以及燃烧、氯水漂白、石蕊/KI 和 AgNO₃ 检验的汇总模型。",
+          "assumptions": [
+            "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+          ],
+          "notSupported": [
+            "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+            "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+            "未开放检漏分段动画、自由连接装置、氯水光照分解的独立操作、任意金属/试剂或真实气体安全控制；vNaOH 固定 0.200 L。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.39-functional-groups",
@@ -48961,7 +66871,836 @@ window.__EXPERIMENTS__ = [
     "order": 139,
     "directory": "experiments/chemistry/macro/chem-39-functional-groups",
     "entry": "experiments/chemistry/macro/chem-39-functional-groups/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.39-functional-groups",
+      "title": "官能团检验汇总",
+      "basicParameterFields": [
+        "sampleRoute",
+        "sampleVolumeML",
+        "bromineConcentration",
+        "bathTemperature",
+        "heatingRoute",
+        "tubeCleanliness",
+        "tollensFreshness",
+        "agitation"
+      ],
+      "preferredMeasurements": [
+        "elapsedSeconds",
+        "tube1VolumeML",
+        "tube1ProgressPercent",
+        "tube1GasAmountMmol",
+        "tube1EscapedGasMmol",
+        "tube2VolumeML",
+        "tube2ProgressPercent",
+        "tube2GasAmountMmol"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "sampleRoute": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "mix",
+            "ethanol",
+            "acetaldehyde",
+            "acetic",
+            "phenol",
+            "cyclohexene",
+            "acrylic"
+          ],
+          "default": "mix",
+          "label": "未知样品 X",
+          "enumLabels": {
+            "mix": "丙烯酸+乙醛",
+            "ethanol": "乙醇",
+            "acetaldehyde": "乙醛",
+            "acetic": "乙酸",
+            "phenol": "苯酚",
+            "cyclohexene": "环己烯",
+            "acrylic": "丙烯酸"
+          }
+        },
+        "sampleVolumeML": {
+          "type": "number",
+          "unit": "mL",
+          "min": 0.2,
+          "max": 2.5,
+          "step": 0.05,
+          "default": 1,
+          "label": "每管取样量"
+        },
+        "bromineConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.02,
+          "max": 0.5,
+          "step": 0.01,
+          "default": 0.1,
+          "label": "溴水浓度"
+        },
+        "bathTemperature": {
+          "type": "number",
+          "unit": "degC",
+          "min": 40,
+          "max": 100,
+          "step": 1,
+          "default": 60,
+          "label": "银镜水浴温度"
+        },
+        "heatingRoute": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "bath",
+            "direct"
+          ],
+          "default": "bath",
+          "label": "⑤ 号加热方式",
+          "enumLabels": {
+            "bath": "水浴",
+            "direct": "直接加热"
+          }
+        },
+        "tubeCleanliness": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "clean",
+            "dirty"
+          ],
+          "default": "clean",
+          "label": "⑤ 号试管内壁",
+          "enumLabels": {
+            "clean": "洁净",
+            "dirty": "不洁净"
+          }
+        },
+        "tollensFreshness": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "fresh",
+            "stale"
+          ],
+          "default": "fresh",
+          "label": "银氨溶液",
+          "enumLabels": {
+            "fresh": "现用现配",
+            "stale": "久置"
+          }
+        },
+        "agitation": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "still",
+            "shake"
+          ],
+          "default": "still",
+          "label": "银镜加热时操作",
+          "enumLabels": {
+            "still": "静置",
+            "shake": "振荡"
+          }
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进固定 1 秒仿真",
+          "argsSchema": {}
+        },
+        "addBromineToTube1": {
+          "actionType": "experiment_action",
+          "label": "向 ① 号管加溴水",
+          "argsSchema": {}
+        },
+        "addFecl3ToTube2": {
+          "actionType": "experiment_action",
+          "label": "向 ② 号管加 FeCl₃",
+          "argsSchema": {}
+        },
+        "addLitmusToTube3": {
+          "actionType": "experiment_action",
+          "label": "向 ③ 号管加紫色石蕊",
+          "argsSchema": {}
+        },
+        "addBicarbonateToTube3": {
+          "actionType": "experiment_action",
+          "label": "向 ③ 号管加 NaHCO₃",
+          "argsSchema": {}
+        },
+        "addSodiumToTube4": {
+          "actionType": "experiment_action",
+          "label": "向 ④ 号管加金属钠",
+          "argsSchema": {}
+        },
+        "addTollensToTube5": {
+          "actionType": "experiment_action",
+          "label": "向 ⑤ 号管加银氨溶液",
+          "argsSchema": {}
+        },
+        "lightLamp": {
+          "actionType": "experiment_action",
+          "label": "点燃酒精灯",
+          "argsSchema": {}
+        },
+        "extinguishLamp": {
+          "actionType": "experiment_action",
+          "label": "熄灭酒精灯",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1ProgressPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1GasAmountMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1EscapedGasMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2ProgressPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2GasAmountMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2EscapedGasMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3ProgressPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3GasAmountMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3EscapedGasMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4ProgressPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4GasAmountMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4EscapedGasMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube5VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube5ProgressPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube5GasAmountMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube5EscapedGasMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "bromineResidualMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "phenolComplexMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "litmusColor": {
+          "unit": "dimensionless",
+          "nullable": true,
+          "valueType": "integer",
+          "nullReasonCodes": [
+            "LITMUS_NOT_ADDED"
+          ],
+          "description": "1=红，0=紫，-1=蓝；未加石蕊为空。",
+          "method": "direct_client_model_state"
+        },
+        "carbonDioxideAmountMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "hydrogenAmountMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverMirrorCoverage": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverMirrorQuality": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverPowderCoverage": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": true,
+          "valueType": "integer",
+          "nullReasonCodes": [
+            "PROCEDURE_STEP_UNAVAILABLE"
+          ],
+          "method": "direct_client_model_state"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chemistry.macro.39-functional-groups",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "官能团检验汇总",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+      },
+      "modelBoundary": {
+        "summary": "固定五管官能团检验流程及七类样品的简化反应、气体、颜色、沉淀和银镜模型。",
+        "assumptions": [
+          "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+        ],
+        "notSupported": [
+          "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+          "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+          "⑤ 号管初始即在水浴，页面未提供取出/再放入操作，因此不声明 placeTube5InBath；不支持自由合成新样品、任意试剂组合、酸性 KMnO₄ 等未建模检验，也不把钠反应等同于醇羟基的唯一证据。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.39-functional-groups",
+        "title": "官能团检验汇总",
+        "basicParameterFields": [
+          "sampleRoute",
+          "sampleVolumeML",
+          "bromineConcentration",
+          "bathTemperature",
+          "heatingRoute",
+          "tubeCleanliness",
+          "tollensFreshness",
+          "agitation"
+        ],
+        "preferredMeasurements": [
+          "elapsedSeconds",
+          "tube1VolumeML",
+          "tube1ProgressPercent",
+          "tube1GasAmountMmol",
+          "tube1EscapedGasMmol",
+          "tube2VolumeML",
+          "tube2ProgressPercent",
+          "tube2GasAmountMmol"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "sampleRoute": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "mix",
+              "ethanol",
+              "acetaldehyde",
+              "acetic",
+              "phenol",
+              "cyclohexene",
+              "acrylic"
+            ],
+            "default": "mix",
+            "label": "未知样品 X",
+            "enumLabels": {
+              "mix": "丙烯酸+乙醛",
+              "ethanol": "乙醇",
+              "acetaldehyde": "乙醛",
+              "acetic": "乙酸",
+              "phenol": "苯酚",
+              "cyclohexene": "环己烯",
+              "acrylic": "丙烯酸"
+            }
+          },
+          "sampleVolumeML": {
+            "type": "number",
+            "unit": "mL",
+            "min": 0.2,
+            "max": 2.5,
+            "step": 0.05,
+            "default": 1,
+            "label": "每管取样量"
+          },
+          "bromineConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.02,
+            "max": 0.5,
+            "step": 0.01,
+            "default": 0.1,
+            "label": "溴水浓度"
+          },
+          "bathTemperature": {
+            "type": "number",
+            "unit": "degC",
+            "min": 40,
+            "max": 100,
+            "step": 1,
+            "default": 60,
+            "label": "银镜水浴温度"
+          },
+          "heatingRoute": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "bath",
+              "direct"
+            ],
+            "default": "bath",
+            "label": "⑤ 号加热方式",
+            "enumLabels": {
+              "bath": "水浴",
+              "direct": "直接加热"
+            }
+          },
+          "tubeCleanliness": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "clean",
+              "dirty"
+            ],
+            "default": "clean",
+            "label": "⑤ 号试管内壁",
+            "enumLabels": {
+              "clean": "洁净",
+              "dirty": "不洁净"
+            }
+          },
+          "tollensFreshness": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "fresh",
+              "stale"
+            ],
+            "default": "fresh",
+            "label": "银氨溶液",
+            "enumLabels": {
+              "fresh": "现用现配",
+              "stale": "久置"
+            }
+          },
+          "agitation": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "still",
+              "shake"
+            ],
+            "default": "still",
+            "label": "银镜加热时操作",
+            "enumLabels": {
+              "still": "静置",
+              "shake": "振荡"
+            }
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进固定 1 秒仿真",
+            "argsSchema": {}
+          },
+          "addBromineToTube1": {
+            "actionType": "experiment_action",
+            "label": "向 ① 号管加溴水",
+            "argsSchema": {}
+          },
+          "addFecl3ToTube2": {
+            "actionType": "experiment_action",
+            "label": "向 ② 号管加 FeCl₃",
+            "argsSchema": {}
+          },
+          "addLitmusToTube3": {
+            "actionType": "experiment_action",
+            "label": "向 ③ 号管加紫色石蕊",
+            "argsSchema": {}
+          },
+          "addBicarbonateToTube3": {
+            "actionType": "experiment_action",
+            "label": "向 ③ 号管加 NaHCO₃",
+            "argsSchema": {}
+          },
+          "addSodiumToTube4": {
+            "actionType": "experiment_action",
+            "label": "向 ④ 号管加金属钠",
+            "argsSchema": {}
+          },
+          "addTollensToTube5": {
+            "actionType": "experiment_action",
+            "label": "向 ⑤ 号管加银氨溶液",
+            "argsSchema": {}
+          },
+          "lightLamp": {
+            "actionType": "experiment_action",
+            "label": "点燃酒精灯",
+            "argsSchema": {}
+          },
+          "extinguishLamp": {
+            "actionType": "experiment_action",
+            "label": "熄灭酒精灯",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1ProgressPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1GasAmountMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1EscapedGasMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2ProgressPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2GasAmountMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2EscapedGasMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3ProgressPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3GasAmountMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3EscapedGasMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4ProgressPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4GasAmountMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4EscapedGasMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube5VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube5ProgressPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube5GasAmountMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube5EscapedGasMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "bromineResidualMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "phenolComplexMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "litmusColor": {
+            "unit": "dimensionless",
+            "nullable": true,
+            "valueType": "integer",
+            "nullReasonCodes": [
+              "LITMUS_NOT_ADDED"
+            ],
+            "description": "1=红，0=紫，-1=蓝；未加石蕊为空。",
+            "method": "direct_client_model_state"
+          },
+          "carbonDioxideAmountMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "hydrogenAmountMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverMirrorCoverage": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverMirrorQuality": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverPowderCoverage": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": true,
+            "valueType": "integer",
+            "nullReasonCodes": [
+              "PROCEDURE_STEP_UNAVAILABLE"
+            ],
+            "method": "direct_client_model_state"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chemistry.macro.39-functional-groups",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "官能团检验汇总",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+        },
+        "modelBoundary": {
+          "summary": "固定五管官能团检验流程及七类样品的简化反应、气体、颜色、沉淀和银镜模型。",
+          "assumptions": [
+            "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+          ],
+          "notSupported": [
+            "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+            "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+            "⑤ 号管初始即在水浴，页面未提供取出/再放入操作，因此不声明 placeTube5InBath；不支持自由合成新样品、任意试剂组合、酸性 KMnO₄ 等未建模检验，也不把钠反应等同于醇羟基的唯一证据。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.38-silver-mirror",
@@ -48979,7 +67718,604 @@ window.__EXPERIMENTS__ = [
     "order": 138,
     "directory": "experiments/chemistry/macro/chem-38-silver-mirror",
     "entry": "experiments/chemistry/macro/chem-38-silver-mirror/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.38-silver-mirror",
+      "title": "乙醛的银镜反应（chem-38）",
+      "basicParameterFields": [
+        "silverNitratePercent",
+        "acetaldehydePercent",
+        "bathTemperature",
+        "tubeCleanliness",
+        "heatingRoute",
+        "agitation",
+        "tollensFreshness"
+      ],
+      "preferredMeasurements": [
+        "elapsedSeconds",
+        "agno3Added",
+        "ammoniaDrops",
+        "acetaldehydeDrops",
+        "liquidVolumeML",
+        "bathTemperatureC",
+        "tubeTemperatureC",
+        "tollensFraction"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "silverNitratePercent": {
+          "type": "number",
+          "unit": "%",
+          "min": 0.5,
+          "max": 4,
+          "step": 0.1,
+          "default": 2,
+          "label": "硝酸银浓度"
+        },
+        "acetaldehydePercent": {
+          "type": "number",
+          "unit": "%",
+          "min": 5,
+          "max": 60,
+          "step": 1,
+          "default": 40,
+          "label": "乙醛溶液浓度"
+        },
+        "bathTemperature": {
+          "type": "number",
+          "unit": "degC",
+          "min": 20,
+          "max": 90,
+          "step": 1,
+          "default": 60,
+          "label": "水浴温度"
+        },
+        "tubeCleanliness": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "clean",
+            "dirty"
+          ],
+          "default": "clean",
+          "label": "试管内壁",
+          "enumLabels": {
+            "clean": "洁净",
+            "dirty": "未洗净"
+          }
+        },
+        "heatingRoute": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "bath",
+            "flame"
+          ],
+          "default": "bath",
+          "label": "加热方式",
+          "enumLabels": {
+            "bath": "水浴",
+            "flame": "直接火焰"
+          }
+        },
+        "agitation": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "still",
+            "shake"
+          ],
+          "default": "still",
+          "label": "水浴时操作",
+          "enumLabels": {
+            "still": "静置",
+            "shake": "振荡"
+          }
+        },
+        "tollensFreshness": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "fresh",
+            "stale"
+          ],
+          "default": "fresh",
+          "label": "银氨溶液",
+          "enumLabels": {
+            "fresh": "现用现配",
+            "stale": "久置"
+          }
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进固定 1 秒仿真",
+          "argsSchema": {}
+        },
+        "addAgno3": {
+          "actionType": "experiment_action",
+          "label": "加入 1 mL AgNO₃",
+          "argsSchema": {}
+        },
+        "addNh3Drop": {
+          "actionType": "experiment_action",
+          "label": "滴加 1 滴 2% 氨水",
+          "argsSchema": {}
+        },
+        "addAcetaldehydeDrop": {
+          "actionType": "experiment_action",
+          "label": "滴加 1 滴乙醛溶液",
+          "argsSchema": {}
+        },
+        "lightLamp": {
+          "actionType": "experiment_action",
+          "label": "点燃酒精灯",
+          "argsSchema": {}
+        },
+        "extinguishLamp": {
+          "actionType": "experiment_action",
+          "label": "熄灭酒精灯",
+          "argsSchema": {}
+        },
+        "placeTubeInBath": {
+          "actionType": "experiment_action",
+          "label": "将试管放入水浴",
+          "argsSchema": {}
+        },
+        "takeTubeFromBath": {
+          "actionType": "experiment_action",
+          "label": "从水浴取出试管",
+          "argsSchema": {}
+        },
+        "addDiluteNitricAcid": {
+          "actionType": "experiment_action",
+          "label": "加入稀硝酸洗涤液",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "agno3Added": {
+          "unit": "boolean",
+          "nullable": false,
+          "valueType": "integer",
+          "method": "boolean_as_0_1"
+        },
+        "ammoniaDrops": {
+          "unit": "drop",
+          "nullable": false,
+          "valueType": "integer",
+          "method": "direct_client_model_state"
+        },
+        "acetaldehydeDrops": {
+          "unit": "drop",
+          "nullable": false,
+          "valueType": "integer",
+          "method": "direct_client_model_state"
+        },
+        "liquidVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "bathTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tubeTemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "TUBE_EMPTY_OR_NOT_IN_BATH"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "tollensFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverOxidePrecipitate": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "excessAmmoniaFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverMirrorCoverage": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverMirrorQuality": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverPowderCoverage": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "nitricAcidVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": true,
+          "valueType": "integer",
+          "nullReasonCodes": [
+            "PROCEDURE_STEP_UNAVAILABLE"
+          ],
+          "method": "direct_client_model_state"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chemistry.macro.38-silver-mirror",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "乙醛的银镜反应（chem-38）",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+      },
+      "modelBoundary": {
+        "summary": "chem-38 特有的 AgNO₃→银氨溶液→乙醛水浴→稀硝酸洗涤流程，以及沉淀、银镜质量和误操作后果。",
+        "assumptions": [
+          "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+        ],
+        "notSupported": [
+          "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+          "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+          "不提供独立 silver-mirror 页的碱洗/水洗/倾倒/盐酸路径；不模拟真实 Ag₃N 风险、膜厚、银的摩尔质量或任意试剂用量。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.38-silver-mirror",
+        "title": "乙醛的银镜反应（chem-38）",
+        "basicParameterFields": [
+          "silverNitratePercent",
+          "acetaldehydePercent",
+          "bathTemperature",
+          "tubeCleanliness",
+          "heatingRoute",
+          "agitation",
+          "tollensFreshness"
+        ],
+        "preferredMeasurements": [
+          "elapsedSeconds",
+          "agno3Added",
+          "ammoniaDrops",
+          "acetaldehydeDrops",
+          "liquidVolumeML",
+          "bathTemperatureC",
+          "tubeTemperatureC",
+          "tollensFraction"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "silverNitratePercent": {
+            "type": "number",
+            "unit": "%",
+            "min": 0.5,
+            "max": 4,
+            "step": 0.1,
+            "default": 2,
+            "label": "硝酸银浓度"
+          },
+          "acetaldehydePercent": {
+            "type": "number",
+            "unit": "%",
+            "min": 5,
+            "max": 60,
+            "step": 1,
+            "default": 40,
+            "label": "乙醛溶液浓度"
+          },
+          "bathTemperature": {
+            "type": "number",
+            "unit": "degC",
+            "min": 20,
+            "max": 90,
+            "step": 1,
+            "default": 60,
+            "label": "水浴温度"
+          },
+          "tubeCleanliness": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "clean",
+              "dirty"
+            ],
+            "default": "clean",
+            "label": "试管内壁",
+            "enumLabels": {
+              "clean": "洁净",
+              "dirty": "未洗净"
+            }
+          },
+          "heatingRoute": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "bath",
+              "flame"
+            ],
+            "default": "bath",
+            "label": "加热方式",
+            "enumLabels": {
+              "bath": "水浴",
+              "flame": "直接火焰"
+            }
+          },
+          "agitation": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "still",
+              "shake"
+            ],
+            "default": "still",
+            "label": "水浴时操作",
+            "enumLabels": {
+              "still": "静置",
+              "shake": "振荡"
+            }
+          },
+          "tollensFreshness": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "fresh",
+              "stale"
+            ],
+            "default": "fresh",
+            "label": "银氨溶液",
+            "enumLabels": {
+              "fresh": "现用现配",
+              "stale": "久置"
+            }
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进固定 1 秒仿真",
+            "argsSchema": {}
+          },
+          "addAgno3": {
+            "actionType": "experiment_action",
+            "label": "加入 1 mL AgNO₃",
+            "argsSchema": {}
+          },
+          "addNh3Drop": {
+            "actionType": "experiment_action",
+            "label": "滴加 1 滴 2% 氨水",
+            "argsSchema": {}
+          },
+          "addAcetaldehydeDrop": {
+            "actionType": "experiment_action",
+            "label": "滴加 1 滴乙醛溶液",
+            "argsSchema": {}
+          },
+          "lightLamp": {
+            "actionType": "experiment_action",
+            "label": "点燃酒精灯",
+            "argsSchema": {}
+          },
+          "extinguishLamp": {
+            "actionType": "experiment_action",
+            "label": "熄灭酒精灯",
+            "argsSchema": {}
+          },
+          "placeTubeInBath": {
+            "actionType": "experiment_action",
+            "label": "将试管放入水浴",
+            "argsSchema": {}
+          },
+          "takeTubeFromBath": {
+            "actionType": "experiment_action",
+            "label": "从水浴取出试管",
+            "argsSchema": {}
+          },
+          "addDiluteNitricAcid": {
+            "actionType": "experiment_action",
+            "label": "加入稀硝酸洗涤液",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "agno3Added": {
+            "unit": "boolean",
+            "nullable": false,
+            "valueType": "integer",
+            "method": "boolean_as_0_1"
+          },
+          "ammoniaDrops": {
+            "unit": "drop",
+            "nullable": false,
+            "valueType": "integer",
+            "method": "direct_client_model_state"
+          },
+          "acetaldehydeDrops": {
+            "unit": "drop",
+            "nullable": false,
+            "valueType": "integer",
+            "method": "direct_client_model_state"
+          },
+          "liquidVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "bathTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tubeTemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "TUBE_EMPTY_OR_NOT_IN_BATH"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "tollensFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverOxidePrecipitate": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "excessAmmoniaFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverMirrorCoverage": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverMirrorQuality": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverPowderCoverage": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "nitricAcidVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": true,
+            "valueType": "integer",
+            "nullReasonCodes": [
+              "PROCEDURE_STEP_UNAVAILABLE"
+            ],
+            "method": "direct_client_model_state"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chemistry.macro.38-silver-mirror",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "乙醛的银镜反应（chem-38）",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+        },
+        "modelBoundary": {
+          "summary": "chem-38 特有的 AgNO₃→银氨溶液→乙醛水浴→稀硝酸洗涤流程，以及沉淀、银镜质量和误操作后果。",
+          "assumptions": [
+            "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+          ],
+          "notSupported": [
+            "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+            "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+            "不提供独立 silver-mirror 页的碱洗/水洗/倾倒/盐酸路径；不模拟真实 Ag₃N 风险、膜厚、银的摩尔质量或任意试剂用量。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.37-coordination",
@@ -48997,7 +68333,910 @@ window.__EXPERIMENTS__ = [
     "order": 137,
     "directory": "experiments/chemistry/macro/chem-37-coordination",
     "entry": "experiments/chemistry/macro/chem-37-coordination/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.37-coordination",
+      "title": "配合物的形成",
+      "basicParameterFields": [
+        "copperSulfateConcentration",
+        "naohConcentration",
+        "ammoniaConcentration",
+        "ironTestRoute",
+        "silverRoute"
+      ],
+      "preferredMeasurements": [
+        "elapsedSeconds",
+        "tube1VolumeML",
+        "tube1Cu2PlusMmol",
+        "tube1CuAmmoniaComplexMmol",
+        "tube1FeScnComplexMmol",
+        "tube1AgAmmoniaComplexMmol",
+        "tube1CuOh2SolidMmol",
+        "tube1FeOh3SolidMmol"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "copperSulfateConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.05,
+          "max": 1,
+          "step": 0.01,
+          "default": 0.3,
+          "label": "①④ CuSO₄ 浓度"
+        },
+        "naohConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.2,
+          "max": 3,
+          "step": 0.1,
+          "default": 2,
+          "label": "NaOH 浓度"
+        },
+        "ammoniaConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 1,
+          "max": 14,
+          "step": 0.5,
+          "default": 12,
+          "label": "浓氨水浓度"
+        },
+        "ironTestRoute": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "kscn",
+            "naoh"
+          ],
+          "default": "kscn",
+          "label": "② 号 Fe³⁺ 检验试剂",
+          "enumLabels": {
+            "kscn": "KSCN",
+            "naoh": "NaOH"
+          }
+        },
+        "silverRoute": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "naclFirst",
+            "nh3First"
+          ],
+          "default": "naclFirst",
+          "label": "③ 号加料顺序",
+          "enumLabels": {
+            "naclFirst": "先 NaCl 后氨水",
+            "nh3First": "先氨水后 NaCl"
+          }
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进固定 1 秒仿真",
+          "argsSchema": {}
+        },
+        "addNaohToTube1": {
+          "actionType": "experiment_action",
+          "label": "向 ① 号管加 NaOH",
+          "argsSchema": {}
+        },
+        "addNh3ToTube1": {
+          "actionType": "experiment_action",
+          "label": "向 ① 号管加浓氨水",
+          "argsSchema": {}
+        },
+        "addKscnToTube2": {
+          "actionType": "experiment_action",
+          "label": "向 ② 号管加 KSCN",
+          "argsSchema": {}
+        },
+        "addNaohToTube2": {
+          "actionType": "experiment_action",
+          "label": "向 ② 号管加 NaOH",
+          "argsSchema": {}
+        },
+        "addNaclToTube3": {
+          "actionType": "experiment_action",
+          "label": "向 ③ 号管加 NaCl",
+          "argsSchema": {}
+        },
+        "addNh3ToTube3": {
+          "actionType": "experiment_action",
+          "label": "向 ③ 号管加浓氨水",
+          "argsSchema": {}
+        },
+        "addAgno3ToTube3": {
+          "actionType": "experiment_action",
+          "label": "补充 AgNO₃ 到 ③ 号管",
+          "argsSchema": {}
+        },
+        "addNaohToTube4": {
+          "actionType": "experiment_action",
+          "label": "向 ④ 号管加 NaOH",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1Cu2PlusMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1CuAmmoniaComplexMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1FeScnComplexMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1AgAmmoniaComplexMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1CuOh2SolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1FeOh3SolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1AgclSolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1Ag2oSolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1DissolutionRateMmolPerS": {
+          "unit": "mmol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1Turbidity": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2Cu2PlusMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2CuAmmoniaComplexMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2FeScnComplexMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2AgAmmoniaComplexMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2CuOh2SolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2FeOh3SolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2AgclSolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2Ag2oSolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2DissolutionRateMmolPerS": {
+          "unit": "mmol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2Turbidity": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3Cu2PlusMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3CuAmmoniaComplexMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3FeScnComplexMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3AgAmmoniaComplexMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3CuOh2SolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3FeOh3SolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3AgclSolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3Ag2oSolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3DissolutionRateMmolPerS": {
+          "unit": "mmol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3Turbidity": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4Cu2PlusMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4CuAmmoniaComplexMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4FeScnComplexMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4AgAmmoniaComplexMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4CuOh2SolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4FeOh3SolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4AgclSolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4Ag2oSolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4DissolutionRateMmolPerS": {
+          "unit": "mmol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4Turbidity": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": true,
+          "valueType": "integer",
+          "nullReasonCodes": [
+            "PROCEDURE_STEP_UNAVAILABLE"
+          ],
+          "method": "direct_client_model_state"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chemistry.macro.37-coordination",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "配合物的形成",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+      },
+      "modelBoundary": {
+        "summary": "Cu²⁺/Fe³⁺/Ag⁺ 与 OH⁻、SCN⁻、NH₃、Cl⁻ 的沉淀和配合反应，以及沉淀被氨水溶解的简化模型。",
+        "assumptions": [
+          "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+        ],
+        "notSupported": [
+          "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+          "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+          "不模拟完整稳定常数、离子强度、所有副产物、任意试管用途或自由试剂序列；加料顺序错误会保留为模型后果。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.37-coordination",
+        "title": "配合物的形成",
+        "basicParameterFields": [
+          "copperSulfateConcentration",
+          "naohConcentration",
+          "ammoniaConcentration",
+          "ironTestRoute",
+          "silverRoute"
+        ],
+        "preferredMeasurements": [
+          "elapsedSeconds",
+          "tube1VolumeML",
+          "tube1Cu2PlusMmol",
+          "tube1CuAmmoniaComplexMmol",
+          "tube1FeScnComplexMmol",
+          "tube1AgAmmoniaComplexMmol",
+          "tube1CuOh2SolidMmol",
+          "tube1FeOh3SolidMmol"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "copperSulfateConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.05,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.3,
+            "label": "①④ CuSO₄ 浓度"
+          },
+          "naohConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.2,
+            "max": 3,
+            "step": 0.1,
+            "default": 2,
+            "label": "NaOH 浓度"
+          },
+          "ammoniaConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 1,
+            "max": 14,
+            "step": 0.5,
+            "default": 12,
+            "label": "浓氨水浓度"
+          },
+          "ironTestRoute": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "kscn",
+              "naoh"
+            ],
+            "default": "kscn",
+            "label": "② 号 Fe³⁺ 检验试剂",
+            "enumLabels": {
+              "kscn": "KSCN",
+              "naoh": "NaOH"
+            }
+          },
+          "silverRoute": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "naclFirst",
+              "nh3First"
+            ],
+            "default": "naclFirst",
+            "label": "③ 号加料顺序",
+            "enumLabels": {
+              "naclFirst": "先 NaCl 后氨水",
+              "nh3First": "先氨水后 NaCl"
+            }
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进固定 1 秒仿真",
+            "argsSchema": {}
+          },
+          "addNaohToTube1": {
+            "actionType": "experiment_action",
+            "label": "向 ① 号管加 NaOH",
+            "argsSchema": {}
+          },
+          "addNh3ToTube1": {
+            "actionType": "experiment_action",
+            "label": "向 ① 号管加浓氨水",
+            "argsSchema": {}
+          },
+          "addKscnToTube2": {
+            "actionType": "experiment_action",
+            "label": "向 ② 号管加 KSCN",
+            "argsSchema": {}
+          },
+          "addNaohToTube2": {
+            "actionType": "experiment_action",
+            "label": "向 ② 号管加 NaOH",
+            "argsSchema": {}
+          },
+          "addNaclToTube3": {
+            "actionType": "experiment_action",
+            "label": "向 ③ 号管加 NaCl",
+            "argsSchema": {}
+          },
+          "addNh3ToTube3": {
+            "actionType": "experiment_action",
+            "label": "向 ③ 号管加浓氨水",
+            "argsSchema": {}
+          },
+          "addAgno3ToTube3": {
+            "actionType": "experiment_action",
+            "label": "补充 AgNO₃ 到 ③ 号管",
+            "argsSchema": {}
+          },
+          "addNaohToTube4": {
+            "actionType": "experiment_action",
+            "label": "向 ④ 号管加 NaOH",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1Cu2PlusMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1CuAmmoniaComplexMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1FeScnComplexMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1AgAmmoniaComplexMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1CuOh2SolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1FeOh3SolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1AgclSolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1Ag2oSolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1DissolutionRateMmolPerS": {
+            "unit": "mmol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1Turbidity": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2Cu2PlusMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2CuAmmoniaComplexMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2FeScnComplexMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2AgAmmoniaComplexMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2CuOh2SolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2FeOh3SolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2AgclSolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2Ag2oSolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2DissolutionRateMmolPerS": {
+            "unit": "mmol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2Turbidity": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3Cu2PlusMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3CuAmmoniaComplexMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3FeScnComplexMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3AgAmmoniaComplexMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3CuOh2SolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3FeOh3SolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3AgclSolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3Ag2oSolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3DissolutionRateMmolPerS": {
+            "unit": "mmol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3Turbidity": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4Cu2PlusMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4CuAmmoniaComplexMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4FeScnComplexMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4AgAmmoniaComplexMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4CuOh2SolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4FeOh3SolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4AgclSolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4Ag2oSolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4DissolutionRateMmolPerS": {
+            "unit": "mmol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4Turbidity": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": true,
+            "valueType": "integer",
+            "nullReasonCodes": [
+              "PROCEDURE_STEP_UNAVAILABLE"
+            ],
+            "method": "direct_client_model_state"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chemistry.macro.37-coordination",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "配合物的形成",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+        },
+        "modelBoundary": {
+          "summary": "Cu²⁺/Fe³⁺/Ag⁺ 与 OH⁻、SCN⁻、NH₃、Cl⁻ 的沉淀和配合反应，以及沉淀被氨水溶解的简化模型。",
+          "assumptions": [
+            "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+          ],
+          "notSupported": [
+            "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+            "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+            "不模拟完整稳定常数、离子强度、所有副产物、任意试管用途或自由试剂序列；加料顺序错误会保留为模型后果。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.36-cucl2-electrolysis",
@@ -49015,7 +69254,538 @@ window.__EXPERIMENTS__ = [
     "order": 136,
     "directory": "experiments/chemistry/macro/chem-36-cucl2-electrolysis",
     "entry": "experiments/chemistry/macro/chem-36-cucl2-electrolysis/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.36-cucl2-electrolysis",
+      "title": "电解 CuCl₂ 溶液",
+      "basicParameterFields": [
+        "copperChlorideConcentration",
+        "electrodeGapCM",
+        "voltageV",
+        "temperatureC",
+        "electrolyteRoute",
+        "currentRange"
+      ],
+      "preferredMeasurements": [
+        "elapsedSeconds",
+        "solutionVolumeML",
+        "currentA",
+        "meterCurrentA",
+        "meterDeflectionFraction",
+        "resistanceOhm",
+        "copperConcentrationMolPerL",
+        "chlorideConcentrationMolPerL"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "copperChlorideConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.1,
+          "max": 2,
+          "step": 0.1,
+          "default": 1,
+          "label": "CuCl₂ 初始浓度"
+        },
+        "electrodeGapCM": {
+          "type": "number",
+          "unit": "cm",
+          "min": 0.6,
+          "max": 5,
+          "step": 0.2,
+          "default": 2,
+          "label": "两极间距"
+        },
+        "voltageV": {
+          "type": "number",
+          "unit": "V",
+          "min": 1.5,
+          "max": 9,
+          "step": 0.5,
+          "default": 6,
+          "label": "电源电压"
+        },
+        "temperatureC": {
+          "type": "number",
+          "unit": "degC",
+          "min": 15,
+          "max": 50,
+          "step": 1,
+          "default": 25,
+          "label": "溶液温度"
+        },
+        "electrolyteRoute": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "cucl2",
+            "sucrose"
+          ],
+          "default": "cucl2",
+          "label": "烧杯中的溶液",
+          "enumLabels": {
+            "cucl2": "CuCl₂ 溶液",
+            "sucrose": "蔗糖溶液"
+          }
+        },
+        "currentRange": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "0.6",
+            "3"
+          ],
+          "default": "0.6",
+          "label": "电流表量程",
+          "enumLabels": {
+            "3": "3 A",
+            "0.6": "0.6 A"
+          }
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进固定 1 秒仿真",
+          "argsSchema": {}
+        },
+        "addElectrolyte": {
+          "actionType": "experiment_action",
+          "label": "向烧杯加入选定溶液",
+          "argsSchema": {}
+        },
+        "insertRodA": {
+          "actionType": "experiment_action",
+          "label": "插入碳棒 A",
+          "argsSchema": {}
+        },
+        "insertRodB": {
+          "actionType": "experiment_action",
+          "label": "插入碳棒 B",
+          "argsSchema": {}
+        },
+        "connectCircuit": {
+          "actionType": "experiment_action",
+          "label": "按正确极性连接导线",
+          "argsSchema": {}
+        },
+        "switchPowerOn": {
+          "actionType": "experiment_action",
+          "label": "打开电源",
+          "argsSchema": {}
+        },
+        "testAnodeGas": {
+          "actionType": "experiment_action",
+          "label": "用淀粉-KI 试纸检验阳极气体",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "solutionVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "currentA": {
+          "unit": "A",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "meterCurrentA": {
+          "unit": "A",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "meterDeflectionFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "resistanceOhm": {
+          "unit": "ohm",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "copperConcentrationMolPerL": {
+          "unit": "mol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "chlorideConcentrationMolPerL": {
+          "unit": "mol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "depositedCopperMg": {
+          "unit": "mg",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "chlorineVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "oxygenVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "hydrogenVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "starchKiBlueFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "contrastChanges": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "integer",
+          "method": "direct_client_model_state"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": true,
+          "valueType": "integer",
+          "nullReasonCodes": [
+            "PROCEDURE_STEP_UNAVAILABLE"
+          ],
+          "method": "direct_client_model_state"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chemistry.macro.36-cucl2-electrolysis",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "电解 CuCl₂ 溶液",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+      },
+      "modelBoundary": {
+        "summary": "CuCl₂/蔗糖溶液导电、电极反应、法拉第产物、电流表量程、短路保护与淀粉-KI 试纸模型。",
+        "assumptions": [
+          "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+        ],
+        "notSupported": [
+          "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+          "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+          "不模拟完整活度、电极动力学、气体溶解与收集装置、真实电路安全或任意接线方式。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.36-cucl2-electrolysis",
+        "title": "电解 CuCl₂ 溶液",
+        "basicParameterFields": [
+          "copperChlorideConcentration",
+          "electrodeGapCM",
+          "voltageV",
+          "temperatureC",
+          "electrolyteRoute",
+          "currentRange"
+        ],
+        "preferredMeasurements": [
+          "elapsedSeconds",
+          "solutionVolumeML",
+          "currentA",
+          "meterCurrentA",
+          "meterDeflectionFraction",
+          "resistanceOhm",
+          "copperConcentrationMolPerL",
+          "chlorideConcentrationMolPerL"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "copperChlorideConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.1,
+            "max": 2,
+            "step": 0.1,
+            "default": 1,
+            "label": "CuCl₂ 初始浓度"
+          },
+          "electrodeGapCM": {
+            "type": "number",
+            "unit": "cm",
+            "min": 0.6,
+            "max": 5,
+            "step": 0.2,
+            "default": 2,
+            "label": "两极间距"
+          },
+          "voltageV": {
+            "type": "number",
+            "unit": "V",
+            "min": 1.5,
+            "max": 9,
+            "step": 0.5,
+            "default": 6,
+            "label": "电源电压"
+          },
+          "temperatureC": {
+            "type": "number",
+            "unit": "degC",
+            "min": 15,
+            "max": 50,
+            "step": 1,
+            "default": 25,
+            "label": "溶液温度"
+          },
+          "electrolyteRoute": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "cucl2",
+              "sucrose"
+            ],
+            "default": "cucl2",
+            "label": "烧杯中的溶液",
+            "enumLabels": {
+              "cucl2": "CuCl₂ 溶液",
+              "sucrose": "蔗糖溶液"
+            }
+          },
+          "currentRange": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "0.6",
+              "3"
+            ],
+            "default": "0.6",
+            "label": "电流表量程",
+            "enumLabels": {
+              "3": "3 A",
+              "0.6": "0.6 A"
+            }
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进固定 1 秒仿真",
+            "argsSchema": {}
+          },
+          "addElectrolyte": {
+            "actionType": "experiment_action",
+            "label": "向烧杯加入选定溶液",
+            "argsSchema": {}
+          },
+          "insertRodA": {
+            "actionType": "experiment_action",
+            "label": "插入碳棒 A",
+            "argsSchema": {}
+          },
+          "insertRodB": {
+            "actionType": "experiment_action",
+            "label": "插入碳棒 B",
+            "argsSchema": {}
+          },
+          "connectCircuit": {
+            "actionType": "experiment_action",
+            "label": "按正确极性连接导线",
+            "argsSchema": {}
+          },
+          "switchPowerOn": {
+            "actionType": "experiment_action",
+            "label": "打开电源",
+            "argsSchema": {}
+          },
+          "testAnodeGas": {
+            "actionType": "experiment_action",
+            "label": "用淀粉-KI 试纸检验阳极气体",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "solutionVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "currentA": {
+            "unit": "A",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "meterCurrentA": {
+            "unit": "A",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "meterDeflectionFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "resistanceOhm": {
+            "unit": "ohm",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "copperConcentrationMolPerL": {
+            "unit": "mol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "chlorideConcentrationMolPerL": {
+            "unit": "mol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "depositedCopperMg": {
+            "unit": "mg",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "chlorineVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "oxygenVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "hydrogenVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "starchKiBlueFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "contrastChanges": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "integer",
+            "method": "direct_client_model_state"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": true,
+            "valueType": "integer",
+            "nullReasonCodes": [
+              "PROCEDURE_STEP_UNAVAILABLE"
+            ],
+            "method": "direct_client_model_state"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chemistry.macro.36-cucl2-electrolysis",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "电解 CuCl₂ 溶液",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+        },
+        "modelBoundary": {
+          "summary": "CuCl₂/蔗糖溶液导电、电极反应、法拉第产物、电流表量程、短路保护与淀粉-KI 试纸模型。",
+          "assumptions": [
+            "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+          ],
+          "notSupported": [
+            "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+            "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+            "不模拟完整活度、电极动力学、气体溶解与收集装置、真实电路安全或任意接线方式。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.35-equilibrium-shift",
@@ -49033,7 +69803,1024 @@ window.__EXPERIMENTS__ = [
     "order": 135,
     "directory": "experiments/chemistry/macro/chem-35-equilibrium-shift",
     "entry": "experiments/chemistry/macro/chem-35-equilibrium-shift/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.35-equilibrium-shift",
+      "title": "化学平衡移动探究",
+      "basicParameterFields": [
+        "initialFeConcentration",
+        "initialSCNConcentration",
+        "doseVolumeML",
+        "hotBathTemperature",
+        "iceBathTemperature",
+        "no2TotalConcentration",
+        "naohConcentrationRoute",
+        "ironPowderAmount"
+      ],
+      "preferredMeasurements": [
+        "elapsedSeconds",
+        "tube1VolumeML",
+        "tube1FeSCNConcentrationMmolPerL",
+        "tube1FreeFeConcentrationMmolPerL",
+        "tube1SCNConcentrationMmolPerL",
+        "tube1FeOh3PrecipitateMmol",
+        "tube1IronPowderRemainingMmol",
+        "tube1ForwardRateMmolPerLS"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "initialFeConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.004,
+          "max": 0.02,
+          "step": 0.001,
+          "default": 0.01,
+          "label": "平衡液初始 Fe³⁺ 总浓度"
+        },
+        "initialSCNConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.004,
+          "max": 0.03,
+          "step": 0.001,
+          "default": 0.01,
+          "label": "平衡液初始 SCN⁻ 总浓度"
+        },
+        "doseVolumeML": {
+          "type": "number",
+          "unit": "mL",
+          "min": 0.2,
+          "max": 1,
+          "step": 0.1,
+          "default": 0.5,
+          "label": "每次滴加体积"
+        },
+        "hotBathTemperature": {
+          "type": "number",
+          "unit": "degC",
+          "min": 35,
+          "max": 80,
+          "step": 5,
+          "default": 60,
+          "label": "热水浴温度"
+        },
+        "iceBathTemperature": {
+          "type": "number",
+          "unit": "degC",
+          "min": 0,
+          "max": 20,
+          "step": 5,
+          "default": 0,
+          "label": "冰水浴温度"
+        },
+        "no2TotalConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.05,
+          "max": 0.5,
+          "step": 0.05,
+          "default": 0.2,
+          "label": "NO₂/N₂O₄ 按 NO₂ 计总浓度"
+        },
+        "naohConcentrationRoute": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "c005",
+            "c01",
+            "c10"
+          ],
+          "default": "c01",
+          "label": "NaOH 溶液浓度",
+          "enumLabels": {
+            "c005": "0.05 mol/L",
+            "c01": "0.10 mol/L",
+            "c10": "1.0 mol/L"
+          }
+        },
+        "ironPowderAmount": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "little",
+            "much"
+          ],
+          "default": "little",
+          "label": "铁粉用量",
+          "enumLabels": {
+            "little": "少量",
+            "much": "过量"
+          }
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进固定 1 秒仿真",
+          "argsSchema": {}
+        },
+        "addFecl3ToTube2": {
+          "actionType": "experiment_action",
+          "label": "向 2 号管加 FeCl₃",
+          "argsSchema": {}
+        },
+        "addKscnToTube3": {
+          "actionType": "experiment_action",
+          "label": "向 3 号管加 KSCN",
+          "argsSchema": {}
+        },
+        "addNaohToTube4": {
+          "actionType": "experiment_action",
+          "label": "向 4 号管加 NaOH",
+          "argsSchema": {}
+        },
+        "addIronToTube5": {
+          "actionType": "experiment_action",
+          "label": "向 5 号管加铁粉",
+          "argsSchema": {}
+        },
+        "placeNo2BulbHot": {
+          "actionType": "experiment_action",
+          "label": "1 号平衡球放入热水浴",
+          "argsSchema": {}
+        },
+        "placeNo2BulbIce": {
+          "actionType": "experiment_action",
+          "label": "2 号平衡球放入冰水浴",
+          "argsSchema": {}
+        },
+        "returnNo2BulbRoom": {
+          "actionType": "experiment_action",
+          "label": "平衡球放回室温",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1FeSCNConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1FreeFeConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1SCNConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1FeOh3PrecipitateMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1IronPowderRemainingMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1ForwardRateMmolPerLS": {
+          "unit": "mmol/(L·s)",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube1ReverseRateMmolPerLS": {
+          "unit": "mmol/(L·s)",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2FeSCNConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2FreeFeConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2SCNConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2FeOh3PrecipitateMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2IronPowderRemainingMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2ForwardRateMmolPerLS": {
+          "unit": "mmol/(L·s)",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube2ReverseRateMmolPerLS": {
+          "unit": "mmol/(L·s)",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3FeSCNConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3FreeFeConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3SCNConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3FeOh3PrecipitateMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3IronPowderRemainingMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3ForwardRateMmolPerLS": {
+          "unit": "mmol/(L·s)",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube3ReverseRateMmolPerLS": {
+          "unit": "mmol/(L·s)",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4FeSCNConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4FreeFeConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4SCNConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4FeOh3PrecipitateMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4IronPowderRemainingMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4ForwardRateMmolPerLS": {
+          "unit": "mmol/(L·s)",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube4ReverseRateMmolPerLS": {
+          "unit": "mmol/(L·s)",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube5VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube5FeSCNConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube5FreeFeConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube5SCNConcentrationMmolPerL": {
+          "unit": "mmol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube5FeOh3PrecipitateMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube5IronPowderRemainingMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube5ForwardRateMmolPerLS": {
+          "unit": "mmol/(L·s)",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tube5ReverseRateMmolPerLS": {
+          "unit": "mmol/(L·s)",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "no2ReferenceConcentrationMolPerL": {
+          "unit": "mol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "hotBulbNo2ConcentrationMolPerL": {
+          "unit": "mol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "hotBulbN2o4ConcentrationMolPerL": {
+          "unit": "mol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "hotBulbTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "hotBulbEquilibriumConstantLPerMol": {
+          "unit": "L/mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "iceBulbNo2ConcentrationMolPerL": {
+          "unit": "mol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "iceBulbN2o4ConcentrationMolPerL": {
+          "unit": "mol/L",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "iceBulbTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "iceBulbEquilibriumConstantLPerMol": {
+          "unit": "L/mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": true,
+          "valueType": "integer",
+          "nullReasonCodes": [
+            "PROCEDURE_STEP_UNAVAILABLE"
+          ],
+          "method": "direct_client_model_state"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chemistry.macro.35-equilibrium-shift",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "化学平衡移动探究",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+      },
+      "modelBoundary": {
+        "summary": "配位平衡、OH⁻ 沉淀、铁粉还原及 NO₂/N₂O₄ 温度平衡的简化定量模型。",
+        "assumptions": [
+          "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+        ],
+        "notSupported": [
+          "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+          "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+          "不模拟离子强度、多级配合、真实分光光度、任意初始组成或任意容器连接。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.35-equilibrium-shift",
+        "title": "化学平衡移动探究",
+        "basicParameterFields": [
+          "initialFeConcentration",
+          "initialSCNConcentration",
+          "doseVolumeML",
+          "hotBathTemperature",
+          "iceBathTemperature",
+          "no2TotalConcentration",
+          "naohConcentrationRoute",
+          "ironPowderAmount"
+        ],
+        "preferredMeasurements": [
+          "elapsedSeconds",
+          "tube1VolumeML",
+          "tube1FeSCNConcentrationMmolPerL",
+          "tube1FreeFeConcentrationMmolPerL",
+          "tube1SCNConcentrationMmolPerL",
+          "tube1FeOh3PrecipitateMmol",
+          "tube1IronPowderRemainingMmol",
+          "tube1ForwardRateMmolPerLS"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "initialFeConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.004,
+            "max": 0.02,
+            "step": 0.001,
+            "default": 0.01,
+            "label": "平衡液初始 Fe³⁺ 总浓度"
+          },
+          "initialSCNConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.004,
+            "max": 0.03,
+            "step": 0.001,
+            "default": 0.01,
+            "label": "平衡液初始 SCN⁻ 总浓度"
+          },
+          "doseVolumeML": {
+            "type": "number",
+            "unit": "mL",
+            "min": 0.2,
+            "max": 1,
+            "step": 0.1,
+            "default": 0.5,
+            "label": "每次滴加体积"
+          },
+          "hotBathTemperature": {
+            "type": "number",
+            "unit": "degC",
+            "min": 35,
+            "max": 80,
+            "step": 5,
+            "default": 60,
+            "label": "热水浴温度"
+          },
+          "iceBathTemperature": {
+            "type": "number",
+            "unit": "degC",
+            "min": 0,
+            "max": 20,
+            "step": 5,
+            "default": 0,
+            "label": "冰水浴温度"
+          },
+          "no2TotalConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.05,
+            "max": 0.5,
+            "step": 0.05,
+            "default": 0.2,
+            "label": "NO₂/N₂O₄ 按 NO₂ 计总浓度"
+          },
+          "naohConcentrationRoute": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "c005",
+              "c01",
+              "c10"
+            ],
+            "default": "c01",
+            "label": "NaOH 溶液浓度",
+            "enumLabels": {
+              "c005": "0.05 mol/L",
+              "c01": "0.10 mol/L",
+              "c10": "1.0 mol/L"
+            }
+          },
+          "ironPowderAmount": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "little",
+              "much"
+            ],
+            "default": "little",
+            "label": "铁粉用量",
+            "enumLabels": {
+              "little": "少量",
+              "much": "过量"
+            }
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进固定 1 秒仿真",
+            "argsSchema": {}
+          },
+          "addFecl3ToTube2": {
+            "actionType": "experiment_action",
+            "label": "向 2 号管加 FeCl₃",
+            "argsSchema": {}
+          },
+          "addKscnToTube3": {
+            "actionType": "experiment_action",
+            "label": "向 3 号管加 KSCN",
+            "argsSchema": {}
+          },
+          "addNaohToTube4": {
+            "actionType": "experiment_action",
+            "label": "向 4 号管加 NaOH",
+            "argsSchema": {}
+          },
+          "addIronToTube5": {
+            "actionType": "experiment_action",
+            "label": "向 5 号管加铁粉",
+            "argsSchema": {}
+          },
+          "placeNo2BulbHot": {
+            "actionType": "experiment_action",
+            "label": "1 号平衡球放入热水浴",
+            "argsSchema": {}
+          },
+          "placeNo2BulbIce": {
+            "actionType": "experiment_action",
+            "label": "2 号平衡球放入冰水浴",
+            "argsSchema": {}
+          },
+          "returnNo2BulbRoom": {
+            "actionType": "experiment_action",
+            "label": "平衡球放回室温",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1FeSCNConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1FreeFeConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1SCNConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1FeOh3PrecipitateMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1IronPowderRemainingMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1ForwardRateMmolPerLS": {
+            "unit": "mmol/(L·s)",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube1ReverseRateMmolPerLS": {
+            "unit": "mmol/(L·s)",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2FeSCNConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2FreeFeConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2SCNConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2FeOh3PrecipitateMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2IronPowderRemainingMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2ForwardRateMmolPerLS": {
+            "unit": "mmol/(L·s)",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube2ReverseRateMmolPerLS": {
+            "unit": "mmol/(L·s)",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3FeSCNConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3FreeFeConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3SCNConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3FeOh3PrecipitateMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3IronPowderRemainingMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3ForwardRateMmolPerLS": {
+            "unit": "mmol/(L·s)",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube3ReverseRateMmolPerLS": {
+            "unit": "mmol/(L·s)",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4FeSCNConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4FreeFeConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4SCNConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4FeOh3PrecipitateMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4IronPowderRemainingMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4ForwardRateMmolPerLS": {
+            "unit": "mmol/(L·s)",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube4ReverseRateMmolPerLS": {
+            "unit": "mmol/(L·s)",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube5VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube5FeSCNConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube5FreeFeConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube5SCNConcentrationMmolPerL": {
+            "unit": "mmol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube5FeOh3PrecipitateMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube5IronPowderRemainingMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube5ForwardRateMmolPerLS": {
+            "unit": "mmol/(L·s)",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tube5ReverseRateMmolPerLS": {
+            "unit": "mmol/(L·s)",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "no2ReferenceConcentrationMolPerL": {
+            "unit": "mol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "hotBulbNo2ConcentrationMolPerL": {
+            "unit": "mol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "hotBulbN2o4ConcentrationMolPerL": {
+            "unit": "mol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "hotBulbTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "hotBulbEquilibriumConstantLPerMol": {
+            "unit": "L/mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "iceBulbNo2ConcentrationMolPerL": {
+            "unit": "mol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "iceBulbN2o4ConcentrationMolPerL": {
+            "unit": "mol/L",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "iceBulbTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "iceBulbEquilibriumConstantLPerMol": {
+            "unit": "L/mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": true,
+            "valueType": "integer",
+            "nullReasonCodes": [
+              "PROCEDURE_STEP_UNAVAILABLE"
+            ],
+            "method": "direct_client_model_state"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chemistry.macro.35-equilibrium-shift",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "化学平衡移动探究",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+        },
+        "modelBoundary": {
+          "summary": "配位平衡、OH⁻ 沉淀、铁粉还原及 NO₂/N₂O₄ 温度平衡的简化定量模型。",
+          "assumptions": [
+            "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+          ],
+          "notSupported": [
+            "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+            "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+            "不模拟离子强度、多级配合、真实分光光度、任意初始组成或任意容器连接。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.34-reaction-rate",
@@ -49051,7 +70838,1002 @@ window.__EXPERIMENTS__ = [
     "order": 134,
     "directory": "experiments/chemistry/macro/chem-34-reaction-rate",
     "entry": "experiments/chemistry/macro/chem-34-reaction-rate/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.34-reaction-rate",
+      "title": "反应速率影响因素定量探究",
+      "basicParameterFields": [
+        "lowThiosulfateConcentration",
+        "highThiosulfateConcentration",
+        "acidVolumePerTube",
+        "roomTemperature",
+        "coldBathTemperature",
+        "hotBathTemperature",
+        "hydrogenPeroxideConcentration",
+        "catalystMass",
+        "thiosulfateAgeHours",
+        "temperatureMode",
+        "volumeMode",
+        "agitationMode"
+      ],
+      "preferredMeasurements": [
+        "elapsedSeconds",
+        "thio1ReactionTimeS",
+        "thio1TemperatureC",
+        "thio1VolumeML",
+        "thio1ReactionRateMmolPerS",
+        "thio2ReactionTimeS",
+        "thio2TemperatureC",
+        "thio2VolumeML"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "lowThiosulfateConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.02,
+          "max": 0.1,
+          "step": 0.01,
+          "default": 0.05,
+          "label": "① 号 Na₂S₂O₃ 浓度"
+        },
+        "highThiosulfateConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.1,
+          "max": 0.4,
+          "step": 0.01,
+          "default": 0.2,
+          "label": "③ 号 Na₂S₂O₃ 浓度"
+        },
+        "acidVolumePerTube": {
+          "type": "number",
+          "unit": "mL",
+          "min": 0.5,
+          "max": 3,
+          "step": 0.5,
+          "default": 2,
+          "label": "每管稀硫酸体积"
+        },
+        "roomTemperature": {
+          "type": "number",
+          "unit": "degC",
+          "min": 15,
+          "max": 35,
+          "step": 1,
+          "default": 25,
+          "label": "室温"
+        },
+        "coldBathTemperature": {
+          "type": "number",
+          "unit": "degC",
+          "min": 5,
+          "max": 25,
+          "step": 1,
+          "default": 15,
+          "label": "冷水浴温度"
+        },
+        "hotBathTemperature": {
+          "type": "number",
+          "unit": "degC",
+          "min": 35,
+          "max": 80,
+          "step": 1,
+          "default": 45,
+          "label": "热水浴温度"
+        },
+        "hydrogenPeroxideConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.2,
+          "max": 2,
+          "step": 0.05,
+          "default": 0.5,
+          "label": "H₂O₂ 浓度"
+        },
+        "catalystMass": {
+          "type": "number",
+          "unit": "g",
+          "min": 0.05,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.2,
+          "label": "MnO₂ 用量"
+        },
+        "thiosulfateAgeHours": {
+          "type": "number",
+          "unit": "h",
+          "min": 0,
+          "max": 72,
+          "step": 6,
+          "default": 0,
+          "label": "Na₂S₂O₃ 放置时间"
+        },
+        "temperatureMode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "pair",
+            "bothCold",
+            "bothHot"
+          ],
+          "default": "pair",
+          "label": "温度组水浴方案",
+          "enumLabels": {
+            "pair": "冷热对照",
+            "bothCold": "都用冷水",
+            "bothHot": "都用热水"
+          }
+        },
+        "volumeMode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "same",
+            "low3"
+          ],
+          "default": "same",
+          "label": "浓度组体积方案",
+          "enumLabels": {
+            "same": "均为 5 mL",
+            "low3": "① 号 3 mL"
+          }
+        },
+        "agitationMode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "all",
+            "none",
+            "only2"
+          ],
+          "default": "all",
+          "label": "加酸后振荡方案",
+          "enumLabels": {
+            "all": "三支均振荡",
+            "none": "均不振荡",
+            "only2": "仅 ② 号振荡"
+          }
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进固定 1 秒仿真",
+          "argsSchema": {}
+        },
+        "addAcidToTube1": {
+          "actionType": "experiment_action",
+          "label": "向 ① 号管加稀硫酸",
+          "argsSchema": {}
+        },
+        "addAcidToTube2": {
+          "actionType": "experiment_action",
+          "label": "向 ② 号管加稀硫酸",
+          "argsSchema": {}
+        },
+        "addAcidToTube3": {
+          "actionType": "experiment_action",
+          "label": "向 ③ 号管加稀硫酸",
+          "argsSchema": {}
+        },
+        "addAcidToTube4": {
+          "actionType": "experiment_action",
+          "label": "向 ④ 号管加稀硫酸",
+          "argsSchema": {}
+        },
+        "addAcidToTube5": {
+          "actionType": "experiment_action",
+          "label": "向 ⑤ 号管加稀硫酸",
+          "argsSchema": {}
+        },
+        "addHydrogenPeroxideToTube6": {
+          "actionType": "experiment_action",
+          "label": "向 ⑥ 号管加 H₂O₂",
+          "argsSchema": {}
+        },
+        "addHydrogenPeroxideToTube7": {
+          "actionType": "experiment_action",
+          "label": "向 ⑦ 号管加 H₂O₂",
+          "argsSchema": {}
+        },
+        "addCatalystToTube7": {
+          "actionType": "experiment_action",
+          "label": "向 ⑦ 号管加 MnO₂",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio1ReactionTimeS": {
+          "unit": "s",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "CROSS_ENDPOINT_NOT_REACHED"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "thio1TemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio1VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio1ReactionRateMmolPerS": {
+          "unit": "mmol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio2ReactionTimeS": {
+          "unit": "s",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "CROSS_ENDPOINT_NOT_REACHED"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "thio2TemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio2ReactionRateMmolPerS": {
+          "unit": "mmol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio3ReactionTimeS": {
+          "unit": "s",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "CROSS_ENDPOINT_NOT_REACHED"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "thio3TemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio3VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio3ReactionRateMmolPerS": {
+          "unit": "mmol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio4ReactionTimeS": {
+          "unit": "s",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "CROSS_ENDPOINT_NOT_REACHED"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "thio4TemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio4VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio4ReactionRateMmolPerS": {
+          "unit": "mmol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio5ReactionTimeS": {
+          "unit": "s",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "CROSS_ENDPOINT_NOT_REACHED"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "thio5TemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio5VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "thio5ReactionRateMmolPerS": {
+          "unit": "mmol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "h2o26ReactionTimeS": {
+          "unit": "s",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "CROSS_ENDPOINT_NOT_REACHED"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "h2o26TemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "h2o26VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "h2o26ReactionRateMmolPerS": {
+          "unit": "mmol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "h2o26O2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "h2o26CollectedGasML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "h2o26O2TenMLTimeS": {
+          "unit": "s",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "TEN_ML_GAS_NOT_COLLECTED"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "h2o27ReactionTimeS": {
+          "unit": "s",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "CROSS_ENDPOINT_NOT_REACHED"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "h2o27TemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "h2o27VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "h2o27ReactionRateMmolPerS": {
+          "unit": "mmol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "h2o27O2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "h2o27CollectedGasML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "h2o27O2TenMLTimeS": {
+          "unit": "s",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "TEN_ML_GAS_NOT_COLLECTED"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": true,
+          "valueType": "integer",
+          "nullReasonCodes": [
+            "PROCEDURE_STEP_UNAVAILABLE"
+          ],
+          "method": "direct_client_model_state"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chemistry.macro.34-reaction-rate",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "反应速率影响因素定量探究",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+      },
+      "modelBoundary": {
+        "summary": "Na₂S₂O₃ 与稀硫酸的浓度/温度/放置时间对照，以及 H₂O₂ 在 MnO₂ 催化下的分解和排水集气模型。",
+        "assumptions": [
+          "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+        ],
+        "notSupported": [
+          "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+          "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+          "不模拟真实浑浊度光学测量、实际实验耗时、气体溶解的全部细节和任意试管编号/试剂组合。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.34-reaction-rate",
+        "title": "反应速率影响因素定量探究",
+        "basicParameterFields": [
+          "lowThiosulfateConcentration",
+          "highThiosulfateConcentration",
+          "acidVolumePerTube",
+          "roomTemperature",
+          "coldBathTemperature",
+          "hotBathTemperature",
+          "hydrogenPeroxideConcentration",
+          "catalystMass",
+          "thiosulfateAgeHours",
+          "temperatureMode",
+          "volumeMode",
+          "agitationMode"
+        ],
+        "preferredMeasurements": [
+          "elapsedSeconds",
+          "thio1ReactionTimeS",
+          "thio1TemperatureC",
+          "thio1VolumeML",
+          "thio1ReactionRateMmolPerS",
+          "thio2ReactionTimeS",
+          "thio2TemperatureC",
+          "thio2VolumeML"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "lowThiosulfateConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.02,
+            "max": 0.1,
+            "step": 0.01,
+            "default": 0.05,
+            "label": "① 号 Na₂S₂O₃ 浓度"
+          },
+          "highThiosulfateConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.1,
+            "max": 0.4,
+            "step": 0.01,
+            "default": 0.2,
+            "label": "③ 号 Na₂S₂O₃ 浓度"
+          },
+          "acidVolumePerTube": {
+            "type": "number",
+            "unit": "mL",
+            "min": 0.5,
+            "max": 3,
+            "step": 0.5,
+            "default": 2,
+            "label": "每管稀硫酸体积"
+          },
+          "roomTemperature": {
+            "type": "number",
+            "unit": "degC",
+            "min": 15,
+            "max": 35,
+            "step": 1,
+            "default": 25,
+            "label": "室温"
+          },
+          "coldBathTemperature": {
+            "type": "number",
+            "unit": "degC",
+            "min": 5,
+            "max": 25,
+            "step": 1,
+            "default": 15,
+            "label": "冷水浴温度"
+          },
+          "hotBathTemperature": {
+            "type": "number",
+            "unit": "degC",
+            "min": 35,
+            "max": 80,
+            "step": 1,
+            "default": 45,
+            "label": "热水浴温度"
+          },
+          "hydrogenPeroxideConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.2,
+            "max": 2,
+            "step": 0.05,
+            "default": 0.5,
+            "label": "H₂O₂ 浓度"
+          },
+          "catalystMass": {
+            "type": "number",
+            "unit": "g",
+            "min": 0.05,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.2,
+            "label": "MnO₂ 用量"
+          },
+          "thiosulfateAgeHours": {
+            "type": "number",
+            "unit": "h",
+            "min": 0,
+            "max": 72,
+            "step": 6,
+            "default": 0,
+            "label": "Na₂S₂O₃ 放置时间"
+          },
+          "temperatureMode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "pair",
+              "bothCold",
+              "bothHot"
+            ],
+            "default": "pair",
+            "label": "温度组水浴方案",
+            "enumLabels": {
+              "pair": "冷热对照",
+              "bothCold": "都用冷水",
+              "bothHot": "都用热水"
+            }
+          },
+          "volumeMode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "same",
+              "low3"
+            ],
+            "default": "same",
+            "label": "浓度组体积方案",
+            "enumLabels": {
+              "same": "均为 5 mL",
+              "low3": "① 号 3 mL"
+            }
+          },
+          "agitationMode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "all",
+              "none",
+              "only2"
+            ],
+            "default": "all",
+            "label": "加酸后振荡方案",
+            "enumLabels": {
+              "all": "三支均振荡",
+              "none": "均不振荡",
+              "only2": "仅 ② 号振荡"
+            }
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进固定 1 秒仿真",
+            "argsSchema": {}
+          },
+          "addAcidToTube1": {
+            "actionType": "experiment_action",
+            "label": "向 ① 号管加稀硫酸",
+            "argsSchema": {}
+          },
+          "addAcidToTube2": {
+            "actionType": "experiment_action",
+            "label": "向 ② 号管加稀硫酸",
+            "argsSchema": {}
+          },
+          "addAcidToTube3": {
+            "actionType": "experiment_action",
+            "label": "向 ③ 号管加稀硫酸",
+            "argsSchema": {}
+          },
+          "addAcidToTube4": {
+            "actionType": "experiment_action",
+            "label": "向 ④ 号管加稀硫酸",
+            "argsSchema": {}
+          },
+          "addAcidToTube5": {
+            "actionType": "experiment_action",
+            "label": "向 ⑤ 号管加稀硫酸",
+            "argsSchema": {}
+          },
+          "addHydrogenPeroxideToTube6": {
+            "actionType": "experiment_action",
+            "label": "向 ⑥ 号管加 H₂O₂",
+            "argsSchema": {}
+          },
+          "addHydrogenPeroxideToTube7": {
+            "actionType": "experiment_action",
+            "label": "向 ⑦ 号管加 H₂O₂",
+            "argsSchema": {}
+          },
+          "addCatalystToTube7": {
+            "actionType": "experiment_action",
+            "label": "向 ⑦ 号管加 MnO₂",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio1ReactionTimeS": {
+            "unit": "s",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "CROSS_ENDPOINT_NOT_REACHED"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "thio1TemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio1VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio1ReactionRateMmolPerS": {
+            "unit": "mmol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio2ReactionTimeS": {
+            "unit": "s",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "CROSS_ENDPOINT_NOT_REACHED"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "thio2TemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio2ReactionRateMmolPerS": {
+            "unit": "mmol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio3ReactionTimeS": {
+            "unit": "s",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "CROSS_ENDPOINT_NOT_REACHED"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "thio3TemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio3VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio3ReactionRateMmolPerS": {
+            "unit": "mmol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio4ReactionTimeS": {
+            "unit": "s",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "CROSS_ENDPOINT_NOT_REACHED"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "thio4TemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio4VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio4ReactionRateMmolPerS": {
+            "unit": "mmol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio5ReactionTimeS": {
+            "unit": "s",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "CROSS_ENDPOINT_NOT_REACHED"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "thio5TemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio5VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "thio5ReactionRateMmolPerS": {
+            "unit": "mmol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "h2o26ReactionTimeS": {
+            "unit": "s",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "CROSS_ENDPOINT_NOT_REACHED"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "h2o26TemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "h2o26VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "h2o26ReactionRateMmolPerS": {
+            "unit": "mmol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "h2o26O2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "h2o26CollectedGasML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "h2o26O2TenMLTimeS": {
+            "unit": "s",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "TEN_ML_GAS_NOT_COLLECTED"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "h2o27ReactionTimeS": {
+            "unit": "s",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "CROSS_ENDPOINT_NOT_REACHED"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "h2o27TemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "h2o27VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "h2o27ReactionRateMmolPerS": {
+            "unit": "mmol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "h2o27O2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "h2o27CollectedGasML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "h2o27O2TenMLTimeS": {
+            "unit": "s",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "TEN_ML_GAS_NOT_COLLECTED"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": true,
+            "valueType": "integer",
+            "nullReasonCodes": [
+              "PROCEDURE_STEP_UNAVAILABLE"
+            ],
+            "method": "direct_client_model_state"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chemistry.macro.34-reaction-rate",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "反应速率影响因素定量探究",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+        },
+        "modelBoundary": {
+          "summary": "Na₂S₂O₃ 与稀硫酸的浓度/温度/放置时间对照，以及 H₂O₂ 在 MnO₂ 催化下的分解和排水集气模型。",
+          "assumptions": [
+            "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+          ],
+          "notSupported": [
+            "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+            "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+            "不模拟真实浑浊度光学测量、实际实验耗时、气体溶解的全部细节和任意试管编号/试剂组合。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.33-neutralization-enthalpy",
@@ -49069,7 +71851,656 @@ window.__EXPERIMENTS__ = [
     "order": 133,
     "directory": "experiments/chemistry/macro/chem-33-neutralization-enthalpy",
     "entry": "experiments/chemistry/macro/chem-33-neutralization-enthalpy/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.33-neutralization-enthalpy",
+      "title": "中和反应反应热的测定",
+      "basicParameterFields": [
+        "hclConcentration",
+        "naohConcentration",
+        "acidBaseKind",
+        "insulation",
+        "residualWaterML",
+        "earlyReadingSeconds",
+        "hclConcentrationErrorPercent",
+        "ambientTemperature"
+      ],
+      "preferredMeasurements": [
+        "elapsedSeconds",
+        "hclVolumeML",
+        "naohVolumeML",
+        "solutionVolumeML",
+        "solutionTemperatureC",
+        "thermometerTemperatureC",
+        "immersionFraction",
+        "initialHclTemperatureC"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "hclConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.3,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.5,
+          "label": "盐酸浓度"
+        },
+        "naohConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.3,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.55,
+          "label": "NaOH 浓度"
+        },
+        "acidBaseKind": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "strong",
+            "weakAcid",
+            "weakBase"
+          ],
+          "default": "strong",
+          "label": "酸碱种类",
+          "enumLabels": {
+            "strong": "强酸强碱",
+            "weakAcid": "弱酸（醋酸）",
+            "weakBase": "弱碱（氨水）"
+          }
+        },
+        "insulation": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "good",
+            "fair",
+            "poor"
+          ],
+          "default": "good",
+          "label": "量热计保温",
+          "enumLabels": {
+            "good": "良好",
+            "fair": "一般",
+            "poor": "不良"
+          }
+        },
+        "residualWaterML": {
+          "type": "number",
+          "unit": "mL",
+          "min": 0,
+          "max": 5,
+          "step": 0.5,
+          "default": 0,
+          "label": "内筒残留水"
+        },
+        "earlyReadingSeconds": {
+          "type": "number",
+          "unit": "s",
+          "min": 0,
+          "max": 10,
+          "step": 1,
+          "default": 0,
+          "label": "读数提前量"
+        },
+        "hclConcentrationErrorPercent": {
+          "type": "number",
+          "unit": "%",
+          "min": -20,
+          "max": 20,
+          "step": 5,
+          "default": 0,
+          "label": "盐酸浓度标定误差"
+        },
+        "ambientTemperature": {
+          "type": "number",
+          "unit": "degC",
+          "min": 15,
+          "max": 35,
+          "step": 1,
+          "default": 25,
+          "label": "室温"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进固定 2 秒仿真",
+          "argsSchema": {}
+        },
+        "pourHcl": {
+          "actionType": "experiment_action",
+          "label": "一次加入 50 mL 盐酸",
+          "argsSchema": {}
+        },
+        "insertThermometerInCup": {
+          "actionType": "experiment_action",
+          "label": "将温度计插入量热计",
+          "argsSchema": {}
+        },
+        "insertThermometerInNaoh": {
+          "actionType": "experiment_action",
+          "label": "将温度计插入 NaOH 量筒",
+          "argsSchema": {}
+        },
+        "removeThermometer": {
+          "actionType": "experiment_action",
+          "label": "取出温度计",
+          "argsSchema": {}
+        },
+        "pourNaoh": {
+          "actionType": "experiment_action",
+          "label": "一次加入 50 mL NaOH",
+          "argsSchema": {}
+        },
+        "toggleLid": {
+          "actionType": "experiment_action",
+          "label": "盖上或打开量热计盖",
+          "argsSchema": {}
+        },
+        "stirForMeasurement": {
+          "actionType": "experiment_action",
+          "label": "搅拌 4 秒",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "hclVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "naohVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "solutionVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "solutionTemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "NO_SOLUTION_IN_CUP"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "thermometerTemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "THERMOMETER_NOT_IMMERSED"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "immersionFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "initialHclTemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "INITIAL_HCL_TEMPERATURE_NOT_RECORDED"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "initialNaohTemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "INITIAL_NAOH_TEMPERATURE_NOT_RECORDED"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "recordedMaximumTemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "MAXIMUM_TEMPERATURE_NOT_RECORDED"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "temperatureRiseK": {
+          "unit": "K",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "TEMPERATURE_RISE_NOT_RECORDED"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "heatQJ": {
+          "unit": "J",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "HEAT_NOT_CALCULABLE_UNTIL_T3"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "neutralizationEnthalpyKJPerMol": {
+          "unit": "kJ/mol",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "ENTHALPY_NOT_CALCULABLE_UNTIL_T3"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "reactedHclMMol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "reactionHeatJ": {
+          "unit": "J",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": true,
+          "valueType": "integer",
+          "nullReasonCodes": [
+            "PROCEDURE_STEP_UNAVAILABLE"
+          ],
+          "method": "direct_client_model_state"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chemistry.macro.33-neutralization-enthalpy",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "中和反应反应热的测定",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+      },
+      "modelBoundary": {
+        "summary": "50 mL 盐酸与 50 mL NaOH 的简易量热、温度计滞后、搅拌、散热、记录提前和浓度标定误差模型。",
+        "assumptions": [
+          "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+        ],
+        "notSupported": [
+          "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+          "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+          "不模拟完整活度、弱酸弱碱多级电离、真实量热计结构与任意体积；残留水会改变温升但不进入教材质量计算。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.33-neutralization-enthalpy",
+        "title": "中和反应反应热的测定",
+        "basicParameterFields": [
+          "hclConcentration",
+          "naohConcentration",
+          "acidBaseKind",
+          "insulation",
+          "residualWaterML",
+          "earlyReadingSeconds",
+          "hclConcentrationErrorPercent",
+          "ambientTemperature"
+        ],
+        "preferredMeasurements": [
+          "elapsedSeconds",
+          "hclVolumeML",
+          "naohVolumeML",
+          "solutionVolumeML",
+          "solutionTemperatureC",
+          "thermometerTemperatureC",
+          "immersionFraction",
+          "initialHclTemperatureC"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "hclConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.3,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.5,
+            "label": "盐酸浓度"
+          },
+          "naohConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.3,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.55,
+            "label": "NaOH 浓度"
+          },
+          "acidBaseKind": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "strong",
+              "weakAcid",
+              "weakBase"
+            ],
+            "default": "strong",
+            "label": "酸碱种类",
+            "enumLabels": {
+              "strong": "强酸强碱",
+              "weakAcid": "弱酸（醋酸）",
+              "weakBase": "弱碱（氨水）"
+            }
+          },
+          "insulation": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "good",
+              "fair",
+              "poor"
+            ],
+            "default": "good",
+            "label": "量热计保温",
+            "enumLabels": {
+              "good": "良好",
+              "fair": "一般",
+              "poor": "不良"
+            }
+          },
+          "residualWaterML": {
+            "type": "number",
+            "unit": "mL",
+            "min": 0,
+            "max": 5,
+            "step": 0.5,
+            "default": 0,
+            "label": "内筒残留水"
+          },
+          "earlyReadingSeconds": {
+            "type": "number",
+            "unit": "s",
+            "min": 0,
+            "max": 10,
+            "step": 1,
+            "default": 0,
+            "label": "读数提前量"
+          },
+          "hclConcentrationErrorPercent": {
+            "type": "number",
+            "unit": "%",
+            "min": -20,
+            "max": 20,
+            "step": 5,
+            "default": 0,
+            "label": "盐酸浓度标定误差"
+          },
+          "ambientTemperature": {
+            "type": "number",
+            "unit": "degC",
+            "min": 15,
+            "max": 35,
+            "step": 1,
+            "default": 25,
+            "label": "室温"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进固定 2 秒仿真",
+            "argsSchema": {}
+          },
+          "pourHcl": {
+            "actionType": "experiment_action",
+            "label": "一次加入 50 mL 盐酸",
+            "argsSchema": {}
+          },
+          "insertThermometerInCup": {
+            "actionType": "experiment_action",
+            "label": "将温度计插入量热计",
+            "argsSchema": {}
+          },
+          "insertThermometerInNaoh": {
+            "actionType": "experiment_action",
+            "label": "将温度计插入 NaOH 量筒",
+            "argsSchema": {}
+          },
+          "removeThermometer": {
+            "actionType": "experiment_action",
+            "label": "取出温度计",
+            "argsSchema": {}
+          },
+          "pourNaoh": {
+            "actionType": "experiment_action",
+            "label": "一次加入 50 mL NaOH",
+            "argsSchema": {}
+          },
+          "toggleLid": {
+            "actionType": "experiment_action",
+            "label": "盖上或打开量热计盖",
+            "argsSchema": {}
+          },
+          "stirForMeasurement": {
+            "actionType": "experiment_action",
+            "label": "搅拌 4 秒",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "hclVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "naohVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "solutionVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "solutionTemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "NO_SOLUTION_IN_CUP"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "thermometerTemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "THERMOMETER_NOT_IMMERSED"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "immersionFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "initialHclTemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "INITIAL_HCL_TEMPERATURE_NOT_RECORDED"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "initialNaohTemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "INITIAL_NAOH_TEMPERATURE_NOT_RECORDED"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "recordedMaximumTemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "MAXIMUM_TEMPERATURE_NOT_RECORDED"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "temperatureRiseK": {
+            "unit": "K",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "TEMPERATURE_RISE_NOT_RECORDED"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "heatQJ": {
+            "unit": "J",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "HEAT_NOT_CALCULABLE_UNTIL_T3"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "neutralizationEnthalpyKJPerMol": {
+            "unit": "kJ/mol",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "ENTHALPY_NOT_CALCULABLE_UNTIL_T3"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "reactedHclMMol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "reactionHeatJ": {
+            "unit": "J",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": true,
+            "valueType": "integer",
+            "nullReasonCodes": [
+              "PROCEDURE_STEP_UNAVAILABLE"
+            ],
+            "method": "direct_client_model_state"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chemistry.macro.33-neutralization-enthalpy",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "中和反应反应热的测定",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+        },
+        "modelBoundary": {
+          "summary": "50 mL 盐酸与 50 mL NaOH 的简易量热、温度计滞后、搅拌、散热、记录提前和浓度标定误差模型。",
+          "assumptions": [
+            "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+          ],
+          "notSupported": [
+            "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+            "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+            "不模拟完整活度、弱酸弱碱多级电离、真实量热计结构与任意体积；残留水会改变温升但不进入教材质量计算。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.32-glucose-test",
@@ -49087,7 +72518,686 @@ window.__EXPERIMENTS__ = [
     "order": 132,
     "directory": "experiments/chemistry/macro/chem-32-glucose-test",
     "entry": "experiments/chemistry/macro/chem-32-glucose-test/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.32-glucose-test",
+      "title": "葡萄糖的检验",
+      "basicParameterFields": [
+        "glucoseConcentration",
+        "copperSulfateConcentration",
+        "bathTemperature",
+        "copperHydroxideCondition",
+        "tubeBCleanliness",
+        "agitation",
+        "tollensFreshness"
+      ],
+      "preferredMeasurements": [
+        "elapsedSeconds",
+        "naohVolumeML",
+        "cuso4Drops",
+        "glucoseAVolumeML",
+        "agno3VolumeML",
+        "ammoniaDrops",
+        "glucoseBVolumeML",
+        "tubeATemperatureC"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "glucoseConcentration": {
+          "type": "number",
+          "unit": "%",
+          "min": 2,
+          "max": 20,
+          "step": 0.5,
+          "default": 10,
+          "label": "葡萄糖溶液浓度"
+        },
+        "copperSulfateConcentration": {
+          "type": "number",
+          "unit": "%",
+          "min": 1,
+          "max": 10,
+          "step": 0.5,
+          "default": 5,
+          "label": "硫酸铜溶液浓度"
+        },
+        "bathTemperature": {
+          "type": "number",
+          "unit": "degC",
+          "min": 20,
+          "max": 90,
+          "step": 1,
+          "default": 60,
+          "label": "水浴温度"
+        },
+        "copperHydroxideCondition": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "fresh",
+            "stale"
+          ],
+          "default": "fresh",
+          "label": "Cu(OH)₂ 悬浊液",
+          "enumLabels": {
+            "fresh": "新制",
+            "stale": "久置"
+          }
+        },
+        "tubeBCleanliness": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "clean",
+            "dirty"
+          ],
+          "default": "clean",
+          "label": "试管 B 内壁",
+          "enumLabels": {
+            "clean": "洁净",
+            "dirty": "未洗净"
+          }
+        },
+        "agitation": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "still",
+            "shake"
+          ],
+          "default": "still",
+          "label": "水浴时操作",
+          "enumLabels": {
+            "still": "静置",
+            "shake": "振荡"
+          }
+        },
+        "tollensFreshness": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "fresh",
+            "stale"
+          ],
+          "default": "fresh",
+          "label": "银氨溶液",
+          "enumLabels": {
+            "fresh": "现用现配",
+            "stale": "久置"
+          }
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进固定 1 秒仿真",
+          "argsSchema": {}
+        },
+        "addNaohToTubeA": {
+          "actionType": "experiment_action",
+          "label": "向试管 A 加入 2 mL NaOH",
+          "argsSchema": {}
+        },
+        "addCuso4DropToTubeA": {
+          "actionType": "experiment_action",
+          "label": "向试管 A 滴加 1 滴 CuSO₄",
+          "argsSchema": {}
+        },
+        "addGlucoseToTubeA": {
+          "actionType": "experiment_action",
+          "label": "向试管 A 加入葡萄糖溶液",
+          "argsSchema": {}
+        },
+        "addAgno3ToTubeB": {
+          "actionType": "experiment_action",
+          "label": "向试管 B 加入 1 mL AgNO₃",
+          "argsSchema": {}
+        },
+        "addNh3DropToTubeB": {
+          "actionType": "experiment_action",
+          "label": "向试管 B 滴加 1 滴氨水",
+          "argsSchema": {}
+        },
+        "addGlucoseToTubeB": {
+          "actionType": "experiment_action",
+          "label": "向试管 B 加入葡萄糖溶液",
+          "argsSchema": {}
+        },
+        "lightLamp": {
+          "actionType": "experiment_action",
+          "label": "点燃酒精灯",
+          "argsSchema": {}
+        },
+        "extinguishLamp": {
+          "actionType": "experiment_action",
+          "label": "熄灭酒精灯",
+          "argsSchema": {}
+        },
+        "placeTubeAInFlame": {
+          "actionType": "experiment_action",
+          "label": "将试管 A 放入火焰",
+          "argsSchema": {}
+        },
+        "removeTubeAFromFlame": {
+          "actionType": "experiment_action",
+          "label": "将试管 A 移出火焰",
+          "argsSchema": {}
+        },
+        "placeTubeBInBath": {
+          "actionType": "experiment_action",
+          "label": "将试管 B 放入水浴",
+          "argsSchema": {}
+        },
+        "removeTubeBFromBath": {
+          "actionType": "experiment_action",
+          "label": "将试管 B 从水浴取出",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "naohVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "cuso4Drops": {
+          "unit": "drop",
+          "nullable": false,
+          "valueType": "integer",
+          "method": "direct_client_model_state"
+        },
+        "glucoseAVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "agno3VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "ammoniaDrops": {
+          "unit": "drop",
+          "nullable": false,
+          "valueType": "integer",
+          "method": "direct_client_model_state"
+        },
+        "glucoseBVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tubeATemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "TUBE_A_EMPTY"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "tubeBTemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "TUBE_B_EMPTY"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "cuOh2Coverage": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "cu2oCoverage": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "cuoCoverage": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "tollensFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverOxidePrecipitate": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverMirrorCoverage": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverMirrorQuality": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "silverPowderCoverage": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": true,
+          "valueType": "integer",
+          "nullReasonCodes": [
+            "PROCEDURE_STEP_UNAVAILABLE"
+          ],
+          "method": "direct_client_model_state"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chemistry.macro.32-glucose-test",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "葡萄糖的检验",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+      },
+      "modelBoundary": {
+        "summary": "葡萄糖还原新制氢氧化铜与银氨溶液的简化化学动力学、沉淀/银膜生成和水浴模型。",
+        "assumptions": [
+          "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+        ],
+        "notSupported": [
+          "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+          "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+          "不模拟真实配合平衡、银镜微观形貌、爆炸风险操作或任意检验路线。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.32-glucose-test",
+        "title": "葡萄糖的检验",
+        "basicParameterFields": [
+          "glucoseConcentration",
+          "copperSulfateConcentration",
+          "bathTemperature",
+          "copperHydroxideCondition",
+          "tubeBCleanliness",
+          "agitation",
+          "tollensFreshness"
+        ],
+        "preferredMeasurements": [
+          "elapsedSeconds",
+          "naohVolumeML",
+          "cuso4Drops",
+          "glucoseAVolumeML",
+          "agno3VolumeML",
+          "ammoniaDrops",
+          "glucoseBVolumeML",
+          "tubeATemperatureC"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "glucoseConcentration": {
+            "type": "number",
+            "unit": "%",
+            "min": 2,
+            "max": 20,
+            "step": 0.5,
+            "default": 10,
+            "label": "葡萄糖溶液浓度"
+          },
+          "copperSulfateConcentration": {
+            "type": "number",
+            "unit": "%",
+            "min": 1,
+            "max": 10,
+            "step": 0.5,
+            "default": 5,
+            "label": "硫酸铜溶液浓度"
+          },
+          "bathTemperature": {
+            "type": "number",
+            "unit": "degC",
+            "min": 20,
+            "max": 90,
+            "step": 1,
+            "default": 60,
+            "label": "水浴温度"
+          },
+          "copperHydroxideCondition": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "fresh",
+              "stale"
+            ],
+            "default": "fresh",
+            "label": "Cu(OH)₂ 悬浊液",
+            "enumLabels": {
+              "fresh": "新制",
+              "stale": "久置"
+            }
+          },
+          "tubeBCleanliness": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "clean",
+              "dirty"
+            ],
+            "default": "clean",
+            "label": "试管 B 内壁",
+            "enumLabels": {
+              "clean": "洁净",
+              "dirty": "未洗净"
+            }
+          },
+          "agitation": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "still",
+              "shake"
+            ],
+            "default": "still",
+            "label": "水浴时操作",
+            "enumLabels": {
+              "still": "静置",
+              "shake": "振荡"
+            }
+          },
+          "tollensFreshness": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "fresh",
+              "stale"
+            ],
+            "default": "fresh",
+            "label": "银氨溶液",
+            "enumLabels": {
+              "fresh": "现用现配",
+              "stale": "久置"
+            }
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进固定 1 秒仿真",
+            "argsSchema": {}
+          },
+          "addNaohToTubeA": {
+            "actionType": "experiment_action",
+            "label": "向试管 A 加入 2 mL NaOH",
+            "argsSchema": {}
+          },
+          "addCuso4DropToTubeA": {
+            "actionType": "experiment_action",
+            "label": "向试管 A 滴加 1 滴 CuSO₄",
+            "argsSchema": {}
+          },
+          "addGlucoseToTubeA": {
+            "actionType": "experiment_action",
+            "label": "向试管 A 加入葡萄糖溶液",
+            "argsSchema": {}
+          },
+          "addAgno3ToTubeB": {
+            "actionType": "experiment_action",
+            "label": "向试管 B 加入 1 mL AgNO₃",
+            "argsSchema": {}
+          },
+          "addNh3DropToTubeB": {
+            "actionType": "experiment_action",
+            "label": "向试管 B 滴加 1 滴氨水",
+            "argsSchema": {}
+          },
+          "addGlucoseToTubeB": {
+            "actionType": "experiment_action",
+            "label": "向试管 B 加入葡萄糖溶液",
+            "argsSchema": {}
+          },
+          "lightLamp": {
+            "actionType": "experiment_action",
+            "label": "点燃酒精灯",
+            "argsSchema": {}
+          },
+          "extinguishLamp": {
+            "actionType": "experiment_action",
+            "label": "熄灭酒精灯",
+            "argsSchema": {}
+          },
+          "placeTubeAInFlame": {
+            "actionType": "experiment_action",
+            "label": "将试管 A 放入火焰",
+            "argsSchema": {}
+          },
+          "removeTubeAFromFlame": {
+            "actionType": "experiment_action",
+            "label": "将试管 A 移出火焰",
+            "argsSchema": {}
+          },
+          "placeTubeBInBath": {
+            "actionType": "experiment_action",
+            "label": "将试管 B 放入水浴",
+            "argsSchema": {}
+          },
+          "removeTubeBFromBath": {
+            "actionType": "experiment_action",
+            "label": "将试管 B 从水浴取出",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "naohVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "cuso4Drops": {
+            "unit": "drop",
+            "nullable": false,
+            "valueType": "integer",
+            "method": "direct_client_model_state"
+          },
+          "glucoseAVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "agno3VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "ammoniaDrops": {
+            "unit": "drop",
+            "nullable": false,
+            "valueType": "integer",
+            "method": "direct_client_model_state"
+          },
+          "glucoseBVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tubeATemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "TUBE_A_EMPTY"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "tubeBTemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "TUBE_B_EMPTY"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "cuOh2Coverage": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "cu2oCoverage": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "cuoCoverage": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "tollensFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverOxidePrecipitate": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverMirrorCoverage": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverMirrorQuality": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "silverPowderCoverage": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": true,
+            "valueType": "integer",
+            "nullReasonCodes": [
+              "PROCEDURE_STEP_UNAVAILABLE"
+            ],
+            "method": "direct_client_model_state"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chemistry.macro.32-glucose-test",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "葡萄糖的检验",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+        },
+        "modelBoundary": {
+          "summary": "葡萄糖还原新制氢氧化铜与银氨溶液的简化化学动力学、沉淀/银膜生成和水浴模型。",
+          "assumptions": [
+            "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+          ],
+          "notSupported": [
+            "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+            "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+            "不模拟真实配合平衡、银镜微观形貌、爆炸风险操作或任意检验路线。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.31-esterification",
@@ -49105,7 +73215,570 @@ window.__EXPERIMENTS__ = [
     "order": 131,
     "directory": "experiments/chemistry/macro/chem-31-esterification",
     "entry": "experiments/chemistry/macro/chem-31-esterification/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.31-esterification",
+      "title": "乙酸的酯化反应",
+      "basicParameterFields": [
+        "temperature",
+        "sulfuricAcidVolume",
+        "ethanolVolume"
+      ],
+      "preferredMeasurements": [
+        "elapsedSeconds",
+        "mixtureTemperatureC",
+        "ethanolAddedML",
+        "sulfuricAcidAddedML",
+        "aceticAcidAddedML",
+        "esterFormedMol",
+        "collectedEsterML",
+        "esterificationNetRateMolPerS"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "temperature": {
+          "type": "number",
+          "unit": "degC",
+          "min": 60,
+          "max": 160,
+          "step": 1,
+          "default": 95,
+          "label": "加热温度"
+        },
+        "sulfuricAcidVolume": {
+          "type": "number",
+          "unit": "mL",
+          "min": 0.5,
+          "max": 5,
+          "step": 0.1,
+          "default": 2,
+          "label": "浓硫酸用量"
+        },
+        "ethanolVolume": {
+          "type": "number",
+          "unit": "mL",
+          "min": 1,
+          "max": 8,
+          "step": 0.5,
+          "default": 3,
+          "label": "乙醇用量"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进固定 2 秒仿真",
+          "argsSchema": {}
+        },
+        "addEthanol": {
+          "actionType": "experiment_action",
+          "label": "加入设定体积乙醇",
+          "argsSchema": {}
+        },
+        "addSulfuricAcid": {
+          "actionType": "experiment_action",
+          "label": "加入设定体积浓硫酸",
+          "argsSchema": {}
+        },
+        "addAceticAcid": {
+          "actionType": "experiment_action",
+          "label": "加入乙酸",
+          "argsSchema": {}
+        },
+        "addBoilingChips": {
+          "actionType": "experiment_action",
+          "label": "加入碎瓷片",
+          "argsSchema": {}
+        },
+        "stopperTube": {
+          "actionType": "experiment_action",
+          "label": "塞紧单孔塞",
+          "argsSchema": {}
+        },
+        "unstopperTube": {
+          "actionType": "experiment_action",
+          "label": "打开单孔塞",
+          "argsSchema": {}
+        },
+        "startHeating": {
+          "actionType": "experiment_action",
+          "label": "点燃酒精灯加热",
+          "argsSchema": {}
+        },
+        "stopHeating": {
+          "actionType": "experiment_action",
+          "label": "停止加热",
+          "argsSchema": {}
+        },
+        "placeDeliveryTubeAboveLiquid": {
+          "actionType": "experiment_action",
+          "label": "导管置于液面上方",
+          "argsSchema": {}
+        },
+        "placeDeliveryTubeBelowLiquid": {
+          "actionType": "experiment_action",
+          "label": "导管插入液面下",
+          "argsSchema": {}
+        },
+        "transferToSeparatingFunnel": {
+          "actionType": "experiment_action",
+          "label": "接收液转入分液漏斗",
+          "argsSchema": {}
+        },
+        "drainLowerLayer": {
+          "actionType": "experiment_action",
+          "label": "放出下层液体",
+          "argsSchema": {}
+        },
+        "pourUpperEsterLayer": {
+          "actionType": "experiment_action",
+          "label": "从上口倒出酯层",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "mixtureTemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "NO_REACTION_MIXTURE"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "ethanolAddedML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "sulfuricAcidAddedML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "aceticAcidAddedML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "esterFormedMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "collectedEsterML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "esterificationNetRateMolPerS": {
+          "unit": "mol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "vaporFlowMolPerS": {
+          "unit": "mol/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "currentYieldPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "aceticAcidLostMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "ethyleneByproductMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "sodiumCarbonateRemainingMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "separationLowerLayerML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "separationEsterLayerML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "drainedLowerLayerML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "pouredEsterML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": true,
+          "valueType": "integer",
+          "nullReasonCodes": [
+            "PROCEDURE_STEP_UNAVAILABLE"
+          ],
+          "method": "direct_client_model_state"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chemistry.macro.31-esterification",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "乙酸的酯化反应",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+      },
+      "modelBoundary": {
+        "summary": "乙醇/乙酸酯化、浓硫酸吸水与催化、蒸馏接收、碳酸钠中和及分液的宏观近似。",
+        "assumptions": [
+          "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+        ],
+        "notSupported": [
+          "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+          "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+          "不模拟完整可逆反应动力学、活度、副反应网络和真实气液平衡。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.31-esterification",
+        "title": "乙酸的酯化反应",
+        "basicParameterFields": [
+          "temperature",
+          "sulfuricAcidVolume",
+          "ethanolVolume"
+        ],
+        "preferredMeasurements": [
+          "elapsedSeconds",
+          "mixtureTemperatureC",
+          "ethanolAddedML",
+          "sulfuricAcidAddedML",
+          "aceticAcidAddedML",
+          "esterFormedMol",
+          "collectedEsterML",
+          "esterificationNetRateMolPerS"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "temperature": {
+            "type": "number",
+            "unit": "degC",
+            "min": 60,
+            "max": 160,
+            "step": 1,
+            "default": 95,
+            "label": "加热温度"
+          },
+          "sulfuricAcidVolume": {
+            "type": "number",
+            "unit": "mL",
+            "min": 0.5,
+            "max": 5,
+            "step": 0.1,
+            "default": 2,
+            "label": "浓硫酸用量"
+          },
+          "ethanolVolume": {
+            "type": "number",
+            "unit": "mL",
+            "min": 1,
+            "max": 8,
+            "step": 0.5,
+            "default": 3,
+            "label": "乙醇用量"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进固定 2 秒仿真",
+            "argsSchema": {}
+          },
+          "addEthanol": {
+            "actionType": "experiment_action",
+            "label": "加入设定体积乙醇",
+            "argsSchema": {}
+          },
+          "addSulfuricAcid": {
+            "actionType": "experiment_action",
+            "label": "加入设定体积浓硫酸",
+            "argsSchema": {}
+          },
+          "addAceticAcid": {
+            "actionType": "experiment_action",
+            "label": "加入乙酸",
+            "argsSchema": {}
+          },
+          "addBoilingChips": {
+            "actionType": "experiment_action",
+            "label": "加入碎瓷片",
+            "argsSchema": {}
+          },
+          "stopperTube": {
+            "actionType": "experiment_action",
+            "label": "塞紧单孔塞",
+            "argsSchema": {}
+          },
+          "unstopperTube": {
+            "actionType": "experiment_action",
+            "label": "打开单孔塞",
+            "argsSchema": {}
+          },
+          "startHeating": {
+            "actionType": "experiment_action",
+            "label": "点燃酒精灯加热",
+            "argsSchema": {}
+          },
+          "stopHeating": {
+            "actionType": "experiment_action",
+            "label": "停止加热",
+            "argsSchema": {}
+          },
+          "placeDeliveryTubeAboveLiquid": {
+            "actionType": "experiment_action",
+            "label": "导管置于液面上方",
+            "argsSchema": {}
+          },
+          "placeDeliveryTubeBelowLiquid": {
+            "actionType": "experiment_action",
+            "label": "导管插入液面下",
+            "argsSchema": {}
+          },
+          "transferToSeparatingFunnel": {
+            "actionType": "experiment_action",
+            "label": "接收液转入分液漏斗",
+            "argsSchema": {}
+          },
+          "drainLowerLayer": {
+            "actionType": "experiment_action",
+            "label": "放出下层液体",
+            "argsSchema": {}
+          },
+          "pourUpperEsterLayer": {
+            "actionType": "experiment_action",
+            "label": "从上口倒出酯层",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "mixtureTemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "NO_REACTION_MIXTURE"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "ethanolAddedML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "sulfuricAcidAddedML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "aceticAcidAddedML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "esterFormedMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "collectedEsterML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "esterificationNetRateMolPerS": {
+            "unit": "mol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "vaporFlowMolPerS": {
+            "unit": "mol/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "currentYieldPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "aceticAcidLostMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "ethyleneByproductMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "sodiumCarbonateRemainingMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "separationLowerLayerML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "separationEsterLayerML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "drainedLowerLayerML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "pouredEsterML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": true,
+            "valueType": "integer",
+            "nullReasonCodes": [
+              "PROCEDURE_STEP_UNAVAILABLE"
+            ],
+            "method": "direct_client_model_state"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chemistry.macro.31-esterification",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "乙酸的酯化反应",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+        },
+        "modelBoundary": {
+          "summary": "乙醇/乙酸酯化、浓硫酸吸水与催化、蒸馏接收、碳酸钠中和及分液的宏观近似。",
+          "assumptions": [
+            "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+          ],
+          "notSupported": [
+            "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+            "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+            "不模拟完整可逆反应动力学、活度、副反应网络和真实气液平衡。"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.30-ethanol-oxidation",
@@ -49339,7 +74012,516 @@ window.__EXPERIMENTS__ = [
     "order": 118,
     "directory": "experiments/chemistry/macro/chem-18-na2o2-water",
     "entry": "experiments/chemistry/macro/chem-18-na2o2-water/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.18-na2o2-water",
+      "title": "Na₂O₂ 与水反应",
+      "basicParameterFields": [
+        "sodiumPeroxideMassG",
+        "initialWaterTemperatureC",
+        "indicator",
+        "storage"
+      ],
+      "preferredMeasurements": [
+        "oxygenGeneratedML",
+        "splintRelit",
+        "temperatureC",
+        "pH",
+        "phenolphthaleinRedIndex"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "sodiumPeroxideMassG": {
+          "type": "number",
+          "unit": "g",
+          "min": 0.4,
+          "max": 2,
+          "step": 0.1,
+          "default": 0.6,
+          "label": "Na2O2 用量",
+          "description": "药匙取出后锁定。"
+        },
+        "initialWaterTemperatureC": {
+          "type": "number",
+          "unit": "degC",
+          "min": 20,
+          "max": 60,
+          "step": 1,
+          "default": 25,
+          "label": "水的初温",
+          "description": "加水后锁定。"
+        },
+        "indicator": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "phenol",
+            "none"
+          ],
+          "default": "phenol",
+          "label": "酚酞设置",
+          "enumLabels": {
+            "phenol": "允许滴加酚酞",
+            "none": "不加酚酞"
+          },
+          "description": "决定是否可执行滴加动作。"
+        },
+        "storage": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "sealed",
+            "open"
+          ],
+          "default": "sealed",
+          "label": "试剂瓶保存状态",
+          "enumLabels": {
+            "sealed": "密封保存",
+            "open": "敞口放置（纯度 8%）"
+          },
+          "description": "敞口样品已按页面模型变质；样品使用后锁定。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 2 秒仿真",
+          "argsSchema": {}
+        },
+        "openReagentBottle": {
+          "actionType": "experiment_action",
+          "label": "打开广口瓶",
+          "argsSchema": {}
+        },
+        "takeSodiumPeroxidePowder": {
+          "actionType": "experiment_action",
+          "label": "用药匙取 Na2O2 粉末",
+          "argsSchema": {}
+        },
+        "addPowderToTube": {
+          "actionType": "experiment_action",
+          "label": "将粉末加入试管",
+          "argsSchema": {}
+        },
+        "addWaterToTube": {
+          "actionType": "experiment_action",
+          "label": "向试管加 3 mL 水",
+          "argsSchema": {}
+        },
+        "testOxygenWithGlowingSplint": {
+          "actionType": "experiment_action",
+          "label": "用带火星木条检验氧气",
+          "argsSchema": {}
+        },
+        "addPhenolphthalein": {
+          "actionType": "experiment_action",
+          "label": "反应后滴加酚酞",
+          "argsSchema": {}
+        },
+        "closeReagentBottle": {
+          "actionType": "experiment_action",
+          "label": "盖回试剂瓶",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "sodiumPeroxideLeftG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "剩余 Na2O2 质量"
+        },
+        "reactionProgress": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "Na2O2 反应比例"
+        },
+        "oxygenGeneratedML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "累计 O2 体积"
+        },
+        "oxygenFraction": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "试管上部 O2 体积分数"
+        },
+        "peroxideEquivalentMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "H2O2 中间体物质的量"
+        },
+        "bleachingCapacityFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "剩余漂白性当量比例"
+        },
+        "temperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "label": "反应液温度",
+          "nullReasonCodes": [
+            "WATER_NOT_ADDED"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "pH": {
+          "unit": "pH",
+          "nullable": true,
+          "valueType": "number",
+          "label": "反应液 pH",
+          "nullReasonCodes": [
+            "WATER_NOT_ADDED"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "phenolphthaleinRedIndex": {
+          "unit": "index",
+          "nullable": true,
+          "valueType": "number",
+          "label": "酚酞红色及随后漂白",
+          "nullReasonCodes": [
+            "PHENOLPHTHALEIN_NOT_ADDED"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "splintRelit": {
+          "unit": "boolean",
+          "nullable": true,
+          "valueType": "boolean",
+          "label": "木条是否复燃",
+          "nullReasonCodes": [
+            "SPLINT_NOT_TESTED"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "waterVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "液相体积模型读数"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "引导步骤索引"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "sodium_peroxide_water_oxygen_bleaching_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "Na2O2 与水生成 NaOH/H2O2、H2O2 分解放 O2、放热、酚酞先红后褪色及敞口变质模型。",
+        "assumptions": [
+          "加水量固定 3 mL、试管顶空 34 mL；O2 由 H2O2 分解产生并可从管口逸散。",
+          "漂白依赖剩余 H2O2 当量且存在阈值；密封纯度 100%，敞口纯度固定 8%。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "其他过氧化物、催化剂种类与质量、O2 干燥收集、真实过氧化钠储存判定或定量滴定",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.18-na2o2-water",
+        "title": "Na₂O₂ 与水反应",
+        "basicParameterFields": [
+          "sodiumPeroxideMassG",
+          "initialWaterTemperatureC",
+          "indicator",
+          "storage"
+        ],
+        "preferredMeasurements": [
+          "oxygenGeneratedML",
+          "splintRelit",
+          "temperatureC",
+          "pH",
+          "phenolphthaleinRedIndex"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "sodiumPeroxideMassG": {
+            "type": "number",
+            "unit": "g",
+            "min": 0.4,
+            "max": 2,
+            "step": 0.1,
+            "default": 0.6,
+            "label": "Na2O2 用量",
+            "description": "药匙取出后锁定。"
+          },
+          "initialWaterTemperatureC": {
+            "type": "number",
+            "unit": "degC",
+            "min": 20,
+            "max": 60,
+            "step": 1,
+            "default": 25,
+            "label": "水的初温",
+            "description": "加水后锁定。"
+          },
+          "indicator": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "phenol",
+              "none"
+            ],
+            "default": "phenol",
+            "label": "酚酞设置",
+            "enumLabels": {
+              "phenol": "允许滴加酚酞",
+              "none": "不加酚酞"
+            },
+            "description": "决定是否可执行滴加动作。"
+          },
+          "storage": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "sealed",
+              "open"
+            ],
+            "default": "sealed",
+            "label": "试剂瓶保存状态",
+            "enumLabels": {
+              "sealed": "密封保存",
+              "open": "敞口放置（纯度 8%）"
+            },
+            "description": "敞口样品已按页面模型变质；样品使用后锁定。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 2 秒仿真",
+            "argsSchema": {}
+          },
+          "openReagentBottle": {
+            "actionType": "experiment_action",
+            "label": "打开广口瓶",
+            "argsSchema": {}
+          },
+          "takeSodiumPeroxidePowder": {
+            "actionType": "experiment_action",
+            "label": "用药匙取 Na2O2 粉末",
+            "argsSchema": {}
+          },
+          "addPowderToTube": {
+            "actionType": "experiment_action",
+            "label": "将粉末加入试管",
+            "argsSchema": {}
+          },
+          "addWaterToTube": {
+            "actionType": "experiment_action",
+            "label": "向试管加 3 mL 水",
+            "argsSchema": {}
+          },
+          "testOxygenWithGlowingSplint": {
+            "actionType": "experiment_action",
+            "label": "用带火星木条检验氧气",
+            "argsSchema": {}
+          },
+          "addPhenolphthalein": {
+            "actionType": "experiment_action",
+            "label": "反应后滴加酚酞",
+            "argsSchema": {}
+          },
+          "closeReagentBottle": {
+            "actionType": "experiment_action",
+            "label": "盖回试剂瓶",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "sodiumPeroxideLeftG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "剩余 Na2O2 质量"
+          },
+          "reactionProgress": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "Na2O2 反应比例"
+          },
+          "oxygenGeneratedML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "累计 O2 体积"
+          },
+          "oxygenFraction": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "试管上部 O2 体积分数"
+          },
+          "peroxideEquivalentMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "H2O2 中间体物质的量"
+          },
+          "bleachingCapacityFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "剩余漂白性当量比例"
+          },
+          "temperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "label": "反应液温度",
+            "nullReasonCodes": [
+              "WATER_NOT_ADDED"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "pH": {
+            "unit": "pH",
+            "nullable": true,
+            "valueType": "number",
+            "label": "反应液 pH",
+            "nullReasonCodes": [
+              "WATER_NOT_ADDED"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "phenolphthaleinRedIndex": {
+            "unit": "index",
+            "nullable": true,
+            "valueType": "number",
+            "label": "酚酞红色及随后漂白",
+            "nullReasonCodes": [
+              "PHENOLPHTHALEIN_NOT_ADDED"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "splintRelit": {
+            "unit": "boolean",
+            "nullable": true,
+            "valueType": "boolean",
+            "label": "木条是否复燃",
+            "nullReasonCodes": [
+              "SPLINT_NOT_TESTED"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "waterVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "液相体积模型读数"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "引导步骤索引"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "sodium_peroxide_water_oxygen_bleaching_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "Na2O2 与水生成 NaOH/H2O2、H2O2 分解放 O2、放热、酚酞先红后褪色及敞口变质模型。",
+          "assumptions": [
+            "加水量固定 3 mL、试管顶空 34 mL；O2 由 H2O2 分解产生并可从管口逸散。",
+            "漂白依赖剩余 H2O2 当量且存在阈值；密封纯度 100%，敞口纯度固定 8%。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "其他过氧化物、催化剂种类与质量、O2 干燥收集、真实过氧化钠储存判定或定量滴定",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.17-sodium-properties",
@@ -49357,7 +74539,526 @@ window.__EXPERIMENTS__ = [
     "order": 117,
     "directory": "experiments/chemistry/macro/chem-17-sodium-properties",
     "entry": "experiments/chemistry/macro/chem-17-sodium-properties/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.17-sodium-properties",
+      "title": "钠的性质",
+      "basicParameterFields": [
+        "sodiumMassG",
+        "initialWaterTemperatureC",
+        "cuso4Concentration",
+        "indicator"
+      ],
+      "preferredMeasurements": [
+        "beaker1PH",
+        "beaker1TemperatureC",
+        "beaker2PrecipitateG",
+        "beaker1HydrogenML",
+        "reactionProgress"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "sodiumMassG": {
+          "type": "number",
+          "unit": "g",
+          "min": 0.2,
+          "max": 1.6,
+          "step": 0.1,
+          "default": 0.6,
+          "label": "钠块质量",
+          "description": "取出后锁定；切割为 60%/40% 两块。"
+        },
+        "initialWaterTemperatureC": {
+          "type": "number",
+          "unit": "degC",
+          "min": 20,
+          "max": 60,
+          "step": 1,
+          "default": 25,
+          "label": "水的初温",
+          "description": "投入钠后锁定。"
+        },
+        "cuso4Concentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.5,
+          "label": "CuSO4 浓度",
+          "description": "每个烧杯固定 100 mL；②号反应后锁定。"
+        },
+        "indicator": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "phenol",
+            "none"
+          ],
+          "default": "phenol",
+          "label": "酚酞设置",
+          "enumLabels": {
+            "phenol": "允许滴加酚酞",
+            "none": "不加酚酞"
+          },
+          "description": "仅决定是否允许执行滴加动作。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 2 秒仿真",
+          "argsSchema": {}
+        },
+        "takeSodiumFromKerosene": {
+          "actionType": "experiment_action",
+          "label": "从煤油中取出钠块",
+          "argsSchema": {}
+        },
+        "blotKeroseneWithFilterPaper": {
+          "actionType": "experiment_action",
+          "label": "用滤纸吸干煤油",
+          "argsSchema": {}
+        },
+        "placeSodiumOnGlassPlate": {
+          "actionType": "experiment_action",
+          "label": "把钠块放到玻璃片",
+          "argsSchema": {}
+        },
+        "cutSodium": {
+          "actionType": "experiment_action",
+          "label": "切开钠块",
+          "argsSchema": {}
+        },
+        "pickSodiumPieceA": {
+          "actionType": "experiment_action",
+          "label": "夹取较大的 A 块",
+          "argsSchema": {}
+        },
+        "pickSodiumPieceB": {
+          "actionType": "experiment_action",
+          "label": "夹取较小的 B 块",
+          "argsSchema": {}
+        },
+        "dropSodiumIntoWaterBeaker": {
+          "actionType": "experiment_action",
+          "label": "将钠块投入①号水烧杯",
+          "argsSchema": {}
+        },
+        "dropSodiumIntoCuso4Beaker": {
+          "actionType": "experiment_action",
+          "label": "将钠块投入②号 CuSO4 烧杯",
+          "argsSchema": {}
+        },
+        "addPhenolphthaleinToWaterBeaker": {
+          "actionType": "experiment_action",
+          "label": "向①号烧杯滴加酚酞",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "sodiumLeftG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "剩余钠质量"
+        },
+        "reactionProgress": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "钠反应消耗比例"
+        },
+        "beaker1PH": {
+          "unit": "pH",
+          "nullable": true,
+          "valueType": "number",
+          "label": "①号 NaOH 溶液 pH",
+          "nullReasonCodes": [
+            "SODIUM_NOT_ADDED_TO_BEAKER_1"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "beaker1TemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "label": "①号液温",
+          "nullReasonCodes": [
+            "SODIUM_NOT_ADDED_TO_BEAKER_1"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "beaker1HydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "①号 H2 体积"
+        },
+        "beaker1PhenolphthaleinRed": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "①号酚酞红色强度"
+        },
+        "beaker2PH": {
+          "unit": "pH",
+          "nullable": true,
+          "valueType": "number",
+          "label": "②号反应后 pH",
+          "nullReasonCodes": [
+            "SODIUM_NOT_ADDED_TO_BEAKER_2"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "beaker2TemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "label": "②号液温",
+          "nullReasonCodes": [
+            "SODIUM_NOT_ADDED_TO_BEAKER_2"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "beaker2HydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "②号 H2 体积"
+        },
+        "copperHydroxidePrecipitateG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "Cu(OH)2 沉淀质量"
+        },
+        "remainingCopperIonMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "剩余 Cu2+ 物质的量"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "引导步骤索引"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "sodium_water_cuso4_reaction_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "钠的取、吸煤油、切割，以及钠与水、CuSO4 溶液并行反应、放热、H2、酚酞和 Cu(OH)2 沉淀模型。",
+        "assumptions": [
+          "每杯液体 100 mL；钠与水生成 NaOH 和 H2，放热并按牛顿冷却散热。",
+          "②号杯中 NaOH 优先沉淀 Cu2+，过量 NaOH 才决定额外 pH；不生成金属铜。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "钠的燃烧/过氧化钠制备、氢气收集与爆鸣、任意钾钙等活泼金属或真实飞溅安全仿真",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.17-sodium-properties",
+        "title": "钠的性质",
+        "basicParameterFields": [
+          "sodiumMassG",
+          "initialWaterTemperatureC",
+          "cuso4Concentration",
+          "indicator"
+        ],
+        "preferredMeasurements": [
+          "beaker1PH",
+          "beaker1TemperatureC",
+          "beaker2PrecipitateG",
+          "beaker1HydrogenML",
+          "reactionProgress"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "sodiumMassG": {
+            "type": "number",
+            "unit": "g",
+            "min": 0.2,
+            "max": 1.6,
+            "step": 0.1,
+            "default": 0.6,
+            "label": "钠块质量",
+            "description": "取出后锁定；切割为 60%/40% 两块。"
+          },
+          "initialWaterTemperatureC": {
+            "type": "number",
+            "unit": "degC",
+            "min": 20,
+            "max": 60,
+            "step": 1,
+            "default": 25,
+            "label": "水的初温",
+            "description": "投入钠后锁定。"
+          },
+          "cuso4Concentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.1,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.5,
+            "label": "CuSO4 浓度",
+            "description": "每个烧杯固定 100 mL；②号反应后锁定。"
+          },
+          "indicator": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "phenol",
+              "none"
+            ],
+            "default": "phenol",
+            "label": "酚酞设置",
+            "enumLabels": {
+              "phenol": "允许滴加酚酞",
+              "none": "不加酚酞"
+            },
+            "description": "仅决定是否允许执行滴加动作。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 2 秒仿真",
+            "argsSchema": {}
+          },
+          "takeSodiumFromKerosene": {
+            "actionType": "experiment_action",
+            "label": "从煤油中取出钠块",
+            "argsSchema": {}
+          },
+          "blotKeroseneWithFilterPaper": {
+            "actionType": "experiment_action",
+            "label": "用滤纸吸干煤油",
+            "argsSchema": {}
+          },
+          "placeSodiumOnGlassPlate": {
+            "actionType": "experiment_action",
+            "label": "把钠块放到玻璃片",
+            "argsSchema": {}
+          },
+          "cutSodium": {
+            "actionType": "experiment_action",
+            "label": "切开钠块",
+            "argsSchema": {}
+          },
+          "pickSodiumPieceA": {
+            "actionType": "experiment_action",
+            "label": "夹取较大的 A 块",
+            "argsSchema": {}
+          },
+          "pickSodiumPieceB": {
+            "actionType": "experiment_action",
+            "label": "夹取较小的 B 块",
+            "argsSchema": {}
+          },
+          "dropSodiumIntoWaterBeaker": {
+            "actionType": "experiment_action",
+            "label": "将钠块投入①号水烧杯",
+            "argsSchema": {}
+          },
+          "dropSodiumIntoCuso4Beaker": {
+            "actionType": "experiment_action",
+            "label": "将钠块投入②号 CuSO4 烧杯",
+            "argsSchema": {}
+          },
+          "addPhenolphthaleinToWaterBeaker": {
+            "actionType": "experiment_action",
+            "label": "向①号烧杯滴加酚酞",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "sodiumLeftG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "剩余钠质量"
+          },
+          "reactionProgress": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "钠反应消耗比例"
+          },
+          "beaker1PH": {
+            "unit": "pH",
+            "nullable": true,
+            "valueType": "number",
+            "label": "①号 NaOH 溶液 pH",
+            "nullReasonCodes": [
+              "SODIUM_NOT_ADDED_TO_BEAKER_1"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "beaker1TemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "label": "①号液温",
+            "nullReasonCodes": [
+              "SODIUM_NOT_ADDED_TO_BEAKER_1"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "beaker1HydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "①号 H2 体积"
+          },
+          "beaker1PhenolphthaleinRed": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "①号酚酞红色强度"
+          },
+          "beaker2PH": {
+            "unit": "pH",
+            "nullable": true,
+            "valueType": "number",
+            "label": "②号反应后 pH",
+            "nullReasonCodes": [
+              "SODIUM_NOT_ADDED_TO_BEAKER_2"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "beaker2TemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "label": "②号液温",
+            "nullReasonCodes": [
+              "SODIUM_NOT_ADDED_TO_BEAKER_2"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "beaker2HydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "②号 H2 体积"
+          },
+          "copperHydroxidePrecipitateG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "Cu(OH)2 沉淀质量"
+          },
+          "remainingCopperIonMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "剩余 Cu2+ 物质的量"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "引导步骤索引"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "sodium_water_cuso4_reaction_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "钠的取、吸煤油、切割，以及钠与水、CuSO4 溶液并行反应、放热、H2、酚酞和 Cu(OH)2 沉淀模型。",
+          "assumptions": [
+            "每杯液体 100 mL；钠与水生成 NaOH 和 H2，放热并按牛顿冷却散热。",
+            "②号杯中 NaOH 优先沉淀 Cu2+，过量 NaOH 才决定额外 pH；不生成金属铜。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "钠的燃烧/过氧化钠制备、氢气收集与爆鸣、任意钾钙等活泼金属或真实飞溅安全仿真",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.16-ion-tests",
@@ -49375,7 +75076,600 @@ window.__EXPERIMENTS__ = [
     "order": 116,
     "directory": "experiments/chemistry/macro/chem-16-ion-tests",
     "entry": "experiments/chemistry/macro/chem-16-ion-tests/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.16-ion-tests",
+      "title": "常见阴离子的检验",
+      "basicParameterFields": [
+        "sample",
+        "acid",
+        "reagentOrder",
+        "reagentConcentration",
+        "acidConcentration"
+      ],
+      "preferredMeasurements": [
+        "tube2SolidMmol",
+        "tube1SolidMmol",
+        "tube3BubbleIndex",
+        "tube4Turbidity",
+        "gasFlowMmolPerSecond"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "sample": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "sulfate",
+            "sulfateCarbonate",
+            "sulfite",
+            "silver"
+          ],
+          "default": "sulfate",
+          "label": "②号待测液",
+          "enumLabels": {
+            "sulfate": "Na2SO4",
+            "sulfateCarbonate": "Na2SO4+Na2CO3",
+            "sulfite": "Na2SO3",
+            "silver": "AgNO3（含 Ag+ 干扰）"
+          },
+          "description": "加试剂后锁定。"
+        },
+        "acid": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "hcl",
+            "hno3",
+            "h2so4"
+          ],
+          "default": "hcl",
+          "label": "②号酸化用酸",
+          "enumLabels": {
+            "hcl": "稀盐酸",
+            "hno3": "稀硝酸",
+            "h2so4": "稀硫酸"
+          },
+          "description": "硝酸可氧化亚硫酸根，硫酸引入硫酸根；加试剂后锁定。"
+        },
+        "reagentOrder": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "acidFirst",
+            "bacl2First"
+          ],
+          "default": "acidFirst",
+          "label": "②号加料顺序",
+          "enumLabels": {
+            "acidFirst": "先加酸",
+            "bacl2First": "先加 BaCl2"
+          },
+          "description": "用于观察干扰沉淀；加试剂后锁定。"
+        },
+        "reagentConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.05,
+          "max": 1,
+          "step": 0.01,
+          "default": 0.5,
+          "label": "待测液/AgNO3/BaCl2 浓度",
+          "description": "加试剂后锁定。"
+        },
+        "acidConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.05,
+          "max": 2,
+          "step": 0.05,
+          "default": 1,
+          "label": "稀酸 H+ 浓度",
+          "description": "加试剂后锁定。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 2 秒仿真",
+          "argsSchema": {}
+        },
+        "addSilverNitrateToChlorideTube": {
+          "actionType": "experiment_action",
+          "label": "①号管加 AgNO3",
+          "argsSchema": {}
+        },
+        "addNitricAcidToChlorideTube": {
+          "actionType": "experiment_action",
+          "label": "①号管加稀硝酸",
+          "argsSchema": {}
+        },
+        "addHydrochloricAcidToChlorideTube": {
+          "actionType": "experiment_action",
+          "label": "①号管加稀盐酸（错误对照）",
+          "argsSchema": {}
+        },
+        "addSulfuricAcidToChlorideTube": {
+          "actionType": "experiment_action",
+          "label": "①号管加稀硫酸（错误对照）",
+          "argsSchema": {}
+        },
+        "addBariumChlorideToSulfateTube": {
+          "actionType": "experiment_action",
+          "label": "②号管加 BaCl2",
+          "argsSchema": {}
+        },
+        "addConfiguredAcidToSulfateTube": {
+          "actionType": "experiment_action",
+          "label": "②号管加所选稀酸",
+          "argsSchema": {}
+        },
+        "addHydrochloricAcidToCarbonateTube": {
+          "actionType": "experiment_action",
+          "label": "③号管加稀盐酸",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "incomingGasMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "进入④号石灰水的气体余量"
+        },
+        "gasFlowMmolPerSecond": {
+          "unit": "mmol/s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "进入石灰水的气流速率"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        },
+        "tube1VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "1号管液体体积"
+        },
+        "tube1SolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "1号管沉淀总量"
+        },
+        "tube1Turbidity": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "1号管悬浮浑浊指标"
+        },
+        "tube1BubbleIndex": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "1号管气泡强度"
+        },
+        "tube2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "2号管液体体积"
+        },
+        "tube2SolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "2号管沉淀总量"
+        },
+        "tube2Turbidity": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "2号管悬浮浑浊指标"
+        },
+        "tube2BubbleIndex": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "2号管气泡强度"
+        },
+        "tube3VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "3号管液体体积"
+        },
+        "tube3SolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "3号管沉淀总量"
+        },
+        "tube3Turbidity": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "3号管悬浮浑浊指标"
+        },
+        "tube3BubbleIndex": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "3号管气泡强度"
+        },
+        "tube4VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "4号管液体体积"
+        },
+        "tube4SolidMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "4号管沉淀总量"
+        },
+        "tube4Turbidity": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "4号管悬浮浑浊指标"
+        },
+        "tube4BubbleIndex": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "4号管气泡强度"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chloride_sulfate_carbonate_ion_equilibrium_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "固定四管的 Cl-、SO4²-、CO3²- 检验及 Ag+/CO3²-/SO3²- 干扰、酸种类与加料顺序模型。",
+        "assumptions": [
+          "初始样品体积 5 mL、石灰水 8 mL，每次试剂 1.5 mL，每种试剂每管最多 5 次。",
+          "离子反应通过沉淀、酸碱、氧化和溶解平衡迭代计算；CO2 可从③号管进入④号石灰水。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "任意未知液定性分析、其他离子（如 Fe3+、NH4+）、真实活度/Ksp 全量数据库或仪器分析",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.16-ion-tests",
+        "title": "常见阴离子的检验",
+        "basicParameterFields": [
+          "sample",
+          "acid",
+          "reagentOrder",
+          "reagentConcentration",
+          "acidConcentration"
+        ],
+        "preferredMeasurements": [
+          "tube2SolidMmol",
+          "tube1SolidMmol",
+          "tube3BubbleIndex",
+          "tube4Turbidity",
+          "gasFlowMmolPerSecond"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "sample": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "sulfate",
+              "sulfateCarbonate",
+              "sulfite",
+              "silver"
+            ],
+            "default": "sulfate",
+            "label": "②号待测液",
+            "enumLabels": {
+              "sulfate": "Na2SO4",
+              "sulfateCarbonate": "Na2SO4+Na2CO3",
+              "sulfite": "Na2SO3",
+              "silver": "AgNO3（含 Ag+ 干扰）"
+            },
+            "description": "加试剂后锁定。"
+          },
+          "acid": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "hcl",
+              "hno3",
+              "h2so4"
+            ],
+            "default": "hcl",
+            "label": "②号酸化用酸",
+            "enumLabels": {
+              "hcl": "稀盐酸",
+              "hno3": "稀硝酸",
+              "h2so4": "稀硫酸"
+            },
+            "description": "硝酸可氧化亚硫酸根，硫酸引入硫酸根；加试剂后锁定。"
+          },
+          "reagentOrder": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "acidFirst",
+              "bacl2First"
+            ],
+            "default": "acidFirst",
+            "label": "②号加料顺序",
+            "enumLabels": {
+              "acidFirst": "先加酸",
+              "bacl2First": "先加 BaCl2"
+            },
+            "description": "用于观察干扰沉淀；加试剂后锁定。"
+          },
+          "reagentConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.05,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.5,
+            "label": "待测液/AgNO3/BaCl2 浓度",
+            "description": "加试剂后锁定。"
+          },
+          "acidConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.05,
+            "max": 2,
+            "step": 0.05,
+            "default": 1,
+            "label": "稀酸 H+ 浓度",
+            "description": "加试剂后锁定。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 2 秒仿真",
+            "argsSchema": {}
+          },
+          "addSilverNitrateToChlorideTube": {
+            "actionType": "experiment_action",
+            "label": "①号管加 AgNO3",
+            "argsSchema": {}
+          },
+          "addNitricAcidToChlorideTube": {
+            "actionType": "experiment_action",
+            "label": "①号管加稀硝酸",
+            "argsSchema": {}
+          },
+          "addHydrochloricAcidToChlorideTube": {
+            "actionType": "experiment_action",
+            "label": "①号管加稀盐酸（错误对照）",
+            "argsSchema": {}
+          },
+          "addSulfuricAcidToChlorideTube": {
+            "actionType": "experiment_action",
+            "label": "①号管加稀硫酸（错误对照）",
+            "argsSchema": {}
+          },
+          "addBariumChlorideToSulfateTube": {
+            "actionType": "experiment_action",
+            "label": "②号管加 BaCl2",
+            "argsSchema": {}
+          },
+          "addConfiguredAcidToSulfateTube": {
+            "actionType": "experiment_action",
+            "label": "②号管加所选稀酸",
+            "argsSchema": {}
+          },
+          "addHydrochloricAcidToCarbonateTube": {
+            "actionType": "experiment_action",
+            "label": "③号管加稀盐酸",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "incomingGasMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "进入④号石灰水的气体余量"
+          },
+          "gasFlowMmolPerSecond": {
+            "unit": "mmol/s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "进入石灰水的气流速率"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          },
+          "tube1VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "1号管液体体积"
+          },
+          "tube1SolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "1号管沉淀总量"
+          },
+          "tube1Turbidity": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "1号管悬浮浑浊指标"
+          },
+          "tube1BubbleIndex": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "1号管气泡强度"
+          },
+          "tube2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "2号管液体体积"
+          },
+          "tube2SolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "2号管沉淀总量"
+          },
+          "tube2Turbidity": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "2号管悬浮浑浊指标"
+          },
+          "tube2BubbleIndex": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "2号管气泡强度"
+          },
+          "tube3VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "3号管液体体积"
+          },
+          "tube3SolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "3号管沉淀总量"
+          },
+          "tube3Turbidity": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "3号管悬浮浑浊指标"
+          },
+          "tube3BubbleIndex": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "3号管气泡强度"
+          },
+          "tube4VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "4号管液体体积"
+          },
+          "tube4SolidMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "4号管沉淀总量"
+          },
+          "tube4Turbidity": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "4号管悬浮浑浊指标"
+          },
+          "tube4BubbleIndex": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "4号管气泡强度"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chloride_sulfate_carbonate_ion_equilibrium_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "固定四管的 Cl-、SO4²-、CO3²- 检验及 Ag+/CO3²-/SO3²- 干扰、酸种类与加料顺序模型。",
+          "assumptions": [
+            "初始样品体积 5 mL、石灰水 8 mL，每次试剂 1.5 mL，每种试剂每管最多 5 次。",
+            "离子反应通过沉淀、酸碱、氧化和溶解平衡迭代计算；CO2 可从③号管进入④号石灰水。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "任意未知液定性分析、其他离子（如 Fe3+、NH4+）、真实活度/Ksp 全量数据库或仪器分析",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.15-carbonate-test",
@@ -49393,7 +75687,558 @@ window.__EXPERIMENTS__ = [
     "order": 115,
     "directory": "experiments/chemistry/macro/chem-15-carbonate-test",
     "entry": "experiments/chemistry/macro/chem-15-carbonate-test/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.15-carbonate-test",
+      "title": "碳酸盐的检验",
+      "basicParameterFields": [
+        "acidConcentration",
+        "temperatureC",
+        "sample",
+        "acidKind",
+        "differentiationReagent"
+      ],
+      "preferredMeasurements": [
+        "carbonDioxideTube1ML",
+        "limewater2Turbidity",
+        "precipitate3Fraction",
+        "precipitate4Fraction",
+        "tube5DewFraction"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "acidConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.5,
+          "max": 6,
+          "step": 0.5,
+          "default": 2,
+          "label": "盐酸浓度",
+          "description": "仅稀盐酸使用该参数；稀硫酸固定 1 mol/L 等效。"
+        },
+        "temperatureC": {
+          "type": "number",
+          "unit": "degC",
+          "min": 10,
+          "max": 50,
+          "step": 5,
+          "default": 20,
+          "label": "环境温度",
+          "description": "影响反应速率和停止加热后的冷却。"
+        },
+        "sample": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "marble",
+            "caco3",
+            "na2co3",
+            "nahco3"
+          ],
+          "default": "nahco3",
+          "label": "碳酸盐样品",
+          "enumLabels": {
+            "marble": "大理石块",
+            "caco3": "CaCO3 粉末",
+            "na2co3": "Na2CO3",
+            "nahco3": "NaHCO3"
+          },
+          "description": "加入样品后锁定。"
+        },
+        "acidKind": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "hcl",
+            "h2so4"
+          ],
+          "default": "hcl",
+          "label": "酸种类",
+          "enumLabels": {
+            "hcl": "稀盐酸",
+            "h2so4": "稀硫酸"
+          },
+          "description": "硫酸与 CaCO3 会形成 CaSO4 覆盖；加酸后锁定。"
+        },
+        "differentiationReagent": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "cacl2",
+            "bacl2",
+            "lime"
+          ],
+          "default": "cacl2",
+          "label": "Na2CO3/NaHCO3 区分试剂",
+          "enumLabels": {
+            "cacl2": "CaCl2",
+            "bacl2": "BaCl2",
+            "lime": "澄清石灰水"
+          },
+          "description": "加入③/④号管后锁定。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 2 秒仿真",
+          "argsSchema": {}
+        },
+        "addSampleToTube1": {
+          "actionType": "experiment_action",
+          "label": "①号发生管加样品",
+          "argsSchema": {}
+        },
+        "addSampleToHeatingTube5": {
+          "actionType": "experiment_action",
+          "label": "⑤号加热管加样品",
+          "argsSchema": {}
+        },
+        "addAcidToTube1": {
+          "actionType": "experiment_action",
+          "label": "①号管加 6 mL 酸",
+          "argsSchema": {}
+        },
+        "addAcidToHeatingTube5": {
+          "actionType": "experiment_action",
+          "label": "⑤号管加 6 mL 酸",
+          "argsSchema": {}
+        },
+        "addDifferentiationReagentToTube3": {
+          "actionType": "experiment_action",
+          "label": "③号管加 8 mL 区分试剂",
+          "argsSchema": {}
+        },
+        "addDifferentiationReagentToTube4": {
+          "actionType": "experiment_action",
+          "label": "④号管加 8 mL 区分试剂",
+          "argsSchema": {}
+        },
+        "stopperTube1": {
+          "actionType": "experiment_action",
+          "label": "塞紧①号管单孔塞",
+          "argsSchema": {}
+        },
+        "unstopperTube1": {
+          "actionType": "experiment_action",
+          "label": "取下①号管单孔塞",
+          "argsSchema": {}
+        },
+        "lightAlcoholLamp": {
+          "actionType": "experiment_action",
+          "label": "点燃⑤号管酒精灯",
+          "argsSchema": {}
+        },
+        "capAlcoholLamp": {
+          "actionType": "experiment_action",
+          "label": "盖灭酒精灯",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "carbonDioxideTube1ML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "①号管 CO2 产量"
+        },
+        "carbonDioxideTube5ML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "⑤号管反应/加热 CO2 产量"
+        },
+        "escapedCO2Mol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "①号管未塞塞子逸出量"
+        },
+        "limewater2Turbidity": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "②号石灰水浑浊度"
+        },
+        "beakerLimewaterTurbidity": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "加热装置烧杯石灰水浑浊度"
+        },
+        "tube5TemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "label": "⑤号加热管温度"
+        },
+        "tube5DewFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "加热冷凝水指标"
+        },
+        "precipitate3Fraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "③号管沉淀程度"
+        },
+        "precipitate4Fraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "④号管沉淀程度"
+        },
+        "foam1Index": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "①号管泡沫强度"
+        },
+        "foam5Index": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "⑤号管泡沫强度"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "引导步骤索引"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "carbonate_acid_limewater_thermal_test_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "四种碳酸盐与酸反应、塞子与 CO2 逸出、石灰水先浑后清、区分试剂及 NaHCO3 热分解模型。",
+        "assumptions": [
+          "①号管每份额样品 1.2 mmol、⑤号管 4.0 mmol，每次加酸 6 mL，最多各 4 份样品/18 mL 酸。",
+          "CO2 体积按 0.0821×(20+273.15) L/mol 换算；⑤号管温度高于 60 ℃时 NaHCO3 按模型分解。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "任意碳酸盐、定量滴定、完整气体净化、真实火焰温度分布或有机样品检验",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.15-carbonate-test",
+        "title": "碳酸盐的检验",
+        "basicParameterFields": [
+          "acidConcentration",
+          "temperatureC",
+          "sample",
+          "acidKind",
+          "differentiationReagent"
+        ],
+        "preferredMeasurements": [
+          "carbonDioxideTube1ML",
+          "limewater2Turbidity",
+          "precipitate3Fraction",
+          "precipitate4Fraction",
+          "tube5DewFraction"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "acidConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.5,
+            "max": 6,
+            "step": 0.5,
+            "default": 2,
+            "label": "盐酸浓度",
+            "description": "仅稀盐酸使用该参数；稀硫酸固定 1 mol/L 等效。"
+          },
+          "temperatureC": {
+            "type": "number",
+            "unit": "degC",
+            "min": 10,
+            "max": 50,
+            "step": 5,
+            "default": 20,
+            "label": "环境温度",
+            "description": "影响反应速率和停止加热后的冷却。"
+          },
+          "sample": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "marble",
+              "caco3",
+              "na2co3",
+              "nahco3"
+            ],
+            "default": "nahco3",
+            "label": "碳酸盐样品",
+            "enumLabels": {
+              "marble": "大理石块",
+              "caco3": "CaCO3 粉末",
+              "na2co3": "Na2CO3",
+              "nahco3": "NaHCO3"
+            },
+            "description": "加入样品后锁定。"
+          },
+          "acidKind": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "hcl",
+              "h2so4"
+            ],
+            "default": "hcl",
+            "label": "酸种类",
+            "enumLabels": {
+              "hcl": "稀盐酸",
+              "h2so4": "稀硫酸"
+            },
+            "description": "硫酸与 CaCO3 会形成 CaSO4 覆盖；加酸后锁定。"
+          },
+          "differentiationReagent": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "cacl2",
+              "bacl2",
+              "lime"
+            ],
+            "default": "cacl2",
+            "label": "Na2CO3/NaHCO3 区分试剂",
+            "enumLabels": {
+              "cacl2": "CaCl2",
+              "bacl2": "BaCl2",
+              "lime": "澄清石灰水"
+            },
+            "description": "加入③/④号管后锁定。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 2 秒仿真",
+            "argsSchema": {}
+          },
+          "addSampleToTube1": {
+            "actionType": "experiment_action",
+            "label": "①号发生管加样品",
+            "argsSchema": {}
+          },
+          "addSampleToHeatingTube5": {
+            "actionType": "experiment_action",
+            "label": "⑤号加热管加样品",
+            "argsSchema": {}
+          },
+          "addAcidToTube1": {
+            "actionType": "experiment_action",
+            "label": "①号管加 6 mL 酸",
+            "argsSchema": {}
+          },
+          "addAcidToHeatingTube5": {
+            "actionType": "experiment_action",
+            "label": "⑤号管加 6 mL 酸",
+            "argsSchema": {}
+          },
+          "addDifferentiationReagentToTube3": {
+            "actionType": "experiment_action",
+            "label": "③号管加 8 mL 区分试剂",
+            "argsSchema": {}
+          },
+          "addDifferentiationReagentToTube4": {
+            "actionType": "experiment_action",
+            "label": "④号管加 8 mL 区分试剂",
+            "argsSchema": {}
+          },
+          "stopperTube1": {
+            "actionType": "experiment_action",
+            "label": "塞紧①号管单孔塞",
+            "argsSchema": {}
+          },
+          "unstopperTube1": {
+            "actionType": "experiment_action",
+            "label": "取下①号管单孔塞",
+            "argsSchema": {}
+          },
+          "lightAlcoholLamp": {
+            "actionType": "experiment_action",
+            "label": "点燃⑤号管酒精灯",
+            "argsSchema": {}
+          },
+          "capAlcoholLamp": {
+            "actionType": "experiment_action",
+            "label": "盖灭酒精灯",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "carbonDioxideTube1ML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "①号管 CO2 产量"
+          },
+          "carbonDioxideTube5ML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "⑤号管反应/加热 CO2 产量"
+          },
+          "escapedCO2Mol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "①号管未塞塞子逸出量"
+          },
+          "limewater2Turbidity": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "②号石灰水浑浊度"
+          },
+          "beakerLimewaterTurbidity": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "加热装置烧杯石灰水浑浊度"
+          },
+          "tube5TemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "label": "⑤号加热管温度"
+          },
+          "tube5DewFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "加热冷凝水指标"
+          },
+          "precipitate3Fraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "③号管沉淀程度"
+          },
+          "precipitate4Fraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "④号管沉淀程度"
+          },
+          "foam1Index": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "①号管泡沫强度"
+          },
+          "foam5Index": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "⑤号管泡沫强度"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "引导步骤索引"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "carbonate_acid_limewater_thermal_test_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "四种碳酸盐与酸反应、塞子与 CO2 逸出、石灰水先浑后清、区分试剂及 NaHCO3 热分解模型。",
+          "assumptions": [
+            "①号管每份额样品 1.2 mmol、⑤号管 4.0 mmol，每次加酸 6 mL，最多各 4 份样品/18 mL 酸。",
+            "CO2 体积按 0.0821×(20+273.15) L/mol 换算；⑤号管温度高于 60 ℃时 NaHCO3 按模型分解。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "任意碳酸盐、定量滴定、完整气体净化、真实火焰温度分布或有机样品检验",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.14-acid-base-properties",
@@ -49411,7 +76256,1184 @@ window.__EXPERIMENTS__ = [
     "order": 114,
     "directory": "experiments/chemistry/macro/chem-14-acid-base-properties",
     "entry": "experiments/chemistry/macro/chem-14-acid-base-properties/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.14-acid-base-properties",
+      "title": "酸、碱的化学性质",
+      "basicParameterFields": [
+        "acidConcentration",
+        "storage",
+        "storageDays",
+        "reagent",
+        "temperatureC"
+      ],
+      "preferredMeasurements": [
+        "naohSampleDeterioration",
+        "tube4PH",
+        "tube4TemperatureC",
+        "tube5PrecipitateMol",
+        "filtratePH"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "acidConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.2,
+          "max": 6,
+          "step": 0.1,
+          "default": 1,
+          "label": "稀盐酸浓度",
+          "description": "用于酸与铁锈/锌/石灰石及中和反应。"
+        },
+        "storage": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "open",
+            "sealed"
+          ],
+          "default": "open",
+          "label": "NaOH 存放方式",
+          "enumLabels": {
+            "open": "敞口放置",
+            "sealed": "密封保存"
+          },
+          "description": "敞口导致潮解和 Na2CO3 变质。"
+        },
+        "storageDays": {
+          "type": "number",
+          "unit": "day",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "default": 7,
+          "label": "NaOH 放置时间",
+          "description": "决定潮解和变质比例。"
+        },
+        "reagent": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "bacl2",
+            "lime",
+            "hcl"
+          ],
+          "default": "bacl2",
+          "label": "变质检验试剂",
+          "enumLabels": {
+            "bacl2": "BaCl2 溶液",
+            "lime": "Ca(OH)2 溶液",
+            "hcl": "稀盐酸"
+          },
+          "description": "不同试剂会引入 OH- 或消耗 NaOH，模型保留错误检验后果。"
+        },
+        "temperatureC": {
+          "type": "number",
+          "unit": "degC",
+          "min": 15,
+          "max": 50,
+          "step": 1,
+          "default": 25,
+          "label": "室温",
+          "description": "影响反应速率与散热。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 2 秒仿真",
+          "argsSchema": {}
+        },
+        "addHclToRustTube": {
+          "actionType": "experiment_action",
+          "label": "①号管加稀盐酸",
+          "argsSchema": {}
+        },
+        "addHclToZincTube": {
+          "actionType": "experiment_action",
+          "label": "②号管加稀盐酸",
+          "argsSchema": {}
+        },
+        "addHclToMarbleTube": {
+          "actionType": "experiment_action",
+          "label": "③号管加稀盐酸",
+          "argsSchema": {}
+        },
+        "addNaohToNeutralizationTube": {
+          "actionType": "experiment_action",
+          "label": "④号管加 NaOH 溶液",
+          "argsSchema": {}
+        },
+        "addPhenolphthaleinToNeutralizationTube": {
+          "actionType": "experiment_action",
+          "label": "④号管加酚酞",
+          "argsSchema": {}
+        },
+        "addHclToNeutralizationTube": {
+          "actionType": "experiment_action",
+          "label": "④号管加稀盐酸",
+          "argsSchema": {}
+        },
+        "insertThermometerInNeutralizationTube": {
+          "actionType": "experiment_action",
+          "label": "温度计插入④号管",
+          "argsSchema": {}
+        },
+        "addRustyNailToAcid": {
+          "actionType": "experiment_action",
+          "label": "生锈铁钉放入①号管",
+          "argsSchema": {}
+        },
+        "addZincToAcid": {
+          "actionType": "experiment_action",
+          "label": "锌粒放入②号管",
+          "argsSchema": {}
+        },
+        "addMarbleToAcid": {
+          "actionType": "experiment_action",
+          "label": "石灰石放入③号管",
+          "argsSchema": {}
+        },
+        "addWaterToSampleTube": {
+          "actionType": "experiment_action",
+          "label": "⑤号管加蒸馏水",
+          "argsSchema": {}
+        },
+        "loadDeterioratedNaohSample": {
+          "actionType": "experiment_action",
+          "label": "药匙取NaOH固体样品",
+          "argsSchema": {}
+        },
+        "addSampleToSampleTube": {
+          "actionType": "experiment_action",
+          "label": "样品加入⑤号管溶解",
+          "argsSchema": {}
+        },
+        "addDeteriorationReagent": {
+          "actionType": "experiment_action",
+          "label": "⑤号管加所选变质检验试剂",
+          "argsSchema": {}
+        },
+        "addPhenolphthaleinToSampleTube": {
+          "actionType": "experiment_action",
+          "label": "⑤号管加酚酞",
+          "argsSchema": {}
+        },
+        "settleSamplePrecipitate": {
+          "actionType": "experiment_action",
+          "label": "静置使沉淀沉降",
+          "argsSchema": {}
+        },
+        "addWaterToPurificationTube": {
+          "actionType": "experiment_action",
+          "label": "⑥号管加蒸馏水",
+          "argsSchema": {}
+        },
+        "addSampleToPurificationTube": {
+          "actionType": "experiment_action",
+          "label": "样品加入⑥号管",
+          "argsSchema": {}
+        },
+        "addLimeToPurificationTube": {
+          "actionType": "experiment_action",
+          "label": "⑥号管加 Ca(OH)2 除杂",
+          "argsSchema": {}
+        },
+        "filterPurificationTube": {
+          "actionType": "experiment_action",
+          "label": "过滤⑥号管混合液",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "naohSampleDeliquescence": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "NaOH 潮解程度"
+        },
+        "naohSampleDeterioration": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "NaOH 变质比例"
+        },
+        "precipitateCakeMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "滤纸沉淀总量"
+        },
+        "filtrateVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "滤液体积"
+        },
+        "filtratePH": {
+          "unit": "pH",
+          "nullable": true,
+          "valueType": "number",
+          "label": "滤液 pH",
+          "nullReasonCodes": [
+            "NO_FILTRATE"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "filtrateTemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "label": "滤液温度",
+          "nullReasonCodes": [
+            "NO_FILTRATE"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        },
+        "tube1VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "1号管体积"
+        },
+        "tube1PH": {
+          "unit": "pH",
+          "nullable": true,
+          "valueType": "number",
+          "label": "1号管 pH",
+          "nullReasonCodes": [
+            "TUBE_EMPTY"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "tube1TemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "label": "1号管温度",
+          "nullReasonCodes": [
+            "TUBE_EMPTY"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "tube1PrecipitateMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "1号管沉淀量"
+        },
+        "tube1HydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "1号管 H2 体积"
+        },
+        "tube1CarbonDioxideML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "1号管 CO2 体积"
+        },
+        "tube1PhenolphthaleinIndex": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "1号管酚酞显色"
+        },
+        "tube2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "2号管体积"
+        },
+        "tube2PH": {
+          "unit": "pH",
+          "nullable": true,
+          "valueType": "number",
+          "label": "2号管 pH",
+          "nullReasonCodes": [
+            "TUBE_EMPTY"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "tube2TemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "label": "2号管温度",
+          "nullReasonCodes": [
+            "TUBE_EMPTY"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "tube2PrecipitateMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "2号管沉淀量"
+        },
+        "tube2HydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "2号管 H2 体积"
+        },
+        "tube2CarbonDioxideML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "2号管 CO2 体积"
+        },
+        "tube2PhenolphthaleinIndex": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "2号管酚酞显色"
+        },
+        "tube3VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "3号管体积"
+        },
+        "tube3PH": {
+          "unit": "pH",
+          "nullable": true,
+          "valueType": "number",
+          "label": "3号管 pH",
+          "nullReasonCodes": [
+            "TUBE_EMPTY"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "tube3TemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "label": "3号管温度",
+          "nullReasonCodes": [
+            "TUBE_EMPTY"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "tube3PrecipitateMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "3号管沉淀量"
+        },
+        "tube3HydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "3号管 H2 体积"
+        },
+        "tube3CarbonDioxideML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "3号管 CO2 体积"
+        },
+        "tube3PhenolphthaleinIndex": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "3号管酚酞显色"
+        },
+        "tube4VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "4号管体积"
+        },
+        "tube4PH": {
+          "unit": "pH",
+          "nullable": true,
+          "valueType": "number",
+          "label": "4号管 pH",
+          "nullReasonCodes": [
+            "TUBE_EMPTY"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "tube4TemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "label": "4号管温度",
+          "nullReasonCodes": [
+            "TUBE_EMPTY"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "tube4PrecipitateMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "4号管沉淀量"
+        },
+        "tube4HydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "4号管 H2 体积"
+        },
+        "tube4CarbonDioxideML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "4号管 CO2 体积"
+        },
+        "tube4PhenolphthaleinIndex": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "4号管酚酞显色"
+        },
+        "tube5VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "5号管体积"
+        },
+        "tube5PH": {
+          "unit": "pH",
+          "nullable": true,
+          "valueType": "number",
+          "label": "5号管 pH",
+          "nullReasonCodes": [
+            "TUBE_EMPTY"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "tube5TemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "label": "5号管温度",
+          "nullReasonCodes": [
+            "TUBE_EMPTY"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "tube5PrecipitateMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "5号管沉淀量"
+        },
+        "tube5HydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "5号管 H2 体积"
+        },
+        "tube5CarbonDioxideML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "5号管 CO2 体积"
+        },
+        "tube5PhenolphthaleinIndex": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "5号管酚酞显色"
+        },
+        "tube6VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "6号管体积"
+        },
+        "tube6PH": {
+          "unit": "pH",
+          "nullable": true,
+          "valueType": "number",
+          "label": "6号管 pH",
+          "nullReasonCodes": [
+            "TUBE_EMPTY"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "tube6TemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "label": "6号管温度",
+          "nullReasonCodes": [
+            "TUBE_EMPTY"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "tube6PrecipitateMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "6号管沉淀量"
+        },
+        "tube6HydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "6号管 H2 体积"
+        },
+        "tube6CarbonDioxideML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "6号管 CO2 体积"
+        },
+        "tube6PhenolphthaleinIndex": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "6号管酚酞显色"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "acid_base_naoh_deterioration_filter_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "六管酸的通性、中和放热、NaOH 潮解/变质、变质检验与 Ca(OH)2 除杂过滤模型。",
+        "assumptions": [
+          "各试剂每次采用页面固定体积：盐酸/BaCl2 2.5 mL，NaOH/水/石灰水 5 mL，酚酞 0.2 mL；每匙样品 0.5 mmol NaOH 当量。",
+          "pH 由强酸、强碱和碳酸根水解近似计算；沉淀、气体、反应热和过滤按既定化学计量与速率。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "任意酸碱指示剂、弱酸弱碱滴定曲线、真实 NaOH 表面变化图像或任意离子检验",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.14-acid-base-properties",
+        "title": "酸、碱的化学性质",
+        "basicParameterFields": [
+          "acidConcentration",
+          "storage",
+          "storageDays",
+          "reagent",
+          "temperatureC"
+        ],
+        "preferredMeasurements": [
+          "naohSampleDeterioration",
+          "tube4PH",
+          "tube4TemperatureC",
+          "tube5PrecipitateMol",
+          "filtratePH"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "acidConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.2,
+            "max": 6,
+            "step": 0.1,
+            "default": 1,
+            "label": "稀盐酸浓度",
+            "description": "用于酸与铁锈/锌/石灰石及中和反应。"
+          },
+          "storage": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "open",
+              "sealed"
+            ],
+            "default": "open",
+            "label": "NaOH 存放方式",
+            "enumLabels": {
+              "open": "敞口放置",
+              "sealed": "密封保存"
+            },
+            "description": "敞口导致潮解和 Na2CO3 变质。"
+          },
+          "storageDays": {
+            "type": "number",
+            "unit": "day",
+            "min": 0,
+            "max": 30,
+            "step": 1,
+            "default": 7,
+            "label": "NaOH 放置时间",
+            "description": "决定潮解和变质比例。"
+          },
+          "reagent": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "bacl2",
+              "lime",
+              "hcl"
+            ],
+            "default": "bacl2",
+            "label": "变质检验试剂",
+            "enumLabels": {
+              "bacl2": "BaCl2 溶液",
+              "lime": "Ca(OH)2 溶液",
+              "hcl": "稀盐酸"
+            },
+            "description": "不同试剂会引入 OH- 或消耗 NaOH，模型保留错误检验后果。"
+          },
+          "temperatureC": {
+            "type": "number",
+            "unit": "degC",
+            "min": 15,
+            "max": 50,
+            "step": 1,
+            "default": 25,
+            "label": "室温",
+            "description": "影响反应速率与散热。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 2 秒仿真",
+            "argsSchema": {}
+          },
+          "addHclToRustTube": {
+            "actionType": "experiment_action",
+            "label": "①号管加稀盐酸",
+            "argsSchema": {}
+          },
+          "addHclToZincTube": {
+            "actionType": "experiment_action",
+            "label": "②号管加稀盐酸",
+            "argsSchema": {}
+          },
+          "addHclToMarbleTube": {
+            "actionType": "experiment_action",
+            "label": "③号管加稀盐酸",
+            "argsSchema": {}
+          },
+          "addNaohToNeutralizationTube": {
+            "actionType": "experiment_action",
+            "label": "④号管加 NaOH 溶液",
+            "argsSchema": {}
+          },
+          "addPhenolphthaleinToNeutralizationTube": {
+            "actionType": "experiment_action",
+            "label": "④号管加酚酞",
+            "argsSchema": {}
+          },
+          "addHclToNeutralizationTube": {
+            "actionType": "experiment_action",
+            "label": "④号管加稀盐酸",
+            "argsSchema": {}
+          },
+          "insertThermometerInNeutralizationTube": {
+            "actionType": "experiment_action",
+            "label": "温度计插入④号管",
+            "argsSchema": {}
+          },
+          "addRustyNailToAcid": {
+            "actionType": "experiment_action",
+            "label": "生锈铁钉放入①号管",
+            "argsSchema": {}
+          },
+          "addZincToAcid": {
+            "actionType": "experiment_action",
+            "label": "锌粒放入②号管",
+            "argsSchema": {}
+          },
+          "addMarbleToAcid": {
+            "actionType": "experiment_action",
+            "label": "石灰石放入③号管",
+            "argsSchema": {}
+          },
+          "addWaterToSampleTube": {
+            "actionType": "experiment_action",
+            "label": "⑤号管加蒸馏水",
+            "argsSchema": {}
+          },
+          "loadDeterioratedNaohSample": {
+            "actionType": "experiment_action",
+            "label": "药匙取NaOH固体样品",
+            "argsSchema": {}
+          },
+          "addSampleToSampleTube": {
+            "actionType": "experiment_action",
+            "label": "样品加入⑤号管溶解",
+            "argsSchema": {}
+          },
+          "addDeteriorationReagent": {
+            "actionType": "experiment_action",
+            "label": "⑤号管加所选变质检验试剂",
+            "argsSchema": {}
+          },
+          "addPhenolphthaleinToSampleTube": {
+            "actionType": "experiment_action",
+            "label": "⑤号管加酚酞",
+            "argsSchema": {}
+          },
+          "settleSamplePrecipitate": {
+            "actionType": "experiment_action",
+            "label": "静置使沉淀沉降",
+            "argsSchema": {}
+          },
+          "addWaterToPurificationTube": {
+            "actionType": "experiment_action",
+            "label": "⑥号管加蒸馏水",
+            "argsSchema": {}
+          },
+          "addSampleToPurificationTube": {
+            "actionType": "experiment_action",
+            "label": "样品加入⑥号管",
+            "argsSchema": {}
+          },
+          "addLimeToPurificationTube": {
+            "actionType": "experiment_action",
+            "label": "⑥号管加 Ca(OH)2 除杂",
+            "argsSchema": {}
+          },
+          "filterPurificationTube": {
+            "actionType": "experiment_action",
+            "label": "过滤⑥号管混合液",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "naohSampleDeliquescence": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "NaOH 潮解程度"
+          },
+          "naohSampleDeterioration": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "NaOH 变质比例"
+          },
+          "precipitateCakeMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "滤纸沉淀总量"
+          },
+          "filtrateVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "滤液体积"
+          },
+          "filtratePH": {
+            "unit": "pH",
+            "nullable": true,
+            "valueType": "number",
+            "label": "滤液 pH",
+            "nullReasonCodes": [
+              "NO_FILTRATE"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "filtrateTemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "label": "滤液温度",
+            "nullReasonCodes": [
+              "NO_FILTRATE"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          },
+          "tube1VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "1号管体积"
+          },
+          "tube1PH": {
+            "unit": "pH",
+            "nullable": true,
+            "valueType": "number",
+            "label": "1号管 pH",
+            "nullReasonCodes": [
+              "TUBE_EMPTY"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "tube1TemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "label": "1号管温度",
+            "nullReasonCodes": [
+              "TUBE_EMPTY"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "tube1PrecipitateMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "1号管沉淀量"
+          },
+          "tube1HydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "1号管 H2 体积"
+          },
+          "tube1CarbonDioxideML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "1号管 CO2 体积"
+          },
+          "tube1PhenolphthaleinIndex": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "1号管酚酞显色"
+          },
+          "tube2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "2号管体积"
+          },
+          "tube2PH": {
+            "unit": "pH",
+            "nullable": true,
+            "valueType": "number",
+            "label": "2号管 pH",
+            "nullReasonCodes": [
+              "TUBE_EMPTY"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "tube2TemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "label": "2号管温度",
+            "nullReasonCodes": [
+              "TUBE_EMPTY"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "tube2PrecipitateMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "2号管沉淀量"
+          },
+          "tube2HydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "2号管 H2 体积"
+          },
+          "tube2CarbonDioxideML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "2号管 CO2 体积"
+          },
+          "tube2PhenolphthaleinIndex": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "2号管酚酞显色"
+          },
+          "tube3VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "3号管体积"
+          },
+          "tube3PH": {
+            "unit": "pH",
+            "nullable": true,
+            "valueType": "number",
+            "label": "3号管 pH",
+            "nullReasonCodes": [
+              "TUBE_EMPTY"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "tube3TemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "label": "3号管温度",
+            "nullReasonCodes": [
+              "TUBE_EMPTY"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "tube3PrecipitateMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "3号管沉淀量"
+          },
+          "tube3HydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "3号管 H2 体积"
+          },
+          "tube3CarbonDioxideML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "3号管 CO2 体积"
+          },
+          "tube3PhenolphthaleinIndex": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "3号管酚酞显色"
+          },
+          "tube4VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "4号管体积"
+          },
+          "tube4PH": {
+            "unit": "pH",
+            "nullable": true,
+            "valueType": "number",
+            "label": "4号管 pH",
+            "nullReasonCodes": [
+              "TUBE_EMPTY"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "tube4TemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "label": "4号管温度",
+            "nullReasonCodes": [
+              "TUBE_EMPTY"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "tube4PrecipitateMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "4号管沉淀量"
+          },
+          "tube4HydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "4号管 H2 体积"
+          },
+          "tube4CarbonDioxideML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "4号管 CO2 体积"
+          },
+          "tube4PhenolphthaleinIndex": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "4号管酚酞显色"
+          },
+          "tube5VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "5号管体积"
+          },
+          "tube5PH": {
+            "unit": "pH",
+            "nullable": true,
+            "valueType": "number",
+            "label": "5号管 pH",
+            "nullReasonCodes": [
+              "TUBE_EMPTY"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "tube5TemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "label": "5号管温度",
+            "nullReasonCodes": [
+              "TUBE_EMPTY"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "tube5PrecipitateMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "5号管沉淀量"
+          },
+          "tube5HydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "5号管 H2 体积"
+          },
+          "tube5CarbonDioxideML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "5号管 CO2 体积"
+          },
+          "tube5PhenolphthaleinIndex": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "5号管酚酞显色"
+          },
+          "tube6VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "6号管体积"
+          },
+          "tube6PH": {
+            "unit": "pH",
+            "nullable": true,
+            "valueType": "number",
+            "label": "6号管 pH",
+            "nullReasonCodes": [
+              "TUBE_EMPTY"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "tube6TemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "label": "6号管温度",
+            "nullReasonCodes": [
+              "TUBE_EMPTY"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "tube6PrecipitateMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "6号管沉淀量"
+          },
+          "tube6HydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "6号管 H2 体积"
+          },
+          "tube6CarbonDioxideML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "6号管 CO2 体积"
+          },
+          "tube6PhenolphthaleinIndex": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "6号管酚酞显色"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "acid_base_naoh_deterioration_filter_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "六管酸的通性、中和放热、NaOH 潮解/变质、变质检验与 Ca(OH)2 除杂过滤模型。",
+          "assumptions": [
+            "各试剂每次采用页面固定体积：盐酸/BaCl2 2.5 mL，NaOH/水/石灰水 5 mL，酚酞 0.2 mL；每匙样品 0.5 mmol NaOH 当量。",
+            "pH 由强酸、强碱和碳酸根水解近似计算；沉淀、气体、反应热和过滤按既定化学计量与速率。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "任意酸碱指示剂、弱酸弱碱滴定曲线、真实 NaOH 表面变化图像或任意离子检验",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.13-neutralization-phenolphthalein",
@@ -50030,7 +78052,560 @@ window.__EXPERIMENTS__ = [
     "order": 112,
     "directory": "experiments/chemistry/macro/chem-12-solution-mass-fraction",
     "entry": "experiments/chemistry/macro/chem-12-solution-mass-fraction/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.12-solution-mass-fraction",
+      "title": "配制一定溶质质量分数的溶液",
+      "basicParameterFields": [
+        "targetMassPercent",
+        "solutionMassG",
+        "readingView",
+        "weightCondition",
+        "weightPlacement"
+      ],
+      "preferredMeasurements": [
+        "actualMassPercent",
+        "weighedNaClG",
+        "targetNaClG",
+        "targetWaterG",
+        "actualWaterVolumeML"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "targetMassPercent": {
+          "type": "number",
+          "unit": "%",
+          "min": 5,
+          "max": 10,
+          "step": 0.5,
+          "default": 6,
+          "label": "目标 NaCl 质量分数",
+          "description": "称量前可改；称量后锁定。"
+        },
+        "solutionMassG": {
+          "type": "number",
+          "unit": "g",
+          "min": 50,
+          "max": 80,
+          "step": 5,
+          "default": 50,
+          "label": "溶液总质量",
+          "description": "决定 NaCl 和水的目标质量；称量后锁定。"
+        },
+        "readingView": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "level",
+            "up",
+            "down"
+          ],
+          "default": "level",
+          "label": "量筒读数视线",
+          "enumLabels": {
+            "level": "平视",
+            "up": "仰视",
+            "down": "俯视"
+          },
+          "description": "仰视/俯视造成 ±5% 实际体积偏差；量取后锁定。"
+        },
+        "weightCondition": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "clean",
+            "rusty"
+          ],
+          "default": "clean",
+          "label": "砝码状态",
+          "enumLabels": {
+            "clean": "完好",
+            "rusty": "生锈（实际质量×1.05）"
+          },
+          "description": "生锈砝码使实际 NaCl 偏多；称量后锁定。"
+        },
+        "weightPlacement": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "normal",
+            "rev"
+          ],
+          "default": "normal",
+          "label": "物码位置",
+          "enumLabels": {
+            "normal": "左物右码",
+            "rev": "左码右物"
+          },
+          "description": "放反且使用游码时按减法计算；称量后锁定。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 2 秒仿真",
+          "argsSchema": {}
+        },
+        "levelBalance": {
+          "actionType": "experiment_action",
+          "label": "将天平调平",
+          "argsSchema": {}
+        },
+        "placeWeights": {
+          "actionType": "experiment_action",
+          "label": "按计划放置砝码",
+          "argsSchema": {}
+        },
+        "setPlannedRider": {
+          "actionType": "experiment_action",
+          "label": "将游码调到计划值",
+          "argsSchema": {}
+        },
+        "confirmRider": {
+          "actionType": "experiment_action",
+          "label": "确认游码位置",
+          "argsSchema": {}
+        },
+        "scoopSalt": {
+          "actionType": "experiment_action",
+          "label": "用药匙取 NaCl",
+          "argsSchema": {}
+        },
+        "addSaltSpoonful": {
+          "actionType": "experiment_action",
+          "label": "向天平加一匙 NaCl",
+          "argsSchema": {}
+        },
+        "pourWaterIntoCylinder": {
+          "actionType": "experiment_action",
+          "label": "向量筒倒水至接近刻度",
+          "argsSchema": {}
+        },
+        "addWaterDropsToMark": {
+          "actionType": "experiment_action",
+          "label": "用滴管调至目标刻度",
+          "argsSchema": {}
+        },
+        "transferSaltToBeaker": {
+          "actionType": "experiment_action",
+          "label": "将称好的 NaCl 转入烧杯",
+          "argsSchema": {}
+        },
+        "transferWaterToBeaker": {
+          "actionType": "experiment_action",
+          "label": "将量好的水转入烧杯",
+          "argsSchema": {}
+        },
+        "stirToDissolve": {
+          "actionType": "experiment_action",
+          "label": "搅拌至完全溶解",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "targetNaClG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "目标 NaCl 质量"
+        },
+        "targetWaterG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "目标水质量"
+        },
+        "weighedNaClG": {
+          "unit": "g",
+          "nullable": true,
+          "valueType": "number",
+          "label": "实际称量读数",
+          "nullReasonCodes": [
+            "NACL_NOT_WEIGHED"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "cylinderReadingML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "量筒当前读数"
+        },
+        "actualWaterVolumeML": {
+          "unit": "mL",
+          "nullable": true,
+          "valueType": "number",
+          "label": "考虑视线偏差的实际水量",
+          "nullReasonCodes": [
+            "WATER_NOT_MEASURED"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "beakerNaClG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "已转入烧杯的 NaCl"
+        },
+        "beakerWaterG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "已转入烧杯的水"
+        },
+        "actualMassPercent": {
+          "unit": "%",
+          "nullable": true,
+          "valueType": "number",
+          "label": "实际质量分数",
+          "nullReasonCodes": [
+            "SOLUTION_NOT_PREPARED"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "dissolutionFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "溶解进度"
+        },
+        "balanceDifferenceG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "天平当前质量差"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "nacl_solution_mass_fraction_preparation_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "计算、砝码和游码称量、量筒读数与滴管定容、转移、搅拌溶解及误差分析模型。",
+        "assumptions": [
+          "游码量程 5 g，天平平衡容差 0.15 g；称量成功时记录砝码与游码读数。",
+          "水密度按 1 g/mL，仰视/俯视实际体积按读数 ±5%；搅拌按固定速率完成。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "任意溶质、容量瓶配制、体积分数、真实天平校准或溶解度限制",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.12-solution-mass-fraction",
+        "title": "配制一定溶质质量分数的溶液",
+        "basicParameterFields": [
+          "targetMassPercent",
+          "solutionMassG",
+          "readingView",
+          "weightCondition",
+          "weightPlacement"
+        ],
+        "preferredMeasurements": [
+          "actualMassPercent",
+          "weighedNaClG",
+          "targetNaClG",
+          "targetWaterG",
+          "actualWaterVolumeML"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "targetMassPercent": {
+            "type": "number",
+            "unit": "%",
+            "min": 5,
+            "max": 10,
+            "step": 0.5,
+            "default": 6,
+            "label": "目标 NaCl 质量分数",
+            "description": "称量前可改；称量后锁定。"
+          },
+          "solutionMassG": {
+            "type": "number",
+            "unit": "g",
+            "min": 50,
+            "max": 80,
+            "step": 5,
+            "default": 50,
+            "label": "溶液总质量",
+            "description": "决定 NaCl 和水的目标质量；称量后锁定。"
+          },
+          "readingView": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "level",
+              "up",
+              "down"
+            ],
+            "default": "level",
+            "label": "量筒读数视线",
+            "enumLabels": {
+              "level": "平视",
+              "up": "仰视",
+              "down": "俯视"
+            },
+            "description": "仰视/俯视造成 ±5% 实际体积偏差；量取后锁定。"
+          },
+          "weightCondition": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "clean",
+              "rusty"
+            ],
+            "default": "clean",
+            "label": "砝码状态",
+            "enumLabels": {
+              "clean": "完好",
+              "rusty": "生锈（实际质量×1.05）"
+            },
+            "description": "生锈砝码使实际 NaCl 偏多；称量后锁定。"
+          },
+          "weightPlacement": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "normal",
+              "rev"
+            ],
+            "default": "normal",
+            "label": "物码位置",
+            "enumLabels": {
+              "normal": "左物右码",
+              "rev": "左码右物"
+            },
+            "description": "放反且使用游码时按减法计算；称量后锁定。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 2 秒仿真",
+            "argsSchema": {}
+          },
+          "levelBalance": {
+            "actionType": "experiment_action",
+            "label": "将天平调平",
+            "argsSchema": {}
+          },
+          "placeWeights": {
+            "actionType": "experiment_action",
+            "label": "按计划放置砝码",
+            "argsSchema": {}
+          },
+          "setPlannedRider": {
+            "actionType": "experiment_action",
+            "label": "将游码调到计划值",
+            "argsSchema": {}
+          },
+          "confirmRider": {
+            "actionType": "experiment_action",
+            "label": "确认游码位置",
+            "argsSchema": {}
+          },
+          "scoopSalt": {
+            "actionType": "experiment_action",
+            "label": "用药匙取 NaCl",
+            "argsSchema": {}
+          },
+          "addSaltSpoonful": {
+            "actionType": "experiment_action",
+            "label": "向天平加一匙 NaCl",
+            "argsSchema": {}
+          },
+          "pourWaterIntoCylinder": {
+            "actionType": "experiment_action",
+            "label": "向量筒倒水至接近刻度",
+            "argsSchema": {}
+          },
+          "addWaterDropsToMark": {
+            "actionType": "experiment_action",
+            "label": "用滴管调至目标刻度",
+            "argsSchema": {}
+          },
+          "transferSaltToBeaker": {
+            "actionType": "experiment_action",
+            "label": "将称好的 NaCl 转入烧杯",
+            "argsSchema": {}
+          },
+          "transferWaterToBeaker": {
+            "actionType": "experiment_action",
+            "label": "将量好的水转入烧杯",
+            "argsSchema": {}
+          },
+          "stirToDissolve": {
+            "actionType": "experiment_action",
+            "label": "搅拌至完全溶解",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "targetNaClG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "目标 NaCl 质量"
+          },
+          "targetWaterG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "目标水质量"
+          },
+          "weighedNaClG": {
+            "unit": "g",
+            "nullable": true,
+            "valueType": "number",
+            "label": "实际称量读数",
+            "nullReasonCodes": [
+              "NACL_NOT_WEIGHED"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "cylinderReadingML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "量筒当前读数"
+          },
+          "actualWaterVolumeML": {
+            "unit": "mL",
+            "nullable": true,
+            "valueType": "number",
+            "label": "考虑视线偏差的实际水量",
+            "nullReasonCodes": [
+              "WATER_NOT_MEASURED"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "beakerNaClG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "已转入烧杯的 NaCl"
+          },
+          "beakerWaterG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "已转入烧杯的水"
+          },
+          "actualMassPercent": {
+            "unit": "%",
+            "nullable": true,
+            "valueType": "number",
+            "label": "实际质量分数",
+            "nullReasonCodes": [
+              "SOLUTION_NOT_PREPARED"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "dissolutionFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "溶解进度"
+          },
+          "balanceDifferenceG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "天平当前质量差"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "nacl_solution_mass_fraction_preparation_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "计算、砝码和游码称量、量筒读数与滴管定容、转移、搅拌溶解及误差分析模型。",
+          "assumptions": [
+            "游码量程 5 g，天平平衡容差 0.15 g；称量成功时记录砝码与游码读数。",
+            "水密度按 1 g/mL，仰视/俯视实际体积按读数 ±5%；搅拌按固定速率完成。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "任意溶质、容量瓶配制、体积分数、真实天平校准或溶解度限制",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.11-iron-rusting",
@@ -50048,7 +78623,578 @@ window.__EXPERIMENTS__ = [
     "order": 111,
     "directory": "experiments/chemistry/macro/chem-11-iron-rusting",
     "entry": "experiments/chemistry/macro/chem-11-iron-rusting/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.11-iron-rusting",
+      "title": "铁钉锈蚀条件的探究",
+      "basicParameterFields": [
+        "immersionPercent",
+        "naclMassPercent",
+        "temperatureC",
+        "boiledWater",
+        "oilLayer",
+        "desiccant",
+        "nailCondition"
+      ],
+      "preferredMeasurements": [
+        "elapsedDays",
+        "rustTube1Fraction",
+        "rustTube2Fraction",
+        "rustTube3Fraction",
+        "conditionFactor2"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "immersionPercent": {
+          "type": "number",
+          "unit": "%",
+          "min": 20,
+          "max": 100,
+          "step": 5,
+          "default": 50,
+          "label": "①号试管浸没比例",
+          "description": "决定①号试管水量和水/空气接触条件。"
+        },
+        "naclMassPercent": {
+          "type": "number",
+          "unit": "%",
+          "min": 0,
+          "max": 3.5,
+          "step": 0.1,
+          "default": 0,
+          "label": "NaCl 质量分数",
+          "description": "盐水加速电化学锈蚀。"
+        },
+        "temperatureC": {
+          "type": "number",
+          "unit": "degC",
+          "min": 5,
+          "max": 40,
+          "step": 1,
+          "default": 25,
+          "label": "环境温度",
+          "description": "Arrhenius 温度修正。"
+        },
+        "boiledWater": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "boiled",
+            "raw"
+          ],
+          "default": "boiled",
+          "label": "②号水预处理",
+          "enumLabels": {
+            "boiled": "煮沸并冷却",
+            "raw": "未煮沸"
+          },
+          "description": "未煮沸水含更多溶解氧。"
+        },
+        "oilLayer": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "full",
+            "thin"
+          ],
+          "default": "full",
+          "label": "②号油层",
+          "enumLabels": {
+            "full": "完整覆盖",
+            "thin": "油层太薄"
+          },
+          "description": "薄油层不能完全隔绝空气。"
+        },
+        "desiccant": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "ok",
+            "wet"
+          ],
+          "default": "ok",
+          "label": "③号干燥剂",
+          "enumLabels": {
+            "ok": "无水 CaCl2 有效",
+            "wet": "已受潮失效"
+          },
+          "description": "失效干燥剂提供水分。"
+        },
+        "nailCondition": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "clean",
+            "oily"
+          ],
+          "default": "clean",
+          "label": "铁钉表面",
+          "enumLabels": {
+            "clean": "打磨光亮",
+            "oily": "表面有油污"
+          },
+          "description": "油污显著降低锈蚀速率。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 3 秒仿真",
+          "argsSchema": {}
+        },
+        "putNailInTube1": {
+          "actionType": "experiment_action",
+          "label": "①号试管放入铁钉",
+          "argsSchema": {}
+        },
+        "putNailInTube2": {
+          "actionType": "experiment_action",
+          "label": "②号试管放入铁钉",
+          "argsSchema": {}
+        },
+        "putNailInTube3": {
+          "actionType": "experiment_action",
+          "label": "③号试管放入铁钉",
+          "argsSchema": {}
+        },
+        "addWaterToTube1": {
+          "actionType": "experiment_action",
+          "label": "向①号试管加水至设定浸没比例",
+          "argsSchema": {}
+        },
+        "addBoiledWaterToTube2": {
+          "actionType": "experiment_action",
+          "label": "向②号试管加 11 mL 水",
+          "argsSchema": {}
+        },
+        "addOilToTube2": {
+          "actionType": "experiment_action",
+          "label": "向②号试管加设定厚度油层",
+          "argsSchema": {}
+        },
+        "addDesiccantToTube3": {
+          "actionType": "experiment_action",
+          "label": "向③号试管加无水 CaCl2",
+          "argsSchema": {}
+        },
+        "stopperTube3": {
+          "actionType": "experiment_action",
+          "label": "塞紧③号试管胶塞",
+          "argsSchema": {}
+        },
+        "startOneWeekObservation": {
+          "actionType": "experiment_action",
+          "label": "开始一周静置观察",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedDays": {
+          "unit": "day",
+          "nullable": false,
+          "valueType": "number",
+          "label": "静置天数"
+        },
+        "rustTube1Fraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "①号锈蚀程度"
+        },
+        "rustTube2Fraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "②号锈蚀程度"
+        },
+        "rustTube3Fraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "③号锈蚀程度"
+        },
+        "conditionFactor1": {
+          "unit": "factor",
+          "nullable": false,
+          "valueType": "number",
+          "label": "①号水与空气条件系数"
+        },
+        "conditionFactor2": {
+          "unit": "factor",
+          "nullable": false,
+          "valueType": "number",
+          "label": "②号除氧和油层条件系数"
+        },
+        "conditionFactor3": {
+          "unit": "factor",
+          "nullable": false,
+          "valueType": "number",
+          "label": "③号干燥和密封条件系数"
+        },
+        "water1ML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "①号水量"
+        },
+        "water2ML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "②号水量"
+        },
+        "oilLayerML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "②号油层体积"
+        },
+        "desiccantFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "③号干燥剂加入比例"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "iron_rusting_water_oxygen_salt_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 3 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "三支试管在水/空气、煮沸除氧/油封、无水氯化钙/胶塞条件下的一周锈蚀动力学模型。",
+        "assumptions": [
+          "静置时间按 7 天对应 38 秒压缩；未开始等待时不累计天数或锈蚀。",
+          "锈蚀量趋近饱和，受温度、盐、油污和各试管条件系数共同影响。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "任意钢铁牌号、真实电化学电位、湿度连续记录或长期大气暴露",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.11-iron-rusting",
+        "title": "铁钉锈蚀条件的探究",
+        "basicParameterFields": [
+          "immersionPercent",
+          "naclMassPercent",
+          "temperatureC",
+          "boiledWater",
+          "oilLayer",
+          "desiccant",
+          "nailCondition"
+        ],
+        "preferredMeasurements": [
+          "elapsedDays",
+          "rustTube1Fraction",
+          "rustTube2Fraction",
+          "rustTube3Fraction",
+          "conditionFactor2"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "immersionPercent": {
+            "type": "number",
+            "unit": "%",
+            "min": 20,
+            "max": 100,
+            "step": 5,
+            "default": 50,
+            "label": "①号试管浸没比例",
+            "description": "决定①号试管水量和水/空气接触条件。"
+          },
+          "naclMassPercent": {
+            "type": "number",
+            "unit": "%",
+            "min": 0,
+            "max": 3.5,
+            "step": 0.1,
+            "default": 0,
+            "label": "NaCl 质量分数",
+            "description": "盐水加速电化学锈蚀。"
+          },
+          "temperatureC": {
+            "type": "number",
+            "unit": "degC",
+            "min": 5,
+            "max": 40,
+            "step": 1,
+            "default": 25,
+            "label": "环境温度",
+            "description": "Arrhenius 温度修正。"
+          },
+          "boiledWater": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "boiled",
+              "raw"
+            ],
+            "default": "boiled",
+            "label": "②号水预处理",
+            "enumLabels": {
+              "boiled": "煮沸并冷却",
+              "raw": "未煮沸"
+            },
+            "description": "未煮沸水含更多溶解氧。"
+          },
+          "oilLayer": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "full",
+              "thin"
+            ],
+            "default": "full",
+            "label": "②号油层",
+            "enumLabels": {
+              "full": "完整覆盖",
+              "thin": "油层太薄"
+            },
+            "description": "薄油层不能完全隔绝空气。"
+          },
+          "desiccant": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "ok",
+              "wet"
+            ],
+            "default": "ok",
+            "label": "③号干燥剂",
+            "enumLabels": {
+              "ok": "无水 CaCl2 有效",
+              "wet": "已受潮失效"
+            },
+            "description": "失效干燥剂提供水分。"
+          },
+          "nailCondition": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "clean",
+              "oily"
+            ],
+            "default": "clean",
+            "label": "铁钉表面",
+            "enumLabels": {
+              "clean": "打磨光亮",
+              "oily": "表面有油污"
+            },
+            "description": "油污显著降低锈蚀速率。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 3 秒仿真",
+            "argsSchema": {}
+          },
+          "putNailInTube1": {
+            "actionType": "experiment_action",
+            "label": "①号试管放入铁钉",
+            "argsSchema": {}
+          },
+          "putNailInTube2": {
+            "actionType": "experiment_action",
+            "label": "②号试管放入铁钉",
+            "argsSchema": {}
+          },
+          "putNailInTube3": {
+            "actionType": "experiment_action",
+            "label": "③号试管放入铁钉",
+            "argsSchema": {}
+          },
+          "addWaterToTube1": {
+            "actionType": "experiment_action",
+            "label": "向①号试管加水至设定浸没比例",
+            "argsSchema": {}
+          },
+          "addBoiledWaterToTube2": {
+            "actionType": "experiment_action",
+            "label": "向②号试管加 11 mL 水",
+            "argsSchema": {}
+          },
+          "addOilToTube2": {
+            "actionType": "experiment_action",
+            "label": "向②号试管加设定厚度油层",
+            "argsSchema": {}
+          },
+          "addDesiccantToTube3": {
+            "actionType": "experiment_action",
+            "label": "向③号试管加无水 CaCl2",
+            "argsSchema": {}
+          },
+          "stopperTube3": {
+            "actionType": "experiment_action",
+            "label": "塞紧③号试管胶塞",
+            "argsSchema": {}
+          },
+          "startOneWeekObservation": {
+            "actionType": "experiment_action",
+            "label": "开始一周静置观察",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedDays": {
+            "unit": "day",
+            "nullable": false,
+            "valueType": "number",
+            "label": "静置天数"
+          },
+          "rustTube1Fraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "①号锈蚀程度"
+          },
+          "rustTube2Fraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "②号锈蚀程度"
+          },
+          "rustTube3Fraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "③号锈蚀程度"
+          },
+          "conditionFactor1": {
+            "unit": "factor",
+            "nullable": false,
+            "valueType": "number",
+            "label": "①号水与空气条件系数"
+          },
+          "conditionFactor2": {
+            "unit": "factor",
+            "nullable": false,
+            "valueType": "number",
+            "label": "②号除氧和油层条件系数"
+          },
+          "conditionFactor3": {
+            "unit": "factor",
+            "nullable": false,
+            "valueType": "number",
+            "label": "③号干燥和密封条件系数"
+          },
+          "water1ML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "①号水量"
+          },
+          "water2ML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "②号水量"
+          },
+          "oilLayerML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "②号油层体积"
+          },
+          "desiccantFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "③号干燥剂加入比例"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "iron_rusting_water_oxygen_salt_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 3 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "三支试管在水/空气、煮沸除氧/油封、无水氯化钙/胶塞条件下的一周锈蚀动力学模型。",
+          "assumptions": [
+            "静置时间按 7 天对应 38 秒压缩；未开始等待时不累计天数或锈蚀。",
+            "锈蚀量趋近饱和，受温度、盐、油污和各试管条件系数共同影响。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "任意钢铁牌号、真实电化学电位、湿度连续记录或长期大气暴露",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.10-metal-activity",
@@ -50066,7 +79212,720 @@ window.__EXPERIMENTS__ = [
     "order": 110,
     "directory": "experiments/chemistry/macro/chem-10-metal-activity",
     "entry": "experiments/chemistry/macro/chem-10-metal-activity/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.10-metal-activity",
+      "title": "金属活动性顺序的探究",
+      "basicParameterFields": [
+        "acidConcentration",
+        "saltConcentration",
+        "temperatureC",
+        "plateWidth"
+      ],
+      "preferredMeasurements": [
+        "totalHydrogenML",
+        "totalDepositMmol",
+        "reactingPlateCount",
+        "polishedPlateCount",
+        "tube2VolumeML"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "acidConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.2,
+          "max": 6,
+          "step": 0.1,
+          "default": 2,
+          "label": "盐酸浓度",
+          "description": "金属与盐酸反应的 H+ 浓度。"
+        },
+        "saltConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.05,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.5,
+          "label": "盐溶液浓度",
+          "description": "CuSO4、AgNO3、ZnSO4 的初始浓度。"
+        },
+        "temperatureC": {
+          "type": "number",
+          "unit": "degC",
+          "min": 15,
+          "max": 50,
+          "step": 1,
+          "default": 25,
+          "label": "溶液温度",
+          "description": "按 Arrhenius 经验系数影响速率。"
+        },
+        "plateWidth": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "s",
+            "m",
+            "l"
+          ],
+          "default": "m",
+          "label": "金属片宽度",
+          "enumLabels": {
+            "s": "窄 1.0 cm",
+            "m": "标准 1.3 cm",
+            "l": "宽 1.8 cm"
+          },
+          "description": "改变浸没面积和反应速率。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 2 秒仿真",
+          "argsSchema": {}
+        },
+        "polishZinc": {
+          "actionType": "experiment_action",
+          "label": "打磨锌片",
+          "argsSchema": {}
+        },
+        "polishIron1": {
+          "actionType": "experiment_action",
+          "label": "打磨铁片①",
+          "argsSchema": {}
+        },
+        "polishIron2": {
+          "actionType": "experiment_action",
+          "label": "打磨铁片②",
+          "argsSchema": {}
+        },
+        "polishCopper1": {
+          "actionType": "experiment_action",
+          "label": "打磨铜片①",
+          "argsSchema": {}
+        },
+        "polishCopper2": {
+          "actionType": "experiment_action",
+          "label": "打磨铜片②",
+          "argsSchema": {}
+        },
+        "polishSilver": {
+          "actionType": "experiment_action",
+          "label": "打磨银片",
+          "argsSchema": {}
+        },
+        "addHclToTube1": {
+          "actionType": "experiment_action",
+          "label": "向①号试管加稀盐酸",
+          "argsSchema": {}
+        },
+        "addCuso4ToTube2": {
+          "actionType": "experiment_action",
+          "label": "向②号试管加 CuSO4 溶液",
+          "argsSchema": {}
+        },
+        "addAgno3ToTube3": {
+          "actionType": "experiment_action",
+          "label": "向③号试管加 AgNO3 溶液",
+          "argsSchema": {}
+        },
+        "addZnso4ToTube4": {
+          "actionType": "experiment_action",
+          "label": "向④号试管加 ZnSO4 溶液",
+          "argsSchema": {}
+        },
+        "zincIntoHcl": {
+          "actionType": "experiment_action",
+          "label": "锌片放入稀盐酸",
+          "argsSchema": {}
+        },
+        "ironIntoHcl": {
+          "actionType": "experiment_action",
+          "label": "铁片①放入稀盐酸",
+          "argsSchema": {}
+        },
+        "zincIntoCuso4": {
+          "actionType": "experiment_action",
+          "label": "锌片放入 CuSO4 溶液",
+          "argsSchema": {}
+        },
+        "ironIntoCuso4": {
+          "actionType": "experiment_action",
+          "label": "铁片②放入 CuSO4 溶液",
+          "argsSchema": {}
+        },
+        "ironIntoAgno3": {
+          "actionType": "experiment_action",
+          "label": "铁片①放入 AgNO3 溶液",
+          "argsSchema": {}
+        },
+        "copperIntoAgno3": {
+          "actionType": "experiment_action",
+          "label": "铜片①放入 AgNO3 溶液",
+          "argsSchema": {}
+        },
+        "copperIntoZnso4": {
+          "actionType": "experiment_action",
+          "label": "铜片②放入 ZnSO4 溶液",
+          "argsSchema": {}
+        },
+        "silverIntoCuso4": {
+          "actionType": "experiment_action",
+          "label": "银片放入 CuSO4 溶液",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "totalHydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "六管累计 H2 体积"
+        },
+        "totalHydrogenMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "六管累计 H2 物质的量"
+        },
+        "totalDepositMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "六管累计置换析出金属"
+        },
+        "reactingPlateCount": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "number",
+          "label": "正在反应的金属片数"
+        },
+        "polishedPlateCount": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "number",
+          "label": "已充分打磨金属片数"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        },
+        "tube1VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "1号试管溶液体积"
+        },
+        "tube2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "2号试管溶液体积"
+        },
+        "tube3VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "3号试管溶液体积"
+        },
+        "tube4VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "4号试管溶液体积"
+        },
+        "tube5VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "5号试管溶液体积"
+        },
+        "tube6VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "6号试管溶液体积"
+        },
+        "tube1HydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "1号试管 H2 体积"
+        },
+        "tube2HydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "2号试管 H2 体积"
+        },
+        "tube3HydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "3号试管 H2 体积"
+        },
+        "tube4HydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "4号试管 H2 体积"
+        },
+        "tube5HydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "5号试管 H2 体积"
+        },
+        "tube6HydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "6号试管 H2 体积"
+        },
+        "tube1DepositMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "1号试管析出金属"
+        },
+        "tube2DepositMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "2号试管析出金属"
+        },
+        "tube3DepositMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "3号试管析出金属"
+        },
+        "tube4DepositMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "4号试管析出金属"
+        },
+        "tube5DepositMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "5号试管析出金属"
+        },
+        "tube6DepositMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "6号试管析出金属"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "metal_activity_acid_salt_displacement_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "Zn/Fe/Cu/Ag 与盐酸、CuSO4、AgNO3、ZnSO4 的固定六试管反应、打磨、面积和温度动力学模型。",
+        "assumptions": [
+          "每次倾倒 12 mL，试管最大约 26 mL；金属片初始物质的量由固定几何与密度计算。",
+          "反应表只含页面既有的 Zn/Fe/Cu/Ag 组合，氢气按 22400 mL/mol 换算。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "任意金属排序、K/Ca/Na 等活泼金属、任意盐溶液、原电池或定量平衡电位",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.10-metal-activity",
+        "title": "金属活动性顺序的探究",
+        "basicParameterFields": [
+          "acidConcentration",
+          "saltConcentration",
+          "temperatureC",
+          "plateWidth"
+        ],
+        "preferredMeasurements": [
+          "totalHydrogenML",
+          "totalDepositMmol",
+          "reactingPlateCount",
+          "polishedPlateCount",
+          "tube2VolumeML"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "acidConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.2,
+            "max": 6,
+            "step": 0.1,
+            "default": 2,
+            "label": "盐酸浓度",
+            "description": "金属与盐酸反应的 H+ 浓度。"
+          },
+          "saltConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.05,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.5,
+            "label": "盐溶液浓度",
+            "description": "CuSO4、AgNO3、ZnSO4 的初始浓度。"
+          },
+          "temperatureC": {
+            "type": "number",
+            "unit": "degC",
+            "min": 15,
+            "max": 50,
+            "step": 1,
+            "default": 25,
+            "label": "溶液温度",
+            "description": "按 Arrhenius 经验系数影响速率。"
+          },
+          "plateWidth": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "s",
+              "m",
+              "l"
+            ],
+            "default": "m",
+            "label": "金属片宽度",
+            "enumLabels": {
+              "s": "窄 1.0 cm",
+              "m": "标准 1.3 cm",
+              "l": "宽 1.8 cm"
+            },
+            "description": "改变浸没面积和反应速率。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 2 秒仿真",
+            "argsSchema": {}
+          },
+          "polishZinc": {
+            "actionType": "experiment_action",
+            "label": "打磨锌片",
+            "argsSchema": {}
+          },
+          "polishIron1": {
+            "actionType": "experiment_action",
+            "label": "打磨铁片①",
+            "argsSchema": {}
+          },
+          "polishIron2": {
+            "actionType": "experiment_action",
+            "label": "打磨铁片②",
+            "argsSchema": {}
+          },
+          "polishCopper1": {
+            "actionType": "experiment_action",
+            "label": "打磨铜片①",
+            "argsSchema": {}
+          },
+          "polishCopper2": {
+            "actionType": "experiment_action",
+            "label": "打磨铜片②",
+            "argsSchema": {}
+          },
+          "polishSilver": {
+            "actionType": "experiment_action",
+            "label": "打磨银片",
+            "argsSchema": {}
+          },
+          "addHclToTube1": {
+            "actionType": "experiment_action",
+            "label": "向①号试管加稀盐酸",
+            "argsSchema": {}
+          },
+          "addCuso4ToTube2": {
+            "actionType": "experiment_action",
+            "label": "向②号试管加 CuSO4 溶液",
+            "argsSchema": {}
+          },
+          "addAgno3ToTube3": {
+            "actionType": "experiment_action",
+            "label": "向③号试管加 AgNO3 溶液",
+            "argsSchema": {}
+          },
+          "addZnso4ToTube4": {
+            "actionType": "experiment_action",
+            "label": "向④号试管加 ZnSO4 溶液",
+            "argsSchema": {}
+          },
+          "zincIntoHcl": {
+            "actionType": "experiment_action",
+            "label": "锌片放入稀盐酸",
+            "argsSchema": {}
+          },
+          "ironIntoHcl": {
+            "actionType": "experiment_action",
+            "label": "铁片①放入稀盐酸",
+            "argsSchema": {}
+          },
+          "zincIntoCuso4": {
+            "actionType": "experiment_action",
+            "label": "锌片放入 CuSO4 溶液",
+            "argsSchema": {}
+          },
+          "ironIntoCuso4": {
+            "actionType": "experiment_action",
+            "label": "铁片②放入 CuSO4 溶液",
+            "argsSchema": {}
+          },
+          "ironIntoAgno3": {
+            "actionType": "experiment_action",
+            "label": "铁片①放入 AgNO3 溶液",
+            "argsSchema": {}
+          },
+          "copperIntoAgno3": {
+            "actionType": "experiment_action",
+            "label": "铜片①放入 AgNO3 溶液",
+            "argsSchema": {}
+          },
+          "copperIntoZnso4": {
+            "actionType": "experiment_action",
+            "label": "铜片②放入 ZnSO4 溶液",
+            "argsSchema": {}
+          },
+          "silverIntoCuso4": {
+            "actionType": "experiment_action",
+            "label": "银片放入 CuSO4 溶液",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "totalHydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "六管累计 H2 体积"
+          },
+          "totalHydrogenMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "六管累计 H2 物质的量"
+          },
+          "totalDepositMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "六管累计置换析出金属"
+          },
+          "reactingPlateCount": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "number",
+            "label": "正在反应的金属片数"
+          },
+          "polishedPlateCount": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "number",
+            "label": "已充分打磨金属片数"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          },
+          "tube1VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "1号试管溶液体积"
+          },
+          "tube2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "2号试管溶液体积"
+          },
+          "tube3VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "3号试管溶液体积"
+          },
+          "tube4VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "4号试管溶液体积"
+          },
+          "tube5VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "5号试管溶液体积"
+          },
+          "tube6VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "6号试管溶液体积"
+          },
+          "tube1HydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "1号试管 H2 体积"
+          },
+          "tube2HydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "2号试管 H2 体积"
+          },
+          "tube3HydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "3号试管 H2 体积"
+          },
+          "tube4HydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "4号试管 H2 体积"
+          },
+          "tube5HydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "5号试管 H2 体积"
+          },
+          "tube6HydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "6号试管 H2 体积"
+          },
+          "tube1DepositMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "1号试管析出金属"
+          },
+          "tube2DepositMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "2号试管析出金属"
+          },
+          "tube3DepositMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "3号试管析出金属"
+          },
+          "tube4DepositMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "4号试管析出金属"
+          },
+          "tube5DepositMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "5号试管析出金属"
+          },
+          "tube6DepositMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "6号试管析出金属"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "metal_activity_acid_salt_displacement_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "Zn/Fe/Cu/Ag 与盐酸、CuSO4、AgNO3、ZnSO4 的固定六试管反应、打磨、面积和温度动力学模型。",
+          "assumptions": [
+            "每次倾倒 12 mL，试管最大约 26 mL；金属片初始物质的量由固定几何与密度计算。",
+            "反应表只含页面既有的 Zn/Fe/Cu/Ag 组合，氢气按 22400 mL/mol 换算。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "任意金属排序、K/Ca/Na 等活泼金属、任意盐溶液、原电池或定量平衡电位",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.09-combustion-conditions",
@@ -50084,7 +79943,466 @@ window.__EXPERIMENTS__ = [
     "order": 109,
     "directory": "experiments/chemistry/macro/chem-09-combustion-conditions",
     "entry": "experiments/chemistry/macro/chem-09-combustion-conditions/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.09-combustion-conditions",
+      "title": "燃烧条件的探究",
+      "basicParameterFields": [
+        "hotWaterTemperatureC",
+        "oxygenRateMLPerSecond",
+        "gas",
+        "redPhosphorusControl"
+      ],
+      "preferredMeasurements": [
+        "waterTemperatureC",
+        "copperTemperatureC",
+        "copperWhiteBurnning",
+        "underwaterWhiteBurnning",
+        "p2o5GeneratedMmol"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "hotWaterTemperatureC": {
+          "type": "number",
+          "unit": "degC",
+          "min": 20,
+          "max": 95,
+          "step": 1,
+          "default": 80,
+          "label": "热水温度",
+          "description": "注入时作为热水初温；注水后锁定。"
+        },
+        "oxygenRateMLPerSecond": {
+          "type": "number",
+          "unit": "mL/s",
+          "min": 0,
+          "max": 40,
+          "step": 2,
+          "default": 20,
+          "label": "通气速率",
+          "description": "0 表示不通气；空气路线按 21% O2 折算。"
+        },
+        "gas": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "o2",
+            "air"
+          ],
+          "default": "o2",
+          "label": "通入气体",
+          "enumLabels": {
+            "o2": "氧气",
+            "air": "空气"
+          },
+          "description": "只改变供氧分数。"
+        },
+        "redPhosphorusControl": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "yes",
+            "no"
+          ],
+          "default": "yes",
+          "label": "红磷对照",
+          "enumLabels": {
+            "yes": "放置红磷对照",
+            "no": "只放白磷"
+          },
+          "description": "决定是否可执行红磷放置动作。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 2 秒仿真",
+          "argsSchema": {}
+        },
+        "pourHotWater": {
+          "actionType": "experiment_action",
+          "label": "向烧杯注入设定温度热水",
+          "argsSchema": {}
+        },
+        "placeCopperSheet": {
+          "actionType": "experiment_action",
+          "label": "盖上薄铜片",
+          "argsSchema": {}
+        },
+        "removeCopperSheet": {
+          "actionType": "experiment_action",
+          "label": "取下薄铜片",
+          "argsSchema": {}
+        },
+        "placeWhitePhosphorusOnCopper": {
+          "actionType": "experiment_action",
+          "label": "在铜片上放白磷",
+          "argsSchema": {}
+        },
+        "placeRedPhosphorusOnCopper": {
+          "actionType": "experiment_action",
+          "label": "在铜片上放红磷对照",
+          "argsSchema": {}
+        },
+        "placeWhitePhosphorusUnderWater": {
+          "actionType": "experiment_action",
+          "label": "向热水中放白磷",
+          "argsSchema": {}
+        },
+        "startOxygenFlow": {
+          "actionType": "experiment_action",
+          "label": "向水中白磷通入气体",
+          "argsSchema": {}
+        },
+        "stopOxygenFlow": {
+          "actionType": "experiment_action",
+          "label": "停止通气",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "waterTemperatureC": {
+          "unit": "degC",
+          "nullable": true,
+          "valueType": "number",
+          "label": "热水温度",
+          "nullReasonCodes": [
+            "HOT_WATER_NOT_POURED"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "copperTemperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "label": "铜片温度"
+        },
+        "waterFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "热水注入比例"
+        },
+        "oxygenDeliveredMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "累计供氧量"
+        },
+        "p2o5GeneratedMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "累计 P2O5"
+        },
+        "copperWhitePhosphorusRemainingMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "铜片白磷剩余"
+        },
+        "underwaterWhitePhosphorusRemainingMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "水中白磷剩余"
+        },
+        "copperWhiteBurnning": {
+          "unit": "boolean",
+          "nullable": false,
+          "valueType": "boolean",
+          "label": "铜片白磷是否燃烧"
+        },
+        "underwaterWhiteBurnning": {
+          "unit": "boolean",
+          "nullable": false,
+          "valueType": "boolean",
+          "label": "水中白磷是否燃烧"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "combustion_temperature_oxygen_control_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "热水加热铜片、红磷/白磷着火点对照、水中白磷在供氧前后燃烧的条件模型。",
+        "assumptions": [
+          "白磷着火点 40 ℃，铜片由热水加热并按固定时间常数散热；红磷由页面模型作为不着火对照。",
+          "水中燃烧同时要求达到温度与氧气供应；P2O5 按磷氧化计量累计。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "任意可燃物、真实着火点随条件变化、通风/烟气处置或灭火实验全流程",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.09-combustion-conditions",
+        "title": "燃烧条件的探究",
+        "basicParameterFields": [
+          "hotWaterTemperatureC",
+          "oxygenRateMLPerSecond",
+          "gas",
+          "redPhosphorusControl"
+        ],
+        "preferredMeasurements": [
+          "waterTemperatureC",
+          "copperTemperatureC",
+          "copperWhiteBurnning",
+          "underwaterWhiteBurnning",
+          "p2o5GeneratedMmol"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "hotWaterTemperatureC": {
+            "type": "number",
+            "unit": "degC",
+            "min": 20,
+            "max": 95,
+            "step": 1,
+            "default": 80,
+            "label": "热水温度",
+            "description": "注入时作为热水初温；注水后锁定。"
+          },
+          "oxygenRateMLPerSecond": {
+            "type": "number",
+            "unit": "mL/s",
+            "min": 0,
+            "max": 40,
+            "step": 2,
+            "default": 20,
+            "label": "通气速率",
+            "description": "0 表示不通气；空气路线按 21% O2 折算。"
+          },
+          "gas": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "o2",
+              "air"
+            ],
+            "default": "o2",
+            "label": "通入气体",
+            "enumLabels": {
+              "o2": "氧气",
+              "air": "空气"
+            },
+            "description": "只改变供氧分数。"
+          },
+          "redPhosphorusControl": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "yes",
+              "no"
+            ],
+            "default": "yes",
+            "label": "红磷对照",
+            "enumLabels": {
+              "yes": "放置红磷对照",
+              "no": "只放白磷"
+            },
+            "description": "决定是否可执行红磷放置动作。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 2 秒仿真",
+            "argsSchema": {}
+          },
+          "pourHotWater": {
+            "actionType": "experiment_action",
+            "label": "向烧杯注入设定温度热水",
+            "argsSchema": {}
+          },
+          "placeCopperSheet": {
+            "actionType": "experiment_action",
+            "label": "盖上薄铜片",
+            "argsSchema": {}
+          },
+          "removeCopperSheet": {
+            "actionType": "experiment_action",
+            "label": "取下薄铜片",
+            "argsSchema": {}
+          },
+          "placeWhitePhosphorusOnCopper": {
+            "actionType": "experiment_action",
+            "label": "在铜片上放白磷",
+            "argsSchema": {}
+          },
+          "placeRedPhosphorusOnCopper": {
+            "actionType": "experiment_action",
+            "label": "在铜片上放红磷对照",
+            "argsSchema": {}
+          },
+          "placeWhitePhosphorusUnderWater": {
+            "actionType": "experiment_action",
+            "label": "向热水中放白磷",
+            "argsSchema": {}
+          },
+          "startOxygenFlow": {
+            "actionType": "experiment_action",
+            "label": "向水中白磷通入气体",
+            "argsSchema": {}
+          },
+          "stopOxygenFlow": {
+            "actionType": "experiment_action",
+            "label": "停止通气",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "waterTemperatureC": {
+            "unit": "degC",
+            "nullable": true,
+            "valueType": "number",
+            "label": "热水温度",
+            "nullReasonCodes": [
+              "HOT_WATER_NOT_POURED"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "copperTemperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "label": "铜片温度"
+          },
+          "waterFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "热水注入比例"
+          },
+          "oxygenDeliveredMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "累计供氧量"
+          },
+          "p2o5GeneratedMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "累计 P2O5"
+          },
+          "copperWhitePhosphorusRemainingMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "铜片白磷剩余"
+          },
+          "underwaterWhitePhosphorusRemainingMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "水中白磷剩余"
+          },
+          "copperWhiteBurnning": {
+            "unit": "boolean",
+            "nullable": false,
+            "valueType": "boolean",
+            "label": "铜片白磷是否燃烧"
+          },
+          "underwaterWhiteBurnning": {
+            "unit": "boolean",
+            "nullable": false,
+            "valueType": "boolean",
+            "label": "水中白磷是否燃烧"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "combustion_temperature_oxygen_control_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "热水加热铜片、红磷/白磷着火点对照、水中白磷在供氧前后燃烧的条件模型。",
+          "assumptions": [
+            "白磷着火点 40 ℃，铜片由热水加热并按固定时间常数散热；红磷由页面模型作为不着火对照。",
+            "水中燃烧同时要求达到温度与氧气供应；P2O5 按磷氧化计量累计。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "任意可燃物、真实着火点随条件变化、通风/烟气处置或灭火实验全流程",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.08-co-reduce-oxide",
@@ -50102,7 +80420,638 @@ window.__EXPERIMENTS__ = [
     "order": 108,
     "directory": "experiments/chemistry/macro/chem-08-co-reduce-oxide",
     "entry": "experiments/chemistry/macro/chem-08-co-reduce-oxide/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.08-co-reduce-oxide",
+      "title": "一氧化碳还原氧化铁 / 氧化铜",
+      "basicParameterFields": [
+        "oxide",
+        "coFlowMLPerMinute",
+        "burnerTemperatureC",
+        "oxideMassG",
+        "tailGasTreatment"
+      ],
+      "preferredMeasurements": [
+        "conversionFraction",
+        "temperatureC",
+        "gasPurityAtTest",
+        "limewaterTurbidity",
+        "magnetAttracted"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "oxide": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "fe2o3",
+            "cuo"
+          ],
+          "default": "fe2o3",
+          "label": "氧化物",
+          "enumLabels": {
+            "fe2o3": "Fe₂O₃",
+            "cuo": "CuO"
+          },
+          "description": "决定还原化学计量、温度窗口和磁铁检验。"
+        },
+        "coFlowMLPerMinute": {
+          "type": "number",
+          "unit": "mL/min",
+          "min": 30,
+          "max": 300,
+          "step": 5,
+          "default": 150,
+          "label": "CO 流量",
+          "description": "流量过小可能回火，过大可能吹灭尾气火焰。"
+        },
+        "burnerTemperatureC": {
+          "type": "number",
+          "unit": "degC",
+          "min": 400,
+          "max": 1000,
+          "step": 10,
+          "default": 800,
+          "label": "喷灯温度",
+          "description": "Fe₂O₃ 需较高温度，CuO 在较低温度即可反应。"
+        },
+        "oxideMassG": {
+          "type": "number",
+          "unit": "g",
+          "min": 0.05,
+          "max": 0.3,
+          "step": 0.01,
+          "default": 0.1,
+          "label": "氧化物质量",
+          "description": "装样时换算为物质的量；已装样时修改会要求重新装药。"
+        },
+        "tailGasTreatment": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "burn",
+            "balloon"
+          ],
+          "default": "burn",
+          "label": "尾气处理",
+          "enumLabels": {
+            "burn": "点燃",
+            "balloon": "气球收集"
+          },
+          "description": "气球有固定容量，装满后可能破裂。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 2 秒仿真",
+          "argsSchema": {}
+        },
+        "loadOxide": {
+          "actionType": "experiment_action",
+          "label": "装入氧化物粉末",
+          "argsSchema": {}
+        },
+        "checkAirTightness": {
+          "actionType": "experiment_action",
+          "label": "手握法检查气密性",
+          "argsSchema": {}
+        },
+        "openCOClamp": {
+          "actionType": "experiment_action",
+          "label": "打开 CO 弹簧夹",
+          "argsSchema": {}
+        },
+        "closeCOClamp": {
+          "actionType": "experiment_action",
+          "label": "关闭 CO 弹簧夹",
+          "argsSchema": {}
+        },
+        "openTailClamp": {
+          "actionType": "experiment_action",
+          "label": "打开尾气弹簧夹",
+          "argsSchema": {}
+        },
+        "closeTailClamp": {
+          "actionType": "experiment_action",
+          "label": "夹闭尾气导管",
+          "argsSchema": {}
+        },
+        "collectPureGasSample": {
+          "actionType": "experiment_action",
+          "label": "收集验纯气样",
+          "argsSchema": {}
+        },
+        "testCollectedGasPurity": {
+          "actionType": "experiment_action",
+          "label": "点燃验纯气样",
+          "argsSchema": {}
+        },
+        "lightTailGasLamp": {
+          "actionType": "experiment_action",
+          "label": "点燃尾气酒精灯",
+          "argsSchema": {}
+        },
+        "capTailGasLamp": {
+          "actionType": "experiment_action",
+          "label": "盖灭尾气酒精灯",
+          "argsSchema": {}
+        },
+        "startBurner": {
+          "actionType": "experiment_action",
+          "label": "点燃酒精喷灯并预热",
+          "argsSchema": {}
+        },
+        "stopBurner": {
+          "actionType": "experiment_action",
+          "label": "停止加热",
+          "argsSchema": {}
+        },
+        "testProductWithMagnet": {
+          "actionType": "experiment_action",
+          "label": "冷却后用磁铁检验产物",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "oxideRemainingFraction": {
+          "unit": "fraction",
+          "nullable": true,
+          "valueType": "number",
+          "label": "剩余氧化物比例",
+          "nullReasonCodes": [
+            "OXIDE_NOT_LOADED"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "conversionFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "还原转化比例"
+        },
+        "effectiveConversionFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "考虑再氧化后的有效转化"
+        },
+        "reoxidationFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "热产物再氧化比例"
+        },
+        "temperatureC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "label": "玻璃管温度"
+        },
+        "coFlowMLPerMinute": {
+          "unit": "mL/min",
+          "nullable": false,
+          "valueType": "number",
+          "label": "当前 CO 流量"
+        },
+        "airFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "管内空气比例"
+        },
+        "co2ProducedML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "累计 CO2 产量"
+        },
+        "coConsumedML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "累计供入 CO"
+        },
+        "limewaterTurbidity": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "石灰水浑浊度"
+        },
+        "tailGasBurnning": {
+          "unit": "boolean",
+          "nullable": false,
+          "valueType": "boolean",
+          "label": "尾气是否正在燃烧"
+        },
+        "gasPurityAtTest": {
+          "unit": "%",
+          "nullable": true,
+          "valueType": "number",
+          "label": "验纯时 CO 纯度",
+          "nullReasonCodes": [
+            "PURITY_TEST_NOT_PERFORMED"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "ventedCOML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "未处理 CO 体积"
+        },
+        "balloonVolumeL": {
+          "unit": "L",
+          "nullable": false,
+          "valueType": "number",
+          "label": "尾气气球体积"
+        },
+        "magnetAttracted": {
+          "unit": "boolean",
+          "nullable": true,
+          "valueType": "boolean",
+          "label": "磁铁检验是否吸引",
+          "nullReasonCodes": [
+            "MAGNET_TEST_NOT_PERFORMED"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "引导步骤索引"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "co_oxide_reduction_purge_safety_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "CO 还原 Fe₂O₃/CuO 的排空气、验纯、加热、尾气处理、冷却、再氧化和磁铁检验模型。",
+        "assumptions": [
+          "CO 钢瓶/储气袋、固定硬质玻璃管、石灰水和尾气装置由页面表示；气体摩尔体积取 24000 mL/mol。",
+          "爆炸、回火、倒吸、吹灭和气球破裂均为页面既定条件；不进行真实安全判定。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "任意 CO 制备、混合气定量爆炸极限、真实热力学/动力学或其他金属氧化物",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.08-co-reduce-oxide",
+        "title": "一氧化碳还原氧化铁 / 氧化铜",
+        "basicParameterFields": [
+          "oxide",
+          "coFlowMLPerMinute",
+          "burnerTemperatureC",
+          "oxideMassG",
+          "tailGasTreatment"
+        ],
+        "preferredMeasurements": [
+          "conversionFraction",
+          "temperatureC",
+          "gasPurityAtTest",
+          "limewaterTurbidity",
+          "magnetAttracted"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "oxide": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "fe2o3",
+              "cuo"
+            ],
+            "default": "fe2o3",
+            "label": "氧化物",
+            "enumLabels": {
+              "fe2o3": "Fe₂O₃",
+              "cuo": "CuO"
+            },
+            "description": "决定还原化学计量、温度窗口和磁铁检验。"
+          },
+          "coFlowMLPerMinute": {
+            "type": "number",
+            "unit": "mL/min",
+            "min": 30,
+            "max": 300,
+            "step": 5,
+            "default": 150,
+            "label": "CO 流量",
+            "description": "流量过小可能回火，过大可能吹灭尾气火焰。"
+          },
+          "burnerTemperatureC": {
+            "type": "number",
+            "unit": "degC",
+            "min": 400,
+            "max": 1000,
+            "step": 10,
+            "default": 800,
+            "label": "喷灯温度",
+            "description": "Fe₂O₃ 需较高温度，CuO 在较低温度即可反应。"
+          },
+          "oxideMassG": {
+            "type": "number",
+            "unit": "g",
+            "min": 0.05,
+            "max": 0.3,
+            "step": 0.01,
+            "default": 0.1,
+            "label": "氧化物质量",
+            "description": "装样时换算为物质的量；已装样时修改会要求重新装药。"
+          },
+          "tailGasTreatment": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "burn",
+              "balloon"
+            ],
+            "default": "burn",
+            "label": "尾气处理",
+            "enumLabels": {
+              "burn": "点燃",
+              "balloon": "气球收集"
+            },
+            "description": "气球有固定容量，装满后可能破裂。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 2 秒仿真",
+            "argsSchema": {}
+          },
+          "loadOxide": {
+            "actionType": "experiment_action",
+            "label": "装入氧化物粉末",
+            "argsSchema": {}
+          },
+          "checkAirTightness": {
+            "actionType": "experiment_action",
+            "label": "手握法检查气密性",
+            "argsSchema": {}
+          },
+          "openCOClamp": {
+            "actionType": "experiment_action",
+            "label": "打开 CO 弹簧夹",
+            "argsSchema": {}
+          },
+          "closeCOClamp": {
+            "actionType": "experiment_action",
+            "label": "关闭 CO 弹簧夹",
+            "argsSchema": {}
+          },
+          "openTailClamp": {
+            "actionType": "experiment_action",
+            "label": "打开尾气弹簧夹",
+            "argsSchema": {}
+          },
+          "closeTailClamp": {
+            "actionType": "experiment_action",
+            "label": "夹闭尾气导管",
+            "argsSchema": {}
+          },
+          "collectPureGasSample": {
+            "actionType": "experiment_action",
+            "label": "收集验纯气样",
+            "argsSchema": {}
+          },
+          "testCollectedGasPurity": {
+            "actionType": "experiment_action",
+            "label": "点燃验纯气样",
+            "argsSchema": {}
+          },
+          "lightTailGasLamp": {
+            "actionType": "experiment_action",
+            "label": "点燃尾气酒精灯",
+            "argsSchema": {}
+          },
+          "capTailGasLamp": {
+            "actionType": "experiment_action",
+            "label": "盖灭尾气酒精灯",
+            "argsSchema": {}
+          },
+          "startBurner": {
+            "actionType": "experiment_action",
+            "label": "点燃酒精喷灯并预热",
+            "argsSchema": {}
+          },
+          "stopBurner": {
+            "actionType": "experiment_action",
+            "label": "停止加热",
+            "argsSchema": {}
+          },
+          "testProductWithMagnet": {
+            "actionType": "experiment_action",
+            "label": "冷却后用磁铁检验产物",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "oxideRemainingFraction": {
+            "unit": "fraction",
+            "nullable": true,
+            "valueType": "number",
+            "label": "剩余氧化物比例",
+            "nullReasonCodes": [
+              "OXIDE_NOT_LOADED"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "conversionFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "还原转化比例"
+          },
+          "effectiveConversionFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "考虑再氧化后的有效转化"
+          },
+          "reoxidationFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "热产物再氧化比例"
+          },
+          "temperatureC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "label": "玻璃管温度"
+          },
+          "coFlowMLPerMinute": {
+            "unit": "mL/min",
+            "nullable": false,
+            "valueType": "number",
+            "label": "当前 CO 流量"
+          },
+          "airFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "管内空气比例"
+          },
+          "co2ProducedML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "累计 CO2 产量"
+          },
+          "coConsumedML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "累计供入 CO"
+          },
+          "limewaterTurbidity": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "石灰水浑浊度"
+          },
+          "tailGasBurnning": {
+            "unit": "boolean",
+            "nullable": false,
+            "valueType": "boolean",
+            "label": "尾气是否正在燃烧"
+          },
+          "gasPurityAtTest": {
+            "unit": "%",
+            "nullable": true,
+            "valueType": "number",
+            "label": "验纯时 CO 纯度",
+            "nullReasonCodes": [
+              "PURITY_TEST_NOT_PERFORMED"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "ventedCOML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "未处理 CO 体积"
+          },
+          "balloonVolumeL": {
+            "unit": "L",
+            "nullable": false,
+            "valueType": "number",
+            "label": "尾气气球体积"
+          },
+          "magnetAttracted": {
+            "unit": "boolean",
+            "nullable": true,
+            "valueType": "boolean",
+            "label": "磁铁检验是否吸引",
+            "nullReasonCodes": [
+              "MAGNET_TEST_NOT_PERFORMED"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "引导步骤索引"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "co_oxide_reduction_purge_safety_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "CO 还原 Fe₂O₃/CuO 的排空气、验纯、加热、尾气处理、冷却、再氧化和磁铁检验模型。",
+          "assumptions": [
+            "CO 钢瓶/储气袋、固定硬质玻璃管、石灰水和尾气装置由页面表示；气体摩尔体积取 24000 mL/mol。",
+            "爆炸、回火、倒吸、吹灭和气球破裂均为页面既定条件；不进行真实安全判定。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "任意 CO 制备、混合气定量爆炸极限、真实热力学/动力学或其他金属氧化物",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.07-co2-candle-stairs",
@@ -50120,7 +81069,448 @@ window.__EXPERIMENTS__ = [
     "order": 107,
     "directory": "experiments/chemistry/macro/chem-07-co2-candle-stairs",
     "entry": "experiments/chemistry/macro/chem-07-co2-candle-stairs/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.07-co2-candle-stairs",
+      "title": "阶梯蜡烛实验",
+      "basicParameterFields": [
+        "co2ChargeFraction",
+        "pourRateMLPerSecond",
+        "pourHeightCM",
+        "candleHeightCM"
+      ],
+      "preferredMeasurements": [
+        "lowerCandleOutTimeS",
+        "upperCandleOutTimeS",
+        "beakerCO2LayerHeightCM",
+        "deliveredCO2VolumeML",
+        "pouredCO2VolumeML"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "co2ChargeFraction": {
+          "type": "number",
+          "unit": "fraction",
+          "min": 0.4,
+          "max": 1,
+          "step": 0.05,
+          "default": 1,
+          "label": "集气瓶 CO2 装填比例",
+          "description": "按集气瓶几何容积换算初始 CO2。"
+        },
+        "pourRateMLPerSecond": {
+          "type": "number",
+          "unit": "mL/s",
+          "min": 20,
+          "max": 160,
+          "step": 5,
+          "default": 60,
+          "label": "倾倒速率",
+          "description": "过快会吹灭蜡烛并增加逸散。"
+        },
+        "pourHeightCM": {
+          "type": "number",
+          "unit": "cm",
+          "min": 0,
+          "max": 8,
+          "step": 0.5,
+          "default": 1,
+          "label": "倾倒高度",
+          "description": "影响 CO2 落入烧杯的比例。"
+        },
+        "candleHeightCM": {
+          "type": "number",
+          "unit": "cm",
+          "min": 2,
+          "max": 3.6,
+          "step": 0.1,
+          "default": 2.6,
+          "label": "蜡烛高度",
+          "description": "改变两级烛焰与 CO2 层的相对位置。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 2 秒仿真",
+          "argsSchema": {}
+        },
+        "lightLowerCandle": {
+          "actionType": "experiment_action",
+          "label": "点燃下层蜡烛",
+          "argsSchema": {}
+        },
+        "lightUpperCandle": {
+          "actionType": "experiment_action",
+          "label": "点燃上层蜡烛",
+          "argsSchema": {}
+        },
+        "removeGlassPlate": {
+          "actionType": "experiment_action",
+          "label": "取下集气瓶玻璃片",
+          "argsSchema": {}
+        },
+        "pourCO2AlongWall": {
+          "actionType": "experiment_action",
+          "label": "沿烧杯壁缓慢倾倒 CO2",
+          "argsSchema": {}
+        },
+        "pourCO2DirectlyAtFlame": {
+          "actionType": "experiment_action",
+          "label": "直接向烛焰快速倾倒（错误对照）",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "jarCO2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "集气瓶剩余 CO2"
+        },
+        "pouredCO2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "累计倒出 CO2"
+        },
+        "deliveredCO2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "进入烧杯的 CO2"
+        },
+        "escapedCO2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "倾倒逸散 CO2"
+        },
+        "spilledCO2VolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "漫出杯口的 CO2"
+        },
+        "beakerCO2LayerML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "杯内 CO2 层体积"
+        },
+        "beakerCO2LayerHeightCM": {
+          "unit": "cm",
+          "nullable": false,
+          "valueType": "number",
+          "label": "CO2 层高度"
+        },
+        "lowerCandleOutTimeS": {
+          "unit": "s",
+          "nullable": true,
+          "valueType": "number",
+          "label": "下层蜡烛熄灭时刻",
+          "nullReasonCodes": [
+            "LOWER_CANDLE_NOT_OUT"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "upperCandleOutTimeS": {
+          "unit": "s",
+          "nullable": true,
+          "valueType": "number",
+          "label": "上层蜡烛熄灭时刻",
+          "nullReasonCodes": [
+            "UPPER_CANDLE_NOT_OUT"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "lowerFlameIntensity": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "下层火焰强度"
+        },
+        "upperFlameIntensity": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "上层火焰强度"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "co2_dense_gas_candle_stairs_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "固定阶梯烧杯中 CO2 倾倒、逸散、扩散、液层几何和两支蜡烛熄灭条件模型。",
+        "assumptions": [
+          "CO2 按不可燃致密气体层处理，倾倒捕获率受流量、高度和倾倒位置影响。",
+          "熄灭由液面超过烛焰及气流吹灭共同决定；扩散速率为固定经验系数。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "任意烧杯/阶梯形状、蜡烛数量、风速、气体温度或烟气传播",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.07-co2-candle-stairs",
+        "title": "阶梯蜡烛实验",
+        "basicParameterFields": [
+          "co2ChargeFraction",
+          "pourRateMLPerSecond",
+          "pourHeightCM",
+          "candleHeightCM"
+        ],
+        "preferredMeasurements": [
+          "lowerCandleOutTimeS",
+          "upperCandleOutTimeS",
+          "beakerCO2LayerHeightCM",
+          "deliveredCO2VolumeML",
+          "pouredCO2VolumeML"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "co2ChargeFraction": {
+            "type": "number",
+            "unit": "fraction",
+            "min": 0.4,
+            "max": 1,
+            "step": 0.05,
+            "default": 1,
+            "label": "集气瓶 CO2 装填比例",
+            "description": "按集气瓶几何容积换算初始 CO2。"
+          },
+          "pourRateMLPerSecond": {
+            "type": "number",
+            "unit": "mL/s",
+            "min": 20,
+            "max": 160,
+            "step": 5,
+            "default": 60,
+            "label": "倾倒速率",
+            "description": "过快会吹灭蜡烛并增加逸散。"
+          },
+          "pourHeightCM": {
+            "type": "number",
+            "unit": "cm",
+            "min": 0,
+            "max": 8,
+            "step": 0.5,
+            "default": 1,
+            "label": "倾倒高度",
+            "description": "影响 CO2 落入烧杯的比例。"
+          },
+          "candleHeightCM": {
+            "type": "number",
+            "unit": "cm",
+            "min": 2,
+            "max": 3.6,
+            "step": 0.1,
+            "default": 2.6,
+            "label": "蜡烛高度",
+            "description": "改变两级烛焰与 CO2 层的相对位置。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 2 秒仿真",
+            "argsSchema": {}
+          },
+          "lightLowerCandle": {
+            "actionType": "experiment_action",
+            "label": "点燃下层蜡烛",
+            "argsSchema": {}
+          },
+          "lightUpperCandle": {
+            "actionType": "experiment_action",
+            "label": "点燃上层蜡烛",
+            "argsSchema": {}
+          },
+          "removeGlassPlate": {
+            "actionType": "experiment_action",
+            "label": "取下集气瓶玻璃片",
+            "argsSchema": {}
+          },
+          "pourCO2AlongWall": {
+            "actionType": "experiment_action",
+            "label": "沿烧杯壁缓慢倾倒 CO2",
+            "argsSchema": {}
+          },
+          "pourCO2DirectlyAtFlame": {
+            "actionType": "experiment_action",
+            "label": "直接向烛焰快速倾倒（错误对照）",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "jarCO2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "集气瓶剩余 CO2"
+          },
+          "pouredCO2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "累计倒出 CO2"
+          },
+          "deliveredCO2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "进入烧杯的 CO2"
+          },
+          "escapedCO2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "倾倒逸散 CO2"
+          },
+          "spilledCO2VolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "漫出杯口的 CO2"
+          },
+          "beakerCO2LayerML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "杯内 CO2 层体积"
+          },
+          "beakerCO2LayerHeightCM": {
+            "unit": "cm",
+            "nullable": false,
+            "valueType": "number",
+            "label": "CO2 层高度"
+          },
+          "lowerCandleOutTimeS": {
+            "unit": "s",
+            "nullable": true,
+            "valueType": "number",
+            "label": "下层蜡烛熄灭时刻",
+            "nullReasonCodes": [
+              "LOWER_CANDLE_NOT_OUT"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "upperCandleOutTimeS": {
+            "unit": "s",
+            "nullable": true,
+            "valueType": "number",
+            "label": "上层蜡烛熄灭时刻",
+            "nullReasonCodes": [
+              "UPPER_CANDLE_NOT_OUT"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "lowerFlameIntensity": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "下层火焰强度"
+          },
+          "upperFlameIntensity": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "上层火焰强度"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "co2_dense_gas_candle_stairs_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "固定阶梯烧杯中 CO2 倾倒、逸散、扩散、液层几何和两支蜡烛熄灭条件模型。",
+          "assumptions": [
+            "CO2 按不可燃致密气体层处理，倾倒捕获率受流量、高度和倾倒位置影响。",
+            "熄灭由液面超过烛焰及气流吹灭共同决定；扩散速率为固定经验系数。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "任意烧杯/阶梯形状、蜡烛数量、风速、气体温度或烟气传播",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.06-co2-preparation",
@@ -50138,7 +81528,488 @@ window.__EXPERIMENTS__ = [
     "order": 106,
     "directory": "experiments/chemistry/macro/chem-06-co2-preparation",
     "entry": "experiments/chemistry/macro/chem-06-co2-preparation/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.06-co2-preparation",
+      "title": "二氧化碳的实验室制取",
+      "basicParameterFields": [
+        "acidConcentration",
+        "marbleGrain",
+        "temperatureC"
+      ],
+      "preferredMeasurements": [
+        "collectionFillPercent",
+        "reactionRateMLPerSecond",
+        "reactedCO2Mol",
+        "limewaterTurbidity",
+        "gasColumnHeight"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "acidConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.5,
+          "max": 6,
+          "step": 0.1,
+          "default": 2,
+          "label": "盐酸浓度",
+          "description": "稀盐酸参数；浓盐酸动作另使用页面固定 11 mol/L 模型。"
+        },
+        "marbleGrain": {
+          "type": "number",
+          "unit": "index",
+          "min": 0,
+          "max": 1,
+          "step": 0.05,
+          "default": 0,
+          "label": "大理石粒径系数",
+          "description": "0 为块状，越大表示颗粒/粉末比表面积越大。"
+        },
+        "temperatureC": {
+          "type": "number",
+          "unit": "degC",
+          "min": 10,
+          "max": 50,
+          "step": 1,
+          "default": 20,
+          "label": "反应温度",
+          "description": "页面固液常温模型的温度修正。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 2 秒仿真",
+          "argsSchema": {}
+        },
+        "stopperFlask": {
+          "actionType": "experiment_action",
+          "label": "塞紧双孔塞",
+          "argsSchema": {}
+        },
+        "unstopperFlask": {
+          "actionType": "experiment_action",
+          "label": "取下双孔塞",
+          "argsSchema": {}
+        },
+        "addWaterForLiquidSeal": {
+          "actionType": "experiment_action",
+          "label": "加水形成长颈漏斗液封",
+          "argsSchema": {}
+        },
+        "putDeliveryTubeInLimewater": {
+          "actionType": "experiment_action",
+          "label": "将导管末端通入澄清石灰水",
+          "argsSchema": {}
+        },
+        "putDeliveryTubeInGasJar": {
+          "actionType": "experiment_action",
+          "label": "将导管移至集气瓶",
+          "argsSchema": {}
+        },
+        "checkAirTightness": {
+          "actionType": "experiment_action",
+          "label": "手握法检查气密性并形成水柱",
+          "argsSchema": {}
+        },
+        "addMarble": {
+          "actionType": "experiment_action",
+          "label": "加入块状大理石",
+          "argsSchema": {}
+        },
+        "addSodiumCarbonate": {
+          "actionType": "experiment_action",
+          "label": "加入碳酸钠粉末",
+          "argsSchema": {}
+        },
+        "addDiluteHydrochloricAcid": {
+          "actionType": "experiment_action",
+          "label": "加入 40 mL 稀盐酸",
+          "argsSchema": {}
+        },
+        "addDiluteSulfuricAcid": {
+          "actionType": "experiment_action",
+          "label": "加入 40 mL 稀硫酸",
+          "argsSchema": {}
+        },
+        "addConcentratedHydrochloricAcid": {
+          "actionType": "experiment_action",
+          "label": "加入 40 mL 浓盐酸（错误对照）",
+          "argsSchema": {}
+        },
+        "lightSplint": {
+          "actionType": "experiment_action",
+          "label": "点燃木条",
+          "argsSchema": {}
+        },
+        "testGasJarFull": {
+          "actionType": "experiment_action",
+          "label": "在瓶口用燃着木条验满",
+          "argsSchema": {}
+        },
+        "coverGasJar": {
+          "actionType": "experiment_action",
+          "label": "盖上毛玻璃片",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "reactionRateMLPerSecond": {
+          "unit": "mL/s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "当前 CO2 生成流量"
+        },
+        "reactedCO2Mol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "累计生成 CO2"
+        },
+        "carbonDioxideEscapedMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "逸出 CO2"
+        },
+        "collectionFillPercent": {
+          "unit": "%",
+          "nullable": false,
+          "valueType": "number",
+          "label": "向上排空气收集进度"
+        },
+        "limewaterTurbidity": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "石灰水浑浊度及过量 CO2 变清"
+        },
+        "caso4Coverage": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "硫酸钙覆盖程度"
+        },
+        "funnelBackflowML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "压入长颈漏斗的液体体积"
+        },
+        "hclMistIndex": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "浓盐酸挥发雾指标"
+        },
+        "gasColumnHeight": {
+          "unit": "cm",
+          "nullable": false,
+          "valueType": "number",
+          "label": "气密性检验水柱高度"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "引导步骤索引"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "co2_marble_acid_upward_air_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "大理石/碳酸钠与盐酸或硫酸反应、液封和气密性、向上排空气收集、石灰水检验与瓶口验满。",
+        "assumptions": [
+          "固体和酸采用页面固定份数：大理石 0.080 mol、碳酸钠 0.030 mol、每次酸 40 mL；液封水 80 mL。",
+          "向上排空气置换效率固定 90%，硫酸钙覆盖和浓盐酸挥发采用页面经验系数。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "任意酸浓度单独设置硫酸/浓盐酸路线、启普发生器、排水收集或气体净化干燥",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.06-co2-preparation",
+        "title": "二氧化碳的实验室制取",
+        "basicParameterFields": [
+          "acidConcentration",
+          "marbleGrain",
+          "temperatureC"
+        ],
+        "preferredMeasurements": [
+          "collectionFillPercent",
+          "reactionRateMLPerSecond",
+          "reactedCO2Mol",
+          "limewaterTurbidity",
+          "gasColumnHeight"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "acidConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.5,
+            "max": 6,
+            "step": 0.1,
+            "default": 2,
+            "label": "盐酸浓度",
+            "description": "稀盐酸参数；浓盐酸动作另使用页面固定 11 mol/L 模型。"
+          },
+          "marbleGrain": {
+            "type": "number",
+            "unit": "index",
+            "min": 0,
+            "max": 1,
+            "step": 0.05,
+            "default": 0,
+            "label": "大理石粒径系数",
+            "description": "0 为块状，越大表示颗粒/粉末比表面积越大。"
+          },
+          "temperatureC": {
+            "type": "number",
+            "unit": "degC",
+            "min": 10,
+            "max": 50,
+            "step": 1,
+            "default": 20,
+            "label": "反应温度",
+            "description": "页面固液常温模型的温度修正。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 2 秒仿真",
+            "argsSchema": {}
+          },
+          "stopperFlask": {
+            "actionType": "experiment_action",
+            "label": "塞紧双孔塞",
+            "argsSchema": {}
+          },
+          "unstopperFlask": {
+            "actionType": "experiment_action",
+            "label": "取下双孔塞",
+            "argsSchema": {}
+          },
+          "addWaterForLiquidSeal": {
+            "actionType": "experiment_action",
+            "label": "加水形成长颈漏斗液封",
+            "argsSchema": {}
+          },
+          "putDeliveryTubeInLimewater": {
+            "actionType": "experiment_action",
+            "label": "将导管末端通入澄清石灰水",
+            "argsSchema": {}
+          },
+          "putDeliveryTubeInGasJar": {
+            "actionType": "experiment_action",
+            "label": "将导管移至集气瓶",
+            "argsSchema": {}
+          },
+          "checkAirTightness": {
+            "actionType": "experiment_action",
+            "label": "手握法检查气密性并形成水柱",
+            "argsSchema": {}
+          },
+          "addMarble": {
+            "actionType": "experiment_action",
+            "label": "加入块状大理石",
+            "argsSchema": {}
+          },
+          "addSodiumCarbonate": {
+            "actionType": "experiment_action",
+            "label": "加入碳酸钠粉末",
+            "argsSchema": {}
+          },
+          "addDiluteHydrochloricAcid": {
+            "actionType": "experiment_action",
+            "label": "加入 40 mL 稀盐酸",
+            "argsSchema": {}
+          },
+          "addDiluteSulfuricAcid": {
+            "actionType": "experiment_action",
+            "label": "加入 40 mL 稀硫酸",
+            "argsSchema": {}
+          },
+          "addConcentratedHydrochloricAcid": {
+            "actionType": "experiment_action",
+            "label": "加入 40 mL 浓盐酸（错误对照）",
+            "argsSchema": {}
+          },
+          "lightSplint": {
+            "actionType": "experiment_action",
+            "label": "点燃木条",
+            "argsSchema": {}
+          },
+          "testGasJarFull": {
+            "actionType": "experiment_action",
+            "label": "在瓶口用燃着木条验满",
+            "argsSchema": {}
+          },
+          "coverGasJar": {
+            "actionType": "experiment_action",
+            "label": "盖上毛玻璃片",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "reactionRateMLPerSecond": {
+            "unit": "mL/s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "当前 CO2 生成流量"
+          },
+          "reactedCO2Mol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "累计生成 CO2"
+          },
+          "carbonDioxideEscapedMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "逸出 CO2"
+          },
+          "collectionFillPercent": {
+            "unit": "%",
+            "nullable": false,
+            "valueType": "number",
+            "label": "向上排空气收集进度"
+          },
+          "limewaterTurbidity": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "石灰水浑浊度及过量 CO2 变清"
+          },
+          "caso4Coverage": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "硫酸钙覆盖程度"
+          },
+          "funnelBackflowML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "压入长颈漏斗的液体体积"
+          },
+          "hclMistIndex": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "浓盐酸挥发雾指标"
+          },
+          "gasColumnHeight": {
+            "unit": "cm",
+            "nullable": false,
+            "valueType": "number",
+            "label": "气密性检验水柱高度"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "引导步骤索引"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "co2_marble_acid_upward_air_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "大理石/碳酸钠与盐酸或硫酸反应、液封和气密性、向上排空气收集、石灰水检验与瓶口验满。",
+          "assumptions": [
+            "固体和酸采用页面固定份数：大理石 0.080 mol、碳酸钠 0.030 mol、每次酸 40 mL；液封水 80 mL。",
+            "向上排空气置换效率固定 90%，硫酸钙覆盖和浓盐酸挥发采用页面经验系数。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "任意酸浓度单独设置硫酸/浓盐酸路线、启普发生器、排水收集或气体净化干燥",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.05-mass-conservation",
@@ -50156,7 +82027,580 @@ window.__EXPERIMENTS__ = [
     "order": 105,
     "directory": "experiments/chemistry/macro/chem-05-mass-conservation",
     "entry": "experiments/chemistry/macro/chem-05-mass-conservation/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.05-mass-conservation",
+      "title": "验证质量守恒定律",
+      "basicParameterFields": [
+        "whitePhosphorusMassG",
+        "hclMassPercent",
+        "sodiumCarbonateMassG",
+        "seal"
+      ],
+      "preferredMeasurements": [
+        "massA1G",
+        "massA2G",
+        "massB1G",
+        "massB2G",
+        "massChangeBG"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "whitePhosphorusMassG": {
+          "type": "number",
+          "unit": "g",
+          "min": 0.01,
+          "max": 0.15,
+          "step": 0.005,
+          "default": 0.05,
+          "label": "白磷质量",
+          "description": "A 瓶白磷量；首次称量后锁定。"
+        },
+        "hclMassPercent": {
+          "type": "number",
+          "unit": "%",
+          "min": 4,
+          "max": 20,
+          "step": 1,
+          "default": 10,
+          "label": "稀盐酸质量分数",
+          "description": "B 瓶盐酸浓度，影响反应速率和 HCl 是否足量；首次称量后锁定。"
+        },
+        "sodiumCarbonateMassG": {
+          "type": "number",
+          "unit": "g",
+          "min": 1,
+          "max": 2.5,
+          "step": 0.5,
+          "default": 1.5,
+          "label": "碳酸钠质量",
+          "description": "B 瓶碳酸钠量；首次称量后锁定。"
+        },
+        "seal": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "closed",
+            "open"
+          ],
+          "default": "closed",
+          "label": "B 装置密闭方式",
+          "enumLabels": {
+            "closed": "密闭（气球）",
+            "open": "敞口（小试管）"
+          },
+          "description": "密闭时 CO2 留在气球，敞口时逸出并造成质量损失；首次称量后锁定。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 3 秒仿真",
+          "argsSchema": {}
+        },
+        "weighA": {
+          "actionType": "experiment_action",
+          "label": "调节游码并称量 A 装置",
+          "argsSchema": {}
+        },
+        "weighAAfterReaction": {
+          "actionType": "experiment_action",
+          "label": "反应冷却后再次称量 A 装置",
+          "argsSchema": {}
+        },
+        "weighB": {
+          "actionType": "experiment_action",
+          "label": "调节游码并称量 B 装置",
+          "argsSchema": {}
+        },
+        "weighBAfterReaction": {
+          "actionType": "experiment_action",
+          "label": "反应结束后再次称量 B 装置",
+          "argsSchema": {}
+        },
+        "removeStopperFromA": {
+          "actionType": "experiment_action",
+          "label": "取下 A 瓶带导管的塞子",
+          "argsSchema": {}
+        },
+        "lightAlcoholLamp": {
+          "actionType": "experiment_action",
+          "label": "点燃酒精灯",
+          "argsSchema": {}
+        },
+        "heatGlassTubeInFlame": {
+          "actionType": "experiment_action",
+          "label": "将玻璃导管烧至红热",
+          "argsSchema": {}
+        },
+        "igniteWhitePhosphorus": {
+          "actionType": "experiment_action",
+          "label": "塞回导管并点燃白磷",
+          "argsSchema": {}
+        },
+        "extinguishAlcoholLamp": {
+          "actionType": "experiment_action",
+          "label": "用灯帽盖灭酒精灯",
+          "argsSchema": {}
+        },
+        "pourSodiumCarbonateIntoAcid": {
+          "actionType": "experiment_action",
+          "label": "将碳酸钠倒入稀盐酸",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "massA1G": {
+          "unit": "g",
+          "nullable": true,
+          "valueType": "number",
+          "label": "A 反应前称量值",
+          "nullReasonCodes": [
+            "A_NOT_WEIGHED_YET"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "massA2G": {
+          "unit": "g",
+          "nullable": true,
+          "valueType": "number",
+          "label": "A 反应后称量值",
+          "nullReasonCodes": [
+            "A_POST_REACTION_WEIGHING_NOT_DONE"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "massB1G": {
+          "unit": "g",
+          "nullable": true,
+          "valueType": "number",
+          "label": "B 反应前称量值",
+          "nullReasonCodes": [
+            "B_NOT_WEIGHED_YET"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "massB2G": {
+          "unit": "g",
+          "nullable": true,
+          "valueType": "number",
+          "label": "B 反应后称量值",
+          "nullReasonCodes": [
+            "B_POST_REACTION_WEIGHING_NOT_DONE"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "loadAG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "A 当前模型载荷"
+        },
+        "loadBG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "B 当前模型载荷"
+        },
+        "massChangeAG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "A 相对初始载荷变化"
+        },
+        "massChangeBG": {
+          "unit": "g",
+          "nullable": false,
+          "valueType": "number",
+          "label": "B 相对初始载荷变化"
+        },
+        "pressureAKPa": {
+          "unit": "kPa",
+          "nullable": false,
+          "valueType": "number",
+          "label": "A 瓶气压"
+        },
+        "temperatureAC": {
+          "unit": "degC",
+          "nullable": false,
+          "valueType": "number",
+          "label": "A 瓶气体温度"
+        },
+        "balloonAVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "A 气球体积"
+        },
+        "balloonBVolumeML": {
+          "unit": "mL",
+          "nullable": true,
+          "valueType": "number",
+          "label": "B 气球体积",
+          "nullReasonCodes": [
+            "B_APPARATUS_OPEN_NO_BALLOON"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "carbonDioxideGeneratedMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "B 累计生成 CO2"
+        },
+        "carbonDioxideEscapedMmol": {
+          "unit": "mmol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "B 敞口逸出 CO2"
+        },
+        "phosphorusRemainingMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "A 剩余白磷"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "mass_conservation_phosphorus_carbonate_balance_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 3 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "白磷燃烧放热与气密称量、碳酸钠和盐酸在密闭/敞口装置中的质量变化模型。",
+        "assumptions": [
+          "天平按页面砝码组合、5 g 游码和平衡容差读数；反应与气体压强、气球体积由既定方程计算。",
+          "A、B 为两套独立装置；反应后质量记录必须由 Agent 显式执行第二次称量。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "任意天平精度、浮力修正、白磷安全操作或其他反应体系",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.05-mass-conservation",
+        "title": "验证质量守恒定律",
+        "basicParameterFields": [
+          "whitePhosphorusMassG",
+          "hclMassPercent",
+          "sodiumCarbonateMassG",
+          "seal"
+        ],
+        "preferredMeasurements": [
+          "massA1G",
+          "massA2G",
+          "massB1G",
+          "massB2G",
+          "massChangeBG"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "whitePhosphorusMassG": {
+            "type": "number",
+            "unit": "g",
+            "min": 0.01,
+            "max": 0.15,
+            "step": 0.005,
+            "default": 0.05,
+            "label": "白磷质量",
+            "description": "A 瓶白磷量；首次称量后锁定。"
+          },
+          "hclMassPercent": {
+            "type": "number",
+            "unit": "%",
+            "min": 4,
+            "max": 20,
+            "step": 1,
+            "default": 10,
+            "label": "稀盐酸质量分数",
+            "description": "B 瓶盐酸浓度，影响反应速率和 HCl 是否足量；首次称量后锁定。"
+          },
+          "sodiumCarbonateMassG": {
+            "type": "number",
+            "unit": "g",
+            "min": 1,
+            "max": 2.5,
+            "step": 0.5,
+            "default": 1.5,
+            "label": "碳酸钠质量",
+            "description": "B 瓶碳酸钠量；首次称量后锁定。"
+          },
+          "seal": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "closed",
+              "open"
+            ],
+            "default": "closed",
+            "label": "B 装置密闭方式",
+            "enumLabels": {
+              "closed": "密闭（气球）",
+              "open": "敞口（小试管）"
+            },
+            "description": "密闭时 CO2 留在气球，敞口时逸出并造成质量损失；首次称量后锁定。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 3 秒仿真",
+            "argsSchema": {}
+          },
+          "weighA": {
+            "actionType": "experiment_action",
+            "label": "调节游码并称量 A 装置",
+            "argsSchema": {}
+          },
+          "weighAAfterReaction": {
+            "actionType": "experiment_action",
+            "label": "反应冷却后再次称量 A 装置",
+            "argsSchema": {}
+          },
+          "weighB": {
+            "actionType": "experiment_action",
+            "label": "调节游码并称量 B 装置",
+            "argsSchema": {}
+          },
+          "weighBAfterReaction": {
+            "actionType": "experiment_action",
+            "label": "反应结束后再次称量 B 装置",
+            "argsSchema": {}
+          },
+          "removeStopperFromA": {
+            "actionType": "experiment_action",
+            "label": "取下 A 瓶带导管的塞子",
+            "argsSchema": {}
+          },
+          "lightAlcoholLamp": {
+            "actionType": "experiment_action",
+            "label": "点燃酒精灯",
+            "argsSchema": {}
+          },
+          "heatGlassTubeInFlame": {
+            "actionType": "experiment_action",
+            "label": "将玻璃导管烧至红热",
+            "argsSchema": {}
+          },
+          "igniteWhitePhosphorus": {
+            "actionType": "experiment_action",
+            "label": "塞回导管并点燃白磷",
+            "argsSchema": {}
+          },
+          "extinguishAlcoholLamp": {
+            "actionType": "experiment_action",
+            "label": "用灯帽盖灭酒精灯",
+            "argsSchema": {}
+          },
+          "pourSodiumCarbonateIntoAcid": {
+            "actionType": "experiment_action",
+            "label": "将碳酸钠倒入稀盐酸",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "massA1G": {
+            "unit": "g",
+            "nullable": true,
+            "valueType": "number",
+            "label": "A 反应前称量值",
+            "nullReasonCodes": [
+              "A_NOT_WEIGHED_YET"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "massA2G": {
+            "unit": "g",
+            "nullable": true,
+            "valueType": "number",
+            "label": "A 反应后称量值",
+            "nullReasonCodes": [
+              "A_POST_REACTION_WEIGHING_NOT_DONE"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "massB1G": {
+            "unit": "g",
+            "nullable": true,
+            "valueType": "number",
+            "label": "B 反应前称量值",
+            "nullReasonCodes": [
+              "B_NOT_WEIGHED_YET"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "massB2G": {
+            "unit": "g",
+            "nullable": true,
+            "valueType": "number",
+            "label": "B 反应后称量值",
+            "nullReasonCodes": [
+              "B_POST_REACTION_WEIGHING_NOT_DONE"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "loadAG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "A 当前模型载荷"
+          },
+          "loadBG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "B 当前模型载荷"
+          },
+          "massChangeAG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "A 相对初始载荷变化"
+          },
+          "massChangeBG": {
+            "unit": "g",
+            "nullable": false,
+            "valueType": "number",
+            "label": "B 相对初始载荷变化"
+          },
+          "pressureAKPa": {
+            "unit": "kPa",
+            "nullable": false,
+            "valueType": "number",
+            "label": "A 瓶气压"
+          },
+          "temperatureAC": {
+            "unit": "degC",
+            "nullable": false,
+            "valueType": "number",
+            "label": "A 瓶气体温度"
+          },
+          "balloonAVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "A 气球体积"
+          },
+          "balloonBVolumeML": {
+            "unit": "mL",
+            "nullable": true,
+            "valueType": "number",
+            "label": "B 气球体积",
+            "nullReasonCodes": [
+              "B_APPARATUS_OPEN_NO_BALLOON"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "carbonDioxideGeneratedMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "B 累计生成 CO2"
+          },
+          "carbonDioxideEscapedMmol": {
+            "unit": "mmol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "B 敞口逸出 CO2"
+          },
+          "phosphorusRemainingMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "A 剩余白磷"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "mass_conservation_phosphorus_carbonate_balance_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 3 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "白磷燃烧放热与气密称量、碳酸钠和盐酸在密闭/敞口装置中的质量变化模型。",
+          "assumptions": [
+            "天平按页面砝码组合、5 g 游码和平衡容差读数；反应与气体压强、气球体积由既定方程计算。",
+            "A、B 为两套独立装置；反应后质量记录必须由 Agent 显式执行第二次称量。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "任意天平精度、浮力修正、白磷安全操作或其他反应体系",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.04-water-filtration",
@@ -50174,7 +82618,592 @@ window.__EXPERIMENTS__ = [
     "order": 104,
     "directory": "experiments/chemistry/macro/chem-04-water-filtration",
     "entry": "experiments/chemistry/macro/chem-04-water-filtration/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.04-water-filtration",
+      "title": "水的净化 · 过滤与活性炭吸附",
+      "basicParameterFields": [
+        "mudTurbidity",
+        "mudVolumeML",
+        "dyeConcentration",
+        "activatedCarbonMassG",
+        "filterPaper",
+        "receivingBeaker"
+      ],
+      "preferredMeasurements": [
+        "filtrateVolumeML",
+        "filtrateTurbidity",
+        "pouredMudVolumeML",
+        "carbonStirFraction",
+        "coloredWaterAbsorbanceIndex"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "mudTurbidity": {
+          "type": "number",
+          "unit": "fraction",
+          "min": 0.2,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.7,
+          "label": "浑水浊度",
+          "description": "泥沙相对含量；开始倾倒后锁定。"
+        },
+        "mudVolumeML": {
+          "type": "number",
+          "unit": "mL",
+          "min": 60,
+          "max": 180,
+          "step": 10,
+          "default": 120,
+          "label": "浑水体积",
+          "description": "待过滤浑水总量；开始倾倒后锁定。"
+        },
+        "dyeConcentration": {
+          "type": "number",
+          "unit": "fraction",
+          "min": 0.3,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.8,
+          "label": "有色水浓度",
+          "description": "品红颜色初始强度；加入活性炭后锁定。"
+        },
+        "activatedCarbonMassG": {
+          "type": "number",
+          "unit": "g",
+          "min": 0.5,
+          "max": 3,
+          "step": 0.1,
+          "default": 1.5,
+          "label": "活性炭用量",
+          "description": "影响吸附平衡；加入后锁定。"
+        },
+        "filterPaper": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "ok",
+            "torn"
+          ],
+          "default": "ok",
+          "label": "滤纸状态",
+          "enumLabels": {
+            "ok": "完好",
+            "torn": "破损"
+          },
+          "description": "破损会使泥沙直接进入滤液。"
+        },
+        "receivingBeaker": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "clean",
+            "dirty"
+          ],
+          "default": "clean",
+          "label": "接液烧杯",
+          "enumLabels": {
+            "clean": "洁净",
+            "dirty": "未洗净"
+          },
+          "description": "未洗净烧杯会污染滤液。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 3 秒仿真",
+          "argsSchema": {}
+        },
+        "foldFilterPaper": {
+          "actionType": "experiment_action",
+          "label": "对折滤纸并折成圆锥",
+          "argsSchema": {}
+        },
+        "placeFilterPaper": {
+          "actionType": "experiment_action",
+          "label": "将滤纸放入漏斗",
+          "argsSchema": {}
+        },
+        "wetFilterPaper": {
+          "actionType": "experiment_action",
+          "label": "润湿滤纸使其贴紧",
+          "argsSchema": {}
+        },
+        "placeFunnelOnRing": {
+          "actionType": "experiment_action",
+          "label": "把漏斗放到铁圈上",
+          "argsSchema": {}
+        },
+        "placeReceivingBeaker": {
+          "actionType": "experiment_action",
+          "label": "将接收烧杯靠漏斗颈放置",
+          "argsSchema": {}
+        },
+        "placeGlassRod": {
+          "actionType": "experiment_action",
+          "label": "放好引流玻璃棒",
+          "argsSchema": {}
+        },
+        "pourMuddyWater": {
+          "actionType": "experiment_action",
+          "label": "沿玻璃棒倒完浑水",
+          "argsSchema": {}
+        },
+        "addActivatedCarbon": {
+          "actionType": "experiment_action",
+          "label": "向有色水加入活性炭",
+          "argsSchema": {}
+        },
+        "stirCarbonAndWater": {
+          "actionType": "experiment_action",
+          "label": "搅拌至吸附平衡",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "paperFoldFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "滤纸折叠进度"
+        },
+        "paperWetFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "滤纸润湿贴合程度"
+        },
+        "pouredMudVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "已倒出浑水体积"
+        },
+        "funnelLiquidML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "漏斗内液体体积"
+        },
+        "filtrateVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "接收烧杯滤液体积"
+        },
+        "filtrateTurbidity": {
+          "unit": "fraction",
+          "nullable": true,
+          "valueType": "number",
+          "label": "滤液相对浊度",
+          "nullReasonCodes": [
+            "NO_FILTRATE_YET"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "overflowVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "漫过滤纸边缘的体积"
+        },
+        "spilledVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "洒到台面的体积"
+        },
+        "splashVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "未靠杯壁造成的飞溅损失"
+        },
+        "filterCakeFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "滤渣层厚度指标"
+        },
+        "drainRateMLPerSecond": {
+          "unit": "mL/s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "当前过滤速率"
+        },
+        "carbonStirFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "活性炭搅拌吸附进度"
+        },
+        "coloredWaterAbsorbanceIndex": {
+          "unit": "index",
+          "nullable": false,
+          "valueType": "number",
+          "label": "残余颜色相对指标"
+        },
+        "rodTearFraction": {
+          "unit": "fraction",
+          "nullable": false,
+          "valueType": "number",
+          "label": "玻璃棒顶破滤纸进度"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "引导步骤索引"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "water_filtration_carbon_adsorption_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 3 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "过滤操作、滤纸贴合/破损、引流、接收位置、滤渣阻力与活性炭搅拌吸附的宏观模型。",
+        "assumptions": [
+          "倾倒速率固定 24 mL/s，滤速由滤纸状态、浊度、滤渣和贴合程度决定。",
+          "活性炭吸附按页面固定用量和 2.6 s 搅拌时间常数近似，不求解真实吸附等温线。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "任意粒径、溶解性污染物、微生物、蒸馏/沉淀剂或完整净水厂流程",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.04-water-filtration",
+        "title": "水的净化 · 过滤与活性炭吸附",
+        "basicParameterFields": [
+          "mudTurbidity",
+          "mudVolumeML",
+          "dyeConcentration",
+          "activatedCarbonMassG",
+          "filterPaper",
+          "receivingBeaker"
+        ],
+        "preferredMeasurements": [
+          "filtrateVolumeML",
+          "filtrateTurbidity",
+          "pouredMudVolumeML",
+          "carbonStirFraction",
+          "coloredWaterAbsorbanceIndex"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "mudTurbidity": {
+            "type": "number",
+            "unit": "fraction",
+            "min": 0.2,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.7,
+            "label": "浑水浊度",
+            "description": "泥沙相对含量；开始倾倒后锁定。"
+          },
+          "mudVolumeML": {
+            "type": "number",
+            "unit": "mL",
+            "min": 60,
+            "max": 180,
+            "step": 10,
+            "default": 120,
+            "label": "浑水体积",
+            "description": "待过滤浑水总量；开始倾倒后锁定。"
+          },
+          "dyeConcentration": {
+            "type": "number",
+            "unit": "fraction",
+            "min": 0.3,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.8,
+            "label": "有色水浓度",
+            "description": "品红颜色初始强度；加入活性炭后锁定。"
+          },
+          "activatedCarbonMassG": {
+            "type": "number",
+            "unit": "g",
+            "min": 0.5,
+            "max": 3,
+            "step": 0.1,
+            "default": 1.5,
+            "label": "活性炭用量",
+            "description": "影响吸附平衡；加入后锁定。"
+          },
+          "filterPaper": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "ok",
+              "torn"
+            ],
+            "default": "ok",
+            "label": "滤纸状态",
+            "enumLabels": {
+              "ok": "完好",
+              "torn": "破损"
+            },
+            "description": "破损会使泥沙直接进入滤液。"
+          },
+          "receivingBeaker": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "clean",
+              "dirty"
+            ],
+            "default": "clean",
+            "label": "接液烧杯",
+            "enumLabels": {
+              "clean": "洁净",
+              "dirty": "未洗净"
+            },
+            "description": "未洗净烧杯会污染滤液。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 3 秒仿真",
+            "argsSchema": {}
+          },
+          "foldFilterPaper": {
+            "actionType": "experiment_action",
+            "label": "对折滤纸并折成圆锥",
+            "argsSchema": {}
+          },
+          "placeFilterPaper": {
+            "actionType": "experiment_action",
+            "label": "将滤纸放入漏斗",
+            "argsSchema": {}
+          },
+          "wetFilterPaper": {
+            "actionType": "experiment_action",
+            "label": "润湿滤纸使其贴紧",
+            "argsSchema": {}
+          },
+          "placeFunnelOnRing": {
+            "actionType": "experiment_action",
+            "label": "把漏斗放到铁圈上",
+            "argsSchema": {}
+          },
+          "placeReceivingBeaker": {
+            "actionType": "experiment_action",
+            "label": "将接收烧杯靠漏斗颈放置",
+            "argsSchema": {}
+          },
+          "placeGlassRod": {
+            "actionType": "experiment_action",
+            "label": "放好引流玻璃棒",
+            "argsSchema": {}
+          },
+          "pourMuddyWater": {
+            "actionType": "experiment_action",
+            "label": "沿玻璃棒倒完浑水",
+            "argsSchema": {}
+          },
+          "addActivatedCarbon": {
+            "actionType": "experiment_action",
+            "label": "向有色水加入活性炭",
+            "argsSchema": {}
+          },
+          "stirCarbonAndWater": {
+            "actionType": "experiment_action",
+            "label": "搅拌至吸附平衡",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "paperFoldFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "滤纸折叠进度"
+          },
+          "paperWetFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "滤纸润湿贴合程度"
+          },
+          "pouredMudVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "已倒出浑水体积"
+          },
+          "funnelLiquidML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "漏斗内液体体积"
+          },
+          "filtrateVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "接收烧杯滤液体积"
+          },
+          "filtrateTurbidity": {
+            "unit": "fraction",
+            "nullable": true,
+            "valueType": "number",
+            "label": "滤液相对浊度",
+            "nullReasonCodes": [
+              "NO_FILTRATE_YET"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "overflowVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "漫过滤纸边缘的体积"
+          },
+          "spilledVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "洒到台面的体积"
+          },
+          "splashVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "未靠杯壁造成的飞溅损失"
+          },
+          "filterCakeFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "滤渣层厚度指标"
+          },
+          "drainRateMLPerSecond": {
+            "unit": "mL/s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "当前过滤速率"
+          },
+          "carbonStirFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "活性炭搅拌吸附进度"
+          },
+          "coloredWaterAbsorbanceIndex": {
+            "unit": "index",
+            "nullable": false,
+            "valueType": "number",
+            "label": "残余颜色相对指标"
+          },
+          "rodTearFraction": {
+            "unit": "fraction",
+            "nullable": false,
+            "valueType": "number",
+            "label": "玻璃棒顶破滤纸进度"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "引导步骤索引"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "water_filtration_carbon_adsorption_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 3 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "过滤操作、滤纸贴合/破损、引流、接收位置、滤渣阻力与活性炭搅拌吸附的宏观模型。",
+          "assumptions": [
+            "倾倒速率固定 24 mL/s，滤速由滤纸状态、浊度、滤渣和贴合程度决定。",
+            "活性炭吸附按页面固定用量和 2.6 s 搅拌时间常数近似，不求解真实吸附等温线。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "任意粒径、溶解性污染物、微生物、蒸馏/沉淀剂或完整净水厂流程",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.03-water-electrolysis",
@@ -50192,7 +83221,558 @@ window.__EXPERIMENTS__ = [
     "order": 103,
     "directory": "experiments/chemistry/macro/chem-03-water-electrolysis",
     "entry": "experiments/chemistry/macro/chem-03-water-electrolysis/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.03-water-electrolysis",
+      "title": "水的电解实验",
+      "basicParameterFields": [
+        "volt",
+        "electrolyteConcentration",
+        "electrolyte",
+        "electrode"
+      ],
+      "preferredMeasurements": [
+        "hydrogenVolumeML",
+        "oxygenVolumeML",
+        "gasVolumeRatio",
+        "currentA",
+        "glowTestResult"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "volt": {
+          "type": "number",
+          "unit": "V",
+          "min": 0,
+          "max": 12,
+          "step": 0.5,
+          "default": 6,
+          "label": "电源电压",
+          "description": "直流电源设定；低于页面分解电压时几乎不电解。"
+        },
+        "electrolyteConcentration": {
+          "type": "number",
+          "unit": "mol/L",
+          "min": 0.02,
+          "max": 1,
+          "step": 0.02,
+          "default": 0.2,
+          "label": "电解质浓度",
+          "description": "NaOH 或稀硫酸浓度，决定溶液电阻；加入电解质后锁定。"
+        },
+        "electrolyte": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "naoh",
+            "h2so4",
+            "none"
+          ],
+          "default": "naoh",
+          "label": "电解质",
+          "enumLabels": {
+            "naoh": "NaOH 溶液",
+            "h2so4": "稀硫酸",
+            "none": "不加电解质（纯水）"
+          },
+          "description": "仅控制导电介质；不表示可任意添加其他药品。"
+        },
+        "electrode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "pt",
+            "c",
+            "cu"
+          ],
+          "default": "pt",
+          "label": "电极材料",
+          "enumLabels": {
+            "pt": "铂电极",
+            "c": "石墨电极",
+            "cu": "铜电极"
+          },
+          "description": "铜阳极会溶解且不析出氧气；开始电解后锁定。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进 2 秒仿真",
+          "argsSchema": {}
+        },
+        "addElectrolyte": {
+          "actionType": "experiment_action",
+          "label": "向水槽加入电解质",
+          "argsSchema": {}
+        },
+        "switchPowerOn": {
+          "actionType": "experiment_action",
+          "label": "接通直流电源",
+          "argsSchema": {}
+        },
+        "switchPowerOff": {
+          "actionType": "experiment_action",
+          "label": "断开直流电源",
+          "argsSchema": {}
+        },
+        "lightAlcoholLamp": {
+          "actionType": "experiment_action",
+          "label": "点燃酒精灯",
+          "argsSchema": {}
+        },
+        "extinguishAlcoholLamp": {
+          "actionType": "experiment_action",
+          "label": "熄灭酒精灯",
+          "argsSchema": {}
+        },
+        "lightWoodSplint": {
+          "actionType": "experiment_action",
+          "label": "在酒精灯上点燃木条",
+          "argsSchema": {}
+        },
+        "takeHydrogenTube": {
+          "actionType": "experiment_action",
+          "label": "取出负极（氢气）试管",
+          "argsSchema": {}
+        },
+        "takeOxygenTube": {
+          "actionType": "experiment_action",
+          "label": "取出正极（氧气）试管",
+          "argsSchema": {}
+        },
+        "testOxygenWithGlowingSplint": {
+          "actionType": "experiment_action",
+          "label": "用带火星木条检验正极气体",
+          "argsSchema": {}
+        },
+        "testHydrogenWithBurningSplint": {
+          "actionType": "experiment_action",
+          "label": "用燃着木条检验负极气体",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "hydrogenVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "负极氢气体积"
+        },
+        "oxygenVolumeML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "正极氧气体积"
+        },
+        "gasVolumeRatio": {
+          "unit": "ratio",
+          "nullable": true,
+          "valueType": "number",
+          "label": "氢气/氧气体积比",
+          "nullReasonCodes": [
+            "OXYGEN_VOLUME_BELOW_RATIO_THRESHOLD"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "currentA": {
+          "unit": "A",
+          "nullable": false,
+          "valueType": "number",
+          "label": "电解电流"
+        },
+        "hydrogenRateMLPerSecond": {
+          "unit": "mL/s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "氢气生成速率"
+        },
+        "oxygenRateMLPerSecond": {
+          "unit": "mL/s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "氧气生成速率"
+        },
+        "lostHydrogenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "氢气逸出/满管损失"
+        },
+        "lostOxygenML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "label": "氧气逸出/满管损失"
+        },
+        "copperAnodeDissolvedMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "label": "铜阳极溶解量"
+        },
+        "runTimeSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "有效通电时间"
+        },
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "label": "模型累计时间"
+        },
+        "glowTestResult": {
+          "unit": "level",
+          "nullable": true,
+          "valueType": "number",
+          "label": "带火星木条结果：1 复燃、0 熄灭",
+          "nullReasonCodes": [
+            "GLOW_TEST_NOT_PERFORMED"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "burnTestResult": {
+          "unit": "level",
+          "nullable": true,
+          "valueType": "number",
+          "label": "燃着木条结果：1 氢焰、0.5 轻爆、0 无氢焰",
+          "nullReasonCodes": [
+            "BURN_TEST_NOT_PERFORMED"
+          ],
+          "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+        },
+        "procedureStep": {
+          "unit": "step",
+          "nullable": false,
+          "valueType": "integer",
+          "label": "引导步骤索引"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "water_electrolysis_faraday_resistance_v1",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端化学宏观模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+      },
+      "modelBoundary": {
+        "summary": "页面既定的电解水电路、法拉第产气、氧气溶解/石墨损耗、试管取出与木条检验模型。",
+        "assumptions": [
+          "气体摩尔体积取 24000 mL/mol，法拉第常数 96485 C/mol，含固定电源内阻与溶液电阻。",
+          "正极氧气有固定溶解和电极氧化损失；铜阳极按模型溶解而不析氧。"
+        ],
+        "notSupported": [
+          "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+          "真实传感器、真实天平/温度计或人工读数",
+          "任意电解质、隔膜、电解槽几何、气体干燥与纯度分析",
+          "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.03-water-electrolysis",
+        "title": "水的电解实验",
+        "basicParameterFields": [
+          "volt",
+          "electrolyteConcentration",
+          "electrolyte",
+          "electrode"
+        ],
+        "preferredMeasurements": [
+          "hydrogenVolumeML",
+          "oxygenVolumeML",
+          "gasVolumeRatio",
+          "currentA",
+          "glowTestResult"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "volt": {
+            "type": "number",
+            "unit": "V",
+            "min": 0,
+            "max": 12,
+            "step": 0.5,
+            "default": 6,
+            "label": "电源电压",
+            "description": "直流电源设定；低于页面分解电压时几乎不电解。"
+          },
+          "electrolyteConcentration": {
+            "type": "number",
+            "unit": "mol/L",
+            "min": 0.02,
+            "max": 1,
+            "step": 0.02,
+            "default": 0.2,
+            "label": "电解质浓度",
+            "description": "NaOH 或稀硫酸浓度，决定溶液电阻；加入电解质后锁定。"
+          },
+          "electrolyte": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "naoh",
+              "h2so4",
+              "none"
+            ],
+            "default": "naoh",
+            "label": "电解质",
+            "enumLabels": {
+              "naoh": "NaOH 溶液",
+              "h2so4": "稀硫酸",
+              "none": "不加电解质（纯水）"
+            },
+            "description": "仅控制导电介质；不表示可任意添加其他药品。"
+          },
+          "electrode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "pt",
+              "c",
+              "cu"
+            ],
+            "default": "pt",
+            "label": "电极材料",
+            "enumLabels": {
+              "pt": "铂电极",
+              "c": "石墨电极",
+              "cu": "铜电极"
+            },
+            "description": "铜阳极会溶解且不析出氧气；开始电解后锁定。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进 2 秒仿真",
+            "argsSchema": {}
+          },
+          "addElectrolyte": {
+            "actionType": "experiment_action",
+            "label": "向水槽加入电解质",
+            "argsSchema": {}
+          },
+          "switchPowerOn": {
+            "actionType": "experiment_action",
+            "label": "接通直流电源",
+            "argsSchema": {}
+          },
+          "switchPowerOff": {
+            "actionType": "experiment_action",
+            "label": "断开直流电源",
+            "argsSchema": {}
+          },
+          "lightAlcoholLamp": {
+            "actionType": "experiment_action",
+            "label": "点燃酒精灯",
+            "argsSchema": {}
+          },
+          "extinguishAlcoholLamp": {
+            "actionType": "experiment_action",
+            "label": "熄灭酒精灯",
+            "argsSchema": {}
+          },
+          "lightWoodSplint": {
+            "actionType": "experiment_action",
+            "label": "在酒精灯上点燃木条",
+            "argsSchema": {}
+          },
+          "takeHydrogenTube": {
+            "actionType": "experiment_action",
+            "label": "取出负极（氢气）试管",
+            "argsSchema": {}
+          },
+          "takeOxygenTube": {
+            "actionType": "experiment_action",
+            "label": "取出正极（氧气）试管",
+            "argsSchema": {}
+          },
+          "testOxygenWithGlowingSplint": {
+            "actionType": "experiment_action",
+            "label": "用带火星木条检验正极气体",
+            "argsSchema": {}
+          },
+          "testHydrogenWithBurningSplint": {
+            "actionType": "experiment_action",
+            "label": "用燃着木条检验负极气体",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "hydrogenVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "负极氢气体积"
+          },
+          "oxygenVolumeML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "正极氧气体积"
+          },
+          "gasVolumeRatio": {
+            "unit": "ratio",
+            "nullable": true,
+            "valueType": "number",
+            "label": "氢气/氧气体积比",
+            "nullReasonCodes": [
+              "OXYGEN_VOLUME_BELOW_RATIO_THRESHOLD"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "currentA": {
+            "unit": "A",
+            "nullable": false,
+            "valueType": "number",
+            "label": "电解电流"
+          },
+          "hydrogenRateMLPerSecond": {
+            "unit": "mL/s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "氢气生成速率"
+          },
+          "oxygenRateMLPerSecond": {
+            "unit": "mL/s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "氧气生成速率"
+          },
+          "lostHydrogenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "氢气逸出/满管损失"
+          },
+          "lostOxygenML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "label": "氧气逸出/满管损失"
+          },
+          "copperAnodeDissolvedMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "label": "铜阳极溶解量"
+          },
+          "runTimeSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "有效通电时间"
+          },
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "label": "模型累计时间"
+          },
+          "glowTestResult": {
+            "unit": "level",
+            "nullable": true,
+            "valueType": "number",
+            "label": "带火星木条结果：1 复燃、0 熄灭",
+            "nullReasonCodes": [
+              "GLOW_TEST_NOT_PERFORMED"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "burnTestResult": {
+            "unit": "level",
+            "nullable": true,
+            "valueType": "number",
+            "label": "燃着木条结果：1 氢焰、0.5 轻爆、0 无氢焰",
+            "nullReasonCodes": [
+              "BURN_TEST_NOT_PERFORMED"
+            ],
+            "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+          },
+          "procedureStep": {
+            "unit": "step",
+            "nullable": false,
+            "valueType": "integer",
+            "label": "引导步骤索引"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "water_electrolysis_faraday_resistance_v1",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端化学宏观模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+        },
+        "modelBoundary": {
+          "summary": "页面既定的电解水电路、法拉第产气、氧气溶解/石墨损耗、试管取出与木条检验模型。",
+          "assumptions": [
+            "气体摩尔体积取 24000 mL/mol，法拉第常数 96485 C/mol，含固定电源内阻与溶液电阻。",
+            "正极氧气有固定溶解和电极氧化损失；铜阳极按模型溶解而不析氧。"
+          ],
+          "notSupported": [
+            "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+            "真实传感器、真实天平/温度计或人工读数",
+            "任意电解质、隔膜、电解槽几何、气体干燥与纯度分析",
+            "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "chemistry.macro.02-o2-preparation",
@@ -51389,6 +84969,365 @@ window.__EXPERIMENTS__ = [
     "order": 10,
     "directory": "experiments/chemistry/macro/ammonia-fountain",
     "entry": "experiments/chemistry/macro/ammonia-fountain/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "chemistry.macro.ammonia-fountain",
+      "title": "氨气的喷泉实验（固定配方）",
+      "basicParameterFields": [
+        "fixedReagentRecipe"
+      ],
+      "preferredMeasurements": [
+        "elapsedSeconds",
+        "pressureKPa",
+        "ammoniaGasMol",
+        "dissolvedAmmoniaMol",
+        "dissolvedFraction",
+        "flaskLiquidML",
+        "beakerWaterML",
+        "flaskFillFraction"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "reset",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "fixedReagentRecipe": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "ammonia_phenolphthalein"
+          ],
+          "default": "ammonia_phenolphthalein",
+          "label": "固定演示配方",
+          "enumLabels": {
+            "ammonia_phenolphthalein": "0.530 L NH₃ + 酚酞水溶液"
+          },
+          "description": "该页没有可调反应条件；此项仅声明固定试剂与配方，不表示可切换路线。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置实验并保留已确认参数",
+          "argsSchema": {}
+        },
+        "advanceTime": {
+          "actionType": "step",
+          "label": "推进固定 1 秒仿真",
+          "argsSchema": {}
+        },
+        "injectDropperWater": {
+          "actionType": "experiment_action",
+          "label": "挤压胶头滴管，注入少量水",
+          "argsSchema": {}
+        },
+        "openClamp": {
+          "actionType": "experiment_action",
+          "label": "打开止水夹形成喷泉",
+          "argsSchema": {}
+        },
+        "closeClamp": {
+          "actionType": "experiment_action",
+          "label": "关闭止水夹",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "elapsedSeconds": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "pressureKPa": {
+          "unit": "kPa",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "ammoniaGasMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "dissolvedAmmoniaMol": {
+          "unit": "mol",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "dissolvedFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "flaskLiquidML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "beakerWaterML": {
+          "unit": "mL",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "flaskFillFraction": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "flowMLPerS": {
+          "unit": "mL/s",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "fountainIntensity": {
+          "unit": "dimensionless",
+          "nullable": false,
+          "valueType": "number",
+          "method": "direct_client_model_state"
+        },
+        "flaskPH": {
+          "unit": "pH",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "NO_LIQUID_IN_FLASK"
+          ],
+          "method": "direct_client_model_state"
+        },
+        "indicatorRedness": {
+          "unit": "dimensionless",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "NO_INDICATOR_SOLUTION_IN_FLASK"
+          ],
+          "method": "direct_client_model_state"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "chemistry.macro.ammonia-fountain",
+        "immediate": true,
+        "requiredActions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ]
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "氨气的喷泉实验（固定配方）",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true,
+        "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+      },
+      "modelBoundary": {
+        "summary": "固定氨气、水与酚酞配方的亨利溶解、压强差、管流、喷泉和氨水 pH 简化模型。",
+        "assumptions": [
+          "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+        ],
+        "notSupported": [
+          "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+          "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+          "不可自定义氨浓度/体积、烧瓶容积、指示剂、烧杯水量或导管位置；这些常量没有正式参数入口，未宣称支持。"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "chemistry.macro.ammonia-fountain",
+        "title": "氨气的喷泉实验（固定配方）",
+        "basicParameterFields": [
+          "fixedReagentRecipe"
+        ],
+        "preferredMeasurements": [
+          "elapsedSeconds",
+          "pressureKPa",
+          "ammoniaGasMol",
+          "dissolvedAmmoniaMol",
+          "dissolvedFraction",
+          "flaskLiquidML",
+          "beakerWaterML",
+          "flaskFillFraction"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "reset",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "fixedReagentRecipe": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "ammonia_phenolphthalein"
+            ],
+            "default": "ammonia_phenolphthalein",
+            "label": "固定演示配方",
+            "enumLabels": {
+              "ammonia_phenolphthalein": "0.530 L NH₃ + 酚酞水溶液"
+            },
+            "description": "该页没有可调反应条件；此项仅声明固定试剂与配方，不表示可切换路线。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置实验并保留已确认参数",
+            "argsSchema": {}
+          },
+          "advanceTime": {
+            "actionType": "step",
+            "label": "推进固定 1 秒仿真",
+            "argsSchema": {}
+          },
+          "injectDropperWater": {
+            "actionType": "experiment_action",
+            "label": "挤压胶头滴管，注入少量水",
+            "argsSchema": {}
+          },
+          "openClamp": {
+            "actionType": "experiment_action",
+            "label": "打开止水夹形成喷泉",
+            "argsSchema": {}
+          },
+          "closeClamp": {
+            "actionType": "experiment_action",
+            "label": "关闭止水夹",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "elapsedSeconds": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "pressureKPa": {
+            "unit": "kPa",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "ammoniaGasMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "dissolvedAmmoniaMol": {
+            "unit": "mol",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "dissolvedFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "flaskLiquidML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "beakerWaterML": {
+            "unit": "mL",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "flaskFillFraction": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "flowMLPerS": {
+            "unit": "mL/s",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "fountainIntensity": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "method": "direct_client_model_state"
+          },
+          "flaskPH": {
+            "unit": "pH",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "NO_LIQUID_IN_FLASK"
+            ],
+            "method": "direct_client_model_state"
+          },
+          "indicatorRedness": {
+            "unit": "dimensionless",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "NO_INDICATOR_SOLUTION_IN_FLASK"
+            ],
+            "method": "direct_client_model_state"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "chemistry.macro.ammonia-fountain",
+          "immediate": true,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "氨气的喷泉实验（固定配方）",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true,
+          "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+        },
+        "modelBoundary": {
+          "summary": "固定氨气、水与酚酞配方的亨利溶解、压强差、管流、喷泉和氨水 pH 简化模型。",
+          "assumptions": [
+            "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+          ],
+          "notSupported": [
+            "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+            "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+            "不可自定义氨浓度/体积、烧瓶容积、指示剂、烧杯水量或导管位置；这些常量没有正式参数入口，未宣称支持。"
+          ]
+        }
+      }
+    ]
   }
 ];

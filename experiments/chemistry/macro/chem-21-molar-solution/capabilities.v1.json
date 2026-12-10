@@ -1,0 +1,322 @@
+{
+  "experimentId": "chemistry.macro.21-molar-solution",
+  "title": "一定物质的量浓度溶液的配制",
+  "basicParameterFields": [
+    "cTarget",
+    "solidMass",
+    "washes",
+    "sight",
+    "cool"
+  ],
+  "preferredMeasurements": [
+    "requiredSolidMassG",
+    "weighedSolidMassG",
+    "actualConcentrationMolPerL",
+    "relativeConcentrationErrorPercent",
+    "washCount",
+    "finalVolumeML"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "cTarget": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.25,
+      "default": 1,
+      "label": "目标浓度",
+      "description": "要配制的 100 mL 溶液的物质的量浓度。需要的 NaOH 质量 = c × 0.100 L × 40 g/mol。"
+    },
+    "solidMass": {
+      "type": "number",
+      "unit": "g",
+      "min": 1,
+      "max": 9,
+      "step": 0.1,
+      "default": 4,
+      "label": "实际称得的 NaOH",
+      "description": "真正进入烧杯的 NaOH 质量。正常应等于计算值；称错、药品洒出或 NaOH 潮解都会让它偏离，浓度随之偏高或偏低。"
+    },
+    "washes": {
+      "type": "integer",
+      "unit": "次",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "default": 2,
+      "label": "洗涤次数",
+      "description": "用蒸馏水洗涤烧杯和玻璃棒、把洗涤液并入容量瓶的次数。规范操作是 2～3 次；不洗或只洗 1 次，残留的 NaOH 留在烧杯里，浓度偏低。"
+    },
+    "sight": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "level",
+        "up",
+        "down"
+      ],
+      "default": "level",
+      "label": "定容时的视线",
+      "enumLabels": {
+        "level": "平视",
+        "up": "仰视",
+        "down": "俯视"
+      },
+      "description": "定容时视线要与刻度线、凹液面最低处在同一水平面上。仰视会多加水（浓度偏低），俯视会少加水（浓度偏高）。"
+    },
+    "cool": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "yes",
+        "no"
+      ],
+      "default": "yes",
+      "label": "溶解后是否冷却",
+      "enumLabels": {
+        "yes": "冷却至室温",
+        "no": "未冷却"
+      },
+      "description": "NaOH 溶解时放热，溶液要冷却到室温才能转移定容。未冷却就转移，定容后溶液冷却收缩、液面降到刻度线以下，浓度偏高。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 1 秒固定仿真",
+      "argsSchema": {}
+    },
+    "checkLeak": {
+      "actionType": "experiment_action",
+      "label": "checkLeak",
+      "argsSchema": {}
+    },
+    "levelBalance": {
+      "actionType": "experiment_action",
+      "label": "levelBalance",
+      "argsSchema": {}
+    },
+    "placeBeakerOnPan": {
+      "actionType": "experiment_action",
+      "label": "placeBeakerOnPan",
+      "argsSchema": {}
+    },
+    "addWeights": {
+      "actionType": "experiment_action",
+      "label": "addWeights",
+      "argsSchema": {}
+    },
+    "setRider": {
+      "actionType": "experiment_action",
+      "label": "setRider",
+      "argsSchema": {}
+    },
+    "addSolid": {
+      "actionType": "experiment_action",
+      "label": "addSolid",
+      "argsSchema": {}
+    },
+    "addDissolutionWater": {
+      "actionType": "experiment_action",
+      "label": "addDissolutionWater",
+      "argsSchema": {}
+    },
+    "stirToDissolve": {
+      "actionType": "experiment_action",
+      "label": "stirToDissolve",
+      "argsSchema": {}
+    },
+    "coolSolution": {
+      "actionType": "experiment_action",
+      "label": "coolSolution",
+      "argsSchema": {}
+    },
+    "insertGlassRod": {
+      "actionType": "experiment_action",
+      "label": "insertGlassRod",
+      "argsSchema": {}
+    },
+    "transferSolution": {
+      "actionType": "experiment_action",
+      "label": "transferSolution",
+      "argsSchema": {}
+    },
+    "washAndTransfer": {
+      "actionType": "experiment_action",
+      "label": "washAndTransfer",
+      "argsSchema": {}
+    },
+    "fillToNearMark": {
+      "actionType": "experiment_action",
+      "label": "fillToNearMark",
+      "argsSchema": {}
+    },
+    "addDropsToMark": {
+      "actionType": "experiment_action",
+      "label": "addDropsToMark",
+      "argsSchema": {}
+    },
+    "mixSolution": {
+      "actionType": "experiment_action",
+      "label": "mixSolution",
+      "argsSchema": {}
+    },
+    "addWaterAfterMix": {
+      "actionType": "experiment_action",
+      "label": "addWaterAfterMix",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "requiredSolidMassG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "requiredSolidMassG",
+      "method": "cTarget*0.100_L*40_g/mol"
+    },
+    "balanceReadingG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "balanceReadingG",
+      "method": "weights_plus_rider"
+    },
+    "weighedSolidMassG": {
+      "unit": "g",
+      "nullable": true,
+      "valueType": "number",
+      "label": "weighedSolidMassG",
+      "method": "balanced_NaOH_mass",
+      "nullReasonCodes": [
+        "SOLID_NOT_WEIGHED"
+      ],
+      "description": "模型值不可用时返回 null；原因码 SOLID_NOT_WEIGHED。"
+    },
+    "solutionTemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "label": "solutionTemperatureC",
+      "method": "naoh_dissolution_heat_model",
+      "nullReasonCodes": [
+        "NO_DISSOLUTION_SOLUTION"
+      ],
+      "description": "模型值不可用时返回 null；原因码 NO_DISSOLUTION_SOLUTION。"
+    },
+    "flaskVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "flaskVolumeML",
+      "method": "volume_transfer_and_water_addition"
+    },
+    "naohInFlaskG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "naohInFlaskG",
+      "method": "transferred_and_washed_naoh"
+    },
+    "actualConcentrationMolPerL": {
+      "unit": "mol/L",
+      "nullable": true,
+      "valueType": "number",
+      "label": "actualConcentrationMolPerL",
+      "method": "flaskN/(volume_L)",
+      "nullReasonCodes": [
+        "INSUFFICIENT_FLASK_SOLUTION"
+      ],
+      "description": "模型值不可用时返回 null；原因码 INSUFFICIENT_FLASK_SOLUTION。"
+    },
+    "relativeConcentrationErrorPercent": {
+      "unit": "%",
+      "nullable": true,
+      "valueType": "number",
+      "label": "relativeConcentrationErrorPercent",
+      "method": "final_vs_target_concentration",
+      "nullReasonCodes": [
+        "SOLUTION_NOT_MIXED"
+      ],
+      "description": "模型值不可用时返回 null；原因码 SOLUTION_NOT_MIXED。"
+    },
+    "washCount": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "number",
+      "label": "washCount",
+      "method": "completed_wash_cycles"
+    },
+    "finalVolumeML": {
+      "unit": "mL",
+      "nullable": true,
+      "valueType": "number",
+      "label": "finalVolumeML",
+      "method": "final_mixed_volume_with_thermal_correction",
+      "nullReasonCodes": [
+        "SOLUTION_NOT_MIXED"
+      ],
+      "description": "模型值不可用时返回 null；原因码 SOLUTION_NOT_MIXED。"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "elapsedSeconds",
+      "method": "model_simulation_clock"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "procedureStep",
+      "method": "guided_mode_step_index"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "naoh_100ml_preparation_transfer_wash_meniscus_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+  },
+  "modelBoundary": {
+    "summary": "100 mL NaOH 溶液的称量、溶解、冷却、转移、洗涤、定容和摇匀模型。",
+    "assumptions": [
+      "NaOH 摩尔质量 40 g/mol，容量瓶标称 100 mL，溶解用水 40 mL，每次洗涤 5 mL。",
+      "转移保留 2% 残留，每次洗涤回收 90%；仰视/俯视产生 ±0.6 mL 体积偏差。",
+      "cool=no 主要影响操作评价；最终体积公式没有独立使用未冷却温差修正。"
+    ],
+    "notSupported": [
+      "任意溶质、容量瓶体积或真实天平/移液操作；潮解、转移洒漏的任意自定义和真实温度膨胀修正。",
+      "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+    ]
+  }
+}

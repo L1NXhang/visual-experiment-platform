@@ -1,0 +1,275 @@
+{
+  "experimentId": "chemistry.macro.15-carbonate-test",
+  "title": "碳酸盐的检验",
+  "basicParameterFields": [
+    "acidConcentration",
+    "temperatureC",
+    "sample",
+    "acidKind",
+    "differentiationReagent"
+  ],
+  "preferredMeasurements": [
+    "carbonDioxideTube1ML",
+    "limewater2Turbidity",
+    "precipitate3Fraction",
+    "precipitate4Fraction",
+    "tube5DewFraction"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "acidConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.5,
+      "max": 6,
+      "step": 0.5,
+      "default": 2,
+      "label": "盐酸浓度",
+      "description": "仅稀盐酸使用该参数；稀硫酸固定 1 mol/L 等效。"
+    },
+    "temperatureC": {
+      "type": "number",
+      "unit": "degC",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "default": 20,
+      "label": "环境温度",
+      "description": "影响反应速率和停止加热后的冷却。"
+    },
+    "sample": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "marble",
+        "caco3",
+        "na2co3",
+        "nahco3"
+      ],
+      "default": "nahco3",
+      "label": "碳酸盐样品",
+      "enumLabels": {
+        "marble": "大理石块",
+        "caco3": "CaCO3 粉末",
+        "na2co3": "Na2CO3",
+        "nahco3": "NaHCO3"
+      },
+      "description": "加入样品后锁定。"
+    },
+    "acidKind": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "hcl",
+        "h2so4"
+      ],
+      "default": "hcl",
+      "label": "酸种类",
+      "enumLabels": {
+        "hcl": "稀盐酸",
+        "h2so4": "稀硫酸"
+      },
+      "description": "硫酸与 CaCO3 会形成 CaSO4 覆盖；加酸后锁定。"
+    },
+    "differentiationReagent": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "cacl2",
+        "bacl2",
+        "lime"
+      ],
+      "default": "cacl2",
+      "label": "Na2CO3/NaHCO3 区分试剂",
+      "enumLabels": {
+        "cacl2": "CaCl2",
+        "bacl2": "BaCl2",
+        "lime": "澄清石灰水"
+      },
+      "description": "加入③/④号管后锁定。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 2 秒仿真",
+      "argsSchema": {}
+    },
+    "addSampleToTube1": {
+      "actionType": "experiment_action",
+      "label": "①号发生管加样品",
+      "argsSchema": {}
+    },
+    "addSampleToHeatingTube5": {
+      "actionType": "experiment_action",
+      "label": "⑤号加热管加样品",
+      "argsSchema": {}
+    },
+    "addAcidToTube1": {
+      "actionType": "experiment_action",
+      "label": "①号管加 6 mL 酸",
+      "argsSchema": {}
+    },
+    "addAcidToHeatingTube5": {
+      "actionType": "experiment_action",
+      "label": "⑤号管加 6 mL 酸",
+      "argsSchema": {}
+    },
+    "addDifferentiationReagentToTube3": {
+      "actionType": "experiment_action",
+      "label": "③号管加 8 mL 区分试剂",
+      "argsSchema": {}
+    },
+    "addDifferentiationReagentToTube4": {
+      "actionType": "experiment_action",
+      "label": "④号管加 8 mL 区分试剂",
+      "argsSchema": {}
+    },
+    "stopperTube1": {
+      "actionType": "experiment_action",
+      "label": "塞紧①号管单孔塞",
+      "argsSchema": {}
+    },
+    "unstopperTube1": {
+      "actionType": "experiment_action",
+      "label": "取下①号管单孔塞",
+      "argsSchema": {}
+    },
+    "lightAlcoholLamp": {
+      "actionType": "experiment_action",
+      "label": "点燃⑤号管酒精灯",
+      "argsSchema": {}
+    },
+    "capAlcoholLamp": {
+      "actionType": "experiment_action",
+      "label": "盖灭酒精灯",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "carbonDioxideTube1ML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "①号管 CO2 产量"
+    },
+    "carbonDioxideTube5ML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "⑤号管反应/加热 CO2 产量"
+    },
+    "escapedCO2Mol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "①号管未塞塞子逸出量"
+    },
+    "limewater2Turbidity": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "②号石灰水浑浊度"
+    },
+    "beakerLimewaterTurbidity": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "加热装置烧杯石灰水浑浊度"
+    },
+    "tube5TemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "label": "⑤号加热管温度"
+    },
+    "tube5DewFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "加热冷凝水指标"
+    },
+    "precipitate3Fraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "③号管沉淀程度"
+    },
+    "precipitate4Fraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "④号管沉淀程度"
+    },
+    "foam1Index": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "①号管泡沫强度"
+    },
+    "foam5Index": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "⑤号管泡沫强度"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "引导步骤索引"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "carbonate_acid_limewater_thermal_test_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "四种碳酸盐与酸反应、塞子与 CO2 逸出、石灰水先浑后清、区分试剂及 NaHCO3 热分解模型。",
+    "assumptions": [
+      "①号管每份额样品 1.2 mmol、⑤号管 4.0 mmol，每次加酸 6 mL，最多各 4 份样品/18 mL 酸。",
+      "CO2 体积按 0.0821×(20+273.15) L/mol 换算；⑤号管温度高于 60 ℃时 NaHCO3 按模型分解。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "任意碳酸盐、定量滴定、完整气体净化、真实火焰温度分布或有机样品检验",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}

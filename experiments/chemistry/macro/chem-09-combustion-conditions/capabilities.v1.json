@@ -1,0 +1,229 @@
+{
+  "experimentId": "chemistry.macro.09-combustion-conditions",
+  "title": "燃烧条件的探究",
+  "basicParameterFields": [
+    "hotWaterTemperatureC",
+    "oxygenRateMLPerSecond",
+    "gas",
+    "redPhosphorusControl"
+  ],
+  "preferredMeasurements": [
+    "waterTemperatureC",
+    "copperTemperatureC",
+    "copperWhiteBurnning",
+    "underwaterWhiteBurnning",
+    "p2o5GeneratedMmol"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "hotWaterTemperatureC": {
+      "type": "number",
+      "unit": "degC",
+      "min": 20,
+      "max": 95,
+      "step": 1,
+      "default": 80,
+      "label": "热水温度",
+      "description": "注入时作为热水初温；注水后锁定。"
+    },
+    "oxygenRateMLPerSecond": {
+      "type": "number",
+      "unit": "mL/s",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 20,
+      "label": "通气速率",
+      "description": "0 表示不通气；空气路线按 21% O2 折算。"
+    },
+    "gas": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "o2",
+        "air"
+      ],
+      "default": "o2",
+      "label": "通入气体",
+      "enumLabels": {
+        "o2": "氧气",
+        "air": "空气"
+      },
+      "description": "只改变供氧分数。"
+    },
+    "redPhosphorusControl": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "yes",
+        "no"
+      ],
+      "default": "yes",
+      "label": "红磷对照",
+      "enumLabels": {
+        "yes": "放置红磷对照",
+        "no": "只放白磷"
+      },
+      "description": "决定是否可执行红磷放置动作。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 2 秒仿真",
+      "argsSchema": {}
+    },
+    "pourHotWater": {
+      "actionType": "experiment_action",
+      "label": "向烧杯注入设定温度热水",
+      "argsSchema": {}
+    },
+    "placeCopperSheet": {
+      "actionType": "experiment_action",
+      "label": "盖上薄铜片",
+      "argsSchema": {}
+    },
+    "removeCopperSheet": {
+      "actionType": "experiment_action",
+      "label": "取下薄铜片",
+      "argsSchema": {}
+    },
+    "placeWhitePhosphorusOnCopper": {
+      "actionType": "experiment_action",
+      "label": "在铜片上放白磷",
+      "argsSchema": {}
+    },
+    "placeRedPhosphorusOnCopper": {
+      "actionType": "experiment_action",
+      "label": "在铜片上放红磷对照",
+      "argsSchema": {}
+    },
+    "placeWhitePhosphorusUnderWater": {
+      "actionType": "experiment_action",
+      "label": "向热水中放白磷",
+      "argsSchema": {}
+    },
+    "startOxygenFlow": {
+      "actionType": "experiment_action",
+      "label": "向水中白磷通入气体",
+      "argsSchema": {}
+    },
+    "stopOxygenFlow": {
+      "actionType": "experiment_action",
+      "label": "停止通气",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "waterTemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "label": "热水温度",
+      "nullReasonCodes": [
+        "HOT_WATER_NOT_POURED"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "copperTemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "label": "铜片温度"
+    },
+    "waterFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "热水注入比例"
+    },
+    "oxygenDeliveredMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "累计供氧量"
+    },
+    "p2o5GeneratedMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "累计 P2O5"
+    },
+    "copperWhitePhosphorusRemainingMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "铜片白磷剩余"
+    },
+    "underwaterWhitePhosphorusRemainingMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "水中白磷剩余"
+    },
+    "copperWhiteBurnning": {
+      "unit": "boolean",
+      "nullable": false,
+      "valueType": "boolean",
+      "label": "铜片白磷是否燃烧"
+    },
+    "underwaterWhiteBurnning": {
+      "unit": "boolean",
+      "nullable": false,
+      "valueType": "boolean",
+      "label": "水中白磷是否燃烧"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "combustion_temperature_oxygen_control_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "热水加热铜片、红磷/白磷着火点对照、水中白磷在供氧前后燃烧的条件模型。",
+    "assumptions": [
+      "白磷着火点 40 ℃，铜片由热水加热并按固定时间常数散热；红磷由页面模型作为不着火对照。",
+      "水中燃烧同时要求达到温度与氧气供应；P2O5 按磷氧化计量累计。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "任意可燃物、真实着火点随条件变化、通风/烟气处置或灭火实验全流程",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}

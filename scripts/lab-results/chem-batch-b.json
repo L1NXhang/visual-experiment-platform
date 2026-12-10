@@ -1,0 +1,4657 @@
+{
+  "schemaVersion": 1,
+  "kind": "chemistry_macro_19_30_labhost_verification",
+  "status": "pass",
+  "startedAt": "2026-12-10T09:51:03.644Z",
+  "base": "http://127.0.0.1:4174",
+  "verificationPath": "real portal iframe and LabHost configure/action/run/getMeasurements",
+  "results": {
+    "chemistry.macro.19-na2co3-nahco3": {
+      "portalId": "chemistry.macro.19-na2co3-nahco3",
+      "targetId": "default",
+      "status": "pass",
+      "parameterCount": 6,
+      "actionsVerified": [
+        "addOuterSample",
+        "addInnerSample",
+        "assembleApparatus",
+        "lightLamp",
+        "advanceTime",
+        "extinguishLamp",
+        "liftDeliveryTube",
+        "addNa2CO3ToTube3",
+        "addNaHCO3ToTube4",
+        "addAcidToTube3",
+        "addAcidToTube4",
+        "addReagentToTube5",
+        "addReagentToTube6",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "backflowMMol",
+        "elapsedSeconds",
+        "innerCo2ML",
+        "innerDecomposedMMol",
+        "innerGasRateMLPerSecond",
+        "innerTemperatureC",
+        "limeATurbidityPercent",
+        "limeBTurbidityPercent",
+        "outerCo2ML",
+        "outerDecomposedMMol",
+        "outerGasRateMLPerSecond",
+        "outerTemperatureC",
+        "procedureStep",
+        "tube3AcidVolumeML",
+        "tube4AcidVolumeML",
+        "tube5PrecipitateLevel",
+        "tube6PrecipitateLevel"
+      ],
+      "checks": [
+        {
+          "check": "initial_run_and_null_reasons",
+          "nullCount": 0
+        },
+        {
+          "check": "all_parameters_roundtrip",
+          "revision": 1,
+          "count": 6
+        },
+        {
+          "check": "every_parameter_nondefault_roundtrip",
+          "count": 6,
+          "params": {
+            "flameTemp": 650,
+            "acidConc": 5.5,
+            "outerSample": "nahco3",
+            "innerSample": "na2co3",
+            "nested": "yes",
+            "reagent": "lime"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "code": "UNKNOWN_PARAMETER"
+        },
+        {
+          "check": "out_of_range_rejected",
+          "field": "acidConc",
+          "code": "PARAM_OUT_OF_RANGE"
+        },
+        {
+          "check": "unregistered_action_and_args_rejected",
+          "code": "ACTION_NOT_ALLOWED"
+        },
+        {
+          "check": "arbitrary_action_args_rejected",
+          "code": "INVALID_ACTION"
+        },
+        {
+          "check": "reset_preserves_acknowledged_parameters"
+        }
+      ],
+      "gaps": [],
+      "nullEvidence": [],
+      "initialMeasurements": {
+        "outerTemperatureC": {
+          "value": 20,
+          "status": "computed",
+          "reason": null
+        },
+        "innerTemperatureC": {
+          "value": 20,
+          "status": "computed",
+          "reason": null
+        },
+        "outerDecomposedMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "innerDecomposedMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "outerCo2ML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "innerCo2ML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "outerGasRateMLPerSecond": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "innerGasRateMLPerSecond": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "limeATurbidityPercent": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "limeBTurbidityPercent": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube3AcidVolumeML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube4AcidVolumeML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube5PrecipitateLevel": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube6PrecipitateLevel": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "backflowMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "elapsedSeconds": {
+          "value": 0.13940000000223518,
+          "status": "computed",
+          "reason": null
+        },
+        "procedureStep": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        }
+      },
+      "initialMeasurementEvidence": {
+        "outerTemperatureC": {
+          "value": 20,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "innerTemperatureC": {
+          "value": 20,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "outerDecomposedMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "innerDecomposedMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "outerCo2ML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "innerCo2ML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "outerGasRateMLPerSecond": {
+          "value": 0,
+          "unit": "mL/s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "innerGasRateMLPerSecond": {
+          "value": 0,
+          "unit": "mL/s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "limeATurbidityPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "limeBTurbidityPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube3AcidVolumeML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube4AcidVolumeML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube5PrecipitateLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube6PrecipitateLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "backflowMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 0.13940000000223518,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        }
+      },
+      "runId": "run_5bf42a1aef135fd929ccfbfe",
+      "measurementEvidence": {
+        "outerTemperatureC": {
+          "value": 254.82937853827593,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "method": "outer_tube_heat_balance",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "innerTemperatureC": {
+          "value": 151.84315856445346,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "method": "inner_tube_indirect_heat_balance",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "outerDecomposedMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "nahco3_decomposition_stoichiometry",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "innerDecomposedMMol": {
+          "value": 0.07589492377511992,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "nahco3_decomposition_stoichiometry",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "outerCo2ML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "co2_mol_volume_and_reaction_extent",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "innerCo2ML": {
+          "value": 0.8500231462813431,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "co2_mol_volume_and_reaction_extent",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "outerGasRateMLPerSecond": {
+          "value": 7.501114195629421,
+          "unit": "mL/s",
+          "status": "computed",
+          "reason": null,
+          "method": "gas_flow_and_acid_reaction_rate",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "innerGasRateMLPerSecond": {
+          "value": 2.453049607037171,
+          "unit": "mL/s",
+          "status": "computed",
+          "reason": null,
+          "method": "gas_flow_and_acid_reaction_rate",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "limeATurbidityPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "caCO3_turbidity_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "limeBTurbidityPercent": {
+          "value": 0.4001124324525259,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "caCO3_turbidity_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "tube3AcidVolumeML": {
+          "value": 3,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "fixed_acid_addition_and_cap",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "tube4AcidVolumeML": {
+          "value": 3,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "fixed_acid_addition_and_cap",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "tube5PrecipitateLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "cacl2_or_lime_precipitation_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "tube6PrecipitateLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "cacl2_or_lime_precipitation_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "backflowMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "cooling_contraction_backflow_model",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 1.9999999999999978,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "method": "model_simulation_clock",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 3,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        }
+      },
+      "pageErrors": []
+    },
+    "chemistry.macro.20-chlorine-water": {
+      "portalId": "chemistry.macro.20-chlorine-water",
+      "targetId": "default",
+      "status": "pass",
+      "parameterCount": 4,
+      "actionsVerified": [
+        "openClip",
+        "advanceTime",
+        "placeCloths",
+        "fillChlorineWater",
+        "addLitmus",
+        "addSilverNitrate",
+        "turnOnUvLamp",
+        "advanceTime",
+        "testWithSplint",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "agclPrecipitateLevel",
+        "chlorineFlowMLPerSecond",
+        "chlorineWaterConcentrationPercent",
+        "dryClothBleachPercent",
+        "elapsedSeconds",
+        "escapedChlorineML",
+        "gasReserveML",
+        "litmusBleachLevel",
+        "litmusRedLevel",
+        "oxygenAccumulationLevel",
+        "procedureStep",
+        "splintCombustionLevel",
+        "wetClothBleachPercent"
+      ],
+      "checks": [
+        {
+          "check": "initial_run_and_null_reasons",
+          "nullCount": 0
+        },
+        {
+          "check": "all_parameters_roundtrip",
+          "revision": 1,
+          "count": 4
+        },
+        {
+          "check": "every_parameter_nondefault_roundtrip",
+          "count": 4,
+          "params": {
+            "flow": 2.3,
+            "light": 95,
+            "tail": "none",
+            "clothPair": "dry"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "code": "UNKNOWN_PARAMETER"
+        },
+        {
+          "check": "out_of_range_rejected",
+          "field": "flow",
+          "code": "PARAM_OUT_OF_RANGE"
+        },
+        {
+          "check": "unregistered_action_and_args_rejected",
+          "code": "ACTION_NOT_ALLOWED"
+        },
+        {
+          "check": "arbitrary_action_args_rejected",
+          "code": "INVALID_ACTION"
+        },
+        {
+          "check": "reset_preserves_acknowledged_parameters"
+        }
+      ],
+      "gaps": [],
+      "nullEvidence": [],
+      "initialMeasurements": {
+        "chlorineFlowMLPerSecond": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "gasReserveML": {
+          "value": 250,
+          "status": "computed",
+          "reason": null
+        },
+        "chlorineWaterConcentrationPercent": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "escapedChlorineML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "dryClothBleachPercent": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "wetClothBleachPercent": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "litmusRedLevel": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "litmusBleachLevel": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "agclPrecipitateLevel": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "oxygenAccumulationLevel": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "splintCombustionLevel": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "elapsedSeconds": {
+          "value": 0.16659999999776484,
+          "status": "computed",
+          "reason": null
+        },
+        "procedureStep": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        }
+      },
+      "initialMeasurementEvidence": {
+        "chlorineFlowMLPerSecond": {
+          "value": 0,
+          "unit": "mL/s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "gasReserveML": {
+          "value": 250,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "chlorineWaterConcentrationPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "escapedChlorineML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "dryClothBleachPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "wetClothBleachPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "litmusRedLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "litmusBleachLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "agclPrecipitateLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "oxygenAccumulationLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "splintCombustionLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 0.16659999999776484,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        }
+      },
+      "runId": "run_84f67e561e71a56bbbd03bce",
+      "measurementEvidence": {
+        "chlorineFlowMLPerSecond": {
+          "value": 1.2,
+          "unit": "mL/s",
+          "status": "computed",
+          "reason": null,
+          "method": "chlorine_gas_flow_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "gasReserveML": {
+          "value": 239.61999999999847,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "250_mL_chlorine_reserve",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "chlorineWaterConcentrationPercent": {
+          "value": 10.328666622923706,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "chlorine_dissolution_saturation_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "escapedChlorineML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "uncovered_tail_gas_escape_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "dryClothBleachPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "dry_chlorine_no_bleaching_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "wetClothBleachPercent": {
+          "value": 59.79999999999996,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "hypochlorous_acid_bleaching_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "litmusRedLevel": {
+          "value": 1,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "acid_red_color_development",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "litmusBleachLevel": {
+          "value": 0.7508333333333322,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "hclo_bleaching_after_red",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "agclPrecipitateLevel": {
+          "value": 1,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "chloride_silver_nitrate_precipitation",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "oxygenAccumulationLevel": {
+          "value": 0.38219999999999976,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "hclo_photodecomposition_oxygen_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "splintCombustionLevel": {
+          "value": 0.6400000000000001,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "glowing_splint_rekindle_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 8.649999999999988,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "method": "model_simulation_clock",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        }
+      },
+      "pageErrors": []
+    },
+    "chemistry.macro.21-molar-solution": {
+      "portalId": "chemistry.macro.21-molar-solution",
+      "targetId": "default",
+      "status": "pass",
+      "parameterCount": 5,
+      "actionsVerified": [
+        "checkLeak",
+        "levelBalance",
+        "placeBeakerOnPan",
+        "addWeights",
+        "setRider",
+        "addSolid",
+        "addDissolutionWater",
+        "stirToDissolve",
+        "coolSolution",
+        "insertGlassRod",
+        "transferSolution",
+        "washAndTransfer",
+        "fillToNearMark",
+        "addDropsToMark",
+        "mixSolution",
+        "addWaterAfterMix",
+        "advanceTime",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "actualConcentrationMolPerL",
+        "balanceReadingG",
+        "elapsedSeconds",
+        "finalVolumeML",
+        "flaskVolumeML",
+        "naohInFlaskG",
+        "procedureStep",
+        "relativeConcentrationErrorPercent",
+        "requiredSolidMassG",
+        "solutionTemperatureC",
+        "washCount",
+        "weighedSolidMassG"
+      ],
+      "checks": [
+        {
+          "check": "initial_run_and_null_reasons",
+          "nullCount": 5
+        },
+        {
+          "check": "all_parameters_roundtrip",
+          "revision": 1,
+          "count": 5
+        },
+        {
+          "check": "every_parameter_nondefault_roundtrip",
+          "count": 5,
+          "params": {
+            "cTarget": 1.75,
+            "solidMass": 8.9,
+            "washes": 0,
+            "sight": "up",
+            "cool": "no"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "code": "UNKNOWN_PARAMETER"
+        },
+        {
+          "check": "out_of_range_rejected",
+          "field": "cTarget",
+          "code": "PARAM_OUT_OF_RANGE"
+        },
+        {
+          "check": "unregistered_action_and_args_rejected",
+          "code": "ACTION_NOT_ALLOWED"
+        },
+        {
+          "check": "arbitrary_action_args_rejected",
+          "code": "INVALID_ACTION"
+        },
+        {
+          "check": "reset_preserves_acknowledged_parameters"
+        }
+      ],
+      "gaps": [],
+      "nullEvidence": [],
+      "initialMeasurements": {
+        "requiredSolidMassG": {
+          "value": 4,
+          "status": "computed",
+          "reason": null
+        },
+        "balanceReadingG": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "weighedSolidMassG": {
+          "value": null,
+          "status": "unavailable",
+          "reason": "SOLID_NOT_WEIGHED"
+        },
+        "solutionTemperatureC": {
+          "value": null,
+          "status": "unavailable",
+          "reason": "NO_DISSOLUTION_SOLUTION"
+        },
+        "flaskVolumeML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "naohInFlaskG": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "actualConcentrationMolPerL": {
+          "value": null,
+          "status": "unavailable",
+          "reason": "INSUFFICIENT_FLASK_SOLUTION"
+        },
+        "relativeConcentrationErrorPercent": {
+          "value": null,
+          "status": "unavailable",
+          "reason": "SOLUTION_NOT_MIXED"
+        },
+        "washCount": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "finalVolumeML": {
+          "value": null,
+          "status": "unavailable",
+          "reason": "SOLUTION_NOT_MIXED"
+        },
+        "elapsedSeconds": {
+          "value": 0.1718000000000011,
+          "status": "computed",
+          "reason": null
+        },
+        "procedureStep": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        }
+      },
+      "initialMeasurementEvidence": {
+        "requiredSolidMassG": {
+          "value": 4,
+          "unit": "g",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "balanceReadingG": {
+          "value": 0,
+          "unit": "g",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "weighedSolidMassG": {
+          "value": null,
+          "unit": "g",
+          "status": "unavailable",
+          "reason": "SOLID_NOT_WEIGHED",
+          "evidence": "null_with_reason"
+        },
+        "solutionTemperatureC": {
+          "value": null,
+          "unit": "degC",
+          "status": "unavailable",
+          "reason": "NO_DISSOLUTION_SOLUTION",
+          "evidence": "null_with_reason"
+        },
+        "flaskVolumeML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "naohInFlaskG": {
+          "value": 0,
+          "unit": "g",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "actualConcentrationMolPerL": {
+          "value": null,
+          "unit": "mol/L",
+          "status": "unavailable",
+          "reason": "INSUFFICIENT_FLASK_SOLUTION",
+          "evidence": "null_with_reason"
+        },
+        "relativeConcentrationErrorPercent": {
+          "value": null,
+          "unit": "%",
+          "status": "unavailable",
+          "reason": "SOLUTION_NOT_MIXED",
+          "evidence": "null_with_reason"
+        },
+        "washCount": {
+          "value": 0,
+          "unit": "count",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "finalVolumeML": {
+          "value": null,
+          "unit": "mL",
+          "status": "unavailable",
+          "reason": "SOLUTION_NOT_MIXED",
+          "evidence": "null_with_reason"
+        },
+        "elapsedSeconds": {
+          "value": 0.1718000000000011,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        }
+      },
+      "runId": "run_5956d7f81388a5aac5577273",
+      "measurementEvidence": {
+        "requiredSolidMassG": {
+          "value": 5,
+          "unit": "g",
+          "status": "computed",
+          "reason": null,
+          "method": "cTarget*0.100_L*40_g/mol",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "balanceReadingG": {
+          "value": 55,
+          "unit": "g",
+          "status": "computed",
+          "reason": null,
+          "method": "weights_plus_rider",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "weighedSolidMassG": {
+          "value": 5,
+          "unit": "g",
+          "status": "computed",
+          "reason": null,
+          "method": "balanced_NaOH_mass",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "solutionTemperatureC": {
+          "value": 20,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "method": "naoh_dissolution_heat_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "flaskVolumeML": {
+          "value": 102.01000000000008,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "volume_transfer_and_water_addition",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "naohInFlaskG": {
+          "value": 4.999946165473725,
+          "unit": "g",
+          "status": "computed",
+          "reason": null,
+          "method": "transferred_and_washed_naoh",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "actualConcentrationMolPerL": {
+          "value": 1.225356868315293,
+          "unit": "mol/L",
+          "status": "computed",
+          "reason": null,
+          "method": "flaskN/(volume_L)",
+          "precision": 0.0001,
+          "evidence": "finite_model_value"
+        },
+        "relativeConcentrationErrorPercent": {
+          "value": -1.9714505347765687,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "final_vs_target_concentration",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "washCount": {
+          "value": 2,
+          "unit": "count",
+          "status": "computed",
+          "reason": null,
+          "method": "completed_wash_cycles",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        },
+        "finalVolumeML": {
+          "value": 102.01000000000008,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "final_mixed_volume_with_thermal_correction",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 28.05000000000019,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "method": "model_simulation_clock",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 4,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        }
+      },
+      "pageErrors": []
+    },
+    "chemistry.macro.22-feoh2-preparation": {
+      "portalId": "chemistry.macro.22-feoh2-preparation",
+      "targetId": "default",
+      "status": "pass",
+      "parameterCount": 7,
+      "actionsVerified": [
+        "lightLamp",
+        "boilWater",
+        "capLamp",
+        "pourWater",
+        "addOilLayer",
+        "addNaoh",
+        "stirRod",
+        "observeConfiguredTime",
+        "advanceTime",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "dissolvedOxygenMGPerL",
+        "elapsedSeconds",
+        "ironOH2MMol",
+        "ironOH3MMol",
+        "naohRequiredVolumeML",
+        "naohVolumeML",
+        "observationSeconds",
+        "oilLayerThicknessMM",
+        "oxidizedFractionPercent",
+        "procedureStep",
+        "tubeLiquidVolumeML",
+        "waterTemperatureC"
+      ],
+      "checks": [
+        {
+          "check": "initial_run_and_null_reasons",
+          "nullCount": 0
+        },
+        {
+          "check": "all_parameters_roundtrip",
+          "revision": 1,
+          "count": 7
+        },
+        {
+          "check": "every_parameter_nondefault_roundtrip",
+          "count": 7,
+          "params": {
+            "feso4C": 0.35000000000000003,
+            "naohC": 3.5,
+            "dropRate": 9,
+            "observationTime": 115,
+            "water": "raw",
+            "oilSeal": "none",
+            "tipMode": "above"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "code": "UNKNOWN_PARAMETER"
+        },
+        {
+          "check": "out_of_range_rejected",
+          "field": "feso4C",
+          "code": "PARAM_OUT_OF_RANGE"
+        },
+        {
+          "check": "unregistered_action_and_args_rejected",
+          "code": "ACTION_NOT_ALLOWED"
+        },
+        {
+          "check": "arbitrary_action_args_rejected",
+          "code": "INVALID_ACTION"
+        },
+        {
+          "check": "reset_preserves_acknowledged_parameters"
+        }
+      ],
+      "gaps": [],
+      "nullEvidence": [],
+      "initialMeasurements": {
+        "dissolvedOxygenMGPerL": {
+          "value": 8,
+          "status": "computed",
+          "reason": null
+        },
+        "waterTemperatureC": {
+          "value": 20,
+          "status": "computed",
+          "reason": null
+        },
+        "tubeLiquidVolumeML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "naohVolumeML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "naohRequiredVolumeML": {
+          "value": 1.92,
+          "status": "computed",
+          "reason": null
+        },
+        "oilLayerThicknessMM": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "ironOH2MMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "oxidizedFractionPercent": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "ironOH3MMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "observationSeconds": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "elapsedSeconds": {
+          "value": 0.12939999999850987,
+          "status": "computed",
+          "reason": null
+        },
+        "procedureStep": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        }
+      },
+      "initialMeasurementEvidence": {
+        "dissolvedOxygenMGPerL": {
+          "value": 8,
+          "unit": "mg/L",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "waterTemperatureC": {
+          "value": 20,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tubeLiquidVolumeML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "naohVolumeML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "naohRequiredVolumeML": {
+          "value": 1.92,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "oilLayerThicknessMM": {
+          "value": 0,
+          "unit": "mm",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "ironOH2MMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "oxidizedFractionPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "ironOH3MMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "observationSeconds": {
+          "value": 0,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 0.12939999999850987,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        }
+      },
+      "runId": "run_a5ccb654764f4d501b16b9ef",
+      "measurementEvidence": {
+        "dissolvedOxygenMGPerL": {
+          "value": 0.05,
+          "unit": "mg/L",
+          "status": "computed",
+          "reason": null,
+          "method": "boiling_oxygen_removal_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "waterTemperatureC": {
+          "value": 70.89999999999918,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "method": "distilled_water_heating_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "tubeLiquidVolumeML": {
+          "value": 10.400000000000034,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "water_oil_naoh_volume_sum",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "naohVolumeML": {
+          "value": 1.900000000000001,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "0.05_mL_per_drop",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "naohRequiredVolumeML": {
+          "value": 1.8666666666666665,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "2*nFe2/cNaOH",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "oilLayerThicknessMM": {
+          "value": 1.9648758406406828,
+          "unit": "mm",
+          "status": "computed",
+          "reason": null,
+          "method": "oil_volume_over_tube_cross_section",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "ironOH2MMol": {
+          "value": 2.8,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "min(Fe2+,OH-/2)",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "oxidizedFractionPercent": {
+          "value": 58.85517392241042,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "oxygen_supply_and_first_order_oxidation",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "ironOH3MMol": {
+          "value": 1.6479448698274917,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "oxidized_feoh2_amount",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "observationSeconds": {
+          "value": 6.0499999999999865,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "method": "time_after_naoh_completion",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 23.65000000000013,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "method": "model_simulation_clock",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 5,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        }
+      },
+      "pageErrors": []
+    },
+    "chemistry.macro.23-fe2-fe3": {
+      "portalId": "chemistry.macro.23-fe2-fe3",
+      "targetId": "default",
+      "status": "pass",
+      "parameterCount": 5,
+      "actionsVerified": [
+        "addKscnToFe3",
+        "addKscnToFe2",
+        "addOxidantToFe2",
+        "addPermanganateToTube3",
+        "addIronPowderToTube4",
+        "addCopperPowderToTube5",
+        "advanceTime",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "elapsedSeconds",
+        "procedureStep",
+        "tube1Fe2MMol",
+        "tube1Fe3MMol",
+        "tube1FeSCNMMol",
+        "tube1VolumeML",
+        "tube2Fe2MMol",
+        "tube2Fe3MMol",
+        "tube2FeSCNMMol",
+        "tube2NoGasMMol",
+        "tube2VolumeML",
+        "tube3Fe2MMol",
+        "tube3Fe3MMol",
+        "tube3FeSCNMMol",
+        "tube3PermanganateMMol",
+        "tube3VolumeML",
+        "tube4Fe2MMol",
+        "tube4Fe3MMol",
+        "tube4FeSCNMMol",
+        "tube4IronPowderMMol",
+        "tube4VolumeML",
+        "tube5CopperPowderMMol",
+        "tube5Cu2MMol",
+        "tube5Fe2MMol",
+        "tube5Fe3MMol",
+        "tube5FeSCNMMol",
+        "tube5VolumeML"
+      ],
+      "checks": [
+        {
+          "check": "initial_run_and_null_reasons",
+          "nullCount": 0
+        },
+        {
+          "check": "all_parameters_roundtrip",
+          "revision": 1,
+          "count": 5
+        },
+        {
+          "check": "every_parameter_nondefault_roundtrip",
+          "count": 5,
+          "params": {
+            "ironConcentration": 0.19,
+            "dropVolume": 1.9,
+            "sample1": "fe2so43",
+            "oxidant": "h2o2",
+            "fecl2Freshness": "aged"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "code": "UNKNOWN_PARAMETER"
+        },
+        {
+          "check": "out_of_range_rejected",
+          "field": "ironConcentration",
+          "code": "PARAM_OUT_OF_RANGE"
+        },
+        {
+          "check": "unregistered_action_and_args_rejected",
+          "code": "ACTION_NOT_ALLOWED"
+        },
+        {
+          "check": "arbitrary_action_args_rejected",
+          "code": "INVALID_ACTION"
+        },
+        {
+          "check": "reset_preserves_acknowledged_parameters"
+        }
+      ],
+      "gaps": [],
+      "nullEvidence": [],
+      "initialMeasurements": {
+        "elapsedSeconds": {
+          "value": 0.08249999999999999,
+          "status": "computed",
+          "reason": null
+        },
+        "procedureStep": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube1VolumeML": {
+          "value": 3,
+          "status": "computed",
+          "reason": null
+        },
+        "tube1Fe2MMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube1Fe3MMol": {
+          "value": 0.30000000000000004,
+          "status": "computed",
+          "reason": null
+        },
+        "tube1FeSCNMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube2VolumeML": {
+          "value": 3,
+          "status": "computed",
+          "reason": null
+        },
+        "tube2Fe2MMol": {
+          "value": 0.30000000000000004,
+          "status": "computed",
+          "reason": null
+        },
+        "tube2Fe3MMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube2FeSCNMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube3VolumeML": {
+          "value": 3,
+          "status": "computed",
+          "reason": null
+        },
+        "tube3Fe2MMol": {
+          "value": 0.30000000000000004,
+          "status": "computed",
+          "reason": null
+        },
+        "tube3Fe3MMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube3FeSCNMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube4VolumeML": {
+          "value": 3,
+          "status": "computed",
+          "reason": null
+        },
+        "tube4Fe2MMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube4Fe3MMol": {
+          "value": 0.30000000000000004,
+          "status": "computed",
+          "reason": null
+        },
+        "tube4FeSCNMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube5VolumeML": {
+          "value": 3,
+          "status": "computed",
+          "reason": null
+        },
+        "tube5Fe2MMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube5Fe3MMol": {
+          "value": 0.30000000000000004,
+          "status": "computed",
+          "reason": null
+        },
+        "tube5FeSCNMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube3PermanganateMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube4IronPowderMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube5CopperPowderMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube5Cu2MMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tube2NoGasMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        }
+      },
+      "initialMeasurementEvidence": {
+        "elapsedSeconds": {
+          "value": 0.08249999999999999,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube1VolumeML": {
+          "value": 3,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube1Fe2MMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube1Fe3MMol": {
+          "value": 0.30000000000000004,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube1FeSCNMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube2VolumeML": {
+          "value": 3,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube2Fe2MMol": {
+          "value": 0.30000000000000004,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube2Fe3MMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube2FeSCNMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube3VolumeML": {
+          "value": 3,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube3Fe2MMol": {
+          "value": 0.30000000000000004,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube3Fe3MMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube3FeSCNMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube4VolumeML": {
+          "value": 3,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube4Fe2MMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube4Fe3MMol": {
+          "value": 0.30000000000000004,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube4FeSCNMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube5VolumeML": {
+          "value": 3,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube5Fe2MMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube5Fe3MMol": {
+          "value": 0.30000000000000004,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube5FeSCNMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube3PermanganateMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube4IronPowderMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube5CopperPowderMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube5Cu2MMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tube2NoGasMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        }
+      },
+      "runId": "run_8d4e868f559666cc16b875a5",
+      "measurementEvidence": {
+        "elapsedSeconds": {
+          "value": 17.000000000000036,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "method": "model_simulation_clock",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 6,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        },
+        "tube1VolumeML": {
+          "value": 4,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "sample_and_added_reagent_volume",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "tube1Fe2MMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "fe2_species_balance",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube1Fe3MMol": {
+          "value": 0.026666666666666672,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "fe3_species_balance",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube1FeSCNMMol": {
+          "value": 0.3333333333333333,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "thiocyanate_complex_formation",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube2VolumeML": {
+          "value": 5,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "sample_and_added_reagent_volume",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "tube2Fe2MMol": {
+          "value": 0.15999999999999998,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "fe2_species_balance",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube2Fe3MMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "fe3_species_balance",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube2FeSCNMMol": {
+          "value": 0.2,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "thiocyanate_complex_formation",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube3VolumeML": {
+          "value": 4,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "sample_and_added_reagent_volume",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "tube3Fe2MMol": {
+          "value": 0.26,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "fe2_species_balance",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube3Fe3MMol": {
+          "value": 0.1,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "fe3_species_balance",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube3FeSCNMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "thiocyanate_complex_formation",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube4VolumeML": {
+          "value": 3,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "sample_and_added_reagent_volume",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "tube4Fe2MMol": {
+          "value": 0.5284608795714958,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "fe2_species_balance",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube4Fe3MMol": {
+          "value": 0.007692746952336395,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "fe3_species_balance",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube4FeSCNMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "thiocyanate_complex_formation",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube5VolumeML": {
+          "value": 3,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "sample_and_added_reagent_volume",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "tube5Fe2MMol": {
+          "value": 0.3129843974982268,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "fe2_species_balance",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube5Fe3MMol": {
+          "value": 0.047015602501773474,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "fe3_species_balance",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube5FeSCNMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "thiocyanate_complex_formation",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube3PermanganateMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "permanganate_redox_consumption",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube4IronPowderMMol": {
+          "value": 0.8238463734761676,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "solid_iron_remaining",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube5CopperPowderMMol": {
+          "value": 0.8435078012508868,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "solid_copper_remaining",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube5Cu2MMol": {
+          "value": 0.1564921987491134,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "copper_oxidation_product",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tube2NoGasMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "nitrate_oxidation_no_gas_model",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        }
+      },
+      "pageErrors": []
+    },
+    "chemistry.macro.24-so2-properties": {
+      "portalId": "chemistry.macro.24-so2-properties",
+      "targetId": "default",
+      "status": "pass",
+      "parameterCount": 5,
+      "actionsVerified": [
+        "openClip",
+        "advanceTime",
+        "lightLamp",
+        "capLamp",
+        "heatFuchsinToRecover",
+        "capLamp",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "elapsedSeconds",
+        "escapedSo2ML",
+        "fuchsinRecoveredPercent",
+        "fuchsinRemainingPercent",
+        "gasReserveML",
+        "limePeakTurbidityPercent",
+        "limeTurbidityPercent",
+        "litmusRedLevel",
+        "naohTailAbsorptionRemaining",
+        "permanganateRemainingPercent",
+        "procedureStep",
+        "so2FlowMLPerSecond",
+        "so2PassedML",
+        "solutionTemperatureC"
+      ],
+      "checks": [
+        {
+          "check": "initial_run_and_null_reasons",
+          "nullCount": 0
+        },
+        {
+          "check": "all_parameters_roundtrip",
+          "revision": 1,
+          "count": 5
+        },
+        {
+          "check": "every_parameter_nondefault_roundtrip",
+          "count": 5,
+          "params": {
+            "flow": 2.3,
+            "heat": 1.55,
+            "fuchsinConcentration": 1.55,
+            "tail": "none",
+            "limewater": "old"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "code": "UNKNOWN_PARAMETER"
+        },
+        {
+          "check": "out_of_range_rejected",
+          "field": "flow",
+          "code": "PARAM_OUT_OF_RANGE"
+        },
+        {
+          "check": "unregistered_action_and_args_rejected",
+          "code": "ACTION_NOT_ALLOWED"
+        },
+        {
+          "check": "arbitrary_action_args_rejected",
+          "code": "INVALID_ACTION"
+        },
+        {
+          "check": "reset_preserves_acknowledged_parameters"
+        }
+      ],
+      "gaps": [],
+      "nullEvidence": [],
+      "initialMeasurements": {
+        "so2FlowMLPerSecond": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "so2PassedML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "gasReserveML": {
+          "value": 250,
+          "status": "computed",
+          "reason": null
+        },
+        "fuchsinRemainingPercent": {
+          "value": 100,
+          "status": "computed",
+          "reason": null
+        },
+        "fuchsinRecoveredPercent": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "permanganateRemainingPercent": {
+          "value": 100,
+          "status": "computed",
+          "reason": null
+        },
+        "limeTurbidityPercent": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "limePeakTurbidityPercent": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "litmusRedLevel": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "solutionTemperatureC": {
+          "value": 25,
+          "status": "computed",
+          "reason": null
+        },
+        "naohTailAbsorptionRemaining": {
+          "value": 1,
+          "status": "computed",
+          "reason": null
+        },
+        "escapedSo2ML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "elapsedSeconds": {
+          "value": 0.11719999999925496,
+          "status": "computed",
+          "reason": null
+        },
+        "procedureStep": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        }
+      },
+      "initialMeasurementEvidence": {
+        "so2FlowMLPerSecond": {
+          "value": 0,
+          "unit": "mL/s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "so2PassedML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "gasReserveML": {
+          "value": 250,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "fuchsinRemainingPercent": {
+          "value": 100,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "fuchsinRecoveredPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "permanganateRemainingPercent": {
+          "value": 100,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "limeTurbidityPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "limePeakTurbidityPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "litmusRedLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "solutionTemperatureC": {
+          "value": 25,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "naohTailAbsorptionRemaining": {
+          "value": 1,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "escapedSo2ML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 0.11719999999925496,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        }
+      },
+      "runId": "run_5c394bedecfd8d953961e586",
+      "measurementEvidence": {
+        "so2FlowMLPerSecond": {
+          "value": 1.2,
+          "unit": "mL/s",
+          "status": "computed",
+          "reason": null,
+          "method": "so2_gas_flow_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "so2PassedML": {
+          "value": 21.419999999999927,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "integrated_so2_flow",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "gasReserveML": {
+          "value": 228.57999999999862,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "250_mL_so2_reserve",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "fuchsinRemainingPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "so2_colorless_addition_compound_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "fuchsinRecoveredPercent": {
+          "value": 60.02878524176059,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "heat_induced_color_recovery",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "permanganateRemainingPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "so2_permanganate_redox_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "limeTurbidityPercent": {
+          "value": 87.69363187231312,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "caso3_precipitation_and_bisulfite_dissolution",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "limePeakTurbidityPercent": {
+          "value": 87.69363187231312,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "maximum_observed_lime_turbidity",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "litmusRedLevel": {
+          "value": 0.950757194471542,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "so2_acid_response_without_bleaching",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "solutionTemperatureC": {
+          "value": 96.35816340474928,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "method": "fuchsin_heating_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "naohTailAbsorptionRemaining": {
+          "value": 0.9682127200000032,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "tail_gas_absorption_capacity",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "escapedSo2ML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "tail_gas_escape_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 17.85000000000012,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "method": "model_simulation_clock",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        }
+      },
+      "pageErrors": []
+    },
+    "chemistry.macro.25-conc-h2so4": {
+      "portalId": "chemistry.macro.25-conc-h2so4",
+      "targetId": "default",
+      "status": "pass",
+      "parameterCount": 7,
+      "actionsVerified": [
+        "checkSealByGrip",
+        "unplugStopper",
+        "addCopper",
+        "addAcid",
+        "lightLamp",
+        "advanceTime",
+        "capLamp",
+        "addWater",
+        "stirMixture",
+        "plugStopper",
+        "addAcidToSugar",
+        "openDryingClamp",
+        "dryConfiguredGas",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "copperConversionPercent",
+        "copperRemainingMMol",
+        "cuso4FormedMMol",
+        "dilutionWaterML",
+        "dryingGasVolumeML",
+        "dryingReactionLevel",
+        "elapsedSeconds",
+        "fuchsinAbsorptionFraction",
+        "procedureStep",
+        "reactionTemperatureC",
+        "so2GeneratedML",
+        "so2ReactionRateMmolPerSecond",
+        "solutionBlueLevel",
+        "sugarCarbonizationLevel",
+        "sugarColumnRise"
+      ],
+      "checks": [
+        {
+          "check": "initial_run_and_null_reasons",
+          "nullCount": 0
+        },
+        {
+          "check": "all_parameters_roundtrip",
+          "revision": 1,
+          "count": 7
+        },
+        {
+          "check": "every_parameter_nondefault_roundtrip",
+          "count": 7,
+          "params": {
+            "acidVolume": 5.5,
+            "copperMass": 0.95,
+            "flameTemperature": 790,
+            "waterVolume": 29,
+            "pourRate": 7.5,
+            "sugarAcidVolume": 29,
+            "dryingGas": "o2"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "code": "UNKNOWN_PARAMETER"
+        },
+        {
+          "check": "out_of_range_rejected",
+          "field": "acidVolume",
+          "code": "PARAM_OUT_OF_RANGE"
+        },
+        {
+          "check": "unregistered_action_and_args_rejected",
+          "code": "ACTION_NOT_ALLOWED"
+        },
+        {
+          "check": "arbitrary_action_args_rejected",
+          "code": "INVALID_ACTION"
+        },
+        {
+          "check": "reset_preserves_acknowledged_parameters"
+        }
+      ],
+      "gaps": [],
+      "nullEvidence": [],
+      "initialMeasurements": {
+        "reactionTemperatureC": {
+          "value": 20,
+          "status": "computed",
+          "reason": null
+        },
+        "copperConversionPercent": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "copperRemainingMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "cuso4FormedMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "so2GeneratedML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "so2ReactionRateMmolPerSecond": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "dilutionWaterML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "solutionBlueLevel": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "fuchsinAbsorptionFraction": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "sugarCarbonizationLevel": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "sugarColumnRise": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "dryingGasVolumeML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "dryingReactionLevel": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "elapsedSeconds": {
+          "value": 0.14079999999701975,
+          "status": "computed",
+          "reason": null
+        },
+        "procedureStep": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        }
+      },
+      "initialMeasurementEvidence": {
+        "reactionTemperatureC": {
+          "value": 20,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "copperConversionPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "copperRemainingMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "cuso4FormedMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "so2GeneratedML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "so2ReactionRateMmolPerSecond": {
+          "value": 0,
+          "unit": "mmol/s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "dilutionWaterML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "solutionBlueLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "fuchsinAbsorptionFraction": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "sugarCarbonizationLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "sugarColumnRise": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "dryingGasVolumeML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "dryingReactionLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 0.14079999999701975,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        }
+      },
+      "runId": "run_e79d95c007786b5deecf6cbc",
+      "measurementEvidence": {
+        "reactionTemperatureC": {
+          "value": 20.191948370169694,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "method": "acid_dilution_and_reaction_heat_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "copperConversionPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "remaining_copper_stoichiometry",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "copperRemainingMMol": {
+          "value": 0.007867820613690008,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "copper_reaction_balance",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "cuso4FormedMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "copper_oxidation_product",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "so2GeneratedML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "so2_mmol_molar_volume_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "so2ReactionRateMmolPerSecond": {
+          "value": 0,
+          "unit": "mmol/s",
+          "status": "computed",
+          "reason": null,
+          "method": "copper_acid_reaction_rate",
+          "precision": 0.0001,
+          "evidence": "finite_model_value"
+        },
+        "dilutionWaterML": {
+          "value": 15,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "controlled_water_addition",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "solutionBlueLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "cuso4_dissolution_color_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "fuchsinAbsorptionFraction": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "so2_fuchsin_absorption_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "sugarCarbonizationLevel": {
+          "value": 1,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "sucrose_dehydration_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "sugarColumnRise": {
+          "value": 1,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "carbon_column_expansion_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "dryingGasVolumeML": {
+          "value": 90.00000000000198,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "fixed_drying_gas_flow_integral",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "dryingReactionLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "drying_agent_compatibility_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 74.01999999999765,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "method": "model_simulation_clock",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 1,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        }
+      },
+      "pageErrors": []
+    },
+    "chemistry.macro.26-nh3-preparation": {
+      "portalId": "chemistry.macro.26-nh3-preparation",
+      "targetId": "default",
+      "status": "pass",
+      "parameterCount": 7,
+      "actionsVerified": [
+        "immerseTubeInWater",
+        "checkSealByWarming",
+        "returnTubeToCollection",
+        "loadMixture",
+        "clampTube",
+        "removeLampCap",
+        "lightLamp",
+        "preheatTube",
+        "collectAmmonia",
+        "placeCotton",
+        "testFullWithPaper",
+        "capLamp",
+        "advanceTime",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "ammoniaGeneratedML",
+        "ammoniaInCollectionTubeML",
+        "ammoniaPurityPercent",
+        "collectedGasVolumeML",
+        "dryingLossML",
+        "elapsedSeconds",
+        "gasRateMLPerSecond",
+        "paperBlueLevel",
+        "procedureStep",
+        "purgeFractionPercent",
+        "reactionTemperatureC",
+        "theoreticalAmmoniaML"
+      ],
+      "checks": [
+        {
+          "check": "initial_run_and_null_reasons",
+          "nullCount": 2
+        },
+        {
+          "check": "all_parameters_roundtrip",
+          "revision": 1,
+          "count": 7
+        },
+        {
+          "check": "every_parameter_nondefault_roundtrip",
+          "count": 7,
+          "params": {
+            "heat": 1.3499999999999999,
+            "mixtureMass": 2.95,
+            "tilt": "flat",
+            "dryer": "cacl2",
+            "preheat": "no",
+            "seal": "leak",
+            "testPaper": "wetBlue"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "code": "UNKNOWN_PARAMETER"
+        },
+        {
+          "check": "out_of_range_rejected",
+          "field": "heat",
+          "code": "PARAM_OUT_OF_RANGE"
+        },
+        {
+          "check": "unregistered_action_and_args_rejected",
+          "code": "ACTION_NOT_ALLOWED"
+        },
+        {
+          "check": "arbitrary_action_args_rejected",
+          "code": "INVALID_ACTION"
+        },
+        {
+          "check": "reset_preserves_acknowledged_parameters"
+        }
+      ],
+      "gaps": [],
+      "nullEvidence": [],
+      "initialMeasurements": {
+        "reactionTemperatureC": {
+          "value": 200,
+          "status": "computed",
+          "reason": null
+        },
+        "ammoniaGeneratedML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "theoreticalAmmoniaML": {
+          "value": 492,
+          "status": "computed",
+          "reason": null
+        },
+        "gasRateMLPerSecond": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "purgeFractionPercent": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "dryingLossML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "collectedGasVolumeML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "ammoniaInCollectionTubeML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "ammoniaPurityPercent": {
+          "value": null,
+          "status": "unavailable",
+          "reason": "INSUFFICIENT_COLLECTED_GAS"
+        },
+        "paperBlueLevel": {
+          "value": null,
+          "status": "unavailable",
+          "reason": "TEST_PAPER_NOT_PLACED"
+        },
+        "elapsedSeconds": {
+          "value": 0.15689999999999965,
+          "status": "computed",
+          "reason": null
+        },
+        "procedureStep": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        }
+      },
+      "initialMeasurementEvidence": {
+        "reactionTemperatureC": {
+          "value": 200,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "ammoniaGeneratedML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "theoreticalAmmoniaML": {
+          "value": 492,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "gasRateMLPerSecond": {
+          "value": 0,
+          "unit": "mL/s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "purgeFractionPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "dryingLossML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "collectedGasVolumeML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "ammoniaInCollectionTubeML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "ammoniaPurityPercent": {
+          "value": null,
+          "unit": "%",
+          "status": "unavailable",
+          "reason": "INSUFFICIENT_COLLECTED_GAS",
+          "evidence": "null_with_reason"
+        },
+        "paperBlueLevel": {
+          "value": null,
+          "unit": "fraction",
+          "status": "unavailable",
+          "reason": "TEST_PAPER_NOT_PLACED",
+          "evidence": "null_with_reason"
+        },
+        "elapsedSeconds": {
+          "value": 0.15689999999999965,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        }
+      },
+      "runId": "run_2314a5ae049e2267dd93b50b",
+      "measurementEvidence": {
+        "reactionTemperatureC": {
+          "value": 218.00000000000003,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "method": "20+180*heat",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        },
+        "ammoniaGeneratedML": {
+          "value": 301.44934759786514,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "mixture_mass_246_mL_per_g",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "theoreticalAmmoniaML": {
+          "value": 738,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "mixtureMass*246",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "gasRateMLPerSecond": {
+          "value": 0.0022224591053510104,
+          "unit": "mL/s",
+          "status": "computed",
+          "reason": null,
+          "method": "heated_ammonia_generation_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "purgeFractionPercent": {
+          "value": 95.17667132902174,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "100_mL_dead_volume_displacement",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "dryingLossML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "incompatible_dryer_absorption",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "collectedGasVolumeML": {
+          "value": 74.30583066725167,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "upward_delivery_collection_volume",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "ammoniaInCollectionTubeML": {
+          "value": 64.33208099762989,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "purge_weighted_ammonia_collection",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "ammoniaPurityPercent": {
+          "value": 86.57743331840922,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "nh3InTube/Vc*100",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "paperBlueLevel": {
+          "value": 0.9226952595567003,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "wet_red_litmus_blue_response",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 20.350000000000083,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "method": "model_simulation_clock",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 4,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        }
+      },
+      "pageErrors": []
+    },
+    "chemistry.macro.27-fountain": {
+      "portalId": "chemistry.macro.27-fountain",
+      "targetId": "default",
+      "status": "pass",
+      "parameterCount": 8,
+      "actionsVerified": [
+        "injectDropperWater",
+        "openClamp",
+        "closeClamp",
+        "openClamp",
+        "observeFountain",
+        "advanceTime",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "beakerLiquidVolumeL",
+        "beakerPH",
+        "dissolvedGasFractionPercent",
+        "elapsedSeconds",
+        "flaskLiquidVolumeML",
+        "flaskPH",
+        "flaskPressureKPa",
+        "fountainFlowMLPerSecond",
+        "procedureStep",
+        "sprayLevel",
+        "tubeLiquidHeightCM"
+      ],
+      "checks": [
+        {
+          "check": "initial_run_and_null_reasons",
+          "nullCount": 1
+        },
+        {
+          "check": "all_parameters_roundtrip",
+          "revision": 1,
+          "count": 8
+        },
+        {
+          "check": "every_parameter_nondefault_roundtrip",
+          "count": 8,
+          "params": {
+            "fillFraction": 0.95,
+            "dropWaterML": 1.9,
+            "beakerWaterL": 0.95,
+            "leak": 0.05,
+            "temperatureC": 55,
+            "gas": "hcl",
+            "liquid": "naoh",
+            "indicator": "none"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "code": "UNKNOWN_PARAMETER"
+        },
+        {
+          "check": "out_of_range_rejected",
+          "field": "fillFraction",
+          "code": "PARAM_OUT_OF_RANGE"
+        },
+        {
+          "check": "unregistered_action_and_args_rejected",
+          "code": "ACTION_NOT_ALLOWED"
+        },
+        {
+          "check": "arbitrary_action_args_rejected",
+          "code": "INVALID_ACTION"
+        },
+        {
+          "check": "reset_preserves_acknowledged_parameters"
+        }
+      ],
+      "gaps": [],
+      "nullEvidence": [],
+      "initialMeasurements": {
+        "flaskPressureKPa": {
+          "value": 101.325,
+          "status": "computed",
+          "reason": null
+        },
+        "flaskLiquidVolumeML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "beakerLiquidVolumeL": {
+          "value": 0.75,
+          "status": "computed",
+          "reason": null
+        },
+        "dissolvedGasFractionPercent": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "fountainFlowMLPerSecond": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "sprayLevel": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tubeLiquidHeightCM": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "flaskPH": {
+          "value": null,
+          "status": "unavailable",
+          "reason": "NO_INJECTED_LIQUID"
+        },
+        "beakerPH": {
+          "value": 7,
+          "status": "computed",
+          "reason": null
+        },
+        "elapsedSeconds": {
+          "value": 0.08819999999925493,
+          "status": "computed",
+          "reason": null
+        },
+        "procedureStep": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        }
+      },
+      "initialMeasurementEvidence": {
+        "flaskPressureKPa": {
+          "value": 101.325,
+          "unit": "kPa",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "flaskLiquidVolumeML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "beakerLiquidVolumeL": {
+          "value": 0.75,
+          "unit": "L",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "dissolvedGasFractionPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "fountainFlowMLPerSecond": {
+          "value": 0,
+          "unit": "mL/s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "sprayLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tubeLiquidHeightCM": {
+          "value": 0,
+          "unit": "cm",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "flaskPH": {
+          "value": null,
+          "unit": "pH",
+          "status": "unavailable",
+          "reason": "NO_INJECTED_LIQUID",
+          "evidence": "null_with_reason"
+        },
+        "beakerPH": {
+          "value": 7,
+          "unit": "pH",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 0.08819999999925493,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        }
+      },
+      "runId": "run_2cb3bad3be3c0fe5f8928ee5",
+      "measurementEvidence": {
+        "flaskPressureKPa": {
+          "value": 0.13589437509846297,
+          "unit": "kPa",
+          "status": "computed",
+          "reason": null,
+          "method": "gas_dissolution_and_headspace_pressure_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "flaskLiquidVolumeML": {
+          "value": 566.5140706545795,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "injected_and_fountain_liquid_volume",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "beakerLiquidVolumeL": {
+          "value": 0.18001934054496344,
+          "unit": "L",
+          "status": "computed",
+          "reason": null,
+          "method": "beaker_liquid_inventory",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "dissolvedGasFractionPercent": {
+          "value": 99.99798824019099,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "nAq/nTotal",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "fountainFlowMLPerSecond": {
+          "value": 0.0009635284083375629,
+          "unit": "mL/s",
+          "status": "computed",
+          "reason": null,
+          "method": "pressure_difference_and_tube_flow",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "sprayLevel": {
+          "value": 0.059092561319012436,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "fountain_visual_intensity_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "tubeLiquidHeightCM": {
+          "value": 39.95171043919047,
+          "unit": "cm",
+          "status": "computed",
+          "reason": null,
+          "method": "pressure_supported_liquid_column",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "flaskPH": {
+          "value": 10.936649658058872,
+          "unit": "pH",
+          "status": "computed",
+          "reason": null,
+          "method": "dissolved_acid_base_equilibrium_approx",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "beakerPH": {
+          "value": 7,
+          "unit": "pH",
+          "status": "computed",
+          "reason": null,
+          "method": "initial_water_or_naoh_value",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 16.250000000000103,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "method": "model_simulation_clock",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 3,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        }
+      },
+      "pageErrors": []
+    },
+    "chemistry.macro.28-galvanic-cell": {
+      "portalId": "chemistry.macro.28-galvanic-cell",
+      "targetId": "default",
+      "status": "pass",
+      "parameterCount": 5,
+      "actionsVerified": [
+        "polishElectrodes",
+        "addAcid",
+        "insertZinc",
+        "insertCopper",
+        "connectCircuit",
+        "advanceTime",
+        "reversePolarity",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "acidVolumeML",
+        "copperHydrogenML",
+        "copperPolishFraction",
+        "currentA",
+        "elapsedSeconds",
+        "electromotiveForceV",
+        "meterDeflectionFraction",
+        "procedureStep",
+        "solutionResistanceOhm",
+        "totalResistanceOhm",
+        "zincDissolvedMG",
+        "zincHydrogenML",
+        "zincPolishFraction"
+      ],
+      "checks": [
+        {
+          "check": "initial_run_and_null_reasons",
+          "nullCount": 0
+        },
+        {
+          "check": "all_parameters_roundtrip",
+          "revision": 1,
+          "count": 5
+        },
+        {
+          "check": "every_parameter_nondefault_roundtrip",
+          "count": 5,
+          "params": {
+            "acidConcentration": 1.9,
+            "electrodeGapCM": 4.5,
+            "temperatureC": 49,
+            "electrolyte": "sucrose",
+            "meterRangeA": "3"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "code": "UNKNOWN_PARAMETER"
+        },
+        {
+          "check": "out_of_range_rejected",
+          "field": "acidConcentration",
+          "code": "PARAM_OUT_OF_RANGE"
+        },
+        {
+          "check": "unregistered_action_and_args_rejected",
+          "code": "ACTION_NOT_ALLOWED"
+        },
+        {
+          "check": "arbitrary_action_args_rejected",
+          "code": "INVALID_ACTION"
+        },
+        {
+          "check": "reset_preserves_acknowledged_parameters"
+        }
+      ],
+      "gaps": [],
+      "nullEvidence": [],
+      "initialMeasurements": {
+        "electromotiveForceV": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "solutionResistanceOhm": {
+          "value": 1000000000,
+          "status": "computed",
+          "reason": null
+        },
+        "totalResistanceOhm": {
+          "value": 1000000018.2,
+          "status": "computed",
+          "reason": null
+        },
+        "currentA": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "meterDeflectionFraction": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "acidVolumeML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "zincPolishFraction": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "copperPolishFraction": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "copperHydrogenML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "zincHydrogenML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "zincDissolvedMG": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "elapsedSeconds": {
+          "value": 0.0865,
+          "status": "computed",
+          "reason": null
+        },
+        "procedureStep": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        }
+      },
+      "initialMeasurementEvidence": {
+        "electromotiveForceV": {
+          "value": 0,
+          "unit": "V",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "solutionResistanceOhm": {
+          "value": 1000000000,
+          "unit": "ohm",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "totalResistanceOhm": {
+          "value": 1000000018.2,
+          "unit": "ohm",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "currentA": {
+          "value": 0,
+          "unit": "A",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "meterDeflectionFraction": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "acidVolumeML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "zincPolishFraction": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "copperPolishFraction": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "copperHydrogenML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "zincHydrogenML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "zincDissolvedMG": {
+          "value": 0,
+          "unit": "mg",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 0.0865,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        }
+      },
+      "runId": "run_fa39424b19d0438124d1529a",
+      "measurementEvidence": {
+        "electromotiveForceV": {
+          "value": 0.76,
+          "unit": "V",
+          "status": "computed",
+          "reason": null,
+          "method": "fixed_daniell_cell_potential_model",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "solutionResistanceOhm": {
+          "value": 0.5019759479776092,
+          "unit": "ohm",
+          "status": "computed",
+          "reason": null,
+          "method": "concentration_gap_temperature_and_geometry",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "totalResistanceOhm": {
+          "value": 2.7019759479776093,
+          "unit": "ohm",
+          "status": "computed",
+          "reason": null,
+          "method": "solution_meter_and_polarization_resistance",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "currentA": {
+          "value": 0.2812756348067603,
+          "unit": "A",
+          "status": "computed",
+          "reason": null,
+          "method": "E/Rtotal",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "meterDeflectionFraction": {
+          "value": -0.036,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "current_selected_range_ratio",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "acidVolumeML": {
+          "value": 250,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "0.25_L_maximum_electrolyte_addition",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        },
+        "zincPolishFraction": {
+          "value": 1,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "electrode_oxide_film_removal",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "copperPolishFraction": {
+          "value": 1,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "electrode_oxide_film_removal",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "copperHydrogenML": {
+          "value": 0.035638871510133244,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "faraday_law_hydrogen_accumulation",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "zincHydrogenML": {
+          "value": 0.000055749953156204664,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "local_zinc_reaction_hydrogen_model",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "zincDissolvedMG": {
+          "value": 0.095596908346717,
+          "unit": "mg",
+          "status": "computed",
+          "reason": null,
+          "method": "faraday_law_zinc_mass_loss",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 4.3499999999999925,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "method": "model_simulation_clock",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 6,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        }
+      },
+      "pageErrors": []
+    },
+    "chemistry.macro.29-methane-chlorination": {
+      "portalId": "chemistry.macro.29-methane-chlorination",
+      "targetId": "default",
+      "status": "pass",
+      "parameterCount": 5,
+      "actionsVerified": [
+        "openMethaneClip",
+        "collectMethane",
+        "closeMethaneClip",
+        "openChlorineClip",
+        "collectChlorine",
+        "closeChlorineClip",
+        "turnOnLamp",
+        "advanceTime",
+        "turnOffLamp",
+        "advanceTime",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "carbonTetrachlorideML",
+        "chlorineVolumeML",
+        "chloroformML",
+        "dichloromethaneML",
+        "elapsedSeconds",
+        "escapedGasML",
+        "gasReactionRateMLPerSecond",
+        "hydrogenChlorideML",
+        "litmusRedLevel",
+        "methaneVolumeML",
+        "methylChlorideML",
+        "oilProductML",
+        "procedureStep",
+        "tubeLiquidLevelCM"
+      ],
+      "checks": [
+        {
+          "check": "initial_run_and_null_reasons",
+          "nullCount": 0
+        },
+        {
+          "check": "all_parameters_roundtrip",
+          "revision": 1,
+          "count": 5
+        },
+        {
+          "check": "every_parameter_nondefault_roundtrip",
+          "count": 5,
+          "params": {
+            "light": 95,
+            "flow": 2.3,
+            "ratio": "1:2",
+            "bath": "brine",
+            "hood": "open"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "code": "UNKNOWN_PARAMETER"
+        },
+        {
+          "check": "out_of_range_rejected",
+          "field": "flow",
+          "code": "PARAM_OUT_OF_RANGE"
+        },
+        {
+          "check": "unregistered_action_and_args_rejected",
+          "code": "ACTION_NOT_ALLOWED"
+        },
+        {
+          "check": "arbitrary_action_args_rejected",
+          "code": "INVALID_ACTION"
+        },
+        {
+          "check": "reset_preserves_acknowledged_parameters"
+        }
+      ],
+      "gaps": [],
+      "nullEvidence": [],
+      "initialMeasurements": {
+        "methaneVolumeML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "chlorineVolumeML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "methylChlorideML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "dichloromethaneML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "chloroformML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "carbonTetrachlorideML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "hydrogenChlorideML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "oilProductML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "gasReactionRateMLPerSecond": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "tubeLiquidLevelCM": {
+          "value": 20,
+          "status": "computed",
+          "reason": null
+        },
+        "litmusRedLevel": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "escapedGasML": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "elapsedSeconds": {
+          "value": 0.1503999999985099,
+          "status": "computed",
+          "reason": null
+        },
+        "procedureStep": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        }
+      },
+      "initialMeasurementEvidence": {
+        "methaneVolumeML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "chlorineVolumeML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "methylChlorideML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "dichloromethaneML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "chloroformML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "carbonTetrachlorideML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "hydrogenChlorideML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "oilProductML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "gasReactionRateMLPerSecond": {
+          "value": 0,
+          "unit": "mL/s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "tubeLiquidLevelCM": {
+          "value": 20,
+          "unit": "cm",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "litmusRedLevel": {
+          "value": 0,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "escapedGasML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 0.1503999999985099,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        }
+      },
+      "runId": "run_9208c3eab48a71d25b0f15bb",
+      "measurementEvidence": {
+        "methaneVolumeML": {
+          "value": 23.77587098842343,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "water_displacement_methane_inventory",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "chlorineVolumeML": {
+          "value": 23.731011638881988,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "water_displacement_chlorine_inventory",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "methylChlorideML": {
+          "value": 0.7150731655901436,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "first_substitution_product",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "dichloromethaneML": {
+          "value": 0.00899480538541145,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "second_substitution_product",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "chloroformML": {
+          "value": 0.000060805348441427436,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "third_substitution_product",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "carbonTetrachlorideML": {
+          "value": 2.3525279147661435e-7,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "fourth_substitution_product",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "hydrogenChlorideML": {
+          "value": 0.7332461334174561,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "substitution_hcl_generation",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "oilProductML": {
+          "value": 0.009055845986644355,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "liquid_chlorinated_product_model",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "gasReactionRateMLPerSecond": {
+          "value": 0,
+          "unit": "mL/s",
+          "status": "computed",
+          "reason": null,
+          "method": "light_dependent_substitution_rate",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "tubeLiquidLevelCM": {
+          "value": 0.7643168816230173,
+          "unit": "cm",
+          "status": "computed",
+          "reason": null,
+          "method": "pressure_and_water_displacement_level",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "litmusRedLevel": {
+          "value": 0.07789252847917653,
+          "unit": "fraction",
+          "status": "computed",
+          "reason": null,
+          "method": "dissolved_hcl_acid_response",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "escapedGasML": {
+          "value": 0,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "uncollected_gas_escape_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 51.49999999999921,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "method": "model_simulation_clock",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        }
+      },
+      "pageErrors": []
+    },
+    "chemistry.macro.30-ethanol-oxidation": {
+      "portalId": "chemistry.macro.30-ethanol-oxidation",
+      "targetId": "default",
+      "status": "pass",
+      "parameterCount": 6,
+      "actionsVerified": [
+        "lightLamp",
+        "heatCopperWire",
+        "insertWireIntoEthanol",
+        "drawSample",
+        "addSampleToCuoh2",
+        "heatCuoh2Tube",
+        "capLamp",
+        "advanceTime",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "acetaldehydeMMol",
+        "cuoAmountMMol",
+        "cuoFractionPercent",
+        "elapsedSeconds",
+        "ethanolVolumeML",
+        "oxidationReductionCycles",
+        "procedureStep",
+        "releasedCu2oMMol",
+        "sampleAcetaldehydeMMol",
+        "testTubeBTemperatureC",
+        "wireTemperatureC"
+      ],
+      "checks": [
+        {
+          "check": "initial_run_and_null_reasons",
+          "nullCount": 1
+        },
+        {
+          "check": "all_parameters_roundtrip",
+          "revision": 1,
+          "count": 6
+        },
+        {
+          "check": "every_parameter_nondefault_roundtrip",
+          "count": 6,
+          "params": {
+            "flameTemperature": 890,
+            "wireTurns": 4,
+            "ethanolVolumeML": 4.5,
+            "flameZone": "inner",
+            "insertionMode": "wall",
+            "cuoh2Condition": "old"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "code": "UNKNOWN_PARAMETER"
+        },
+        {
+          "check": "out_of_range_rejected",
+          "field": "ethanolVolumeML",
+          "code": "PARAM_OUT_OF_RANGE"
+        },
+        {
+          "check": "unregistered_action_and_args_rejected",
+          "code": "ACTION_NOT_ALLOWED"
+        },
+        {
+          "check": "arbitrary_action_args_rejected",
+          "code": "INVALID_ACTION"
+        },
+        {
+          "check": "reset_preserves_acknowledged_parameters"
+        }
+      ],
+      "gaps": [],
+      "nullEvidence": [],
+      "initialMeasurements": {
+        "wireTemperatureC": {
+          "value": 20,
+          "status": "computed",
+          "reason": null
+        },
+        "cuoFractionPercent": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "cuoAmountMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "oxidationReductionCycles": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "acetaldehydeMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "ethanolVolumeML": {
+          "value": 3,
+          "status": "computed",
+          "reason": null
+        },
+        "sampleAcetaldehydeMMol": {
+          "value": null,
+          "status": "unavailable",
+          "reason": "SAMPLE_NOT_DRAWN"
+        },
+        "releasedCu2oMMol": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        },
+        "testTubeBTemperatureC": {
+          "value": 20,
+          "status": "computed",
+          "reason": null
+        },
+        "elapsedSeconds": {
+          "value": 0.13089999999850987,
+          "status": "computed",
+          "reason": null
+        },
+        "procedureStep": {
+          "value": 0,
+          "status": "computed",
+          "reason": null
+        }
+      },
+      "initialMeasurementEvidence": {
+        "wireTemperatureC": {
+          "value": 20,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "cuoFractionPercent": {
+          "value": 0,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "cuoAmountMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "oxidationReductionCycles": {
+          "value": 0,
+          "unit": "cycle",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "acetaldehydeMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "ethanolVolumeML": {
+          "value": 3,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "sampleAcetaldehydeMMol": {
+          "value": null,
+          "unit": "mmol",
+          "status": "unavailable",
+          "reason": "SAMPLE_NOT_DRAWN",
+          "evidence": "null_with_reason"
+        },
+        "releasedCu2oMMol": {
+          "value": 0,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "testTubeBTemperatureC": {
+          "value": 20,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 0.13089999999850987,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "evidence": "finite_model_value"
+        }
+      },
+      "runId": "run_8994124c8b160cdbf40c6c34",
+      "measurementEvidence": {
+        "wireTemperatureC": {
+          "value": 556.3415239710611,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "method": "flame_and_ethanol_heat_transfer",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "cuoFractionPercent": {
+          "value": 70.10907486530117,
+          "unit": "%",
+          "status": "computed",
+          "reason": null,
+          "method": "surface_cuo_capacity_fraction",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "cuoAmountMMol": {
+          "value": 0.1682617796767228,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "wire_surface_oxidation_model",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "oxidationReductionCycles": {
+          "value": 0,
+          "unit": "cycle",
+          "status": "computed",
+          "reason": null,
+          "method": "black_to_red_cycle_counter",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        },
+        "acetaldehydeMMol": {
+          "value": 0.026775385460247735,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "cuo_ethanol_stoichiometry",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "ethanolVolumeML": {
+          "value": 3.4984363174891215,
+          "unit": "mL",
+          "status": "computed",
+          "reason": null,
+          "method": "initial_volume_reaction_and_evaporation",
+          "precision": 0.01,
+          "evidence": "finite_model_value"
+        },
+        "sampleAcetaldehydeMMol": {
+          "value": 0.003348232075515679,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "fixed_sample_fraction_of_acetaldehyde",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "releasedCu2oMMol": {
+          "value": 0.0023440871601408445,
+          "unit": "mmol",
+          "status": "computed",
+          "reason": null,
+          "method": "acetaldehyde_cuoh2_redox_product",
+          "precision": 0.001,
+          "evidence": "finite_model_value"
+        },
+        "testTubeBTemperatureC": {
+          "value": 138.34601511811442,
+          "unit": "degC",
+          "status": "computed",
+          "reason": null,
+          "method": "water_bath_or_direct_heating_model",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "elapsedSeconds": {
+          "value": 5.949999999999987,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "method": "model_simulation_clock",
+          "precision": 0.1,
+          "evidence": "finite_model_value"
+        },
+        "procedureStep": {
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "reason": null,
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "evidence": "finite_model_value"
+        }
+      },
+      "pageErrors": []
+    }
+  },
+  "finishedAt": "2026-12-10T09:53:18.289Z"
+}

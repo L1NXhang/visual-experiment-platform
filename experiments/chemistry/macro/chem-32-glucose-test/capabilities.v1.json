@@ -1,0 +1,339 @@
+{
+  "experimentId": "chemistry.macro.32-glucose-test",
+  "title": "葡萄糖的检验",
+  "basicParameterFields": [
+    "glucoseConcentration",
+    "copperSulfateConcentration",
+    "bathTemperature",
+    "copperHydroxideCondition",
+    "tubeBCleanliness",
+    "agitation",
+    "tollensFreshness"
+  ],
+  "preferredMeasurements": [
+    "elapsedSeconds",
+    "naohVolumeML",
+    "cuso4Drops",
+    "glucoseAVolumeML",
+    "agno3VolumeML",
+    "ammoniaDrops",
+    "glucoseBVolumeML",
+    "tubeATemperatureC"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "glucoseConcentration": {
+      "type": "number",
+      "unit": "%",
+      "min": 2,
+      "max": 20,
+      "step": 0.5,
+      "default": 10,
+      "label": "葡萄糖溶液浓度"
+    },
+    "copperSulfateConcentration": {
+      "type": "number",
+      "unit": "%",
+      "min": 1,
+      "max": 10,
+      "step": 0.5,
+      "default": 5,
+      "label": "硫酸铜溶液浓度"
+    },
+    "bathTemperature": {
+      "type": "number",
+      "unit": "degC",
+      "min": 20,
+      "max": 90,
+      "step": 1,
+      "default": 60,
+      "label": "水浴温度"
+    },
+    "copperHydroxideCondition": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "fresh",
+        "stale"
+      ],
+      "default": "fresh",
+      "label": "Cu(OH)₂ 悬浊液",
+      "enumLabels": {
+        "fresh": "新制",
+        "stale": "久置"
+      }
+    },
+    "tubeBCleanliness": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "clean",
+        "dirty"
+      ],
+      "default": "clean",
+      "label": "试管 B 内壁",
+      "enumLabels": {
+        "clean": "洁净",
+        "dirty": "未洗净"
+      }
+    },
+    "agitation": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "still",
+        "shake"
+      ],
+      "default": "still",
+      "label": "水浴时操作",
+      "enumLabels": {
+        "still": "静置",
+        "shake": "振荡"
+      }
+    },
+    "tollensFreshness": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "fresh",
+        "stale"
+      ],
+      "default": "fresh",
+      "label": "银氨溶液",
+      "enumLabels": {
+        "fresh": "现用现配",
+        "stale": "久置"
+      }
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进固定 1 秒仿真",
+      "argsSchema": {}
+    },
+    "addNaohToTubeA": {
+      "actionType": "experiment_action",
+      "label": "向试管 A 加入 2 mL NaOH",
+      "argsSchema": {}
+    },
+    "addCuso4DropToTubeA": {
+      "actionType": "experiment_action",
+      "label": "向试管 A 滴加 1 滴 CuSO₄",
+      "argsSchema": {}
+    },
+    "addGlucoseToTubeA": {
+      "actionType": "experiment_action",
+      "label": "向试管 A 加入葡萄糖溶液",
+      "argsSchema": {}
+    },
+    "addAgno3ToTubeB": {
+      "actionType": "experiment_action",
+      "label": "向试管 B 加入 1 mL AgNO₃",
+      "argsSchema": {}
+    },
+    "addNh3DropToTubeB": {
+      "actionType": "experiment_action",
+      "label": "向试管 B 滴加 1 滴氨水",
+      "argsSchema": {}
+    },
+    "addGlucoseToTubeB": {
+      "actionType": "experiment_action",
+      "label": "向试管 B 加入葡萄糖溶液",
+      "argsSchema": {}
+    },
+    "lightLamp": {
+      "actionType": "experiment_action",
+      "label": "点燃酒精灯",
+      "argsSchema": {}
+    },
+    "extinguishLamp": {
+      "actionType": "experiment_action",
+      "label": "熄灭酒精灯",
+      "argsSchema": {}
+    },
+    "placeTubeAInFlame": {
+      "actionType": "experiment_action",
+      "label": "将试管 A 放入火焰",
+      "argsSchema": {}
+    },
+    "removeTubeAFromFlame": {
+      "actionType": "experiment_action",
+      "label": "将试管 A 移出火焰",
+      "argsSchema": {}
+    },
+    "placeTubeBInBath": {
+      "actionType": "experiment_action",
+      "label": "将试管 B 放入水浴",
+      "argsSchema": {}
+    },
+    "removeTubeBFromBath": {
+      "actionType": "experiment_action",
+      "label": "将试管 B 从水浴取出",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "naohVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "cuso4Drops": {
+      "unit": "drop",
+      "nullable": false,
+      "valueType": "integer",
+      "method": "direct_client_model_state"
+    },
+    "glucoseAVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "agno3VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "ammoniaDrops": {
+      "unit": "drop",
+      "nullable": false,
+      "valueType": "integer",
+      "method": "direct_client_model_state"
+    },
+    "glucoseBVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tubeATemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "TUBE_A_EMPTY"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "tubeBTemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "TUBE_B_EMPTY"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "cuOh2Coverage": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "cu2oCoverage": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "cuoCoverage": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tollensFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "silverOxidePrecipitate": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "silverMirrorCoverage": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "silverMirrorQuality": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "silverPowderCoverage": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": true,
+      "valueType": "integer",
+      "nullReasonCodes": [
+        "PROCEDURE_STEP_UNAVAILABLE"
+      ],
+      "method": "direct_client_model_state"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "chemistry.macro.32-glucose-test",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "葡萄糖的检验",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+  },
+  "modelBoundary": {
+    "summary": "葡萄糖还原新制氢氧化铜与银氨溶液的简化化学动力学、沉淀/银膜生成和水浴模型。",
+    "assumptions": [
+      "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+    ],
+    "notSupported": [
+      "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+      "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+      "不模拟真实配合平衡、银镜微观形貌、爆炸风险操作或任意检验路线。"
+    ]
+  }
+}

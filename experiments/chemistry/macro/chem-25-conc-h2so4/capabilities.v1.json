@@ -1,0 +1,325 @@
+{
+  "experimentId": "chemistry.macro.25-conc-h2so4",
+  "title": "浓硫酸的性质",
+  "basicParameterFields": [
+    "acidVolume",
+    "copperMass",
+    "flameTemperature",
+    "waterVolume",
+    "pourRate",
+    "sugarAcidVolume",
+    "dryingGas"
+  ],
+  "preferredMeasurements": [
+    "reactionTemperatureC",
+    "copperConversionPercent",
+    "so2GeneratedML",
+    "solutionBlueLevel",
+    "sugarCarbonizationLevel",
+    "dryingReactionLevel"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "acidVolume": {
+      "type": "number",
+      "unit": "mL",
+      "min": 1,
+      "max": 6,
+      "step": 0.5,
+      "default": 3,
+      "label": "浓硫酸用量",
+      "description": "酸的量越多，稀释时放出的热越多（越容易暴沸）；少于 2 mL 时铜片不能完全溶解，反应会提前停止。"
+    },
+    "copperMass": {
+      "type": "number",
+      "unit": "g",
+      "min": 0.2,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.5,
+      "label": "铜片质量",
+      "description": "铜片越多，生成的 CuSO₄ 和 SO₂ 越多。0.5 g 铜片完全反应需要 0.0315 mol 硫酸（约 1.7 mL 浓硫酸），酸不够时反应会提前停止，溶液颜色也浅。"
+    },
+    "flameTemperature": {
+      "type": "integer",
+      "unit": "℃",
+      "min": 300,
+      "max": 800,
+      "step": 10,
+      "default": 550,
+      "label": "酒精灯火焰温度",
+      "description": "试管里液体的温度大约是火焰温度的 62%。铜与浓硫酸要 150 ℃ 以上才明显反应，火焰低于 380 ℃ 时液体达不到这个温度，铜片几乎不溶解。"
+    },
+    "waterVolume": {
+      "type": "integer",
+      "unit": "mL",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 15,
+      "label": "加水量",
+      "description": "CuSO₄ 在浓硫酸中溶解度很小，反应后是黑褐色浑浊。要加到 5 mL 以上（把酸的质量分数稀释到 60 % 以下）CuSO₄ 才溶解、溶液才显蓝色。"
+    },
+    "pourRate": {
+      "type": "number",
+      "unit": "mL/s",
+      "min": 0.5,
+      "max": 8,
+      "step": 0.5,
+      "default": 1.5,
+      "label": "加水速度",
+      "description": "必须沿器壁缓慢注入并不断搅拌。超过 4 mL/s 时水与浓硫酸界面上的稀释热来不及散开，水会暴沸，酸液飞溅。"
+    },
+    "sugarAcidVolume": {
+      "type": "integer",
+      "unit": "mL",
+      "min": 5,
+      "max": 30,
+      "step": 1,
+      "default": 15,
+      "label": "蔗糖实验浓硫酸用量",
+      "description": "20 g 蔗糖要 12 mL 以上浓硫酸才能完全炭化。酸太少时蔗糖只会部分变黑，碳柱也长不高。"
+    },
+    "dryingGas": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "co2",
+        "o2",
+        "so2",
+        "nh3",
+        "h2s",
+        "hi"
+      ],
+      "default": "co2",
+      "label": "干燥的气体",
+      "enumLabels": {
+        "co2": "CO₂",
+        "o2": "O₂",
+        "so2": "SO₂",
+        "nh3": "NH₃",
+        "h2s": "H₂S",
+        "hi": "HI"
+      },
+      "description": "浓硫酸有吸水性，可干燥中性和酸性气体。NH₃ 是碱性气体，会被浓硫酸吸收；H₂S、HI 有还原性，会被浓硫酸氧化——这三种气体都不能用浓硫酸干燥。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 1 秒固定仿真",
+      "argsSchema": {}
+    },
+    "unplugStopper": {
+      "actionType": "experiment_action",
+      "label": "unplugStopper",
+      "argsSchema": {}
+    },
+    "plugStopper": {
+      "actionType": "experiment_action",
+      "label": "plugStopper",
+      "argsSchema": {}
+    },
+    "checkSealByGrip": {
+      "actionType": "experiment_action",
+      "label": "checkSealByGrip",
+      "argsSchema": {}
+    },
+    "addCopper": {
+      "actionType": "experiment_action",
+      "label": "addCopper",
+      "argsSchema": {}
+    },
+    "addAcid": {
+      "actionType": "experiment_action",
+      "label": "addAcid",
+      "argsSchema": {}
+    },
+    "lightLamp": {
+      "actionType": "experiment_action",
+      "label": "lightLamp",
+      "argsSchema": {}
+    },
+    "capLamp": {
+      "actionType": "experiment_action",
+      "label": "capLamp",
+      "argsSchema": {}
+    },
+    "addWater": {
+      "actionType": "experiment_action",
+      "label": "addWater",
+      "argsSchema": {}
+    },
+    "stirMixture": {
+      "actionType": "experiment_action",
+      "label": "stirMixture",
+      "argsSchema": {}
+    },
+    "addAcidToSugar": {
+      "actionType": "experiment_action",
+      "label": "addAcidToSugar",
+      "argsSchema": {}
+    },
+    "openDryingClamp": {
+      "actionType": "experiment_action",
+      "label": "openDryingClamp",
+      "argsSchema": {}
+    },
+    "dryConfiguredGas": {
+      "actionType": "experiment_action",
+      "label": "dryConfiguredGas",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "reactionTemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "label": "reactionTemperatureC",
+      "method": "acid_dilution_and_reaction_heat_model"
+    },
+    "copperConversionPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "copperConversionPercent",
+      "method": "remaining_copper_stoichiometry"
+    },
+    "copperRemainingMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "copperRemainingMMol",
+      "method": "copper_reaction_balance"
+    },
+    "cuso4FormedMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "cuso4FormedMMol",
+      "method": "copper_oxidation_product"
+    },
+    "so2GeneratedML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "so2GeneratedML",
+      "method": "so2_mmol_molar_volume_model"
+    },
+    "so2ReactionRateMmolPerSecond": {
+      "unit": "mmol/s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "so2ReactionRateMmolPerSecond",
+      "method": "copper_acid_reaction_rate"
+    },
+    "dilutionWaterML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "dilutionWaterML",
+      "method": "controlled_water_addition"
+    },
+    "solutionBlueLevel": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "solutionBlueLevel",
+      "method": "cuso4_dissolution_color_model"
+    },
+    "fuchsinAbsorptionFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "fuchsinAbsorptionFraction",
+      "method": "so2_fuchsin_absorption_model"
+    },
+    "sugarCarbonizationLevel": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "sugarCarbonizationLevel",
+      "method": "sucrose_dehydration_model"
+    },
+    "sugarColumnRise": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "sugarColumnRise",
+      "method": "carbon_column_expansion_model"
+    },
+    "dryingGasVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "dryingGasVolumeML",
+      "method": "fixed_drying_gas_flow_integral"
+    },
+    "dryingReactionLevel": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "dryingReactionLevel",
+      "method": "drying_agent_compatibility_model"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "elapsedSeconds",
+      "method": "model_simulation_clock"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "procedureStep",
+      "method": "guided_mode_step_index"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "concentrated_sulfuric_acid_dilution_copper_sugar_drying_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+  },
+  "modelBoundary": {
+    "summary": "浓硫酸吸水/脱水、稀释放热、铜反应、蔗糖炭化和气体干燥的固定宏模型。",
+    "assumptions": [
+      "浓硫酸密度、质量分数、反应热与气体摩尔体积采用页面常量；铜反应需酸浓度与温度满足阈值。",
+      "干燥结果按页面既定气体与干燥剂相容性计算。"
+    ],
+    "notSupported": [
+      "任意酸浓度、铜用量以外的金属或气体；真实喷溅预测、炭化结构、传感器和危险操作建议。",
+      "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+    ]
+  }
+}

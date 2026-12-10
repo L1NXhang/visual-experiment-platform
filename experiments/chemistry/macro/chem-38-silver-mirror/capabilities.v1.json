@@ -1,0 +1,298 @@
+{
+  "experimentId": "chemistry.macro.38-silver-mirror",
+  "title": "乙醛的银镜反应（chem-38）",
+  "basicParameterFields": [
+    "silverNitratePercent",
+    "acetaldehydePercent",
+    "bathTemperature",
+    "tubeCleanliness",
+    "heatingRoute",
+    "agitation",
+    "tollensFreshness"
+  ],
+  "preferredMeasurements": [
+    "elapsedSeconds",
+    "agno3Added",
+    "ammoniaDrops",
+    "acetaldehydeDrops",
+    "liquidVolumeML",
+    "bathTemperatureC",
+    "tubeTemperatureC",
+    "tollensFraction"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "silverNitratePercent": {
+      "type": "number",
+      "unit": "%",
+      "min": 0.5,
+      "max": 4,
+      "step": 0.1,
+      "default": 2,
+      "label": "硝酸银浓度"
+    },
+    "acetaldehydePercent": {
+      "type": "number",
+      "unit": "%",
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "default": 40,
+      "label": "乙醛溶液浓度"
+    },
+    "bathTemperature": {
+      "type": "number",
+      "unit": "degC",
+      "min": 20,
+      "max": 90,
+      "step": 1,
+      "default": 60,
+      "label": "水浴温度"
+    },
+    "tubeCleanliness": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "clean",
+        "dirty"
+      ],
+      "default": "clean",
+      "label": "试管内壁",
+      "enumLabels": {
+        "clean": "洁净",
+        "dirty": "未洗净"
+      }
+    },
+    "heatingRoute": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "bath",
+        "flame"
+      ],
+      "default": "bath",
+      "label": "加热方式",
+      "enumLabels": {
+        "bath": "水浴",
+        "flame": "直接火焰"
+      }
+    },
+    "agitation": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "still",
+        "shake"
+      ],
+      "default": "still",
+      "label": "水浴时操作",
+      "enumLabels": {
+        "still": "静置",
+        "shake": "振荡"
+      }
+    },
+    "tollensFreshness": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "fresh",
+        "stale"
+      ],
+      "default": "fresh",
+      "label": "银氨溶液",
+      "enumLabels": {
+        "fresh": "现用现配",
+        "stale": "久置"
+      }
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进固定 1 秒仿真",
+      "argsSchema": {}
+    },
+    "addAgno3": {
+      "actionType": "experiment_action",
+      "label": "加入 1 mL AgNO₃",
+      "argsSchema": {}
+    },
+    "addNh3Drop": {
+      "actionType": "experiment_action",
+      "label": "滴加 1 滴 2% 氨水",
+      "argsSchema": {}
+    },
+    "addAcetaldehydeDrop": {
+      "actionType": "experiment_action",
+      "label": "滴加 1 滴乙醛溶液",
+      "argsSchema": {}
+    },
+    "lightLamp": {
+      "actionType": "experiment_action",
+      "label": "点燃酒精灯",
+      "argsSchema": {}
+    },
+    "extinguishLamp": {
+      "actionType": "experiment_action",
+      "label": "熄灭酒精灯",
+      "argsSchema": {}
+    },
+    "placeTubeInBath": {
+      "actionType": "experiment_action",
+      "label": "将试管放入水浴",
+      "argsSchema": {}
+    },
+    "takeTubeFromBath": {
+      "actionType": "experiment_action",
+      "label": "从水浴取出试管",
+      "argsSchema": {}
+    },
+    "addDiluteNitricAcid": {
+      "actionType": "experiment_action",
+      "label": "加入稀硝酸洗涤液",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "agno3Added": {
+      "unit": "boolean",
+      "nullable": false,
+      "valueType": "integer",
+      "method": "boolean_as_0_1"
+    },
+    "ammoniaDrops": {
+      "unit": "drop",
+      "nullable": false,
+      "valueType": "integer",
+      "method": "direct_client_model_state"
+    },
+    "acetaldehydeDrops": {
+      "unit": "drop",
+      "nullable": false,
+      "valueType": "integer",
+      "method": "direct_client_model_state"
+    },
+    "liquidVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "bathTemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tubeTemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "TUBE_EMPTY_OR_NOT_IN_BATH"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "tollensFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "silverOxidePrecipitate": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "excessAmmoniaFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "silverMirrorCoverage": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "silverMirrorQuality": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "silverPowderCoverage": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "nitricAcidVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": true,
+      "valueType": "integer",
+      "nullReasonCodes": [
+        "PROCEDURE_STEP_UNAVAILABLE"
+      ],
+      "method": "direct_client_model_state"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "chemistry.macro.38-silver-mirror",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "乙醛的银镜反应（chem-38）",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+  },
+  "modelBoundary": {
+    "summary": "chem-38 特有的 AgNO₃→银氨溶液→乙醛水浴→稀硝酸洗涤流程，以及沉淀、银镜质量和误操作后果。",
+    "assumptions": [
+      "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+    ],
+    "notSupported": [
+      "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+      "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+      "不提供独立 silver-mirror 页的碱洗/水洗/倾倒/盐酸路径；不模拟真实 Ag₃N 风险、膜厚、银的摩尔质量或任意试剂用量。"
+    ]
+  }
+}

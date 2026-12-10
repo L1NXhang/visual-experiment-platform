@@ -1709,7 +1709,9 @@ class OrganicView {
     const [lo, hi] = c.temp || [25, 25];
     const temp = this.el.querySelector('#org-temp');
     const min = temp ? +temp.min : -20, max = temp ? +temp.max : 1200;
-    this.cond.temp = Math.max(min, Math.min(max, Math.round((lo + Math.min(hi, max)) / 2 / 5) * 5));
+    const step = temp ? +temp.step || 5 : 5;
+    const midpoint = (lo + Math.min(hi, max)) / 2;
+    this.cond.temp = Math.max(min, Math.min(max, min + Math.round((midpoint - min) / step) * step));
     if (temp) temp.value = this.cond.temp;
     const tempv = this.el.querySelector('#org-tempv');
     if (tempv) tempv.textContent = this.cond.temp + ' ℃';
@@ -1872,6 +1874,155 @@ function openFromHash(hashStr) {
   if (!active) return false;
   return active.view.openFromHash(hashStr);
 }
+
+/* ------------------------------------------------------------ 正式 API 门面 */
+function organicState() {
+  const view = active?.view;
+  if (!view) return null;
+  const rx = view.selectedRx;
+  const stage = view.stage;
+  const condition = rx ? {
+    temperatureC: view.cond.temp,
+    catalyst: !!view.cond.cat,
+    reactantStates: { ...view.cond.states },
+    satisfied: !!view.condOk,
+    requiredTemperatureRangeC: rx.cond?.temp || null,
+    requiredCatalyst: rx.cond?.cat || null,
+    requiredStates: { ...(rx.state || {}) },
+  } : null;
+  return {
+    pane: view.pane,
+    mode: view.mode,
+    selectedMolecule: view.selectedMol,
+    selectedRoute: rx?.id || null,
+    progress: stage?.t || 0,
+    playing: !!stage?.playing,
+    stage: stage?.stageOf ? stage.stageOf(stage.t || 0) : 'idle',
+    speed: stage?.speed ?? 1,
+    autoRotate: !!stage?.autoRotate,
+    condition,
+    mechanism: view.mech ? {
+      ok: !!view.mech.ok,
+      reason: view.mech.reason || null,
+      broken: view.mech.broken?.length || 0,
+      formed: view.mech.formed?.length || 0,
+      changed: view.mech.changed?.length || 0,
+      // mechanismOf 的完整结果在 stage 切换后可能被视图释放；详细事件由
+      // adapter 在选择路线时另行缓存，这里只报告安全的标量摘要。
+    } : { ok: false, reason: 'NO_ROUTE_SELECTED', broken: 0, formed: 0, changed: 0 },
+  };
+}
+
+function selectOrganicMolecule(id) {
+  const view = active?.view;
+  if (!view) throw new Error('有机视图尚未挂载');
+  view.selectMolecule(id, { pushHash: false });
+  return organicState();
+}
+
+function selectOrganicRoute(id) {
+  const view = active?.view;
+  if (!view) throw new Error('有机视图尚未挂载');
+  const route = ORG_REACTIONS.find((item) => item.id === id);
+  if (!route) {
+    const error = new Error(`未收录有机反应路线：${id}`);
+    error.code = 'UNSUPPORTED_REACTION_ROUTE';
+    throw error;
+  }
+  if (view.selectedRx?.id !== id) view.selectReaction(route, { pushHash: false });
+  return organicState();
+}
+
+function setOrganicConditions(next = {}) {
+  const view = active?.view;
+  if (!view?.selectedRx) throw new Error('请先选择反应路线');
+  if (next.temperatureC !== undefined) view.cond.temp = next.temperatureC;
+  if (next.catalyst !== undefined) view.cond.cat = !!next.catalyst;
+  if (next.reactantStates !== undefined) {
+    for (const id of view.selectedRx.react) {
+      if (next.reactantStates[id]) view.cond.states[id] = next.reactantStates[id];
+    }
+  }
+  // 复用原面板渲染，确保滑块、催化剂和物态选择器与状态一致。
+  view._renderCondPanel(view.selectedRx);
+  const temp = view.el.querySelector('#org-temp');
+  if (temp) temp.value = String(view.cond.temp);
+  view._checkCond();
+  return organicState();
+}
+
+function organicControl(command, value) {
+  const view = active?.view;
+  if (!view) throw new Error('有机视图尚未挂载');
+  if (command === 'reset') {
+    view.stage.reset();
+    view._setMsg('已重置');
+  } else if (command === 'pause') {
+    view.stage.pause();
+  } else if (command === 'play') {
+    if (!view.selectedRx) {
+      const error = new Error('尚未选择反应路线');
+      error.code = 'NO_ROUTE_SELECTED';
+      throw error;
+    }
+    if (!view.condOk) {
+      const error = new Error('当前温度、催化剂或物态不满足该路线条件');
+      error.code = 'REACTION_CONDITIONS_NOT_SATISFIED';
+      error.details = organicState().condition;
+      throw error;
+    }
+    if (!view.mech?.ok) {
+      const error = new Error('该路线无法推导完整机理，不能播放');
+      error.code = 'MECHANISM_UNAVAILABLE';
+      throw error;
+    }
+    if (view.stage.t >= 1) view.stage.reset();
+    view.stage.play();
+  } else if (command === 'step') {
+    if (!view.selectedRx || !view.mech?.ok) {
+      const error = new Error('当前路线没有可播放机理');
+      error.code = 'MECHANISM_UNAVAILABLE';
+      throw error;
+    }
+    if (!view.condOk) {
+      const error = new Error('条件不足，不能推进机理');
+      error.code = 'REACTION_CONDITIONS_NOT_SATISFIED';
+      throw error;
+    }
+    const thresholds = [0.02, 0.3, 0.55, 0.85, 1];
+    const next = thresholds.find((candidate) => candidate > (view.stage.t || 0) + 1e-4) ?? 0;
+    view.stage.pause();
+    view.stage.t = next;
+    view.stage._apply(next);
+    const stage = view.stage.stageOf(next);
+    view._lastStage = stage;
+    view._highlightMicro(stage);
+  } else if (command === 'required') {
+    if (!view.selectedRx) throw new Error('尚未选择反应路线');
+    view._applyRequiredCond(view.selectedRx);
+  } else if (command === 'mode') {
+    view.setMode(value);
+  } else if (command === 'speed') {
+    view.stage.setSpeed(value);
+    const input = view.el.querySelector('[data-opt="speed"]');
+    if (input) input.value = String(value);
+  } else if (command === 'autoRotate') {
+    view.stage.autoRotate = !!value;
+    const input = view.el.querySelector('[data-opt="rotate"]');
+    if (input) input.checked = !!value;
+  }
+  return organicState();
+}
+
+window.__organicModel = {
+  getState: organicState,
+  selectMolecule: selectOrganicMolecule,
+  selectRoute: selectOrganicRoute,
+  setConditions: setOrganicConditions,
+  control: organicControl,
+  mechanism: () => active?.view?.mech || null,
+  route: () => active?.view?.selectedRx || null,
+};
 
 window.__organicInit = initOrganic;
 window.__organicRender = renderOrganic;

@@ -1,0 +1,356 @@
+{
+  "experimentId": "chemistry.macro.10-metal-activity",
+  "title": "金属活动性顺序的探究",
+  "basicParameterFields": [
+    "acidConcentration",
+    "saltConcentration",
+    "temperatureC",
+    "plateWidth"
+  ],
+  "preferredMeasurements": [
+    "totalHydrogenML",
+    "totalDepositMmol",
+    "reactingPlateCount",
+    "polishedPlateCount",
+    "tube2VolumeML"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "acidConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.2,
+      "max": 6,
+      "step": 0.1,
+      "default": 2,
+      "label": "盐酸浓度",
+      "description": "金属与盐酸反应的 H+ 浓度。"
+    },
+    "saltConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.5,
+      "label": "盐溶液浓度",
+      "description": "CuSO4、AgNO3、ZnSO4 的初始浓度。"
+    },
+    "temperatureC": {
+      "type": "number",
+      "unit": "degC",
+      "min": 15,
+      "max": 50,
+      "step": 1,
+      "default": 25,
+      "label": "溶液温度",
+      "description": "按 Arrhenius 经验系数影响速率。"
+    },
+    "plateWidth": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "s",
+        "m",
+        "l"
+      ],
+      "default": "m",
+      "label": "金属片宽度",
+      "enumLabels": {
+        "s": "窄 1.0 cm",
+        "m": "标准 1.3 cm",
+        "l": "宽 1.8 cm"
+      },
+      "description": "改变浸没面积和反应速率。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 2 秒仿真",
+      "argsSchema": {}
+    },
+    "polishZinc": {
+      "actionType": "experiment_action",
+      "label": "打磨锌片",
+      "argsSchema": {}
+    },
+    "polishIron1": {
+      "actionType": "experiment_action",
+      "label": "打磨铁片①",
+      "argsSchema": {}
+    },
+    "polishIron2": {
+      "actionType": "experiment_action",
+      "label": "打磨铁片②",
+      "argsSchema": {}
+    },
+    "polishCopper1": {
+      "actionType": "experiment_action",
+      "label": "打磨铜片①",
+      "argsSchema": {}
+    },
+    "polishCopper2": {
+      "actionType": "experiment_action",
+      "label": "打磨铜片②",
+      "argsSchema": {}
+    },
+    "polishSilver": {
+      "actionType": "experiment_action",
+      "label": "打磨银片",
+      "argsSchema": {}
+    },
+    "addHclToTube1": {
+      "actionType": "experiment_action",
+      "label": "向①号试管加稀盐酸",
+      "argsSchema": {}
+    },
+    "addCuso4ToTube2": {
+      "actionType": "experiment_action",
+      "label": "向②号试管加 CuSO4 溶液",
+      "argsSchema": {}
+    },
+    "addAgno3ToTube3": {
+      "actionType": "experiment_action",
+      "label": "向③号试管加 AgNO3 溶液",
+      "argsSchema": {}
+    },
+    "addZnso4ToTube4": {
+      "actionType": "experiment_action",
+      "label": "向④号试管加 ZnSO4 溶液",
+      "argsSchema": {}
+    },
+    "zincIntoHcl": {
+      "actionType": "experiment_action",
+      "label": "锌片放入稀盐酸",
+      "argsSchema": {}
+    },
+    "ironIntoHcl": {
+      "actionType": "experiment_action",
+      "label": "铁片①放入稀盐酸",
+      "argsSchema": {}
+    },
+    "zincIntoCuso4": {
+      "actionType": "experiment_action",
+      "label": "锌片放入 CuSO4 溶液",
+      "argsSchema": {}
+    },
+    "ironIntoCuso4": {
+      "actionType": "experiment_action",
+      "label": "铁片②放入 CuSO4 溶液",
+      "argsSchema": {}
+    },
+    "ironIntoAgno3": {
+      "actionType": "experiment_action",
+      "label": "铁片①放入 AgNO3 溶液",
+      "argsSchema": {}
+    },
+    "copperIntoAgno3": {
+      "actionType": "experiment_action",
+      "label": "铜片①放入 AgNO3 溶液",
+      "argsSchema": {}
+    },
+    "copperIntoZnso4": {
+      "actionType": "experiment_action",
+      "label": "铜片②放入 ZnSO4 溶液",
+      "argsSchema": {}
+    },
+    "silverIntoCuso4": {
+      "actionType": "experiment_action",
+      "label": "银片放入 CuSO4 溶液",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "totalHydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "六管累计 H2 体积"
+    },
+    "totalHydrogenMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "六管累计 H2 物质的量"
+    },
+    "totalDepositMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "六管累计置换析出金属"
+    },
+    "reactingPlateCount": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "number",
+      "label": "正在反应的金属片数"
+    },
+    "polishedPlateCount": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "number",
+      "label": "已充分打磨金属片数"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    },
+    "tube1VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "1号试管溶液体积"
+    },
+    "tube2VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "2号试管溶液体积"
+    },
+    "tube3VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "3号试管溶液体积"
+    },
+    "tube4VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "4号试管溶液体积"
+    },
+    "tube5VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "5号试管溶液体积"
+    },
+    "tube6VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "6号试管溶液体积"
+    },
+    "tube1HydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "1号试管 H2 体积"
+    },
+    "tube2HydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "2号试管 H2 体积"
+    },
+    "tube3HydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "3号试管 H2 体积"
+    },
+    "tube4HydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "4号试管 H2 体积"
+    },
+    "tube5HydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "5号试管 H2 体积"
+    },
+    "tube6HydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "6号试管 H2 体积"
+    },
+    "tube1DepositMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "1号试管析出金属"
+    },
+    "tube2DepositMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "2号试管析出金属"
+    },
+    "tube3DepositMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "3号试管析出金属"
+    },
+    "tube4DepositMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "4号试管析出金属"
+    },
+    "tube5DepositMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "5号试管析出金属"
+    },
+    "tube6DepositMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "6号试管析出金属"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "metal_activity_acid_salt_displacement_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "Zn/Fe/Cu/Ag 与盐酸、CuSO4、AgNO3、ZnSO4 的固定六试管反应、打磨、面积和温度动力学模型。",
+    "assumptions": [
+      "每次倾倒 12 mL，试管最大约 26 mL；金属片初始物质的量由固定几何与密度计算。",
+      "反应表只含页面既有的 Zn/Fe/Cu/Ag 组合，氢气按 22400 mL/mol 换算。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "任意金属排序、K/Ca/Na 等活泼金属、任意盐溶液、原电池或定量平衡电位",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}
