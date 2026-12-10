@@ -17,9 +17,9 @@
     "paper": {"type": "string", "unit": "dimensionless", "enum": ["plain", "grid"], "default": "plain", "label": "记录纸"},
     "lit": {"type": "boolean", "unit": "dimensionless", "default": true, "label": "点燃蜡烛 A"},
     "objectX": {"type": "number", "unit": "m", "min": -0.06, "max": 0.06, "step": 0.001, "default": 0.05, "aliases": ["ax"], "label": "蜡烛 A 沿镜面坐标"},
-    "objectDistance": {"type": "number", "unit": "m", "min": 0.04, "max": 0.17, "step": 0.001, "default": 0.09, "aliases": ["u"], "label": "蜡烛 A 的纵向位置（倾角 0 时等于垂直物距）"},
+    "objectDistance": {"type": "number", "unit": "m", "min": 0.04, "max": 0.17, "step": 0.001, "default": 0.09, "aliases": ["u"], "label": "蜡烛 A 的纵向坐标 z", "description": "直接设置 state.a.z；仅在 tilt=0 且 x 不影响距离时等于垂直物距。实际垂直物距读取 objectDistance measurement。"},
     "candleBX": {"type": "number", "unit": "m", "min": -0.06, "max": 0.06, "step": 0.001, "default": 0.05, "aliases": ["bx"], "label": "蜡烛 B 沿镜面坐标"},
-    "candleBDistance": {"type": "number", "unit": "m", "min": 0.04, "max": 0.17, "step": 0.001, "default": 0.14, "aliases": ["v"], "label": "蜡烛 B 的纵向位置绝对值（倾角 0 时等于到镜面垂直距离）"},
+    "candleBDistance": {"type": "number", "unit": "m", "min": 0.04, "max": 0.17, "step": 0.001, "default": 0.14, "aliases": ["v"], "label": "蜡烛 B 的纵向坐标绝对值", "description": "直接设置 -state.b.z；实际到前反射面的垂直距离读取 candleBDistance measurement。"},
     "screen": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "在像的位置放置光屏", "description": "放置光屏时页面会撤走蜡烛 B；撤去后 B 回到原位置。"},
     "flowSpeed": {"type": "number", "unit": "x", "enum": [0.5, 1, 2], "min": 0.5, "max": 2, "step": 0.5, "default": 1, "label": "自动演示速度"}
   },

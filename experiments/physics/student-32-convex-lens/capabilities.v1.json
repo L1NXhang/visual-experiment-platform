@@ -9,7 +9,7 @@
   "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
   "parameters": {
     "mode": {"type": "string", "unit": "dimensionless", "enum": ["free", "station", "block", "glass", "swap", "burn"], "default": "free", "label": "探究环节", "enumLabels": {"free": "自由探究", "station": "逐站探究", "block": "遮挡透镜", "glass": "加眼镜片", "swap": "光路可逆", "burn": "蜡烛烧短"}, "description": "只切换模式标签和配套状态，不自动执行物屏对调或开始燃烧；对应操作请使用 swap_object_screen/resume。"},
-    "station": {"type": "number", "unit": "focal_length_ratio", "enum": [0, 0.6, 1, 1.5, 2, 3], "min": 0, "max": 3, "step": 0.1, "default": 0, "label": "物距与焦距之比", "description": "0 表示未选站；mode=station 且取 0.6/1/1.5/2/3 时设置 u=station*f。其他模式回读为 0。"},
+    "station": {"type": "number", "unit": "focal_length_ratio", "enum": [0, 0.6, 1, 1.5, 2, 3], "min": 0, "max": 3, "step": 0.1, "default": 0, "label": "物距与焦距之比", "description": "0 表示未选站；mode=station 且取 0.6/1/1.5/2/3 时要求 objectDistance=station*f，不会自动改 u。其他模式只能为 0。"},
     "focalLength": {"type": "number", "unit": "m", "min": 0.05, "max": 0.2, "step": 0.005, "default": 0.1, "aliases": ["f"], "label": "凸透镜焦距"},
     "objectDistance": {"type": "number", "unit": "m", "min": 0.03, "max": 0.45, "step": 0.001, "default": 0.3, "aliases": ["u"], "label": "物距", "description": "相对当前透镜位置和当前物侧；组合后的蜡烛坐标必须位于 0~1 m 光具座。"},
     "screenDistance": {"type": "number", "unit": "m", "min": 0.03, "max": 0.45, "step": 0.001, "default": 0.15, "aliases": ["d"], "label": "光屏到透镜的距离"},
@@ -40,7 +40,7 @@
     "imageDistance": {"unit": "m", "nullable": true, "valueType": "number", "nullReasonCodes": ["OBJECT_AT_FOCUS_IMAGE_AT_INFINITY"], "description": "signed v：正值实像，负值虚像；u=f 时为 null。"},
     "magnification": {"unit": "ratio", "nullable": true, "valueType": "number", "nullReasonCodes": ["OBJECT_AT_FOCUS_IMAGE_AT_INFINITY"], "description": "带符号 m=-v/u；负号表示倒立。"},
     "imageHeight": {"unit": "m", "nullable": true, "valueType": "number", "nullReasonCodes": ["OBJECT_AT_FOCUS_IMAGE_AT_INFINITY"]},
-    "blurRadius": {"unit": "m", "nullable": true, "valueType": "number", "nullReasonCodes": ["OBJECT_AT_FOCUS_PARALLEL_RAYS"]},
+    "blurRadius": {"unit": "m", "nullable": false, "valueType": "number", "description": "屏上弥散圆半径；u=f 时折射光平行，仍按有限孔径和屏距计算，不是无穷大。"},
     "sharp": {"unit": "boolean", "nullable": false, "valueType": "integer"},
     "outOfRail": {"unit": "boolean", "nullable": false, "valueType": "integer"},
     "offScreen": {"unit": "boolean", "nullable": false, "valueType": "integer"},

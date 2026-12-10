@@ -1977,8 +1977,16 @@ window.__vepMirror = {
   snap_b() { userTouch(); snapB(); vepSyncMirror(); return vepMirrorState(); },
   mark() { userTouch(); addRecord(); vepSyncMirror(); return vepMirrorState(); },
   link_records() { userTouch(); linkRecords(); return vepMirrorState(); },
-  measure_records() { userTouch(); measureRecord(); return vepMirrorState(); },
-  measure_angles() { userTouch(); angleRecord(); return vepMirrorState(); },
+  async measure_records() {
+    userTouch(); measureRecord();
+    await new Promise((resolve) => setTimeout(resolve, 2400));
+    return vepMirrorState();
+  },
+  async measure_angles() {
+    userTouch(); angleRecord();
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    return vepMirrorState();
+  },
   toggle_screen() { userTouch(); toggleScreen(); return vepMirrorState(); },
   clear_records() { userTouch(); state.records = []; drawMarks(); tableDirty = true; return vepMirrorState(); },
 };

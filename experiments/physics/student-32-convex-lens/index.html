@@ -1469,8 +1469,6 @@ function vepLensReadback() {
 }
 function vepSetLensGeometry(p) {
   // 保持当前物侧；在任何写入前严格检查 3 cm 最小间距和 0~1 m 光具座，不做隐式截断。
-  if (p.mode !== sim.mode) { sim.mode = p.mode; sim.station = null; }
-  sim.playing = false;
   const side = sim.xc <= sim.xl ? -1 : 1;
   const xc = p.lensPosition + side * p.objectDistance;
   const xs = p.lensPosition - side * p.screenDistance;
@@ -1481,7 +1479,9 @@ function vepSetLensGeometry(p) {
     e.details = { lensPosition: p.lensPosition, objectPosition: xc, screenPosition: xs, requestedU: p.objectDistance, requestedD: p.screenDistance };
     throw e;
   }
+  sim.mode = p.mode;
   sim.station = p.mode === 'station' && p.station > 0 ? p.station : null;
+  sim.playing = false;
   sim.f = p.focalLength; sim.xl = p.lensPosition; sim.hc = p.candleHeight;
   sim.burn = (HC0 - sim.hc) / (HC0 - HC1);
   sim.xc = xc; sim.xs = xs;
