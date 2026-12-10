@@ -17,6 +17,7 @@
     tab: "chat",
     historyId: null,
     requestSequence: 0,
+    actions: new Map(),
   };
 
   root.innerHTML = `
@@ -102,14 +103,28 @@
     return { id, variant: variantId, title };
   }
 
-  function labActionHTML(action) {
+  function labActionHTML(action, summary = "") {
     if (!action?.id) return "";
-    const params = action.params || {};
-    const summary = Object.entries(params).filter(([, value]) => value != null)
-      .map(([key, value]) => `${key}=${typeof value === "object" ? JSON.stringify(value) : value}`)
-      .join(" · ");
+    state.actions.set(action.id, action);
     const label = action.semantic_action ? "待确认实验动作" : "待确认实验方案";
-    return `<div class="agent-lab-action" data-agent-action-id="${escapeHTML(action.id)}"><p><b>${label}</b><small>${escapeHTML(summary || "使用当前实验参数")}</small></p><button type="button" class="agent-primary" data-open-agent-action="${escapeHTML(action.id)}">核对并${action.semantic_action ? "确认执行" : "应用运行"}</button></div>`;
+    const detail = summary || (action.semantic_action ? "点击查看并填写动作参数" : "点击核对实验参数");
+    return `<div class="agent-lab-action" data-agent-action-id="${escapeHTML(action.id)}"><p><b>${label}</b><small class="agent-action-summary">${escapeHTML(detail)}</small><details class="agent-action-raw"><summary>查看完整参数</summary><pre>${escapeHTML(JSON.stringify(action.args || action.params || {}, null, 2))}</pre></details><button type="button" class="agent-primary" data-open-agent-action="${escapeHTML(action.id)}">核对并${action.semantic_action ? "确认执行" : "应用运行"}</button></div>`;
+  }
+
+  async function hydrateActionSummaries(rootElement = body) {
+    const cards = [...rootElement.querySelectorAll("[data-agent-action-id]")];
+    if (!cards.length) return;
+    try {
+      const { formatLabParams, actionCapability } = await import("./lab-bridge/format.js?v=20261210a");
+      for (const card of cards) {
+        const action = state.actions.get(card.dataset.agentActionId);
+        if (!action) continue;
+        const params = action.semantic_action ? action.args : action.params;
+        const summary = formatLabParams(params, actionCapability(action));
+        const target = card.querySelector(".agent-action-summary");
+        if (target) target.textContent = summary;
+      }
+    } catch {}
   }
 
   function renderContext() {
@@ -153,6 +168,7 @@
       ${message.sources?.length ? `<details class="agent-sources"><summary>资料来源 · ${message.sources.length}</summary>${message.sources.map((s, i) => `<p><b>S${i + 1}</b> ${escapeHTML(s.title || s.id)}<small>${escapeHTML(s.source || "")}</small></p>`).join("")}</details>` : ""}
     </article>`).join("");
     body.scrollTop = body.scrollHeight;
+    hydrateActionSummaries();
   }
 
   function renderGate(feature) {

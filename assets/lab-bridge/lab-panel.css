@@ -15,7 +15,9 @@
 .vep-lab-card input:focus, .vep-lab-card select:focus, .vep-lab-card textarea:focus { border-color: #a99978; }
 .vep-lab-card form .vep-lab-checkbox { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
 .vep-lab-card .vep-lab-checkbox input { width: 18px; height: 18px; accent-color: #a99978; }
-.vep-lab-proposal { grid-column: 1 / -1; margin: 10px 0 0; padding: 9px; border-radius: 8px; background: rgba(169,153,120,.12); color: #d8c9aa; font-size: 10px; line-height: 1.7; }
+.vep-lab-proposal { grid-column: 1 / -1; margin: 10px 0 0; padding: 9px; border-radius: 8px; background: rgba(169,153,120,.12); color: #d8c9aa; font-size: 10px; line-height: 1.7; overflow-wrap: anywhere; }
+.vep-lab-proposal details { margin-top: 7px; }
+.vep-lab-proposal pre { max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 9px; }
 .vep-lab-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 12px; }
 .vep-lab-action-item { display: flex; flex-direction: column; gap: 7px; }
 .vep-lab-action-args { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; padding: 8px; border: 1px solid rgba(255,255,255,.08); border-radius: 9px; background: rgba(255,255,255,.025); }

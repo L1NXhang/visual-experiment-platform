@@ -467,6 +467,12 @@
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
     });
+    for (const message of messages) {
+      if (!message.lab_action?.id) continue;
+      const card = root.querySelector(`[data-lab-action-id="${CSS.escape(message.lab_action.id)}"]`);
+      if (card) card._labAction = message.lab_action;
+    }
+    hydrateChatActionSummaries();
     document.getElementById("chat-rename").onclick = async () => {
       const title = window.prompt("新的对话名称", conversation.title || "");
       if (!title || !title.trim()) return;
@@ -481,10 +487,28 @@
 
   function labActionHTML(action) {
     if (!action?.id) return "";
-    const params = action.params || {};
-    const summary = Object.entries(params).filter(([, value]) => value != null)
-      .map(([key, value]) => `${key}=${value}`).join(" · ");
-    return `<div class="chat-lab-action" data-lab-action-id="${esc(action.id)}"><p><b>待确认实验方案</b><small>${esc(summary)}</small></p><button class="button button-primary" type="button" data-open-lab-action="${esc(action.id)}">核对并应用运行</button></div>`;
+    const label = action.semantic_action ? "待确认实验动作" : "待确认实验方案";
+    const summary = action.semantic_action ? "点击查看并填写动作参数" : "点击核对实验参数";
+    return `<div class="chat-lab-action" data-lab-action-id="${esc(action.id)}"><p><b>${label}</b><small class="chat-action-summary">${esc(summary)}</small><details class="chat-action-raw"><summary>查看完整参数</summary><pre>${esc(JSON.stringify(action.args || action.params || {}, null, 2))}</pre></details><button class="button button-primary" type="button" data-open-lab-action="${esc(action.id)}">核对并${action.semantic_action ? "确认执行" : "应用运行"}</button></div>`;
+  }
+
+  async function hydrateChatActionSummaries() {
+    const cards = [...document.querySelectorAll("#chat-root [data-lab-action-id]")];
+    if (!cards.length) return;
+    try {
+      const { formatLabParams, actionCapability } = await import("./lab-bridge/format.js?v=20261210a");
+      for (const card of cards) {
+        const action = card._labAction;
+        if (!action) continue;
+        const target = card.querySelector(".chat-action-summary");
+        if (target) {
+          target.textContent = formatLabParams(
+            action.semantic_action ? action.args : action.params,
+            actionCapability(action),
+          );
+        }
+      }
+    } catch {}
   }
 
   function messageHTML(message) {
