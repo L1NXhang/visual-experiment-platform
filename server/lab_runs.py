@@ -200,9 +200,12 @@ def capabilities(project_root: Path) -> dict[str, dict[str, Any]]:
             if not isinstance(references, list):
                 continue
             for reference in references:
-                if not isinstance(reference, str) or "/" in reference or ".." in reference:
+                if not isinstance(reference, str) or not reference or "\\" in reference:
                     continue
-                capability_path = path.parent / reference
+                relative = Path(reference)
+                if relative.is_absolute() or any(part == ".." for part in relative.parts):
+                    continue
+                capability_path = path.parent / relative
                 capability = json.loads(capability_path.read_text(encoding="utf-8"))
                 experiment_id = capability["experimentId"]
                 variant_id = capability.get("variantId", "")

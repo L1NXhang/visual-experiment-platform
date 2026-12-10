@@ -16,6 +16,7 @@
     paper: null,
     tab: "chat",
     historyId: null,
+    requestSequence: 0,
   };
 
   root.innerHTML = `
@@ -88,8 +89,27 @@
     const match = hash.match(/^#\/experiment\/([^?]+)/);
     if (!match) return null;
     const id = decodeURIComponent(match[1]);
-    const title = document.querySelector(".drawer-lab-title")?.textContent || id;
-    return { id, title };
+    const variant = new URLSearchParams(hash.split("?")[1] || "").get("exp") || "";
+    const item = (window.__EXPERIMENTS__ || []).find((entry) => entry.id === id);
+    let variantId = variant;
+    if (!variantId && item?.variants?.length) variantId = item.variants[0];
+    const capability = item?.capabilities?.length
+      ? item.capabilities.find((entry) => (entry.variantId || "") === variantId)
+      : item?.capability || null;
+    const title = capability?.title
+      || document.querySelector(".drawer-lab-title")?.textContent
+      || item?.title || id;
+    return { id, variant: variantId, title };
+  }
+
+  function labActionHTML(action) {
+    if (!action?.id) return "";
+    const params = action.params || {};
+    const summary = Object.entries(params).filter(([, value]) => value != null)
+      .map(([key, value]) => `${key}=${typeof value === "object" ? JSON.stringify(value) : value}`)
+      .join(" · ");
+    const label = action.semantic_action ? "待确认实验动作" : "待确认实验方案";
+    return `<div class="agent-lab-action" data-agent-action-id="${escapeHTML(action.id)}"><p><b>${label}</b><small>${escapeHTML(summary || "使用当前实验参数")}</small></p><button type="button" class="agent-primary" data-open-agent-action="${escapeHTML(action.id)}">核对并${action.semantic_action ? "确认执行" : "应用运行"}</button></div>`;
   }
 
   function renderContext() {
@@ -129,6 +149,7 @@
     body.innerHTML = state.messages.map((message) => `<article class="agent-msg ${message.role}">
       <span class="agent-msg-role">${message.role === "user" ? "我" : "AI"}</span>
       <div class="agent-msg-content">${escapeHTML(message.content).replace(/\n/g, "<br>")}</div>
+      ${message.lab_action || message.action ? labActionHTML(message.lab_action || message.action) : ""}
       ${message.sources?.length ? `<details class="agent-sources"><summary>资料来源 · ${message.sources.length}</summary>${message.sources.map((s, i) => `<p><b>S${i + 1}</b> ${escapeHTML(s.title || s.id)}<small>${escapeHTML(s.source || "")}</small></p>`).join("")}</details>` : ""}
     </article>`).join("");
     body.scrollTop = body.scrollHeight;
@@ -237,23 +258,36 @@
     }
     state.messages.push({ role: "user", content: text });
     const expectedUserId = state.user.id;
+    const requestSequence = ++state.requestSequence;
     input.value = "";
     renderMessages();
     setBusy(true);
     try {
       const exp = currentExperiment();
       const history = state.messages.slice(0, -1).slice(-12).map((m) => ({ role: m.role, content: m.content }));
-      const data = await api("/agent/chat", { method: "POST", body: JSON.stringify({ message: text, experiment_id: exp?.id || "", history }) });
-      if (state.user?.id !== expectedUserId) return;
-      state.messages.push({ role: "assistant", content: data.answer, sources: data.sources || [] });
+      const panel = window.__vepLabPanel;
+      const revision = panel?.experimentId === exp?.id && (panel?.variantId || "") === (exp?.variant || "")
+        ? panel.host?.revision : undefined;
+      const data = await api("/agent/chat", { method: "POST", body: JSON.stringify({
+        message: text, experiment_id: exp?.id || "", variant_id: exp?.variant || "",
+        expected_revision: Number.isInteger(revision) ? revision : undefined,
+        client_request_id: shared?.requestId("agent-chat"), history,
+      }) });
+      if (state.user?.id !== expectedUserId || requestSequence !== state.requestSequence) return;
+      state.messages.push({
+        role: "assistant", content: data.answer, sources: data.sources || [],
+        lab_action: data.lab_action || data.action || null,
+      });
       state.sources = data.sources || [];
       renderMessages();
       saveConversation();
     } catch (error) {
-      if (state.user?.id !== expectedUserId) return;
+      if (state.user?.id !== expectedUserId || requestSequence !== state.requestSequence) return;
       state.messages.push({ role: "assistant", content: `暂时无法回答：${error.message}${error.code === "AGENT_NOT_CONFIGURED" ? "。请在服务器配置 DeepSeek API Key。" : ""}` });
       renderMessages();
-    } finally { setBusy(false); }
+    } finally {
+      if (requestSequence === state.requestSequence) setBusy(false);
+    }
   }
 
   let saveTimer = 0;
@@ -302,7 +336,13 @@
 
   $("#agent-fab").addEventListener("click", openPanel);
   $("#agent-close").addEventListener("click", closePanel);
-  $("#agent-new").addEventListener("click", () => { state.messages = []; state.paper = null; state.historyId = null; switchTab("chat"); });
+  $("#agent-new").addEventListener("click", () => {
+    state.requestSequence += 1;
+    clearTimeout(saveTimer);
+    state.messages = []; state.paper = null; state.historyId = null;
+    setBusy(false);
+    switchTab("chat");
+  });
   root.querySelectorAll("[data-agent-tab]").forEach((button) => button.addEventListener("click", () => switchTab(button.dataset.agentTab)));
   composer.addEventListener("submit", (event) => { event.preventDefault(); sendMessage(); });
   input.addEventListener("keydown", (event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); sendMessage(); } });
@@ -310,6 +350,30 @@
   root.addEventListener("click", async (event) => {
     const prompt = event.target.closest("[data-agent-prompt]");
     if (prompt) { sendMessage(prompt.dataset.agentPrompt); return; }
+    const openAction = event.target.closest("[data-open-agent-action]");
+    if (openAction) {
+      const card = openAction.closest("[data-agent-action-id]");
+      const actionId = card?.dataset.agentActionId;
+      if (!actionId) return;
+      openAction.disabled = true;
+      try {
+        const result = await api(`/lab/actions/${encodeURIComponent(actionId)}`);
+        const action = result.action || result;
+        closePanel();
+        if (action.experiment_id === currentExperiment()?.id
+            && (action.variant_id || "") === (currentExperiment()?.variant || "")) {
+          sessionStorage.removeItem("vep.pendingLabAction");
+          window.VEPLabBridge?.propose(action);
+        } else {
+          sessionStorage.setItem("vep.pendingLabAction", JSON.stringify(action));
+          location.hash = `#/experiment/${encodeURIComponent(action.experiment_id)}${action.variant_id ? `?exp=${encodeURIComponent(action.variant_id)}` : ""}`;
+        }
+      } catch (error) {
+        openAction.disabled = false;
+        body.insertAdjacentHTML("beforeend", `<p class="agent-error">${escapeHTML(error.message)}</p>`);
+      }
+      return;
+    }
     if (event.target.closest("[data-go-account]")) { switchTab("account"); return; }
     if (event.target.closest("#agent-generate")) { generatePaper(); return; }
     if (event.target.closest("#paper-new")) { state.paper = null; renderPaper(); return; }

@@ -120,7 +120,18 @@ class LabPanelController {
   client() { return window.VEPAgentClient; }
 
   attach({ frame, experimentId, variantId }) {
-    const capability = capabilityFor(experimentId, variantId);
+    let capability = capabilityFor(experimentId, variantId);
+    // Parent routes for solar/holo open their first child by default even
+    // though the hash may omit ?exp=.  Use the manifest's declared default so
+    // Agent context and capability lookup refer to the same active station.
+    if (!capability && !variantId) {
+      const item = registry().find((entry) => entry.id === experimentId);
+      const variants = item?.variants || [];
+      if (variants.length) {
+        variantId = variants[0];
+        capability = capabilityFor(experimentId, variantId);
+      }
+    }
     this.detach();
     this.experimentId = experimentId;
     this.variantId = variantId || '';

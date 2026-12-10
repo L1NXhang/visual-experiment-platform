@@ -1086,11 +1086,50 @@ class APIHandler(BaseHTTPRequestHandler):
         else:
             user = self._current_user()
         self._rate("/api/agent/chat", 12)
-        if not agent.configured():
-            raise agent.AgentError(503, "AGENT_NOT_CONFIGURED", "通用 AI 问答尚未启用，可继续使用实验库和受控实验")
         message = agent.validate_message(data.get("message"))
         history = agent.validate_history(data.get("history"))
         experiment_id = agent.validate_experiment_id(data.get("experiment_id"))
+        variant_id = turns.clean_id(data.get("variant_id"), "variant_id", 80)
+        controlled_experiment = False
+        if experiment_id:
+            try:
+                lab_runs.get_capability(PROJECT_ROOT, experiment_id, variant_id)
+                controlled_experiment = True
+            except lab_runs.LabError:
+                controlled_experiment = False
+        if controlled_experiment or experiment_id in {lab_agent.CART, lab_agent.BINARY} or any(
+            word in message for word in ("小车", "双星", "槽码", "纸带")
+        ):
+            if user is None:
+                self._require_user()
+            try:
+                expected_revision = int(data.get("expected_revision")) if data.get("expected_revision") is not None else None
+            except (TypeError, ValueError):
+                raise APIError(400, "INVALID_REVISION", "expected_revision 必须是非负整数") from None
+            if expected_revision is not None and (
+                isinstance(data.get("expected_revision"), bool) or expected_revision < 0
+            ):
+                raise APIError(400, "INVALID_REVISION", "expected_revision 必须是非负整数")
+            plan = lab_agent.plan(
+                self.server.database, user["id"],
+                {
+                    "message": message, "experiment_id": experiment_id,
+                    "variant_id": variant_id, "expected_revision": expected_revision,
+                    "client_request_id": data.get("client_request_id"),
+                },
+                PROJECT_ROOT,
+            )
+            if plan.get("kind") == "action_proposal":
+                self._send_json(200, {
+                    "answer": plan["message"], "sources": [], "action": plan["action"],
+                    "lab_action": plan["action"],
+                })
+                return
+            if plan.get("kind") == "clarification":
+                self._send_json(200, {"answer": plan["message"], "sources": []})
+                return
+        if not agent.configured():
+            raise agent.AgentError(503, "AGENT_NOT_CONFIGURED", "通用 AI 问答尚未启用，可继续使用实验库和受控实验")
         sources = agent.retrieve_sources(
             self.server.knowledge, message, experiment_id=experiment_id, limit=6
         )

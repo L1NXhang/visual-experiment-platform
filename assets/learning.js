@@ -6,7 +6,7 @@
   const app = document.getElementById("app");
   const esc = (v) => String(v ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
-  const state = { route: null, token: 0, conversations: [], nextCursor: "", query: "", papers: [], progress: [], pollTimer: 0, pollAttempts: 0, sending: new Set() };
+  const state = { route: null, token: 0, conversations: [], nextCursor: "", query: "", papers: [], progress: [], pollTimer: 0, pollAttempts: 0, sending: new Set(), chatContexts: {} };
   const statusLabel = {
     visited: "已浏览", run_succeeded: "已运行", completed: "已完成",
     completion_reset: "继续探索", failed: "回答失败", pending: "等待回答", running: "正在回答",
@@ -42,9 +42,40 @@
     document.getElementById("draft-send")?.addEventListener("click", () => startQuestion(input.value));
   }
 
+  function currentExperimentContext() {
+    const match = location.hash.match(/^#\/experiment\/([^?]+)/);
+    if (!match) return { experiment_id: "", variant_id: "" };
+    const experimentId = decodeURIComponent(match[1]);
+    const variant = new URLSearchParams(location.hash.split("?")[1] || "").get("exp") || "";
+    const item = (window.__EXPERIMENTS__ || []).find((entry) => entry.id === experimentId);
+    let variantId = variant;
+    if (!variantId && item?.variants?.length) variantId = item.variants[0];
+    return { experiment_id: experimentId, variant_id: variantId };
+  }
+
+  function rememberChatContext(conversationId, context) {
+    if (!conversationId || !context?.experiment_id) return;
+    state.chatContexts[conversationId] = {
+      experiment_id: context.experiment_id,
+      variant_id: context.variant_id || "",
+    };
+  }
+
+  function chatContext(conversation, turns) {
+    const cached = state.chatContexts[conversation?.id];
+    if (cached) return cached;
+    const submitted = [...(turns || [])].reverse().find((turn) => turn.experiment_id)
+      || [...((conversation?.messages || []))].reverse().find((message) => message.experiment_id);
+    return {
+      experiment_id: submitted?.experiment_id || "",
+      variant_id: submitted?.variant_id || "",
+    };
+  }
+
   async function startQuestion(text) {
     const question = String(text || "").trim();
     if (!question || state.creatingConversation) return;
+    const context = currentExperimentContext();
     if (client.isPages) {
       location.hash = `#/search?q=${encodeURIComponent(question)}`;
       return;
@@ -61,6 +92,7 @@
       });
       const id = data.conversation?.id || data.id;
       client.state.pendingQuestion = question;
+      rememberChatContext(id, context);
       client.state.draft = "";
       location.hash = `#/chat/${id}`;
     } catch (error) {
@@ -407,12 +439,14 @@
       if (token !== state.token) return;
       const conversation = data.conversation || data;
       const turns = data.turns || [];
+      const context = chatContext(conversation, turns);
+      rememberChatContext(conversation.id, context);
       drawChat(conversation, []);
       renderTurnStatus(turns, conversation.id);
       if (client.state.pendingQuestion && !(conversation.messages || []).length) {
         const question = client.state.pendingQuestion;
         client.state.pendingQuestion = "";
-        await sendTurn(conversation.id, question);
+        await sendTurn(conversation.id, question, context);
       }
     } catch (error) {
       document.getElementById("chat-root").innerHTML = empty("无法打开对话", error.message, '<a class="button" href="#/learn/conversations">返回对话列表</a>');
@@ -428,7 +462,8 @@
       <form class="chat-composer" id="chat-composer"><textarea id="chat-input" rows="2" maxlength="4000" placeholder="继续追问…（Enter 发送，Shift+Enter 换行）"></textarea><button class="button button-primary" type="submit">发送 ↗</button></form>`;
     const form = document.getElementById("chat-composer");
     const input = document.getElementById("chat-input");
-    form.addEventListener("submit", (e) => { e.preventDefault(); sendTurn(conversation.id, input.value); });
+    const context = chatContext(conversation, []);
+    form.addEventListener("submit", (e) => { e.preventDefault(); sendTurn(conversation.id, input.value, context); });
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
     });
@@ -469,7 +504,7 @@
 
   function scrollChat() { const box = document.getElementById("chat-messages"); if (box) box.scrollTop = box.scrollHeight; }
 
-  async function sendTurn(conversationId, text) {
+  async function sendTurn(conversationId, text, context = null) {
     const question = String(text || "").trim();
     if (!question || state.sending.has(conversationId)) return;
     state.sending.add(conversationId);
@@ -484,11 +519,21 @@
       box.insertAdjacentHTML("beforeend", messageHTML({ role: "user", content: question }) + '<div class="chat-message assistant chat-pending-row"><span>AI</span><div><p class="chat-pending">正在结合实验资料思考…</p></div></div>');
       scrollChat();
     }
-    const expMatch = location.hash.match(/experiment_id=([^&]+)/);
+    const submitContext = context || chatContext({ id: conversationId }, []);
+    rememberChatContext(conversationId, submitContext);
+    const panel = window.__vepLabPanel;
+    const revision = panel?.experimentId === submitContext.experiment_id
+      && (panel?.variantId || "") === (submitContext.variant_id || "")
+      && Number.isInteger(panel.host?.revision) ? panel.host.revision : undefined;
     try {
       const data = await client.api(`/conversations/${conversationId}/turns`, {
         method: "POST",
-        body: JSON.stringify({ message: question, client_request_id: client.requestId("turn") }),
+        body: JSON.stringify({
+          message: question, client_request_id: client.requestId("turn"),
+          experiment_id: submitContext.experiment_id || "",
+          variant_id: submitContext.variant_id || "",
+          expected_revision: revision,
+        }),
       });
       const turn = data.turn || data;
       const fresh = await client.api(`/conversations/${conversationId}`);
