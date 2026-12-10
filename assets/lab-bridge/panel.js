@@ -222,7 +222,10 @@ class LabPanelController {
     // The server stores the complete normalized object, including advanced
     // and hidden defaults.  Start from those same defaults so an Agent
     // proposal can be replayed without dropping seed/n/readMode fields.
-    const params = this.defaultParams();
+    // A proposal may carry advanced/hidden fields that have non-default
+    // values.  They must survive even when no input is rendered for them;
+    // otherwise confirmation and execution would silently differ.
+    const params = { ...this.defaultParams(), ...(this.lastParams || {}) };
     for (const input of this.root.querySelectorAll('[data-lab-param]')) {
       const name = input.dataset.labParam;
       params[name] = parseField(input, this.capability.parameters[name]);

@@ -125,6 +125,29 @@ class LabRunsTest(unittest.TestCase):
             self.confirm(proposed)
         self.assertEqual(ctx.exception.code, "ACTION_ALREADY_USED")
 
+    def test_duplicate_legacy_run_action_bindings_are_detached_without_deleting_runs(self):
+        with self.db.connect() as connection:
+            connection.executescript("""
+                DROP INDEX IF EXISTS idx_runs_action_once;
+                INSERT INTO experiment_runs(id,user_id,experiment_id,variant_id,contract_version,
+                    params_json,result_json,provenance,status,created_at,action_id,revision)
+                VALUES('legacy-run-old',1,'physics.circuit-lab','',1,'{}','{}','client_simulation',
+                       'succeeded','2026-12-09T00:00:00+00:00','shared-action',0),
+                      ('legacy-run-new',1,'physics.circuit-lab','',1,'{}','{}','client_simulation',
+                       'succeeded','2026-12-10T00:00:00+00:00','shared-action',1);
+            """)
+        with self.db.connect() as connection:
+            lab_runs.ensure_schema(connection)
+        with self.db.connect() as connection:
+            self.assertEqual(connection.execute(
+                "SELECT COUNT(*) FROM experiment_runs WHERE id IN ('legacy-run-old','legacy-run-new')"
+            ).fetchone()[0], 2)
+            bindings = dict(connection.execute(
+                "SELECT id,action_id FROM experiment_runs WHERE id IN ('legacy-run-old','legacy-run-new')"
+            ).fetchall())
+            self.assertIsNone(bindings["legacy-run-old"])
+            self.assertEqual(bindings["legacy-run-new"], "shared-action")
+
     def test_cart_units_ranges_stage_and_study_variable_are_enforced(self):
         with self.assertRaises(lab_runs.LabError) as ctx:
             self.propose(params={**self.cart_params, "cartMass": 0.8},
