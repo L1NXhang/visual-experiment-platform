@@ -75,6 +75,29 @@ export function installCartLabAdapter() {
     getMeasurements(run) {
       return run.measurements || measurements(run.result || {});
     },
+    actions: {
+      reset() {
+        lab.resetSim();
+        lab.tape.sel = 0;
+        return { phase: lab.sim.phase, t: lab.sim.t, playing: lab.sim.playing };
+      },
+      pause() {
+        if (lab.sim.playing) lab.togglePlay();
+        return { phase: lab.sim.phase, t: lab.sim.t, playing: lab.sim.playing };
+      },
+      resume() {
+        if (!lab.sim.playing) lab.togglePlay();
+        return { phase: lab.sim.phase, t: lab.sim.t, playing: lab.sim.playing };
+      },
+      step() {
+        lab.stepOnce();
+        return { phase: lab.sim.phase, t: lab.sim.t, playing: lab.sim.playing };
+      },
+      measure_next() {
+        lab.stepMeasure();
+        return { selectedSegment: lab.tape.sel };
+      },
+    },
   });
   runtime.attach();
   window.__vepCartRuntime = runtime;

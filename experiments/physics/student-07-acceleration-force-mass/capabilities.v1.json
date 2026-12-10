@@ -2,11 +2,22 @@
   "experimentId": "physics.student-07-acceleration-force-mass",
   "contractVersion": 1,
   "protocolVersion": 1,
+  "title": "小车加速度与力、质量",
+  "basicParameterFields": ["stage", "cartMass", "hangerMass", "rampAngle", "n", "readMode", "measurementMode"],
+  "preferredMeasurements": ["accelerationModel", "accelerationByDifference", "accelerationByFit", "countingPoints", "timeStepSeconds"],
   "actions": [
     "configure",
     "run",
     "getMeasurements"
   ],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "重置", "argsSchema": {}},
+    "pause": {"actionType": "pause", "label": "暂停", "argsSchema": {}},
+    "resume": {"actionType": "resume", "label": "接通电源并继续", "argsSchema": {}},
+    "step": {"actionType": "step", "label": "单步", "argsSchema": {}},
+    "measure_next": {"actionType": "experiment_action", "label": "测量下一计数点", "argsSchema": {}}
+  },
   "parameters": {
     "stage": {
       "type": "string",
