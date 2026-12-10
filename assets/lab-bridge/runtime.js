@@ -66,6 +66,8 @@ export class LabRuntime {
    * @param {(context: object) => object|Promise<object>} [options.getMeasurements]
    *        Receives the completed frozen run record and revision. Default returns record.measurements.
    * @param {(context: object) => void} [options.onCancel]
+   * @param {Object<string,(args:object,context:object)=>object|Promise<object>>} [options.actions]
+   *        Explicit semantic action handlers. Names must be allowlisted by the adapter.
    * @param {() => AbortSignal} [options.createAbortController] Test/DI hook.
    * @param {object} [options.timers]
    * @param {(event: object) => void} [options.onEvent]
@@ -114,6 +116,8 @@ export class LabRuntime {
     this.runHandler = options.run;
     this.measurementsHandler = options.getMeasurements;
     this.cancelHandler = options.onCancel;
+    this.actionHandlers = options.actions && typeof options.actions === 'object'
+      ? Object.freeze({ ...options.actions }) : Object.freeze({});
     this.timers = options.timers ?? globalThis;
     this.onEvent = options.onEvent;
     this.onReject = options.onReject ?? options.onSecurityEvent;
@@ -356,6 +360,45 @@ export class LabRuntime {
       record.error = safeErrorPayload(error);
     } finally {
       this._configureInFlight = false;
+    }
+  }
+
+  async _handleAction(message) {
+    const { requestId, payload } = message;
+    const fingerprint = stableStringify(payload);
+    const duplicate = this._replayRequest(message, fingerprint);
+    if (duplicate) return;
+    const record = this._rememberRequest(message, fingerprint, 'action');
+    try {
+      if (payload.revision !== undefined && payload.revision !== this._revision) {
+        throw new ProtocolError(ERROR_CODES.STALE_STATE, '实验状态已变化，请刷新方案', {
+          details: { expected: payload.revision, current: this._revision },
+        });
+      }
+      const name = payload.name;
+      const handler = this.actionHandlers[name];
+      if (typeof handler !== 'function') {
+        throw new ProtocolError(ERROR_CODES.ACTION_NOT_ALLOWED, `实验不支持动作：${name}`);
+      }
+      if (this._activeRun) {
+        throw new ProtocolError(ERROR_CODES.RUN_ACTIVE, '实验运行中不能执行该动作');
+      }
+      const args = payload.args && typeof payload.args === 'object' && !Array.isArray(payload.args)
+        ? payload.args : {};
+      const value = await handler(cloneJson(args), Object.freeze({
+        experimentId: this.experimentId, variantId: this.variantId,
+        revision: this._revision, requestId,
+      }));
+      if (!this._isCurrentMessage(message)) throw new ProtocolError(ERROR_CODES.SESSION_MISMATCH, '会话已切换');
+      const result = value && typeof value === 'object' ? value : {};
+      assertJsonValue(result, 'action result');
+      const responsePayload = { name, revision: this._revision, state: result };
+      this._send(T.ACTION_RESULT, requestId, responsePayload);
+      record.response = { type: T.ACTION_RESULT, payload: responsePayload };
+    } catch (error) {
+      if (!this._isCurrentMessage(message)) return;
+      this._sendError(requestId, error, { revision: this._revision });
+      record.error = safeErrorPayload(error);
     }
   }
 
@@ -878,6 +921,12 @@ export class LabRuntime {
       this._stats.accepted += 1;
       this._emit(message);
       void this._handleConfigure(message);
+      return;
+    }
+    if (message.type === T.ACTION_REQUEST) {
+      this._stats.accepted += 1;
+      this._emit(message);
+      void this._handleAction(message);
       return;
     }
     if (message.type === T.RUN_REQUEST) {
