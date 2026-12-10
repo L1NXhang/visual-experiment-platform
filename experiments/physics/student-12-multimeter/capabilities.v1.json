@@ -1,0 +1,42 @@
+{
+  "experimentId": "physics.student-12-multimeter",
+  "title": "练习使用多用电表",
+  "basicParameterFields": ["mode", "range", "redProbe", "blackProbe", "ohmZero", "rheostat", "switchClosed", "jumperInstalled", "rxPosition"],
+  "preferredMeasurements": ["dcVoltage", "dcCurrent", "resistance", "dialDeflection", "resistanceSource"],
+  "contractVersion": 1, "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["full", "ohm"], "default": "full", "label": "实验模式", "description": "full=按步骤测量；ohm=单独探究欧姆档。随机读数训练和故障选择题不属于确定性 Agent 控制面。"},
+    "range": {"type": "string", "unit": "dimensionless", "enum": ["off", "dca0.5", "dca1", "dca10", "dca100", "dcv0.5", "dcv2.5", "dcv10", "dcv50", "dcv250", "dcv500", "acv2.5", "acv10", "acv50", "acv250", "acv500", "ohm1", "ohm10", "ohm100", "ohm1k"], "default": "off", "label": "选择开关档位"},
+    "redProbe": {"type": "string", "unit": "dimensionless", "enum": ["", "B+", "B-", "S1", "S2", "R1", "R2", "L1", "L2", "G1", "G2", "RA1", "RA2", "RB1", "RB2", "RC1", "RC2", "DA", "DK"], "default": "", "label": "红表笔接线柱"},
+    "blackProbe": {"type": "string", "unit": "dimensionless", "enum": ["", "B+", "B-", "S1", "S2", "R1", "R2", "L1", "L2", "G1", "G2", "RA1", "RA2", "RB1", "RB2", "RC1", "RC2", "DA", "DK"], "default": "", "label": "黑表笔接线柱"},
+    "ohmZero": {"type": "number", "unit": "dimensionless", "min": 0, "max": 1, "step": 0.01, "default": 0.15, "label": "欧姆调零旋钮位置"},
+    "rheostat": {"type": "number", "unit": "ohm", "min": 0, "max": 50, "step": 0.5, "default": 25, "label": "滑动变阻器接入阻值"},
+    "switchClosed": {"type": "boolean", "unit": "dimensionless", "default": true, "label": "电路板开关闭合"},
+    "jumperInstalled": {"type": "boolean", "unit": "dimensionless", "default": true, "label": "电流缺口短接片已安装"},
+    "rxPosition": {"type": "integer", "unit": "dial_step", "min": 0, "max": 100, "step": 1, "default": 40, "label": "欧姆探究 Rx 旋钮位置", "description": "实际 Rx=10^(rxPosition/20) Ω；不是线性欧姆值。"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "category": "observation", "label": "重置步骤、表笔、档位和记录", "argsSchema": {}},
+    "mechanical_zero": {"actionType": "experiment_action", "category": "measurement", "label": "完成机械调零并进入电压测量步骤", "argsSchema": {}},
+    "ohm_zero": {"actionType": "experiment_action", "category": "measurement", "label": "按当前欧姆倍率完成欧姆调零", "argsSchema": {}},
+    "connect_step_probes": {"actionType": "experiment_action", "category": "measurement", "label": "按当前引导步骤连接表笔和所需开关/短接片", "argsSchema": {}},
+    "close_switch": {"actionType": "experiment_action", "category": "observation", "label": "闭合电路板开关", "argsSchema": {}},
+    "open_switch": {"actionType": "experiment_action", "category": "observation", "label": "断开电路板开关", "argsSchema": {}},
+    "install_jumper": {"actionType": "experiment_action", "category": "observation", "label": "装上电流缺口短接片", "argsSchema": {}},
+    "remove_jumper": {"actionType": "experiment_action", "category": "observation", "label": "拆下电流缺口短接片", "argsSchema": {}},
+    "record_trial": {"actionType": "experiment_action", "category": "measurement", "label": "在完整实验步骤中记录当前合格读数", "argsSchema": {}}
+  },
+  "measurements": {
+    "dcVoltage": {"unit": "V", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_VALID_PROBE_RANGE_OR_CIRCUIT", "METER_OVER_RANGE"]},
+    "dcCurrent": {"unit": "mA", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_VALID_PROBE_RANGE_OR_CIRCUIT", "METER_OVER_RANGE"]},
+    "resistance": {"unit": "ohm", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_VALID_PROBE_RANGE_OR_CIRCUIT", "METER_OVER_RANGE", "OPEN_CIRCUIT_OR_INFINITE_RESISTANCE"]},
+    "dialDeflection": {"unit": "ratio", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_ACTIVE_MEASUREMENT"]},
+    "resistanceSource": {"unit": "ohm", "nullable": false, "valueType": "number"},
+    "recordedTrials": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "multimeter_probe_circuit_and_nonlinear_ohm_scale", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端电路、表笔与刻度模型", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {"summary": "电压、电流、电阻测量由同一对表笔的接线柱、档位、开关、短接片、调零和电路状态决定。", "assumptions": ["接线柱集合与电路板故障状态使用页面固定模型", "欧姆刻度非线性，Rx 旋钮按 10^(x/20) 变化", "记录完整实验数据前需满足当前步骤约束并等待指针稳定"], "notSupported": ["任意接线柱之外的测试点", "交流真实电源测量（本页被测电路为直流）", "随机读数训练和随机故障题答案控制", "带电测电阻或电流档并联测电压等违规操作的有效读数"]}
+}
