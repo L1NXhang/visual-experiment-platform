@@ -1,0 +1,69 @@
+{
+  "experimentId": "physics.student-02-ticker-timer",
+  "title": "打点计时器测速度",
+  "basicParameterFields": ["mode", "theta", "mu", "cartMass", "hangerMass", "v0", "fric", "n", "readMode", "ideal", "speed"],
+  "preferredMeasurements": ["accelerationModel", "accelerationByDifference", "accelerationByFit", "countingPoints", "segments", "timeStep"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "parameters": {
+    "mode": {
+      "type": "string", "unit": "dimensionless", "enum": ["incline", "hanging", "uniform"], "default": "incline",
+      "label": "实验模式",
+      "enumLabels": {"incline": "斜面释放", "hanging": "钩码牵引", "uniform": "水平匀速"},
+      "description": "不同模式的受力模型不同；非当前模式的斜面或钩码参数保留但不参与计算。"
+    },
+    "theta": {"type": "number", "unit": "degree", "min": 2, "max": 20, "step": 0.5, "default": 8, "label": "木板倾角"},
+    "mu": {"type": "number", "unit": "dimensionless", "min": 0, "max": 0.2, "step": 0.01, "default": 0.05, "label": "动摩擦因数"},
+    "cartMass": {
+      "type": "number", "unit": "kg", "min": 0.1, "max": 0.4, "step": 0.05, "default": 0.2,
+      "aliases": ["m"], "label": "小车质量", "description": "协议统一使用 kg；页面显示的 200 g 对应 0.2 kg。"
+    },
+    "hangerMass": {
+      "type": "number", "unit": "kg", "min": 0.02, "max": 0.12, "step": 0.005, "default": 0.05,
+      "aliases": ["M"], "label": "钩码质量", "description": "仅 hanging 模式参与受力；协议使用 kg，不接受隐式克换算。"
+    },
+    "v0": {"type": "number", "unit": "m/s", "min": 0, "max": 0.5, "step": 0.01, "default": 0, "label": "释放初速度"},
+    "fric": {"type": "number", "unit": "N", "min": 0, "max": 0.15, "step": 0.01, "default": 0.02, "label": "纸带阻力"},
+    "n": {
+      "type": "integer", "unit": "dots", "min": 2, "max": 10, "step": 1, "default": 5, "enum": [2, 4, 5, 10],
+      "label": "计数点间隔", "description": "每隔 n 个原始打点取一个计数点，T=n*0.02 s。"
+    },
+    "readMode": {
+      "type": "string", "unit": "dimensionless", "enum": ["seg", "cum"], "default": "seg", "aliases": ["read"],
+      "label": "长度测量方式", "enumLabels": {"seg": "逐段测量", "cum": "累积测量"}
+    },
+    "ideal": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "理想读数", "description": "关闭打点抖动、估读和对齐误差，便于核对模型。"},
+    "seed": {"type": "integer", "unit": "uint32", "min": 0, "max": 4294967295, "step": 1, "default": 20261204, "label": "随机种子", "description": "固定种子和测量方式可复现误差。"},
+    "speed": {
+      "type": "number", "unit": "x", "enum": [0.02, 0.1, 0.25, 0.5, 1], "min": 0.02, "max": 1, "step": 0.01, "default": 0.25,
+      "label": "动画速度", "description": "只控制演示时钟，不改变纸带物理时间。"
+    }
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "重置", "argsSchema": {}},
+    "pause": {"actionType": "pause", "label": "暂停", "argsSchema": {}},
+    "resume": {"actionType": "resume", "label": "接通电源并继续", "argsSchema": {}},
+    "step": {"actionType": "step", "label": "前进一个计数点时间", "argsSchema": {}},
+    "measure_next": {"actionType": "experiment_action", "label": "测量下一相邻计数点", "argsSchema": {}}
+  },
+  "measurements": {
+    "accelerationModel": {"unit": "m/s^2", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_MOTION"], "description": "由当前模式受力方程得到；阻力足以阻止启动时为空，不把静止伪造成匀加速。"},
+    "accelerationByDifference": {"unit": "m/s^2", "nullable": true, "valueType": "number", "nullReasonCodes": ["INSUFFICIENT_SEGMENTS"], "description": "由纸带相邻计数点位移逐差得到。"},
+    "accelerationByFit": {"unit": "m/s^2", "nullable": true, "valueType": "number", "nullReasonCodes": ["INSUFFICIENT_VELOCITY_SAMPLES"], "description": "由计数点瞬时速度 v-t 最小二乘拟合得到。"},
+    "countingPoints": {"unit": "count", "nullable": false, "valueType": "integer"},
+    "segments": {"unit": "count", "nullable": false, "valueType": "integer"},
+    "timeStep": {"unit": "s", "nullable": false, "valueType": "number"},
+    "currentTime": {"unit": "s", "nullable": false, "valueType": "number"},
+    "currentPosition": {"unit": "m", "nullable": false, "valueType": "number"},
+    "currentVelocity": {"unit": "m/s", "nullable": false, "valueType": "number"}
+  },
+  "run": {"kind": "deterministic_simulation", "model": "ticker_tape_dynamics", "immediate": true, "fixedDotPeriodSeconds": 0.02},
+  "provenance": {"kind": "client_simulation", "label": "客户端动力学与虚拟刻度尺", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {
+    "summary": "匀加速/匀速纸带模型：交流电源 50 Hz，先通电 0.30 s 再释放，最大位移 0.70 m；读数可包含可控随机误差。",
+    "assumptions": ["斜面模式将摩擦与纸带阻力按给定常量处理", "钩码模式把钩码与小车作为同一加速系统", "计数点最多 7 个，长度不足时如实减少"],
+    "notSupported": ["任意变化的拉力或非匀加速运动", "真实计时器、刻度尺和学生操作误差的完全复现", "水平匀速模式低于 0.25 m/s 的自动改参"]
+  }
+}

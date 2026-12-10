@@ -1,4 +1,4 @@
-/** Portal-host control card for the two reviewed lab pilots. */
+/** Portal-host schema-driven control card for controlled experiments. */
 import { LabHost } from './host.js';
 
 const CART = 'physics.student-07-acceleration-force-mass';
@@ -21,21 +21,57 @@ const STAGE_LABELS = { balance: '平衡摩擦力', force: '探究 a 与 F', mass
 
 function capabilityFor(experimentId, variantId) {
   const item = registry().find((entry) => entry.id === experimentId);
-  const capability = item?.capability;
-  if (!capability) return null;
-  if ((capability.variantId || '') !== (variantId || '')) return null;
-  return capability;
+  const capabilities = item?.capabilities?.length ? item.capabilities : [item?.capability].filter(Boolean);
+  return capabilities.find((capability) => (capability.variantId || '') === (variantId || '')) || null;
 }
 
 function fieldHTML(name, definition, value) {
   const id = `lab-param-${name}`;
   const common = `id="${id}" name="${name}" data-lab-param="${name}"`;
+  const label = esc(definition.label || name);
+  const unit = esc(definition.unit === 'dimensionless' ? '' : definition.unit || '');
+  if (definition.type === 'boolean') {
+    return `<label class="vep-lab-checkbox" for="${id}">${label}<input ${common} type="checkbox" ${value ? 'checked' : ''}></label>`;
+  }
   if (definition.enum) {
     const values = definition.enum;
     const labels = definition.enumLabels || {};
-    return `<label for="${id}">${esc(definition.label || name)}<select ${common}>${values.map((entry) => `<option value="${esc(entry)}" ${entry === value ? 'selected' : ''}>${esc(labels[entry] || entry)}</option>`).join('')}</select></label>`;
+    return `<label for="${id}">${label}<small>${unit}</small><select ${common}>${values.map((entry) => `<option value="${esc(entry)}" ${entry === value ? 'selected' : ''}>${esc(labels[entry] || entry)}</option>`).join('')}</select></label>`;
   }
-  return `<label for="${id}">${esc(definition.label || name)} <small>${esc(definition.unit || '')}</small><input ${common} type="number" value="${esc(value)}" min="${esc(definition.min)}" max="${esc(definition.max)}" step="${esc(definition.step || 'any')}"></label>`;
+  if (definition.type === 'object' || definition.type === 'array') {
+    return `<label for="${id}">${label}<small>结构化文档</small><textarea ${common} rows="6" spellcheck="false">${esc(JSON.stringify(value ?? (definition.type === 'object' ? {} : []), null, 2))}</textarea></label>`;
+  }
+  if (!['number', 'integer'].includes(definition.type)) {
+    return `<label for="${id}">${label}<small>${unit}</small><input ${common} type="text" value="${esc(value ?? '')}"></label>`;
+  }
+  return `<label for="${id}">${label}<small>${unit}</small><input ${common} type="number" value="${esc(value)}" min="${esc(definition.min)}" max="${esc(definition.max)}" step="${esc(definition.step || 'any')}"></label>`;
+}
+
+function parseField(input, definition) {
+  if (definition.type === 'boolean') return input.checked;
+  if (definition.type === 'object' || definition.type === 'array') return JSON.parse(input.value);
+  if (definition.type === 'number' || definition.type === 'integer') {
+    const value = Number(input.value);
+    if (!Number.isFinite(value)) throw new Error(`${definition.label || input.name} 不是有效数字`);
+    return value;
+  }
+  if (definition.enum && definition.enum.length && typeof definition.enum[0] === 'number') {
+    const value = Number(input.value);
+    if (!definition.enum.includes(value)) throw new Error(`${definition.label || input.name} 选项无效`);
+    return value;
+  }
+  return input.value;
+}
+
+function formatParams(params, capability) {
+  return Object.entries(params || {}).map(([name, value]) => {
+    const definition = capability.parameters[name] || {};
+    let display = value;
+    if (definition.enumLabels?.[value] !== undefined) display = definition.enumLabels[value];
+    else if (typeof value === 'object' && value !== null) display = `${Array.isArray(value) ? value.length : Object.keys(value).length} 项`;
+    else if (typeof value === 'boolean') display = value ? '开启' : '关闭';
+    return `${definition.label || name}=${display}${definition.unit && definition.unit !== 'dimensionless' ? ` ${definition.unit}` : ''}`;
+  }).join('；');
 }
 
 function canonicalParams(params) {
@@ -74,6 +110,8 @@ class LabPanelController {
     document.addEventListener('click', (event) => {
       if (event.target.closest('[data-lab-toggle]')) this.toggle();
       if (event.target.closest('[data-lab-run]')) this.applyAndRun();
+      const semantic = event.target.closest('[data-lab-action]');
+      if (semantic) this.runSemanticAction(semantic.dataset.labAction);
       if (event.target.closest('[data-lab-close]')) this.setOpen(false);
     });
   }
@@ -145,9 +183,7 @@ class LabPanelController {
     const params = this.defaultParams();
     for (const input of this.root.querySelectorAll('[data-lab-param]')) {
       const name = input.dataset.labParam;
-      const definition = this.capability.parameters[name];
-      if (definition.enum) params[name] = input.value;
-      else params[name] = Number(input.value);
+      params[name] = parseField(input, this.capability.parameters[name]);
     }
     return params;
   }
@@ -167,19 +203,27 @@ class LabPanelController {
   renderForm() {
     const definitions = Object.entries(this.capability.parameters)
       .filter(([, definition]) => !definition.fixedByDefault)
-      .filter(([name]) => !['seed', 'readMode', 'measurementMode', 'n'].includes(name));
+      .filter(([name]) => this.capability.basicParameterFields
+        ? this.capability.basicParameterFields.includes(name)
+        : !['seed', 'readMode', 'measurementMode', 'n'].includes(name));
     const defaults = this.lastParams || this.defaultParams();
     const model = this.capability.modelBoundary || {};
+    const title = this.capability.title || this.variantId
+      || (this.experimentId === CART ? '小车加速度' : this.experimentId.split('.').pop());
+    const actions = Object.entries(this.capability.semanticActions || {});
     this.root.innerHTML = `<button type="button" class="vep-lab-fab" data-lab-toggle aria-expanded="true">实验控制 <span>⌁</span></button>
-      <div class="vep-lab-card"><header><div><p>CONTROLLED LAB · v${esc(this.capability.contractVersion)}</p><strong>${esc(this.variantId || '小车加速度')}</strong></div><button type="button" data-lab-close aria-label="收起实验面板">×</button></header>
+      <div class="vep-lab-card"><header><div><p>CONTROLLED LAB · v${esc(this.capability.contractVersion)}</p><strong>${esc(title)}</strong></div><button type="button" data-lab-close aria-label="收起实验面板">×</button></header>
+      ${this.lastParams ? `<p class="vep-lab-proposal">待确认方案：${esc(formatParams(this.lastParams, this.capability))}</p>` : ''}
       <form id="vep-lab-form">${definitions.map(([name, definition]) => {
         const label = name === 'stage' && definition.enum
-          ? { ...definition, enumLabels: STAGE_LABELS } : definition;
+          ? { ...definition, enumLabels: { ...STAGE_LABELS, ...(definition.enumLabels || {}) } } : definition;
         return fieldHTML(name, label, defaults[name]);
       }).join('')}
         <p class="vep-lab-error" role="alert"></p>
         <button class="button button-primary" type="submit" data-lab-run>应用并运行</button>
-      </form><div class="vep-lab-readings" hidden></div>
+      </form>
+      ${actions.length ? `<div class="vep-lab-actions">${actions.map(([name, action]) => `<button type="button" data-lab-action="${esc(name)}">${esc(action.label || name)}</button>`).join('')}</div>` : ''}
+      <div class="vep-lab-readings" hidden></div>
       <p class="vep-lab-note">${esc(model.summary || '')}<br>结果来自客户端仿真，不是权威实测；需登录后保存运行记录。</p></div>`;
     this.root.querySelector('#vep-lab-form').addEventListener('submit', (event) => {
       event.preventDefault(); this.applyAndRun();
@@ -190,6 +234,48 @@ class LabPanelController {
   showError(message) {
     const box = this.root.querySelector('.vep-lab-error');
     if (box) box.textContent = message;
+  }
+
+  async runSemanticAction(name) {
+    if (this.busy || !this.host?.ready || !this.capability.semanticActions?.[name]) return;
+    const definition = this.capability.semanticActions[name];
+    this.busy = true;
+    this.showError('');
+    const token = this.token;
+    const expectedUserId = this.client()?.state.user?.id ?? null;
+    try {
+      const params = this.paramsFromForm();
+      const client = this.client();
+      if (client?.state.user) {
+        const proposal = await client.api('/lab/actions', {
+          method: 'POST', body: JSON.stringify({
+            experiment_id: this.experimentId, variant_id: this.variantId,
+            params, expected_revision: this.host.revision,
+            action_type: definition.actionType, semantic_action: name,
+            client_request_id: client.requestId(`lab-${name}`),
+          }),
+        });
+        const action = proposal.action || proposal;
+        await client.api(`/lab/actions/${action.id}/confirm`, {
+          method: 'POST', body: JSON.stringify({ confirmed: true, expected_revision: this.host.revision }),
+        });
+      }
+      if (token !== this.token || (client?.state.user?.id ?? null) !== expectedUserId) return;
+      const result = await this.host.action(name, {}, {
+        revision: this.host.revision, requestId: `ui-${name}-${Date.now()}`,
+      });
+      if (token !== this.token) return;
+      const box = this.root.querySelector('.vep-lab-readings');
+      if (box) {
+        box.hidden = false;
+        const state = result.state || {};
+        box.innerHTML = `<h3>${esc(definition.label || name)}已执行</h3><p class="vep-lab-action-state">${esc(Object.entries(state).filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value)).slice(0, 8).map(([key, value]) => `${key}=${value}`).join(' · '))}</p>`;
+      }
+    } catch (error) {
+      if (token === this.token) this.showError(error.message || '动作执行失败');
+    } finally {
+      this.busy = false;
+    }
   }
 
   async ensureAction(params) {
@@ -272,6 +358,15 @@ class LabPanelController {
 
   readingEntries() {
     if (!this.run) return [];
+    const definitions = this.capability?.measurements || {};
+    const preferred = this.capability?.preferredMeasurements;
+    if (preferred?.length) {
+      return preferred.filter((name) => definitions[name]).map((name) => [
+        definitions[name].label || name,
+        this.run.measurements[name],
+        definitions[name].displayUnit || definitions[name].unit || '',
+      ]);
+    }
     if (this.experimentId === CART) {
       return [
         ['模型 a', this.run.measurements.accelerationModel, 'm/s²'],
@@ -281,13 +376,18 @@ class LabPanelController {
         ['停止原因', STOP_REASONS[this.run.result?.stopReason] || this.run.result?.stopReason, ''],
       ];
     }
-    return [
-      ['r₁', this.run.measurements.radius1, 'au'],
-      ['r₂', this.run.measurements.radius2, 'au'],
-      ['周期', this.run.measurements.period, 's'],
-      ['角速度', this.run.measurements.angularVelocity, 'rad/s'],
-      ['半径比', this.run.measurements.radiusRatio, ''],
-    ];
+    if (this.experimentId === BINARY) {
+      return [
+        ['r₁', this.run.measurements.radius1, 'au'],
+        ['r₂', this.run.measurements.radius2, 'au'],
+        ['周期', this.run.measurements.period, 's'],
+        ['角速度', this.run.measurements.angularVelocity, 'rad/s'],
+        ['半径比', this.run.measurements.radiusRatio, ''],
+      ];
+    }
+    return Object.entries(definitions).slice(0, 8).map(([name, definition]) => [
+      definition.label || name, this.run.measurements[name], definition.displayUnit || definition.unit || '',
+    ]);
   }
 
   renderReadings() {

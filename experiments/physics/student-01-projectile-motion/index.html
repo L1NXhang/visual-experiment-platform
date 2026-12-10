@@ -1459,7 +1459,51 @@ requestAnimationFrame(frame);
 bootMark('raf');
 
 // 调试/自动化检查入口：在控制台可通过 __lab.sim、__lab.camera 查看状态
-window.__lab = { sim, show, camera, controls, renderer, scene, balls, ov, THREE };
+window.__lab = { sim, show, camera, controls, renderer, scene, balls, ov, THREE,
+  applyParams, resetSim, togglePlay, stepOnce, setMode, getState: readProjectileState };
+
+// Agent 正式适配 API：仅暴露白名单语义动作，不暴露 eval/selector/任意脚本。
+function readProjectileState() {
+  const airborne = sim.phase === 'flight' || sim.phase === 'bounce' || sim.phase === 'done';
+  const t = airborne ? sim.t : 0;
+  return {
+    mode: sim.mode, phase: sim.phase, playing: sim.playing,
+    t: sim.t, flightTime: sim.T, range: sim.v0 * sim.T,
+    x: sim.v0 * t, y: Math.max(0, sim.h - 0.5 * sim.g * t * t),
+    vx: sim.v0, vy: sim.phase === 'flight' ? sim.g * sim.t : 0,
+    v0: sim.v0, h: sim.h, g: sim.g, dt: sim.dt, speed: sim.speed,
+    v0Cap: sim.v0Cap, strobeCount: lastStrobe,
+  };
+}
+function syncProjectileControls() {
+  ui.dt.value = String(sim.dt);
+  ui.speed.value = String(sim.speed);
+  document.querySelectorAll('[data-mode]').forEach((button) => {
+    button.classList.toggle('active', button.dataset.mode === sim.mode);
+  });
+  syncUI(); updatePlayBtn();
+}
+window.__vepProjectile = {
+  getState: readProjectileState,
+  setParams(params) {
+    if (params.mode !== undefined) sim.mode = params.mode;
+    Object.assign(sim, { v0: params.v0, h: params.h, g: params.g, dt: params.dt, speed: params.speed });
+    setupMode();
+    applyParams();
+    syncProjectileControls();
+    return readProjectileState();
+  },
+  reset() { resetSim(); updatePlayBtn(); return readProjectileState(); },
+  pause() { if (sim.playing) togglePlay(); return readProjectileState(); },
+  resume() { if (!sim.playing) togglePlay(); return readProjectileState(); },
+  step() { stepOnce(); return readProjectileState(); },
+};
+const labAdapterUrl = new URL('./lab-adapter.mjs', window.location.href);
+import(labAdapterUrl.href).catch((error) => {
+  // 适配器故障不能阻断原有手动实验；页面错误仍由全局收集器记录。
+  console.error('VEP lab adapter failed', error);
+  window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

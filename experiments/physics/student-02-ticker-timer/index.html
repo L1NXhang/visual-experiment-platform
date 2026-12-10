@@ -1485,7 +1485,71 @@ updatePlayBtn(); updateLive(); renderTable(); drawGraph();
 requestAnimationFrame(frame);
 
 // 调试入口：在控制台可通过 __lab.sim、__lab.camera 查看状态
-window.__lab = { sim, show, tape, rig, camera, controls, renderer, scene, THREE };
+window.__lab = { sim, show, tape, rig, camera, controls, renderer, scene, THREE,
+  applyParams, resetSim, togglePlay, stepOnce, stepMeasure, refresh, getState: readTickerState };
+
+// Agent 正式适配 API：参数使用 kg，页面控件仍保留 g；不提供任意 DOM/JS 入口。
+function readTickerState() {
+  const result = sim.res || {};
+  return {
+    mode: sim.mode, phase: sim.phase, playing: sim.playing, power: sim.power,
+    t: sim.t, totalTime: sim.T, position: xAt(sim.t), velocity: vAt(sim.t),
+    theta: sim.theta, mu: sim.mu, cartMass: sim.m, hangerMass: sim.M,
+    v0: sim.v0, effectiveV0: sim.v0e, fric: sim.fric, n: sim.n,
+    readMode: sim.read, ideal: sim.ideal, seed: sim.seed, speed: sim.speed,
+    accelerationModel: sim.a > 1e-9 ? sim.a : null,
+    countingPoints: sim.cps.length, segments: sim.xs.length,
+    timeStep: sim.n * T_DOT, readings: [...sim.xs],
+    accelerationByDifference: result.aDiff ?? null,
+    accelerationByFit: result.aFit ?? null,
+    selectedSegment: tape.sel, notes: [...sim.notes],
+  };
+}
+function syncTickerControls() {
+  $('p-theta').value = String(sim.theta);
+  $('p-mu').value = String(sim.mu);
+  $('p-m').value = String(Math.round(sim.m * 1000));
+  $('p-M').value = String(Math.round(sim.M * 1000));
+  $('p-v0').value = String(sim.v0);
+  $('p-fric').value = String(sim.fric);
+  $('p-n').value = String(sim.n);
+  $('p-read').value = sim.read;
+  $('p-ideal').checked = sim.ideal;
+  $('speed').value = String(sim.speed);
+  document.querySelectorAll('#modes button').forEach((button) => {
+    button.classList.toggle('active', button.dataset.mode === sim.mode);
+  });
+  syncUI();
+}
+window.__vepTicker = {
+  getState: readTickerState,
+  setParams(params) {
+    if (params.mode === 'uniform' && params.v0 < 0.25) {
+      const error = new Error('水平匀速模式要求 v0≥0.25 m/s；页面不会接受自动抬高初速度。');
+      error.code = 'V0_TOO_LOW_FOR_UNIFORM';
+      throw error;
+    }
+    Object.assign(sim, {
+      mode: params.mode, theta: params.theta, mu: params.mu,
+      m: params.cartMass, M: params.hangerMass, v0: params.v0, fric: params.fric,
+      n: params.n, read: params.readMode, ideal: params.ideal, seed: params.seed,
+      speed: params.speed,
+    });
+    refresh();
+    syncTickerControls();
+    updatePlayBtn();
+    return readTickerState();
+  },
+  reset() { resetSim(); tape.sel = 0; syncTickerControls(); return readTickerState(); },
+  pause() { if (sim.playing) togglePlay(); return readTickerState(); },
+  resume() { if (!sim.playing) togglePlay(); return readTickerState(); },
+  step() { stepOnce(); return readTickerState(); },
+  measureNext() { setStage('tape'); stepMeasure(); return readTickerState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error);
+  window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

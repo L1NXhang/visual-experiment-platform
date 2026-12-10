@@ -161,7 +161,12 @@ for (const experiment of registry) {
             fail(`${experiment.id}/${targetId}: 证据文件不存在 ${evidence}`);
           } else {
             const report = JSON.parse(await readFile(reportPath, "utf8"));
-            if (report.status !== "pass" || report.portalId !== experiment.id || report.targetId !== targetId) {
+            const matchingResult = Array.isArray(report.results)
+              ? report.results.find((item) => item.portalId === experiment.id && item.targetId === targetId)
+              : report;
+            if (report.status !== "pass" || !matchingResult
+                || matchingResult.status !== "pass"
+                || matchingResult.portalId !== experiment.id || matchingResult.targetId !== targetId) {
               fail(`${experiment.id}/${targetId}: 证据报告不匹配或未通过`);
             }
           }

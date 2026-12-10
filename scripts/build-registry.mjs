@@ -11,7 +11,11 @@ const checkOnly = process.argv.includes("--check");
 const errors = [];
 
 const ACTIONS = new Set(["configure", "run", "getMeasurements"]);
-const PARAM_TYPES = new Set(["number", "integer", "string", "boolean"]);
+const PARAM_TYPES = new Set(["number", "integer", "string", "boolean", "object", "array"]);
+const ACTION_TYPES = new Set([
+  "configure_experiment", "run_experiment", "configure_and_run", "reset", "pause",
+  "resume", "step", "select", "apply_document", "experiment_action",
+]);
 const MEASUREMENT_TYPES = new Set(["number", "integer", "string", "boolean", "array", "object"]);
 const RUN_KINDS = new Set(["calculation", "deterministic_simulation"]);
 const STEP_EPSILON = 1e-9;
@@ -320,6 +324,26 @@ function validateParameter(name, definition, context) {
     if (typeof definition.default !== "boolean") {
       failParameter("boolean 参数的 default 必须是布尔值");
     }
+  } else if (definition.type === "object" || definition.type === "array") {
+    if (definition.maxItems !== undefined && (!Number.isInteger(definition.maxItems) || definition.maxItems <= 0)) {
+      failParameter("maxItems 必须是正整数");
+    }
+    if (definition.minItems !== undefined && (!Number.isInteger(definition.minItems) || definition.minItems < 0)) {
+      failParameter("minItems 必须是非负整数");
+    }
+    if (definition.maxProperties !== undefined
+        && (!Number.isInteger(definition.maxProperties) || definition.maxProperties <= 0)) {
+      failParameter("maxProperties 必须是正整数");
+    }
+    if (definition.requiredKeys !== undefined && !validateStringList(definition.requiredKeys)) {
+      failParameter("requiredKeys 必须是非空、无重复的字符串数组");
+    }
+    if (definition.additionalProperties !== undefined && typeof definition.additionalProperties !== "boolean") {
+      failParameter("additionalProperties 必须是布尔值");
+    }
+    if (definition.properties !== undefined && !isObject(definition.properties)) {
+      failParameter("properties 必须是对象");
+    }
   }
 
   if (definition.distanceSemantics !== undefined) {
@@ -577,6 +601,46 @@ function validateCapability(capability, { data, capabilityPath }) {
     }
   }
 
+  if (capability.title !== undefined && !isNonEmptyString(capability.title)) {
+    failCapability("title 必须是非空字符串");
+  }
+  for (const key of ["basicParameterFields", "preferredMeasurements"]) {
+    if (capability[key] !== undefined) {
+      if (!validateStringList(capability[key])) failCapability(`${key} 必须是非空、无重复的字符串数组`);
+      else if (key === "basicParameterFields") {
+        for (const name of capability[key]) {
+          if (!parameterNames.has(name)) failCapability(`${key} 指向未知参数 ${name}`);
+        }
+      }
+    }
+  }
+
+  if (capability.allowedActionTypes !== undefined) {
+    if (!validateStringList(capability.allowedActionTypes)) {
+      failCapability("allowedActionTypes 必须是非空、无重复的字符串数组");
+    } else {
+      for (const actionType of capability.allowedActionTypes) {
+        if (!ACTION_TYPES.has(actionType)) failCapability(`未知 allowedActionType：${actionType}`);
+      }
+    }
+  }
+  if (capability.semanticActions !== undefined) {
+    if (!isObject(capability.semanticActions)) {
+      failCapability("semanticActions 必须是对象");
+    } else {
+      for (const [name, action] of Object.entries(capability.semanticActions)) {
+        if (!/^[a-z][A-Za-z0-9_.-]{0,63}$/.test(name)) failCapability(`语义动作名不合法：${name}`);
+        if (!isObject(action) || !ACTION_TYPES.has(action.actionType)
+            || !isNonEmptyString(action.label) || !isObject(action.argsSchema)) {
+          failCapability(`semanticActions.${name} 需含合法 actionType、label 和 argsSchema 对象`);
+        } else if (Array.isArray(capability.allowedActionTypes)
+                   && !capability.allowedActionTypes.includes(action.actionType)) {
+          failCapability(`semanticActions.${name}.actionType 未在 allowedActionTypes 中开放`);
+        }
+      }
+    }
+  }
+
   validateStageRules(capability, capabilityPath, parameterNames, stageValues);
   validateUnitPolicy(capability, capabilityPath, parameterNames);
 
@@ -713,9 +777,13 @@ for (const { directory, manifestPath } of manifests) {
   }
 
   let capability = null;
+  const capabilities = [];
   if (data.capabilities !== undefined) {
-    const capabilityPath = resolveCapabilityPath(directory, data.capabilities, manifestPath);
-    if (capabilityPath) {
+    const references = Array.isArray(data.capabilities) ? data.capabilities : [data.capabilities];
+    if (!references.length) fail(manifestPath, "capabilities 数组不能为空");
+    for (const reference of references) {
+      const capabilityPath = resolveCapabilityPath(directory, reference, manifestPath);
+      if (!capabilityPath) continue;
       let capabilityText;
       let parsedCapability;
       try {
@@ -724,31 +792,31 @@ for (const { directory, manifestPath } of manifests) {
       } catch (error) {
         fail(capabilityPath, `能力文件读取/JSON 解析失败：${error.message}`);
       }
-      if (capabilityText !== undefined) {
-        const duplicates = findDuplicateObjectKeys(capabilityText);
-        if (duplicates.length) {
-          fail(capabilityPath, `存在重复 JSON 键：${duplicates.join(", ")}`);
-        }
-        if (parsedCapability !== undefined) {
-          capability = validateCapability(parsedCapability, { data, capabilityPath });
-          if (capability) {
-            const variantId = capability.variantId ?? "";
-            const key = `${data.id}\0${variantId}`;
-            if (variantKeys.has(key)) {
-              fail(capabilityPath, `experimentId/variantId 重复：${data.id} / ${variantId || "(default)"}`);
-            }
-            variantKeys.add(key);
-            if (variantId) {
-              if (!declaredVariants?.includes(variantId)) {
-                fail(capabilityPath, `variantId=${variantId} 未在 experiment.json 的 variants 中声明，父子关系无效`);
-              }
-            } else if (declaredVariants?.length) {
-              fail(capabilityPath, "清单声明了 variants 时，当前单个 capability 必须指定其中一个 variantId");
-            }
-          }
-        }
+      if (capabilityText === undefined) continue;
+      const duplicates = findDuplicateObjectKeys(capabilityText);
+      if (duplicates.length) {
+        fail(capabilityPath, `存在重复 JSON 键：${duplicates.join(", ")}`);
       }
+      if (parsedCapability === undefined) continue;
+      const validated = validateCapability(parsedCapability, { data, capabilityPath });
+      if (!validated) continue;
+      const variantId = validated.variantId ?? "";
+      const key = `${data.id}\0${variantId}`;
+      if (variantKeys.has(key)) {
+        fail(capabilityPath, `experimentId/variantId 重复：${data.id} / ${variantId || "(default)"}`);
+        continue;
+      }
+      variantKeys.add(key);
+      if (variantId) {
+        if (!declaredVariants?.includes(variantId)) {
+          fail(capabilityPath, `variantId=${variantId} 未在 experiment.json 的 variants 中声明，父子关系无效`);
+        }
+      } else if (declaredVariants?.length) {
+        fail(capabilityPath, "清单声明了 variants 时，默认 capability 不能使用空 variantId");
+      }
+      capabilities.push(validated);
     }
+    if (capabilities.length === 1 && !(capabilities[0].variantId)) capability = capabilities[0];
   }
 
   experiments.push({
@@ -766,6 +834,7 @@ for (const { directory, manifestPath } of manifests) {
     entry: data.status === "ready" ? `${relativeDirectory}/${entry}` : null,
     ...(declaredVariants ? { variants: [...declaredVariants] } : {}),
     capability,
+    ...(capabilities.length ? { capabilities } : {}),
   });
 }
 
@@ -801,10 +870,10 @@ if (checkOnly) {
     console.error("assets/experiments.js 不是最新版本，请运行 npm run build:registry 后提交。");
     process.exit(1);
   }
-  const capabilityCount = experiments.filter((item) => item.capability).length;
+  const capabilityCount = experiments.reduce((count, item) => count + (item.capabilities?.length || 0), 0);
   console.log(`清单检查通过：${experiments.length} 个实验，${capabilityCount} 个受控能力，注册表已是最新。`);
 } else {
   await writeFile(outputFile, output, "utf8");
-  const capabilityCount = experiments.filter((item) => item.capability).length;
+  const capabilityCount = experiments.reduce((count, item) => count + (item.capabilities?.length || 0), 0);
   console.log(`已生成 ${path.relative(root, outputFile)}：${experiments.length} 个实验，${capabilityCount} 个受控能力。`);
 }
