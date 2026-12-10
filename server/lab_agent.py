@@ -25,6 +25,9 @@ TOOLS = (
 )
 
 NUMBER = r"(-?\d+(?:\.\d+)?)"
+ASSIGNMENT_INTENT = re.compile(r"设置为|设为|配置为|调到|调成|改成|=")
+QUESTION_INTENT = re.compile(r"多少|为什么|什么|特点|规律|原理|公式|误差|注意事项|怎么|如何|是否|哪些")
+CONTROL_INTENT = re.compile(r"设置|设为|调成|调到|改成|改为|配置|参数|运行|执行|开始|做一次|操作|重置|暂停|继续|恢复|单步|下一步|复位")
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -116,11 +119,45 @@ def _generic_capability_plan(database, user_id: int, message: str, experiment_id
     """
     if not experiment_id:
         return None
+    # The label pattern also matches "初速度是多少".  A question without an
+    # explicit assignment/run verb must remain a theory question, not become
+    # a proposal carrying only defaults or a spurious parse error.
+    if not CONTROL_INTENT.search(message) or (
+        QUESTION_INTENT.search(message) and not ASSIGNMENT_INTENT.search(message)
+    ):
+        return None
     try:
         capability = lab_runs.get_capability(project_root, experiment_id, variant_id)
-    except lab_runs.LabError:
-        return None
-    if experiment_id in {CART, BINARY}:
+    except lab_runs.LabError as error:
+        if error.code != "CAPABILITY_NOT_FOUND" or variant_id:
+            return None
+        # Parent-level routes such as physics.solar-system and holo-phys-lab
+        # open a child model by default.  Resolve a named child from the same
+        # experiment instead of silently planning against the wrong schema.
+        candidates = [item for item in lab_runs.capabilities(project_root).values()
+                      if item.get("experimentId") == experiment_id and item.get("variantId")]
+        if not candidates:
+            return None
+        selected = []
+        for item in candidates:
+            aliases = {str(item.get("variantId") or ""), str(item.get("title") or "")}
+            station = item.get("station") or {}
+            if isinstance(station, dict):
+                aliases.update(str(station.get(key) or "") for key in ("id", "name"))
+            if any(alias and alias in message for alias in aliases):
+                selected.append(item)
+        if len(selected) != 1:
+            # Preserve the original binary-model shortcut for an unqualified
+            # parent-level m1/m2/d request; named other models still resolve.
+            if experiment_id == BINARY and not selected:
+                return None
+            return {
+                "kind": "clarification", "action": None, "tools": ["propose_setup"],
+                "message": "这个实验包含多个子模型/实验站。请先在实验页打开目标子模型，或在指令中写明完整名称后再设置参数。",
+            }
+        capability = selected[0]
+        variant_id = capability["variantId"]
+    if experiment_id == CART or (experiment_id == BINARY and variant_id == "M6"):
         return None
     params: dict[str, Any] = {}
     unknown: list[str] = []

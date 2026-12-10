@@ -78,6 +78,13 @@ class LabAgentTest(unittest.TestCase):
         }, ROOT)
         self.assertEqual(unknown["kind"], "clarification")
 
+        for question in ("初速度是多少？为什么要水平抛出？", "平抛运动有什么特点？"):
+            theory = lab_agent._generic_capability_plan(
+                self.db, 1, question,
+                "physics.student-01-projectile-motion", "", {}, ROOT,
+            )
+            self.assertIsNone(theory, question)
+
     def test_chinese_enum_and_semantic_action_proposals(self):
         chem = "chemistry.macro.13-neutralization-phenolphthalein"
         result = lab_agent.plan(self.db, 1, {
@@ -95,6 +102,31 @@ class LabAgentTest(unittest.TestCase):
         self.assertEqual(reset["action"]["semantic_action"], "reset")
         self.assertEqual(reset["action"]["action_type"], "reset")
         self.assertEqual(reset["action"]["state"], "proposed")
+
+    def test_parent_route_resolves_named_station_and_requires_disambiguation(self):
+        holo = "physics.holo-phys-lab"
+        result = lab_agent.plan(self.db, 1, {
+            "message": "把混沌双摆的 L1 设为 0.4",
+            "experiment_id": holo,
+        }, ROOT)
+        self.assertEqual(result["kind"], "action_proposal", result)
+        self.assertEqual(result["action"]["variant_id"], "chaos")
+        self.assertEqual(result["action"]["params"]["L1"], 0.4)
+
+        ambiguous = lab_agent.plan(self.db, 1, {
+            "message": "把重力加速度 g 设为 9.8",
+            "experiment_id": holo,
+        }, ROOT)
+        self.assertEqual(ambiguous["kind"], "clarification")
+        self.assertIsNone(ambiguous["action"])
+
+        selected = lab_agent.plan(self.db, 1, {
+            "message": "把半长轴 a 设为 1.2",
+            "experiment_id": lab_agent.BINARY, "variant_id": "M1",
+        }, ROOT)
+        self.assertEqual(selected["kind"], "action_proposal", selected)
+        self.assertEqual(selected["action"]["variant_id"], "M1")
+        self.assertEqual(selected["action"]["params"]["a"], 1.2)
 
     def test_injection_text_cannot_add_tool_or_url(self):
         result = lab_agent.plan(self.db, 1, {

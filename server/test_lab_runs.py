@@ -66,6 +66,7 @@ class LabRunsTest(unittest.TestCase):
         catalog = lab_runs.capabilities(ROOT)
         self.assertIn(f"{CART}:", catalog)
         self.assertIn(f"{BINARY}:M6", catalog)
+        self.assertIn("physics.holo-phys-lab:chaos", catalog)
         self.assertIn("physics.student-01-projectile-motion:", catalog)
         self.assertIn("physics.student-02-ticker-timer:", catalog)
         self.assertEqual(lab_runs.get_capability(ROOT, BINARY, "M6")["run"]["kind"], "calculation")

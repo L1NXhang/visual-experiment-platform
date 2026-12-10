@@ -60,6 +60,29 @@ class TurnStoreTest(unittest.TestCase):
         self.assertEqual(ctx.exception.status, 409)
         self.assertEqual(ctx.exception.code, "REQUEST_ID_CONFLICT")
 
+    def test_experiment_variant_and_revision_reach_controlled_answer(self):
+        captured = {}
+
+        def answer(_text, _history, experiment_id, context):
+            captured.update({"experiment_id": experiment_id, **context})
+            return {"answer": "已生成方案", "sources": [], "action": None}
+
+        data = {
+            "message": "把半长轴设为 1.2", "client_request_id": "variant-context-0001",
+            "experiment_id": "physics.solar-system", "variant_id": "M1",
+            "expected_revision": 3,
+        }
+        turn, replayed = turns.submit_turn(self.db, 1, 10, data, answer)
+        self.assertFalse(replayed)
+        self.assertEqual(turn["variant_id"], "M1")
+        self.assertEqual(captured["experiment_id"], "physics.solar-system")
+        self.assertEqual(captured["variant_id"], "M1")
+        self.assertEqual(captured["expected_revision"], 3)
+        changed = {**data, "expected_revision": 4}
+        with self.assertRaises(turns.TurnError) as ctx:
+            turns.submit_turn(self.db, 1, 10, changed, answer)
+        self.assertEqual(ctx.exception.code, "REQUEST_ID_CONFLICT")
+
     def test_other_user_and_other_conversation_are_invisible(self):
         with self.assertRaises(turns.TurnError) as ctx:
             self.submit(user=2)
