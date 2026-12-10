@@ -1,0 +1,276 @@
+{
+  "experimentId": "chemistry.macro.27-fountain",
+  "title": "氨气/氯化氢喷泉实验",
+  "basicParameterFields": [
+    "fillFraction",
+    "dropWaterML",
+    "beakerWaterL",
+    "leak",
+    "temperatureC",
+    "gas",
+    "liquid",
+    "indicator"
+  ],
+  "preferredMeasurements": [
+    "flaskPressureKPa",
+    "fountainFlowMLPerSecond",
+    "flaskLiquidVolumeML",
+    "dissolvedGasFractionPercent",
+    "flaskPH",
+    "sprayLevel"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "fillFraction": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0.4,
+      "max": 1,
+      "step": 0.05,
+      "default": 1,
+      "label": "气体充满度",
+      "description": "瓶里没被气体占满的部分是空气，它不溶于水：气体越少，水喷到一半就被空气顶住。"
+    },
+    "dropWaterML": {
+      "type": "number",
+      "unit": "mL",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.1,
+      "default": 0.4,
+      "label": "滴管预吸水量",
+      "description": "水挤得越多，溶解的气体越多，瓶内压强降得越低，喷泉一开始喷得越猛。"
+    },
+    "beakerWaterL": {
+      "type": "number",
+      "unit": "mL",
+      "min": 0.2,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.75,
+      "label": "烧杯液量",
+      "description": "烧瓶要装下大约 560 mL 液体。液量太少，喷到一半水位就低于导管口，水路断开，液面停在半路。"
+    },
+    "leak": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0,
+      "label": "漏气程度",
+      "description": "接口不严时外界空气会补进瓶里。漏气越严重，瓶内压强回升越快，喷泉很快停止；把塞子、滴管或导管拔出来等于完全漏气，压强根本降不下来。"
+    },
+    "temperatureC": {
+      "type": "integer",
+      "unit": "℃",
+      "min": 5,
+      "max": 60,
+      "step": 5,
+      "default": 25,
+      "label": "液体温度",
+      "description": "气体溶解是放热过程：温度越高溶解度越低。60 ℃ 的水溶解的氨只有 25 ℃ 时的三成左右，瓶内压强降得少，喷泉变弱。"
+    },
+    "gas": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "nh3",
+        "hcl",
+        "co2"
+      ],
+      "default": "nh3",
+      "label": "烧瓶内气体",
+      "enumLabels": {
+        "nh3": "NH₃",
+        "hcl": "HCl",
+        "co2": "CO₂"
+      },
+      "description": "NH₃ 极易溶于水（1 体积水约溶 700 体积），HCl 约 500 体积，都能形成喷泉；CO₂ 在水里只能溶 1 体积左右，压强几乎降不下来 —— 除非烧杯里是 NaOH 溶液。实验开始后不能更换。"
+    },
+    "liquid": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "water",
+        "naoh"
+      ],
+      "default": "water",
+      "label": "烧杯中液体",
+      "enumLabels": {
+        "water": "水",
+        "naoh": "NaOH 溶液"
+      },
+      "description": "NaOH 溶液能化学吸收 CO₂ 和 HCl，所以 CO₂ 也能形成喷泉；但 OH⁻ 会抑制 NH₃·H₂O 电离，NH₃ 在 NaOH 溶液里的溶解度反而下降。实验开始后不能更换。"
+    },
+    "indicator": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "phenol",
+        "none"
+      ],
+      "default": "phenol",
+      "label": "指示剂",
+      "enumLabels": {
+        "phenol": "酚酞",
+        "none": "不加指示剂"
+      },
+      "description": "酚酞遇碱变红，喷泉才是红色的；不加指示剂，溶液无色，看不出喷泉。把酚酞试剂瓶拖到烧杯上方可以补加。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 1 秒固定仿真",
+      "argsSchema": {}
+    },
+    "injectDropperWater": {
+      "actionType": "experiment_action",
+      "label": "injectDropperWater",
+      "argsSchema": {}
+    },
+    "openClamp": {
+      "actionType": "experiment_action",
+      "label": "openClamp",
+      "argsSchema": {}
+    },
+    "closeClamp": {
+      "actionType": "experiment_action",
+      "label": "closeClamp",
+      "argsSchema": {}
+    },
+    "observeFountain": {
+      "actionType": "experiment_action",
+      "label": "observeFountain",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "flaskPressureKPa": {
+      "unit": "kPa",
+      "nullable": false,
+      "valueType": "number",
+      "label": "flaskPressureKPa",
+      "method": "gas_dissolution_and_headspace_pressure_model"
+    },
+    "flaskLiquidVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "flaskLiquidVolumeML",
+      "method": "injected_and_fountain_liquid_volume"
+    },
+    "beakerLiquidVolumeL": {
+      "unit": "L",
+      "nullable": false,
+      "valueType": "number",
+      "label": "beakerLiquidVolumeL",
+      "method": "beaker_liquid_inventory"
+    },
+    "dissolvedGasFractionPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "dissolvedGasFractionPercent",
+      "method": "nAq/nTotal"
+    },
+    "fountainFlowMLPerSecond": {
+      "unit": "mL/s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "fountainFlowMLPerSecond",
+      "method": "pressure_difference_and_tube_flow"
+    },
+    "sprayLevel": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "sprayLevel",
+      "method": "fountain_visual_intensity_model"
+    },
+    "tubeLiquidHeightCM": {
+      "unit": "cm",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tubeLiquidHeightCM",
+      "method": "pressure_supported_liquid_column"
+    },
+    "flaskPH": {
+      "unit": "pH",
+      "nullable": true,
+      "valueType": "number",
+      "label": "flaskPH",
+      "method": "dissolved_acid_base_equilibrium_approx",
+      "nullReasonCodes": [
+        "NO_INJECTED_LIQUID"
+      ],
+      "description": "模型值不可用时返回 null；原因码 NO_INJECTED_LIQUID。"
+    },
+    "beakerPH": {
+      "unit": "pH",
+      "nullable": false,
+      "valueType": "number",
+      "label": "beakerPH",
+      "method": "initial_water_or_naoh_value"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "elapsedSeconds",
+      "method": "model_simulation_clock"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "procedureStep",
+      "method": "guided_mode_step_index"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "gas_solubility_pressure_fountain_indicator_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+  },
+  "modelBoundary": {
+    "summary": "NH₃/HCl/CO₂ 在水或 NaOH 中的溶解、瓶内压强、喷泉流量、液量与指示剂模型。",
+    "assumptions": [
+      "烧瓶约 560 mL，溶解度随温度变化采用页面亨利常数和焓近似；NaOH 化学吸收仅用于 CO₂/HCl。",
+      "泄漏、空气残留、液量不足与导管离开液面会终止喷泉。"
+    ],
+    "notSupported": [
+      "任意气体、混合溶剂、真实喷雾液滴和传感器；任意烧瓶几何与真实实验安全判定。",
+      "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+    ]
+  }
+}

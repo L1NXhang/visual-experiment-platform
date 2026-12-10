@@ -17,6 +17,14 @@
 .vep-lab-card .vep-lab-checkbox input { width: 18px; height: 18px; accent-color: #a99978; }
 .vep-lab-proposal { grid-column: 1 / -1; margin: 10px 0 0; padding: 9px; border-radius: 8px; background: rgba(169,153,120,.12); color: #d8c9aa; font-size: 10px; line-height: 1.7; }
 .vep-lab-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 12px; }
+.vep-lab-action-item { display: flex; flex-direction: column; gap: 7px; }
+.vep-lab-action-args { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; padding: 8px; border: 1px solid rgba(255,255,255,.08); border-radius: 9px; background: rgba(255,255,255,.025); }
+.vep-lab-action-args label { display: flex; flex-direction: column; gap: 5px; color: #b7c0cc; font-size: 9px; }
+.vep-lab-action-args small { color: #77828f; }
+.vep-lab-action-args input, .vep-lab-action-args select { width: 100%; min-height: 32px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.14); border-radius: 7px; background: #171d24; color: #e9eef6; outline: none; font: 10px/1.4 ui-monospace, monospace; }
+.vep-lab-action-args [data-lab-action-arg="document"], .vep-lab-action-args [data-lab-action-arg="params"], .vep-lab-action-args [data-lab-action-arg="state"] { min-height: 74px; resize: vertical; }
+.vep-lab-action-args label:has(textarea), .vep-lab-action-args label:nth-child(2):last-child:has(select) { grid-column: 1 / -1; }
+.vep-lab-action-args-summary { margin: 0 0 8px; }
 .vep-lab-actions button { padding: 7px 10px; border: 1px solid rgba(255,255,255,.15); border-radius: 8px; background: rgba(255,255,255,.05); color: #d8dee7; font-size: 10px; cursor: pointer; }
 .vep-lab-actions button:hover { border-color: #a99978; }
 .vep-lab-action-state { overflow-wrap: anywhere; color: #aab4c0; font: 10px/1.7 ui-monospace, monospace; }

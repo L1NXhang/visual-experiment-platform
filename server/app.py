@@ -1044,6 +1044,12 @@ class APIHandler(BaseHTTPRequestHandler):
         action = lab_runs.confirm_action(self.server.database, user["id"], action_id, data)
         self._send_json(200, {"action": action, **action})
 
+    def _handle_lab_action_complete(self, action_id: str) -> None:
+        user = self._require_user()
+        self._rate("/api/lab/actions/complete", 120)
+        action = lab_runs.complete_semantic_action(self.server.database, user["id"], action_id)
+        self._send_json(200, {"action": action, **action})
+
     def _handle_lab_runs(self, data: dict[str, Any]) -> None:
         user = self._require_user()
         self._rate("/api/lab/runs", 120)
@@ -1266,6 +1272,11 @@ class APIHandler(BaseHTTPRequestHandler):
         if match and method == "POST":
             self._require_user()
             self._handle_lab_action_confirm(match.group(1), self._read_json())
+            return
+        match = re.fullmatch(r"/api/lab/actions/([^/]+)/complete", path)
+        if match and method == "POST":
+            self._require_user()
+            self._handle_lab_action_complete(match.group(1))
             return
         match = re.fullmatch(r"/api/lab/actions/([^/]+)", path)
         if match and method == "GET":

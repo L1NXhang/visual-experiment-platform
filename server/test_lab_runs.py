@@ -85,6 +85,38 @@ class LabRunsTest(unittest.TestCase):
                 lab_runs.get_capability(ROOT, manifest["id"], "")
             self.assertEqual(ctx.exception.status, 404)
 
+    def test_semantic_action_args_are_validated_persisted_and_consumed_once(self):
+        experiment = "physics.circuit-lab"
+        base = {
+            "experiment_id": experiment, "params": {}, "expected_revision": 0,
+            "action_type": "experiment_action", "semantic_action": "load_sample",
+            "client_request_id": "sample-series-0001",
+        }
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            lab_runs.create_action(self.db, 1, base, ROOT)
+        self.assertEqual(ctx.exception.code, "MISSING_ACTION_ARGS")
+
+        invalid = {**base, "args": {"kind": "arbitrary", "code": "alert(1)"}}
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            lab_runs.create_action(self.db, 1, invalid, ROOT)
+        self.assertEqual(ctx.exception.code, "UNKNOWN_ACTION_ARGS")
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            lab_runs.create_action(self.db, 1, {**base, "args": {"kind": "arbitrary"}}, ROOT)
+        self.assertEqual(ctx.exception.code, "INVALID_ACTION_ARGS")
+
+        proposed = lab_runs.create_action(self.db, 1, {
+            **base, "args": {"kind": "series", "r1": 15},
+        }, ROOT)
+        self.assertEqual(proposed["args"], {"kind": "series", "r1": 15})
+        confirmed = self.confirm(proposed)
+        self.assertEqual(confirmed["state"], "confirmed")
+        completed = lab_runs.complete_semantic_action(self.db, 1, proposed["id"])
+        self.assertEqual(completed["state"], "used")
+        self.assertEqual(lab_runs.complete_semantic_action(self.db, 1, proposed["id"])["state"], "used")
+        with self.assertRaises(lab_runs.LabError) as ctx:
+            self.confirm(proposed)
+        self.assertEqual(ctx.exception.code, "ACTION_ALREADY_USED")
+
     def test_cart_units_ranges_stage_and_study_variable_are_enforced(self):
         with self.assertRaises(lab_runs.LabError) as ctx:
             self.propose(params={**self.cart_params, "cartMass": 0.8},

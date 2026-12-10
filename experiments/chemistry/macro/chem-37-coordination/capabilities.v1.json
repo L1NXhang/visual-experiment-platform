@@ -1,0 +1,451 @@
+{
+  "experimentId": "chemistry.macro.37-coordination",
+  "title": "配合物的形成",
+  "basicParameterFields": [
+    "copperSulfateConcentration",
+    "naohConcentration",
+    "ammoniaConcentration",
+    "ironTestRoute",
+    "silverRoute"
+  ],
+  "preferredMeasurements": [
+    "elapsedSeconds",
+    "tube1VolumeML",
+    "tube1Cu2PlusMmol",
+    "tube1CuAmmoniaComplexMmol",
+    "tube1FeScnComplexMmol",
+    "tube1AgAmmoniaComplexMmol",
+    "tube1CuOh2SolidMmol",
+    "tube1FeOh3SolidMmol"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "copperSulfateConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.3,
+      "label": "①④ CuSO₄ 浓度"
+    },
+    "naohConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.2,
+      "max": 3,
+      "step": 0.1,
+      "default": 2,
+      "label": "NaOH 浓度"
+    },
+    "ammoniaConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 1,
+      "max": 14,
+      "step": 0.5,
+      "default": 12,
+      "label": "浓氨水浓度"
+    },
+    "ironTestRoute": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "kscn",
+        "naoh"
+      ],
+      "default": "kscn",
+      "label": "② 号 Fe³⁺ 检验试剂",
+      "enumLabels": {
+        "kscn": "KSCN",
+        "naoh": "NaOH"
+      }
+    },
+    "silverRoute": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "naclFirst",
+        "nh3First"
+      ],
+      "default": "naclFirst",
+      "label": "③ 号加料顺序",
+      "enumLabels": {
+        "naclFirst": "先 NaCl 后氨水",
+        "nh3First": "先氨水后 NaCl"
+      }
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进固定 1 秒仿真",
+      "argsSchema": {}
+    },
+    "addNaohToTube1": {
+      "actionType": "experiment_action",
+      "label": "向 ① 号管加 NaOH",
+      "argsSchema": {}
+    },
+    "addNh3ToTube1": {
+      "actionType": "experiment_action",
+      "label": "向 ① 号管加浓氨水",
+      "argsSchema": {}
+    },
+    "addKscnToTube2": {
+      "actionType": "experiment_action",
+      "label": "向 ② 号管加 KSCN",
+      "argsSchema": {}
+    },
+    "addNaohToTube2": {
+      "actionType": "experiment_action",
+      "label": "向 ② 号管加 NaOH",
+      "argsSchema": {}
+    },
+    "addNaclToTube3": {
+      "actionType": "experiment_action",
+      "label": "向 ③ 号管加 NaCl",
+      "argsSchema": {}
+    },
+    "addNh3ToTube3": {
+      "actionType": "experiment_action",
+      "label": "向 ③ 号管加浓氨水",
+      "argsSchema": {}
+    },
+    "addAgno3ToTube3": {
+      "actionType": "experiment_action",
+      "label": "补充 AgNO₃ 到 ③ 号管",
+      "argsSchema": {}
+    },
+    "addNaohToTube4": {
+      "actionType": "experiment_action",
+      "label": "向 ④ 号管加 NaOH",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube1VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube1Cu2PlusMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube1CuAmmoniaComplexMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube1FeScnComplexMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube1AgAmmoniaComplexMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube1CuOh2SolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube1FeOh3SolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube1AgclSolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube1Ag2oSolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube1DissolutionRateMmolPerS": {
+      "unit": "mmol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube1Turbidity": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube2VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube2Cu2PlusMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube2CuAmmoniaComplexMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube2FeScnComplexMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube2AgAmmoniaComplexMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube2CuOh2SolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube2FeOh3SolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube2AgclSolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube2Ag2oSolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube2DissolutionRateMmolPerS": {
+      "unit": "mmol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube2Turbidity": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube3VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube3Cu2PlusMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube3CuAmmoniaComplexMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube3FeScnComplexMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube3AgAmmoniaComplexMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube3CuOh2SolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube3FeOh3SolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube3AgclSolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube3Ag2oSolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube3DissolutionRateMmolPerS": {
+      "unit": "mmol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube3Turbidity": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube4VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube4Cu2PlusMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube4CuAmmoniaComplexMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube4FeScnComplexMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube4AgAmmoniaComplexMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube4CuOh2SolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube4FeOh3SolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube4AgclSolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube4Ag2oSolidMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube4DissolutionRateMmolPerS": {
+      "unit": "mmol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "tube4Turbidity": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": true,
+      "valueType": "integer",
+      "nullReasonCodes": [
+        "PROCEDURE_STEP_UNAVAILABLE"
+      ],
+      "method": "direct_client_model_state"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "chemistry.macro.37-coordination",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "配合物的形成",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+  },
+  "modelBoundary": {
+    "summary": "Cu²⁺/Fe³⁺/Ag⁺ 与 OH⁻、SCN⁻、NH₃、Cl⁻ 的沉淀和配合反应，以及沉淀被氨水溶解的简化模型。",
+    "assumptions": [
+      "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+    ],
+    "notSupported": [
+      "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+      "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+      "不模拟完整稳定常数、离子强度、所有副产物、任意试管用途或自由试剂序列；加料顺序错误会保留为模型后果。"
+    ]
+  }
+}

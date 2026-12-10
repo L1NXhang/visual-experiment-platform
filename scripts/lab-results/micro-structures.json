@@ -1,0 +1,1086 @@
+{
+  "schemaVersion": 1,
+  "kind": "micro_structures_browser_verification",
+  "status": "pass",
+  "startedAt": "2026-12-10T09:28:29.638Z",
+  "base": "http://127.0.0.1:4174",
+  "verificationPath": "real same-origin iframe + LabHost configure/action/run/getMeasurements",
+  "results": [
+    {
+      "portalId": "chemistry.micro.molecule-lab",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "runtime_and_catalog_ready",
+          "structures": 239,
+          "reactions": 289
+        },
+        {
+          "check": "structure_parameters_roundtrip",
+          "coveredParameterCount": 4,
+          "allProvidedParametersRoundtrip": true,
+          "details": [
+            {
+              "parameter": "workspace",
+              "status": "pass",
+              "expected": "structure",
+              "actual": "structure"
+            },
+            {
+              "parameter": "structure",
+              "status": "pass",
+              "expected": {
+                "schemaVersion": 1,
+                "moleculeId": "CO2",
+                "atomIndices": [
+                  0,
+                  1,
+                  2
+                ],
+                "bondIndices": [
+                  0,
+                  1
+                ],
+                "display": {
+                  "mode": "space"
+                }
+              },
+              "actual": {
+                "schemaVersion": 1,
+                "moleculeId": "CO2",
+                "atomIndices": [
+                  0,
+                  1,
+                  2
+                ],
+                "bondIndices": [
+                  0,
+                  1
+                ],
+                "display": {
+                  "mode": "space"
+                }
+              }
+            },
+            {
+              "parameter": "displayMode",
+              "status": "pass",
+              "expected": "space",
+              "actual": "space"
+            },
+            {
+              "parameter": "autoRotate",
+              "status": "pass",
+              "expected": false,
+              "actual": false
+            }
+          ]
+        },
+        {
+          "check": "nondefault_structure_document_roundtrip",
+          "revision": 1,
+          "structure": {
+            "schemaVersion": 1,
+            "moleculeId": "CO2",
+            "atomCount": 3,
+            "bondCount": 2,
+            "totalAtomCount": 3,
+            "totalBondCount": 2,
+            "elements": {
+              "C": 1,
+              "O": 2
+            },
+            "atomIndices": [
+              0,
+              1,
+              2
+            ],
+            "bondIndices": [
+              0,
+              1
+            ],
+            "display": {
+              "mode": "space"
+            },
+            "repeatUnit": false
+          }
+        },
+        {
+          "check": "structure_run_and_measurements",
+          "runId": "run_8f40ec378f36394d841e1027",
+          "values": {
+            "atomCount": {
+              "value": 3,
+              "unit": "count",
+              "status": "computed",
+              "method": "当前结构检查选择中的原子数。",
+              "precision": 0.0001
+            },
+            "bondCount": {
+              "value": 2,
+              "unit": "count",
+              "status": "computed",
+              "method": "当前结构检查选择中的键数。",
+              "precision": 0.0001
+            },
+            "meanBondLengthPm": {
+              "value": 120,
+              "unit": "pm",
+              "status": "computed",
+              "method": "mean(catalog_bond_lengths)",
+              "precision": 0.0001
+            },
+            "minBondLengthPm": {
+              "value": 120,
+              "unit": "pm",
+              "status": "computed",
+              "method": "min(catalog_bond_lengths)",
+              "precision": 0.0001
+            },
+            "maxBondLengthPm": {
+              "value": 120,
+              "unit": "pm",
+              "status": "computed",
+              "method": "max(catalog_bond_lengths)",
+              "precision": 0.0001
+            },
+            "maxRadiusAngstrom": {
+              "value": 1.2,
+              "unit": "angstrom",
+              "status": "computed",
+              "method": "max_atom_distance_to_selection_centroid",
+              "precision": 0.0001
+            },
+            "reactionProgress": {
+              "value": 0,
+              "unit": "dimensionless",
+              "status": "computed",
+              "method": "reaction_animation_t_0_to_1_not_conversion",
+              "precision": 0.0001
+            },
+            "reactionTemperatureC": {
+              "value": 30,
+              "unit": "degC",
+              "status": "computed",
+              "method": "当前反应演示温度；只影响热运动与条件判定。",
+              "precision": 0.0001
+            },
+            "reactionConditionSatisfied": {
+              "value": 0,
+              "unit": "dimensionless",
+              "status": "computed",
+              "method": "catalog_condition_predicate",
+              "precision": 0.0001
+            },
+            "selectedOrbitalElectrons": {
+              "value": null,
+              "unit": "electron",
+              "status": "unavailable",
+              "method": "element_electron_configuration",
+              "precision": 0.0001,
+              "reason": "ORBITAL_NOT_EXPLICITLY_SELECTED"
+            }
+          }
+        },
+        {
+          "check": "unsupported_structure_bad_reference_arbitrary_doc_and_action_rejected_atomically",
+          "unsupported": {
+            "code": "UNSUPPORTED_STRUCTURE",
+            "field": "document.moleculeId",
+            "details": {
+              "field": "document.moleculeId",
+              "requestedId": "CARBON_NANOTUBE_X",
+              "allowedCount": 239
+            }
+          },
+          "badRef": {
+            "code": "INVALID_ATOM_OR_BOND_REFERENCE",
+            "field": "document.atomIndices",
+            "details": {
+              "field": "document.atomIndices",
+              "index": 99,
+              "min": 0,
+              "max": 2
+            }
+          },
+          "extraDoc": {
+            "code": "INVALID_STRUCTURE_DOCUMENT",
+            "field": "document",
+            "details": {
+              "field": "document",
+              "unknownFields": [
+                "atoms"
+              ]
+            }
+          }
+        },
+        {
+          "check": "atom_parameters_roundtrip",
+          "coveredParameterCount": 5,
+          "allProvidedParametersRoundtrip": true,
+          "details": [
+            {
+              "parameter": "workspace",
+              "status": "pass",
+              "expected": "atom",
+              "actual": "atom"
+            },
+            {
+              "parameter": "atomElement",
+              "status": "pass",
+              "expected": "O",
+              "actual": "O"
+            },
+            {
+              "parameter": "atomMode",
+              "status": "pass",
+              "expected": "cloud",
+              "actual": "cloud"
+            },
+            {
+              "parameter": "orbital",
+              "status": "pass",
+              "expected": "2p",
+              "actual": "2p"
+            },
+            {
+              "parameter": "autoRotate",
+              "status": "pass",
+              "expected": true,
+              "actual": true
+            }
+          ]
+        },
+        {
+          "check": "atom_orbital_mode_and_electron_measurement",
+          "orbital": {
+            "element": "O",
+            "mode": "shell",
+            "orbital": "auto",
+            "autoRotate": false
+          },
+          "electrons": 4
+        },
+        {
+          "check": "reaction_parameters_roundtrip",
+          "coveredParameterCount": 8,
+          "allProvidedParametersRoundtrip": true,
+          "details": [
+            {
+              "parameter": "workspace",
+              "status": "pass",
+              "expected": "reaction",
+              "actual": "reaction"
+            },
+            {
+              "parameter": "reactionId",
+              "status": "pass",
+              "expected": "n2-h2-nh3",
+              "actual": "n2-h2-nh3"
+            },
+            {
+              "parameter": "temperatureC",
+              "status": "pass",
+              "expected": 400,
+              "actual": 400
+            },
+            {
+              "parameter": "catalyst",
+              "status": "pass",
+              "expected": true,
+              "actual": true
+            },
+            {
+              "parameter": "reactantStates",
+              "status": "pass",
+              "expected": {
+                "N2": "liquid",
+                "H2": "gas"
+              },
+              "actual": {
+                "N2": "liquid",
+                "H2": "gas"
+              }
+            },
+            {
+              "parameter": "displayMode",
+              "status": "pass",
+              "expected": "ball",
+              "actual": "ball"
+            },
+            {
+              "parameter": "speed",
+              "status": "pass",
+              "expected": 1.4,
+              "actual": 1.4
+            },
+            {
+              "parameter": "autoRotate",
+              "status": "pass",
+              "expected": true,
+              "actual": true
+            }
+          ]
+        },
+        {
+          "check": "route_conditions_play_pause_step_reset",
+          "temperatureC": 450
+        },
+        {
+          "check": "unknown_reactant_state_reference_rejected",
+          "badState": {
+            "code": "INVALID_REACTANT_REFERENCE",
+            "field": "reactantStates",
+            "details": {
+              "reactionId": "c-o2-co2",
+              "reactantId": "NaOH",
+              "allowedReactants": [
+                "C",
+                "O2"
+              ]
+            }
+          }
+        },
+        {
+          "check": "load_structure_select_reaction_select_atom_actions",
+          "loaded": {
+            "schemaVersion": 1,
+            "moleculeId": "NH3",
+            "atomCount": 4,
+            "bondCount": 3,
+            "totalAtomCount": 4,
+            "totalBondCount": 3,
+            "elements": {
+              "N": 1,
+              "H": 3
+            },
+            "atomIndices": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "bondIndices": [
+              0,
+              1,
+              2
+            ],
+            "display": {
+              "mode": "ball"
+            },
+            "repeatUnit": false
+          },
+          "atom": {
+            "element": "C",
+            "mode": "shell",
+            "orbital": "auto",
+            "autoRotate": true
+          }
+        },
+        {
+          "check": "manual_periodic_table_interaction_preserved",
+          "manual": {
+            "picked": 1,
+            "hasButton": true
+          }
+        }
+      ],
+      "actionsVerified": [
+        "loadStructure",
+        "selectReaction",
+        "selectAtom",
+        "applyRequiredConditions",
+        "play",
+        "pause",
+        "nextStep",
+        "reset"
+      ],
+      "parameterCount": 12,
+      "parametersVerified": 12,
+      "allParametersRoundtrip": true,
+      "parameters": [
+        {
+          "parameter": "workspace",
+          "status": "pass",
+          "expected": "reaction",
+          "actual": "reaction",
+          "configuration": "reaction"
+        },
+        {
+          "parameter": "structure",
+          "status": "pass",
+          "expected": {
+            "schemaVersion": 1,
+            "moleculeId": "CO2",
+            "atomIndices": [
+              0,
+              1,
+              2
+            ],
+            "bondIndices": [
+              0,
+              1
+            ],
+            "display": {
+              "mode": "space"
+            }
+          },
+          "actual": {
+            "schemaVersion": 1,
+            "moleculeId": "CO2",
+            "atomIndices": [
+              0,
+              1,
+              2
+            ],
+            "bondIndices": [
+              0,
+              1
+            ],
+            "display": {
+              "mode": "space"
+            }
+          },
+          "configuration": "structure"
+        },
+        {
+          "parameter": "atomElement",
+          "status": "pass",
+          "expected": "O",
+          "actual": "O",
+          "configuration": "atom-display"
+        },
+        {
+          "parameter": "atomMode",
+          "status": "pass",
+          "expected": "shell",
+          "actual": "shell",
+          "configuration": "atom-display"
+        },
+        {
+          "parameter": "orbital",
+          "status": "pass",
+          "expected": "auto",
+          "actual": "auto",
+          "configuration": "atom-display"
+        },
+        {
+          "parameter": "reactionId",
+          "status": "pass",
+          "expected": "n2-h2-nh3",
+          "actual": "n2-h2-nh3",
+          "configuration": "reaction"
+        },
+        {
+          "parameter": "temperatureC",
+          "status": "pass",
+          "expected": 400,
+          "actual": 400,
+          "configuration": "reaction"
+        },
+        {
+          "parameter": "catalyst",
+          "status": "pass",
+          "expected": true,
+          "actual": true,
+          "configuration": "reaction"
+        },
+        {
+          "parameter": "reactantStates",
+          "status": "pass",
+          "expected": {
+            "N2": "liquid",
+            "H2": "gas"
+          },
+          "actual": {
+            "N2": "liquid",
+            "H2": "gas"
+          },
+          "configuration": "reaction"
+        },
+        {
+          "parameter": "displayMode",
+          "status": "pass",
+          "expected": "ball",
+          "actual": "ball",
+          "configuration": "reaction"
+        },
+        {
+          "parameter": "speed",
+          "status": "pass",
+          "expected": 1.4,
+          "actual": 1.4,
+          "configuration": "reaction"
+        },
+        {
+          "parameter": "autoRotate",
+          "status": "pass",
+          "expected": true,
+          "actual": true,
+          "configuration": "reaction"
+        }
+      ],
+      "configurations": [
+        {
+          "name": "structure",
+          "revision": 1,
+          "workspace": "structure"
+        },
+        {
+          "name": "atom",
+          "revision": 2,
+          "workspace": "atom"
+        },
+        {
+          "name": "atom-display",
+          "revision": 3,
+          "workspace": "atom"
+        },
+        {
+          "name": "reaction",
+          "revision": 4,
+          "workspace": "reaction"
+        }
+      ],
+      "measurementsVerified": [
+        "atomCount",
+        "bondCount",
+        "meanBondLengthPm",
+        "minBondLengthPm",
+        "maxBondLengthPm",
+        "maxRadiusAngstrom",
+        "reactionProgress",
+        "reactionTemperatureC",
+        "reactionConditionSatisfied",
+        "selectedOrbitalElectrons"
+      ]
+    },
+    {
+      "portalId": "chemistry.micro.organic-chemistry",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "runtime_and_catalog_ready",
+          "molecules": 64,
+          "routes": 44
+        },
+        {
+          "check": "organic_structure_parameters_roundtrip",
+          "coveredParameterCount": 5,
+          "allProvidedParametersRoundtrip": true,
+          "details": [
+            {
+              "parameter": "workspace",
+              "status": "pass",
+              "expected": "molecule",
+              "actual": "molecule"
+            },
+            {
+              "parameter": "structure",
+              "status": "pass",
+              "expected": {
+                "schemaVersion": 1,
+                "moleculeId": "C6H6",
+                "atomIndices": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "bondIndices": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "display": {
+                  "mode": "skeleton"
+                }
+              },
+              "actual": {
+                "schemaVersion": 1,
+                "moleculeId": "C6H6",
+                "atomIndices": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "bondIndices": [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "display": {
+                  "mode": "skeleton"
+                }
+              }
+            },
+            {
+              "parameter": "displayMode",
+              "status": "pass",
+              "expected": "skeleton",
+              "actual": "skeleton"
+            },
+            {
+              "parameter": "speed",
+              "status": "pass",
+              "expected": 1,
+              "actual": 1
+            },
+            {
+              "parameter": "autoRotate",
+              "status": "pass",
+              "expected": false,
+              "actual": false
+            }
+          ]
+        },
+        {
+          "check": "nondefault_organic_structure_roundtrip_and_measurement",
+          "structure": {
+            "schemaVersion": 1,
+            "moleculeId": "C6H6",
+            "atomCount": 6,
+            "bondCount": 6,
+            "totalAtomCount": 12,
+            "totalBondCount": 12,
+            "elements": {
+              "C": 6
+            },
+            "atomIndices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "bondIndices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "display": {
+              "mode": "skeleton"
+            },
+            "repeatUnit": false
+          },
+          "values": {
+            "atomCount": {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "method": "当前检查结构（选中分子，或路线的第一个反应物）的原子数。",
+              "precision": 0.0001
+            },
+            "bondCount": {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "method": "当前检查结构的键数。",
+              "precision": 0.0001
+            },
+            "meanBondLengthPm": {
+              "value": 144,
+              "unit": "pm",
+              "status": "computed",
+              "method": "mean(catalog_bond_lengths_of_measurement_target)",
+              "precision": 0.0001
+            },
+            "minBondLengthPm": {
+              "value": 144,
+              "unit": "pm",
+              "status": "computed",
+              "method": "min(catalog_bond_lengths_of_measurement_target)",
+              "precision": 0.0001
+            },
+            "maxBondLengthPm": {
+              "value": 144,
+              "unit": "pm",
+              "status": "computed",
+              "method": "max(catalog_bond_lengths_of_measurement_target)",
+              "precision": 0.0001
+            },
+            "maxRadiusAngstrom": {
+              "value": 1.44,
+              "unit": "angstrom",
+              "status": "computed",
+              "method": "max_atom_distance_to_centroid",
+              "precision": 0.0001
+            },
+            "reactionProgress": {
+              "value": 0,
+              "unit": "dimensionless",
+              "status": "computed",
+              "method": "mechanism_animation_t_0_to_1_not_conversion",
+              "precision": 0.0001
+            },
+            "reactionTemperatureC": {
+              "value": 30,
+              "unit": "degC",
+              "status": "computed",
+              "method": "当前路线条件面板温度；分子工作台返回最近路线配置温度。",
+              "precision": 0.0001
+            },
+            "conditionSatisfied": {
+              "value": 0,
+              "unit": "dimensionless",
+              "status": "computed",
+              "method": "route_condition_predicate",
+              "precision": 0.0001
+            },
+            "mechanismStepIndex": {
+              "value": 0,
+              "unit": "step",
+              "status": "computed",
+              "method": "idle0_approach1_break2_form3_product4",
+              "precision": 0.0001
+            },
+            "brokenBondCount": {
+              "value": 0,
+              "unit": "bond",
+              "status": "computed",
+              "method": "原子映射推导的断键事件数；未选择路线时为 0。",
+              "precision": 0.0001
+            },
+            "formedBondCount": {
+              "value": 0,
+              "unit": "bond",
+              "status": "computed",
+              "method": "原子映射推导的成键事件数；未选择路线时为 0。",
+              "precision": 0.0001
+            },
+            "bondOrderChangeCount": {
+              "value": 0,
+              "unit": "bond",
+              "status": "computed",
+              "method": "原子映射推导的键级变化数，不含苯环凯库勒画法差异。",
+              "precision": 0.0001
+            },
+            "atomMappingComplete": {
+              "value": 0,
+              "unit": "dimensionless",
+              "status": "computed",
+              "method": "mechanism_mapping_and_balance",
+              "precision": 0.0001
+            }
+          }
+        },
+        {
+          "check": "unsupported_molecule_route_and_atom_ref_rejected_atomically",
+          "unsupportedMol": {
+            "code": "UNSUPPORTED_STRUCTURE",
+            "field": "document.moleculeId",
+            "details": {
+              "field": "document.moleculeId",
+              "requestedId": "CUSTOM_RETRO_SYNTHESIS",
+              "allowedCount": 64
+            }
+          },
+          "unsupportedRoute": {
+            "code": "UNSUPPORTED_STRUCTURE",
+            "field": "routeId",
+            "details": {
+              "requestedId": "org-make-new-drug",
+              "allowedCount": 44
+            }
+          },
+          "badAtom": {
+            "code": "INVALID_ATOM_OR_BOND_REFERENCE",
+            "field": "document.atomIndices",
+            "details": {
+              "field": "document.atomIndices",
+              "index": 100,
+              "min": 0,
+              "max": 11
+            }
+          }
+        },
+        {
+          "check": "organic_route_parameters_roundtrip",
+          "coveredParameterCount": 8,
+          "allProvidedParametersRoundtrip": true,
+          "details": [
+            {
+              "parameter": "workspace",
+              "status": "pass",
+              "expected": "route",
+              "actual": "route"
+            },
+            {
+              "parameter": "routeId",
+              "status": "pass",
+              "expected": "org-ch3cooh-c2h6o",
+              "actual": "org-ch3cooh-c2h6o"
+            },
+            {
+              "parameter": "temperatureC",
+              "status": "pass",
+              "expected": 30,
+              "actual": 30
+            },
+            {
+              "parameter": "catalyst",
+              "status": "pass",
+              "expected": true,
+              "actual": true
+            },
+            {
+              "parameter": "reactantStates",
+              "status": "pass",
+              "expected": {
+                "CH3COOH": "solid",
+                "C2H6O": "gas"
+              },
+              "actual": {
+                "CH3COOH": "solid",
+                "C2H6O": "gas"
+              }
+            },
+            {
+              "parameter": "displayMode",
+              "status": "pass",
+              "expected": "ball",
+              "actual": "ball"
+            },
+            {
+              "parameter": "speed",
+              "status": "pass",
+              "expected": 1.3,
+              "actual": 1.3
+            },
+            {
+              "parameter": "autoRotate",
+              "status": "pass",
+              "expected": true,
+              "actual": true
+            }
+          ]
+        },
+        {
+          "check": "empty_reactant_states_uses_standard_states",
+          "defaults": {
+            "CH3COOH": "liquid",
+            "C2H6O": "liquid"
+          }
+        },
+        {
+          "check": "route_conditions_mechanism_measurements_play_step_reset",
+          "mechanism": {
+            "broken": 2,
+            "formed": 2,
+            "changed": 0,
+            "kekuleIgnored": 0
+          },
+          "measurements": {
+            "broken": 2,
+            "formed": 2,
+            "changed": 0
+          }
+        },
+        {
+          "check": "load_structure_and_select_route_actions",
+          "loaded": {
+            "schemaVersion": 1,
+            "moleculeId": "C2H6O",
+            "atomCount": 9,
+            "bondCount": 8,
+            "totalAtomCount": 9,
+            "totalBondCount": 8,
+            "elements": {
+              "C": 2,
+              "H": 6,
+              "O": 1
+            },
+            "atomIndices": null,
+            "bondIndices": null,
+            "display": {
+              "mode": "ball"
+            },
+            "repeatUnit": false
+          },
+          "route": "org-c2h4-br2"
+        },
+        {
+          "check": "manual_molecule_list_interaction_preserved",
+          "manual": {
+            "clicked": true,
+            "selected": "C2H6O"
+          }
+        }
+      ],
+      "actionsVerified": [
+        "loadStructure",
+        "selectRoute",
+        "applyRequiredConditions",
+        "play",
+        "pause",
+        "nextStep",
+        "reset"
+      ],
+      "parameterCount": 9,
+      "parametersVerified": 9,
+      "allParametersRoundtrip": true,
+      "parameters": [
+        {
+          "parameter": "workspace",
+          "status": "pass",
+          "expected": "route",
+          "actual": "route",
+          "configuration": "route"
+        },
+        {
+          "parameter": "structure",
+          "status": "pass",
+          "expected": {
+            "schemaVersion": 1,
+            "moleculeId": "C6H6",
+            "atomIndices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "bondIndices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "display": {
+              "mode": "skeleton"
+            }
+          },
+          "actual": {
+            "schemaVersion": 1,
+            "moleculeId": "C6H6",
+            "atomIndices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "bondIndices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "display": {
+              "mode": "skeleton"
+            }
+          },
+          "configuration": "molecule"
+        },
+        {
+          "parameter": "routeId",
+          "status": "pass",
+          "expected": "org-ch3cooh-c2h6o",
+          "actual": "org-ch3cooh-c2h6o",
+          "configuration": "route"
+        },
+        {
+          "parameter": "temperatureC",
+          "status": "pass",
+          "expected": 30,
+          "actual": 30,
+          "configuration": "route"
+        },
+        {
+          "parameter": "catalyst",
+          "status": "pass",
+          "expected": true,
+          "actual": true,
+          "configuration": "route"
+        },
+        {
+          "parameter": "reactantStates",
+          "status": "pass",
+          "expected": {
+            "CH3COOH": "solid",
+            "C2H6O": "gas"
+          },
+          "actual": {
+            "CH3COOH": "solid",
+            "C2H6O": "gas"
+          },
+          "configuration": "route"
+        },
+        {
+          "parameter": "displayMode",
+          "status": "pass",
+          "expected": "ball",
+          "actual": "ball",
+          "configuration": "route"
+        },
+        {
+          "parameter": "speed",
+          "status": "pass",
+          "expected": 1.3,
+          "actual": 1.3,
+          "configuration": "route"
+        },
+        {
+          "parameter": "autoRotate",
+          "status": "pass",
+          "expected": true,
+          "actual": true,
+          "configuration": "route"
+        }
+      ],
+      "configurations": [
+        {
+          "name": "molecule",
+          "revision": 1,
+          "workspace": "molecule"
+        },
+        {
+          "name": "route",
+          "revision": 2,
+          "workspace": "route"
+        }
+      ],
+      "measurementsVerified": [
+        "atomCount",
+        "bondCount",
+        "meanBondLengthPm",
+        "minBondLengthPm",
+        "maxBondLengthPm",
+        "maxRadiusAngstrom",
+        "reactionProgress",
+        "reactionTemperatureC",
+        "conditionSatisfied",
+        "mechanismStepIndex",
+        "brokenBondCount",
+        "formedBondCount",
+        "bondOrderChangeCount",
+        "atomMappingComplete"
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "finishedAt": "2026-12-10T09:28:42.513Z"
+}

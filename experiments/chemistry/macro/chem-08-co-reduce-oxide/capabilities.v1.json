@@ -1,0 +1,315 @@
+{
+  "experimentId": "chemistry.macro.08-co-reduce-oxide",
+  "title": "一氧化碳还原氧化铁 / 氧化铜",
+  "basicParameterFields": [
+    "oxide",
+    "coFlowMLPerMinute",
+    "burnerTemperatureC",
+    "oxideMassG",
+    "tailGasTreatment"
+  ],
+  "preferredMeasurements": [
+    "conversionFraction",
+    "temperatureC",
+    "gasPurityAtTest",
+    "limewaterTurbidity",
+    "magnetAttracted"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "oxide": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "fe2o3",
+        "cuo"
+      ],
+      "default": "fe2o3",
+      "label": "氧化物",
+      "enumLabels": {
+        "fe2o3": "Fe₂O₃",
+        "cuo": "CuO"
+      },
+      "description": "决定还原化学计量、温度窗口和磁铁检验。"
+    },
+    "coFlowMLPerMinute": {
+      "type": "number",
+      "unit": "mL/min",
+      "min": 30,
+      "max": 300,
+      "step": 5,
+      "default": 150,
+      "label": "CO 流量",
+      "description": "流量过小可能回火，过大可能吹灭尾气火焰。"
+    },
+    "burnerTemperatureC": {
+      "type": "number",
+      "unit": "degC",
+      "min": 400,
+      "max": 1000,
+      "step": 10,
+      "default": 800,
+      "label": "喷灯温度",
+      "description": "Fe₂O₃ 需较高温度，CuO 在较低温度即可反应。"
+    },
+    "oxideMassG": {
+      "type": "number",
+      "unit": "g",
+      "min": 0.05,
+      "max": 0.3,
+      "step": 0.01,
+      "default": 0.1,
+      "label": "氧化物质量",
+      "description": "装样时换算为物质的量；已装样时修改会要求重新装药。"
+    },
+    "tailGasTreatment": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "burn",
+        "balloon"
+      ],
+      "default": "burn",
+      "label": "尾气处理",
+      "enumLabels": {
+        "burn": "点燃",
+        "balloon": "气球收集"
+      },
+      "description": "气球有固定容量，装满后可能破裂。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 2 秒仿真",
+      "argsSchema": {}
+    },
+    "loadOxide": {
+      "actionType": "experiment_action",
+      "label": "装入氧化物粉末",
+      "argsSchema": {}
+    },
+    "checkAirTightness": {
+      "actionType": "experiment_action",
+      "label": "手握法检查气密性",
+      "argsSchema": {}
+    },
+    "openCOClamp": {
+      "actionType": "experiment_action",
+      "label": "打开 CO 弹簧夹",
+      "argsSchema": {}
+    },
+    "closeCOClamp": {
+      "actionType": "experiment_action",
+      "label": "关闭 CO 弹簧夹",
+      "argsSchema": {}
+    },
+    "openTailClamp": {
+      "actionType": "experiment_action",
+      "label": "打开尾气弹簧夹",
+      "argsSchema": {}
+    },
+    "closeTailClamp": {
+      "actionType": "experiment_action",
+      "label": "夹闭尾气导管",
+      "argsSchema": {}
+    },
+    "collectPureGasSample": {
+      "actionType": "experiment_action",
+      "label": "收集验纯气样",
+      "argsSchema": {}
+    },
+    "testCollectedGasPurity": {
+      "actionType": "experiment_action",
+      "label": "点燃验纯气样",
+      "argsSchema": {}
+    },
+    "lightTailGasLamp": {
+      "actionType": "experiment_action",
+      "label": "点燃尾气酒精灯",
+      "argsSchema": {}
+    },
+    "capTailGasLamp": {
+      "actionType": "experiment_action",
+      "label": "盖灭尾气酒精灯",
+      "argsSchema": {}
+    },
+    "startBurner": {
+      "actionType": "experiment_action",
+      "label": "点燃酒精喷灯并预热",
+      "argsSchema": {}
+    },
+    "stopBurner": {
+      "actionType": "experiment_action",
+      "label": "停止加热",
+      "argsSchema": {}
+    },
+    "testProductWithMagnet": {
+      "actionType": "experiment_action",
+      "label": "冷却后用磁铁检验产物",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "oxideRemainingFraction": {
+      "unit": "fraction",
+      "nullable": true,
+      "valueType": "number",
+      "label": "剩余氧化物比例",
+      "nullReasonCodes": [
+        "OXIDE_NOT_LOADED"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "conversionFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "还原转化比例"
+    },
+    "effectiveConversionFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "考虑再氧化后的有效转化"
+    },
+    "reoxidationFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "热产物再氧化比例"
+    },
+    "temperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "label": "玻璃管温度"
+    },
+    "coFlowMLPerMinute": {
+      "unit": "mL/min",
+      "nullable": false,
+      "valueType": "number",
+      "label": "当前 CO 流量"
+    },
+    "airFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "管内空气比例"
+    },
+    "co2ProducedML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "累计 CO2 产量"
+    },
+    "coConsumedML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "累计供入 CO"
+    },
+    "limewaterTurbidity": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "石灰水浑浊度"
+    },
+    "tailGasBurnning": {
+      "unit": "boolean",
+      "nullable": false,
+      "valueType": "boolean",
+      "label": "尾气是否正在燃烧"
+    },
+    "gasPurityAtTest": {
+      "unit": "%",
+      "nullable": true,
+      "valueType": "number",
+      "label": "验纯时 CO 纯度",
+      "nullReasonCodes": [
+        "PURITY_TEST_NOT_PERFORMED"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "ventedCOML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "未处理 CO 体积"
+    },
+    "balloonVolumeL": {
+      "unit": "L",
+      "nullable": false,
+      "valueType": "number",
+      "label": "尾气气球体积"
+    },
+    "magnetAttracted": {
+      "unit": "boolean",
+      "nullable": true,
+      "valueType": "boolean",
+      "label": "磁铁检验是否吸引",
+      "nullReasonCodes": [
+        "MAGNET_TEST_NOT_PERFORMED"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "引导步骤索引"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "co_oxide_reduction_purge_safety_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "CO 还原 Fe₂O₃/CuO 的排空气、验纯、加热、尾气处理、冷却、再氧化和磁铁检验模型。",
+    "assumptions": [
+      "CO 钢瓶/储气袋、固定硬质玻璃管、石灰水和尾气装置由页面表示；气体摩尔体积取 24000 mL/mol。",
+      "爆炸、回火、倒吸、吹灭和气球破裂均为页面既定条件；不进行真实安全判定。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "任意 CO 制备、混合气定量爆炸极限、真实热力学/动力学或其他金属氧化物",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}

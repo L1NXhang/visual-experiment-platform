@@ -1,0 +1,280 @@
+{
+  "experimentId": "chemistry.macro.feoh3-tyndall",
+  "title": "Fe(OH)₃ 胶体与丁达尔效应",
+  "basicParameterFields": [
+    "heatingFactor",
+    "waterKind",
+    "ferricChlorideConcentration",
+    "laserColor"
+  ],
+  "preferredMeasurements": [
+    "elapsedSeconds",
+    "waterVolumeML",
+    "solutionVolumeML",
+    "ferricChlorideDrops",
+    "temperatureC",
+    "boilingFraction",
+    "colloidFormationFraction",
+    "coagulationFraction"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "heatingFactor": {
+      "type": "number",
+      "unit": "×",
+      "min": 0.5,
+      "max": 1.5,
+      "step": 0.05,
+      "default": 1,
+      "label": "酒精灯火力倍数"
+    },
+    "waterKind": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "distilled",
+        "tap"
+      ],
+      "default": "distilled",
+      "label": "水的种类",
+      "enumLabels": {
+        "distilled": "蒸馏水",
+        "tap": "自来水"
+      }
+    },
+    "ferricChlorideConcentration": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "saturated",
+        "dilute"
+      ],
+      "default": "saturated",
+      "label": "FeCl₃ 溶液",
+      "enumLabels": {
+        "saturated": "饱和溶液",
+        "dilute": "稀溶液"
+      }
+    },
+    "laserColor": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "red",
+        "green",
+        "violet"
+      ],
+      "default": "red",
+      "label": "激光颜色",
+      "enumLabels": {
+        "red": "红 650 nm",
+        "green": "绿 532 nm",
+        "violet": "蓝紫 405 nm"
+      }
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进固定 1 秒仿真",
+      "argsSchema": {}
+    },
+    "addDistilledWater": {
+      "actionType": "experiment_action",
+      "label": "向制备烧杯加入 40 mL 水",
+      "argsSchema": {}
+    },
+    "fillDropper": {
+      "actionType": "experiment_action",
+      "label": "吸取 FeCl₃ 溶液",
+      "argsSchema": {}
+    },
+    "addFerricChlorideDrop": {
+      "actionType": "experiment_action",
+      "label": "滴加 1 滴 FeCl₃ 溶液",
+      "argsSchema": {}
+    },
+    "lightLamp": {
+      "actionType": "experiment_action",
+      "label": "点燃酒精灯",
+      "argsSchema": {}
+    },
+    "extinguishLampWithCap": {
+      "actionType": "experiment_action",
+      "label": "用灯帽熄灭酒精灯",
+      "argsSchema": {}
+    },
+    "moveBeakerToObservationBench": {
+      "actionType": "experiment_action",
+      "label": "将烧杯移到观察台",
+      "argsSchema": {}
+    },
+    "laserOnColloid": {
+      "actionType": "experiment_action",
+      "label": "激光照射胶体",
+      "argsSchema": {}
+    },
+    "laserOnNacl": {
+      "actionType": "experiment_action",
+      "label": "激光照射 NaCl 对照",
+      "argsSchema": {}
+    },
+    "laserOnCuso4": {
+      "actionType": "experiment_action",
+      "label": "激光照射 CuSO₄ 对照",
+      "argsSchema": {}
+    },
+    "laserOnWater": {
+      "actionType": "experiment_action",
+      "label": "激光照射纯水对照",
+      "argsSchema": {}
+    },
+    "laserOff": {
+      "actionType": "experiment_action",
+      "label": "关闭激光",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "waterVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "solutionVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "ferricChlorideDrops": {
+      "unit": "drop",
+      "nullable": false,
+      "valueType": "integer",
+      "method": "direct_client_model_state"
+    },
+    "temperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "BEAKER_EMPTY"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "boilingFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "colloidFormationFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "coagulationFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "overheatingSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "coldWaterDrops": {
+      "unit": "drop",
+      "nullable": false,
+      "valueType": "integer",
+      "method": "direct_client_model_state"
+    },
+    "laserScattering": {
+      "unit": "dimensionless",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "LASER_NOT_ON_TARGET"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "laserObservedColloid": {
+      "unit": "boolean",
+      "nullable": false,
+      "valueType": "integer",
+      "method": "boolean_as_0_1"
+    },
+    "laserObservedNacl": {
+      "unit": "boolean",
+      "nullable": false,
+      "valueType": "integer",
+      "method": "boolean_as_0_1"
+    },
+    "laserObservedCuso4": {
+      "unit": "boolean",
+      "nullable": false,
+      "valueType": "integer",
+      "method": "boolean_as_0_1"
+    },
+    "laserObservedWater": {
+      "unit": "boolean",
+      "nullable": false,
+      "valueType": "integer",
+      "method": "boolean_as_0_1"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "chemistry.macro.feoh3-tyndall",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "Fe(OH)₃ 胶体与丁达尔效应",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+  },
+  "modelBoundary": {
+    "summary": "40 mL 水、FeCl₃ 水解成胶、聚沉与四类分散系在三种激光颜色下的简化散射模型。",
+    "assumptions": [
+      "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+    ],
+    "notSupported": [
+      "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+      "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+      "未开放玻璃棒搅拌和端走热烧杯的独立固定动作；不模拟真实粒径分布、光谱、激光功率或任意对照液体。"
+    ]
+  }
+}

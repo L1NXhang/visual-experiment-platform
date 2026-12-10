@@ -1,0 +1,252 @@
+{
+  "experimentId": "chemistry.macro.20-chlorine-water",
+  "title": "氯水成分与氯气漂白性",
+  "basicParameterFields": [
+    "flow",
+    "light",
+    "tail",
+    "clothPair"
+  ],
+  "preferredMeasurements": [
+    "chlorineWaterConcentrationPercent",
+    "wetClothBleachPercent",
+    "dryClothBleachPercent",
+    "litmusRedLevel",
+    "agclPrecipitateLevel",
+    "oxygenAccumulationLevel"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "flow": {
+      "type": "number",
+      "unit": "mL/s",
+      "min": 0.4,
+      "max": 2.4,
+      "step": 0.1,
+      "default": 1,
+      "label": "氯气通入速率",
+      "description": "储气瓶里的氯气靠压强差和密度差流出。通得越快，氯水达到饱和越快，但溶解不完全时逸出的氯气也越多。"
+    },
+    "light": {
+      "type": "integer",
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 60,
+      "label": "紫外灯强度",
+      "description": "HClO 见光分解：2HClO —光→ 2HCl + O₂↑。灯越强分解越快；强度为 0 时试管里不会出现气泡。"
+    },
+    "tail": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "naoh",
+        "none"
+      ],
+      "default": "naoh",
+      "label": "尾气吸收",
+      "enumLabels": {
+        "naoh": "NaOH 溶液",
+        "none": "不吸收"
+      },
+      "description": "氯气有毒。多余的氯气必须用 NaOH 溶液吸收：Cl₂ + 2NaOH → NaCl + NaClO + H₂O。去掉吸收装置，氯气会直接逸出到空气中。"
+    },
+    "clothPair": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "drywet",
+        "dry",
+        "wet"
+      ],
+      "default": "drywet",
+      "label": "放入的布条",
+      "enumLabels": {
+        "drywet": "干燥+湿润",
+        "dry": "只放干燥",
+        "wet": "只放湿润"
+      },
+      "description": "漂白性实验必须做对照：干燥有色布条和湿润有色布条同时放入盛干燥氯气的集气瓶。只放一种就得不到结论。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 1 秒固定仿真",
+      "argsSchema": {}
+    },
+    "openClip": {
+      "actionType": "experiment_action",
+      "label": "openClip",
+      "argsSchema": {}
+    },
+    "placeCloths": {
+      "actionType": "experiment_action",
+      "label": "placeCloths",
+      "argsSchema": {}
+    },
+    "fillChlorineWater": {
+      "actionType": "experiment_action",
+      "label": "fillChlorineWater",
+      "argsSchema": {}
+    },
+    "addLitmus": {
+      "actionType": "experiment_action",
+      "label": "addLitmus",
+      "argsSchema": {}
+    },
+    "addSilverNitrate": {
+      "actionType": "experiment_action",
+      "label": "addSilverNitrate",
+      "argsSchema": {}
+    },
+    "turnOnUvLamp": {
+      "actionType": "experiment_action",
+      "label": "turnOnUvLamp",
+      "argsSchema": {}
+    },
+    "testWithSplint": {
+      "actionType": "experiment_action",
+      "label": "testWithSplint",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "chlorineFlowMLPerSecond": {
+      "unit": "mL/s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "chlorineFlowMLPerSecond",
+      "method": "chlorine_gas_flow_model"
+    },
+    "gasReserveML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "gasReserveML",
+      "method": "250_mL_chlorine_reserve"
+    },
+    "chlorineWaterConcentrationPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "chlorineWaterConcentrationPercent",
+      "method": "chlorine_dissolution_saturation_model"
+    },
+    "escapedChlorineML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "escapedChlorineML",
+      "method": "uncovered_tail_gas_escape_model"
+    },
+    "dryClothBleachPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "dryClothBleachPercent",
+      "method": "dry_chlorine_no_bleaching_model"
+    },
+    "wetClothBleachPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "wetClothBleachPercent",
+      "method": "hypochlorous_acid_bleaching_model"
+    },
+    "litmusRedLevel": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "litmusRedLevel",
+      "method": "acid_red_color_development"
+    },
+    "litmusBleachLevel": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "litmusBleachLevel",
+      "method": "hclo_bleaching_after_red"
+    },
+    "agclPrecipitateLevel": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "agclPrecipitateLevel",
+      "method": "chloride_silver_nitrate_precipitation"
+    },
+    "oxygenAccumulationLevel": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "oxygenAccumulationLevel",
+      "method": "hclo_photodecomposition_oxygen_model"
+    },
+    "splintCombustionLevel": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "splintCombustionLevel",
+      "method": "glowing_splint_rekindle_model"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "elapsedSeconds",
+      "method": "model_simulation_clock"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "procedureStep",
+      "method": "guided_mode_step_index"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "chlorine_water_bleaching_litmus_agcl_hclo_photolysis_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+  },
+  "modelBoundary": {
+    "summary": "固定 250 mL 氯气气源、氯水制备、干湿布条对照、石蕊、AgNO₃ 和 HClO 光解模型。",
+    "assumptions": [
+      "烧杯含 200 mL 蒸馏水，氯气溶解和饱和使用页面固定系数。",
+      "布条、试管与光解进度均为归一化状态，不代表真实浓度或仪器测量。"
+    ],
+    "notSupported": [
+      "任意氯气制备、氯水浓度或真实光照光谱；任意试剂滴加量、真实 pH/氯离子浓度和传感器。",
+      "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+    ]
+  }
+}

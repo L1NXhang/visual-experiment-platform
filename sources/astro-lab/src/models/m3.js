@@ -5,16 +5,17 @@
 
 import { GM_EARTH, R_EARTH, GM_SUN, AU, num, dot, label, planet, dashed, solid } from './kit.js';
 
-const V1 = Math.sqrt(GM_EARTH / R_EARTH) / 1000;              // 7.91 km/s
-const V2 = Math.SQRT2 * V1;                                   // 11.19 km/s
-const VESC_SUN = Math.sqrt((2 * GM_SUN) / AU) / 1000;         // 42.12 km/s
-const VEARTH = Math.sqrt(GM_SUN / AU) / 1000;                 // 29.78 km/s
-const V3 = Math.sqrt(V2 ** 2 + (VESC_SUN - VEARTH) ** 2);     // 16.65 km/s
+export const V1 = Math.sqrt(GM_EARTH / R_EARTH) / 1000;       // 7.91 km/s
+export const V2 = Math.SQRT2 * V1;                            // 11.19 km/s
+export const VESC_SUN = Math.sqrt((2 * GM_SUN) / AU) / 1000;   // 42.12 km/s
+export const VEARTH = Math.sqrt(GM_SUN / AU) / 1000;           // 29.78 km/s
+export const V3 = Math.sqrt(V2 ** 2 + (VESC_SUN - VEARTH) ** 2); // 16.65 km/s
+export const SPEED_PRESETS = Object.freeze({ v1: V1, v2: V2, v3: V3 });
 
 const R0 = R_EARTH * 1.02;   // 发射点高度（示意，略高于地表）
 const DT = 4;                // 积分步长 [s]
 
-function launch(s) {
+export function launch(s) {
   let x = 0, y = R0;
   let vx = s.v * 1000, vy = 0;
   const pts = [[x, y]];
@@ -38,7 +39,7 @@ function launch(s) {
   s._escaped = escaped;
 }
 
-function kind(s) {
+export function kind(s) {
   const v = s.v;
   if (Math.abs(v - V1) < 0.02) return '圆轨道';
   if (v < V1) return '落回地面（亚轨道）';
@@ -59,7 +60,7 @@ export default {
     { k: '机械能判据', v: 'ε = v²/2 − GM/r', note: 'ε<0 束缚，ε=0 抛物线，ε>0 双曲线' },
   ],
   controls: [
-    { id: 'v', label: '发射速度 v', unit: 'km/s', min: 2, max: 18, step: 0.05, value: 9.6, fmt: (x) => `${num(x, 2)} km/s` },
+    { id: 'v', label: '发射速度 v', unit: 'km/s', min: 2, max: 18, step: 0.01, value: 9.6, fmt: (x) => `${num(x, 2)} km/s` },
   ],
   buttons: (s) => [
     { id: 'v1', label: `v₁ = ${num(V1, 2)}`, primary: Math.abs(s.v - V1) < 0.02 },

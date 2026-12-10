@@ -1,0 +1,275 @@
+{
+  "experimentId": "chemistry.macro.03-water-electrolysis",
+  "title": "水的电解实验",
+  "basicParameterFields": [
+    "volt",
+    "electrolyteConcentration",
+    "electrolyte",
+    "electrode"
+  ],
+  "preferredMeasurements": [
+    "hydrogenVolumeML",
+    "oxygenVolumeML",
+    "gasVolumeRatio",
+    "currentA",
+    "glowTestResult"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "volt": {
+      "type": "number",
+      "unit": "V",
+      "min": 0,
+      "max": 12,
+      "step": 0.5,
+      "default": 6,
+      "label": "电源电压",
+      "description": "直流电源设定；低于页面分解电压时几乎不电解。"
+    },
+    "electrolyteConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.02,
+      "max": 1,
+      "step": 0.02,
+      "default": 0.2,
+      "label": "电解质浓度",
+      "description": "NaOH 或稀硫酸浓度，决定溶液电阻；加入电解质后锁定。"
+    },
+    "electrolyte": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "naoh",
+        "h2so4",
+        "none"
+      ],
+      "default": "naoh",
+      "label": "电解质",
+      "enumLabels": {
+        "naoh": "NaOH 溶液",
+        "h2so4": "稀硫酸",
+        "none": "不加电解质（纯水）"
+      },
+      "description": "仅控制导电介质；不表示可任意添加其他药品。"
+    },
+    "electrode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "pt",
+        "c",
+        "cu"
+      ],
+      "default": "pt",
+      "label": "电极材料",
+      "enumLabels": {
+        "pt": "铂电极",
+        "c": "石墨电极",
+        "cu": "铜电极"
+      },
+      "description": "铜阳极会溶解且不析出氧气；开始电解后锁定。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 2 秒仿真",
+      "argsSchema": {}
+    },
+    "addElectrolyte": {
+      "actionType": "experiment_action",
+      "label": "向水槽加入电解质",
+      "argsSchema": {}
+    },
+    "switchPowerOn": {
+      "actionType": "experiment_action",
+      "label": "接通直流电源",
+      "argsSchema": {}
+    },
+    "switchPowerOff": {
+      "actionType": "experiment_action",
+      "label": "断开直流电源",
+      "argsSchema": {}
+    },
+    "lightAlcoholLamp": {
+      "actionType": "experiment_action",
+      "label": "点燃酒精灯",
+      "argsSchema": {}
+    },
+    "extinguishAlcoholLamp": {
+      "actionType": "experiment_action",
+      "label": "熄灭酒精灯",
+      "argsSchema": {}
+    },
+    "lightWoodSplint": {
+      "actionType": "experiment_action",
+      "label": "在酒精灯上点燃木条",
+      "argsSchema": {}
+    },
+    "takeHydrogenTube": {
+      "actionType": "experiment_action",
+      "label": "取出负极（氢气）试管",
+      "argsSchema": {}
+    },
+    "takeOxygenTube": {
+      "actionType": "experiment_action",
+      "label": "取出正极（氧气）试管",
+      "argsSchema": {}
+    },
+    "testOxygenWithGlowingSplint": {
+      "actionType": "experiment_action",
+      "label": "用带火星木条检验正极气体",
+      "argsSchema": {}
+    },
+    "testHydrogenWithBurningSplint": {
+      "actionType": "experiment_action",
+      "label": "用燃着木条检验负极气体",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "hydrogenVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "负极氢气体积"
+    },
+    "oxygenVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "正极氧气体积"
+    },
+    "gasVolumeRatio": {
+      "unit": "ratio",
+      "nullable": true,
+      "valueType": "number",
+      "label": "氢气/氧气体积比",
+      "nullReasonCodes": [
+        "OXYGEN_VOLUME_BELOW_RATIO_THRESHOLD"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "currentA": {
+      "unit": "A",
+      "nullable": false,
+      "valueType": "number",
+      "label": "电解电流"
+    },
+    "hydrogenRateMLPerSecond": {
+      "unit": "mL/s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "氢气生成速率"
+    },
+    "oxygenRateMLPerSecond": {
+      "unit": "mL/s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "氧气生成速率"
+    },
+    "lostHydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "氢气逸出/满管损失"
+    },
+    "lostOxygenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "氧气逸出/满管损失"
+    },
+    "copperAnodeDissolvedMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "铜阳极溶解量"
+    },
+    "runTimeSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "有效通电时间"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    },
+    "glowTestResult": {
+      "unit": "level",
+      "nullable": true,
+      "valueType": "number",
+      "label": "带火星木条结果：1 复燃、0 熄灭",
+      "nullReasonCodes": [
+        "GLOW_TEST_NOT_PERFORMED"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "burnTestResult": {
+      "unit": "level",
+      "nullable": true,
+      "valueType": "number",
+      "label": "燃着木条结果：1 氢焰、0.5 轻爆、0 无氢焰",
+      "nullReasonCodes": [
+        "BURN_TEST_NOT_PERFORMED"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "引导步骤索引"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "water_electrolysis_faraday_resistance_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "页面既定的电解水电路、法拉第产气、氧气溶解/石墨损耗、试管取出与木条检验模型。",
+    "assumptions": [
+      "气体摩尔体积取 24000 mL/mol，法拉第常数 96485 C/mol，含固定电源内阻与溶液电阻。",
+      "正极氧气有固定溶解和电极氧化损失；铜阳极按模型溶解而不析氧。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "任意电解质、隔膜、电解槽几何、气体干燥与纯度分析",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}

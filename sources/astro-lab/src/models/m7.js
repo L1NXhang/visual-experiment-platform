@@ -6,13 +6,13 @@
 import { G, EARTH, GM_EARTH, num, dot, label, planet, solid, arrow } from './kit.js';
 
 const ME = EARTH.mass;
-const PRESETS = [
+export const PRESETS = [
   { id: 'earth', label: '地球', M: 1, R: 6378, P: 23.93 },
   { id: 'jupiter', label: '木星', M: 317.8, R: 71492, P: 9.9 },
   { id: 'mars', label: '火星', M: 0.107, R: 3396, P: 24.6 },
 ];
 
-function calc(s) {
+export function calc(s) {
   const M = s.M * ME;
   const R = s.R * 1000;
   const w = (2 * Math.PI) / (s.P * 3600);
@@ -33,9 +33,9 @@ export default {
     { k: '逃逸速度', v: 'v<sub>esc</sub> = √(2GM/R)' },
   ],
   controls: [
-    { id: 'M', label: '质量 M', unit: 'M⊕', min: 0.1, max: 320, step: 0.1, value: 317.8, fmt: (v) => `${num(v, 1)} M⊕` },
-    { id: 'R', label: '赤道半径 R', unit: 'km', min: 3000, max: 75000, step: 10, value: 71492, fmt: (v) => `${num(v, 0)} km` },
-    { id: 'P', label: '自转周期 T', unit: 'h', min: 5, max: 100, step: 0.1, value: 9.9, fmt: (v) => `${num(v, 1)} h` },
+    { id: 'M', label: '质量 M', unit: 'M⊕', min: 0.1, max: 320, step: 0.001, value: 317.8, fmt: (v) => `${num(v, 1)} M⊕` },
+    { id: 'R', label: '赤道半径 R', unit: 'km', min: 3000, max: 75000, step: 1, value: 71492, fmt: (v) => `${num(v, 0)} km` },
+    { id: 'P', label: '自转周期 T', unit: 'h', min: 5, max: 100, step: 0.01, value: 9.9, fmt: (v) => `${num(v, 1)} h` },
   ],
   buttons: () => PRESETS.map((p) => ({ id: p.id, label: p.label })),
   init(s) { s._ph = 0; s._prevT = null; },

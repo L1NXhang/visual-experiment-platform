@@ -206,31 +206,30 @@ for (const experiment of registry) {
             fail(`${experiment.id}/${targetId}: 证据文件不存在 ${evidence}`);
           } else {
             const report = JSON.parse(await readFile(reportPath, "utf8"));
-            const matchingResult = Array.isArray(report.results)
-              ? report.results.find((item) => (
-                  item.portalId === experiment.id
-                  || item.experimentId === experiment.id
-                  || item.id === experiment.id
-                  || ((experiment.id === "physics.solar-system" || experiment.id === "physics.holo-phys-lab")
-                      && (item.targetId === targetId || item.variantId === targetId))
-                  || (experiment.id.startsWith("chemistry.macro.")
-                      && ({ chem01: "chemistry.macro.01-air-oxygen-content",
-                           chem02: "chemistry.macro.02-o2-preparation",
-                           chem13: "chemistry.macro.13-neutralization-phenolphthalein" }[item.name] === experiment.id))
-                ) && (item.targetId === targetId || item.targetId === undefined || item.id)
-                && item.status === "pass")
-              : report;
-            const matchedIdentity = matchingResult && (
-              matchingResult.portalId === experiment.id
-              || matchingResult.experimentId === experiment.id
-              || matchingResult.id === experiment.id
+            const resultEntries = Array.isArray(report.results)
+              ? report.results.map((item) => [null, item])
+              : report.results && typeof report.results === "object"
+                ? Object.entries(report.results).map(([key, item]) => [key, item])
+                : [];
+            const matchesIdentity = (key, item) => (
+              key === experiment.id
+              || item.portalId === experiment.id
+              || item.experimentId === experiment.id
+              || item.id === experiment.id
               || ((experiment.id === "physics.solar-system" || experiment.id === "physics.holo-phys-lab")
-                  && (matchingResult.targetId === targetId || matchingResult.variantId === targetId))
+                  && (item.targetId === targetId || item.variantId === targetId))
               || (experiment.id.startsWith("chemistry.macro.")
                   && ({ chem01: "chemistry.macro.01-air-oxygen-content",
                        chem02: "chemistry.macro.02-o2-preparation",
-                       chem13: "chemistry.macro.13-neutralization-phenolphthalein" }[matchingResult.name] === experiment.id))
+                       chem13: "chemistry.macro.13-neutralization-phenolphthalein" }[item.name] === experiment.id))
             );
+            const matchingEntry = resultEntries.find(([key, item]) => item && typeof item === "object"
+              && matchesIdentity(key, item)
+              && (item.targetId === targetId || item.targetId === undefined || item.id)
+              && item.status === "pass");
+            const matchingResult = matchingEntry?.[1] || null;
+            const matchedIdentity = matchingEntry
+              && matchesIdentity(matchingEntry[0], matchingResult);
             if (report.status !== "pass" || !matchingResult || !matchedIdentity
                 || matchingResult.status !== "pass") {
               fail(`${experiment.id}/${targetId}: 证据报告不匹配或未通过`);

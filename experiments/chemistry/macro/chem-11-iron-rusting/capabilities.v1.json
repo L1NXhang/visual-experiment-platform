@@ -1,0 +1,285 @@
+{
+  "experimentId": "chemistry.macro.11-iron-rusting",
+  "title": "铁钉锈蚀条件的探究",
+  "basicParameterFields": [
+    "immersionPercent",
+    "naclMassPercent",
+    "temperatureC",
+    "boiledWater",
+    "oilLayer",
+    "desiccant",
+    "nailCondition"
+  ],
+  "preferredMeasurements": [
+    "elapsedDays",
+    "rustTube1Fraction",
+    "rustTube2Fraction",
+    "rustTube3Fraction",
+    "conditionFactor2"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "immersionPercent": {
+      "type": "number",
+      "unit": "%",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "default": 50,
+      "label": "①号试管浸没比例",
+      "description": "决定①号试管水量和水/空气接触条件。"
+    },
+    "naclMassPercent": {
+      "type": "number",
+      "unit": "%",
+      "min": 0,
+      "max": 3.5,
+      "step": 0.1,
+      "default": 0,
+      "label": "NaCl 质量分数",
+      "description": "盐水加速电化学锈蚀。"
+    },
+    "temperatureC": {
+      "type": "number",
+      "unit": "degC",
+      "min": 5,
+      "max": 40,
+      "step": 1,
+      "default": 25,
+      "label": "环境温度",
+      "description": "Arrhenius 温度修正。"
+    },
+    "boiledWater": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "boiled",
+        "raw"
+      ],
+      "default": "boiled",
+      "label": "②号水预处理",
+      "enumLabels": {
+        "boiled": "煮沸并冷却",
+        "raw": "未煮沸"
+      },
+      "description": "未煮沸水含更多溶解氧。"
+    },
+    "oilLayer": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "full",
+        "thin"
+      ],
+      "default": "full",
+      "label": "②号油层",
+      "enumLabels": {
+        "full": "完整覆盖",
+        "thin": "油层太薄"
+      },
+      "description": "薄油层不能完全隔绝空气。"
+    },
+    "desiccant": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "ok",
+        "wet"
+      ],
+      "default": "ok",
+      "label": "③号干燥剂",
+      "enumLabels": {
+        "ok": "无水 CaCl2 有效",
+        "wet": "已受潮失效"
+      },
+      "description": "失效干燥剂提供水分。"
+    },
+    "nailCondition": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "clean",
+        "oily"
+      ],
+      "default": "clean",
+      "label": "铁钉表面",
+      "enumLabels": {
+        "clean": "打磨光亮",
+        "oily": "表面有油污"
+      },
+      "description": "油污显著降低锈蚀速率。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 3 秒仿真",
+      "argsSchema": {}
+    },
+    "putNailInTube1": {
+      "actionType": "experiment_action",
+      "label": "①号试管放入铁钉",
+      "argsSchema": {}
+    },
+    "putNailInTube2": {
+      "actionType": "experiment_action",
+      "label": "②号试管放入铁钉",
+      "argsSchema": {}
+    },
+    "putNailInTube3": {
+      "actionType": "experiment_action",
+      "label": "③号试管放入铁钉",
+      "argsSchema": {}
+    },
+    "addWaterToTube1": {
+      "actionType": "experiment_action",
+      "label": "向①号试管加水至设定浸没比例",
+      "argsSchema": {}
+    },
+    "addBoiledWaterToTube2": {
+      "actionType": "experiment_action",
+      "label": "向②号试管加 11 mL 水",
+      "argsSchema": {}
+    },
+    "addOilToTube2": {
+      "actionType": "experiment_action",
+      "label": "向②号试管加设定厚度油层",
+      "argsSchema": {}
+    },
+    "addDesiccantToTube3": {
+      "actionType": "experiment_action",
+      "label": "向③号试管加无水 CaCl2",
+      "argsSchema": {}
+    },
+    "stopperTube3": {
+      "actionType": "experiment_action",
+      "label": "塞紧③号试管胶塞",
+      "argsSchema": {}
+    },
+    "startOneWeekObservation": {
+      "actionType": "experiment_action",
+      "label": "开始一周静置观察",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "elapsedDays": {
+      "unit": "day",
+      "nullable": false,
+      "valueType": "number",
+      "label": "静置天数"
+    },
+    "rustTube1Fraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "①号锈蚀程度"
+    },
+    "rustTube2Fraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "②号锈蚀程度"
+    },
+    "rustTube3Fraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "③号锈蚀程度"
+    },
+    "conditionFactor1": {
+      "unit": "factor",
+      "nullable": false,
+      "valueType": "number",
+      "label": "①号水与空气条件系数"
+    },
+    "conditionFactor2": {
+      "unit": "factor",
+      "nullable": false,
+      "valueType": "number",
+      "label": "②号除氧和油层条件系数"
+    },
+    "conditionFactor3": {
+      "unit": "factor",
+      "nullable": false,
+      "valueType": "number",
+      "label": "③号干燥和密封条件系数"
+    },
+    "water1ML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "①号水量"
+    },
+    "water2ML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "②号水量"
+    },
+    "oilLayerML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "②号油层体积"
+    },
+    "desiccantFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "③号干燥剂加入比例"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "iron_rusting_water_oxygen_salt_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 3 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "三支试管在水/空气、煮沸除氧/油封、无水氯化钙/胶塞条件下的一周锈蚀动力学模型。",
+    "assumptions": [
+      "静置时间按 7 天对应 38 秒压缩；未开始等待时不累计天数或锈蚀。",
+      "锈蚀量趋近饱和，受温度、盐、油污和各试管条件系数共同影响。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "任意钢铁牌号、真实电化学电位、湿度连续记录或长期大气暴露",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}

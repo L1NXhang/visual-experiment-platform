@@ -27,7 +27,7 @@ TOOLS = (
 NUMBER = r"(-?\d+(?:\.\d+)?)"
 ASSIGNMENT_INTENT = re.compile(r"设置为|设为|配置为|调到|调成|改成|=")
 QUESTION_INTENT = re.compile(r"多少|为什么|什么|特点|规律|原理|公式|误差|注意事项|怎么|如何|是否|哪些")
-CONTROL_INTENT = re.compile(r"设置|设为|调成|调到|改成|改为|配置|参数|运行|执行|开始|做一次|操作|重置|暂停|继续|恢复|单步|下一步|复位")
+CONTROL_INTENT = re.compile(r"设置|设为|调成|调到|改成|改为|配置|参数|运行|执行|开始|做一次|操作|重置|暂停|继续|恢复|单步|下一步|复位|加载|载入|选择|闭合|断开")
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -41,6 +41,9 @@ def _number(patterns: list[str], message: str) -> float | None:
 
 def parse_intent(message: str, experiment_id: str, variant_id: str = "") -> dict[str, Any]:
     text = message.strip()
+    if QUESTION_INTENT.search(text) and not ASSIGNMENT_INTENT.search(text) \
+            and not CONTROL_INTENT.search(text):
+        return {"kind": "unrecognized", "message": "理论问题交给普通问答。"}
     if experiment_id == BINARY or "双星" in text:
         m1 = _number([rf"m[₁1]\s*=\s*{NUMBER}", rf"质量\s*1\s*(?:为|是)?\s*{NUMBER}"], text)
         m2 = _number([rf"m[₂2]\s*=\s*{NUMBER}", rf"质量\s*2\s*(?:为|是)?\s*{NUMBER}"], text)
@@ -126,6 +129,16 @@ def _generic_capability_plan(database, user_id: int, message: str, experiment_id
         QUESTION_INTENT.search(message) and not ASSIGNMENT_INTENT.search(message)
     ):
         return None
+    candidates = [item for item in lab_runs.capabilities(project_root).values()
+                  if item.get("experimentId") == experiment_id and item.get("variantId")]
+    selected_by_name = []
+    for item in candidates:
+        aliases = {str(item.get("variantId") or ""), str(item.get("title") or "")}
+        station = item.get("station") or {}
+        if isinstance(station, dict):
+            aliases.update(str(station.get(key) or "") for key in ("id", "name"))
+        if any(alias and alias in message for alias in aliases):
+            selected_by_name.append(item)
     try:
         capability = lab_runs.get_capability(project_root, experiment_id, variant_id)
     except lab_runs.LabError as error:
@@ -134,18 +147,9 @@ def _generic_capability_plan(database, user_id: int, message: str, experiment_id
         # Parent-level routes such as physics.solar-system and holo-phys-lab
         # open a child model by default.  Resolve a named child from the same
         # experiment instead of silently planning against the wrong schema.
-        candidates = [item for item in lab_runs.capabilities(project_root).values()
-                      if item.get("experimentId") == experiment_id and item.get("variantId")]
         if not candidates:
             return None
-        selected = []
-        for item in candidates:
-            aliases = {str(item.get("variantId") or ""), str(item.get("title") or "")}
-            station = item.get("station") or {}
-            if isinstance(station, dict):
-                aliases.update(str(station.get(key) or "") for key in ("id", "name"))
-            if any(alias and alias in message for alias in aliases):
-                selected.append(item)
+        selected = selected_by_name
         if len(selected) != 1:
             # Preserve the original binary-model shortcut for an unqualified
             # parent-level m1/m2/d request; named other models still resolve.
@@ -157,6 +161,15 @@ def _generic_capability_plan(database, user_id: int, message: str, experiment_id
             }
         capability = selected[0]
         variant_id = capability["variantId"]
+    else:
+        named_other = [item for item in selected_by_name
+                       if item.get("variantId") != capability.get("variantId")]
+        if named_other:
+            names = "、".join(str(item.get("title") or item.get("variantId")) for item in named_other[:3])
+            return {
+                "kind": "clarification", "action": None, "tools": ["propose_setup"],
+                "message": f"当前打开的是“{capability.get('title') or variant_id}”，但指令提到了“{names}”。请先切换到目标实验站，再执行这条指令。",
+            }
     if experiment_id == CART or (experiment_id == BINARY and variant_id == "M6"):
         return None
     params: dict[str, Any] = {}
@@ -230,6 +243,7 @@ def _generic_capability_plan(database, user_id: int, message: str, experiment_id
             "reset": ("重置", "重新开始"), "pause": ("暂停",),
             "resume": ("继续", "恢复", "发射", "接通电源"),
             "step": ("单步", "前进一步", "下一步"),
+            "load_sample": ("加载示例", "载入示例", "示例电路", "样例电路"),
         }
         for name, action in capability.get("semanticActions", {}).items():
             label = action.get("label", name)
@@ -238,12 +252,50 @@ def _generic_capability_plan(database, user_id: int, message: str, experiment_id
                 continue
             if not isinstance(action, dict) or not action.get("actionType"):
                 continue
+            schema = action.get("argsSchema") or {}
+            properties = schema.get("properties") or {}
+            required_args = schema.get("requiredKeys") or schema.get("required") or []
+            args = {}
+            invalid_args = []
+            for arg_name, rule in properties.items():
+                if not isinstance(rule, dict):
+                    continue
+                pattern = rf"(?<![A-Za-z0-9_]){re.escape(arg_name)}\s*(?:设置为|设为|为|是|=|：|:)\s*(\"[^\"]+\"|'[^']+'|-?\d+(?:\.\d+)?|[A-Za-z_][A-Za-z0-9_.-]*)"
+                match = re.search(pattern, message, re.I)
+                if not match:
+                    continue
+                raw_arg = match.group(1).strip("'\"")
+                if rule.get("enum") and raw_arg not in rule["enum"]:
+                    invalid_args.append(arg_name)
+                    continue
+                if rule.get("type") in {"number", "integer"}:
+                    try:
+                        raw_arg = float(raw_arg) if rule["type"] == "number" else int(raw_arg)
+                    except ValueError:
+                        invalid_args.append(arg_name)
+                        continue
+                elif rule.get("type") == "boolean":
+                    if raw_arg.lower() in {"true", "开", "闭合"}:
+                        raw_arg = True
+                    elif raw_arg.lower() in {"false", "关", "断开"}:
+                        raw_arg = False
+                    else:
+                        invalid_args.append(arg_name)
+                        continue
+                args[arg_name] = raw_arg
+            missing_args = [key for key in required_args if key not in args]
+            if invalid_args or missing_args:
+                hints = "、".join(f"{key}（允许：{', '.join(rule.get('enum', []))}）"
+                                  for key, rule in properties.items() if key in invalid_args and rule.get("enum"))
+                return {"kind": "clarification", "action": None, "tools": ["propose_setup"],
+                        "message": f"动作“{label}”还需要明确参数：{'、'.join(missing_args + invalid_args)}。{hints} 请使用字段名=值，或直接在控制面板填写。"}
             payload = {
                 "experiment_id": experiment_id, "variant_id": variant_id,
                 "params": data.get("current_params") or capability.get("defaultParams") or {
                     key: definition["default"] for key, definition in capability.get("parameters", {}).items()
                     if "default" in definition
                 },
+                "args": args,
                 "conversation_id": data.get("conversation_id"),
                 "turn_id": data.get("turn_id"),
                 "expected_revision": data.get("expected_revision"),

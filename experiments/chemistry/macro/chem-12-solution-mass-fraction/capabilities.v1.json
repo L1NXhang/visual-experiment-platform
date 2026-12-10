@@ -1,0 +1,276 @@
+{
+  "experimentId": "chemistry.macro.12-solution-mass-fraction",
+  "title": "配制一定溶质质量分数的溶液",
+  "basicParameterFields": [
+    "targetMassPercent",
+    "solutionMassG",
+    "readingView",
+    "weightCondition",
+    "weightPlacement"
+  ],
+  "preferredMeasurements": [
+    "actualMassPercent",
+    "weighedNaClG",
+    "targetNaClG",
+    "targetWaterG",
+    "actualWaterVolumeML"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "targetMassPercent": {
+      "type": "number",
+      "unit": "%",
+      "min": 5,
+      "max": 10,
+      "step": 0.5,
+      "default": 6,
+      "label": "目标 NaCl 质量分数",
+      "description": "称量前可改；称量后锁定。"
+    },
+    "solutionMassG": {
+      "type": "number",
+      "unit": "g",
+      "min": 50,
+      "max": 80,
+      "step": 5,
+      "default": 50,
+      "label": "溶液总质量",
+      "description": "决定 NaCl 和水的目标质量；称量后锁定。"
+    },
+    "readingView": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "level",
+        "up",
+        "down"
+      ],
+      "default": "level",
+      "label": "量筒读数视线",
+      "enumLabels": {
+        "level": "平视",
+        "up": "仰视",
+        "down": "俯视"
+      },
+      "description": "仰视/俯视造成 ±5% 实际体积偏差；量取后锁定。"
+    },
+    "weightCondition": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "clean",
+        "rusty"
+      ],
+      "default": "clean",
+      "label": "砝码状态",
+      "enumLabels": {
+        "clean": "完好",
+        "rusty": "生锈（实际质量×1.05）"
+      },
+      "description": "生锈砝码使实际 NaCl 偏多；称量后锁定。"
+    },
+    "weightPlacement": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "normal",
+        "rev"
+      ],
+      "default": "normal",
+      "label": "物码位置",
+      "enumLabels": {
+        "normal": "左物右码",
+        "rev": "左码右物"
+      },
+      "description": "放反且使用游码时按减法计算；称量后锁定。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 2 秒仿真",
+      "argsSchema": {}
+    },
+    "levelBalance": {
+      "actionType": "experiment_action",
+      "label": "将天平调平",
+      "argsSchema": {}
+    },
+    "placeWeights": {
+      "actionType": "experiment_action",
+      "label": "按计划放置砝码",
+      "argsSchema": {}
+    },
+    "setPlannedRider": {
+      "actionType": "experiment_action",
+      "label": "将游码调到计划值",
+      "argsSchema": {}
+    },
+    "confirmRider": {
+      "actionType": "experiment_action",
+      "label": "确认游码位置",
+      "argsSchema": {}
+    },
+    "scoopSalt": {
+      "actionType": "experiment_action",
+      "label": "用药匙取 NaCl",
+      "argsSchema": {}
+    },
+    "addSaltSpoonful": {
+      "actionType": "experiment_action",
+      "label": "向天平加一匙 NaCl",
+      "argsSchema": {}
+    },
+    "pourWaterIntoCylinder": {
+      "actionType": "experiment_action",
+      "label": "向量筒倒水至接近刻度",
+      "argsSchema": {}
+    },
+    "addWaterDropsToMark": {
+      "actionType": "experiment_action",
+      "label": "用滴管调至目标刻度",
+      "argsSchema": {}
+    },
+    "transferSaltToBeaker": {
+      "actionType": "experiment_action",
+      "label": "将称好的 NaCl 转入烧杯",
+      "argsSchema": {}
+    },
+    "transferWaterToBeaker": {
+      "actionType": "experiment_action",
+      "label": "将量好的水转入烧杯",
+      "argsSchema": {}
+    },
+    "stirToDissolve": {
+      "actionType": "experiment_action",
+      "label": "搅拌至完全溶解",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "targetNaClG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "目标 NaCl 质量"
+    },
+    "targetWaterG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "目标水质量"
+    },
+    "weighedNaClG": {
+      "unit": "g",
+      "nullable": true,
+      "valueType": "number",
+      "label": "实际称量读数",
+      "nullReasonCodes": [
+        "NACL_NOT_WEIGHED"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "cylinderReadingML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "量筒当前读数"
+    },
+    "actualWaterVolumeML": {
+      "unit": "mL",
+      "nullable": true,
+      "valueType": "number",
+      "label": "考虑视线偏差的实际水量",
+      "nullReasonCodes": [
+        "WATER_NOT_MEASURED"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "beakerNaClG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "已转入烧杯的 NaCl"
+    },
+    "beakerWaterG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "已转入烧杯的水"
+    },
+    "actualMassPercent": {
+      "unit": "%",
+      "nullable": true,
+      "valueType": "number",
+      "label": "实际质量分数",
+      "nullReasonCodes": [
+        "SOLUTION_NOT_PREPARED"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "dissolutionFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "溶解进度"
+    },
+    "balanceDifferenceG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "天平当前质量差"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "nacl_solution_mass_fraction_preparation_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "计算、砝码和游码称量、量筒读数与滴管定容、转移、搅拌溶解及误差分析模型。",
+    "assumptions": [
+      "游码量程 5 g，天平平衡容差 0.15 g；称量成功时记录砝码与游码读数。",
+      "水密度按 1 g/mL，仰视/俯视实际体积按读数 ±5%；搅拌按固定速率完成。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "任意溶质、容量瓶配制、体积分数、真实天平校准或溶解度限制",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}

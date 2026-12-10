@@ -6,11 +6,11 @@
 import { GM_EARTH, R_EARTH, num, dot, label, planet, dashed, solid } from './kit.js';
 
 const GM = GM_EARTH;
-const T_ROT = 23.9345;                       // 恒星日 [h]
-const R_SYNC = Math.cbrt((GM * (T_ROT * 3600) ** 2) / (4 * Math.PI ** 2)) / 1000; // ≈42164 km
-const R_LEO = R_EARTH / 1000 + 300;          // 近地卫星 300 km 高
-const T_OF = (rKm) => (2 * Math.PI * Math.sqrt((rKm * 1000) ** 3 / GM)) / 3600;
-const V_OF = (rKm) => Math.sqrt(GM / (rKm * 1000)) / 1000;
+export const T_ROT = 23.9345;                // 恒星日 [h]
+export const R_SYNC = Math.cbrt((GM * (T_ROT * 3600) ** 2) / (4 * Math.PI ** 2)) / 1000; // ≈42164 km
+export const R_LEO = R_EARTH / 1000 + 300;   // 近地卫星 300 km 高
+export const T_OF = (rKm) => (2 * Math.PI * Math.sqrt((rKm * 1000) ** 3 / GM)) / 3600;
+export const V_OF = (rKm) => Math.sqrt(GM / (rKm * 1000)) / 1000;
 const SPAN = 8;                              // 地球自转一圈的画面秒数
 
 export default {
@@ -25,7 +25,7 @@ export default {
     { k: '线速度', v: 'v = √(GM / r) ≈ 3.07 km/s' },
   ],
   controls: [
-    { id: 'r', label: '轨道半径 r', unit: 'km', min: 7000, max: 60000, step: 100, value: 42164, fmt: (v) => `${num(v, 0)} km` },
+    { id: 'r', label: '轨道半径 r', unit: 'km', min: 7000, max: 60000, step: 1, value: 42164, fmt: (v) => `${num(v, 0)} km` },
   ],
   buttons: (s) => [
     { id: 'sync', label: '一键同步轨道', primary: Math.abs(s.r - R_SYNC) < 50 },

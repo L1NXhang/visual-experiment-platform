@@ -18,6 +18,13 @@ const STOP_REASONS = {
   insufficient_motion: '运动数据不足', completed: '已完成', cancelled: '已取消',
 };
 const STAGE_LABELS = { balance: '平衡摩擦力', force: '探究 a 与 F', mass: '探究 a 与 m' };
+const ACTION_ARG_LABELS = {
+  kind: '示例类型', id: '元件 ID', closed: '是否闭合', seconds: '推进秒数',
+  r1: 'R1 电阻（Ω）', r2: 'R2 电阻（Ω）', emf: '电源电动势（V）',
+  params: '元件参数 JSON', state: '元件状态 JSON', document: '结构化文档 JSON',
+  reactionId: '反应路线', routeId: '合成路线', element: '元素', mode: '显示模式', orbital: '亚层轨道',
+  model: '目标模型',
+};
 
 function capabilityFor(experimentId, variantId) {
   const item = registry().find((entry) => entry.id === experimentId);
@@ -25,21 +32,31 @@ function capabilityFor(experimentId, variantId) {
   return capabilities.find((capability) => (capability.variantId || '') === (variantId || '')) || null;
 }
 
-function fieldHTML(name, definition, value) {
-  const id = `lab-param-${name}`;
-  const common = `id="${id}" name="${name}" data-lab-param="${name}"`;
-  const label = esc(definition.label || name);
+function fieldHTML(name, definition, value, attribute = 'data-lab-param', idPrefix = 'lab-param', required = true) {
+  const id = `${idPrefix}-${name}`;
+  const optional = attribute === 'data-lab-action-arg' && !required;
+  const common = `id="${id}" name="${name}" ${attribute}="${name}"${optional ? ' data-raw-optional="true"' : ''}`;
+  const label = esc(definition.label || (attribute === 'data-lab-action-arg' ? ACTION_ARG_LABELS[name] : name) || name);
   const unit = esc(definition.unit === 'dimensionless' ? '' : definition.unit || '');
+  if (definition.type === 'boolean' && optional) {
+    return `<label for="${id}">${label}<small>${unit || '不修改可留空'}</small><select ${common}><option value="">默认/不修改</option><option value="true" ${value === true ? 'selected' : ''}>闭合/开启</option><option value="false" ${value === false ? 'selected' : ''}>断开/关闭</option></select></label>`;
+  }
   if (definition.type === 'boolean') {
     return `<label class="vep-lab-checkbox" for="${id}">${label}<input ${common} type="checkbox" ${value ? 'checked' : ''}></label>`;
   }
   if (definition.enum) {
     const values = definition.enum;
     const labels = definition.enumLabels || {};
-    return `<label for="${id}">${label}<small>${unit}</small><select ${common}>${values.map((entry) => `<option value="${esc(entry)}" ${entry === value ? 'selected' : ''}>${esc(labels[entry] || entry)}</option>`).join('')}</select></label>`;
+    const placeholder = value == null ? '<option value="">请选择…</option>' : '';
+    return `<label for="${id}">${label}<small>${unit}</small><select ${common}>${placeholder}${values.map((entry) => `<option value="${esc(entry)}" ${entry === value ? 'selected' : ''}>${esc(labels[entry] || entry)}</option>`).join('')}</select></label>`;
   }
   if (definition.type === 'object' || definition.type === 'array') {
-    return `<label for="${id}">${label}<small>结构化文档</small><textarea ${common} rows="6" spellcheck="false">${esc(JSON.stringify(value ?? (definition.type === 'object' ? {} : []), null, 2))}</textarea></label>`;
+    const empty = value == null || (definition.type === 'object'
+      ? !Object.keys(value).length : !value.length);
+    const placeholder = empty && definition.requiredKeys?.length
+      ? `尚未载入${label}。请先使用下方的示例/加载动作，或粘贴完整文档；空对象不能直接运行。`
+      : '';
+    return `<label for="${id}">${label}<small>结构化文档${empty && definition.requiredKeys?.length ? ' · 必填，当前为空' : ''}</small><textarea ${common} rows="6" spellcheck="false" placeholder="${esc(placeholder)}">${esc(JSON.stringify(value ?? (definition.type === 'object' ? {} : []), null, 2))}</textarea></label>`;
   }
   if (!['number', 'integer'].includes(definition.type)) {
     return `<label for="${id}">${label}<small>${unit}</small><input ${common} type="text" value="${esc(value ?? '')}"></label>`;
@@ -48,7 +65,11 @@ function fieldHTML(name, definition, value) {
 }
 
 function parseField(input, definition) {
-  if (definition.type === 'boolean') return input.checked;
+  if (input.dataset.rawOptional === 'true' && !input.value.trim()) return undefined;
+  if (definition.type === 'boolean') {
+    if (input.tagName === 'SELECT') return input.value === 'true';
+    return input.checked;
+  }
   if (definition.type === 'object' || definition.type === 'array') return JSON.parse(input.value);
   if (definition.type === 'number' || definition.type === 'integer') {
     const value = Number(input.value);
@@ -98,6 +119,7 @@ class LabPanelController {
     this.run = null;
     this.action = null;
     this.lastParams = null;
+    this.semanticArgValues = {};
     this.token = 0;
     this.busy = false;
     this.progressSent = new Set();
@@ -139,11 +161,13 @@ class LabPanelController {
     this.run = null;
     this.action = null;
     this.lastParams = null;
+    this.semanticArgValues = {};
     this.busy = false;
     this.token += 1;
     if (!capability) { this.root.hidden = true; return; }
     this.root.hidden = false;
     this.root.classList.remove('is-open');
+    document.body.dataset.labPanelOpen = 'false';
     this.renderShell('正在连接实验桥…');
     this.host = new LabHost({
       frame, experimentId, variantId: this.variantId,
@@ -180,12 +204,26 @@ class LabPanelController {
     this.busy = false;
     this.root.hidden = true;
     this.root.classList.remove('is-open');
+    document.body.dataset.labPanelOpen = 'false';
   }
 
   toggle() { this.setOpen(!this.root.classList.contains('is-open')); }
   setOpen(open) {
     this.root.classList.toggle('is-open', open);
+    document.body.dataset.labPanelOpen = String(open);
     this.root.querySelector('[data-lab-toggle]')?.setAttribute('aria-expanded', String(open));
+  }
+
+  syncStructuredReadback(payload) {
+    const documentValue = payload?.topology?.document || payload?.document
+      || payload?.state?.topology?.document || payload?.state?.document;
+    if (!documentValue || typeof documentValue !== 'object') return;
+    const input = this.root.querySelector('[data-lab-param="document"]');
+    if (input) {
+      input.value = JSON.stringify(documentValue, null, 2);
+      const hint = input.closest('label')?.querySelector('small');
+      if (hint) hint.textContent = '结构化文档';
+    }
   }
 
   paramsFromForm() {
@@ -204,6 +242,50 @@ class LabPanelController {
     return Object.fromEntries(Object.entries(this.capability.parameters)
       .filter(([, definition]) => definition.default !== undefined)
       .map(([name, definition]) => [name, definition.default]));
+  }
+
+  actionArgSchema(name) {
+    return this.capability.semanticActions?.[name]?.argsSchema || {};
+  }
+
+  actionArgNames(name) {
+    return Object.keys(this.actionArgSchema(name).properties || {});
+  }
+
+  actionArgsHTML(name) {
+    const properties = this.actionArgSchema(name).properties || {};
+    const names = Object.keys(properties);
+    if (!names.length) return '';
+    const schema = this.actionArgSchema(name);
+    const required = new Set(schema.requiredKeys || schema.required || []);
+    if (this.action?.semantic_action === name) {
+      const summary = formatParams(this.action.args || {}, { parameters: properties });
+      return `<p class="vep-lab-proposal vep-lab-action-args-summary">待确认参数：${esc(summary || '使用默认参数')}</p>`;
+    }
+    const saved = this.semanticArgValues[name] || {};
+    return `<div class="vep-lab-action-args" data-lab-args-for="${esc(name)}">${names.map((arg) => fieldHTML(
+      arg, properties[arg], saved[arg], 'data-lab-action-arg', `lab-action-${name}`, required.has(arg),
+    )).join('')}</div>`;
+  }
+
+  readActionArgs(name) {
+    const box = [...this.root.querySelectorAll('[data-lab-args-for]')]
+      .find((element) => element.dataset.labArgsFor === name);
+    if (!box) return {};
+    const args = {};
+    for (const input of box.querySelectorAll('[data-lab-action-arg]')) {
+      const value = parseField(input, this.actionArgSchema(name).properties[input.dataset.labActionArg]);
+      if (value !== undefined) args[input.dataset.labActionArg] = value;
+    }
+    return args;
+  }
+
+  async markSemanticUsed(action, token) {
+    if (!action?.id || !this.client()?.state.user) return;
+    await this.client().api(`/lab/actions/${action.id}/complete`, {
+      method: 'POST', body: JSON.stringify({ confirmed: true }),
+    });
+    if (token !== this.token) return;
   }
 
   renderShell(message, error = false) {
@@ -235,7 +317,7 @@ class LabPanelController {
         ${this.lastParams?.semantic_action || this.action?.semantic_action ? '' : '<button class="button button-primary" type="submit" data-lab-run>应用并运行</button>'}
         ${this.action?.semantic_action ? `<button class="button button-primary" type="button" data-lab-confirm-semantic>确认执行：${esc(this.capability.semanticActions[this.action.semantic_action]?.label || this.action.semantic_action)}</button>` : ''}
       </form>
-      ${actions.length ? `<div class="vep-lab-actions">${actions.map(([name, action]) => `<button type="button" data-lab-action="${esc(name)}">${esc(action.label || name)}</button>`).join('')}</div>` : ''}
+      ${actions.length ? `<div class="vep-lab-actions">${actions.map(([name, action]) => `<div class="vep-lab-action-item">${this.actionArgsHTML(name)}<button type="button" data-lab-action="${esc(name)}">${esc(action.label || name)}</button></div>`).join('')}</div>` : ''}
       <div class="vep-lab-readings" hidden></div>
       <p class="vep-lab-note">${esc(model.summary || '')}<br>结果来自客户端仿真，不是权威实测；需登录后保存运行记录。</p></div>`;
     this.root.querySelector('#vep-lab-form').addEventListener('submit', (event) => {
@@ -264,9 +346,12 @@ class LabPanelController {
         });
       }
       if (token !== this.token) return;
-      const result = await this.host.action(name, {}, {
+      const result = await this.host.action(name, proposed.args || {}, {
         revision: this.host.revision, requestId: `agent-${proposed.id}`,
       });
+      await this.markSemanticUsed(proposed, token);
+      if (token !== this.token) return;
+      this.syncStructuredReadback(result);
       this.action = null;
       this.lastParams = null;
       const box = this.root.querySelector('.vep-lab-readings');
@@ -289,28 +374,33 @@ class LabPanelController {
     this.showError('');
     const token = this.token;
     const expectedUserId = this.client()?.state.user?.id ?? null;
+    let action = null;
     try {
       const params = this.paramsFromForm();
+      const args = this.readActionArgs(name);
+      this.semanticArgValues[name] = args;
       const client = this.client();
       if (client?.state.user) {
         const proposal = await client.api('/lab/actions', {
           method: 'POST', body: JSON.stringify({
             experiment_id: this.experimentId, variant_id: this.variantId,
-            params, expected_revision: this.host.revision,
+            params, args, expected_revision: this.host.revision,
             action_type: definition.actionType, semantic_action: name,
             client_request_id: client.requestId(`lab-${name}`),
           }),
         });
-        const action = proposal.action || proposal;
+        action = proposal.action || proposal;
         await client.api(`/lab/actions/${action.id}/confirm`, {
           method: 'POST', body: JSON.stringify({ confirmed: true, expected_revision: this.host.revision }),
         });
       }
       if (token !== this.token || (client?.state.user?.id ?? null) !== expectedUserId) return;
-      const result = await this.host.action(name, {}, {
+      const result = await this.host.action(name, args, {
         revision: this.host.revision, requestId: `ui-${name}-${Date.now()}`,
       });
+      await this.markSemanticUsed(action, token);
       if (token !== this.token) return;
+      this.syncStructuredReadback(result);
       const box = this.root.querySelector('.vep-lab-readings');
       if (box) {
         box.hidden = false;

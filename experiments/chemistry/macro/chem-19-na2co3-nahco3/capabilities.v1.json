@@ -1,0 +1,335 @@
+{
+  "experimentId": "chemistry.macro.19-na2co3-nahco3",
+  "title": "Na₂CO₃ 与 NaHCO₃ 的性质对比",
+  "basicParameterFields": [
+    "flameTemp",
+    "acidConc",
+    "outerSample",
+    "innerSample",
+    "nested",
+    "reagent"
+  ],
+  "preferredMeasurements": [
+    "outerTemperatureC",
+    "innerTemperatureC",
+    "innerDecomposedMMol",
+    "innerCo2ML",
+    "limeBTurbidityPercent",
+    "tube5PrecipitateLevel"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "flameTemp": {
+      "type": "integer",
+      "unit": "℃",
+      "min": 300,
+      "max": 700,
+      "step": 50,
+      "default": 550,
+      "label": "酒精灯火焰温度",
+      "description": "酒精灯外焰约 500～600 ℃。火焰温度越高，外管与内管升得越快、NaHCO₃ 分解越剧烈；300 ℃ 时内管只有 120 ℃ 左右，分解很慢。"
+    },
+    "acidConc": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.5,
+      "max": 6,
+      "step": 0.5,
+      "default": 2,
+      "label": "稀盐酸浓度",
+      "description": "浓度越大反应越快。NaHCO₃ 加酸立即冒泡；Na₂CO₃ 要先把 CO₃²⁻ 变成 HCO₃⁻（这一步不放气），酸过量后才冒泡。0.5 mol/L 时酸不足量，Na₂CO₃ 几乎不冒泡。"
+    },
+    "outerSample": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "na2co3",
+        "nahco3"
+      ],
+      "default": "na2co3",
+      "label": "外管样品",
+      "enumLabels": {
+        "na2co3": "Na₂CO₃",
+        "nahco3": "NaHCO₃"
+      },
+      "description": "外管直接被火焰加热，温度最高。标准做法是装 Na₂CO₃：温度高却不见分解。"
+    },
+    "innerSample": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "nahco3",
+        "na2co3"
+      ],
+      "default": "nahco3",
+      "label": "内管样品",
+      "enumLabels": {
+        "nahco3": "NaHCO₃",
+        "na2co3": "Na₂CO₃"
+      },
+      "description": "内管隔着一层空气被间接加热，温度比外管低。标准做法是装 NaHCO₃：温度低却分解了，说明它更易分解。"
+    },
+    "nested": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "yes",
+        "no"
+      ],
+      "default": "no",
+      "label": "是否套管",
+      "enumLabels": {
+        "yes": "套管",
+        "no": "不套管"
+      },
+      "description": "套管实验的关键是「外管温度高、内管温度低」。不套管时内管根本不受热，两支石灰水都不变浑浊，无法比较热稳定性。"
+    },
+    "reagent": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "cacl2",
+        "lime"
+      ],
+      "default": "cacl2",
+      "label": "检验试剂",
+      "enumLabels": {
+        "cacl2": "CaCl₂ 溶液",
+        "lime": "澄清石灰水"
+      },
+      "description": "区分 Na₂CO₃ 与 NaHCO₃ 用 CaCl₂：只有 Na₂CO₃ 生成白色沉淀。澄清石灰水与两者都生成白色 CaCO₃ 沉淀，不能区分。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 1 秒固定仿真",
+      "argsSchema": {}
+    },
+    "addOuterSample": {
+      "actionType": "experiment_action",
+      "label": "addOuterSample",
+      "argsSchema": {}
+    },
+    "addInnerSample": {
+      "actionType": "experiment_action",
+      "label": "addInnerSample",
+      "argsSchema": {}
+    },
+    "assembleApparatus": {
+      "actionType": "experiment_action",
+      "label": "assembleApparatus",
+      "argsSchema": {}
+    },
+    "lightLamp": {
+      "actionType": "experiment_action",
+      "label": "lightLamp",
+      "argsSchema": {}
+    },
+    "extinguishLamp": {
+      "actionType": "experiment_action",
+      "label": "extinguishLamp",
+      "argsSchema": {}
+    },
+    "liftDeliveryTube": {
+      "actionType": "experiment_action",
+      "label": "liftDeliveryTube",
+      "argsSchema": {}
+    },
+    "addNa2CO3ToTube3": {
+      "actionType": "experiment_action",
+      "label": "addNa2CO3ToTube3",
+      "argsSchema": {}
+    },
+    "addNaHCO3ToTube4": {
+      "actionType": "experiment_action",
+      "label": "addNaHCO3ToTube4",
+      "argsSchema": {}
+    },
+    "addAcidToTube3": {
+      "actionType": "experiment_action",
+      "label": "addAcidToTube3",
+      "argsSchema": {}
+    },
+    "addAcidToTube4": {
+      "actionType": "experiment_action",
+      "label": "addAcidToTube4",
+      "argsSchema": {}
+    },
+    "addReagentToTube5": {
+      "actionType": "experiment_action",
+      "label": "addReagentToTube5",
+      "argsSchema": {}
+    },
+    "addReagentToTube6": {
+      "actionType": "experiment_action",
+      "label": "addReagentToTube6",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "outerTemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "label": "outerTemperatureC",
+      "method": "outer_tube_heat_balance"
+    },
+    "innerTemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "label": "innerTemperatureC",
+      "method": "inner_tube_indirect_heat_balance"
+    },
+    "outerDecomposedMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "outerDecomposedMMol",
+      "method": "nahco3_decomposition_stoichiometry"
+    },
+    "innerDecomposedMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "innerDecomposedMMol",
+      "method": "nahco3_decomposition_stoichiometry"
+    },
+    "outerCo2ML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "outerCo2ML",
+      "method": "co2_mol_volume_and_reaction_extent"
+    },
+    "innerCo2ML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "innerCo2ML",
+      "method": "co2_mol_volume_and_reaction_extent"
+    },
+    "outerGasRateMLPerSecond": {
+      "unit": "mL/s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "outerGasRateMLPerSecond",
+      "method": "gas_flow_and_acid_reaction_rate"
+    },
+    "innerGasRateMLPerSecond": {
+      "unit": "mL/s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "innerGasRateMLPerSecond",
+      "method": "gas_flow_and_acid_reaction_rate"
+    },
+    "limeATurbidityPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "limeATurbidityPercent",
+      "method": "caCO3_turbidity_model"
+    },
+    "limeBTurbidityPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "limeBTurbidityPercent",
+      "method": "caCO3_turbidity_model"
+    },
+    "tube3AcidVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube3AcidVolumeML",
+      "method": "fixed_acid_addition_and_cap"
+    },
+    "tube4AcidVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube4AcidVolumeML",
+      "method": "fixed_acid_addition_and_cap"
+    },
+    "tube5PrecipitateLevel": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube5PrecipitateLevel",
+      "method": "cacl2_or_lime_precipitation_model"
+    },
+    "tube6PrecipitateLevel": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube6PrecipitateLevel",
+      "method": "cacl2_or_lime_precipitation_model"
+    },
+    "backflowMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "backflowMMol",
+      "method": "cooling_contraction_backflow_model"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "elapsedSeconds",
+      "method": "model_simulation_clock"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "procedureStep",
+      "method": "guided_mode_step_index"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "carbonate_bicarbonate_thermal_acid_precipitation_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+  },
+  "modelBoundary": {
+    "summary": "套管热稳定性、与稀盐酸反应速率、CaCl₂/石灰水沉淀和倒吸的固定宏观模型。",
+    "assumptions": [
+      "样品为固定 4 mmol，③④ 固体各 3 mmol，稀盐酸每次最多加至 8 mL。",
+      "CO₂ 体积按页面 22400 mL/mol 换算；浑浊度由石灰水消耗与过量 CO₂ 溶解近似。"
+    ],
+    "notSupported": [
+      "任意碳酸盐、浓度或用量；任意套管和导管连接；真实沉淀、气体体积或倒吸安全判定。",
+      "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+    ]
+  }
+}

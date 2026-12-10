@@ -1,0 +1,2474 @@
+{
+  "schemaVersion": 1,
+  "kind": "chem_macro_batch_a_verification",
+  "status": "pass",
+  "startedAt": "2026-12-10T07:46:26.638Z",
+  "base": "http://127.0.0.1:4174",
+  "browser": "Chromium 1234 via Playwright, headless SwiftShader",
+  "verificationPath": "real portal iframe and LabHost same-origin postMessage configure/action/run/getMeasurements; capability injected in intercepted registry response only",
+  "registryNote": "Manifest capabilities are present and build-registry validation passed. The registry generator was run during validation; this batch's 15 generated capability slots were subsequently removed from assets/experiments.js to respect scope. No Git baseline was available, so byte-for-byte restoration to the pre-task generated file could not be independently proven. Registry/inventory updates remain out of scope.",
+  "results": [
+    {
+      "name": "chem03",
+      "portalId": "chemistry.macro.03-water-electrolysis",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "volt": 0,
+            "electrolyteConcentration": 0.02,
+            "electrolyte": "h2so4",
+            "electrode": "c"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 14
+        },
+        {
+          "check": "addElectrolyte",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "switchPowerOn",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "switchPowerOff",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "takeHydrogenTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "takeOxygenTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "testOxygenWithGlowingSplint",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "lightAlcoholLamp",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "lightWoodSplint",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "testHydrogenWithBurningSplint",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "extinguishAlcoholLamp",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 4,
+      "actionsVerified": [
+        "advanceTime",
+        "addElectrolyte",
+        "switchPowerOn",
+        "switchPowerOff",
+        "takeHydrogenTube",
+        "takeOxygenTube",
+        "testOxygenWithGlowingSplint",
+        "lightAlcoholLamp",
+        "lightWoodSplint",
+        "testHydrogenWithBurningSplint",
+        "extinguishAlcoholLamp",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "hydrogenVolumeML",
+        "oxygenVolumeML",
+        "gasVolumeRatio",
+        "currentA",
+        "hydrogenRateMLPerSecond",
+        "oxygenRateMLPerSecond",
+        "lostHydrogenML",
+        "lostOxygenML",
+        "copperAnodeDissolvedMol",
+        "runTimeSeconds",
+        "elapsedSeconds",
+        "glowTestResult",
+        "burnTestResult",
+        "procedureStep"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "addElectrolyte",
+        "switchPowerOn",
+        "switchPowerOff",
+        "lightAlcoholLamp",
+        "extinguishAlcoholLamp",
+        "lightWoodSplint",
+        "takeHydrogenTube",
+        "takeOxygenTube",
+        "testOxygenWithGlowingSplint",
+        "testHydrogenWithBurningSplint"
+      ],
+      "declaredMeasurements": [
+        "hydrogenVolumeML",
+        "oxygenVolumeML",
+        "gasVolumeRatio",
+        "currentA",
+        "hydrogenRateMLPerSecond",
+        "oxygenRateMLPerSecond",
+        "lostHydrogenML",
+        "lostOxygenML",
+        "copperAnodeDissolvedMol",
+        "runTimeSeconds",
+        "elapsedSeconds",
+        "glowTestResult",
+        "burnTestResult",
+        "procedureStep"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "chem04",
+      "portalId": "chemistry.macro.04-water-filtration",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "mudTurbidity": 0.2,
+            "mudVolumeML": 60,
+            "dyeConcentration": 0.3,
+            "activatedCarbonMassG": 0.5,
+            "filterPaper": "torn",
+            "receivingBeaker": "dirty"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 16
+        },
+        {
+          "check": "foldFilterPaper",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "placeFilterPaper",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "wetFilterPaper",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "placeFunnelOnRing",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "placeReceivingBeaker",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "placeGlassRod",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "pourMuddyWater",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addActivatedCarbon",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "stirCarbonAndWater",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 6,
+      "actionsVerified": [
+        "advanceTime",
+        "foldFilterPaper",
+        "placeFilterPaper",
+        "wetFilterPaper",
+        "placeFunnelOnRing",
+        "placeReceivingBeaker",
+        "placeGlassRod",
+        "pourMuddyWater",
+        "addActivatedCarbon",
+        "stirCarbonAndWater",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "paperFoldFraction",
+        "paperWetFraction",
+        "pouredMudVolumeML",
+        "funnelLiquidML",
+        "filtrateVolumeML",
+        "filtrateTurbidity",
+        "overflowVolumeML",
+        "spilledVolumeML",
+        "splashVolumeML",
+        "filterCakeFraction",
+        "drainRateMLPerSecond",
+        "carbonStirFraction",
+        "coloredWaterAbsorbanceIndex",
+        "rodTearFraction",
+        "elapsedSeconds",
+        "procedureStep"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "foldFilterPaper",
+        "placeFilterPaper",
+        "wetFilterPaper",
+        "placeFunnelOnRing",
+        "placeReceivingBeaker",
+        "placeGlassRod",
+        "pourMuddyWater",
+        "addActivatedCarbon",
+        "stirCarbonAndWater"
+      ],
+      "declaredMeasurements": [
+        "paperFoldFraction",
+        "paperWetFraction",
+        "pouredMudVolumeML",
+        "funnelLiquidML",
+        "filtrateVolumeML",
+        "filtrateTurbidity",
+        "overflowVolumeML",
+        "spilledVolumeML",
+        "splashVolumeML",
+        "filterCakeFraction",
+        "drainRateMLPerSecond",
+        "carbonStirFraction",
+        "coloredWaterAbsorbanceIndex",
+        "rodTearFraction",
+        "elapsedSeconds",
+        "procedureStep"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "chem05",
+      "portalId": "chemistry.macro.05-mass-conservation",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "whitePhosphorusMassG": 0.01,
+            "hclMassPercent": 4,
+            "sodiumCarbonateMassG": 1,
+            "seal": "open"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 16
+        },
+        {
+          "check": "weighA",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "weighB",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "removeStopperFromA",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "lightAlcoholLamp",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "heatGlassTubeInFlame",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "igniteWhitePhosphorus",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "extinguishAlcoholLamp",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "pourSodiumCarbonateIntoAcid",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "weighAAfterReaction",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "weighBAfterReaction",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 4,
+      "actionsVerified": [
+        "advanceTime",
+        "weighA",
+        "weighB",
+        "removeStopperFromA",
+        "lightAlcoholLamp",
+        "heatGlassTubeInFlame",
+        "igniteWhitePhosphorus",
+        "extinguishAlcoholLamp",
+        "pourSodiumCarbonateIntoAcid",
+        "weighAAfterReaction",
+        "weighBAfterReaction",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "massA1G",
+        "massA2G",
+        "massB1G",
+        "massB2G",
+        "loadAG",
+        "loadBG",
+        "massChangeAG",
+        "massChangeBG",
+        "pressureAKPa",
+        "temperatureAC",
+        "balloonAVolumeML",
+        "balloonBVolumeML",
+        "carbonDioxideGeneratedMmol",
+        "carbonDioxideEscapedMmol",
+        "phosphorusRemainingMol",
+        "elapsedSeconds"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "weighA",
+        "weighAAfterReaction",
+        "weighB",
+        "weighBAfterReaction",
+        "removeStopperFromA",
+        "lightAlcoholLamp",
+        "heatGlassTubeInFlame",
+        "igniteWhitePhosphorus",
+        "extinguishAlcoholLamp",
+        "pourSodiumCarbonateIntoAcid"
+      ],
+      "declaredMeasurements": [
+        "massA1G",
+        "massA2G",
+        "massB1G",
+        "massB2G",
+        "loadAG",
+        "loadBG",
+        "massChangeAG",
+        "massChangeBG",
+        "pressureAKPa",
+        "temperatureAC",
+        "balloonAVolumeML",
+        "balloonBVolumeML",
+        "carbonDioxideGeneratedMmol",
+        "carbonDioxideEscapedMmol",
+        "phosphorusRemainingMol",
+        "elapsedSeconds"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "chem06",
+      "portalId": "chemistry.macro.06-co2-preparation",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "acidConcentration": 0.5,
+            "marbleGrain": 1,
+            "temperatureC": 10
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 11
+        },
+        {
+          "check": "unstopperFlask",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addMarble",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "stopperFlask",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addWaterForLiquidSeal",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "putDeliveryTubeInLimewater",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "checkAirTightness",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "putDeliveryTubeInGasJar",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addDiluteHydrochloricAcid",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "lightSplint",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "lightSplint",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "testGasJarFull",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "coverGasJar",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "unstopperFlask",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addSodiumCarbonate",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addDiluteSulfuricAcid",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "unstopperFlask",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addMarble",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addConcentratedHydrochloricAcid",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 3,
+      "actionsVerified": [
+        "advanceTime",
+        "unstopperFlask",
+        "addMarble",
+        "stopperFlask",
+        "addWaterForLiquidSeal",
+        "putDeliveryTubeInLimewater",
+        "checkAirTightness",
+        "putDeliveryTubeInGasJar",
+        "addDiluteHydrochloricAcid",
+        "lightSplint",
+        "testGasJarFull",
+        "coverGasJar",
+        "addSodiumCarbonate",
+        "addDiluteSulfuricAcid",
+        "addConcentratedHydrochloricAcid",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "reactionRateMLPerSecond",
+        "reactedCO2Mol",
+        "carbonDioxideEscapedMol",
+        "collectionFillPercent",
+        "limewaterTurbidity",
+        "caso4Coverage",
+        "funnelBackflowML",
+        "hclMistIndex",
+        "gasColumnHeight",
+        "elapsedSeconds",
+        "procedureStep"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "stopperFlask",
+        "unstopperFlask",
+        "addWaterForLiquidSeal",
+        "putDeliveryTubeInLimewater",
+        "putDeliveryTubeInGasJar",
+        "checkAirTightness",
+        "addMarble",
+        "addSodiumCarbonate",
+        "addDiluteHydrochloricAcid",
+        "addDiluteSulfuricAcid",
+        "addConcentratedHydrochloricAcid",
+        "lightSplint",
+        "testGasJarFull",
+        "coverGasJar"
+      ],
+      "declaredMeasurements": [
+        "reactionRateMLPerSecond",
+        "reactedCO2Mol",
+        "carbonDioxideEscapedMol",
+        "collectionFillPercent",
+        "limewaterTurbidity",
+        "caso4Coverage",
+        "funnelBackflowML",
+        "hclMistIndex",
+        "gasColumnHeight",
+        "elapsedSeconds",
+        "procedureStep"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "chem07",
+      "portalId": "chemistry.macro.07-co2-candle-stairs",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "co2ChargeFraction": 0.4,
+            "pourRateMLPerSecond": 20,
+            "pourHeightCM": 0,
+            "candleHeightCM": 2
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 12
+        },
+        {
+          "check": "lightLowerCandle",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "lightUpperCandle",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "removeGlassPlate",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "pourCO2AlongWall",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "lightLowerCandle",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "removeGlassPlate",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "pourCO2DirectlyAtFlame",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 4,
+      "actionsVerified": [
+        "advanceTime",
+        "lightLowerCandle",
+        "lightUpperCandle",
+        "removeGlassPlate",
+        "pourCO2AlongWall",
+        "pourCO2DirectlyAtFlame",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "jarCO2VolumeML",
+        "pouredCO2VolumeML",
+        "deliveredCO2VolumeML",
+        "escapedCO2VolumeML",
+        "spilledCO2VolumeML",
+        "beakerCO2LayerML",
+        "beakerCO2LayerHeightCM",
+        "lowerCandleOutTimeS",
+        "upperCandleOutTimeS",
+        "lowerFlameIntensity",
+        "upperFlameIntensity",
+        "elapsedSeconds"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "lightLowerCandle",
+        "lightUpperCandle",
+        "removeGlassPlate",
+        "pourCO2AlongWall",
+        "pourCO2DirectlyAtFlame"
+      ],
+      "declaredMeasurements": [
+        "jarCO2VolumeML",
+        "pouredCO2VolumeML",
+        "deliveredCO2VolumeML",
+        "escapedCO2VolumeML",
+        "spilledCO2VolumeML",
+        "beakerCO2LayerML",
+        "beakerCO2LayerHeightCM",
+        "lowerCandleOutTimeS",
+        "upperCandleOutTimeS",
+        "lowerFlameIntensity",
+        "upperFlameIntensity",
+        "elapsedSeconds"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "chem08",
+      "portalId": "chemistry.macro.08-co-reduce-oxide",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "oxide": "cuo",
+            "coFlowMLPerMinute": 30,
+            "burnerTemperatureC": 400,
+            "oxideMassG": 0.05,
+            "tailGasTreatment": "balloon"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 17
+        },
+        {
+          "check": "loadOxide",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "checkAirTightness",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "openCOClamp",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "openTailClamp",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "collectPureGasSample",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "testCollectedGasPurity",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "lightTailGasLamp",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "startBurner",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "stopBurner",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "testProductWithMagnet",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "capTailGasLamp",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "closeCOClamp",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "closeTailClamp",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 5,
+      "actionsVerified": [
+        "advanceTime",
+        "loadOxide",
+        "checkAirTightness",
+        "openCOClamp",
+        "openTailClamp",
+        "collectPureGasSample",
+        "testCollectedGasPurity",
+        "lightTailGasLamp",
+        "startBurner",
+        "stopBurner",
+        "testProductWithMagnet",
+        "capTailGasLamp",
+        "closeCOClamp",
+        "closeTailClamp",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "oxideRemainingFraction",
+        "conversionFraction",
+        "effectiveConversionFraction",
+        "reoxidationFraction",
+        "temperatureC",
+        "coFlowMLPerMinute",
+        "airFraction",
+        "co2ProducedML",
+        "coConsumedML",
+        "limewaterTurbidity",
+        "tailGasBurnning",
+        "gasPurityAtTest",
+        "ventedCOML",
+        "balloonVolumeL",
+        "magnetAttracted",
+        "elapsedSeconds",
+        "procedureStep"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "loadOxide",
+        "checkAirTightness",
+        "openCOClamp",
+        "closeCOClamp",
+        "openTailClamp",
+        "closeTailClamp",
+        "collectPureGasSample",
+        "testCollectedGasPurity",
+        "lightTailGasLamp",
+        "capTailGasLamp",
+        "startBurner",
+        "stopBurner",
+        "testProductWithMagnet"
+      ],
+      "declaredMeasurements": [
+        "oxideRemainingFraction",
+        "conversionFraction",
+        "effectiveConversionFraction",
+        "reoxidationFraction",
+        "temperatureC",
+        "coFlowMLPerMinute",
+        "airFraction",
+        "co2ProducedML",
+        "coConsumedML",
+        "limewaterTurbidity",
+        "tailGasBurnning",
+        "gasPurityAtTest",
+        "ventedCOML",
+        "balloonVolumeL",
+        "magnetAttracted",
+        "elapsedSeconds",
+        "procedureStep"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "chem09",
+      "portalId": "chemistry.macro.09-combustion-conditions",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "hotWaterTemperatureC": 20,
+            "oxygenRateMLPerSecond": 0,
+            "gas": "air",
+            "redPhosphorusControl": "no"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 10
+        },
+        {
+          "check": "pourHotWater",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "placeCopperSheet",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "placeWhitePhosphorusOnCopper",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "placeRedPhosphorusOnCopper",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "placeWhitePhosphorusUnderWater",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "removeCopperSheet",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "startOxygenFlow",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "stopOxygenFlow",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 4,
+      "actionsVerified": [
+        "advanceTime",
+        "pourHotWater",
+        "placeCopperSheet",
+        "placeWhitePhosphorusOnCopper",
+        "placeRedPhosphorusOnCopper",
+        "placeWhitePhosphorusUnderWater",
+        "removeCopperSheet",
+        "startOxygenFlow",
+        "stopOxygenFlow",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "waterTemperatureC",
+        "copperTemperatureC",
+        "waterFraction",
+        "oxygenDeliveredMmol",
+        "p2o5GeneratedMmol",
+        "copperWhitePhosphorusRemainingMmol",
+        "underwaterWhitePhosphorusRemainingMmol",
+        "copperWhiteBurnning",
+        "underwaterWhiteBurnning",
+        "elapsedSeconds"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "pourHotWater",
+        "placeCopperSheet",
+        "removeCopperSheet",
+        "placeWhitePhosphorusOnCopper",
+        "placeRedPhosphorusOnCopper",
+        "placeWhitePhosphorusUnderWater",
+        "startOxygenFlow",
+        "stopOxygenFlow"
+      ],
+      "declaredMeasurements": [
+        "waterTemperatureC",
+        "copperTemperatureC",
+        "waterFraction",
+        "oxygenDeliveredMmol",
+        "p2o5GeneratedMmol",
+        "copperWhitePhosphorusRemainingMmol",
+        "underwaterWhitePhosphorusRemainingMmol",
+        "copperWhiteBurnning",
+        "underwaterWhiteBurnning",
+        "elapsedSeconds"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "chem10",
+      "portalId": "chemistry.macro.10-metal-activity",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "acidConcentration": 0.2,
+            "saltConcentration": 0.05,
+            "temperatureC": 15,
+            "plateWidth": "s"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 24
+        },
+        {
+          "check": "polishZinc",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "polishIron1",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "polishIron2",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "polishCopper1",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "polishCopper2",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "polishSilver",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addHclToTube1",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addCuso4ToTube2",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addAgno3ToTube3",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addZnso4ToTube4",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "zincIntoHcl",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "ironIntoHcl",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "zincIntoCuso4",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "ironIntoCuso4",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "ironIntoAgno3",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "copperIntoAgno3",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "copperIntoZnso4",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "silverIntoCuso4",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 4,
+      "actionsVerified": [
+        "advanceTime",
+        "polishZinc",
+        "polishIron1",
+        "polishIron2",
+        "polishCopper1",
+        "polishCopper2",
+        "polishSilver",
+        "addHclToTube1",
+        "addCuso4ToTube2",
+        "addAgno3ToTube3",
+        "addZnso4ToTube4",
+        "zincIntoHcl",
+        "ironIntoHcl",
+        "zincIntoCuso4",
+        "ironIntoCuso4",
+        "ironIntoAgno3",
+        "copperIntoAgno3",
+        "copperIntoZnso4",
+        "silverIntoCuso4",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "totalHydrogenML",
+        "totalHydrogenMmol",
+        "totalDepositMmol",
+        "reactingPlateCount",
+        "polishedPlateCount",
+        "elapsedSeconds",
+        "tube1VolumeML",
+        "tube1HydrogenML",
+        "tube1DepositMmol",
+        "tube2VolumeML",
+        "tube2HydrogenML",
+        "tube2DepositMmol",
+        "tube3VolumeML",
+        "tube3HydrogenML",
+        "tube3DepositMmol",
+        "tube4VolumeML",
+        "tube4HydrogenML",
+        "tube4DepositMmol",
+        "tube5VolumeML",
+        "tube5HydrogenML",
+        "tube5DepositMmol",
+        "tube6VolumeML",
+        "tube6HydrogenML",
+        "tube6DepositMmol"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "polishZinc",
+        "polishIron1",
+        "polishIron2",
+        "polishCopper1",
+        "polishCopper2",
+        "polishSilver",
+        "addHclToTube1",
+        "addCuso4ToTube2",
+        "addAgno3ToTube3",
+        "addZnso4ToTube4",
+        "zincIntoHcl",
+        "ironIntoHcl",
+        "zincIntoCuso4",
+        "ironIntoCuso4",
+        "ironIntoAgno3",
+        "copperIntoAgno3",
+        "copperIntoZnso4",
+        "silverIntoCuso4"
+      ],
+      "declaredMeasurements": [
+        "totalHydrogenML",
+        "totalHydrogenMmol",
+        "totalDepositMmol",
+        "reactingPlateCount",
+        "polishedPlateCount",
+        "elapsedSeconds",
+        "tube1VolumeML",
+        "tube2VolumeML",
+        "tube3VolumeML",
+        "tube4VolumeML",
+        "tube5VolumeML",
+        "tube6VolumeML",
+        "tube1HydrogenML",
+        "tube2HydrogenML",
+        "tube3HydrogenML",
+        "tube4HydrogenML",
+        "tube5HydrogenML",
+        "tube6HydrogenML",
+        "tube1DepositMmol",
+        "tube2DepositMmol",
+        "tube3DepositMmol",
+        "tube4DepositMmol",
+        "tube5DepositMmol",
+        "tube6DepositMmol"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "chem11",
+      "portalId": "chemistry.macro.11-iron-rusting",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "immersionPercent": 20,
+            "naclMassPercent": 3.5,
+            "temperatureC": 5,
+            "boiledWater": "raw",
+            "oilLayer": "thin",
+            "desiccant": "wet",
+            "nailCondition": "oily"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 12
+        },
+        {
+          "check": "putNailInTube1",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "putNailInTube2",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "putNailInTube3",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addWaterToTube1",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addBoiledWaterToTube2",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addOilToTube2",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addDesiccantToTube3",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "stopperTube3",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "startOneWeekObservation",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 7,
+      "actionsVerified": [
+        "advanceTime",
+        "putNailInTube1",
+        "putNailInTube2",
+        "putNailInTube3",
+        "addWaterToTube1",
+        "addBoiledWaterToTube2",
+        "addOilToTube2",
+        "addDesiccantToTube3",
+        "stopperTube3",
+        "startOneWeekObservation",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "elapsedDays",
+        "rustTube1Fraction",
+        "rustTube2Fraction",
+        "rustTube3Fraction",
+        "conditionFactor1",
+        "conditionFactor2",
+        "conditionFactor3",
+        "water1ML",
+        "water2ML",
+        "oilLayerML",
+        "desiccantFraction",
+        "elapsedSeconds"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "putNailInTube1",
+        "putNailInTube2",
+        "putNailInTube3",
+        "addWaterToTube1",
+        "addBoiledWaterToTube2",
+        "addOilToTube2",
+        "addDesiccantToTube3",
+        "stopperTube3",
+        "startOneWeekObservation"
+      ],
+      "declaredMeasurements": [
+        "elapsedDays",
+        "rustTube1Fraction",
+        "rustTube2Fraction",
+        "rustTube3Fraction",
+        "conditionFactor1",
+        "conditionFactor2",
+        "conditionFactor3",
+        "water1ML",
+        "water2ML",
+        "oilLayerML",
+        "desiccantFraction",
+        "elapsedSeconds"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "chem12",
+      "portalId": "chemistry.macro.12-solution-mass-fraction",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "targetMassPercent": 5,
+            "solutionMassG": 80,
+            "readingView": "up",
+            "weightCondition": "rusty",
+            "weightPlacement": "rev"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 11
+        },
+        {
+          "check": "levelBalance",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "placeWeights",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "setPlannedRider",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "confirmRider",
+          "status": "pass",
+          "acknowledgedPreconditionOrIdempotentState": true
+        },
+        {
+          "check": "scoopSalt",
+          "status": "pass",
+          "acknowledgedPreconditionOrIdempotentState": true
+        },
+        {
+          "check": "addSaltSpoonful",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "pourWaterIntoCylinder",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addWaterDropsToMark",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "transferSaltToBeaker",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "transferWaterToBeaker",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "stirToDissolve",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 5,
+      "actionsVerified": [
+        "advanceTime",
+        "levelBalance",
+        "placeWeights",
+        "setPlannedRider",
+        "confirmRider",
+        "scoopSalt",
+        "addSaltSpoonful",
+        "pourWaterIntoCylinder",
+        "addWaterDropsToMark",
+        "transferSaltToBeaker",
+        "transferWaterToBeaker",
+        "stirToDissolve",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "targetNaClG",
+        "targetWaterG",
+        "weighedNaClG",
+        "cylinderReadingML",
+        "actualWaterVolumeML",
+        "beakerNaClG",
+        "beakerWaterG",
+        "actualMassPercent",
+        "dissolutionFraction",
+        "balanceDifferenceG",
+        "elapsedSeconds"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "levelBalance",
+        "placeWeights",
+        "setPlannedRider",
+        "confirmRider",
+        "scoopSalt",
+        "addSaltSpoonful",
+        "pourWaterIntoCylinder",
+        "addWaterDropsToMark",
+        "transferSaltToBeaker",
+        "transferWaterToBeaker",
+        "stirToDissolve"
+      ],
+      "declaredMeasurements": [
+        "targetNaClG",
+        "targetWaterG",
+        "weighedNaClG",
+        "cylinderReadingML",
+        "actualWaterVolumeML",
+        "beakerNaClG",
+        "beakerWaterG",
+        "actualMassPercent",
+        "dissolutionFraction",
+        "balanceDifferenceG",
+        "elapsedSeconds"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "chem14",
+      "portalId": "chemistry.macro.14-acid-base-properties",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "acidConcentration": 0.2,
+            "storage": "sealed",
+            "storageDays": 0,
+            "reagent": "lime",
+            "temperatureC": 15
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 49
+        },
+        {
+          "check": "addHclToRustTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addRustyNailToAcid",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addHclToZincTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addZincToAcid",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addHclToMarbleTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addMarbleToAcid",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addNaohToNeutralizationTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addPhenolphthaleinToNeutralizationTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "insertThermometerInNeutralizationTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addHclToNeutralizationTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addWaterToSampleTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "loadDeterioratedNaohSample",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addSampleToSampleTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addDeteriorationReagent",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addPhenolphthaleinToSampleTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "settleSamplePrecipitate",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addWaterToPurificationTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "loadDeterioratedNaohSample",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addSampleToPurificationTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addLimeToPurificationTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "filterPurificationTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 5,
+      "actionsVerified": [
+        "advanceTime",
+        "addHclToRustTube",
+        "addRustyNailToAcid",
+        "addHclToZincTube",
+        "addZincToAcid",
+        "addHclToMarbleTube",
+        "addMarbleToAcid",
+        "addNaohToNeutralizationTube",
+        "addPhenolphthaleinToNeutralizationTube",
+        "insertThermometerInNeutralizationTube",
+        "addHclToNeutralizationTube",
+        "addWaterToSampleTube",
+        "loadDeterioratedNaohSample",
+        "addSampleToSampleTube",
+        "addDeteriorationReagent",
+        "addPhenolphthaleinToSampleTube",
+        "settleSamplePrecipitate",
+        "addWaterToPurificationTube",
+        "addSampleToPurificationTube",
+        "addLimeToPurificationTube",
+        "filterPurificationTube",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "naohSampleDeliquescence",
+        "naohSampleDeterioration",
+        "precipitateCakeMol",
+        "filtrateVolumeML",
+        "filtratePH",
+        "filtrateTemperatureC",
+        "elapsedSeconds",
+        "tube1VolumeML",
+        "tube1PH",
+        "tube1TemperatureC",
+        "tube1PrecipitateMol",
+        "tube1HydrogenML",
+        "tube1CarbonDioxideML",
+        "tube1PhenolphthaleinIndex",
+        "tube2VolumeML",
+        "tube2PH",
+        "tube2TemperatureC",
+        "tube2PrecipitateMol",
+        "tube2HydrogenML",
+        "tube2CarbonDioxideML",
+        "tube2PhenolphthaleinIndex",
+        "tube3VolumeML",
+        "tube3PH",
+        "tube3TemperatureC",
+        "tube3PrecipitateMol",
+        "tube3HydrogenML",
+        "tube3CarbonDioxideML",
+        "tube3PhenolphthaleinIndex",
+        "tube4VolumeML",
+        "tube4PH",
+        "tube4TemperatureC",
+        "tube4PrecipitateMol",
+        "tube4HydrogenML",
+        "tube4CarbonDioxideML",
+        "tube4PhenolphthaleinIndex",
+        "tube5VolumeML",
+        "tube5PH",
+        "tube5TemperatureC",
+        "tube5PrecipitateMol",
+        "tube5HydrogenML",
+        "tube5CarbonDioxideML",
+        "tube5PhenolphthaleinIndex",
+        "tube6VolumeML",
+        "tube6PH",
+        "tube6TemperatureC",
+        "tube6PrecipitateMol",
+        "tube6HydrogenML",
+        "tube6CarbonDioxideML",
+        "tube6PhenolphthaleinIndex"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "addHclToRustTube",
+        "addHclToZincTube",
+        "addHclToMarbleTube",
+        "addNaohToNeutralizationTube",
+        "addPhenolphthaleinToNeutralizationTube",
+        "addHclToNeutralizationTube",
+        "insertThermometerInNeutralizationTube",
+        "addRustyNailToAcid",
+        "addZincToAcid",
+        "addMarbleToAcid",
+        "addWaterToSampleTube",
+        "loadDeterioratedNaohSample",
+        "addSampleToSampleTube",
+        "addDeteriorationReagent",
+        "addPhenolphthaleinToSampleTube",
+        "settleSamplePrecipitate",
+        "addWaterToPurificationTube",
+        "addSampleToPurificationTube",
+        "addLimeToPurificationTube",
+        "filterPurificationTube"
+      ],
+      "declaredMeasurements": [
+        "naohSampleDeliquescence",
+        "naohSampleDeterioration",
+        "precipitateCakeMol",
+        "filtrateVolumeML",
+        "filtratePH",
+        "filtrateTemperatureC",
+        "elapsedSeconds",
+        "tube1VolumeML",
+        "tube1PH",
+        "tube1TemperatureC",
+        "tube1PrecipitateMol",
+        "tube1HydrogenML",
+        "tube1CarbonDioxideML",
+        "tube1PhenolphthaleinIndex",
+        "tube2VolumeML",
+        "tube2PH",
+        "tube2TemperatureC",
+        "tube2PrecipitateMol",
+        "tube2HydrogenML",
+        "tube2CarbonDioxideML",
+        "tube2PhenolphthaleinIndex",
+        "tube3VolumeML",
+        "tube3PH",
+        "tube3TemperatureC",
+        "tube3PrecipitateMol",
+        "tube3HydrogenML",
+        "tube3CarbonDioxideML",
+        "tube3PhenolphthaleinIndex",
+        "tube4VolumeML",
+        "tube4PH",
+        "tube4TemperatureC",
+        "tube4PrecipitateMol",
+        "tube4HydrogenML",
+        "tube4CarbonDioxideML",
+        "tube4PhenolphthaleinIndex",
+        "tube5VolumeML",
+        "tube5PH",
+        "tube5TemperatureC",
+        "tube5PrecipitateMol",
+        "tube5HydrogenML",
+        "tube5CarbonDioxideML",
+        "tube5PhenolphthaleinIndex",
+        "tube6VolumeML",
+        "tube6PH",
+        "tube6TemperatureC",
+        "tube6PrecipitateMol",
+        "tube6HydrogenML",
+        "tube6CarbonDioxideML",
+        "tube6PhenolphthaleinIndex"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "chem15",
+      "portalId": "chemistry.macro.15-carbonate-test",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "acidConcentration": 0.5,
+            "temperatureC": 10,
+            "sample": "marble",
+            "acidKind": "h2so4",
+            "differentiationReagent": "bacl2"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 13
+        },
+        {
+          "check": "addSampleToTube1",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addAcidToTube1",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "unstopperTube1",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "stopperTube1",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addDifferentiationReagentToTube3",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addDifferentiationReagentToTube4",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addSampleToHeatingTube5",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addAcidToHeatingTube5",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "lightAlcoholLamp",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "capAlcoholLamp",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 5,
+      "actionsVerified": [
+        "advanceTime",
+        "addSampleToTube1",
+        "addAcidToTube1",
+        "unstopperTube1",
+        "stopperTube1",
+        "addDifferentiationReagentToTube3",
+        "addDifferentiationReagentToTube4",
+        "addSampleToHeatingTube5",
+        "addAcidToHeatingTube5",
+        "lightAlcoholLamp",
+        "capAlcoholLamp",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "carbonDioxideTube1ML",
+        "carbonDioxideTube5ML",
+        "escapedCO2Mol",
+        "limewater2Turbidity",
+        "beakerLimewaterTurbidity",
+        "tube5TemperatureC",
+        "tube5DewFraction",
+        "precipitate3Fraction",
+        "precipitate4Fraction",
+        "foam1Index",
+        "foam5Index",
+        "elapsedSeconds",
+        "procedureStep"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "addSampleToTube1",
+        "addSampleToHeatingTube5",
+        "addAcidToTube1",
+        "addAcidToHeatingTube5",
+        "addDifferentiationReagentToTube3",
+        "addDifferentiationReagentToTube4",
+        "stopperTube1",
+        "unstopperTube1",
+        "lightAlcoholLamp",
+        "capAlcoholLamp"
+      ],
+      "declaredMeasurements": [
+        "carbonDioxideTube1ML",
+        "carbonDioxideTube5ML",
+        "escapedCO2Mol",
+        "limewater2Turbidity",
+        "beakerLimewaterTurbidity",
+        "tube5TemperatureC",
+        "tube5DewFraction",
+        "precipitate3Fraction",
+        "precipitate4Fraction",
+        "foam1Index",
+        "foam5Index",
+        "elapsedSeconds",
+        "procedureStep"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "chem16",
+      "portalId": "chemistry.macro.16-ion-tests",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "sample": "sulfateCarbonate",
+            "acid": "hno3",
+            "reagentOrder": "bacl2First",
+            "reagentConcentration": 0.05,
+            "acidConcentration": 0.05
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 19
+        },
+        {
+          "check": "addSilverNitrateToChlorideTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addNitricAcidToChlorideTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addBariumChlorideToSulfateTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addConfiguredAcidToSulfateTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addHydrochloricAcidToCarbonateTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addHydrochloricAcidToChlorideTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addSulfuricAcidToChlorideTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 5,
+      "actionsVerified": [
+        "advanceTime",
+        "addSilverNitrateToChlorideTube",
+        "addNitricAcidToChlorideTube",
+        "addBariumChlorideToSulfateTube",
+        "addConfiguredAcidToSulfateTube",
+        "addHydrochloricAcidToCarbonateTube",
+        "addHydrochloricAcidToChlorideTube",
+        "addSulfuricAcidToChlorideTube",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "incomingGasMmol",
+        "gasFlowMmolPerSecond",
+        "elapsedSeconds",
+        "tube1VolumeML",
+        "tube1SolidMmol",
+        "tube1Turbidity",
+        "tube1BubbleIndex",
+        "tube2VolumeML",
+        "tube2SolidMmol",
+        "tube2Turbidity",
+        "tube2BubbleIndex",
+        "tube3VolumeML",
+        "tube3SolidMmol",
+        "tube3Turbidity",
+        "tube3BubbleIndex",
+        "tube4VolumeML",
+        "tube4SolidMmol",
+        "tube4Turbidity",
+        "tube4BubbleIndex"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "addSilverNitrateToChlorideTube",
+        "addNitricAcidToChlorideTube",
+        "addHydrochloricAcidToChlorideTube",
+        "addSulfuricAcidToChlorideTube",
+        "addBariumChlorideToSulfateTube",
+        "addConfiguredAcidToSulfateTube",
+        "addHydrochloricAcidToCarbonateTube"
+      ],
+      "declaredMeasurements": [
+        "incomingGasMmol",
+        "gasFlowMmolPerSecond",
+        "elapsedSeconds",
+        "tube1VolumeML",
+        "tube1SolidMmol",
+        "tube1Turbidity",
+        "tube1BubbleIndex",
+        "tube2VolumeML",
+        "tube2SolidMmol",
+        "tube2Turbidity",
+        "tube2BubbleIndex",
+        "tube3VolumeML",
+        "tube3SolidMmol",
+        "tube3Turbidity",
+        "tube3BubbleIndex",
+        "tube4VolumeML",
+        "tube4SolidMmol",
+        "tube4Turbidity",
+        "tube4BubbleIndex"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "chem17",
+      "portalId": "chemistry.macro.17-sodium-properties",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "sodiumMassG": 0.2,
+            "initialWaterTemperatureC": 20,
+            "cuso4Concentration": 0.1,
+            "indicator": "none"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 13
+        },
+        {
+          "check": "takeSodiumFromKerosene",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "blotKeroseneWithFilterPaper",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "placeSodiumOnGlassPlate",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "cutSodium",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "pickSodiumPieceA",
+          "status": "pass",
+          "acknowledgedPreconditionOrIdempotentState": true
+        },
+        {
+          "check": "dropSodiumIntoWaterBeaker",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addPhenolphthaleinToWaterBeaker",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "pickSodiumPieceB",
+          "status": "pass",
+          "acknowledgedPreconditionOrIdempotentState": true
+        },
+        {
+          "check": "dropSodiumIntoCuso4Beaker",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 4,
+      "actionsVerified": [
+        "advanceTime",
+        "takeSodiumFromKerosene",
+        "blotKeroseneWithFilterPaper",
+        "placeSodiumOnGlassPlate",
+        "cutSodium",
+        "pickSodiumPieceA",
+        "dropSodiumIntoWaterBeaker",
+        "addPhenolphthaleinToWaterBeaker",
+        "pickSodiumPieceB",
+        "dropSodiumIntoCuso4Beaker",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "sodiumLeftG",
+        "reactionProgress",
+        "beaker1PH",
+        "beaker1TemperatureC",
+        "beaker1HydrogenML",
+        "beaker1PhenolphthaleinRed",
+        "beaker2PH",
+        "beaker2TemperatureC",
+        "beaker2HydrogenML",
+        "copperHydroxidePrecipitateG",
+        "remainingCopperIonMol",
+        "elapsedSeconds",
+        "procedureStep"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "takeSodiumFromKerosene",
+        "blotKeroseneWithFilterPaper",
+        "placeSodiumOnGlassPlate",
+        "cutSodium",
+        "pickSodiumPieceA",
+        "pickSodiumPieceB",
+        "dropSodiumIntoWaterBeaker",
+        "dropSodiumIntoCuso4Beaker",
+        "addPhenolphthaleinToWaterBeaker"
+      ],
+      "declaredMeasurements": [
+        "sodiumLeftG",
+        "reactionProgress",
+        "beaker1PH",
+        "beaker1TemperatureC",
+        "beaker1HydrogenML",
+        "beaker1PhenolphthaleinRed",
+        "beaker2PH",
+        "beaker2TemperatureC",
+        "beaker2HydrogenML",
+        "copperHydroxidePrecipitateG",
+        "remainingCopperIonMol",
+        "elapsedSeconds",
+        "procedureStep"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    },
+    {
+      "name": "chem18",
+      "portalId": "chemistry.macro.18-na2o2-water",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "params": {
+            "sodiumPeroxideMassG": 0.4,
+            "initialWaterTemperatureC": 20,
+            "indicator": "none",
+            "storage": "open"
+          }
+        },
+        {
+          "check": "unknown_parameter_rejected",
+          "status": "pass"
+        },
+        {
+          "check": "all_measurements_schema_and_units",
+          "status": "pass",
+          "count": 13
+        },
+        {
+          "check": "openReagentBottle",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "takeSodiumPeroxidePowder",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addPowderToTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addWaterToTube",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "testOxygenWithGlowingSplint",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "addPhenolphthalein",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "closeReagentBottle",
+          "status": "pass",
+          "stateChanged": true
+        },
+        {
+          "check": "reset",
+          "status": "pass"
+        }
+      ],
+      "failures": [],
+      "parameterCount": 4,
+      "actionsVerified": [
+        "advanceTime",
+        "openReagentBottle",
+        "takeSodiumPeroxidePowder",
+        "addPowderToTube",
+        "addWaterToTube",
+        "testOxygenWithGlowingSplint",
+        "addPhenolphthalein",
+        "closeReagentBottle",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "sodiumPeroxideLeftG",
+        "reactionProgress",
+        "oxygenGeneratedML",
+        "oxygenFraction",
+        "peroxideEquivalentMol",
+        "bleachingCapacityFraction",
+        "temperatureC",
+        "pH",
+        "phenolphthaleinRedIndex",
+        "splintRelit",
+        "waterVolumeML",
+        "elapsedSeconds",
+        "procedureStep"
+      ],
+      "gaps": [],
+      "declaredActions": [
+        "reset",
+        "advanceTime",
+        "openReagentBottle",
+        "takeSodiumPeroxidePowder",
+        "addPowderToTube",
+        "addWaterToTube",
+        "testOxygenWithGlowingSplint",
+        "addPhenolphthalein",
+        "closeReagentBottle"
+      ],
+      "declaredMeasurements": [
+        "sodiumPeroxideLeftG",
+        "reactionProgress",
+        "oxygenGeneratedML",
+        "oxygenFraction",
+        "peroxideEquivalentMol",
+        "bleachingCapacityFraction",
+        "temperatureC",
+        "pH",
+        "phenolphthaleinRedIndex",
+        "splintRelit",
+        "waterVolumeML",
+        "elapsedSeconds",
+        "procedureStep"
+      ],
+      "missingActions": [],
+      "resetParameterPreservation": {
+        "pass": true,
+        "mismatches": [],
+        "errors": []
+      }
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "gaps": [],
+  "finishedAt": "2026-12-10T07:49:29.242Z",
+  "sharedBridgeRegression": {
+    "nodeProtocolAndActionTests": "pass",
+    "pilot01_02_13_realLabHost": "pass",
+    "pilotMeasurements": {
+      "chem01": 12,
+      "chem02": 11,
+      "chem13": 15
+    },
+    "pilotPageErrors": []
+  },
+  "registryValidation": {
+    "buildRegistry": "pass: capability manifests validated by scripts/build-registry.mjs (90 experiments)",
+    "note": "Experiment manifests reference capabilities.v1.json. Per task scope, generated assets/experiments.js capability slots for this batch and scripts/lab-control-inventory.json were intentionally not updated; authorized registry rebuild and inventory synchronization remain required for portal discovery/coverage."
+  }
+}

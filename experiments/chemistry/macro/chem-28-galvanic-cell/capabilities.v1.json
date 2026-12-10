@@ -1,0 +1,256 @@
+{
+  "experimentId": "chemistry.macro.28-galvanic-cell",
+  "title": "原电池与电解池基础：铜锌原电池",
+  "basicParameterFields": [
+    "acidConcentration",
+    "electrodeGapCM",
+    "temperatureC",
+    "electrolyte",
+    "meterRangeA"
+  ],
+  "preferredMeasurements": [
+    "currentA",
+    "electromotiveForceV",
+    "solutionResistanceOhm",
+    "copperHydrogenML",
+    "zincDissolvedMG",
+    "meterDeflectionFraction"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "acidConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.1,
+      "max": 2,
+      "step": 0.1,
+      "default": 1,
+      "label": "稀硫酸浓度",
+      "description": "浓度越高，溶液中离子越多、导电能力越强，电流越大。低于 0.3 mol/L 时电流明显变小。"
+    },
+    "electrodeGapCM": {
+      "type": "number",
+      "unit": "cm",
+      "min": 1,
+      "max": 5,
+      "step": 0.5,
+      "default": 2,
+      "label": "两极板间距",
+      "description": "溶液这一段的电阻与间距成正比：极板离得越远，离子要走的路越长，电流越小。改间距时烧杯里的两片电极会跟着移动。"
+    },
+    "temperatureC": {
+      "type": "integer",
+      "unit": "℃",
+      "min": 15,
+      "max": 50,
+      "step": 1,
+      "default": 25,
+      "label": "溶液温度",
+      "description": "升温使离子迁移加快、溶液电阻下降，电流略增大；同时氢气在溶液里的溶解度下降，气泡更容易长大。"
+    },
+    "electrolyte": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "acid",
+        "sucrose"
+      ],
+      "default": "acid",
+      "label": "电解质",
+      "enumLabels": {
+        "acid": "稀硫酸",
+        "sucrose": "蔗糖溶液"
+      },
+      "description": "蔗糖是非电解质，溶于水不电离，溶液几乎不导电：接好线也几乎没有电流。两种溶液都是无色透明的，看不出区别，只能靠电流表判断。"
+    },
+    "meterRangeA": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "0.6",
+        "3"
+      ],
+      "default": "0.6",
+      "label": "电流表量程",
+      "enumLabels": {
+        "3": "3 A",
+        "0.6": "0.6 A"
+      },
+      "description": "量程越大，同样的电流指针偏转越小。电流只有几十毫安时用 3 A 量程几乎看不出偏转。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 1 秒固定仿真",
+      "argsSchema": {}
+    },
+    "polishElectrodes": {
+      "actionType": "experiment_action",
+      "label": "polishElectrodes",
+      "argsSchema": {}
+    },
+    "addAcid": {
+      "actionType": "experiment_action",
+      "label": "addAcid",
+      "argsSchema": {}
+    },
+    "insertZinc": {
+      "actionType": "experiment_action",
+      "label": "insertZinc",
+      "argsSchema": {}
+    },
+    "insertCopper": {
+      "actionType": "experiment_action",
+      "label": "insertCopper",
+      "argsSchema": {}
+    },
+    "connectCircuit": {
+      "actionType": "experiment_action",
+      "label": "connectCircuit",
+      "argsSchema": {}
+    },
+    "reversePolarity": {
+      "actionType": "experiment_action",
+      "label": "reversePolarity",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "electromotiveForceV": {
+      "unit": "V",
+      "nullable": false,
+      "valueType": "number",
+      "label": "electromotiveForceV",
+      "method": "fixed_daniell_cell_potential_model"
+    },
+    "solutionResistanceOhm": {
+      "unit": "ohm",
+      "nullable": false,
+      "valueType": "number",
+      "label": "solutionResistanceOhm",
+      "method": "concentration_gap_temperature_and_geometry"
+    },
+    "totalResistanceOhm": {
+      "unit": "ohm",
+      "nullable": false,
+      "valueType": "number",
+      "label": "totalResistanceOhm",
+      "method": "solution_meter_and_polarization_resistance"
+    },
+    "currentA": {
+      "unit": "A",
+      "nullable": false,
+      "valueType": "number",
+      "label": "currentA",
+      "method": "E/Rtotal"
+    },
+    "meterDeflectionFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "meterDeflectionFraction",
+      "method": "current_selected_range_ratio"
+    },
+    "acidVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "acidVolumeML",
+      "method": "0.25_L_maximum_electrolyte_addition"
+    },
+    "zincPolishFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "zincPolishFraction",
+      "method": "electrode_oxide_film_removal"
+    },
+    "copperPolishFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "copperPolishFraction",
+      "method": "electrode_oxide_film_removal"
+    },
+    "copperHydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "copperHydrogenML",
+      "method": "faraday_law_hydrogen_accumulation"
+    },
+    "zincHydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "zincHydrogenML",
+      "method": "local_zinc_reaction_hydrogen_model"
+    },
+    "zincDissolvedMG": {
+      "unit": "mg",
+      "nullable": false,
+      "valueType": "number",
+      "label": "zincDissolvedMG",
+      "method": "faraday_law_zinc_mass_loss"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "elapsedSeconds",
+      "method": "model_simulation_clock"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "procedureStep",
+      "method": "guided_mode_step_index"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "zn_cu_galvanic_cell_resistance_polarization_faraday_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+  },
+  "modelBoundary": {
+    "summary": "铜锌电极、稀硫酸/蔗糖、间距、温度、电流表量程和极性对电流及累计反应量的影响。",
+    "assumptions": [
+      "电动势、电导率、极化电阻与面积采用页面固定近似；氢气和锌溶解按法拉第定律换算。",
+      "电流表量程只改变显示偏转，不改变模型电流。"
+    ],
+    "notSupported": [
+      "任意金属电极、盐桥、离子活度、真实电动势与内阻谱；电解池、充电和任意水果电池参数。",
+      "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+    ]
+  }
+}

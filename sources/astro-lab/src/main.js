@@ -131,9 +131,10 @@ window.__astro = {
   binaryOrbit,
 };
 
-// 仅 M6 响应受控协议；其余模型不声明 capability，也不接受运行命令。
-import('./lab-adapter.js').then(({ installBinaryLabAdapter }) => {
-  installBinaryLabAdapter();
+// M1–M9 each get an exact-variant runtime; manual exploration remains usable
+// even if the optional bridge cannot initialize.
+import('./lab/adapter.js').then(({ installSolarLabAdapters }) => {
+  installSolarLabAdapters();
 }).catch((error) => {
-  console.warn('VEP M6 lab adapter unavailable', error);
+  console.warn('VEP solar-system lab adapters unavailable', error);
 });

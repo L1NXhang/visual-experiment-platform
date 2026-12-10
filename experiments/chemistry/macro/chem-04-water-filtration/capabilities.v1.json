@@ -1,0 +1,292 @@
+{
+  "experimentId": "chemistry.macro.04-water-filtration",
+  "title": "水的净化 · 过滤与活性炭吸附",
+  "basicParameterFields": [
+    "mudTurbidity",
+    "mudVolumeML",
+    "dyeConcentration",
+    "activatedCarbonMassG",
+    "filterPaper",
+    "receivingBeaker"
+  ],
+  "preferredMeasurements": [
+    "filtrateVolumeML",
+    "filtrateTurbidity",
+    "pouredMudVolumeML",
+    "carbonStirFraction",
+    "coloredWaterAbsorbanceIndex"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "mudTurbidity": {
+      "type": "number",
+      "unit": "fraction",
+      "min": 0.2,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.7,
+      "label": "浑水浊度",
+      "description": "泥沙相对含量；开始倾倒后锁定。"
+    },
+    "mudVolumeML": {
+      "type": "number",
+      "unit": "mL",
+      "min": 60,
+      "max": 180,
+      "step": 10,
+      "default": 120,
+      "label": "浑水体积",
+      "description": "待过滤浑水总量；开始倾倒后锁定。"
+    },
+    "dyeConcentration": {
+      "type": "number",
+      "unit": "fraction",
+      "min": 0.3,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.8,
+      "label": "有色水浓度",
+      "description": "品红颜色初始强度；加入活性炭后锁定。"
+    },
+    "activatedCarbonMassG": {
+      "type": "number",
+      "unit": "g",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.1,
+      "default": 1.5,
+      "label": "活性炭用量",
+      "description": "影响吸附平衡；加入后锁定。"
+    },
+    "filterPaper": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "ok",
+        "torn"
+      ],
+      "default": "ok",
+      "label": "滤纸状态",
+      "enumLabels": {
+        "ok": "完好",
+        "torn": "破损"
+      },
+      "description": "破损会使泥沙直接进入滤液。"
+    },
+    "receivingBeaker": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "clean",
+        "dirty"
+      ],
+      "default": "clean",
+      "label": "接液烧杯",
+      "enumLabels": {
+        "clean": "洁净",
+        "dirty": "未洗净"
+      },
+      "description": "未洗净烧杯会污染滤液。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 3 秒仿真",
+      "argsSchema": {}
+    },
+    "foldFilterPaper": {
+      "actionType": "experiment_action",
+      "label": "对折滤纸并折成圆锥",
+      "argsSchema": {}
+    },
+    "placeFilterPaper": {
+      "actionType": "experiment_action",
+      "label": "将滤纸放入漏斗",
+      "argsSchema": {}
+    },
+    "wetFilterPaper": {
+      "actionType": "experiment_action",
+      "label": "润湿滤纸使其贴紧",
+      "argsSchema": {}
+    },
+    "placeFunnelOnRing": {
+      "actionType": "experiment_action",
+      "label": "把漏斗放到铁圈上",
+      "argsSchema": {}
+    },
+    "placeReceivingBeaker": {
+      "actionType": "experiment_action",
+      "label": "将接收烧杯靠漏斗颈放置",
+      "argsSchema": {}
+    },
+    "placeGlassRod": {
+      "actionType": "experiment_action",
+      "label": "放好引流玻璃棒",
+      "argsSchema": {}
+    },
+    "pourMuddyWater": {
+      "actionType": "experiment_action",
+      "label": "沿玻璃棒倒完浑水",
+      "argsSchema": {}
+    },
+    "addActivatedCarbon": {
+      "actionType": "experiment_action",
+      "label": "向有色水加入活性炭",
+      "argsSchema": {}
+    },
+    "stirCarbonAndWater": {
+      "actionType": "experiment_action",
+      "label": "搅拌至吸附平衡",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "paperFoldFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "滤纸折叠进度"
+    },
+    "paperWetFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "滤纸润湿贴合程度"
+    },
+    "pouredMudVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "已倒出浑水体积"
+    },
+    "funnelLiquidML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "漏斗内液体体积"
+    },
+    "filtrateVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "接收烧杯滤液体积"
+    },
+    "filtrateTurbidity": {
+      "unit": "fraction",
+      "nullable": true,
+      "valueType": "number",
+      "label": "滤液相对浊度",
+      "nullReasonCodes": [
+        "NO_FILTRATE_YET"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "overflowVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "漫过滤纸边缘的体积"
+    },
+    "spilledVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "洒到台面的体积"
+    },
+    "splashVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "未靠杯壁造成的飞溅损失"
+    },
+    "filterCakeFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "滤渣层厚度指标"
+    },
+    "drainRateMLPerSecond": {
+      "unit": "mL/s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "当前过滤速率"
+    },
+    "carbonStirFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "活性炭搅拌吸附进度"
+    },
+    "coloredWaterAbsorbanceIndex": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "残余颜色相对指标"
+    },
+    "rodTearFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "玻璃棒顶破滤纸进度"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "引导步骤索引"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "water_filtration_carbon_adsorption_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 3 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "过滤操作、滤纸贴合/破损、引流、接收位置、滤渣阻力与活性炭搅拌吸附的宏观模型。",
+    "assumptions": [
+      "倾倒速率固定 24 mL/s，滤速由滤纸状态、浊度、滤渣和贴合程度决定。",
+      "活性炭吸附按页面固定用量和 2.6 s 搅拌时间常数近似，不求解真实吸附等温线。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "任意粒径、溶解性污染物、微生物、蒸馏/沉淀剂或完整净水厂流程",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}

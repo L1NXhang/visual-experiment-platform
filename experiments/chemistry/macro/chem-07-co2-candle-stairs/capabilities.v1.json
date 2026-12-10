@@ -1,0 +1,220 @@
+{
+  "experimentId": "chemistry.macro.07-co2-candle-stairs",
+  "title": "阶梯蜡烛实验",
+  "basicParameterFields": [
+    "co2ChargeFraction",
+    "pourRateMLPerSecond",
+    "pourHeightCM",
+    "candleHeightCM"
+  ],
+  "preferredMeasurements": [
+    "lowerCandleOutTimeS",
+    "upperCandleOutTimeS",
+    "beakerCO2LayerHeightCM",
+    "deliveredCO2VolumeML",
+    "pouredCO2VolumeML"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "co2ChargeFraction": {
+      "type": "number",
+      "unit": "fraction",
+      "min": 0.4,
+      "max": 1,
+      "step": 0.05,
+      "default": 1,
+      "label": "集气瓶 CO2 装填比例",
+      "description": "按集气瓶几何容积换算初始 CO2。"
+    },
+    "pourRateMLPerSecond": {
+      "type": "number",
+      "unit": "mL/s",
+      "min": 20,
+      "max": 160,
+      "step": 5,
+      "default": 60,
+      "label": "倾倒速率",
+      "description": "过快会吹灭蜡烛并增加逸散。"
+    },
+    "pourHeightCM": {
+      "type": "number",
+      "unit": "cm",
+      "min": 0,
+      "max": 8,
+      "step": 0.5,
+      "default": 1,
+      "label": "倾倒高度",
+      "description": "影响 CO2 落入烧杯的比例。"
+    },
+    "candleHeightCM": {
+      "type": "number",
+      "unit": "cm",
+      "min": 2,
+      "max": 3.6,
+      "step": 0.1,
+      "default": 2.6,
+      "label": "蜡烛高度",
+      "description": "改变两级烛焰与 CO2 层的相对位置。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 2 秒仿真",
+      "argsSchema": {}
+    },
+    "lightLowerCandle": {
+      "actionType": "experiment_action",
+      "label": "点燃下层蜡烛",
+      "argsSchema": {}
+    },
+    "lightUpperCandle": {
+      "actionType": "experiment_action",
+      "label": "点燃上层蜡烛",
+      "argsSchema": {}
+    },
+    "removeGlassPlate": {
+      "actionType": "experiment_action",
+      "label": "取下集气瓶玻璃片",
+      "argsSchema": {}
+    },
+    "pourCO2AlongWall": {
+      "actionType": "experiment_action",
+      "label": "沿烧杯壁缓慢倾倒 CO2",
+      "argsSchema": {}
+    },
+    "pourCO2DirectlyAtFlame": {
+      "actionType": "experiment_action",
+      "label": "直接向烛焰快速倾倒（错误对照）",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "jarCO2VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "集气瓶剩余 CO2"
+    },
+    "pouredCO2VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "累计倒出 CO2"
+    },
+    "deliveredCO2VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "进入烧杯的 CO2"
+    },
+    "escapedCO2VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "倾倒逸散 CO2"
+    },
+    "spilledCO2VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "漫出杯口的 CO2"
+    },
+    "beakerCO2LayerML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "杯内 CO2 层体积"
+    },
+    "beakerCO2LayerHeightCM": {
+      "unit": "cm",
+      "nullable": false,
+      "valueType": "number",
+      "label": "CO2 层高度"
+    },
+    "lowerCandleOutTimeS": {
+      "unit": "s",
+      "nullable": true,
+      "valueType": "number",
+      "label": "下层蜡烛熄灭时刻",
+      "nullReasonCodes": [
+        "LOWER_CANDLE_NOT_OUT"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "upperCandleOutTimeS": {
+      "unit": "s",
+      "nullable": true,
+      "valueType": "number",
+      "label": "上层蜡烛熄灭时刻",
+      "nullReasonCodes": [
+        "UPPER_CANDLE_NOT_OUT"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "lowerFlameIntensity": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "下层火焰强度"
+    },
+    "upperFlameIntensity": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "上层火焰强度"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "co2_dense_gas_candle_stairs_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "固定阶梯烧杯中 CO2 倾倒、逸散、扩散、液层几何和两支蜡烛熄灭条件模型。",
+    "assumptions": [
+      "CO2 按不可燃致密气体层处理，倾倒捕获率受流量、高度和倾倒位置影响。",
+      "熄灭由液面超过烛焰及气流吹灭共同决定；扩散速率为固定经验系数。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "任意烧杯/阶梯形状、蜡烛数量、风速、气体温度或烟气传播",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}

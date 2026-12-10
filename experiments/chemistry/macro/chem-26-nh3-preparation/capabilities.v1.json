@@ -1,0 +1,330 @@
+{
+  "experimentId": "chemistry.macro.26-nh3-preparation",
+  "title": "氨气的实验室制取与验满",
+  "basicParameterFields": [
+    "heat",
+    "mixtureMass",
+    "tilt",
+    "dryer",
+    "preheat",
+    "seal",
+    "testPaper"
+  ],
+  "preferredMeasurements": [
+    "ammoniaGeneratedML",
+    "theoreticalAmmoniaML",
+    "gasRateMLPerSecond",
+    "purgeFractionPercent",
+    "ammoniaPurityPercent",
+    "paperBlueLevel"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "heat": {
+      "type": "number",
+      "unit": "℃",
+      "min": 0.5,
+      "max": 1.4,
+      "step": 0.05,
+      "default": 1,
+      "label": "加热强度",
+      "description": "NH₄Cl 与 Ca(OH)₂ 的混合物约 115 ℃ 才开始反应。温度越低产气越慢；低于约 115 ℃ 根本不反应，导管里没有气。"
+    },
+    "mixtureMass": {
+      "type": "number",
+      "unit": "g",
+      "min": 0.3,
+      "max": 3,
+      "step": 0.05,
+      "default": 2,
+      "label": "药品用量",
+      "description": "1 g NH₄Cl + Ca(OH)₂ 混合物完全反应约放出 246 mL 氨气。收集试管容积约 76 mL，还要先把装置里的空气（约 100 mL）顶出去、再把试管里的空气置换干净——药太少就收集不满。"
+    },
+    "tilt": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "down",
+        "flat",
+        "up"
+      ],
+      "default": "down",
+      "label": "试管口朝向",
+      "enumLabels": {
+        "down": "略向下",
+        "flat": "水平",
+        "up": "略向上"
+      },
+      "description": "反应生成的水在较冷的管口凝结成小水珠。试管口略向下倾斜，水珠流向管口；不向下倾斜，水珠会流到灼热的管底，把试管炸裂。"
+    },
+    "dryer": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "soda",
+        "cacl2",
+        "h2so4"
+      ],
+      "default": "soda",
+      "label": "干燥剂",
+      "enumLabels": {
+        "soda": "碱石灰",
+        "cacl2": "无水 CaCl₂",
+        "h2so4": "浓硫酸"
+      },
+      "description": "氨气只能用碱石灰干燥：无水 CaCl₂ 会与 NH₃ 生成 CaCl₂·8NH₃，浓硫酸会与 NH₃ 生成 (NH₄)₂SO₄ —— 两种情况下氨气都被干燥剂吃掉，收集试管里没有氨气。干燥管里也不能装液体。"
+    },
+    "preheat": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "yes",
+        "no"
+      ],
+      "default": "yes",
+      "label": "预热方式",
+      "enumLabels": {
+        "yes": "先预热",
+        "no": "直接加热"
+      },
+      "description": "点燃酒精灯后先在试管下方来回移动预热，再对准药品部位用外焰加热。直接对准药品，试管受热不均会炸裂。"
+    },
+    "seal": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "good",
+        "leak"
+      ],
+      "default": "good",
+      "label": "气密性",
+      "enumLabels": {
+        "good": "良好",
+        "leak": "漏气"
+      },
+      "description": "漏气时：握住试管，导管口没有气泡；产气时氨气从接口处跑掉，导管里没有气，收集不到。"
+    },
+    "testPaper": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "wetRed",
+        "wetBlue",
+        "dryRed"
+      ],
+      "default": "wetRed",
+      "label": "验满试纸",
+      "enumLabels": {
+        "wetRed": "湿润红色石蕊",
+        "wetBlue": "湿润蓝色石蕊",
+        "dryRed": "干燥红色石蕊"
+      },
+      "description": "验满必须用湿润的红色石蕊试纸：氨气溶于试纸上的水显碱性，使红色石蕊变蓝。蓝色石蕊本来就是蓝的，看不出变化；干燥的试纸没有水，氨气无法显碱性。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 1 秒固定仿真",
+      "argsSchema": {}
+    },
+    "immerseTubeInWater": {
+      "actionType": "experiment_action",
+      "label": "immerseTubeInWater",
+      "argsSchema": {}
+    },
+    "checkSealByWarming": {
+      "actionType": "experiment_action",
+      "label": "checkSealByWarming",
+      "argsSchema": {}
+    },
+    "returnTubeToCollection": {
+      "actionType": "experiment_action",
+      "label": "returnTubeToCollection",
+      "argsSchema": {}
+    },
+    "loadMixture": {
+      "actionType": "experiment_action",
+      "label": "loadMixture",
+      "argsSchema": {}
+    },
+    "clampTube": {
+      "actionType": "experiment_action",
+      "label": "clampTube",
+      "argsSchema": {}
+    },
+    "removeLampCap": {
+      "actionType": "experiment_action",
+      "label": "removeLampCap",
+      "argsSchema": {}
+    },
+    "lightLamp": {
+      "actionType": "experiment_action",
+      "label": "lightLamp",
+      "argsSchema": {}
+    },
+    "preheatTube": {
+      "actionType": "experiment_action",
+      "label": "preheatTube",
+      "argsSchema": {}
+    },
+    "collectAmmonia": {
+      "actionType": "experiment_action",
+      "label": "collectAmmonia",
+      "argsSchema": {}
+    },
+    "placeCotton": {
+      "actionType": "experiment_action",
+      "label": "placeCotton",
+      "argsSchema": {}
+    },
+    "testFullWithPaper": {
+      "actionType": "experiment_action",
+      "label": "testFullWithPaper",
+      "argsSchema": {}
+    },
+    "capLamp": {
+      "actionType": "experiment_action",
+      "label": "capLamp",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "reactionTemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "label": "reactionTemperatureC",
+      "method": "20+180*heat"
+    },
+    "ammoniaGeneratedML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "ammoniaGeneratedML",
+      "method": "mixture_mass_246_mL_per_g"
+    },
+    "theoreticalAmmoniaML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "theoreticalAmmoniaML",
+      "method": "mixtureMass*246"
+    },
+    "gasRateMLPerSecond": {
+      "unit": "mL/s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "gasRateMLPerSecond",
+      "method": "heated_ammonia_generation_model"
+    },
+    "purgeFractionPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "purgeFractionPercent",
+      "method": "100_mL_dead_volume_displacement"
+    },
+    "dryingLossML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "dryingLossML",
+      "method": "incompatible_dryer_absorption"
+    },
+    "collectedGasVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "collectedGasVolumeML",
+      "method": "upward_delivery_collection_volume"
+    },
+    "ammoniaInCollectionTubeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "ammoniaInCollectionTubeML",
+      "method": "purge_weighted_ammonia_collection"
+    },
+    "ammoniaPurityPercent": {
+      "unit": "%",
+      "nullable": true,
+      "valueType": "number",
+      "label": "ammoniaPurityPercent",
+      "method": "nh3InTube/Vc*100",
+      "nullReasonCodes": [
+        "INSUFFICIENT_COLLECTED_GAS"
+      ],
+      "description": "模型值不可用时返回 null；原因码 INSUFFICIENT_COLLECTED_GAS。"
+    },
+    "paperBlueLevel": {
+      "unit": "fraction",
+      "nullable": true,
+      "valueType": "number",
+      "label": "paperBlueLevel",
+      "method": "wet_red_litmus_blue_response",
+      "nullReasonCodes": [
+        "TEST_PAPER_NOT_PLACED"
+      ],
+      "description": "模型值不可用时返回 null；原因码 TEST_PAPER_NOT_PLACED。"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "elapsedSeconds",
+      "method": "model_simulation_clock"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "procedureStep",
+      "method": "guided_mode_step_index"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "nh3_ammonium_chloride_calcium_hydroxide_drying_collection_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+  },
+  "modelBoundary": {
+    "summary": "NH₄Cl/Ca(OH)₂ 加热制氨、气密性、预热、干燥剂、向下排空气收集与石蕊验满模型。",
+    "assumptions": [
+      "每克混合物理论产氨 246 mL，发生与导管死体积合计约 100 mL，收集管容积由页面固定。",
+      "只有碱石灰可有效干燥；错误倾斜和未预热会触发页面既定炸裂模型。"
+    ],
+    "notSupported": [
+      "其他铵盐/碱、任意发生装置、真实气体纯度与湿度测量；自定义导管、喷头和真实安全事故模拟。",
+      "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+    ]
+  }
+}

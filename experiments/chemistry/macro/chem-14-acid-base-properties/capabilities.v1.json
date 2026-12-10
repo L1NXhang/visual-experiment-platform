@@ -1,0 +1,588 @@
+{
+  "experimentId": "chemistry.macro.14-acid-base-properties",
+  "title": "酸、碱的化学性质",
+  "basicParameterFields": [
+    "acidConcentration",
+    "storage",
+    "storageDays",
+    "reagent",
+    "temperatureC"
+  ],
+  "preferredMeasurements": [
+    "naohSampleDeterioration",
+    "tube4PH",
+    "tube4TemperatureC",
+    "tube5PrecipitateMol",
+    "filtratePH"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "acidConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.2,
+      "max": 6,
+      "step": 0.1,
+      "default": 1,
+      "label": "稀盐酸浓度",
+      "description": "用于酸与铁锈/锌/石灰石及中和反应。"
+    },
+    "storage": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "open",
+        "sealed"
+      ],
+      "default": "open",
+      "label": "NaOH 存放方式",
+      "enumLabels": {
+        "open": "敞口放置",
+        "sealed": "密封保存"
+      },
+      "description": "敞口导致潮解和 Na2CO3 变质。"
+    },
+    "storageDays": {
+      "type": "number",
+      "unit": "day",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 7,
+      "label": "NaOH 放置时间",
+      "description": "决定潮解和变质比例。"
+    },
+    "reagent": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "bacl2",
+        "lime",
+        "hcl"
+      ],
+      "default": "bacl2",
+      "label": "变质检验试剂",
+      "enumLabels": {
+        "bacl2": "BaCl2 溶液",
+        "lime": "Ca(OH)2 溶液",
+        "hcl": "稀盐酸"
+      },
+      "description": "不同试剂会引入 OH- 或消耗 NaOH，模型保留错误检验后果。"
+    },
+    "temperatureC": {
+      "type": "number",
+      "unit": "degC",
+      "min": 15,
+      "max": 50,
+      "step": 1,
+      "default": 25,
+      "label": "室温",
+      "description": "影响反应速率与散热。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 2 秒仿真",
+      "argsSchema": {}
+    },
+    "addHclToRustTube": {
+      "actionType": "experiment_action",
+      "label": "①号管加稀盐酸",
+      "argsSchema": {}
+    },
+    "addHclToZincTube": {
+      "actionType": "experiment_action",
+      "label": "②号管加稀盐酸",
+      "argsSchema": {}
+    },
+    "addHclToMarbleTube": {
+      "actionType": "experiment_action",
+      "label": "③号管加稀盐酸",
+      "argsSchema": {}
+    },
+    "addNaohToNeutralizationTube": {
+      "actionType": "experiment_action",
+      "label": "④号管加 NaOH 溶液",
+      "argsSchema": {}
+    },
+    "addPhenolphthaleinToNeutralizationTube": {
+      "actionType": "experiment_action",
+      "label": "④号管加酚酞",
+      "argsSchema": {}
+    },
+    "addHclToNeutralizationTube": {
+      "actionType": "experiment_action",
+      "label": "④号管加稀盐酸",
+      "argsSchema": {}
+    },
+    "insertThermometerInNeutralizationTube": {
+      "actionType": "experiment_action",
+      "label": "温度计插入④号管",
+      "argsSchema": {}
+    },
+    "addRustyNailToAcid": {
+      "actionType": "experiment_action",
+      "label": "生锈铁钉放入①号管",
+      "argsSchema": {}
+    },
+    "addZincToAcid": {
+      "actionType": "experiment_action",
+      "label": "锌粒放入②号管",
+      "argsSchema": {}
+    },
+    "addMarbleToAcid": {
+      "actionType": "experiment_action",
+      "label": "石灰石放入③号管",
+      "argsSchema": {}
+    },
+    "addWaterToSampleTube": {
+      "actionType": "experiment_action",
+      "label": "⑤号管加蒸馏水",
+      "argsSchema": {}
+    },
+    "loadDeterioratedNaohSample": {
+      "actionType": "experiment_action",
+      "label": "药匙取NaOH固体样品",
+      "argsSchema": {}
+    },
+    "addSampleToSampleTube": {
+      "actionType": "experiment_action",
+      "label": "样品加入⑤号管溶解",
+      "argsSchema": {}
+    },
+    "addDeteriorationReagent": {
+      "actionType": "experiment_action",
+      "label": "⑤号管加所选变质检验试剂",
+      "argsSchema": {}
+    },
+    "addPhenolphthaleinToSampleTube": {
+      "actionType": "experiment_action",
+      "label": "⑤号管加酚酞",
+      "argsSchema": {}
+    },
+    "settleSamplePrecipitate": {
+      "actionType": "experiment_action",
+      "label": "静置使沉淀沉降",
+      "argsSchema": {}
+    },
+    "addWaterToPurificationTube": {
+      "actionType": "experiment_action",
+      "label": "⑥号管加蒸馏水",
+      "argsSchema": {}
+    },
+    "addSampleToPurificationTube": {
+      "actionType": "experiment_action",
+      "label": "样品加入⑥号管",
+      "argsSchema": {}
+    },
+    "addLimeToPurificationTube": {
+      "actionType": "experiment_action",
+      "label": "⑥号管加 Ca(OH)2 除杂",
+      "argsSchema": {}
+    },
+    "filterPurificationTube": {
+      "actionType": "experiment_action",
+      "label": "过滤⑥号管混合液",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "naohSampleDeliquescence": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "NaOH 潮解程度"
+    },
+    "naohSampleDeterioration": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "NaOH 变质比例"
+    },
+    "precipitateCakeMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "滤纸沉淀总量"
+    },
+    "filtrateVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "滤液体积"
+    },
+    "filtratePH": {
+      "unit": "pH",
+      "nullable": true,
+      "valueType": "number",
+      "label": "滤液 pH",
+      "nullReasonCodes": [
+        "NO_FILTRATE"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "filtrateTemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "label": "滤液温度",
+      "nullReasonCodes": [
+        "NO_FILTRATE"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    },
+    "tube1VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "1号管体积"
+    },
+    "tube1PH": {
+      "unit": "pH",
+      "nullable": true,
+      "valueType": "number",
+      "label": "1号管 pH",
+      "nullReasonCodes": [
+        "TUBE_EMPTY"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "tube1TemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "label": "1号管温度",
+      "nullReasonCodes": [
+        "TUBE_EMPTY"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "tube1PrecipitateMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "1号管沉淀量"
+    },
+    "tube1HydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "1号管 H2 体积"
+    },
+    "tube1CarbonDioxideML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "1号管 CO2 体积"
+    },
+    "tube1PhenolphthaleinIndex": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "1号管酚酞显色"
+    },
+    "tube2VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "2号管体积"
+    },
+    "tube2PH": {
+      "unit": "pH",
+      "nullable": true,
+      "valueType": "number",
+      "label": "2号管 pH",
+      "nullReasonCodes": [
+        "TUBE_EMPTY"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "tube2TemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "label": "2号管温度",
+      "nullReasonCodes": [
+        "TUBE_EMPTY"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "tube2PrecipitateMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "2号管沉淀量"
+    },
+    "tube2HydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "2号管 H2 体积"
+    },
+    "tube2CarbonDioxideML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "2号管 CO2 体积"
+    },
+    "tube2PhenolphthaleinIndex": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "2号管酚酞显色"
+    },
+    "tube3VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "3号管体积"
+    },
+    "tube3PH": {
+      "unit": "pH",
+      "nullable": true,
+      "valueType": "number",
+      "label": "3号管 pH",
+      "nullReasonCodes": [
+        "TUBE_EMPTY"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "tube3TemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "label": "3号管温度",
+      "nullReasonCodes": [
+        "TUBE_EMPTY"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "tube3PrecipitateMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "3号管沉淀量"
+    },
+    "tube3HydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "3号管 H2 体积"
+    },
+    "tube3CarbonDioxideML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "3号管 CO2 体积"
+    },
+    "tube3PhenolphthaleinIndex": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "3号管酚酞显色"
+    },
+    "tube4VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "4号管体积"
+    },
+    "tube4PH": {
+      "unit": "pH",
+      "nullable": true,
+      "valueType": "number",
+      "label": "4号管 pH",
+      "nullReasonCodes": [
+        "TUBE_EMPTY"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "tube4TemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "label": "4号管温度",
+      "nullReasonCodes": [
+        "TUBE_EMPTY"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "tube4PrecipitateMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "4号管沉淀量"
+    },
+    "tube4HydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "4号管 H2 体积"
+    },
+    "tube4CarbonDioxideML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "4号管 CO2 体积"
+    },
+    "tube4PhenolphthaleinIndex": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "4号管酚酞显色"
+    },
+    "tube5VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "5号管体积"
+    },
+    "tube5PH": {
+      "unit": "pH",
+      "nullable": true,
+      "valueType": "number",
+      "label": "5号管 pH",
+      "nullReasonCodes": [
+        "TUBE_EMPTY"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "tube5TemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "label": "5号管温度",
+      "nullReasonCodes": [
+        "TUBE_EMPTY"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "tube5PrecipitateMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "5号管沉淀量"
+    },
+    "tube5HydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "5号管 H2 体积"
+    },
+    "tube5CarbonDioxideML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "5号管 CO2 体积"
+    },
+    "tube5PhenolphthaleinIndex": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "5号管酚酞显色"
+    },
+    "tube6VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "6号管体积"
+    },
+    "tube6PH": {
+      "unit": "pH",
+      "nullable": true,
+      "valueType": "number",
+      "label": "6号管 pH",
+      "nullReasonCodes": [
+        "TUBE_EMPTY"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "tube6TemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "label": "6号管温度",
+      "nullReasonCodes": [
+        "TUBE_EMPTY"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "tube6PrecipitateMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "6号管沉淀量"
+    },
+    "tube6HydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "6号管 H2 体积"
+    },
+    "tube6CarbonDioxideML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "6号管 CO2 体积"
+    },
+    "tube6PhenolphthaleinIndex": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "6号管酚酞显色"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "acid_base_naoh_deterioration_filter_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "六管酸的通性、中和放热、NaOH 潮解/变质、变质检验与 Ca(OH)2 除杂过滤模型。",
+    "assumptions": [
+      "各试剂每次采用页面固定体积：盐酸/BaCl2 2.5 mL，NaOH/水/石灰水 5 mL，酚酞 0.2 mL；每匙样品 0.5 mmol NaOH 当量。",
+      "pH 由强酸、强碱和碳酸根水解近似计算；沉淀、气体、反应热和过滤按既定化学计量与速率。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "任意酸碱指示剂、弱酸弱碱滴定曲线、真实 NaOH 表面变化图像或任意离子检验",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}

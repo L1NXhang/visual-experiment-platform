@@ -1,0 +1,281 @@
+{
+  "experimentId": "chemistry.macro.31-esterification",
+  "title": "乙酸的酯化反应",
+  "basicParameterFields": [
+    "temperature",
+    "sulfuricAcidVolume",
+    "ethanolVolume"
+  ],
+  "preferredMeasurements": [
+    "elapsedSeconds",
+    "mixtureTemperatureC",
+    "ethanolAddedML",
+    "sulfuricAcidAddedML",
+    "aceticAcidAddedML",
+    "esterFormedMol",
+    "collectedEsterML",
+    "esterificationNetRateMolPerS"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "temperature": {
+      "type": "number",
+      "unit": "degC",
+      "min": 60,
+      "max": 160,
+      "step": 1,
+      "default": 95,
+      "label": "加热温度"
+    },
+    "sulfuricAcidVolume": {
+      "type": "number",
+      "unit": "mL",
+      "min": 0.5,
+      "max": 5,
+      "step": 0.1,
+      "default": 2,
+      "label": "浓硫酸用量"
+    },
+    "ethanolVolume": {
+      "type": "number",
+      "unit": "mL",
+      "min": 1,
+      "max": 8,
+      "step": 0.5,
+      "default": 3,
+      "label": "乙醇用量"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进固定 2 秒仿真",
+      "argsSchema": {}
+    },
+    "addEthanol": {
+      "actionType": "experiment_action",
+      "label": "加入设定体积乙醇",
+      "argsSchema": {}
+    },
+    "addSulfuricAcid": {
+      "actionType": "experiment_action",
+      "label": "加入设定体积浓硫酸",
+      "argsSchema": {}
+    },
+    "addAceticAcid": {
+      "actionType": "experiment_action",
+      "label": "加入乙酸",
+      "argsSchema": {}
+    },
+    "addBoilingChips": {
+      "actionType": "experiment_action",
+      "label": "加入碎瓷片",
+      "argsSchema": {}
+    },
+    "stopperTube": {
+      "actionType": "experiment_action",
+      "label": "塞紧单孔塞",
+      "argsSchema": {}
+    },
+    "unstopperTube": {
+      "actionType": "experiment_action",
+      "label": "打开单孔塞",
+      "argsSchema": {}
+    },
+    "startHeating": {
+      "actionType": "experiment_action",
+      "label": "点燃酒精灯加热",
+      "argsSchema": {}
+    },
+    "stopHeating": {
+      "actionType": "experiment_action",
+      "label": "停止加热",
+      "argsSchema": {}
+    },
+    "placeDeliveryTubeAboveLiquid": {
+      "actionType": "experiment_action",
+      "label": "导管置于液面上方",
+      "argsSchema": {}
+    },
+    "placeDeliveryTubeBelowLiquid": {
+      "actionType": "experiment_action",
+      "label": "导管插入液面下",
+      "argsSchema": {}
+    },
+    "transferToSeparatingFunnel": {
+      "actionType": "experiment_action",
+      "label": "接收液转入分液漏斗",
+      "argsSchema": {}
+    },
+    "drainLowerLayer": {
+      "actionType": "experiment_action",
+      "label": "放出下层液体",
+      "argsSchema": {}
+    },
+    "pourUpperEsterLayer": {
+      "actionType": "experiment_action",
+      "label": "从上口倒出酯层",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "mixtureTemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "NO_REACTION_MIXTURE"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "ethanolAddedML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "sulfuricAcidAddedML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "aceticAcidAddedML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "esterFormedMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "collectedEsterML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "esterificationNetRateMolPerS": {
+      "unit": "mol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "vaporFlowMolPerS": {
+      "unit": "mol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "currentYieldPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "aceticAcidLostMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "ethyleneByproductMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "sodiumCarbonateRemainingMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "separationLowerLayerML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "separationEsterLayerML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "drainedLowerLayerML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "pouredEsterML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": true,
+      "valueType": "integer",
+      "nullReasonCodes": [
+        "PROCEDURE_STEP_UNAVAILABLE"
+      ],
+      "method": "direct_client_model_state"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "chemistry.macro.31-esterification",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "乙酸的酯化反应",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+  },
+  "modelBoundary": {
+    "summary": "乙醇/乙酸酯化、浓硫酸吸水与催化、蒸馏接收、碳酸钠中和及分液的宏观近似。",
+    "assumptions": [
+      "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+    ],
+    "notSupported": [
+      "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+      "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+      "不模拟完整可逆反应动力学、活度、副反应网络和真实气液平衡。"
+    ]
+  }
+}

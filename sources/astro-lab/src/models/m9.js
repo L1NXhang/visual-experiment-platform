@@ -28,7 +28,7 @@ const CHAOS_SPEED = 0.35;  // 模拟年 / 真实秒
 
 // ------------------------------------------------------------------ 解析解
 /** 当前构型下的解析几何与运动学（SI 单位） */
-function geometry(s) {
+export function geometry(s) {
   const d = s.d * AU;
   const M = (s.m1 + s.m2 + s.m3) * MSUN;
   const m = [s.m1, s.m2, s.m3].map((v) => v * MSUN);
@@ -85,7 +85,7 @@ function pairForces(s, cfg) {
 // ------------------------------------------------------------------ 混沌状态
 function massesOf(s) { return [s.m1, s.m2, s.m3]; }
 
-function initChaos(s) {
+export function initChaos(s) {
   const m = massesOf(s);
   const y = initialState(m, s.d, s.seed || 1, EPS);
   s._ch = {

@@ -1,0 +1,286 @@
+{
+  "experimentId": "chemistry.macro.22-feoh2-preparation",
+  "title": "Fe(OH)₂ 的制备与氧化",
+  "basicParameterFields": [
+    "feso4C",
+    "naohC",
+    "dropRate",
+    "observationTime",
+    "water",
+    "oilSeal",
+    "tipMode"
+  ],
+  "preferredMeasurements": [
+    "ironOH2MMol",
+    "oxidizedFractionPercent",
+    "dissolvedOxygenMGPerL",
+    "naohVolumeML",
+    "oilLayerThicknessMM",
+    "observationSeconds"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "feso4C": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.1,
+      "max": 0.4,
+      "step": 0.05,
+      "default": 0.3,
+      "label": "FeSO₄ 浓度",
+      "description": "新制的 FeSO₄ 溶液是浅绿色的。浓度越低，溶液颜色越浅、生成的沉淀越少，现象越不明显。"
+    },
+    "naohC": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 2,
+      "max": 4,
+      "step": 0.5,
+      "default": 2.5,
+      "label": "NaOH 浓度",
+      "description": "NaOH 浓度越低，中和同样的 Fe²⁺ 需要滴的滴数越多（2 n(Fe²⁺)/c），液面也涨得越高。"
+    },
+    "dropRate": {
+      "type": "integer",
+      "unit": "滴/秒",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "default": 5,
+      "label": "滴加速度",
+      "description": "每滴约 0.05 mL。滴得越慢越容易控制，但要注意：滴管一旦在液面上方滴加，滴得越久带进的空气越多。"
+    },
+    "observationTime": {
+      "type": "integer",
+      "unit": "s",
+      "min": 5,
+      "max": 120,
+      "step": 5,
+      "default": 30,
+      "label": "静置观察时间",
+      "description": "加完 NaOH 后静置观察多久。即使油封、蒸馏水都除过氧，苯层也不是绝对隔氧，放得越久白色越容易变灰绿。"
+    },
+    "water": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "boiled",
+        "raw"
+      ],
+      "default": "boiled",
+      "label": "配制用水",
+      "enumLabels": {
+        "boiled": "煮沸并冷却",
+        "raw": "未煮沸"
+      },
+      "description": "水里的溶解氧会把 Fe(OH)₂ 氧化。必须先把蒸馏水煮沸赶出溶解的 O₂，冷却后再用来配 FeSO₄ 溶液。"
+    },
+    "oilSeal": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "benzene",
+        "none"
+      ],
+      "default": "benzene",
+      "label": "② 液面覆盖",
+      "enumLabels": {
+        "benzene": "苯封",
+        "none": "无油封"
+      },
+      "description": "苯的密度（0.88 g/cm³）比水小且不溶于水，浮在液面上把下层溶液与空气隔开。"
+    },
+    "tipMode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "below",
+        "above"
+      ],
+      "default": "below",
+      "label": "滴管位置",
+      "enumLabels": {
+        "below": "液面下",
+        "above": "液面上方"
+      },
+      "description": "把长滴管的尖嘴穿过苯层伸到液面以下再挤出 NaOH，可以避免滴加时把空气带进溶液。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 1 秒固定仿真",
+      "argsSchema": {}
+    },
+    "lightLamp": {
+      "actionType": "experiment_action",
+      "label": "lightLamp",
+      "argsSchema": {}
+    },
+    "capLamp": {
+      "actionType": "experiment_action",
+      "label": "capLamp",
+      "argsSchema": {}
+    },
+    "boilWater": {
+      "actionType": "experiment_action",
+      "label": "boilWater",
+      "argsSchema": {}
+    },
+    "pourWater": {
+      "actionType": "experiment_action",
+      "label": "pourWater",
+      "argsSchema": {}
+    },
+    "addOilLayer": {
+      "actionType": "experiment_action",
+      "label": "addOilLayer",
+      "argsSchema": {}
+    },
+    "addNaoh": {
+      "actionType": "experiment_action",
+      "label": "addNaoh",
+      "argsSchema": {}
+    },
+    "stirRod": {
+      "actionType": "experiment_action",
+      "label": "stirRod",
+      "argsSchema": {}
+    },
+    "observeConfiguredTime": {
+      "actionType": "experiment_action",
+      "label": "observeConfiguredTime",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "dissolvedOxygenMGPerL": {
+      "unit": "mg/L",
+      "nullable": false,
+      "valueType": "number",
+      "label": "dissolvedOxygenMGPerL",
+      "method": "boiling_oxygen_removal_model"
+    },
+    "waterTemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "label": "waterTemperatureC",
+      "method": "distilled_water_heating_model"
+    },
+    "tubeLiquidVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tubeLiquidVolumeML",
+      "method": "water_oil_naoh_volume_sum"
+    },
+    "naohVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "naohVolumeML",
+      "method": "0.05_mL_per_drop"
+    },
+    "naohRequiredVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "naohRequiredVolumeML",
+      "method": "2*nFe2/cNaOH"
+    },
+    "oilLayerThicknessMM": {
+      "unit": "mm",
+      "nullable": false,
+      "valueType": "number",
+      "label": "oilLayerThicknessMM",
+      "method": "oil_volume_over_tube_cross_section"
+    },
+    "ironOH2MMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "ironOH2MMol",
+      "method": "min(Fe2+,OH-/2)"
+    },
+    "oxidizedFractionPercent": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "oxidizedFractionPercent",
+      "method": "oxygen_supply_and_first_order_oxidation"
+    },
+    "ironOH3MMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "ironOH3MMol",
+      "method": "oxidized_feoh2_amount"
+    },
+    "observationSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "observationSeconds",
+      "method": "time_after_naoh_completion"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "elapsedSeconds",
+      "method": "model_simulation_clock"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "procedureStep",
+      "method": "guided_mode_step_index"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "feoh2_preparation_oxygen_barrier_oxidation_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+  },
+  "modelBoundary": {
+    "summary": "FeSO₄ 浓度、NaOH 滴加、煮沸除氧、苯封、滴管位置和静置氧化模型。",
+    "assumptions": [
+      "试管内 FeSO₄ 溶液固定 8 mL，每滴 0.05 mL；NaOH 需求按 2n(Fe²⁺)/c 计算。",
+      "氧化由相对供氧速率的一阶模型控制，颜色由氧化比例映射。"
+    ],
+    "notSupported": [
+      "任意亚铁盐、真实晶体纯度或溶解氧测量；真实絮状沉淀、苯毒性与实验安全判定。",
+      "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+    ]
+  }
+}

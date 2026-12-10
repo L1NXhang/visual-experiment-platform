@@ -1,0 +1,259 @@
+{
+  "experimentId": "chemistry.macro.17-sodium-properties",
+  "title": "钠的性质",
+  "basicParameterFields": [
+    "sodiumMassG",
+    "initialWaterTemperatureC",
+    "cuso4Concentration",
+    "indicator"
+  ],
+  "preferredMeasurements": [
+    "beaker1PH",
+    "beaker1TemperatureC",
+    "beaker2PrecipitateG",
+    "beaker1HydrogenML",
+    "reactionProgress"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "sodiumMassG": {
+      "type": "number",
+      "unit": "g",
+      "min": 0.2,
+      "max": 1.6,
+      "step": 0.1,
+      "default": 0.6,
+      "label": "钠块质量",
+      "description": "取出后锁定；切割为 60%/40% 两块。"
+    },
+    "initialWaterTemperatureC": {
+      "type": "number",
+      "unit": "degC",
+      "min": 20,
+      "max": 60,
+      "step": 1,
+      "default": 25,
+      "label": "水的初温",
+      "description": "投入钠后锁定。"
+    },
+    "cuso4Concentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.5,
+      "label": "CuSO4 浓度",
+      "description": "每个烧杯固定 100 mL；②号反应后锁定。"
+    },
+    "indicator": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "phenol",
+        "none"
+      ],
+      "default": "phenol",
+      "label": "酚酞设置",
+      "enumLabels": {
+        "phenol": "允许滴加酚酞",
+        "none": "不加酚酞"
+      },
+      "description": "仅决定是否允许执行滴加动作。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 2 秒仿真",
+      "argsSchema": {}
+    },
+    "takeSodiumFromKerosene": {
+      "actionType": "experiment_action",
+      "label": "从煤油中取出钠块",
+      "argsSchema": {}
+    },
+    "blotKeroseneWithFilterPaper": {
+      "actionType": "experiment_action",
+      "label": "用滤纸吸干煤油",
+      "argsSchema": {}
+    },
+    "placeSodiumOnGlassPlate": {
+      "actionType": "experiment_action",
+      "label": "把钠块放到玻璃片",
+      "argsSchema": {}
+    },
+    "cutSodium": {
+      "actionType": "experiment_action",
+      "label": "切开钠块",
+      "argsSchema": {}
+    },
+    "pickSodiumPieceA": {
+      "actionType": "experiment_action",
+      "label": "夹取较大的 A 块",
+      "argsSchema": {}
+    },
+    "pickSodiumPieceB": {
+      "actionType": "experiment_action",
+      "label": "夹取较小的 B 块",
+      "argsSchema": {}
+    },
+    "dropSodiumIntoWaterBeaker": {
+      "actionType": "experiment_action",
+      "label": "将钠块投入①号水烧杯",
+      "argsSchema": {}
+    },
+    "dropSodiumIntoCuso4Beaker": {
+      "actionType": "experiment_action",
+      "label": "将钠块投入②号 CuSO4 烧杯",
+      "argsSchema": {}
+    },
+    "addPhenolphthaleinToWaterBeaker": {
+      "actionType": "experiment_action",
+      "label": "向①号烧杯滴加酚酞",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "sodiumLeftG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "剩余钠质量"
+    },
+    "reactionProgress": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "钠反应消耗比例"
+    },
+    "beaker1PH": {
+      "unit": "pH",
+      "nullable": true,
+      "valueType": "number",
+      "label": "①号 NaOH 溶液 pH",
+      "nullReasonCodes": [
+        "SODIUM_NOT_ADDED_TO_BEAKER_1"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "beaker1TemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "label": "①号液温",
+      "nullReasonCodes": [
+        "SODIUM_NOT_ADDED_TO_BEAKER_1"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "beaker1HydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "①号 H2 体积"
+    },
+    "beaker1PhenolphthaleinRed": {
+      "unit": "index",
+      "nullable": false,
+      "valueType": "number",
+      "label": "①号酚酞红色强度"
+    },
+    "beaker2PH": {
+      "unit": "pH",
+      "nullable": true,
+      "valueType": "number",
+      "label": "②号反应后 pH",
+      "nullReasonCodes": [
+        "SODIUM_NOT_ADDED_TO_BEAKER_2"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "beaker2TemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "label": "②号液温",
+      "nullReasonCodes": [
+        "SODIUM_NOT_ADDED_TO_BEAKER_2"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "beaker2HydrogenML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "②号 H2 体积"
+    },
+    "copperHydroxidePrecipitateG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "Cu(OH)2 沉淀质量"
+    },
+    "remainingCopperIonMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "剩余 Cu2+ 物质的量"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "引导步骤索引"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "sodium_water_cuso4_reaction_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "钠的取、吸煤油、切割，以及钠与水、CuSO4 溶液并行反应、放热、H2、酚酞和 Cu(OH)2 沉淀模型。",
+    "assumptions": [
+      "每杯液体 100 mL；钠与水生成 NaOH 和 H2，放热并按牛顿冷却散热。",
+      "②号杯中 NaOH 优先沉淀 Cu2+，过量 NaOH 才决定额外 pH；不生成金属铜。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "钠的燃烧/过氧化钠制备、氢气收集与爆鸣、任意钾钙等活泼金属或真实飞溅安全仿真",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}

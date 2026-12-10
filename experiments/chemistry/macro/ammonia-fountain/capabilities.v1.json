@@ -1,0 +1,179 @@
+{
+  "experimentId": "chemistry.macro.ammonia-fountain",
+  "title": "氨气的喷泉实验（固定配方）",
+  "basicParameterFields": [
+    "fixedReagentRecipe"
+  ],
+  "preferredMeasurements": [
+    "elapsedSeconds",
+    "pressureKPa",
+    "ammoniaGasMol",
+    "dissolvedAmmoniaMol",
+    "dissolvedFraction",
+    "flaskLiquidML",
+    "beakerWaterML",
+    "flaskFillFraction"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "fixedReagentRecipe": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "ammonia_phenolphthalein"
+      ],
+      "default": "ammonia_phenolphthalein",
+      "label": "固定演示配方",
+      "enumLabels": {
+        "ammonia_phenolphthalein": "0.530 L NH₃ + 酚酞水溶液"
+      },
+      "description": "该页没有可调反应条件；此项仅声明固定试剂与配方，不表示可切换路线。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进固定 1 秒仿真",
+      "argsSchema": {}
+    },
+    "injectDropperWater": {
+      "actionType": "experiment_action",
+      "label": "挤压胶头滴管，注入少量水",
+      "argsSchema": {}
+    },
+    "openClamp": {
+      "actionType": "experiment_action",
+      "label": "打开止水夹形成喷泉",
+      "argsSchema": {}
+    },
+    "closeClamp": {
+      "actionType": "experiment_action",
+      "label": "关闭止水夹",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "pressureKPa": {
+      "unit": "kPa",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "ammoniaGasMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "dissolvedAmmoniaMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "dissolvedFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "flaskLiquidML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "beakerWaterML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "flaskFillFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "flowMLPerS": {
+      "unit": "mL/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "fountainIntensity": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "flaskPH": {
+      "unit": "pH",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "NO_LIQUID_IN_FLASK"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "indicatorRedness": {
+      "unit": "dimensionless",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "NO_INDICATOR_SOLUTION_IN_FLASK"
+      ],
+      "method": "direct_client_model_state"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "chemistry.macro.ammonia-fountain",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "氨气的喷泉实验（固定配方）",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+  },
+  "modelBoundary": {
+    "summary": "固定氨气、水与酚酞配方的亨利溶解、压强差、管流、喷泉和氨水 pH 简化模型。",
+    "assumptions": [
+      "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+    ],
+    "notSupported": [
+      "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+      "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+      "不可自定义氨浓度/体积、烧瓶容积、指示剂、烧杯水量或导管位置；这些常量没有正式参数入口，未宣称支持。"
+    ]
+  }
+}

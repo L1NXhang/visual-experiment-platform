@@ -1,0 +1,324 @@
+{
+  "experimentId": "chemistry.macro.33-neutralization-enthalpy",
+  "title": "中和反应反应热的测定",
+  "basicParameterFields": [
+    "hclConcentration",
+    "naohConcentration",
+    "acidBaseKind",
+    "insulation",
+    "residualWaterML",
+    "earlyReadingSeconds",
+    "hclConcentrationErrorPercent",
+    "ambientTemperature"
+  ],
+  "preferredMeasurements": [
+    "elapsedSeconds",
+    "hclVolumeML",
+    "naohVolumeML",
+    "solutionVolumeML",
+    "solutionTemperatureC",
+    "thermometerTemperatureC",
+    "immersionFraction",
+    "initialHclTemperatureC"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "hclConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.3,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.5,
+      "label": "盐酸浓度"
+    },
+    "naohConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.3,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.55,
+      "label": "NaOH 浓度"
+    },
+    "acidBaseKind": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "strong",
+        "weakAcid",
+        "weakBase"
+      ],
+      "default": "strong",
+      "label": "酸碱种类",
+      "enumLabels": {
+        "strong": "强酸强碱",
+        "weakAcid": "弱酸（醋酸）",
+        "weakBase": "弱碱（氨水）"
+      }
+    },
+    "insulation": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "good",
+        "fair",
+        "poor"
+      ],
+      "default": "good",
+      "label": "量热计保温",
+      "enumLabels": {
+        "good": "良好",
+        "fair": "一般",
+        "poor": "不良"
+      }
+    },
+    "residualWaterML": {
+      "type": "number",
+      "unit": "mL",
+      "min": 0,
+      "max": 5,
+      "step": 0.5,
+      "default": 0,
+      "label": "内筒残留水"
+    },
+    "earlyReadingSeconds": {
+      "type": "number",
+      "unit": "s",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "default": 0,
+      "label": "读数提前量"
+    },
+    "hclConcentrationErrorPercent": {
+      "type": "number",
+      "unit": "%",
+      "min": -20,
+      "max": 20,
+      "step": 5,
+      "default": 0,
+      "label": "盐酸浓度标定误差"
+    },
+    "ambientTemperature": {
+      "type": "number",
+      "unit": "degC",
+      "min": 15,
+      "max": 35,
+      "step": 1,
+      "default": 25,
+      "label": "室温"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进固定 2 秒仿真",
+      "argsSchema": {}
+    },
+    "pourHcl": {
+      "actionType": "experiment_action",
+      "label": "一次加入 50 mL 盐酸",
+      "argsSchema": {}
+    },
+    "insertThermometerInCup": {
+      "actionType": "experiment_action",
+      "label": "将温度计插入量热计",
+      "argsSchema": {}
+    },
+    "insertThermometerInNaoh": {
+      "actionType": "experiment_action",
+      "label": "将温度计插入 NaOH 量筒",
+      "argsSchema": {}
+    },
+    "removeThermometer": {
+      "actionType": "experiment_action",
+      "label": "取出温度计",
+      "argsSchema": {}
+    },
+    "pourNaoh": {
+      "actionType": "experiment_action",
+      "label": "一次加入 50 mL NaOH",
+      "argsSchema": {}
+    },
+    "toggleLid": {
+      "actionType": "experiment_action",
+      "label": "盖上或打开量热计盖",
+      "argsSchema": {}
+    },
+    "stirForMeasurement": {
+      "actionType": "experiment_action",
+      "label": "搅拌 4 秒",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "hclVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "naohVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "solutionVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "solutionTemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "NO_SOLUTION_IN_CUP"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "thermometerTemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "THERMOMETER_NOT_IMMERSED"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "immersionFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "initialHclTemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "INITIAL_HCL_TEMPERATURE_NOT_RECORDED"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "initialNaohTemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "INITIAL_NAOH_TEMPERATURE_NOT_RECORDED"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "recordedMaximumTemperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "MAXIMUM_TEMPERATURE_NOT_RECORDED"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "temperatureRiseK": {
+      "unit": "K",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "TEMPERATURE_RISE_NOT_RECORDED"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "heatQJ": {
+      "unit": "J",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "HEAT_NOT_CALCULABLE_UNTIL_T3"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "neutralizationEnthalpyKJPerMol": {
+      "unit": "kJ/mol",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "ENTHALPY_NOT_CALCULABLE_UNTIL_T3"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "reactedHclMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "reactionHeatJ": {
+      "unit": "J",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": true,
+      "valueType": "integer",
+      "nullReasonCodes": [
+        "PROCEDURE_STEP_UNAVAILABLE"
+      ],
+      "method": "direct_client_model_state"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "chemistry.macro.33-neutralization-enthalpy",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "中和反应反应热的测定",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+  },
+  "modelBoundary": {
+    "summary": "50 mL 盐酸与 50 mL NaOH 的简易量热、温度计滞后、搅拌、散热、记录提前和浓度标定误差模型。",
+    "assumptions": [
+      "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+    ],
+    "notSupported": [
+      "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+      "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+      "不模拟完整活度、弱酸弱碱多级电离、真实量热计结构与任意体积；残留水会改变温升但不进入教材质量计算。"
+    ]
+  }
+}

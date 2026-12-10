@@ -1,0 +1,286 @@
+{
+  "experimentId": "chemistry.macro.05-mass-conservation",
+  "title": "验证质量守恒定律",
+  "basicParameterFields": [
+    "whitePhosphorusMassG",
+    "hclMassPercent",
+    "sodiumCarbonateMassG",
+    "seal"
+  ],
+  "preferredMeasurements": [
+    "massA1G",
+    "massA2G",
+    "massB1G",
+    "massB2G",
+    "massChangeBG"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "whitePhosphorusMassG": {
+      "type": "number",
+      "unit": "g",
+      "min": 0.01,
+      "max": 0.15,
+      "step": 0.005,
+      "default": 0.05,
+      "label": "白磷质量",
+      "description": "A 瓶白磷量；首次称量后锁定。"
+    },
+    "hclMassPercent": {
+      "type": "number",
+      "unit": "%",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "default": 10,
+      "label": "稀盐酸质量分数",
+      "description": "B 瓶盐酸浓度，影响反应速率和 HCl 是否足量；首次称量后锁定。"
+    },
+    "sodiumCarbonateMassG": {
+      "type": "number",
+      "unit": "g",
+      "min": 1,
+      "max": 2.5,
+      "step": 0.5,
+      "default": 1.5,
+      "label": "碳酸钠质量",
+      "description": "B 瓶碳酸钠量；首次称量后锁定。"
+    },
+    "seal": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "closed",
+        "open"
+      ],
+      "default": "closed",
+      "label": "B 装置密闭方式",
+      "enumLabels": {
+        "closed": "密闭（气球）",
+        "open": "敞口（小试管）"
+      },
+      "description": "密闭时 CO2 留在气球，敞口时逸出并造成质量损失；首次称量后锁定。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 3 秒仿真",
+      "argsSchema": {}
+    },
+    "weighA": {
+      "actionType": "experiment_action",
+      "label": "调节游码并称量 A 装置",
+      "argsSchema": {}
+    },
+    "weighAAfterReaction": {
+      "actionType": "experiment_action",
+      "label": "反应冷却后再次称量 A 装置",
+      "argsSchema": {}
+    },
+    "weighB": {
+      "actionType": "experiment_action",
+      "label": "调节游码并称量 B 装置",
+      "argsSchema": {}
+    },
+    "weighBAfterReaction": {
+      "actionType": "experiment_action",
+      "label": "反应结束后再次称量 B 装置",
+      "argsSchema": {}
+    },
+    "removeStopperFromA": {
+      "actionType": "experiment_action",
+      "label": "取下 A 瓶带导管的塞子",
+      "argsSchema": {}
+    },
+    "lightAlcoholLamp": {
+      "actionType": "experiment_action",
+      "label": "点燃酒精灯",
+      "argsSchema": {}
+    },
+    "heatGlassTubeInFlame": {
+      "actionType": "experiment_action",
+      "label": "将玻璃导管烧至红热",
+      "argsSchema": {}
+    },
+    "igniteWhitePhosphorus": {
+      "actionType": "experiment_action",
+      "label": "塞回导管并点燃白磷",
+      "argsSchema": {}
+    },
+    "extinguishAlcoholLamp": {
+      "actionType": "experiment_action",
+      "label": "用灯帽盖灭酒精灯",
+      "argsSchema": {}
+    },
+    "pourSodiumCarbonateIntoAcid": {
+      "actionType": "experiment_action",
+      "label": "将碳酸钠倒入稀盐酸",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "massA1G": {
+      "unit": "g",
+      "nullable": true,
+      "valueType": "number",
+      "label": "A 反应前称量值",
+      "nullReasonCodes": [
+        "A_NOT_WEIGHED_YET"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "massA2G": {
+      "unit": "g",
+      "nullable": true,
+      "valueType": "number",
+      "label": "A 反应后称量值",
+      "nullReasonCodes": [
+        "A_POST_REACTION_WEIGHING_NOT_DONE"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "massB1G": {
+      "unit": "g",
+      "nullable": true,
+      "valueType": "number",
+      "label": "B 反应前称量值",
+      "nullReasonCodes": [
+        "B_NOT_WEIGHED_YET"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "massB2G": {
+      "unit": "g",
+      "nullable": true,
+      "valueType": "number",
+      "label": "B 反应后称量值",
+      "nullReasonCodes": [
+        "B_POST_REACTION_WEIGHING_NOT_DONE"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "loadAG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "A 当前模型载荷"
+    },
+    "loadBG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "B 当前模型载荷"
+    },
+    "massChangeAG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "A 相对初始载荷变化"
+    },
+    "massChangeBG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "B 相对初始载荷变化"
+    },
+    "pressureAKPa": {
+      "unit": "kPa",
+      "nullable": false,
+      "valueType": "number",
+      "label": "A 瓶气压"
+    },
+    "temperatureAC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "label": "A 瓶气体温度"
+    },
+    "balloonAVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "A 气球体积"
+    },
+    "balloonBVolumeML": {
+      "unit": "mL",
+      "nullable": true,
+      "valueType": "number",
+      "label": "B 气球体积",
+      "nullReasonCodes": [
+        "B_APPARATUS_OPEN_NO_BALLOON"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "carbonDioxideGeneratedMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "B 累计生成 CO2"
+    },
+    "carbonDioxideEscapedMmol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "B 敞口逸出 CO2"
+    },
+    "phosphorusRemainingMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "A 剩余白磷"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "mass_conservation_phosphorus_carbonate_balance_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 3 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "白磷燃烧放热与气密称量、碳酸钠和盐酸在密闭/敞口装置中的质量变化模型。",
+    "assumptions": [
+      "天平按页面砝码组合、5 g 游码和平衡容差读数；反应与气体压强、气球体积由既定方程计算。",
+      "A、B 为两套独立装置；反应后质量记录必须由 Agent 显式执行第二次称量。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "任意天平精度、浮力修正、白磷安全操作或其他反应体系",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}

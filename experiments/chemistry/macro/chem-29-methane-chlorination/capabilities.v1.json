@@ -1,0 +1,282 @@
+{
+  "experimentId": "chemistry.macro.29-methane-chlorination",
+  "title": "甲烷与氯气的取代反应",
+  "basicParameterFields": [
+    "light",
+    "flow",
+    "ratio",
+    "bath",
+    "hood"
+  ],
+  "preferredMeasurements": [
+    "methaneVolumeML",
+    "chlorineVolumeML",
+    "hydrogenChlorideML",
+    "oilProductML",
+    "tubeLiquidLevelCM",
+    "litmusRedLevel"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "light": {
+      "type": "integer",
+      "unit": "%",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 60,
+      "label": "光照强度",
+      "description": "干燥的甲烷和氯气在黑暗中不反应，光照是必要条件。强度为 0 时试管里不会出现任何现象；超过 90%（相当于日光直射）时反应过于剧烈，会发生爆炸。"
+    },
+    "flow": {
+      "type": "number",
+      "unit": "mL/s",
+      "min": 0.4,
+      "max": 2.4,
+      "step": 0.1,
+      "default": 1,
+      "label": "通气速率",
+      "description": "气体靠压强差从储气瓶经导管通入试管（排水法收集）。通得越快收集越快，但超过 1.6 mL/s 时气体来不及被试管收住，会从管口逸出到空气中。"
+    },
+    "ratio": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "1:1",
+        "1:2",
+        "1:4"
+      ],
+      "default": "1:1",
+      "label": "CH₄:Cl₂ 体积比",
+      "enumLabels": {
+        "1:1": "1:1",
+        "1:2": "1:2",
+        "1:4": "1:4"
+      },
+      "description": "教材用排饱和食盐水法先后收集半试管甲烷和半试管氯气（1 : 1）。氯气用量超过甲烷时取代更充分：1 : 4 时油状液滴最多、液面升得最高，但剩余的氯气会让黄绿色褪不尽。1 : 1 时氯气先耗尽，黄绿色褪得最干净，油状液滴却很少。"
+    },
+    "bath": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "brineLit",
+        "brine",
+        "water"
+      ],
+      "default": "brineLit",
+      "label": "水槽液体",
+      "enumLabels": {
+        "brineLit": "食盐水+石蕊",
+        "brine": "饱和食盐水",
+        "water": "蒸馏水"
+      },
+      "description": "必须用饱和食盐水：氯气在饱和食盐水中溶解度很小。改用蒸馏水，氯气会大量溶于水，「黄绿色变浅」和「液面上升」就都不再是取代反应的证据。滴加紫色石蕊试液是为了检验 HCl：升入试管的液体遇酸变红。"
+    },
+    "hood": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "hood",
+        "open"
+      ],
+      "default": "hood",
+      "label": "实验环境",
+      "enumLabels": {
+        "hood": "通风橱",
+        "open": "敞开台面"
+      },
+      "description": "氯气有毒。通气太快或试管已经收满时，多余的氯气会从管口逸出；在敞开台面上这些氯气直接进入空气，通风橱里则被抽走。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 1 秒固定仿真",
+      "argsSchema": {}
+    },
+    "openMethaneClip": {
+      "actionType": "experiment_action",
+      "label": "openMethaneClip",
+      "argsSchema": {}
+    },
+    "closeMethaneClip": {
+      "actionType": "experiment_action",
+      "label": "closeMethaneClip",
+      "argsSchema": {}
+    },
+    "openChlorineClip": {
+      "actionType": "experiment_action",
+      "label": "openChlorineClip",
+      "argsSchema": {}
+    },
+    "closeChlorineClip": {
+      "actionType": "experiment_action",
+      "label": "closeChlorineClip",
+      "argsSchema": {}
+    },
+    "turnOnLamp": {
+      "actionType": "experiment_action",
+      "label": "turnOnLamp",
+      "argsSchema": {}
+    },
+    "turnOffLamp": {
+      "actionType": "experiment_action",
+      "label": "turnOffLamp",
+      "argsSchema": {}
+    },
+    "collectMethane": {
+      "actionType": "experiment_action",
+      "label": "collectMethane",
+      "argsSchema": {}
+    },
+    "collectChlorine": {
+      "actionType": "experiment_action",
+      "label": "collectChlorine",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "methaneVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "methaneVolumeML",
+      "method": "water_displacement_methane_inventory"
+    },
+    "chlorineVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "chlorineVolumeML",
+      "method": "water_displacement_chlorine_inventory"
+    },
+    "methylChlorideML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "methylChlorideML",
+      "method": "first_substitution_product"
+    },
+    "dichloromethaneML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "dichloromethaneML",
+      "method": "second_substitution_product"
+    },
+    "chloroformML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "chloroformML",
+      "method": "third_substitution_product"
+    },
+    "carbonTetrachlorideML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "carbonTetrachlorideML",
+      "method": "fourth_substitution_product"
+    },
+    "hydrogenChlorideML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "hydrogenChlorideML",
+      "method": "substitution_hcl_generation"
+    },
+    "oilProductML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "oilProductML",
+      "method": "liquid_chlorinated_product_model"
+    },
+    "gasReactionRateMLPerSecond": {
+      "unit": "mL/s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "gasReactionRateMLPerSecond",
+      "method": "light_dependent_substitution_rate"
+    },
+    "tubeLiquidLevelCM": {
+      "unit": "cm",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tubeLiquidLevelCM",
+      "method": "pressure_and_water_displacement_level"
+    },
+    "litmusRedLevel": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "litmusRedLevel",
+      "method": "dissolved_hcl_acid_response"
+    },
+    "escapedGasML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "escapedGasML",
+      "method": "uncollected_gas_escape_model"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "elapsedSeconds",
+      "method": "model_simulation_clock"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "procedureStep",
+      "method": "guided_mode_step_index"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "methane_chlorine_light_substitution_water_displacement_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+  },
+  "modelBoundary": {
+    "summary": "固定配比甲烷/氯气收集、光照四步取代、HCl 溶于石蕊、油状产物、液面上升和强光爆炸模型。",
+    "assumptions": [
+      "试管 50 mL，配比对应固定目标体积；四步反应速率随取代程度递减。",
+      "饱和食盐水降低 Cl₂ 溶解，水槽和液面由气体体积与几何关系近似。"
+    ],
+    "notSupported": [
+      "任意烷烃、氯气纯度、光谱或光照方式；自由基机理细节、真实爆炸风险和任意产物定量分析。",
+      "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+    ]
+  }
+}

@@ -5,13 +5,13 @@
 
 import { G, num, sci, dot, label, planet, dashed, solid, arrow } from './kit.js';
 
-const PRESETS = [
+export const PRESETS = [
   { id: 'moon', label: '月球绕地球', r: 384400, T: 655.7, R: 6371 },
   { id: 'geo', label: '地球同步卫星', r: 42164, T: 23.93, R: 6371 },
   { id: 'io', label: '木卫一绕木星', r: 421800, T: 42.46, R: 69911 },
 ];
 
-const gmOf = (rKm, Th) => (4 * Math.PI ** 2 * (rKm * 1000) ** 3) / ((Th * 3600) ** 2);
+export const gmOf = (rKm, Th) => (4 * Math.PI ** 2 * (rKm * 1000) ** 3) / ((Th * 3600) ** 2);
 
 export default {
   id: 'M2',
@@ -25,9 +25,9 @@ export default {
     { k: '黄金代换', v: 'GM = gR²', note: '地表重力加速度 g 与质量 M 互换' },
   ],
   controls: [
-    { id: 'r', label: '卫星轨道半径 r', unit: 'km', min: 20000, max: 500000, step: 1000, value: 384400, fmt: (v) => `${num(v, 0)} km` },
-    { id: 'T', label: '卫星周期 T', unit: 'h', min: 10, max: 700, step: 0.1, value: 655.7, fmt: (v) => `${num(v, 1)} h` },
-    { id: 'R', label: '中心天体半径 R', unit: 'km', min: 3000, max: 80000, step: 100, value: 6371, fmt: (v) => `${num(v, 0)} km` },
+    { id: 'r', label: '卫星轨道半径 r', unit: 'km', min: 20000, max: 500000, step: 1, value: 384400, fmt: (v) => `${num(v, 0)} km` },
+    { id: 'T', label: '卫星周期 T', unit: 'h', min: 10, max: 700, step: 0.01, value: 655.7, fmt: (v) => `${num(v, 1)} h` },
+    { id: 'R', label: '中心天体半径 R', unit: 'km', min: 3000, max: 80000, step: 1, value: 6371, fmt: (v) => `${num(v, 0)} km` },
   ],
   buttons: () => PRESETS.map((p) => ({ id: p.id, label: p.label })),
   onButton(id, s, api) {

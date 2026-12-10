@@ -8,7 +8,7 @@ import { solveKepler, DEG, RAD } from '../physics/kepler.js';
 
 const GM = GM_EARTH;
 
-function orbit(s) {
+export function orbit(s) {
   const r1 = s.r1 * 1000, r2 = s.r2 * 1000;
   const at = (r1 + r2) / 2;
   const Tt = 2 * Math.PI * Math.sqrt(at ** 3 / GM);
@@ -54,8 +54,13 @@ export default {
   init(s) {
     s._phase = 'c1';
     s._sim = 0;
+    // Formal actions may arrive before the first rAF. Keep all angles finite
+    // so burn1 does not copy an undefined _ang into the transfer rotation.
+    s._ang = 0;
     s._rot = 0;
+    s._ang2 = Math.PI;
     s._tb = 0;
+    s._tb2 = 0;
     s._atApo = false;
     s._prevT = null;
   },

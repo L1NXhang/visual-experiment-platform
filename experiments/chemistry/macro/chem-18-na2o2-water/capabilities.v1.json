@@ -1,0 +1,254 @@
+{
+  "experimentId": "chemistry.macro.18-na2o2-water",
+  "title": "Na₂O₂ 与水反应",
+  "basicParameterFields": [
+    "sodiumPeroxideMassG",
+    "initialWaterTemperatureC",
+    "indicator",
+    "storage"
+  ],
+  "preferredMeasurements": [
+    "oxygenGeneratedML",
+    "splintRelit",
+    "temperatureC",
+    "pH",
+    "phenolphthaleinRedIndex"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "sodiumPeroxideMassG": {
+      "type": "number",
+      "unit": "g",
+      "min": 0.4,
+      "max": 2,
+      "step": 0.1,
+      "default": 0.6,
+      "label": "Na2O2 用量",
+      "description": "药匙取出后锁定。"
+    },
+    "initialWaterTemperatureC": {
+      "type": "number",
+      "unit": "degC",
+      "min": 20,
+      "max": 60,
+      "step": 1,
+      "default": 25,
+      "label": "水的初温",
+      "description": "加水后锁定。"
+    },
+    "indicator": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "phenol",
+        "none"
+      ],
+      "default": "phenol",
+      "label": "酚酞设置",
+      "enumLabels": {
+        "phenol": "允许滴加酚酞",
+        "none": "不加酚酞"
+      },
+      "description": "决定是否可执行滴加动作。"
+    },
+    "storage": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "sealed",
+        "open"
+      ],
+      "default": "sealed",
+      "label": "试剂瓶保存状态",
+      "enumLabels": {
+        "sealed": "密封保存",
+        "open": "敞口放置（纯度 8%）"
+      },
+      "description": "敞口样品已按页面模型变质；样品使用后锁定。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 2 秒仿真",
+      "argsSchema": {}
+    },
+    "openReagentBottle": {
+      "actionType": "experiment_action",
+      "label": "打开广口瓶",
+      "argsSchema": {}
+    },
+    "takeSodiumPeroxidePowder": {
+      "actionType": "experiment_action",
+      "label": "用药匙取 Na2O2 粉末",
+      "argsSchema": {}
+    },
+    "addPowderToTube": {
+      "actionType": "experiment_action",
+      "label": "将粉末加入试管",
+      "argsSchema": {}
+    },
+    "addWaterToTube": {
+      "actionType": "experiment_action",
+      "label": "向试管加 3 mL 水",
+      "argsSchema": {}
+    },
+    "testOxygenWithGlowingSplint": {
+      "actionType": "experiment_action",
+      "label": "用带火星木条检验氧气",
+      "argsSchema": {}
+    },
+    "addPhenolphthalein": {
+      "actionType": "experiment_action",
+      "label": "反应后滴加酚酞",
+      "argsSchema": {}
+    },
+    "closeReagentBottle": {
+      "actionType": "experiment_action",
+      "label": "盖回试剂瓶",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "sodiumPeroxideLeftG": {
+      "unit": "g",
+      "nullable": false,
+      "valueType": "number",
+      "label": "剩余 Na2O2 质量"
+    },
+    "reactionProgress": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "Na2O2 反应比例"
+    },
+    "oxygenGeneratedML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "累计 O2 体积"
+    },
+    "oxygenFraction": {
+      "unit": "%",
+      "nullable": false,
+      "valueType": "number",
+      "label": "试管上部 O2 体积分数"
+    },
+    "peroxideEquivalentMol": {
+      "unit": "mol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "H2O2 中间体物质的量"
+    },
+    "bleachingCapacityFraction": {
+      "unit": "fraction",
+      "nullable": false,
+      "valueType": "number",
+      "label": "剩余漂白性当量比例"
+    },
+    "temperatureC": {
+      "unit": "degC",
+      "nullable": true,
+      "valueType": "number",
+      "label": "反应液温度",
+      "nullReasonCodes": [
+        "WATER_NOT_ADDED"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "pH": {
+      "unit": "pH",
+      "nullable": true,
+      "valueType": "number",
+      "label": "反应液 pH",
+      "nullReasonCodes": [
+        "WATER_NOT_ADDED"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "phenolphthaleinRedIndex": {
+      "unit": "index",
+      "nullable": true,
+      "valueType": "number",
+      "label": "酚酞红色及随后漂白",
+      "nullReasonCodes": [
+        "PHENOLPHTHALEIN_NOT_ADDED"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "splintRelit": {
+      "unit": "boolean",
+      "nullable": true,
+      "valueType": "boolean",
+      "label": "木条是否复燃",
+      "nullReasonCodes": [
+        "SPLINT_NOT_TESTED"
+      ],
+      "description": "条件不满足时尚未形成该读数，返回 null 并给出原因。"
+    },
+    "waterVolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "液相体积模型读数"
+    },
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "模型累计时间"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "引导步骤索引"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "sodium_peroxide_water_oxygen_bleaching_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "advanceTime 每次固定推进 2 秒；动作只调用页面既有模型语义，不接受任意脚本、选择器、试剂名或时长。"
+  },
+  "modelBoundary": {
+    "summary": "Na2O2 与水生成 NaOH/H2O2、H2O2 分解放 O2、放热、酚酞先红后褪色及敞口变质模型。",
+    "assumptions": [
+      "加水量固定 3 mL、试管顶空 34 mL；O2 由 H2O2 分解产生并可从管口逸散。",
+      "漂白依赖剩余 H2O2 当量且存在阈值；密封纯度 100%，敞口纯度固定 8%。"
+    ],
+    "notSupported": [
+      "任意药品、浓度、剂量、装置尺寸或真实实验操作指导",
+      "真实传感器、真实天平/温度计或人工读数",
+      "其他过氧化物、催化剂种类与质量、O2 干燥收集、真实过氧化钠储存判定或定量滴定",
+      "任意 DOM 点击、JavaScript、选择器、自定义动作参数或任意仿真时长"
+    ]
+  }
+}

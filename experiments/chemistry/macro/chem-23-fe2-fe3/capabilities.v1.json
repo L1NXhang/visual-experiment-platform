@@ -1,0 +1,363 @@
+{
+  "experimentId": "chemistry.macro.23-fe2-fe3",
+  "title": "Fe²⁺ 与 Fe³⁺ 的检验和转化",
+  "basicParameterFields": [
+    "ironConcentration",
+    "dropVolume",
+    "sample1",
+    "oxidant",
+    "fecl2Freshness"
+  ],
+  "preferredMeasurements": [
+    "tube1FeSCNMMol",
+    "tube2FeSCNMMol",
+    "tube2Fe3MMol",
+    "tube3PermanganateMMol",
+    "tube4Fe2MMol",
+    "tube5Cu2MMol"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "ironConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.02,
+      "max": 0.2,
+      "step": 0.01,
+      "default": 0.1,
+      "label": "待测液浓度 c(Fe)",
+      "description": "FeCl₃ / FeCl₂ 溶液的物质的量浓度。浓度越低，KSCN 显色越浅；浓度越高，Fe²⁺ 越多，氯水要加得更多才能完全氧化。"
+    },
+    "dropVolume": {
+      "type": "number",
+      "unit": "mL",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.1,
+      "default": 1,
+      "label": "每次滴加体积",
+      "description": "滴管每按一下加入的体积。滴太少 KSCN / 氯水不够，红色偏浅；滴太多会稀释溶液，氯水过量还会让溶液带上浅黄绿色。"
+    },
+    "sample1": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "fecl3",
+        "fe2so43",
+        "fecl2"
+      ],
+      "default": "fecl3",
+      "label": "① 号试管待测液",
+      "enumLabels": {
+        "fecl3": "FeCl₃",
+        "fe2so43": "Fe₂(SO₄)₃",
+        "fecl2": "FeCl₂"
+      },
+      "description": "三种溶液里的 Fe 都是 +3 价或 +2 价：只有含 Fe³⁺ 的溶液遇 KSCN 才会变血红色。"
+    },
+    "oxidant": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "cl2",
+        "h2o2",
+        "hno3"
+      ],
+      "default": "cl2",
+      "label": "② 号试管用的氧化剂",
+      "enumLabels": {
+        "cl2": "氯水",
+        "h2o2": "H₂O₂",
+        "hno3": "稀硝酸"
+      },
+      "description": "三者都能把 Fe²⁺ 氧化成 Fe³⁺。氯水本身浅黄绿色；H₂O₂ 氧化后不产生气体；稀硝酸会产生 NO 气泡（遇空气变棕褐色）。"
+    },
+    "fecl2Freshness": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "fresh",
+        "aged"
+      ],
+      "default": "fresh",
+      "label": "FeCl₂ 溶液",
+      "enumLabels": {
+        "fresh": "现用现配",
+        "aged": "久置"
+      },
+      "description": "FeCl₂ 溶液必须现用现配。久置后部分 Fe²⁺ 被空气里的 O₂ 氧化成 Fe³⁺，加 KSCN 就直接变红，会误判成\"含有 Fe³⁺\"。"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进 1 秒固定仿真",
+      "argsSchema": {}
+    },
+    "addKscnToFe3": {
+      "actionType": "experiment_action",
+      "label": "addKscnToFe3",
+      "argsSchema": {}
+    },
+    "addKscnToFe2": {
+      "actionType": "experiment_action",
+      "label": "addKscnToFe2",
+      "argsSchema": {}
+    },
+    "addOxidantToFe2": {
+      "actionType": "experiment_action",
+      "label": "addOxidantToFe2",
+      "argsSchema": {}
+    },
+    "addPermanganateToTube3": {
+      "actionType": "experiment_action",
+      "label": "addPermanganateToTube3",
+      "argsSchema": {}
+    },
+    "addIronPowderToTube4": {
+      "actionType": "experiment_action",
+      "label": "addIronPowderToTube4",
+      "argsSchema": {}
+    },
+    "addCopperPowderToTube5": {
+      "actionType": "experiment_action",
+      "label": "addCopperPowderToTube5",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "label": "elapsedSeconds",
+      "method": "model_simulation_clock"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "integer",
+      "label": "procedureStep",
+      "method": "guided_mode_step_index"
+    },
+    "tube1VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube1VolumeML",
+      "method": "sample_and_added_reagent_volume"
+    },
+    "tube1Fe2MMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube1Fe2MMol",
+      "method": "fe2_species_balance"
+    },
+    "tube1Fe3MMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube1Fe3MMol",
+      "method": "fe3_species_balance"
+    },
+    "tube1FeSCNMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube1FeSCNMMol",
+      "method": "thiocyanate_complex_formation"
+    },
+    "tube2VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube2VolumeML",
+      "method": "sample_and_added_reagent_volume"
+    },
+    "tube2Fe2MMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube2Fe2MMol",
+      "method": "fe2_species_balance"
+    },
+    "tube2Fe3MMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube2Fe3MMol",
+      "method": "fe3_species_balance"
+    },
+    "tube2FeSCNMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube2FeSCNMMol",
+      "method": "thiocyanate_complex_formation"
+    },
+    "tube3VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube3VolumeML",
+      "method": "sample_and_added_reagent_volume"
+    },
+    "tube3Fe2MMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube3Fe2MMol",
+      "method": "fe2_species_balance"
+    },
+    "tube3Fe3MMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube3Fe3MMol",
+      "method": "fe3_species_balance"
+    },
+    "tube3FeSCNMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube3FeSCNMMol",
+      "method": "thiocyanate_complex_formation"
+    },
+    "tube4VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube4VolumeML",
+      "method": "sample_and_added_reagent_volume"
+    },
+    "tube4Fe2MMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube4Fe2MMol",
+      "method": "fe2_species_balance"
+    },
+    "tube4Fe3MMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube4Fe3MMol",
+      "method": "fe3_species_balance"
+    },
+    "tube4FeSCNMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube4FeSCNMMol",
+      "method": "thiocyanate_complex_formation"
+    },
+    "tube5VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube5VolumeML",
+      "method": "sample_and_added_reagent_volume"
+    },
+    "tube5Fe2MMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube5Fe2MMol",
+      "method": "fe2_species_balance"
+    },
+    "tube5Fe3MMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube5Fe3MMol",
+      "method": "fe3_species_balance"
+    },
+    "tube5FeSCNMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube5FeSCNMMol",
+      "method": "thiocyanate_complex_formation"
+    },
+    "tube3PermanganateMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube3PermanganateMMol",
+      "method": "permanganate_redox_consumption"
+    },
+    "tube4IronPowderMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube4IronPowderMMol",
+      "method": "solid_iron_remaining"
+    },
+    "tube5CopperPowderMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube5CopperPowderMMol",
+      "method": "solid_copper_remaining"
+    },
+    "tube5Cu2MMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube5Cu2MMol",
+      "method": "copper_oxidation_product"
+    },
+    "tube2NoGasMMol": {
+      "unit": "mmol",
+      "nullable": false,
+      "valueType": "number",
+      "label": "tube2NoGasMMol",
+      "method": "nitrate_oxidation_no_gas_model"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "iron_oxidation_state_scn_redox_powder_v1",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端化学宏观模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数来自页面既有模型与固定步进；不是真实实验测量。"
+  },
+  "modelBoundary": {
+    "summary": "五支试管中 Fe³⁺/Fe²⁺ 的 KSCN 显色、氧化、KMnO₄ 褪色及 Fe/Cu 还原模型。",
+    "assumptions": [
+      "每管初始 8 mL，试剂滴加体积由 vAdd 控制，Fe(SCN)₃ 作为显色配合物简化记号。",
+      "氯水、H₂O₂、稀硝酸按固定浓度与即时反应系数计算；固体还原需要固定时间推进。"
+    ],
+    "notSupported": [
+      "任意配离子、真实颜色光谱或氧化还原动力学；任意试剂用量、试管编号、强酸条件与未知固体。",
+      "任意 DOM 点击、JavaScript、选择器、动作参数或自定义仿真时长。"
+    ]
+  }
+}

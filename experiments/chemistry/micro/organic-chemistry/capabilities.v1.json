@@ -1,0 +1,3022 @@
+{
+  "experimentId": "chemistry.micro.organic-chemistry",
+  "title": "有机分子实验室",
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "resume",
+    "pause",
+    "step",
+    "experiment_action",
+    "select",
+    "apply_document"
+  ],
+  "basicParameterFields": [
+    "workspace",
+    "structure",
+    "routeId",
+    "temperatureC",
+    "catalyst",
+    "reactantStates",
+    "displayMode"
+  ],
+  "preferredMeasurements": [
+    "atomCount",
+    "bondCount",
+    "meanBondLengthPm",
+    "reactionProgress",
+    "conditionSatisfied",
+    "brokenBondCount",
+    "formedBondCount"
+  ],
+  "parameters": {
+    "workspace": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "molecule",
+        "route"
+      ],
+      "default": "molecule",
+      "label": "观察工作台",
+      "enumLabels": {
+        "molecule": "有机分子",
+        "route": "反应路线与机理"
+      }
+    },
+    "structure": {
+      "type": "object",
+      "unit": "dimensionless",
+      "requiredKeys": [
+        "schemaVersion",
+        "moleculeId"
+      ],
+      "additionalProperties": false,
+      "maxProperties": 5,
+      "maxDepth": 5,
+      "maxJsonLength": 20000,
+      "properties": {
+        "schemaVersion": {
+          "type": "integer",
+          "enum": [
+            1
+          ]
+        },
+        "moleculeId": {
+          "type": "string",
+          "enum": [
+            "AgNH32OH",
+            "C2H2",
+            "C2H2Br2",
+            "C2H3Cl",
+            "C2H4",
+            "C2H4Br2",
+            "C2H5Br",
+            "C2H5Cl",
+            "C2H5ONa",
+            "C2H6",
+            "C2H6O",
+            "C2H6O2",
+            "C3H6",
+            "C3H6Br2",
+            "C3H8",
+            "C3H8O",
+            "C3H8O3",
+            "C4H10",
+            "C4H10O",
+            "C4H8",
+            "C5H8",
+            "C6H10O4",
+            "C6H12",
+            "C6H12O6",
+            "C6H12O6F",
+            "C6H16N2",
+            "C6H3Br3O",
+            "C6H5Br",
+            "C6H5CH3",
+            "C6H5COOH",
+            "C6H5NH2",
+            "C6H5NH3Cl",
+            "C6H5NO2",
+            "C6H5OH",
+            "C6H5ONa",
+            "C6H6",
+            "C7H7Br",
+            "C8H6O4",
+            "C8H8",
+            "CH2O",
+            "CH3CHO",
+            "CH3COCH3",
+            "CH3COOC2H5",
+            "CH3COOH",
+            "CH3COONH4",
+            "CH3COONa",
+            "CH3Cl",
+            "CH3NH2",
+            "CH3OH",
+            "CH4",
+            "H2NCH2COOH",
+            "H2NCH2COOHHCl",
+            "H2NCH2COONa",
+            "HCOOCH3",
+            "HCOOH",
+            "HCOONa",
+            "PA66",
+            "PE",
+            "PET",
+            "PF",
+            "PIP",
+            "PP",
+            "PS",
+            "PVC"
+          ]
+        },
+        "atomIndices": {
+          "type": "array",
+          "maxItems": 38,
+          "description": "可选的 0-based 原子下标；用于结构检查与测量，不删除原子、不改几何。",
+          "items": {
+            "type": "integer",
+            "min": 0,
+            "max": 37
+          }
+        },
+        "bondIndices": {
+          "type": "array",
+          "maxItems": 37,
+          "description": "可选的 0-based 键下标；用于结构检查与测量，不新增或修改键。",
+          "items": {
+            "type": "integer",
+            "min": 0,
+            "max": 36
+          }
+        },
+        "display": {
+          "type": "object",
+          "additionalProperties": false,
+          "maxProperties": 1,
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "ball",
+                "space",
+                "skeleton"
+              ]
+            }
+          }
+        }
+      },
+      "default": {
+        "schemaVersion": 1,
+        "moleculeId": "C2H6O",
+        "display": {
+          "mode": "ball"
+        }
+      },
+      "label": "受支持结构文档",
+      "description": "只能引用目录内 moleculeId 及该几何已有原子/键下标；不接受 atoms、bonds、坐标、元素替换或任意化学式。"
+    },
+    "routeId": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "org-ch4-cl2",
+        "org-ch4-o2",
+        "org-c2h4-h2",
+        "org-c2h4-br2",
+        "org-c2h4-hcl",
+        "org-c2h4-h2o",
+        "org-c3h6-br2",
+        "org-c2h2-h2",
+        "org-c2h2-br2",
+        "org-c2h2-hcl",
+        "org-c2h2-o2",
+        "org-c6h6-br2",
+        "org-c6h6-hno3",
+        "org-c6h6-h2",
+        "org-c6h5ch3-br2",
+        "org-c6h5oh-br2",
+        "org-c6h5oh-naoh",
+        "org-c6h5nh2-hcl",
+        "org-c2h5cl-naoh",
+        "org-c2h5br-koh",
+        "org-c2h6o-na",
+        "org-c2h6o-o2",
+        "org-c2h6o-elim",
+        "org-c2h6o-dehyd",
+        "org-ch3cho-h2",
+        "org-ch3cho-ag",
+        "org-ch3cho-o2",
+        "org-ch3cooh-naoh",
+        "org-ch3cooh-nahco3",
+        "org-ch3cooh-na",
+        "org-ch3cooh-c2h6o",
+        "org-ch3cooc2h5-h2o",
+        "org-ch3cooc2h5-naoh",
+        "org-hcooh-ch3oh",
+        "org-c2h4-pe",
+        "org-c3h6-pp",
+        "org-c2h3cl-pvc",
+        "org-c8h8-ps",
+        "org-c5h8-pip",
+        "org-pet",
+        "org-pa66",
+        "org-pf",
+        "org-gly-naoh",
+        "org-gly-hcl"
+      ],
+      "default": "org-ch4-cl2",
+      "label": "已支持反应路线",
+      "enumLabels": {
+        "org-ch4-cl2": "CH4 + Cl2 → CH3Cl + HCl",
+        "org-ch4-o2": "CH4 + 2O2 → CO2 + 2H2O",
+        "org-c2h4-h2": "C2H4 + H2 → C2H6",
+        "org-c2h4-br2": "C2H4 + Br2 → C2H4Br2",
+        "org-c2h4-hcl": "C2H4 + HCl → C2H5Cl",
+        "org-c2h4-h2o": "C2H4 + H2O → C2H6O",
+        "org-c3h6-br2": "C3H6 + Br2 → C3H6Br2",
+        "org-c2h2-h2": "C2H2 + H2 → C2H4",
+        "org-c2h2-br2": "C2H2 + Br2 → C2H2Br2",
+        "org-c2h2-hcl": "C2H2 + HCl → C2H3Cl",
+        "org-c2h2-o2": "2C2H2 + 5O2 → 4CO2 + 2H2O",
+        "org-c6h6-br2": "C6H6 + Br2 → C6H5Br + HBr",
+        "org-c6h6-hno3": "C6H6 + HNO3 → C6H5NO2 + H2O",
+        "org-c6h6-h2": "C6H6 + 3H2 → C6H12",
+        "org-c6h5ch3-br2": "C6H5CH3 + Br2 → C7H7Br + HBr",
+        "org-c6h5oh-br2": "C6H5OH + 3Br2 → C6H3Br3O + 3HBr",
+        "org-c6h5oh-naoh": "C6H5OH + NaOH → C6H5ONa + H2O",
+        "org-c6h5nh2-hcl": "C6H5NH2 + HCl → C6H5NH3Cl",
+        "org-c2h5cl-naoh": "C2H5Cl + NaOH → C2H6O + NaCl",
+        "org-c2h5br-koh": "C2H5Br + KOH → C2H4 + KBr + H2O",
+        "org-c2h6o-na": "2C2H6O + 2Na → 2C2H5ONa + H2",
+        "org-c2h6o-o2": "2C2H6O + O2 → 2CH3CHO + 2H2O",
+        "org-c2h6o-elim": "C2H6O → C2H4 + H2O",
+        "org-c2h6o-dehyd": "2C2H6O → C4H10O + H2O",
+        "org-ch3cho-h2": "CH3CHO + H2 → C2H5OH",
+        "org-ch3cho-ag": "CH3CHO + 2AgNH32OH → CH3COONH4 + 2Ag + 3NH3 + H2O",
+        "org-ch3cho-o2": "2CH3CHO + O2 → 2CH3COOH",
+        "org-ch3cooh-naoh": "CH3COOH + NaOH → CH3COONa + H2O",
+        "org-ch3cooh-nahco3": "CH3COOH + NaHCO3 → CH3COONa + CO2 + H2O",
+        "org-ch3cooh-na": "2CH3COOH + 2Na → 2CH3COONa + H2",
+        "org-ch3cooh-c2h6o": "CH3COOH + C2H6O → CH3COOC2H5 + H2O",
+        "org-ch3cooc2h5-h2o": "CH3COOC2H5 + H2O → CH3COOH + C2H6O",
+        "org-ch3cooc2h5-naoh": "CH3COOC2H5 + NaOH → CH3COONa + C2H6O",
+        "org-hcooh-ch3oh": "HCOOH + CH3OH → HCOOCH3 + H2O",
+        "org-c2h4-pe": "n C2H4 → [C2H4]n",
+        "org-c3h6-pp": "n C3H6 → [C3H6]n",
+        "org-c2h3cl-pvc": "n C2H3Cl → [C2H3Cl]n",
+        "org-c8h8-ps": "n C8H8 → [C8H8]n",
+        "org-c5h8-pip": "n C5H8 → [C5H8]n",
+        "org-pet": "n C8H6O4 + n C2H6O2 → [C10H8O4]n + 2n H2O",
+        "org-pa66": "n C6H10O4 + n C6H16N2 → [C12H22N2O2]n + 2n H2O",
+        "org-pf": "n C6H5OH + n CH2O → [C7H6O]n + n H2O",
+        "org-gly-naoh": "H2NCH2COOH + NaOH → H2NCH2COONa + H2O",
+        "org-gly-hcl": "H2NCH2COOH + HCl → H2NCH2COOHHCl"
+      },
+      "description": "仅 44 条教材反应；每条路线的反应物、产物、系数、条件与机理步骤均来自反应库。"
+    },
+    "temperatureC": {
+      "type": "number",
+      "unit": "degC",
+      "min": -20,
+      "max": 1200,
+      "step": 5,
+      "default": 25,
+      "label": "演示温度",
+      "description": "全局声明基础范围；实际合法上下限与步长随当前路线滑块变化（最高 1200 ℃，大跨度时步长 10），由适配器按 routeId 精确校验。是否满足路线由登记温度区间判定。"
+    },
+    "catalyst": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "是否加入当前路线登记的催化剂",
+      "description": "路线不需要催化剂时该值不影响条件判定；不能指定目录外催化剂。"
+    },
+    "reactantStates": {
+      "type": "object",
+      "unit": "dimensionless",
+      "default": {},
+      "maxProperties": 2,
+      "maxDepth": 2,
+      "maxJsonLength": 4000,
+      "additionalProperties": false,
+      "properties": {
+        "CH4": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "Cl2": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "O2": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C2H4": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "H2": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "Br2": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "HCl": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "H2O": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C3H6": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C2H2": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C6H6": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "HNO3": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C6H5CH3": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C6H5OH": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "NaOH": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C6H5NH2": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C2H5Cl": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C2H5Br": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "KOH": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C2H6O": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "Na": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "CH3CHO": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "AgNH32OH": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "CH3COOH": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "NaHCO3": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "CH3COOC2H5": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "HCOOH": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "CH3OH": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C2H3Cl": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C8H8": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C5H8": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C8H6O4": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C2H6O2": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C6H10O4": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "C6H16N2": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "CH2O": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        },
+        "H2NCH2COOH": {
+          "type": "string",
+          "enum": [
+            "solid",
+            "liquid",
+            "gas",
+            "aq"
+          ]
+        }
+      },
+      "label": "反应物物态映射",
+      "description": "只允许当前路线的反应物 ID；值为 solid/liquid/gas/aq。省略的反应物沿用当前/标准物态，切换路线时先恢复该路线标准物态。"
+    },
+    "displayMode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "ball",
+        "space",
+        "skeleton"
+      ],
+      "default": "ball",
+      "label": "显示模式",
+      "enumLabels": {
+        "ball": "球棍",
+        "space": "空间填充",
+        "skeleton": "骨架"
+      }
+    },
+    "speed": {
+      "type": "number",
+      "unit": "x",
+      "min": 0.2,
+      "max": 3,
+      "step": 0.1,
+      "default": 1,
+      "label": "动画速度",
+      "description": "只控制播放速度，不是反应速率常数。"
+    },
+    "autoRotate": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "自动旋转"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置当前分子视角或反应进度",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "play": {
+      "actionType": "resume",
+      "label": "在条件满足且机理可推导时播放/继续",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停机理动画",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "nextStep": {
+      "actionType": "step",
+      "label": "前进到下一个机理/教学阶段",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "applyRequiredConditions": {
+      "actionType": "experiment_action",
+      "label": "按当前路线登记条件配置温度、催化剂和物态",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "loadStructure": {
+      "actionType": "apply_document",
+      "label": "加载目录内有机分子/重复单元文档",
+      "argsSchema": {
+        "type": "object",
+        "requiredKeys": [
+          "document"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "document": {
+            "type": "object",
+            "unit": "dimensionless",
+            "requiredKeys": [
+              "schemaVersion",
+              "moleculeId"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 5,
+            "maxDepth": 5,
+            "maxJsonLength": 20000,
+            "properties": {
+              "schemaVersion": {
+                "type": "integer",
+                "enum": [
+                  1
+                ]
+              },
+              "moleculeId": {
+                "type": "string",
+                "enum": [
+                  "AgNH32OH",
+                  "C2H2",
+                  "C2H2Br2",
+                  "C2H3Cl",
+                  "C2H4",
+                  "C2H4Br2",
+                  "C2H5Br",
+                  "C2H5Cl",
+                  "C2H5ONa",
+                  "C2H6",
+                  "C2H6O",
+                  "C2H6O2",
+                  "C3H6",
+                  "C3H6Br2",
+                  "C3H8",
+                  "C3H8O",
+                  "C3H8O3",
+                  "C4H10",
+                  "C4H10O",
+                  "C4H8",
+                  "C5H8",
+                  "C6H10O4",
+                  "C6H12",
+                  "C6H12O6",
+                  "C6H12O6F",
+                  "C6H16N2",
+                  "C6H3Br3O",
+                  "C6H5Br",
+                  "C6H5CH3",
+                  "C6H5COOH",
+                  "C6H5NH2",
+                  "C6H5NH3Cl",
+                  "C6H5NO2",
+                  "C6H5OH",
+                  "C6H5ONa",
+                  "C6H6",
+                  "C7H7Br",
+                  "C8H6O4",
+                  "C8H8",
+                  "CH2O",
+                  "CH3CHO",
+                  "CH3COCH3",
+                  "CH3COOC2H5",
+                  "CH3COOH",
+                  "CH3COONH4",
+                  "CH3COONa",
+                  "CH3Cl",
+                  "CH3NH2",
+                  "CH3OH",
+                  "CH4",
+                  "H2NCH2COOH",
+                  "H2NCH2COOHHCl",
+                  "H2NCH2COONa",
+                  "HCOOCH3",
+                  "HCOOH",
+                  "HCOONa",
+                  "PA66",
+                  "PE",
+                  "PET",
+                  "PF",
+                  "PIP",
+                  "PP",
+                  "PS",
+                  "PVC"
+                ]
+              },
+              "atomIndices": {
+                "type": "array",
+                "maxItems": 250,
+                "description": "可选的 0-based 原子下标；用于结构检查与测量，不删除原子、不改几何。",
+                "items": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 249
+                }
+              },
+              "bondIndices": {
+                "type": "array",
+                "maxItems": 300,
+                "description": "可选的 0-based 键下标；用于结构检查与测量，不新增或修改键。",
+                "items": {
+                  "type": "integer",
+                  "min": 0,
+                  "max": 299
+                }
+              },
+              "display": {
+                "type": "object",
+                "additionalProperties": false,
+                "maxProperties": 1,
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "ball",
+                      "space",
+                      "skeleton"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "selectRoute": {
+      "actionType": "select",
+      "label": "加载已支持反应路线",
+      "argsSchema": {
+        "type": "object",
+        "requiredKeys": [
+          "routeId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "routeId": {
+            "type": "string",
+            "enum": [
+              "org-ch4-cl2",
+              "org-ch4-o2",
+              "org-c2h4-h2",
+              "org-c2h4-br2",
+              "org-c2h4-hcl",
+              "org-c2h4-h2o",
+              "org-c3h6-br2",
+              "org-c2h2-h2",
+              "org-c2h2-br2",
+              "org-c2h2-hcl",
+              "org-c2h2-o2",
+              "org-c6h6-br2",
+              "org-c6h6-hno3",
+              "org-c6h6-h2",
+              "org-c6h5ch3-br2",
+              "org-c6h5oh-br2",
+              "org-c6h5oh-naoh",
+              "org-c6h5nh2-hcl",
+              "org-c2h5cl-naoh",
+              "org-c2h5br-koh",
+              "org-c2h6o-na",
+              "org-c2h6o-o2",
+              "org-c2h6o-elim",
+              "org-c2h6o-dehyd",
+              "org-ch3cho-h2",
+              "org-ch3cho-ag",
+              "org-ch3cho-o2",
+              "org-ch3cooh-naoh",
+              "org-ch3cooh-nahco3",
+              "org-ch3cooh-na",
+              "org-ch3cooh-c2h6o",
+              "org-ch3cooc2h5-h2o",
+              "org-ch3cooc2h5-naoh",
+              "org-hcooh-ch3oh",
+              "org-c2h4-pe",
+              "org-c3h6-pp",
+              "org-c2h3cl-pvc",
+              "org-c8h8-ps",
+              "org-c5h8-pip",
+              "org-pet",
+              "org-pa66",
+              "org-pf",
+              "org-gly-naoh",
+              "org-gly-hcl"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "measurements": {
+    "atomCount": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "number",
+      "description": "当前检查结构（选中分子，或路线的第一个反应物）的原子数。"
+    },
+    "bondCount": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "number",
+      "description": "当前检查结构的键数。"
+    },
+    "meanBondLengthPm": {
+      "unit": "pm",
+      "nullable": true,
+      "valueType": "number",
+      "description": "当前检查结构的模型键长平均值。",
+      "nullReasonCodes": [
+        "NO_BONDS_IN_SELECTION"
+      ]
+    },
+    "minBondLengthPm": {
+      "unit": "pm",
+      "nullable": true,
+      "valueType": "number",
+      "description": "当前检查结构的最短键长。",
+      "nullReasonCodes": [
+        "NO_BONDS_IN_SELECTION"
+      ]
+    },
+    "maxBondLengthPm": {
+      "unit": "pm",
+      "nullable": true,
+      "valueType": "number",
+      "description": "当前检查结构的最长键长。",
+      "nullReasonCodes": [
+        "NO_BONDS_IN_SELECTION"
+      ]
+    },
+    "maxRadiusAngstrom": {
+      "unit": "angstrom",
+      "nullable": false,
+      "valueType": "number",
+      "description": "当前检查结构原子相对质心的最大距离。"
+    },
+    "reactionProgress": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "description": "机理动画进度 0..1，不是转化率。"
+    },
+    "reactionTemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "description": "当前路线条件面板温度；分子工作台返回最近路线配置温度。"
+    },
+    "conditionSatisfied": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "description": "温度、催化剂和物态是否满足当前路线；1=满足，0=不满足。"
+    },
+    "mechanismStepIndex": {
+      "unit": "step",
+      "nullable": false,
+      "valueType": "number",
+      "description": "当前微观教学阶段索引：0 idle、1 approach、2 break、3 form、4 product。"
+    },
+    "brokenBondCount": {
+      "unit": "bond",
+      "nullable": false,
+      "valueType": "number",
+      "description": "原子映射推导的断键事件数；未选择路线时为 0。"
+    },
+    "formedBondCount": {
+      "unit": "bond",
+      "nullable": false,
+      "valueType": "number",
+      "description": "原子映射推导的成键事件数；未选择路线时为 0。"
+    },
+    "bondOrderChangeCount": {
+      "unit": "bond",
+      "nullable": false,
+      "valueType": "number",
+      "description": "原子映射推导的键级变化数，不含苯环凯库勒画法差异。"
+    },
+    "atomMappingComplete": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "description": "当前路线原子映射是否完整且守恒；1=是，0=否。"
+    }
+  },
+  "run": {
+    "kind": "current_model_snapshot",
+    "model": "catalog_organic_route_mechanism_snapshot",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端有机结构与教材路线机理动画",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "断键/成键来自目录几何与原子映射；自动映射不替代完整量子化学或真实反应动力学。"
+  },
+  "modelBoundary": {
+    "summary": "仅支持 64 个有机分子/聚合物重复单元和 44 条既有路线；路线条件、三步文字说明与原子映射均有限枚举。",
+    "assumptions": [
+      "结构坐标来自页面既有文献键长/VSEPR 或教学近似几何，单位为 Å；测量按这些既有坐标计算。",
+      "原子/键下标均为 0-based，选择下标只规定检查与测量范围，不修改结构。",
+      "离子化合物、盐、混合物和聚合物条目按页面既有结构单元或重复单元解释，不把它们都当作独立共价分子。",
+      "机理步骤是教材级阶段说明；断键/成键由显式关键原子映射及同元素环境匹配推导。",
+      "聚合物条目是带开放化合价的重复单元，不表示具有确定分子量的一条完整高分子链。"
+    ],
+    "notSupported": [
+      "任意化学式、SMILES、坐标、元素替换、原子/键新增、键级修改或自定义分子构建",
+      "目录外分子、自由探索中的临时推测结构、任意晶体结构或真实构象搜索",
+      "任意 DOM/JavaScript/URL/selector 指令与自定义动画时长",
+      "任意有机合成、逆合成、路线组合、新反应物/产物/系数、自定义催化剂或给定题目中的新反应",
+      "任意温度、压强、浓度、投料比、产率、反应速率、平衡或真实实验安全评估",
+      "把自动原子映射当作唯一真实机理；不支持立体选择性、中间体全枚举或量子化学计算"
+    ]
+  },
+  "catalog": {
+    "moleculeIds": [
+      "AgNH32OH",
+      "C2H2",
+      "C2H2Br2",
+      "C2H3Cl",
+      "C2H4",
+      "C2H4Br2",
+      "C2H5Br",
+      "C2H5Cl",
+      "C2H5ONa",
+      "C2H6",
+      "C2H6O",
+      "C2H6O2",
+      "C3H6",
+      "C3H6Br2",
+      "C3H8",
+      "C3H8O",
+      "C3H8O3",
+      "C4H10",
+      "C4H10O",
+      "C4H8",
+      "C5H8",
+      "C6H10O4",
+      "C6H12",
+      "C6H12O6",
+      "C6H12O6F",
+      "C6H16N2",
+      "C6H3Br3O",
+      "C6H5Br",
+      "C6H5CH3",
+      "C6H5COOH",
+      "C6H5NH2",
+      "C6H5NH3Cl",
+      "C6H5NO2",
+      "C6H5OH",
+      "C6H5ONa",
+      "C6H6",
+      "C7H7Br",
+      "C8H6O4",
+      "C8H8",
+      "CH2O",
+      "CH3CHO",
+      "CH3COCH3",
+      "CH3COOC2H5",
+      "CH3COOH",
+      "CH3COONH4",
+      "CH3COONa",
+      "CH3Cl",
+      "CH3NH2",
+      "CH3OH",
+      "CH4",
+      "H2NCH2COOH",
+      "H2NCH2COOHHCl",
+      "H2NCH2COONa",
+      "HCOOCH3",
+      "HCOOH",
+      "HCOONa",
+      "PA66",
+      "PE",
+      "PET",
+      "PF",
+      "PIP",
+      "PP",
+      "PS",
+      "PVC"
+    ],
+    "routeIds": [
+      "org-ch4-cl2",
+      "org-ch4-o2",
+      "org-c2h4-h2",
+      "org-c2h4-br2",
+      "org-c2h4-hcl",
+      "org-c2h4-h2o",
+      "org-c3h6-br2",
+      "org-c2h2-h2",
+      "org-c2h2-br2",
+      "org-c2h2-hcl",
+      "org-c2h2-o2",
+      "org-c6h6-br2",
+      "org-c6h6-hno3",
+      "org-c6h6-h2",
+      "org-c6h5ch3-br2",
+      "org-c6h5oh-br2",
+      "org-c6h5oh-naoh",
+      "org-c6h5nh2-hcl",
+      "org-c2h5cl-naoh",
+      "org-c2h5br-koh",
+      "org-c2h6o-na",
+      "org-c2h6o-o2",
+      "org-c2h6o-elim",
+      "org-c2h6o-dehyd",
+      "org-ch3cho-h2",
+      "org-ch3cho-ag",
+      "org-ch3cho-o2",
+      "org-ch3cooh-naoh",
+      "org-ch3cooh-nahco3",
+      "org-ch3cooh-na",
+      "org-ch3cooh-c2h6o",
+      "org-ch3cooc2h5-h2o",
+      "org-ch3cooc2h5-naoh",
+      "org-hcooh-ch3oh",
+      "org-c2h4-pe",
+      "org-c3h6-pp",
+      "org-c2h3cl-pvc",
+      "org-c8h8-ps",
+      "org-c5h8-pip",
+      "org-pet",
+      "org-pa66",
+      "org-pf",
+      "org-gly-naoh",
+      "org-gly-hcl"
+    ],
+    "reactantStates": [
+      "solid",
+      "liquid",
+      "gas",
+      "aq"
+    ],
+    "displayModes": [
+      "ball",
+      "space",
+      "skeleton"
+    ],
+    "routes": [
+      {
+        "id": "org-ch4-cl2",
+        "type": "substitution",
+        "plain": "CH4 + Cl2 → CH3Cl + HCl",
+        "reactants": [
+          "CH4",
+          "Cl2"
+        ],
+        "products": [
+          "CH3Cl",
+          "HCl"
+        ],
+        "coefficients": {
+          "react": {
+            "CH4": 1,
+            "Cl2": 1
+          },
+          "prod": {
+            "CH3Cl": 1,
+            "HCl": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            30
+          ],
+          "cat": null,
+          "medium": "气相",
+          "need": "光照"
+        },
+        "requiredStates": {
+          "CH4": "gas",
+          "Cl2": "gas"
+        },
+        "mechanismSteps": [
+          "光照下 Cl—Cl 键均裂为氯自由基 Cl·",
+          "Cl· 夺取 CH₄ 上的 H，生成 HCl 和甲基自由基 ·CH₃",
+          "·CH₃ 与 Cl₂ 结合生成 CH₃Cl，链反应继续进行"
+        ],
+        "mechanismNote": "光照引发 Cl₂ 均裂为氯自由基，逐步取代氢原子。",
+        "source": "人教版必修第二册 第七章 §7.1"
+      },
+      {
+        "id": "org-ch4-o2",
+        "type": "combustion",
+        "plain": "CH4 + 2O2 → CO2 + 2H2O",
+        "reactants": [
+          "CH4",
+          "O2"
+        ],
+        "products": [
+          "CO2",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "CH4": 1,
+            "O2": 2
+          },
+          "prod": {
+            "CO2": 1,
+            "H2O": 2
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            700
+          ],
+          "cat": null,
+          "medium": "气相",
+          "need": "点燃"
+        },
+        "requiredStates": {
+          "CH4": "gas",
+          "O2": "gas"
+        },
+        "mechanismSteps": [
+          "甲烷中的 C、H 与 O₂ 发生剧烈氧化反应",
+          "C 被氧化到 +4 价，生成 CO₂",
+          "H 与 O 结合生成 H₂O"
+        ],
+        "mechanismNote": "完全燃烧，碳、氢分别氧化为 CO₂ 和 H₂O。",
+        "source": "人教版必修第二册 第七章 §7.1"
+      },
+      {
+        "id": "org-c2h4-h2",
+        "type": "addition",
+        "plain": "C2H4 + H2 → C2H6",
+        "reactants": [
+          "C2H4",
+          "H2"
+        ],
+        "products": [
+          "C2H6"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H4": 1,
+            "H2": 1
+          },
+          "prod": {
+            "C2H6": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            100,
+            200
+          ],
+          "cat": "Ni",
+          "medium": "气相",
+          "need": "催化剂 + 加热"
+        },
+        "requiredStates": {
+          "C2H4": "gas",
+          "H2": "gas"
+        },
+        "mechanismSteps": [
+          "C=C 的 π 键断裂",
+          "H—H 键断裂，两个 H 分别加到双键两端的碳上",
+          "π 键变成 C—C σ 键，生成乙烷"
+        ],
+        "mechanismNote": "C=C 的 π 键断裂，H₂ 加成到双键两端。",
+        "source": "人教版选择性必修3 第二章 §2.2"
+      },
+      {
+        "id": "org-c2h4-br2",
+        "type": "addition",
+        "plain": "C2H4 + Br2 → C2H4Br2",
+        "reactants": [
+          "C2H4",
+          "Br2"
+        ],
+        "products": [
+          "C2H4Br2"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H4": 1,
+            "Br2": 1
+          },
+          "prod": {
+            "C2H4Br2": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            30
+          ],
+          "cat": null,
+          "medium": "液相",
+          "need": "常温（溴水或溴的四氯化碳溶液）"
+        },
+        "requiredStates": {
+          "C2H4": "gas",
+          "Br2": "liquid"
+        },
+        "mechanismSteps": [
+          "π 键电子云进攻 Br₂，Br—Br 键断裂",
+          "形成溴鎓离子中间体",
+          "Br⁻ 从背面开环，两个 Br 加到双键两端，得到邻二溴代物"
+        ],
+        "mechanismNote": "溴分子加成到双键两端，生成 1,2-二溴乙烷。",
+        "source": "人教版必修第二册 第七章 §7.2"
+      },
+      {
+        "id": "org-c2h4-hcl",
+        "type": "addition",
+        "plain": "C2H4 + HCl → C2H5Cl",
+        "reactants": [
+          "C2H4",
+          "HCl"
+        ],
+        "products": [
+          "C2H5Cl"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H4": 1,
+            "HCl": 1
+          },
+          "prod": {
+            "C2H5Cl": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            100,
+            200
+          ],
+          "cat": "催化剂",
+          "medium": "气相",
+          "need": "催化剂 + 加热"
+        },
+        "requiredStates": {
+          "C2H4": "gas",
+          "HCl": "gas"
+        },
+        "mechanismSteps": [
+          "C=C 的 π 键断裂",
+          "H—Cl 键断裂，H 加到一个碳上、Cl 加到另一个碳上",
+          "生成氯乙烷"
+        ],
+        "mechanismNote": "HX 加成到双键两端，π 键断裂形成 C—H 与 C—X 键。",
+        "source": "人教版选择性必修3 第二章 §2.2"
+      },
+      {
+        "id": "org-c2h4-h2o",
+        "type": "addition",
+        "plain": "C2H4 + H2O → C2H6O",
+        "reactants": [
+          "C2H4",
+          "H2O"
+        ],
+        "products": [
+          "C2H6O"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H4": 1,
+            "H2O": 1
+          },
+          "prod": {
+            "C2H6O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            250,
+            300
+          ],
+          "cat": "磷酸/硅藻土",
+          "medium": "气相",
+          "need": "催化剂、约 300 ℃、加压"
+        },
+        "requiredStates": {
+          "C2H4": "gas",
+          "H2O": "liquid"
+        },
+        "mechanismSteps": [
+          "酸催化下双键质子化，形成碳正离子",
+          "水分子进攻碳正离子，脱去质子",
+          "H 和 OH 分别加到双键两端碳上，生成乙醇"
+        ],
+        "mechanismNote": "酸催化下双键质子化，再与水结合生成乙醇。",
+        "source": "人教版必修第二册 第七章 §7.2"
+      },
+      {
+        "id": "org-c3h6-br2",
+        "type": "addition",
+        "plain": "C3H6 + Br2 → C3H6Br2",
+        "reactants": [
+          "C3H6",
+          "Br2"
+        ],
+        "products": [
+          "C3H6Br2"
+        ],
+        "coefficients": {
+          "react": {
+            "C3H6": 1,
+            "Br2": 1
+          },
+          "prod": {
+            "C3H6Br2": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            30
+          ],
+          "cat": null,
+          "medium": "液相",
+          "need": "常温（溴水或溴的四氯化碳溶液）"
+        },
+        "requiredStates": {
+          "C3H6": "gas",
+          "Br2": "liquid"
+        },
+        "mechanismSteps": [
+          "丙烯 C=C 双键的 π 键断裂",
+          "Br—Br 键断裂",
+          "两个 Br 加到双键两端碳上，生成 1,2-二溴丙烷"
+        ],
+        "mechanismNote": "溴加成到丙烯双键两端，生成邻二溴代物。",
+        "source": "人教版选择性必修3 第二章 §2.2"
+      },
+      {
+        "id": "org-c2h2-h2",
+        "type": "addition",
+        "plain": "C2H2 + H2 → C2H4",
+        "reactants": [
+          "C2H2",
+          "H2"
+        ],
+        "products": [
+          "C2H4"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H2": 1,
+            "H2": 1
+          },
+          "prod": {
+            "C2H4": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            100,
+            200
+          ],
+          "cat": "Ni",
+          "medium": "气相",
+          "need": "催化剂 + 加热"
+        },
+        "requiredStates": {
+          "C2H2": "gas",
+          "H2": "gas"
+        },
+        "mechanismSteps": [
+          "C≡C 中一个 π 键断裂",
+          "H—H 键断裂，两个 H 加到三键两端",
+          "三键变成双键，生成乙烯"
+        ],
+        "mechanismNote": "三键分步加成，先加一分子 H₂ 变成双键。",
+        "source": "人教版选择性必修3 第二章 §2.2"
+      },
+      {
+        "id": "org-c2h2-br2",
+        "type": "addition",
+        "plain": "C2H2 + Br2 → C2H2Br2",
+        "reactants": [
+          "C2H2",
+          "Br2"
+        ],
+        "products": [
+          "C2H2Br2"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H2": 1,
+            "Br2": 1
+          },
+          "prod": {
+            "C2H2Br2": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            30
+          ],
+          "cat": null,
+          "medium": "液相",
+          "need": "常温（溴水或溴的四氯化碳溶液）"
+        },
+        "requiredStates": {
+          "C2H2": "gas",
+          "Br2": "liquid"
+        },
+        "mechanismSteps": [
+          "C≡C 的一个 π 键断裂",
+          "Br—Br 键断裂",
+          "两个 Br 加成到三键两端，三键变双键"
+        ],
+        "mechanismNote": "炔键与溴分步加成，先得到二溴代烯烃。",
+        "source": "人教版选择性必修3 第二章 §2.2"
+      },
+      {
+        "id": "org-c2h2-hcl",
+        "type": "addition",
+        "plain": "C2H2 + HCl → C2H3Cl",
+        "reactants": [
+          "C2H2",
+          "HCl"
+        ],
+        "products": [
+          "C2H3Cl"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H2": 1,
+            "HCl": 1
+          },
+          "prod": {
+            "C2H3Cl": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            100,
+            180
+          ],
+          "cat": "HgCl₂",
+          "medium": "气相",
+          "need": "催化剂 + 加热"
+        },
+        "requiredStates": {
+          "C2H2": "gas",
+          "HCl": "gas"
+        },
+        "mechanismSteps": [
+          "C≡C 的一个 π 键断裂",
+          "H—Cl 键断裂，H、Cl 分别加到三键两端碳上",
+          "三键变双键，生成氯乙烯"
+        ],
+        "mechanismNote": "HCl 加成到炔键上，工业制氯乙烯。",
+        "source": "人教版选择性必修3 第二章 §2.2"
+      },
+      {
+        "id": "org-c2h2-o2",
+        "type": "combustion",
+        "plain": "2C2H2 + 5O2 → 4CO2 + 2H2O",
+        "reactants": [
+          "C2H2",
+          "O2"
+        ],
+        "products": [
+          "CO2",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H2": 2,
+            "O2": 5
+          },
+          "prod": {
+            "CO2": 4,
+            "H2O": 2
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            700
+          ],
+          "cat": null,
+          "medium": "气气",
+          "need": "点燃（氧炔焰）"
+        },
+        "requiredStates": {
+          "C2H2": "gas",
+          "O2": "gas"
+        },
+        "mechanismSteps": [
+          "乙炔中的 C、H 被完全氧化",
+          "O₂ 得到电子",
+          "生成 CO₂ 和 H₂O，放出大量热"
+        ],
+        "mechanismNote": "完全燃烧放出大量热，形成氧炔焰。",
+        "source": "人教版选择性必修3 第二章 §2.2"
+      },
+      {
+        "id": "org-c6h6-br2",
+        "type": "substitution",
+        "plain": "C6H6 + Br2 → C6H5Br + HBr",
+        "reactants": [
+          "C6H6",
+          "Br2"
+        ],
+        "products": [
+          "C6H5Br",
+          "HBr"
+        ],
+        "coefficients": {
+          "react": {
+            "C6H6": 1,
+            "Br2": 1
+          },
+          "prod": {
+            "C6H5Br": 1,
+            "HBr": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            80
+          ],
+          "cat": "FeBr3",
+          "medium": "液相",
+          "need": "催化剂"
+        },
+        "requiredStates": {
+          "C6H6": "liquid",
+          "Br2": "liquid"
+        },
+        "mechanismSteps": [
+          "FeBr₃ 催化下 Br₂ 极化生成 Br⁺ 活性物种",
+          "Br⁺ 进攻苯环上的碳，形成 σ-络合物",
+          "脱去一个 H⁺，苯环恢复芳香性，生成溴苯"
+        ],
+        "mechanismNote": "亲电取代：Br⁺ 进攻苯环，脱去 H⁺ 恢复芳香性。",
+        "source": "人教版选择性必修3 第二章 §2.3"
+      },
+      {
+        "id": "org-c6h6-hno3",
+        "type": "substitution",
+        "plain": "C6H6 + HNO3 → C6H5NO2 + H2O",
+        "reactants": [
+          "C6H6",
+          "HNO3"
+        ],
+        "products": [
+          "C6H5NO2",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "C6H6": 1,
+            "HNO3": 1
+          },
+          "prod": {
+            "C6H5NO2": 1,
+            "H2O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            50,
+            70
+          ],
+          "cat": "浓硫酸",
+          "medium": "液相",
+          "need": "浓硫酸催化、水浴 50–70 ℃"
+        },
+        "requiredStates": {
+          "C6H6": "liquid",
+          "HNO3": "liquid"
+        },
+        "mechanismSteps": [
+          "浓硫酸把 HNO₃ 质子化，生成 NO₂⁺（硝𬭩离子）",
+          "NO₂⁺ 进攻苯环，形成 σ-络合物",
+          "脱去一个 H⁺，生成硝基苯"
+        ],
+        "mechanismNote": "硝𬭩离子 NO₂⁺ 亲电进攻苯环，取代一个 H。",
+        "source": "人教版选择性必修3 第二章 §2.3"
+      },
+      {
+        "id": "org-c6h6-h2",
+        "type": "addition",
+        "plain": "C6H6 + 3H2 → C6H12",
+        "reactants": [
+          "C6H6",
+          "H2"
+        ],
+        "products": [
+          "C6H12"
+        ],
+        "coefficients": {
+          "react": {
+            "C6H6": 1,
+            "H2": 3
+          },
+          "prod": {
+            "C6H12": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            100,
+            200
+          ],
+          "cat": "Ni",
+          "medium": "气液",
+          "need": "催化剂 + 加热"
+        },
+        "requiredStates": {
+          "C6H6": "liquid",
+          "H2": "gas"
+        },
+        "mechanismSteps": [
+          "苯环的大 π 键被打开",
+          "3 mol H₂ 的 H—H 键断裂",
+          "6 个 H 加到环上，生成环己烷"
+        ],
+        "mechanismNote": "苯环大 π 键打开，3 mol H₂ 加成生成环己烷。",
+        "source": "人教版选择性必修3 第二章 §2.3"
+      },
+      {
+        "id": "org-c6h5ch3-br2",
+        "type": "substitution",
+        "plain": "C6H5CH3 + Br2 → C7H7Br + HBr",
+        "reactants": [
+          "C6H5CH3",
+          "Br2"
+        ],
+        "products": [
+          "C7H7Br",
+          "HBr"
+        ],
+        "coefficients": {
+          "react": {
+            "C6H5CH3": 1,
+            "Br2": 1
+          },
+          "prod": {
+            "C7H7Br": 1,
+            "HBr": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            30
+          ],
+          "cat": null,
+          "medium": "气相",
+          "need": "光照（侧链 α-H 取代）"
+        },
+        "requiredStates": {
+          "C6H5CH3": "liquid",
+          "Br2": "liquid"
+        },
+        "mechanismSteps": [
+          "光照下 Br₂ 均裂成 Br·",
+          "Br· 夺取侧链甲基上的 H，生成苄基自由基",
+          "苄基自由基与 Br₂ 结合，侧链 α-H 被 Br 取代"
+        ],
+        "mechanismNote": "自由基侧链取代，光照下 α-H 被溴取代。",
+        "source": "人教版选择性必修3 第二章 §2.3"
+      },
+      {
+        "id": "org-c6h5oh-br2",
+        "type": "substitution",
+        "plain": "C6H5OH + 3Br2 → C6H3Br3O + 3HBr",
+        "reactants": [
+          "C6H5OH",
+          "Br2"
+        ],
+        "products": [
+          "C6H3Br3O",
+          "HBr"
+        ],
+        "coefficients": {
+          "react": {
+            "C6H5OH": 1,
+            "Br2": 3
+          },
+          "prod": {
+            "C6H3Br3O": 1,
+            "HBr": 3
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            30
+          ],
+          "cat": null,
+          "medium": "液相",
+          "need": "浓溴水"
+        },
+        "requiredStates": {
+          "C6H5OH": "aq",
+          "Br2": "liquid"
+        },
+        "mechanismSteps": [
+          "羟基使苯环邻、对位活化",
+          "Br₂ 亲电进攻邻位和对位",
+          "先后取代 3 个 H，生成三溴苯酚白色沉淀"
+        ],
+        "mechanismNote": "羟基活化苯环，邻对位先后溴代生成三溴苯酚。",
+        "source": "人教版选择性必修3 第三章 §3.2"
+      },
+      {
+        "id": "org-c6h5oh-naoh",
+        "type": "acidbase",
+        "plain": "C6H5OH + NaOH → C6H5ONa + H2O",
+        "reactants": [
+          "C6H5OH",
+          "NaOH"
+        ],
+        "products": [
+          "C6H5ONa",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "C6H5OH": 1,
+            "NaOH": 1
+          },
+          "prod": {
+            "C6H5ONa": 1,
+            "H2O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            30
+          ],
+          "cat": null,
+          "medium": "液相",
+          "need": "常温"
+        },
+        "requiredStates": {
+          "C6H5OH": "aq",
+          "NaOH": "aq"
+        },
+        "mechanismSteps": [
+          "受苯环影响，苯酚 O—H 键极性增强，能电离出 H⁺",
+          "OH⁻ 夺取 H⁺ 生成 H₂O",
+          "C₆H₅O⁻ 与 Na⁺ 结合成苯酚钠"
+        ],
+        "mechanismNote": "酚羟基电离出 H⁺，与碱中和成酚钠。",
+        "source": "人教版选择性必修3 第三章 §3.2"
+      },
+      {
+        "id": "org-c6h5nh2-hcl",
+        "type": "acidbase",
+        "plain": "C6H5NH2 + HCl → C6H5NH3Cl",
+        "reactants": [
+          "C6H5NH2",
+          "HCl"
+        ],
+        "products": [
+          "C6H5NH3Cl"
+        ],
+        "coefficients": {
+          "react": {
+            "C6H5NH2": 1,
+            "HCl": 1
+          },
+          "prod": {
+            "C6H5NH3Cl": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            30
+          ],
+          "cat": null,
+          "medium": "液相",
+          "need": "常温"
+        },
+        "requiredStates": {
+          "C6H5NH2": "liquid",
+          "HCl": "aq"
+        },
+        "mechanismSteps": [
+          "—NH₂ 上的 N 有孤电子对，结合 H⁺",
+          "形成 —NH₃⁺ 铵基",
+          "与 Cl⁻ 结合成盐酸苯胺"
+        ],
+        "mechanismNote": "氨基作为碱接受质子，生成铵盐。",
+        "source": "人教版选择性必修3 第三章 烃的衍生物"
+      },
+      {
+        "id": "org-c2h5cl-naoh",
+        "type": "substitution",
+        "plain": "C2H5Cl + NaOH → C2H6O + NaCl",
+        "reactants": [
+          "C2H5Cl",
+          "NaOH"
+        ],
+        "products": [
+          "C2H6O",
+          "NaCl"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H5Cl": 1,
+            "NaOH": 1
+          },
+          "prod": {
+            "C2H6O": 1,
+            "NaCl": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            60,
+            100
+          ],
+          "cat": null,
+          "medium": "液相",
+          "need": "NaOH 水溶液 + 加热"
+        },
+        "requiredStates": {
+          "C2H5Cl": "gas",
+          "NaOH": "aq"
+        },
+        "mechanismSteps": [
+          "OH⁻ 从背面进攻与 Cl 相连的碳",
+          "C—Cl 键断裂，Cl⁻ 离去",
+          "生成乙醇和 NaCl"
+        ],
+        "mechanismNote": "OH⁻ 亲核取代卤素原子，C—X 键断裂生成醇。",
+        "source": "人教版选择性必修3 第三章 §3.1"
+      },
+      {
+        "id": "org-c2h5br-koh",
+        "type": "elimination",
+        "plain": "C2H5Br + KOH → C2H4 + KBr + H2O",
+        "reactants": [
+          "C2H5Br",
+          "KOH"
+        ],
+        "products": [
+          "C2H4",
+          "KBr",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H5Br": 1,
+            "KOH": 1
+          },
+          "prod": {
+            "C2H4": 1,
+            "KBr": 1,
+            "H2O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            60,
+            100
+          ],
+          "cat": null,
+          "medium": "醇溶液",
+          "need": "KOH 醇溶液 + 加热"
+        },
+        "requiredStates": {
+          "C2H5Br": "liquid",
+          "KOH": "solid"
+        },
+        "mechanismSteps": [
+          "KOH 醇溶液中的碱夺取 β-碳上的 H",
+          "C—Br 键同时断裂，Br⁻ 离去",
+          "两个相邻碳之间形成 C=C 双键，生成乙烯"
+        ],
+        "mechanismNote": "β-H 与卤素一并脱去，邻碳之间形成双键。",
+        "source": "人教版选择性必修3 第三章 §3.1"
+      },
+      {
+        "id": "org-c2h6o-na",
+        "type": "redox",
+        "plain": "2C2H6O + 2Na → 2C2H5ONa + H2",
+        "reactants": [
+          "C2H6O",
+          "Na"
+        ],
+        "products": [
+          "C2H5ONa",
+          "H2"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H6O": 2,
+            "Na": 2
+          },
+          "prod": {
+            "C2H5ONa": 2,
+            "H2": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            30
+          ],
+          "cat": null,
+          "medium": "固液",
+          "need": "常温"
+        },
+        "requiredStates": {
+          "C2H6O": "liquid",
+          "Na": "solid"
+        },
+        "mechanismSteps": [
+          "钠原子失去 1 个电子变成 Na⁺",
+          "电子转移给羟基上的 H⁺，生成 H₂",
+          "Na⁺ 与 C₂H₅O⁻ 结合成乙醇钠"
+        ],
+        "mechanismNote": "钠置换羟基氢，电子转移生成 H₂。",
+        "source": "人教版必修第二册 第七章 §7.3"
+      },
+      {
+        "id": "org-c2h6o-o2",
+        "type": "redox",
+        "plain": "2C2H6O + O2 → 2CH3CHO + 2H2O",
+        "reactants": [
+          "C2H6O",
+          "O2"
+        ],
+        "products": [
+          "CH3CHO",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H6O": 2,
+            "O2": 1
+          },
+          "prod": {
+            "CH3CHO": 2,
+            "H2O": 2
+          }
+        },
+        "condition": {
+          "temp": [
+            50,
+            100
+          ],
+          "cat": "Cu/Ag",
+          "medium": "气液",
+          "need": "铜或银催化、加热"
+        },
+        "requiredStates": {
+          "C2H6O": "liquid",
+          "O2": "gas"
+        },
+        "mechanismSteps": [
+          "Cu/Ag 催化下脱去羟基 H 和 α-碳上的 H",
+          "C—O 变成 C=O",
+          "O₂ 参与氧化，生成乙醛和水"
+        ],
+        "mechanismNote": "催化氧化：脱去两个 H，伯醇氧化为醛。",
+        "source": "人教版必修第二册 第七章 §7.3"
+      },
+      {
+        "id": "org-c2h6o-elim",
+        "type": "elimination",
+        "plain": "C2H6O → C2H4 + H2O",
+        "reactants": [
+          "C2H6O"
+        ],
+        "products": [
+          "C2H4",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H6O": 1
+          },
+          "prod": {
+            "C2H4": 1,
+            "H2O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            160,
+            180
+          ],
+          "cat": "浓硫酸",
+          "medium": "液相",
+          "need": "浓硫酸、迅速升温到 170 ℃"
+        },
+        "requiredStates": {
+          "C2H6O": "liquid"
+        },
+        "mechanismSteps": [
+          "羟基被质子化后脱去，形成碳正离子",
+          "β-碳上脱去一个 H",
+          "相邻碳之间形成 C=C 双键，生成乙烯和水"
+        ],
+        "mechanismNote": "分子内脱水消去 β-H，形成 C=C 双键。",
+        "source": "人教版选择性必修3 第三章 §3.2"
+      },
+      {
+        "id": "org-c2h6o-dehyd",
+        "type": "substitution",
+        "plain": "2C2H6O → C4H10O + H2O",
+        "reactants": [
+          "C2H6O"
+        ],
+        "products": [
+          "C4H10O",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H6O": 2
+          },
+          "prod": {
+            "C4H10O": 1,
+            "H2O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            135,
+            145
+          ],
+          "cat": "浓硫酸",
+          "medium": "液相",
+          "need": "浓硫酸、140 ℃"
+        },
+        "requiredStates": {
+          "C2H6O": "liquid"
+        },
+        "mechanismSteps": [
+          "一个乙醇的羟基被质子化后脱水",
+          "另一分子乙醇的 O 进攻该碳",
+          "脱去一分子水，形成 C—O—C 醚键"
+        ],
+        "mechanismNote": "分子间脱水：亲核取代生成醚键。",
+        "source": "人教版选择性必修3 第三章 §3.2"
+      },
+      {
+        "id": "org-ch3cho-h2",
+        "type": "addition",
+        "plain": "CH3CHO + H2 → C2H5OH",
+        "reactants": [
+          "CH3CHO",
+          "H2"
+        ],
+        "products": [
+          "C2H6O"
+        ],
+        "coefficients": {
+          "react": {
+            "CH3CHO": 1,
+            "H2": 1
+          },
+          "prod": {
+            "C2H6O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            100,
+            300
+          ],
+          "cat": "Ni",
+          "medium": "气相",
+          "need": "催化剂 + 加热"
+        },
+        "requiredStates": {
+          "CH3CHO": "liquid",
+          "H2": "gas"
+        },
+        "mechanismSteps": [
+          "醛基 C=O 的 π 键断裂",
+          "H—H 键断裂，两个 H 分别加到 C 和 O 上",
+          "C=O 变成 C—O—H，生成乙醇"
+        ],
+        "mechanismNote": "羰基加氢，C=O 还原为 C—O（加成即还原）。",
+        "source": "人教版选择性必修3 第三章 §3.3"
+      },
+      {
+        "id": "org-ch3cho-ag",
+        "type": "redox",
+        "plain": "CH3CHO + 2AgNH32OH → CH3COONH4 + 2Ag + 3NH3 + H2O",
+        "reactants": [
+          "CH3CHO",
+          "AgNH32OH"
+        ],
+        "products": [
+          "CH3COONH4",
+          "Ag",
+          "NH3",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "CH3CHO": 1,
+            "AgNH32OH": 2
+          },
+          "prod": {
+            "CH3COONH4": 1,
+            "Ag": 2,
+            "NH3": 3,
+            "H2O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            50,
+            80
+          ],
+          "cat": null,
+          "medium": "液相",
+          "need": "银氨溶液、水浴加热"
+        },
+        "requiredStates": {
+          "CH3CHO": "liquid",
+          "AgNH32OH": "aq"
+        },
+        "mechanismSteps": [
+          "醛基 —CHO 被氧化成 —COO⁻",
+          "Ag⁺ 得到电子还原成 Ag，沉积在试管壁上",
+          "剩余 NH₃ 以游离氨和铵盐形式存在"
+        ],
+        "mechanismNote": "醛基被银氨溶液氧化，Ag⁺ 还原为银（银镜反应）。",
+        "source": "人教版选择性必修3 第三章 §3.3"
+      },
+      {
+        "id": "org-ch3cho-o2",
+        "type": "redox",
+        "plain": "2CH3CHO + O2 → 2CH3COOH",
+        "reactants": [
+          "CH3CHO",
+          "O2"
+        ],
+        "products": [
+          "CH3COOH"
+        ],
+        "coefficients": {
+          "react": {
+            "CH3CHO": 2,
+            "O2": 1
+          },
+          "prod": {
+            "CH3COOH": 2
+          }
+        },
+        "condition": {
+          "temp": [
+            40,
+            100
+          ],
+          "cat": "催化剂",
+          "medium": "气液",
+          "need": "催化剂 + 加热"
+        },
+        "requiredStates": {
+          "CH3CHO": "liquid",
+          "O2": "gas"
+        },
+        "mechanismSteps": [
+          "醛基 α-碳上的 C—H 被氧化",
+          "—CHO 变成 —COOH",
+          "O₂ 得到电子，生成乙酸"
+        ],
+        "mechanismNote": "醛基被氧气氧化为羧基。",
+        "source": "人教版选择性必修3 第三章 §3.3"
+      },
+      {
+        "id": "org-ch3cooh-naoh",
+        "type": "acidbase",
+        "plain": "CH3COOH + NaOH → CH3COONa + H2O",
+        "reactants": [
+          "CH3COOH",
+          "NaOH"
+        ],
+        "products": [
+          "CH3COONa",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "CH3COOH": 1,
+            "NaOH": 1
+          },
+          "prod": {
+            "CH3COONa": 1,
+            "H2O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            30
+          ],
+          "cat": null,
+          "medium": "液相",
+          "need": "常温"
+        },
+        "requiredStates": {
+          "CH3COOH": "aq",
+          "NaOH": "aq"
+        },
+        "mechanismSteps": [
+          "CH₃COOH 是弱酸，部分电离出 H⁺",
+          "OH⁻ 夺取 H⁺ 生成 H₂O",
+          "CH₃COO⁻ 与 Na⁺ 结合成乙酸钠"
+        ],
+        "mechanismNote": "羧基电离出 H⁺，与 OH⁻ 中和成盐。",
+        "source": "人教版必修第二册 第七章 §7.3"
+      },
+      {
+        "id": "org-ch3cooh-nahco3",
+        "type": "acidbase",
+        "plain": "CH3COOH + NaHCO3 → CH3COONa + CO2 + H2O",
+        "reactants": [
+          "CH3COOH",
+          "NaHCO3"
+        ],
+        "products": [
+          "CH3COONa",
+          "CO2",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "CH3COOH": 1,
+            "NaHCO3": 1
+          },
+          "prod": {
+            "CH3COONa": 1,
+            "CO2": 1,
+            "H2O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            30
+          ],
+          "cat": null,
+          "medium": "液相",
+          "need": "常温"
+        },
+        "requiredStates": {
+          "CH3COOH": "aq",
+          "NaHCO3": "aq"
+        },
+        "mechanismSteps": [
+          "CH₃COOH 的酸性比 H₂CO₃ 强",
+          "CH₃COOH 电离出的 H⁺ 与 HCO₃⁻ 结合成 H₂CO₃",
+          "H₂CO₃ 分解成 H₂O 和 CO₂，CO₂ 逸出"
+        ],
+        "mechanismNote": "羧基提供 H⁺，与碳酸氢根反应放出 CO₂。",
+        "source": "人教版必修第二册 第七章 §7.3"
+      },
+      {
+        "id": "org-ch3cooh-na",
+        "type": "redox",
+        "plain": "2CH3COOH + 2Na → 2CH3COONa + H2",
+        "reactants": [
+          "CH3COOH",
+          "Na"
+        ],
+        "products": [
+          "CH3COONa",
+          "H2"
+        ],
+        "coefficients": {
+          "react": {
+            "CH3COOH": 2,
+            "Na": 2
+          },
+          "prod": {
+            "CH3COONa": 2,
+            "H2": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            30
+          ],
+          "cat": null,
+          "medium": "固液",
+          "need": "常温"
+        },
+        "requiredStates": {
+          "CH3COOH": "liquid",
+          "Na": "solid"
+        },
+        "mechanismSteps": [
+          "钠原子失去 1 个电子变成 Na⁺",
+          "电子转移给羧基电离出的 H⁺，生成 H₂",
+          "Na⁺ 与 CH₃COO⁻ 结合成乙酸钠"
+        ],
+        "mechanismNote": "钠置换羧基氢，电子转移生成 H₂。",
+        "source": "人教版必修第二册 第七章 §7.3"
+      },
+      {
+        "id": "org-ch3cooh-c2h6o",
+        "type": "esterification",
+        "plain": "CH3COOH + C2H6O → CH3COOC2H5 + H2O",
+        "reactants": [
+          "CH3COOH",
+          "C2H6O"
+        ],
+        "products": [
+          "CH3COOC2H5",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "CH3COOH": 1,
+            "C2H6O": 1
+          },
+          "prod": {
+            "CH3COOC2H5": 1,
+            "H2O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            60,
+            90
+          ],
+          "cat": "浓硫酸",
+          "medium": "液相",
+          "need": "浓硫酸催化、加热（可逆）"
+        },
+        "requiredStates": {
+          "CH3COOH": "liquid",
+          "C2H6O": "liquid"
+        },
+        "mechanismSteps": [
+          "浓硫酸使羧基的 C=O 质子化，碳原子更易被进攻",
+          "乙醇的 O 提供孤电子对进攻羧基碳",
+          "脱去一分子 H₂O（酸脱羟基、醇脱氢），形成酯键"
+        ],
+        "mechanismNote": "酸脱羟基、醇脱氢，脱去一分子水形成酯键。",
+        "source": "人教版必修第二册 第七章 §7.3"
+      },
+      {
+        "id": "org-ch3cooc2h5-h2o",
+        "type": "hydrolysis",
+        "plain": "CH3COOC2H5 + H2O → CH3COOH + C2H6O",
+        "reactants": [
+          "CH3COOC2H5",
+          "H2O"
+        ],
+        "products": [
+          "CH3COOH",
+          "C2H6O"
+        ],
+        "coefficients": {
+          "react": {
+            "CH3COOC2H5": 1,
+            "H2O": 1
+          },
+          "prod": {
+            "CH3COOH": 1,
+            "C2H6O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            60,
+            100
+          ],
+          "cat": "稀硫酸",
+          "medium": "液相",
+          "need": "稀硫酸催化、加热（可逆）"
+        },
+        "requiredStates": {
+          "CH3COOC2H5": "liquid",
+          "H2O": "liquid"
+        },
+        "mechanismSteps": [
+          "H⁺ 进攻酯基的羰基氧，使羰基碳带正电",
+          "水分子进攻羰基碳，形成四面体中间体",
+          "酯键断裂，脱去一分子醇，生成羧酸和醇"
+        ],
+        "mechanismNote": "酸催化酯键水解，断开 C—O 键生成羧酸与醇。",
+        "source": "人教版选择性必修3 第三章 §3.4"
+      },
+      {
+        "id": "org-ch3cooc2h5-naoh",
+        "type": "hydrolysis",
+        "plain": "CH3COOC2H5 + NaOH → CH3COONa + C2H6O",
+        "reactants": [
+          "CH3COOC2H5",
+          "NaOH"
+        ],
+        "products": [
+          "CH3COONa",
+          "C2H6O"
+        ],
+        "coefficients": {
+          "react": {
+            "CH3COOC2H5": 1,
+            "NaOH": 1
+          },
+          "prod": {
+            "CH3COONa": 1,
+            "C2H6O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            60,
+            100
+          ],
+          "cat": null,
+          "medium": "液相",
+          "need": "加热"
+        },
+        "requiredStates": {
+          "CH3COOC2H5": "liquid",
+          "NaOH": "aq"
+        },
+        "mechanismSteps": [
+          "OH⁻ 进攻酯基的羰基碳",
+          "形成四面体中间体，脱去乙醇",
+          "生成的乙酸立即与 OH⁻ 中和成乙酸钠，反应不可逆"
+        ],
+        "mechanismNote": "碱催化水解：酯键断裂后羧基被中和，反应进行到底。",
+        "source": "人教版选择性必修3 第三章 §3.4"
+      },
+      {
+        "id": "org-hcooh-ch3oh",
+        "type": "esterification",
+        "plain": "HCOOH + CH3OH → HCOOCH3 + H2O",
+        "reactants": [
+          "HCOOH",
+          "CH3OH"
+        ],
+        "products": [
+          "HCOOCH3",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "HCOOH": 1,
+            "CH3OH": 1
+          },
+          "prod": {
+            "HCOOCH3": 1,
+            "H2O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            60,
+            90
+          ],
+          "cat": "浓硫酸",
+          "medium": "液相",
+          "need": "浓硫酸催化、加热（可逆）"
+        },
+        "requiredStates": {
+          "HCOOH": "liquid",
+          "CH3OH": "liquid"
+        },
+        "mechanismSteps": [
+          "甲酸羧基的 C=O 被质子化",
+          "甲醇的 O 进攻羧基碳",
+          "脱去一分子水，形成甲酸甲酯的酯键"
+        ],
+        "mechanismNote": "酸脱羟基、醇脱氢，甲酸与甲醇脱水成酯。",
+        "source": "人教版选择性必修3 第三章 §3.4"
+      },
+      {
+        "id": "org-c2h4-pe",
+        "type": "polymerization",
+        "plain": "n C2H4 → [C2H4]n",
+        "reactants": [
+          "C2H4"
+        ],
+        "products": [
+          "PE"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H4": 1
+          },
+          "prod": {
+            "PE": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            100,
+            300
+          ],
+          "cat": "引发剂",
+          "medium": "液相",
+          "need": "引发剂、加热（高压或低压工艺）"
+        },
+        "requiredStates": {
+          "C2H4": "gas"
+        },
+        "mechanismSteps": [
+          "引发剂使单体 C=C 的 π 键断裂，形成自由基活性中心",
+          "活性中心与下一单体加成，链端长出新的活性中心",
+          "链反复增长，单体彼此连成 C—C σ 键长链"
+        ],
+        "mechanismNote": "C=C 的 π 键断裂，彼此连成 C—C σ 键（加聚）。",
+        "source": "人教版选择性必修3 第五章 §5.1"
+      },
+      {
+        "id": "org-c3h6-pp",
+        "type": "polymerization",
+        "plain": "n C3H6 → [C3H6]n",
+        "reactants": [
+          "C3H6"
+        ],
+        "products": [
+          "PP"
+        ],
+        "coefficients": {
+          "react": {
+            "C3H6": 1
+          },
+          "prod": {
+            "PP": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            100,
+            300
+          ],
+          "cat": "引发剂",
+          "medium": "液相",
+          "need": "引发剂、加热"
+        },
+        "requiredStates": {
+          "C3H6": "gas"
+        },
+        "mechanismSteps": [
+          "丙烯 C=C 的 π 键断裂，形成活性中心",
+          "单体逐个加成到链端，甲基作为侧基保留",
+          "连成 C—C 主链，得到聚丙烯重复单元"
+        ],
+        "mechanismNote": "双键 π 键断裂加聚，甲基留在侧链上。",
+        "source": "人教版选择性必修3 第五章 §5.1"
+      },
+      {
+        "id": "org-c2h3cl-pvc",
+        "type": "polymerization",
+        "plain": "n C2H3Cl → [C2H3Cl]n",
+        "reactants": [
+          "C2H3Cl"
+        ],
+        "products": [
+          "PVC"
+        ],
+        "coefficients": {
+          "react": {
+            "C2H3Cl": 1
+          },
+          "prod": {
+            "PVC": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            100,
+            200
+          ],
+          "cat": "引发剂",
+          "medium": "液相",
+          "need": "引发剂、加热"
+        },
+        "requiredStates": {
+          "C2H3Cl": "gas"
+        },
+        "mechanismSteps": [
+          "氯乙烯 C=C 的 π 键断裂",
+          "单体逐个加成到链端，Cl 作为侧基保留",
+          "连成 C—C 主链，得到聚氯乙烯重复单元"
+        ],
+        "mechanismNote": "氯乙烯双键加聚，氯原子留在侧链上。",
+        "source": "人教版选择性必修3 第五章 §5.1"
+      },
+      {
+        "id": "org-c8h8-ps",
+        "type": "polymerization",
+        "plain": "n C8H8 → [C8H8]n",
+        "reactants": [
+          "C8H8"
+        ],
+        "products": [
+          "PS"
+        ],
+        "coefficients": {
+          "react": {
+            "C8H8": 1
+          },
+          "prod": {
+            "PS": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            100,
+            200
+          ],
+          "cat": "引发剂",
+          "medium": "液相",
+          "need": "引发剂、加热"
+        },
+        "requiredStates": {
+          "C8H8": "liquid"
+        },
+        "mechanismSteps": [
+          "苯乙烯 C=C 的 π 键断裂",
+          "单体逐个加成到链端，苯环作为侧基保留",
+          "连成 C—C 主链，得到聚苯乙烯重复单元"
+        ],
+        "mechanismNote": "苯乙烯双键加聚，苯环留在侧链上。",
+        "source": "人教版选择性必修3 第五章 §5.1"
+      },
+      {
+        "id": "org-c5h8-pip",
+        "type": "polymerization",
+        "plain": "n C5H8 → [C5H8]n",
+        "reactants": [
+          "C5H8"
+        ],
+        "products": [
+          "PIP"
+        ],
+        "coefficients": {
+          "react": {
+            "C5H8": 1
+          },
+          "prod": {
+            "PIP": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            60,
+            150
+          ],
+          "cat": "引发剂",
+          "medium": "液相",
+          "need": "引发剂、加热（定向聚合）"
+        },
+        "requiredStates": {
+          "C5H8": "liquid"
+        },
+        "mechanismSteps": [
+          "两个双键各打开一个 π 键",
+          "单体按 1,4-位置彼此相连，中间留下一个 C=C",
+          "主链由 C—C 与 C=C 交替构成，重复单元为 C₅H₈"
+        ],
+        "mechanismNote": "共轭二烯烃 1,4-加成聚合，主链保留一个双键。",
+        "source": "人教版选择性必修3 第五章 §5.1"
+      },
+      {
+        "id": "org-pet",
+        "type": "condensation",
+        "plain": "n C8H6O4 + n C2H6O2 → [C10H8O4]n + 2n H2O",
+        "reactants": [
+          "C8H6O4",
+          "C2H6O2"
+        ],
+        "products": [
+          "PET",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "C8H6O4": 1,
+            "C2H6O2": 1
+          },
+          "prod": {
+            "PET": 1,
+            "H2O": 2
+          }
+        },
+        "condition": {
+          "temp": [
+            150,
+            280
+          ],
+          "cat": "催化剂",
+          "medium": "熔融",
+          "need": "催化剂、加热减压"
+        },
+        "requiredStates": {
+          "C8H6O4": "solid",
+          "C2H6O2": "liquid"
+        },
+        "mechanismSteps": [
+          "羧基与羟基发生酯化，形成酯键",
+          "每成一个酯键脱去一分子水",
+          "链在两端不断增长，得到聚酯重复单元"
+        ],
+        "mechanismNote": "二元酸与二元醇酯化缩聚，形成酯键、脱去小分子水。",
+        "source": "人教版选择性必修3 第五章 §5.1"
+      },
+      {
+        "id": "org-pa66",
+        "type": "condensation",
+        "plain": "n C6H10O4 + n C6H16N2 → [C12H22N2O2]n + 2n H2O",
+        "reactants": [
+          "C6H10O4",
+          "C6H16N2"
+        ],
+        "products": [
+          "PA66",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "C6H10O4": 1,
+            "C6H16N2": 1
+          },
+          "prod": {
+            "PA66": 1,
+            "H2O": 2
+          }
+        },
+        "condition": {
+          "temp": [
+            150,
+            280
+          ],
+          "cat": "催化剂",
+          "medium": "熔融",
+          "need": "催化剂、加热减压"
+        },
+        "requiredStates": {
+          "C6H10O4": "solid",
+          "C6H16N2": "solid"
+        },
+        "mechanismSteps": [
+          "羧基与氨基缩合，形成酰胺键（肽键）",
+          "每成一个酰胺键脱去一分子水",
+          "链在两端不断增长，得到聚酰胺重复单元"
+        ],
+        "mechanismNote": "羧基与氨基缩合成酰胺键，脱去水（缩聚）。",
+        "source": "人教版选择性必修3 第五章 §5.1"
+      },
+      {
+        "id": "org-pf",
+        "type": "condensation",
+        "plain": "n C6H5OH + n CH2O → [C7H6O]n + n H2O",
+        "reactants": [
+          "C6H5OH",
+          "CH2O"
+        ],
+        "products": [
+          "PF",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "C6H5OH": 1,
+            "CH2O": 1
+          },
+          "prod": {
+            "PF": 1,
+            "H2O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            60,
+            120
+          ],
+          "cat": "酸/碱催化",
+          "medium": "液相",
+          "need": "催化剂、加热"
+        },
+        "requiredStates": {
+          "C6H5OH": "solid",
+          "CH2O": "gas"
+        },
+        "mechanismSteps": [
+          "甲醛在酚环邻、对位引入羟甲基",
+          "酚环上的 H 与甲醛的 O 缩合脱水",
+          "亚甲基桥把酚单元连成网状结构"
+        ],
+        "mechanismNote": "酚与甲醛缩合，亚甲基桥连、脱水形成酚醛树脂。",
+        "source": "人教版选择性必修3 第五章 §5.1"
+      },
+      {
+        "id": "org-gly-naoh",
+        "type": "acidbase",
+        "plain": "H2NCH2COOH + NaOH → H2NCH2COONa + H2O",
+        "reactants": [
+          "H2NCH2COOH",
+          "NaOH"
+        ],
+        "products": [
+          "H2NCH2COONa",
+          "H2O"
+        ],
+        "coefficients": {
+          "react": {
+            "H2NCH2COOH": 1,
+            "NaOH": 1
+          },
+          "prod": {
+            "H2NCH2COONa": 1,
+            "H2O": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            30
+          ],
+          "cat": null,
+          "medium": "液相",
+          "need": "常温"
+        },
+        "requiredStates": {
+          "H2NCH2COOH": "solid",
+          "NaOH": "aq"
+        },
+        "mechanismSteps": [
+          "羧基 —COOH 电离出 H⁺",
+          "OH⁻ 夺取 H⁺ 生成水",
+          "生成甘氨酸钠；氨基在碱中保持游离"
+        ],
+        "mechanismNote": "羧基与碱中和，氨基不参与反应。",
+        "source": "人教版选择性必修3 第四章 §4.1"
+      },
+      {
+        "id": "org-gly-hcl",
+        "type": "acidbase",
+        "plain": "H2NCH2COOH + HCl → H2NCH2COOHHCl",
+        "reactants": [
+          "H2NCH2COOH",
+          "HCl"
+        ],
+        "products": [
+          "H2NCH2COOHHCl"
+        ],
+        "coefficients": {
+          "react": {
+            "H2NCH2COOH": 1,
+            "HCl": 1
+          },
+          "prod": {
+            "H2NCH2COOHHCl": 1
+          }
+        },
+        "condition": {
+          "temp": [
+            20,
+            30
+          ],
+          "cat": null,
+          "medium": "液相",
+          "need": "常温"
+        },
+        "requiredStates": {
+          "H2NCH2COOH": "solid",
+          "HCl": "aq"
+        },
+        "mechanismSteps": [
+          "—NH₂ 上的 N 有孤电子对，结合 H⁺",
+          "形成 —NH₃⁺ 铵基",
+          "与 Cl⁻ 结合成盐酸甘氨酸；羧基保持不变"
+        ],
+        "mechanismNote": "氨基接受质子成铵盐，羧基不参与反应。",
+        "source": "人教版选择性必修3 第四章 §4.1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,497 @@
+{
+  "experimentId": "chemistry.macro.34-reaction-rate",
+  "title": "反应速率影响因素定量探究",
+  "basicParameterFields": [
+    "lowThiosulfateConcentration",
+    "highThiosulfateConcentration",
+    "acidVolumePerTube",
+    "roomTemperature",
+    "coldBathTemperature",
+    "hotBathTemperature",
+    "hydrogenPeroxideConcentration",
+    "catalystMass",
+    "thiosulfateAgeHours",
+    "temperatureMode",
+    "volumeMode",
+    "agitationMode"
+  ],
+  "preferredMeasurements": [
+    "elapsedSeconds",
+    "thio1ReactionTimeS",
+    "thio1TemperatureC",
+    "thio1VolumeML",
+    "thio1ReactionRateMmolPerS",
+    "thio2ReactionTimeS",
+    "thio2TemperatureC",
+    "thio2VolumeML"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "reset",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "lowThiosulfateConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.02,
+      "max": 0.1,
+      "step": 0.01,
+      "default": 0.05,
+      "label": "① 号 Na₂S₂O₃ 浓度"
+    },
+    "highThiosulfateConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.1,
+      "max": 0.4,
+      "step": 0.01,
+      "default": 0.2,
+      "label": "③ 号 Na₂S₂O₃ 浓度"
+    },
+    "acidVolumePerTube": {
+      "type": "number",
+      "unit": "mL",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.5,
+      "default": 2,
+      "label": "每管稀硫酸体积"
+    },
+    "roomTemperature": {
+      "type": "number",
+      "unit": "degC",
+      "min": 15,
+      "max": 35,
+      "step": 1,
+      "default": 25,
+      "label": "室温"
+    },
+    "coldBathTemperature": {
+      "type": "number",
+      "unit": "degC",
+      "min": 5,
+      "max": 25,
+      "step": 1,
+      "default": 15,
+      "label": "冷水浴温度"
+    },
+    "hotBathTemperature": {
+      "type": "number",
+      "unit": "degC",
+      "min": 35,
+      "max": 80,
+      "step": 1,
+      "default": 45,
+      "label": "热水浴温度"
+    },
+    "hydrogenPeroxideConcentration": {
+      "type": "number",
+      "unit": "mol/L",
+      "min": 0.2,
+      "max": 2,
+      "step": 0.05,
+      "default": 0.5,
+      "label": "H₂O₂ 浓度"
+    },
+    "catalystMass": {
+      "type": "number",
+      "unit": "g",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.2,
+      "label": "MnO₂ 用量"
+    },
+    "thiosulfateAgeHours": {
+      "type": "number",
+      "unit": "h",
+      "min": 0,
+      "max": 72,
+      "step": 6,
+      "default": 0,
+      "label": "Na₂S₂O₃ 放置时间"
+    },
+    "temperatureMode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "pair",
+        "bothCold",
+        "bothHot"
+      ],
+      "default": "pair",
+      "label": "温度组水浴方案",
+      "enumLabels": {
+        "pair": "冷热对照",
+        "bothCold": "都用冷水",
+        "bothHot": "都用热水"
+      }
+    },
+    "volumeMode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "same",
+        "low3"
+      ],
+      "default": "same",
+      "label": "浓度组体积方案",
+      "enumLabels": {
+        "same": "均为 5 mL",
+        "low3": "① 号 3 mL"
+      }
+    },
+    "agitationMode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "all",
+        "none",
+        "only2"
+      ],
+      "default": "all",
+      "label": "加酸后振荡方案",
+      "enumLabels": {
+        "all": "三支均振荡",
+        "none": "均不振荡",
+        "only2": "仅 ② 号振荡"
+      }
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验并保留已确认参数",
+      "argsSchema": {}
+    },
+    "advanceTime": {
+      "actionType": "step",
+      "label": "推进固定 1 秒仿真",
+      "argsSchema": {}
+    },
+    "addAcidToTube1": {
+      "actionType": "experiment_action",
+      "label": "向 ① 号管加稀硫酸",
+      "argsSchema": {}
+    },
+    "addAcidToTube2": {
+      "actionType": "experiment_action",
+      "label": "向 ② 号管加稀硫酸",
+      "argsSchema": {}
+    },
+    "addAcidToTube3": {
+      "actionType": "experiment_action",
+      "label": "向 ③ 号管加稀硫酸",
+      "argsSchema": {}
+    },
+    "addAcidToTube4": {
+      "actionType": "experiment_action",
+      "label": "向 ④ 号管加稀硫酸",
+      "argsSchema": {}
+    },
+    "addAcidToTube5": {
+      "actionType": "experiment_action",
+      "label": "向 ⑤ 号管加稀硫酸",
+      "argsSchema": {}
+    },
+    "addHydrogenPeroxideToTube6": {
+      "actionType": "experiment_action",
+      "label": "向 ⑥ 号管加 H₂O₂",
+      "argsSchema": {}
+    },
+    "addHydrogenPeroxideToTube7": {
+      "actionType": "experiment_action",
+      "label": "向 ⑦ 号管加 H₂O₂",
+      "argsSchema": {}
+    },
+    "addCatalystToTube7": {
+      "actionType": "experiment_action",
+      "label": "向 ⑦ 号管加 MnO₂",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "elapsedSeconds": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio1ReactionTimeS": {
+      "unit": "s",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "CROSS_ENDPOINT_NOT_REACHED"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "thio1TemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio1VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio1ReactionRateMmolPerS": {
+      "unit": "mmol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio2ReactionTimeS": {
+      "unit": "s",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "CROSS_ENDPOINT_NOT_REACHED"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "thio2TemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio2VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio2ReactionRateMmolPerS": {
+      "unit": "mmol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio3ReactionTimeS": {
+      "unit": "s",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "CROSS_ENDPOINT_NOT_REACHED"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "thio3TemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio3VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio3ReactionRateMmolPerS": {
+      "unit": "mmol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio4ReactionTimeS": {
+      "unit": "s",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "CROSS_ENDPOINT_NOT_REACHED"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "thio4TemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio4VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio4ReactionRateMmolPerS": {
+      "unit": "mmol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio5ReactionTimeS": {
+      "unit": "s",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "CROSS_ENDPOINT_NOT_REACHED"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "thio5TemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio5VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "thio5ReactionRateMmolPerS": {
+      "unit": "mmol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "h2o26ReactionTimeS": {
+      "unit": "s",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "CROSS_ENDPOINT_NOT_REACHED"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "h2o26TemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "h2o26VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "h2o26ReactionRateMmolPerS": {
+      "unit": "mmol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "h2o26O2VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "h2o26CollectedGasML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "h2o26O2TenMLTimeS": {
+      "unit": "s",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "TEN_ML_GAS_NOT_COLLECTED"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "h2o27ReactionTimeS": {
+      "unit": "s",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "CROSS_ENDPOINT_NOT_REACHED"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "h2o27TemperatureC": {
+      "unit": "degC",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "h2o27VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "h2o27ReactionRateMmolPerS": {
+      "unit": "mmol/s",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "h2o27O2VolumeML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "h2o27CollectedGasML": {
+      "unit": "mL",
+      "nullable": false,
+      "valueType": "number",
+      "method": "direct_client_model_state"
+    },
+    "h2o27O2TenMLTimeS": {
+      "unit": "s",
+      "nullable": true,
+      "valueType": "number",
+      "nullReasonCodes": [
+        "TEN_ML_GAS_NOT_COLLECTED"
+      ],
+      "method": "direct_client_model_state"
+    },
+    "procedureStep": {
+      "unit": "step",
+      "nullable": true,
+      "valueType": "integer",
+      "nullReasonCodes": [
+        "PROCEDURE_STEP_UNAVAILABLE"
+      ],
+      "method": "direct_client_model_state"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "chemistry.macro.34-reaction-rate",
+    "immediate": true,
+    "requiredActions": [
+      "configure",
+      "run",
+      "getMeasurements"
+    ]
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "反应速率影响因素定量探究",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true,
+    "note": "读数为固定客户端模型在当前仿真时刻的状态；只能调用清单中的固定动作与步进，不接受任意脚本或时长。"
+  },
+  "modelBoundary": {
+    "summary": "Na₂S₂O₃ 与稀硫酸的浓度/温度/放置时间对照，以及 H₂O₂ 在 MnO₂ 催化下的分解和排水集气模型。",
+    "assumptions": [
+      "数值均来自该页既有客户端模型与固定配方，不是真实实验仪器读数。"
+    ],
+    "notSupported": [
+      "任意浓度、体积、试剂、容器连接或实验路线，除非已在参数和动作清单中列出",
+      "任意 DOM/JavaScript、选择器、坐标脚本、自定义动画时长或真实设备控制",
+      "不模拟真实浑浊度光学测量、实际实验耗时、气体溶解的全部细节和任意试管编号/试剂组合。"
+    ]
+  }
+}

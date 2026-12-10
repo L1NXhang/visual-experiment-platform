@@ -21,6 +21,7 @@ const BOND_ZH = {
 let picked = [];          // 元素符号数组，最多 2 个
 let ready = false;
 let view = null;
+let catalogStructure = null; // 正式 API 的目录结构查看；与元素组合预测互斥
 const cov = elementCoverage();
 
 /** 周期表上可高亮「库里有反应」的元素 */
@@ -58,7 +59,7 @@ function init() {
 /** 空态只保留舞台引导和快捷示例；周期表统一在左侧检查器里 */
 function syncLayout() {
   const on = $('#ex-onboard'), main = $('#ex-main'), cv = $('#ex-canvas');
-  const has = picked.length >= 2;
+  const has = Boolean(catalogStructure) || picked.length >= 2;
   if (on) on.hidden = has;
   if (main) main.hidden = !has;
   if (cv) cv.hidden = !has;
@@ -80,6 +81,7 @@ function drawTable() {
 }
 
 function toggle(el) {
+  clearCatalogStructure();
   const i = picked.indexOf(el.sym);
   if (i >= 0) picked.splice(i, 1);
   else if (picked.length >= 2) picked = [picked[1], el.sym];
@@ -121,6 +123,7 @@ function drawChosen() {
 
 /* ------------------------------------------------------------ 判定 */
 function drawVerdict() {
+  if (catalogStructure) return drawCatalogStructure();
   const v = $('#ex-verdict');
   const list = $('#ex-list');
   const cmp = $('#ex-compare');
@@ -304,6 +307,54 @@ function drawVerdict() {
   why.innerHTML = rules.join('');
 }
 
+/** 正式 API：只显示目录中已有几何，不参与元素组合预测。 */
+function drawCatalogStructure() {
+  const document = catalogStructure;
+  const g = document.geometry;
+  const meta = SUBSTANCES[document.moleculeId];
+  const summary = document.atomIndices || document.bondIndices
+    ? '已按文档选择原子/键；未选择的目录原子仍保留在原结构中。'
+    : '完整目录结构';
+  $('#ex-verdict').innerHTML = `<div class="ex-verdict ok"><div class="ex-tag">已支持结构</div>
+    <div class="ex-title">${meta ? meta.name : document.moleculeId}</div>
+    <div class="ex-reason">${meta ? meta.formula + ' · ' : ''}${document.moleculeId} · ${g.atoms.length} 原子 / ${g.bonds.length} 键</div>
+    <div class="ex-hint">${summary} 结构坐标来自页面既有模型；不接受任意化学式或坐标构建。</div></div>`;
+  $('#ex-list').innerHTML = '';
+  $('#ex-compare').innerHTML = '<p class="dim small">结构测量请通过正式 API 的 run/getMeasurements 读取。</p>';
+  $('#ex-why').innerHTML = '<p class="dim small">离子/盐按结构片段解释；混合物与聚合物重复单元不视为独立小分子。</p>';
+  if (view) {
+    view.singleMolecule = true;
+    view.setMolecules([{ g, id: document.moleculeId, guess: false, catalog: true }]);
+    view.setMode(document.display?.mode || 'ball');
+    view.autoRotate = false;
+  }
+  window.__exMols = [{ id: document.moleculeId, guess: false, atoms: g.atoms.length, catalog: true }];
+  const ionicNote = $('#ex-ionic-note');
+  if (ionicNote) {
+    ionicNote.hidden = true;
+    ionicNote.textContent = '';
+  }
+}
+
+function showCatalogStructure(document) {
+  if (!ready) init();
+  catalogStructure = document;
+  picked = [];
+  drawTable();
+  drawChosen();
+  $('#ex-onboard').hidden = true;
+  $('#ex-main').hidden = false;
+  $('#ex-canvas').hidden = false;
+  drawVerdict();
+  syncLayout();
+  window.dispatchEvent(new Event('resize'));
+}
+
+function clearCatalogStructure() {
+  catalogStructure = null;
+  if (view) view.singleMolecule = false;
+}
+
 /**
  * 按推测化学式构造分子几何。
  *
@@ -359,4 +410,13 @@ function guessGeometry(guess, A, B) {
 }
 
 window.__exploreInit = init;
-window.__exploreRender = (dt) => { if (view && picked.length >= 2) view.render(dt || 0.016); };
+window.__exploreRender = (dt) => { if (view && (picked.length >= 2 || catalogStructure)) view.render(dt || 0.016); };
+window.__catalogStructureView = {
+  show: showCatalogStructure,
+  clear: clearCatalogStructure,
+  get current() { return catalogStructure; },
+  get mode() { return view?.mode || null; },
+  get autoRotate() { return !!view?.autoRotate; },
+  setMode(mode) { if (view) view.setMode(mode); },
+  setAutoRotate(on) { if (view) view.autoRotate = !!on; },
+};
