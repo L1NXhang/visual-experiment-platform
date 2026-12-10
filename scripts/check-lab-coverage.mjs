@@ -1,0 +1,201 @@
+#!/usr/bin/env node
+/**
+ * 全实验 Agent 控制覆盖门禁。
+ *
+ * 默认校验矩阵结构、90 个门户 ID、variant/station 清单和证据一致性。
+ * --require-all 仅用于最终验收：要求 90/90 门户及其全部子目标 verified。
+ * --write 从门户注册表和权威子目录补齐缺失条目，不覆盖人工填写的验证信息。
+ */
+import { readFile, writeFile, access } from "node:fs/promises";
+import { constants } from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const inventoryPath = path.join(root, "scripts/lab-control-inventory.json");
+const requireAll = process.argv.includes("--require-all");
+const write = process.argv.includes("--write");
+const errors = [];
+const fail = (message) => errors.push(message);
+
+async function exists(file) {
+  try { await access(file, constants.F_OK); return true; } catch { return false; }
+}
+
+async function loadBrowserGlobal(file, name) {
+  const code = await readFile(path.join(root, file), "utf8");
+  const sandbox = { window: {} };
+  vm.runInNewContext(code, sandbox, { filename: file });
+  if (!sandbox.window[name]) throw new Error(`${file} 未定义 window.${name}`);
+  return sandbox.window[name];
+}
+
+function emptyTarget(id, status = "unverified") {
+  return {
+    id,
+    status,
+    schemaComplete: false,
+    adapter: null,
+    parameters: { declared: 0, verified: 0 },
+    actions: { required: 0, verified: 0 },
+    measurements: { required: 0, verified: 0 },
+    evidence: [],
+    notes: "",
+  };
+}
+
+function sameCount(target, group) {
+  const value = target[group];
+  return value && Number.isInteger(value.declared ?? value.required)
+    && Number.isInteger(value.verified)
+    && value.verified >= 0
+    && value.verified <= (value.declared ?? value.required);
+}
+
+const registry = await loadBrowserGlobal("assets/experiments.js", "__EXPERIMENTS__");
+const holo = await loadBrowserGlobal("assets/holo-catalog.js", "__HOLO_CATALOG__");
+const solarIds = [];
+for (let index = 1; index <= 9; index += 1) {
+  const file = `sources/astro-lab/src/models/m${index}.js`;
+  if (!(await exists(path.join(root, file)))) fail(`缺少太阳系模型源码：${file}`);
+  solarIds.push(`M${index}`);
+}
+if (holo.experiments.length !== 42) fail(`全息目录应为 42 站，实际 ${holo.experiments.length}`);
+const holoIds = holo.experiments.map((item) => item.id);
+
+let inventory;
+try {
+  inventory = JSON.parse(await readFile(inventoryPath, "utf8"));
+} catch (error) {
+  throw new Error(`无法读取 lab-control-inventory.json：${error.message}`);
+}
+if (inventory.schemaVersion !== 1) fail("inventory.schemaVersion 必须为 1");
+if (!inventory.entries || typeof inventory.entries !== "object" || Array.isArray(inventory.entries)) {
+  throw new Error("inventory.entries 必须是对象");
+}
+
+const expectedIds = registry.map((item) => item.id);
+if (expectedIds.length !== 90) fail(`门户注册表应为 90 项，实际 ${expectedIds.length}`);
+if (new Set(expectedIds).size !== expectedIds.length) fail("门户注册表存在重复 ID");
+
+if (write) {
+  for (const experiment of registry) {
+    const existing = inventory.entries[experiment.id];
+    const expectedTargetIds = experiment.id === "physics.solar-system"
+      ? solarIds
+      : experiment.id === "physics.holo-phys-lab" ? holoIds : ["default"];
+    if (!existing) {
+      const partial = Boolean(experiment.capability);
+      inventory.entries[experiment.id] = {
+        title: experiment.title,
+        entry: experiment.entry,
+        notes: partial ? "已有 P3 试点；需按全参数/动作/测量标准复扫后才能 verified。" : "",
+        targets: Object.fromEntries(expectedTargetIds.map((id) => [
+          id, emptyTarget(id, partial && (id === "M6" || id === "default") ? "partial" : "unverified"),
+        ])),
+      };
+    } else {
+      existing.title = experiment.title;
+      existing.entry = experiment.entry;
+      existing.targets ||= {};
+      for (const id of expectedTargetIds) {
+        if (!existing.targets[id]) existing.targets[id] = emptyTarget(id);
+      }
+    }
+  }
+  await writeFile(inventoryPath, `${JSON.stringify(inventory, null, 2)}\n`, "utf8");
+}
+
+const entries = inventory.entries;
+for (const id of Object.keys(entries)) {
+  if (!expectedIds.includes(id)) fail(`矩阵含未知门户 ID：${id}`);
+}
+
+let verifiedPortals = 0;
+let verifiedTargets = 0;
+let totalTargets = 0;
+let partialPortals = 0;
+const unverified = [];
+for (const experiment of registry) {
+  const entry = entries[experiment.id];
+  if (!entry) { fail(`缺少门户条目：${experiment.id}`); continue; }
+  const expectedTargetIds = experiment.id === "physics.solar-system"
+    ? solarIds
+    : experiment.id === "physics.holo-phys-lab" ? holoIds : ["default"];
+  const actualTargets = entry.targets || {};
+  for (const targetId of Object.keys(actualTargets)) {
+    if (!expectedTargetIds.includes(targetId)) fail(`${experiment.id} 含未声明 target：${targetId}`);
+  }
+  let portalVerified = expectedTargetIds.length > 0;
+  let portalPartial = false;
+  for (const targetId of expectedTargetIds) {
+    const target = actualTargets[targetId];
+    totalTargets += 1;
+    if (!target) {
+      fail(`${experiment.id}/${targetId} 缺少 target`);
+      portalVerified = false;
+      continue;
+    }
+    if (!["unverified", "partial", "verified"].includes(target.status)) {
+      fail(`${experiment.id}/${targetId}: 非法状态 ${target.status}`);
+    }
+    for (const group of ["parameters", "actions", "measurements"]) {
+      if (!sameCount(target, group)) fail(`${experiment.id}/${targetId}: ${group} 计数非法`);
+    }
+    if (target.status === "verified") {
+      const complete = target.schemaComplete === true
+        && target.parameters.verified === target.parameters.declared
+        && target.actions.verified === target.actions.required
+        && target.measurements.verified === target.measurements.required
+        && Array.isArray(target.evidence) && target.evidence.length > 0;
+      if (!complete) {
+        fail(`${experiment.id}/${targetId}: 标记 verified 但 schema/计数/证据不完整`);
+      } else {
+        for (const evidence of target.evidence) {
+          if (typeof evidence !== "string") { fail(`${experiment.id}/${targetId}: evidence 必须是报告相对路径`); continue; }
+          const reportPath = path.resolve(root, evidence);
+          if (!reportPath.startsWith(`${path.join(root, "scripts/lab-results")}${path.sep}`)) {
+            fail(`${experiment.id}/${targetId}: 证据必须位于 scripts/lab-results/`);
+          } else if (!(await exists(reportPath))) {
+            fail(`${experiment.id}/${targetId}: 证据文件不存在 ${evidence}`);
+          } else {
+            const report = JSON.parse(await readFile(reportPath, "utf8"));
+            if (report.status !== "pass" || report.portalId !== experiment.id || report.targetId !== targetId) {
+              fail(`${experiment.id}/${targetId}: 证据报告不匹配或未通过`);
+            }
+          }
+        }
+      }
+    }
+    if (target.status === "verified") verifiedTargets += 1;
+    else portalVerified = false;
+    if (target.status === "partial") portalPartial = true;
+    if (target.status === "unverified") unverified.push(`${experiment.id}/${targetId}`);
+  }
+  if (portalVerified) verifiedPortals += 1;
+  if (portalPartial) partialPortals += 1;
+}
+
+const summary = {
+  portals: expectedIds.length,
+  verifiedPortals,
+  partialPortals,
+  targets: totalTargets,
+  verifiedTargets,
+  unverifiedTargets: unverified.length,
+};
+console.log(`Lab control coverage: ${verifiedPortals}/${expectedIds.length} portals verified; `
+  + `${verifiedTargets}/${totalTargets} variants/stations verified; ${partialPortals} portals partial.`);
+
+if (requireAll && (verifiedPortals !== expectedIds.length || verifiedTargets !== totalTargets)) {
+  fail(`最终验收要求 90/90 门户及全部子目标 verified；当前 ${verifiedPortals}/${expectedIds.length}`);
+}
+if (errors.length) {
+  console.error(`\n覆盖检查失败（${errors.length}）：`);
+  for (const error of errors.slice(0, 80)) console.error(`- ${error}`);
+  if (errors.length > 80) console.error(`…另有 ${errors.length - 80} 项`);
+  process.exitCode = 1;
+} else {
+  console.log("覆盖矩阵结构与证据一致性检查通过。");
+}

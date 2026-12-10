@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "kind": "runtime_interface_probe",
+  "date": "2026-12-09",
+  "environment": "Chromium 1234, SwiftShader, local static server + portal iframe",
+  "pageErrors": 0,
+  "samples": [
+    {
+      "portalId": "physics.student-01-projectile-motion",
+      "ready": "dataset.boot=raf",
+      "runtime": "window.__lab.sim",
+      "observed": ["mode", "v0", "h", "g", "dt", "speed", "T", "phase", "playing"],
+      "note": "v0/h/g/dt/speed controls and applyParams/resetSim/togglePlay exist in module scope; expose through a deliberate adapter."
+    },
+    {
+      "portalId": "physics.student-02-ticker-timer",
+      "runtime": "window.__lab.sim",
+      "observed": ["mode", "theta", "mu", "m", "M", "v0", "fric", "n", "read", "ideal", "seed", "a", "phase", "readings", "res"],
+      "note": "Mass values are grams in the UI and kilograms in sim; adapter must make unit policy explicit."
+    },
+    {
+      "portalId": "chemistry.macro.13-neutralization-phenolphthalein",
+      "runtime": ["window.AF.SPEC.params", "window.__af.state()", "window.__af.act", "window.__af.reset"],
+      "observed": ["NaOH concentration/volume", "HCl concentration", "drop rate", "room temperature", "indicator", "pH", "T", "dT", "drops", "step"],
+      "note": "state.P is the full parameter object; exact field mapping and action completion semantics remain Task 6."
+    },
+    {
+      "portalId": "chemistry.macro.01-air-oxygen-content",
+      "runtime": ["window.AF.SPEC.params", "window.__af.sim", "window.__af.app", "window.__af.advance"],
+      "observed": ["red phosphorus amount", "beaker water", "red phosphorus/charcoal/sulfur", "air tightness", "step"],
+      "note": "No __af.state on this older page; use a dedicated read adapter over sim and AF.Modes."
+    },
+    {
+      "portalId": "physics.circuit-lab",
+      "runtime": "window.__lab",
+      "observed": ["getState", "setState", "getInitialState", "subscribe"],
+      "note": "Best candidate for versioned circuit document; inspect state schema and validation before Task 10."
+    },
+    {
+      "portalId": "chemistry.micro.molecule-lab",
+      "runtime": "none at top level",
+      "observed": ["289-reaction catalog", "conditions", "temperature", "molecule/network views"],
+      "note": "Requires source-level formal API; do not treat DOM selection as sufficient."
+    },
+    {
+      "portalId": "chemistry.micro.organic-chemistry",
+      "runtime": "none at top level",
+      "observed": ["molecule library", "classification", "bond lengths", "display modes", "reaction entry"],
+      "note": "Requires source-level molecular selection/reaction API and explicit supported-set schema."
+    },
+    {
+      "portalId": "physics.holo-phys-lab",
+      "runtime": "window.__lab",
+      "observed": ["registry", "current", "mode", "sim", "ui", "history"],
+      "currentStation": "chaos-double-pendulum",
+      "note": "Current station exposes length/mass/gravity/damping/initial angles/angular velocities and live energy/separation data; derive per-station schema from source."
+    }
+  ]
+}
