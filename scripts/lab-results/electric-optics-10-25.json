@@ -488,12 +488,307 @@
       "checks": [
         "all_declared_actions_verified",
         "all_declared_measurements_observed_finite",
-        "json_audit"
+        "json_audit",
+        "declared_param_roundtrip",
+        "all_parameters_readback"
       ],
       "numericAssertions": [
         "resistivityMeasured",
         "resistanceAverage"
-      ]
+      ],
+      "parameterCount": 11,
+      "declaredParameterCount": 11,
+      "parametersVerified": [
+        "mode",
+        "material",
+        "diameter",
+        "length",
+        "emf",
+        "rheostat",
+        "currentRange",
+        "voltageRange",
+        "connection",
+        "ideal",
+        "seed"
+      ],
+      "parameterNonDefaultVerified": [
+        "mode",
+        "material",
+        "diameter",
+        "length",
+        "emf",
+        "rheostat",
+        "currentRange",
+        "voltageRange",
+        "connection",
+        "ideal",
+        "seed"
+      ],
+      "parameterReadback": {
+        "mode": {
+          "key": "mode",
+          "expected": "compare",
+          "actual": "compare",
+          "source": "__vepResistivity.getState()",
+          "scenario": "nondefault-mode",
+          "revision": 2,
+          "status": "pass"
+        },
+        "material": {
+          "key": "material",
+          "expected": "cu",
+          "actual": "cu",
+          "source": "__vepResistivity.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        },
+        "diameter": {
+          "key": "diameter",
+          "expected": 0.1,
+          "actual": 0.1,
+          "source": "__vepResistivity.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        },
+        "length": {
+          "key": "length",
+          "expected": 0.2,
+          "actual": 0.2,
+          "source": "__vepResistivity.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        },
+        "emf": {
+          "key": "emf",
+          "expected": 1.5,
+          "actual": 1.5,
+          "source": "__vepResistivity.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        },
+        "rheostat": {
+          "key": "rheostat",
+          "expected": 0,
+          "actual": 0,
+          "source": "__vepResistivity.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        },
+        "currentRange": {
+          "key": "currentRange",
+          "expected": 3,
+          "actual": 3,
+          "source": "__vepResistivity.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        },
+        "voltageRange": {
+          "key": "voltageRange",
+          "expected": 15,
+          "actual": 15,
+          "source": "__vepResistivity.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        },
+        "connection": {
+          "key": "connection",
+          "expected": "in",
+          "actual": "in",
+          "source": "__vepResistivity.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        },
+        "ideal": {
+          "key": "ideal",
+          "expected": true,
+          "actual": true,
+          "source": "__vepResistivity.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        },
+        "seed": {
+          "key": "seed",
+          "expected": 0,
+          "actual": 0,
+          "source": "__vepResistivity.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        }
+      },
+      "parameterScenarios": [
+        {
+          "label": "all-nondefault",
+          "status": "pass",
+          "requestId": "strict-param-10-0-1796903059664",
+          "revision": 1,
+          "api": "__vepResistivity",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "basic",
+              "actual": "basic",
+              "status": "pass"
+            },
+            {
+              "name": "material",
+              "readbackKey": "material",
+              "expected": "cu",
+              "actual": "cu",
+              "status": "pass"
+            },
+            {
+              "name": "diameter",
+              "readbackKey": "diameter",
+              "expected": 0.1,
+              "actual": 0.1,
+              "status": "pass"
+            },
+            {
+              "name": "length",
+              "readbackKey": "length",
+              "expected": 0.2,
+              "actual": 0.2,
+              "status": "pass"
+            },
+            {
+              "name": "emf",
+              "readbackKey": "emf",
+              "expected": 1.5,
+              "actual": 1.5,
+              "status": "pass"
+            },
+            {
+              "name": "rheostat",
+              "readbackKey": "rheostat",
+              "expected": 0,
+              "actual": 0,
+              "status": "pass"
+            },
+            {
+              "name": "currentRange",
+              "readbackKey": "currentRange",
+              "expected": 3,
+              "actual": 3,
+              "status": "pass"
+            },
+            {
+              "name": "voltageRange",
+              "readbackKey": "voltageRange",
+              "expected": 15,
+              "actual": 15,
+              "status": "pass"
+            },
+            {
+              "name": "connection",
+              "readbackKey": "connection",
+              "expected": "in",
+              "actual": "in",
+              "status": "pass"
+            },
+            {
+              "name": "ideal",
+              "readbackKey": "ideal",
+              "expected": true,
+              "actual": true,
+              "status": "pass"
+            },
+            {
+              "name": "seed",
+              "readbackKey": "seed",
+              "expected": 0,
+              "actual": 0,
+              "status": "pass"
+            }
+          ]
+        },
+        {
+          "label": "nondefault-mode",
+          "status": "pass",
+          "requestId": "strict-param-10-1-1796903059695",
+          "revision": 2,
+          "api": "__vepResistivity",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "compare",
+              "actual": "compare",
+              "status": "pass"
+            }
+          ]
+        }
+      ],
+      "parameterConfigureCount": 2,
+      "parameterFailures": [],
+      "readback": {
+        "mode": {
+          "ok": true,
+          "key": "mode",
+          "value": "compare"
+        },
+        "material": {
+          "ok": true,
+          "key": "material",
+          "value": "cu"
+        },
+        "diameter": {
+          "ok": true,
+          "key": "diameter",
+          "value": 0.1
+        },
+        "length": {
+          "ok": true,
+          "key": "length",
+          "value": 0.2
+        },
+        "emf": {
+          "ok": true,
+          "key": "emf",
+          "value": 1.5
+        },
+        "rheostat": {
+          "ok": true,
+          "key": "rheostat",
+          "value": 0
+        },
+        "currentRange": {
+          "ok": true,
+          "key": "currentRange",
+          "value": 3
+        },
+        "voltageRange": {
+          "ok": true,
+          "key": "voltageRange",
+          "value": 15
+        },
+        "connection": {
+          "ok": true,
+          "key": "connection",
+          "value": "in"
+        },
+        "ideal": {
+          "ok": true,
+          "key": "ideal",
+          "value": true
+        },
+        "seed": {
+          "ok": true,
+          "key": "seed",
+          "value": 0
+        }
+      },
+      "parameterStatus": "pass"
     },
     {
       "number": 11,
@@ -890,12 +1185,215 @@
       "checks": [
         "all_declared_actions_verified",
         "all_declared_measurements_observed_finite",
-        "json_audit"
+        "json_audit",
+        "declared_param_roundtrip",
+        "all_parameters_readback"
       ],
       "numericAssertions": [
         "fittedEmf",
         "fittedInternalResistance"
-      ]
+      ],
+      "parameterCount": 7,
+      "declaredParameterCount": 7,
+      "parametersVerified": [
+        "mode",
+        "emf",
+        "internalResistance",
+        "resistance",
+        "voltmeterResistance",
+        "ideal",
+        "seed"
+      ],
+      "parameterNonDefaultVerified": [
+        "mode",
+        "emf",
+        "internalResistance",
+        "resistance",
+        "voltmeterResistance",
+        "ideal",
+        "seed"
+      ],
+      "parameterReadback": {
+        "mode": {
+          "key": "mode",
+          "expected": "err",
+          "actual": "err",
+          "source": "__vepEmf.getState()",
+          "scenario": "nondefault-mode",
+          "revision": 2,
+          "status": "pass"
+        },
+        "emf": {
+          "key": "emf",
+          "expected": 1.5,
+          "actual": 1.5,
+          "source": "__vepEmf.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        },
+        "internalResistance": {
+          "key": "internalResistance",
+          "expected": 0.1,
+          "actual": 0.1,
+          "source": "__vepEmf.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        },
+        "resistance": {
+          "key": "resistance",
+          "expected": 0,
+          "actual": 0,
+          "source": "__vepEmf.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        },
+        "voltmeterResistance": {
+          "key": "voltmeterResistance",
+          "expected": 100,
+          "actual": 100,
+          "source": "__vepEmf.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        },
+        "ideal": {
+          "key": "ideal",
+          "expected": true,
+          "actual": true,
+          "source": "__vepEmf.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        },
+        "seed": {
+          "key": "seed",
+          "expected": 0,
+          "actual": 0,
+          "source": "__vepEmf.getState()",
+          "scenario": "all-nondefault",
+          "revision": 1,
+          "status": "pass"
+        }
+      },
+      "parameterScenarios": [
+        {
+          "label": "all-nondefault",
+          "status": "pass",
+          "requestId": "strict-param-11-0-1796903062043",
+          "revision": 1,
+          "api": "__vepEmf",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "basic",
+              "actual": "basic",
+              "status": "pass"
+            },
+            {
+              "name": "emf",
+              "readbackKey": "emf",
+              "expected": 1.5,
+              "actual": 1.5,
+              "status": "pass"
+            },
+            {
+              "name": "internalResistance",
+              "readbackKey": "internalResistance",
+              "expected": 0.1,
+              "actual": 0.1,
+              "status": "pass"
+            },
+            {
+              "name": "resistance",
+              "readbackKey": "resistance",
+              "expected": 0,
+              "actual": 0,
+              "status": "pass"
+            },
+            {
+              "name": "voltmeterResistance",
+              "readbackKey": "voltmeterResistance",
+              "expected": 100,
+              "actual": 100,
+              "status": "pass"
+            },
+            {
+              "name": "ideal",
+              "readbackKey": "ideal",
+              "expected": true,
+              "actual": true,
+              "status": "pass"
+            },
+            {
+              "name": "seed",
+              "readbackKey": "seed",
+              "expected": 0,
+              "actual": 0,
+              "status": "pass"
+            }
+          ]
+        },
+        {
+          "label": "nondefault-mode",
+          "status": "pass",
+          "requestId": "strict-param-11-1-1796903062050",
+          "revision": 2,
+          "api": "__vepEmf",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "err",
+              "actual": "err",
+              "status": "pass"
+            }
+          ]
+        }
+      ],
+      "parameterConfigureCount": 2,
+      "parameterFailures": [],
+      "readback": {
+        "mode": {
+          "ok": true,
+          "key": "mode",
+          "value": "err"
+        },
+        "emf": {
+          "ok": true,
+          "key": "emf",
+          "value": 1.5
+        },
+        "internalResistance": {
+          "ok": true,
+          "key": "internalResistance",
+          "value": 0.1
+        },
+        "resistance": {
+          "ok": true,
+          "key": "resistance",
+          "value": 0
+        },
+        "voltmeterResistance": {
+          "ok": true,
+          "key": "voltmeterResistance",
+          "value": 100
+        },
+        "ideal": {
+          "ok": true,
+          "key": "ideal",
+          "value": true
+        },
+        "seed": {
+          "ok": true,
+          "key": "seed",
+          "value": 0
+        }
+      },
+      "parameterStatus": "pass"
     },
     {
       "number": 12,
@@ -1391,9 +1889,258 @@
       "checks": [
         "all_declared_actions_verified",
         "all_declared_measurements_observed_finite",
-        "json_audit"
+        "json_audit",
+        "declared_param_roundtrip",
+        "all_parameters_readback"
       ],
-      "numericAssertions": []
+      "numericAssertions": [],
+      "parameterCount": 9,
+      "declaredParameterCount": 9,
+      "parametersVerified": [
+        "mode",
+        "range",
+        "redProbe",
+        "blackProbe",
+        "ohmZero",
+        "rheostat",
+        "switchClosed",
+        "jumperInstalled",
+        "rxPosition"
+      ],
+      "parameterNonDefaultVerified": [
+        "mode",
+        "range",
+        "redProbe",
+        "blackProbe",
+        "ohmZero",
+        "rheostat",
+        "switchClosed",
+        "jumperInstalled",
+        "rxPosition"
+      ],
+      "parameterReadback": {
+        "mode": {
+          "key": "mode",
+          "expected": "ohm",
+          "actual": "ohm",
+          "source": "__vepMultimeter.getState()",
+          "scenario": "ohm-stage-mode",
+          "revision": 2,
+          "status": "pass"
+        },
+        "range": {
+          "key": "range",
+          "expected": "dcv10",
+          "actual": "dcv10",
+          "source": "__vepMultimeter.getState()",
+          "scenario": "full-dc-voltage",
+          "revision": 1,
+          "status": "pass"
+        },
+        "redProbe": {
+          "key": "redProbe",
+          "expected": "B+",
+          "actual": "B+",
+          "source": "__vepMultimeter.getState()",
+          "scenario": "full-dc-voltage",
+          "revision": 1,
+          "status": "pass"
+        },
+        "blackProbe": {
+          "key": "blackProbe",
+          "expected": "B-",
+          "actual": "B-",
+          "source": "__vepMultimeter.getState()",
+          "scenario": "full-dc-voltage",
+          "revision": 1,
+          "status": "pass"
+        },
+        "ohmZero": {
+          "key": "ohmZero",
+          "expected": 0.42,
+          "actual": 0.42,
+          "source": "__vepMultimeter.getState()",
+          "scenario": "full-dc-voltage",
+          "revision": 1,
+          "status": "pass"
+        },
+        "rheostat": {
+          "key": "rheostat",
+          "expected": 12.5,
+          "actual": 12.5,
+          "source": "__vepMultimeter.getState()",
+          "scenario": "full-dc-voltage",
+          "revision": 1,
+          "status": "pass"
+        },
+        "switchClosed": {
+          "key": "switchClosed",
+          "expected": false,
+          "actual": false,
+          "source": "__vepMultimeter.getState()",
+          "scenario": "full-dc-voltage",
+          "revision": 1,
+          "status": "pass"
+        },
+        "jumperInstalled": {
+          "key": "jumperInstalled",
+          "expected": false,
+          "actual": false,
+          "source": "__vepMultimeter.getState()",
+          "scenario": "full-dc-voltage",
+          "revision": 1,
+          "status": "pass"
+        },
+        "rxPosition": {
+          "key": "rxPosition",
+          "expected": 73,
+          "actual": 73,
+          "source": "__vepMultimeter.getState()",
+          "scenario": "full-dc-voltage",
+          "revision": 1,
+          "status": "pass"
+        }
+      },
+      "parameterScenarios": [
+        {
+          "label": "full-dc-voltage",
+          "status": "pass",
+          "requestId": "strict-param-12-0-1796903065237",
+          "revision": 1,
+          "api": "__vepMultimeter",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "full",
+              "actual": "full",
+              "status": "pass"
+            },
+            {
+              "name": "range",
+              "readbackKey": "range",
+              "expected": "dcv10",
+              "actual": "dcv10",
+              "status": "pass"
+            },
+            {
+              "name": "redProbe",
+              "readbackKey": "redProbe",
+              "expected": "B+",
+              "actual": "B+",
+              "status": "pass"
+            },
+            {
+              "name": "blackProbe",
+              "readbackKey": "blackProbe",
+              "expected": "B-",
+              "actual": "B-",
+              "status": "pass"
+            },
+            {
+              "name": "ohmZero",
+              "readbackKey": "ohmZero",
+              "expected": 0.42,
+              "actual": 0.42,
+              "status": "pass"
+            },
+            {
+              "name": "rheostat",
+              "readbackKey": "rheostat",
+              "expected": 12.5,
+              "actual": 12.5,
+              "status": "pass"
+            },
+            {
+              "name": "switchClosed",
+              "readbackKey": "switchClosed",
+              "expected": false,
+              "actual": false,
+              "status": "pass"
+            },
+            {
+              "name": "jumperInstalled",
+              "readbackKey": "jumperInstalled",
+              "expected": false,
+              "actual": false,
+              "status": "pass"
+            },
+            {
+              "name": "rxPosition",
+              "readbackKey": "rxPosition",
+              "expected": 73,
+              "actual": 73,
+              "status": "pass"
+            }
+          ]
+        },
+        {
+          "label": "ohm-stage-mode",
+          "status": "pass",
+          "requestId": "strict-param-12-1-1796903065255",
+          "revision": 2,
+          "api": "__vepMultimeter",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "ohm",
+              "actual": "ohm",
+              "status": "pass"
+            }
+          ]
+        }
+      ],
+      "parameterConfigureCount": 2,
+      "parameterFailures": [],
+      "readback": {
+        "mode": {
+          "ok": true,
+          "key": "mode",
+          "value": "ohm"
+        },
+        "range": {
+          "ok": true,
+          "key": "range",
+          "value": "dcv10"
+        },
+        "redProbe": {
+          "ok": true,
+          "key": "redProbe",
+          "value": "B+"
+        },
+        "blackProbe": {
+          "ok": true,
+          "key": "blackProbe",
+          "value": "B-"
+        },
+        "ohmZero": {
+          "ok": true,
+          "key": "ohmZero",
+          "value": 0.42
+        },
+        "rheostat": {
+          "ok": true,
+          "key": "rheostat",
+          "value": 12.5
+        },
+        "switchClosed": {
+          "ok": true,
+          "key": "switchClosed",
+          "value": false
+        },
+        "jumperInstalled": {
+          "ok": true,
+          "key": "jumperInstalled",
+          "value": false
+        },
+        "rxPosition": {
+          "ok": true,
+          "key": "rxPosition",
+          "value": 73
+        }
+      },
+      "parameterStatus": "pass"
     },
     {
       "number": 13,
@@ -1823,9 +2570,281 @@
       "checks": [
         "all_declared_actions_verified",
         "all_declared_measurements_observed_finite",
-        "json_audit"
+        "json_audit",
+        "declared_param_roundtrip",
+        "all_parameters_readback"
       ],
-      "numericAssertions": []
+      "numericAssertions": [],
+      "parameterCount": 10,
+      "declaredParameterCount": 10,
+      "parametersVerified": [
+        "mode",
+        "polarity",
+        "emf",
+        "rheostat",
+        "currentRange",
+        "voltageRange",
+        "connection",
+        "ideal",
+        "theoryCurve",
+        "seed"
+      ],
+      "parameterNonDefaultVerified": [
+        "mode",
+        "polarity",
+        "emf",
+        "rheostat",
+        "currentRange",
+        "voltageRange",
+        "connection",
+        "ideal",
+        "theoryCurve",
+        "seed"
+      ],
+      "parameterReadback": {
+        "mode": {
+          "key": "mode",
+          "expected": "diode",
+          "actual": "diode",
+          "source": "__vepBulb.getState()",
+          "scenario": "diode-mode",
+          "revision": 2,
+          "status": "pass"
+        },
+        "polarity": {
+          "key": "polarity",
+          "expected": -1,
+          "actual": -1,
+          "source": "__vepBulb.getState()",
+          "scenario": "bulb-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "emf": {
+          "key": "emf",
+          "expected": 5.5,
+          "actual": 5.5,
+          "source": "__vepBulb.getState()",
+          "scenario": "bulb-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "rheostat": {
+          "key": "rheostat",
+          "expected": 8,
+          "actual": 8,
+          "source": "__vepBulb.getState()",
+          "scenario": "bulb-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "currentRange": {
+          "key": "currentRange",
+          "expected": 3,
+          "actual": 3,
+          "source": "__vepBulb.getState()",
+          "scenario": "bulb-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "voltageRange": {
+          "key": "voltageRange",
+          "expected": 15,
+          "actual": 15,
+          "source": "__vepBulb.getState()",
+          "scenario": "bulb-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "connection": {
+          "key": "connection",
+          "expected": "in",
+          "actual": "in",
+          "source": "__vepBulb.getState()",
+          "scenario": "bulb-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "ideal": {
+          "key": "ideal",
+          "expected": true,
+          "actual": true,
+          "source": "__vepBulb.getState()",
+          "scenario": "bulb-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "theoryCurve": {
+          "key": "theoryCurve",
+          "expected": false,
+          "actual": false,
+          "source": "__vepBulb.getState()",
+          "scenario": "bulb-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "seed": {
+          "key": "seed",
+          "expected": 20261213,
+          "actual": 20261213,
+          "source": "__vepBulb.getState()",
+          "scenario": "bulb-alternate",
+          "revision": 1,
+          "status": "pass"
+        }
+      },
+      "parameterScenarios": [
+        {
+          "label": "bulb-alternate",
+          "status": "pass",
+          "requestId": "strict-param-13-0-1796903069100",
+          "revision": 1,
+          "api": "__vepBulb",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "bulb",
+              "actual": "bulb",
+              "status": "pass"
+            },
+            {
+              "name": "polarity",
+              "readbackKey": "polarity",
+              "expected": -1,
+              "actual": -1,
+              "status": "pass"
+            },
+            {
+              "name": "emf",
+              "readbackKey": "emf",
+              "expected": 5.5,
+              "actual": 5.5,
+              "status": "pass"
+            },
+            {
+              "name": "rheostat",
+              "readbackKey": "rheostat",
+              "expected": 8,
+              "actual": 8,
+              "status": "pass"
+            },
+            {
+              "name": "currentRange",
+              "readbackKey": "currentRange",
+              "expected": 3,
+              "actual": 3,
+              "status": "pass"
+            },
+            {
+              "name": "voltageRange",
+              "readbackKey": "voltageRange",
+              "expected": 15,
+              "actual": 15,
+              "status": "pass"
+            },
+            {
+              "name": "connection",
+              "readbackKey": "connection",
+              "expected": "in",
+              "actual": "in",
+              "status": "pass"
+            },
+            {
+              "name": "ideal",
+              "readbackKey": "ideal",
+              "expected": true,
+              "actual": true,
+              "status": "pass"
+            },
+            {
+              "name": "theoryCurve",
+              "readbackKey": "theoryCurve",
+              "expected": false,
+              "actual": false,
+              "status": "pass"
+            },
+            {
+              "name": "seed",
+              "readbackKey": "seed",
+              "expected": 20261213,
+              "actual": 20261213,
+              "status": "pass"
+            }
+          ]
+        },
+        {
+          "label": "diode-mode",
+          "status": "pass",
+          "requestId": "strict-param-13-1-1796903069121",
+          "revision": 2,
+          "api": "__vepBulb",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "diode",
+              "actual": "diode",
+              "status": "pass"
+            }
+          ]
+        }
+      ],
+      "parameterConfigureCount": 2,
+      "parameterFailures": [],
+      "readback": {
+        "mode": {
+          "ok": true,
+          "key": "mode",
+          "value": "diode"
+        },
+        "polarity": {
+          "ok": true,
+          "key": "polarity",
+          "value": -1
+        },
+        "emf": {
+          "ok": true,
+          "key": "emf",
+          "value": 5.5
+        },
+        "rheostat": {
+          "ok": true,
+          "key": "rheostat",
+          "value": 8
+        },
+        "currentRange": {
+          "ok": true,
+          "key": "currentRange",
+          "value": 3
+        },
+        "voltageRange": {
+          "ok": true,
+          "key": "voltageRange",
+          "value": 15
+        },
+        "connection": {
+          "ok": true,
+          "key": "connection",
+          "value": "in"
+        },
+        "ideal": {
+          "ok": true,
+          "key": "ideal",
+          "value": true
+        },
+        "theoryCurve": {
+          "ok": true,
+          "key": "theoryCurve",
+          "value": false
+        },
+        "seed": {
+          "ok": true,
+          "key": "seed",
+          "value": 20261213
+        }
+      },
+      "parameterStatus": "pass"
     },
     {
       "number": 16,
@@ -2159,11 +3178,267 @@
       "checks": [
         "all_declared_actions_verified",
         "all_declared_measurements_observed_finite",
-        "json_audit"
+        "json_audit",
+        "declared_param_roundtrip",
+        "all_parameters_readback"
       ],
       "numericAssertions": [
         "averageThickness"
-      ]
+      ],
+      "parameterCount": 10,
+      "declaredParameterCount": 10,
+      "parametersVerified": [
+        "mode",
+        "concentrationPercent",
+        "dropsPerML",
+        "depthCm",
+        "powderPercent",
+        "dropHeightCm",
+        "seed",
+        "compareDimension",
+        "manualCount",
+        "microModel"
+      ],
+      "parameterNonDefaultVerified": [
+        "mode",
+        "concentrationPercent",
+        "dropsPerML",
+        "depthCm",
+        "powderPercent",
+        "dropHeightCm",
+        "seed",
+        "compareDimension",
+        "manualCount",
+        "microModel"
+      ],
+      "parameterReadback": {
+        "mode": {
+          "key": "mode",
+          "expected": "compare",
+          "actual": "compare",
+          "source": "__vepOilFilm.getState()",
+          "scenario": "compare-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "concentrationPercent": {
+          "key": "concentrationPercent",
+          "expected": 0.35,
+          "actual": 0.35,
+          "source": "__vepOilFilm.getState()",
+          "scenario": "compare-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "dropsPerML": {
+          "key": "dropsPerML",
+          "expected": 200,
+          "actual": 200,
+          "source": "__vepOilFilm.getState()",
+          "scenario": "compare-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "depthCm": {
+          "key": "depthCm",
+          "expected": 1.8,
+          "actual": 1.8,
+          "source": "__vepOilFilm.getState()",
+          "scenario": "compare-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "powderPercent": {
+          "key": "powderPercent",
+          "expected": 30,
+          "actual": 30,
+          "source": "__vepOilFilm.getState()",
+          "scenario": "compare-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "dropHeightCm": {
+          "key": "dropHeightCm",
+          "expected": 3.5,
+          "actual": 3.5,
+          "source": "__vepOilFilm.getState()",
+          "scenario": "compare-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "seed": {
+          "key": "seed",
+          "expected": 17,
+          "actual": 17,
+          "source": "__vepOilFilm.getState()",
+          "scenario": "compare-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "compareDimension": {
+          "key": "compareDimension",
+          "expected": "powder",
+          "actual": "powder",
+          "source": "__vepOilFilm.getState()",
+          "scenario": "compare-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "manualCount": {
+          "key": "manualCount",
+          "expected": true,
+          "actual": true,
+          "source": "__vepOilFilm.getState()",
+          "scenario": "compare-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "microModel": {
+          "key": "microModel",
+          "expected": "sphere",
+          "actual": "sphere",
+          "source": "__vepOilFilm.getState()",
+          "scenario": "compare-alternate",
+          "revision": 1,
+          "status": "pass"
+        }
+      },
+      "parameterScenarios": [
+        {
+          "label": "compare-alternate",
+          "status": "pass",
+          "requestId": "strict-param-16-0-1796903073273",
+          "revision": 1,
+          "api": "__vepOilFilm",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "compare",
+              "actual": "compare",
+              "status": "pass"
+            },
+            {
+              "name": "concentrationPercent",
+              "readbackKey": "concentrationPercent",
+              "expected": 0.35,
+              "actual": 0.35,
+              "status": "pass"
+            },
+            {
+              "name": "dropsPerML",
+              "readbackKey": "dropsPerML",
+              "expected": 200,
+              "actual": 200,
+              "status": "pass"
+            },
+            {
+              "name": "depthCm",
+              "readbackKey": "depthCm",
+              "expected": 1.8,
+              "actual": 1.8,
+              "status": "pass"
+            },
+            {
+              "name": "powderPercent",
+              "readbackKey": "powderPercent",
+              "expected": 30,
+              "actual": 30,
+              "status": "pass"
+            },
+            {
+              "name": "dropHeightCm",
+              "readbackKey": "dropHeightCm",
+              "expected": 3.5,
+              "actual": 3.5,
+              "status": "pass"
+            },
+            {
+              "name": "seed",
+              "readbackKey": "seed",
+              "expected": 17,
+              "actual": 17,
+              "status": "pass"
+            },
+            {
+              "name": "compareDimension",
+              "readbackKey": "compareDimension",
+              "expected": "powder",
+              "actual": "powder",
+              "status": "pass"
+            },
+            {
+              "name": "manualCount",
+              "readbackKey": "manualCount",
+              "expected": true,
+              "actual": true,
+              "status": "pass"
+            },
+            {
+              "name": "microModel",
+              "readbackKey": "microModel",
+              "expected": "sphere",
+              "actual": "sphere",
+              "status": "pass"
+            }
+          ]
+        }
+      ],
+      "parameterConfigureCount": 1,
+      "parameterFailures": [],
+      "readback": {
+        "mode": {
+          "ok": true,
+          "key": "mode",
+          "value": "compare"
+        },
+        "concentrationPercent": {
+          "ok": true,
+          "key": "concentrationPercent",
+          "value": 0.35
+        },
+        "dropsPerML": {
+          "ok": true,
+          "key": "dropsPerML",
+          "value": 200
+        },
+        "depthCm": {
+          "ok": true,
+          "key": "depthCm",
+          "value": 1.8
+        },
+        "powderPercent": {
+          "ok": true,
+          "key": "powderPercent",
+          "value": 30
+        },
+        "dropHeightCm": {
+          "ok": true,
+          "key": "dropHeightCm",
+          "value": 3.5
+        },
+        "seed": {
+          "ok": true,
+          "key": "seed",
+          "value": 17
+        },
+        "compareDimension": {
+          "ok": true,
+          "key": "compareDimension",
+          "value": "powder"
+        },
+        "manualCount": {
+          "ok": true,
+          "key": "manualCount",
+          "value": true
+        },
+        "microModel": {
+          "ok": true,
+          "key": "microModel",
+          "value": "sphere"
+        }
+      },
+      "parameterStatus": "pass"
     },
     {
       "number": 17,
@@ -2567,9 +3842,242 @@
       "checks": [
         "all_declared_actions_verified",
         "all_declared_measurements_observed_finite",
-        "json_audit"
+        "json_audit",
+        "declared_param_roundtrip",
+        "all_parameters_readback"
       ],
-      "numericAssertions": []
+      "numericAssertions": [],
+      "parameterCount": 9,
+      "declaredParameterCount": 9,
+      "parametersVerified": [
+        "mode",
+        "targetVolume",
+        "moveRate",
+        "temperatureC",
+        "leakEnabled",
+        "leakRate",
+        "handWarming",
+        "deadVolume",
+        "timeScale"
+      ],
+      "parameterNonDefaultVerified": [
+        "mode",
+        "targetVolume",
+        "moveRate",
+        "temperatureC",
+        "leakEnabled",
+        "leakRate",
+        "handWarming",
+        "deadVolume",
+        "timeScale"
+      ],
+      "parameterReadback": {
+        "mode": {
+          "key": "mode",
+          "expected": "fast",
+          "actual": "fast",
+          "source": "__vepGas.getState()",
+          "scenario": "fast-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "targetVolume": {
+          "key": "targetVolume",
+          "expected": 2.8,
+          "actual": 2.8,
+          "source": "__vepGas.getState()",
+          "scenario": "fast-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "moveRate": {
+          "key": "moveRate",
+          "expected": 0.6,
+          "actual": 0.6,
+          "source": "__vepGas.getState()",
+          "scenario": "fast-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "temperatureC": {
+          "key": "temperatureC",
+          "expected": 25,
+          "actual": 25,
+          "source": "__vepGas.getState()",
+          "scenario": "fast-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "leakEnabled": {
+          "key": "leakEnabled",
+          "expected": true,
+          "actual": true,
+          "source": "__vepGas.getState()",
+          "scenario": "fast-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "leakRate": {
+          "key": "leakRate",
+          "expected": 0.04,
+          "actual": 0.04,
+          "source": "__vepGas.getState()",
+          "scenario": "fast-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "handWarming": {
+          "key": "handWarming",
+          "expected": true,
+          "actual": true,
+          "source": "__vepGas.getState()",
+          "scenario": "fast-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "deadVolume": {
+          "key": "deadVolume",
+          "expected": 0.2,
+          "actual": 0.2,
+          "source": "__vepGas.getState()",
+          "scenario": "fast-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "timeScale": {
+          "key": "timeScale",
+          "expected": 0.25,
+          "actual": 0.25,
+          "source": "__vepGas.getState()",
+          "scenario": "fast-alternate",
+          "revision": 1,
+          "status": "pass"
+        }
+      },
+      "parameterScenarios": [
+        {
+          "label": "fast-alternate",
+          "status": "pass",
+          "requestId": "strict-param-17-0-1796903076757",
+          "revision": 1,
+          "api": "__vepGas",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "fast",
+              "actual": "fast",
+              "status": "pass"
+            },
+            {
+              "name": "targetVolume",
+              "readbackKey": "targetVolume",
+              "expected": 2.8,
+              "actual": 2.8,
+              "status": "pass"
+            },
+            {
+              "name": "moveRate",
+              "readbackKey": "moveRate",
+              "expected": 0.6,
+              "actual": 0.6,
+              "status": "pass"
+            },
+            {
+              "name": "temperatureC",
+              "readbackKey": "temperatureC",
+              "expected": 25,
+              "actual": 25,
+              "status": "pass"
+            },
+            {
+              "name": "leakEnabled",
+              "readbackKey": "leakEnabled",
+              "expected": true,
+              "actual": true,
+              "status": "pass"
+            },
+            {
+              "name": "leakRate",
+              "readbackKey": "leakRate",
+              "expected": 0.04,
+              "actual": 0.04,
+              "status": "pass"
+            },
+            {
+              "name": "handWarming",
+              "readbackKey": "handWarming",
+              "expected": true,
+              "actual": true,
+              "status": "pass"
+            },
+            {
+              "name": "deadVolume",
+              "readbackKey": "deadVolume",
+              "expected": 0.2,
+              "actual": 0.2,
+              "status": "pass"
+            },
+            {
+              "name": "timeScale",
+              "readbackKey": "timeScale",
+              "expected": 0.25,
+              "actual": 0.25,
+              "status": "pass"
+            }
+          ]
+        }
+      ],
+      "parameterConfigureCount": 1,
+      "parameterFailures": [],
+      "readback": {
+        "mode": {
+          "ok": true,
+          "key": "mode",
+          "value": "fast"
+        },
+        "targetVolume": {
+          "ok": true,
+          "key": "targetVolume",
+          "value": 2.8
+        },
+        "moveRate": {
+          "ok": true,
+          "key": "moveRate",
+          "value": 0.6
+        },
+        "temperatureC": {
+          "ok": true,
+          "key": "temperatureC",
+          "value": 25
+        },
+        "leakEnabled": {
+          "ok": true,
+          "key": "leakEnabled",
+          "value": true
+        },
+        "leakRate": {
+          "ok": true,
+          "key": "leakRate",
+          "value": 0.04
+        },
+        "handWarming": {
+          "ok": true,
+          "key": "handWarming",
+          "value": true
+        },
+        "deadVolume": {
+          "ok": true,
+          "key": "deadVolume",
+          "value": 0.2
+        },
+        "timeScale": {
+          "ok": true,
+          "key": "timeScale",
+          "value": 0.25
+        }
+      },
+      "parameterStatus": "pass"
     },
     {
       "number": 18,
@@ -3055,11 +4563,259 @@
       "checks": [
         "all_declared_actions_verified",
         "all_declared_measurements_observed_finite",
-        "json_audit"
+        "json_audit",
+        "declared_param_roundtrip",
+        "all_parameters_readback"
       ],
       "numericAssertions": [
         "planckConstantMeasured"
-      ]
+      ],
+      "parameterCount": 8,
+      "declaredParameterCount": 8,
+      "parametersVerified": [
+        "mode",
+        "nm",
+        "inten",
+        "cath",
+        "shutter",
+        "voltage",
+        "scanRange",
+        "speed"
+      ],
+      "parameterNonDefaultVerified": [
+        "mode",
+        "nm",
+        "inten",
+        "cath",
+        "shutter",
+        "voltage",
+        "scanRange",
+        "speed"
+      ],
+      "parameterReadback": {
+        "mode": {
+          "key": "mode",
+          "expected": "intensity",
+          "actual": "intensity",
+          "source": "__vepPhotoelectric.getState()",
+          "scenario": "intensity-stage-mode",
+          "revision": 2,
+          "status": "pass"
+        },
+        "nm": {
+          "key": "baseWavelength",
+          "expected": 546,
+          "actual": 546,
+          "source": "__vepPhotoelectric.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "inten": {
+          "key": "baseIntensity",
+          "expected": 60,
+          "actual": 60,
+          "source": "__vepPhotoelectric.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "cath": {
+          "key": "baseCathode",
+          "expected": "k",
+          "actual": "k",
+          "source": "__vepPhotoelectric.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "shutter": {
+          "key": "shutter",
+          "expected": false,
+          "actual": false,
+          "source": "__vepPhotoelectric.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "voltage": {
+          "key": "voltage",
+          "expected": 1.25,
+          "actual": 1.25,
+          "source": "__vepPhotoelectric.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "scanRange": {
+          "key": "scanRange",
+          "expected": "fine",
+          "actual": "fine",
+          "source": "__vepPhotoelectric.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "speed": {
+          "key": "speed",
+          "expected": 2,
+          "actual": 2,
+          "source": "__vepPhotoelectric.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        }
+      },
+      "parameterScenarios": [
+        {
+          "label": "basic-alternate",
+          "status": "pass",
+          "requestId": "strict-param-18-0-1796903080423",
+          "revision": 1,
+          "api": "__vepPhotoelectric",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "basic",
+              "actual": "basic",
+              "status": "pass"
+            },
+            {
+              "name": "nm",
+              "readbackKey": "baseWavelength",
+              "expected": 546,
+              "actual": 546,
+              "status": "pass"
+            },
+            {
+              "name": "inten",
+              "readbackKey": "baseIntensity",
+              "expected": 60,
+              "actual": 60,
+              "status": "pass"
+            },
+            {
+              "name": "cath",
+              "readbackKey": "baseCathode",
+              "expected": "k",
+              "actual": "k",
+              "status": "pass"
+            },
+            {
+              "name": "shutter",
+              "readbackKey": "shutter",
+              "expected": false,
+              "actual": false,
+              "status": "pass"
+            },
+            {
+              "name": "voltage",
+              "readbackKey": "voltage",
+              "expected": 1.25,
+              "actual": 1.25,
+              "status": "pass"
+            },
+            {
+              "name": "scanRange",
+              "readbackKey": "scanRange",
+              "expected": "fine",
+              "actual": "fine",
+              "status": "pass"
+            },
+            {
+              "name": "speed",
+              "readbackKey": "speed",
+              "expected": 2,
+              "actual": 2,
+              "status": "pass"
+            }
+          ]
+        },
+        {
+          "label": "intensity-stage-mode",
+          "status": "pass",
+          "requestId": "strict-param-18-1-1796903080435",
+          "revision": 2,
+          "api": "__vepPhotoelectric",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "intensity",
+              "actual": "intensity",
+              "status": "pass"
+            }
+          ]
+        }
+      ],
+      "parameterConfigureCount": 2,
+      "parameterFailures": [],
+      "readback": {
+        "mode": {
+          "ok": true,
+          "key": "mode",
+          "value": "intensity"
+        },
+        "nm": {
+          "ok": true,
+          "key": "baseWavelength",
+          "value": 546
+        },
+        "inten": {
+          "ok": true,
+          "key": "baseIntensity",
+          "value": 60
+        },
+        "cath": {
+          "ok": true,
+          "key": "baseCathode",
+          "value": "k"
+        },
+        "shutter": {
+          "ok": true,
+          "key": "shutter",
+          "value": false
+        },
+        "voltage": {
+          "ok": true,
+          "key": "voltage",
+          "value": 1.25
+        },
+        "scanRange": {
+          "ok": true,
+          "key": "scanRange",
+          "value": "fine"
+        },
+        "speed": {
+          "ok": true,
+          "key": "speed",
+          "value": 2
+        }
+      },
+      "parameterStatus": "pass",
+      "implementationFix": {
+        "file": "experiments/physics/student-18-photoelectric-effect/index.html",
+        "symbol": "setMode",
+        "issue": "Leaving planck for another stage retained Umax=2.5, while setParams restored the requested scan range; the formal apply readback rejected valid non-planck configurations.",
+        "change": "Restore the standard -2.5..10 V range only when leaving the planck-only fine scan; explicit full-range requests are still applied by setParams."
+      },
+      "parameterVerificationRegression": {
+        "status": "pass",
+        "report": "scripts/lab-results/electric-params-10-25.json",
+        "actions": [
+          "record_point",
+          "resume",
+          "pause",
+          "step",
+          "complete_sweep",
+          "fit_planck",
+          "reset"
+        ],
+        "measurementCount": 10,
+        "planckH": 6.612424643263613e-34,
+        "pageErrors": []
+      }
     },
     {
       "number": 19,
@@ -4042,9 +5798,127 @@
       "checks": [
         "all_declared_actions_verified",
         "all_declared_measurements_observed_finite",
-        "json_audit"
+        "json_audit",
+        "declared_param_roundtrip",
+        "all_parameters_readback"
       ],
-      "numericAssertions": []
+      "numericAssertions": [],
+      "parameterCount": 3,
+      "declaredParameterCount": 3,
+      "parametersVerified": [
+        "mode",
+        "magnetStrength",
+        "speed"
+      ],
+      "parameterNonDefaultVerified": [
+        "mode",
+        "magnetStrength",
+        "speed"
+      ],
+      "parameterReadback": {
+        "mode": {
+          "key": "mode",
+          "expected": 4,
+          "actual": 4,
+          "source": "__vepLenz.getState()",
+          "scenario": "mode4-strong-magnet",
+          "revision": 2,
+          "status": "pass"
+        },
+        "magnetStrength": {
+          "key": "magnetStrength",
+          "expected": 600,
+          "actual": 600,
+          "source": "__vepLenz.getState()",
+          "scenario": "mode4-strong-magnet",
+          "revision": 2,
+          "status": "pass"
+        },
+        "speed": {
+          "key": "speed",
+          "expected": 0.25,
+          "actual": 0.25,
+          "source": "__vepLenz.getState()",
+          "scenario": "mode1-alternate",
+          "revision": 1,
+          "status": "pass"
+        }
+      },
+      "parameterScenarios": [
+        {
+          "label": "mode1-alternate",
+          "status": "pass",
+          "requestId": "strict-param-19-0-1796903084236",
+          "revision": 1,
+          "api": "__vepLenz",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": 1,
+              "actual": 1,
+              "status": "pass"
+            },
+            {
+              "name": "magnetStrength",
+              "readbackKey": "magnetStrength",
+              "expected": 450,
+              "actual": 450,
+              "status": "pass"
+            },
+            {
+              "name": "speed",
+              "readbackKey": "speed",
+              "expected": 0.25,
+              "actual": 0.25,
+              "status": "pass"
+            }
+          ]
+        },
+        {
+          "label": "mode4-strong-magnet",
+          "status": "pass",
+          "requestId": "strict-param-19-1-1796903084251",
+          "revision": 2,
+          "api": "__vepLenz",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": 4,
+              "actual": 4,
+              "status": "pass"
+            },
+            {
+              "name": "magnetStrength",
+              "readbackKey": "magnetStrength",
+              "expected": 600,
+              "actual": 600,
+              "status": "pass"
+            }
+          ]
+        }
+      ],
+      "parameterConfigureCount": 2,
+      "parameterFailures": [],
+      "readback": {
+        "mode": {
+          "ok": true,
+          "key": "mode",
+          "value": 4
+        },
+        "magnetStrength": {
+          "ok": true,
+          "key": "magnetStrength",
+          "value": 600
+        },
+        "speed": {
+          "ok": true,
+          "key": "speed",
+          "value": 0.25
+        }
+      },
+      "parameterStatus": "pass"
     },
     {
       "number": 20,
@@ -4353,9 +6227,173 @@
       "checks": [
         "all_declared_actions_verified",
         "all_declared_measurements_observed_finite",
-        "json_audit"
+        "json_audit",
+        "declared_param_roundtrip",
+        "all_parameters_readback"
       ],
-      "numericAssertions": []
+      "numericAssertions": [],
+      "parameterCount": 5,
+      "declaredParameterCount": 5,
+      "parametersVerified": [
+        "mode",
+        "magnet",
+        "turns",
+        "height",
+        "speed"
+      ],
+      "parameterNonDefaultVerified": [
+        "mode",
+        "magnet",
+        "turns",
+        "height",
+        "speed"
+      ],
+      "parameterReadback": {
+        "mode": {
+          "key": "mode",
+          "expected": 2,
+          "actual": 2,
+          "source": "__vepInduction.getState()",
+          "scenario": "mode2-controlled",
+          "revision": 2,
+          "status": "pass"
+        },
+        "magnet": {
+          "key": "magnet",
+          "expected": 3,
+          "actual": 3,
+          "source": "__vepInduction.getState()",
+          "scenario": "mode1-custom",
+          "revision": 1,
+          "status": "pass"
+        },
+        "turns": {
+          "key": "turns",
+          "expected": 800,
+          "actual": 800,
+          "source": "__vepInduction.getState()",
+          "scenario": "mode1-custom",
+          "revision": 1,
+          "status": "pass"
+        },
+        "height": {
+          "key": "height",
+          "expected": 0.42,
+          "actual": 0.42,
+          "source": "__vepInduction.getState()",
+          "scenario": "mode1-custom",
+          "revision": 1,
+          "status": "pass"
+        },
+        "speed": {
+          "key": "speed",
+          "expected": 1,
+          "actual": 1,
+          "source": "__vepInduction.getState()",
+          "scenario": "mode2-controlled",
+          "revision": 2,
+          "status": "pass"
+        }
+      },
+      "parameterScenarios": [
+        {
+          "label": "mode1-custom",
+          "status": "pass",
+          "requestId": "strict-param-20-0-1796903087649",
+          "revision": 1,
+          "api": "__vepInduction",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": 1,
+              "actual": 1,
+              "status": "pass"
+            },
+            {
+              "name": "magnet",
+              "readbackKey": "magnet",
+              "expected": 3,
+              "actual": 3,
+              "status": "pass"
+            },
+            {
+              "name": "turns",
+              "readbackKey": "turns",
+              "expected": 800,
+              "actual": 800,
+              "status": "pass"
+            },
+            {
+              "name": "height",
+              "readbackKey": "height",
+              "expected": 0.42,
+              "actual": 0.42,
+              "status": "pass"
+            },
+            {
+              "name": "speed",
+              "readbackKey": "speed",
+              "expected": 0.5,
+              "actual": 0.5,
+              "status": "pass"
+            }
+          ]
+        },
+        {
+          "label": "mode2-controlled",
+          "status": "pass",
+          "requestId": "strict-param-20-1-1796903087677",
+          "revision": 2,
+          "api": "__vepInduction",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": 2,
+              "actual": 2,
+              "status": "pass"
+            },
+            {
+              "name": "speed",
+              "readbackKey": "speed",
+              "expected": 1,
+              "actual": 1,
+              "status": "pass"
+            }
+          ]
+        }
+      ],
+      "parameterConfigureCount": 2,
+      "parameterFailures": [],
+      "readback": {
+        "mode": {
+          "ok": true,
+          "key": "mode",
+          "value": 2
+        },
+        "magnet": {
+          "ok": true,
+          "key": "magnet",
+          "value": 3
+        },
+        "turns": {
+          "ok": true,
+          "key": "turns",
+          "value": 800
+        },
+        "height": {
+          "ok": true,
+          "key": "height",
+          "value": 0.42
+        },
+        "speed": {
+          "ok": true,
+          "key": "speed",
+          "value": 1
+        }
+      },
+      "parameterStatus": "pass"
     },
     {
       "number": 21,
@@ -4799,9 +6837,265 @@
       "checks": [
         "all_declared_actions_verified",
         "all_declared_measurements_observed_finite",
-        "json_audit"
+        "json_audit",
+        "declared_param_roundtrip",
+        "all_parameters_readback"
       ],
-      "numericAssertions": []
+      "numericAssertions": [],
+      "parameterCount": 10,
+      "declaredParameterCount": 10,
+      "parametersVerified": [
+        "mode",
+        "n1",
+        "n2",
+        "U1",
+        "source",
+        "core",
+        "load",
+        "ideal",
+        "swapped",
+        "range"
+      ],
+      "parameterNonDefaultVerified": [
+        "mode",
+        "n1",
+        "n2",
+        "U1",
+        "source",
+        "core",
+        "load",
+        "ideal",
+        "swapped",
+        "range"
+      ],
+      "parameterReadback": {
+        "mode": {
+          "key": "mode",
+          "expected": "core",
+          "actual": "core",
+          "source": "__vepTransformer.getState()",
+          "scenario": "core-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "n1": {
+          "key": "n1",
+          "expected": 1400,
+          "actual": 1400,
+          "source": "__vepTransformer.getState()",
+          "scenario": "core-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "n2": {
+          "key": "n2",
+          "expected": 800,
+          "actual": 800,
+          "source": "__vepTransformer.getState()",
+          "scenario": "core-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "U1": {
+          "key": "U1",
+          "expected": 10,
+          "actual": 10,
+          "source": "__vepTransformer.getState()",
+          "scenario": "core-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "source": {
+          "key": "source",
+          "expected": "dc",
+          "actual": "dc",
+          "source": "__vepTransformer.getState()",
+          "scenario": "core-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "core": {
+          "key": "core",
+          "expected": "none",
+          "actual": "none",
+          "source": "__vepTransformer.getState()",
+          "scenario": "core-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "load": {
+          "key": "load",
+          "expected": "lamp",
+          "actual": "lamp",
+          "source": "__vepTransformer.getState()",
+          "scenario": "core-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "ideal": {
+          "key": "ideal",
+          "expected": true,
+          "actual": true,
+          "source": "__vepTransformer.getState()",
+          "scenario": "core-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "swapped": {
+          "key": "swapped",
+          "expected": true,
+          "actual": true,
+          "source": "__vepTransformer.getState()",
+          "scenario": "core-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "range": {
+          "key": "range",
+          "expected": 200,
+          "actual": 200,
+          "source": "__vepTransformer.getState()",
+          "scenario": "core-alternate",
+          "revision": 1,
+          "status": "pass"
+        }
+      },
+      "parameterScenarios": [
+        {
+          "label": "core-alternate",
+          "status": "pass",
+          "requestId": "strict-param-21-0-1796903091523",
+          "revision": 1,
+          "api": "__vepTransformer",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "core",
+              "actual": "core",
+              "status": "pass"
+            },
+            {
+              "name": "n1",
+              "readbackKey": "n1",
+              "expected": 1400,
+              "actual": 1400,
+              "status": "pass"
+            },
+            {
+              "name": "n2",
+              "readbackKey": "n2",
+              "expected": 800,
+              "actual": 800,
+              "status": "pass"
+            },
+            {
+              "name": "U1",
+              "readbackKey": "U1",
+              "expected": 10,
+              "actual": 10,
+              "status": "pass"
+            },
+            {
+              "name": "source",
+              "readbackKey": "source",
+              "expected": "dc",
+              "actual": "dc",
+              "status": "pass"
+            },
+            {
+              "name": "core",
+              "readbackKey": "core",
+              "expected": "none",
+              "actual": "none",
+              "status": "pass"
+            },
+            {
+              "name": "load",
+              "readbackKey": "load",
+              "expected": "lamp",
+              "actual": "lamp",
+              "status": "pass"
+            },
+            {
+              "name": "ideal",
+              "readbackKey": "ideal",
+              "expected": true,
+              "actual": true,
+              "status": "pass"
+            },
+            {
+              "name": "swapped",
+              "readbackKey": "swapped",
+              "expected": true,
+              "actual": true,
+              "status": "pass"
+            },
+            {
+              "name": "range",
+              "readbackKey": "range",
+              "expected": 200,
+              "actual": 200,
+              "status": "pass"
+            }
+          ]
+        }
+      ],
+      "parameterConfigureCount": 1,
+      "parameterFailures": [],
+      "readback": {
+        "mode": {
+          "ok": true,
+          "key": "mode",
+          "value": "core"
+        },
+        "n1": {
+          "ok": true,
+          "key": "n1",
+          "value": 1400
+        },
+        "n2": {
+          "ok": true,
+          "key": "n2",
+          "value": 800
+        },
+        "U1": {
+          "ok": true,
+          "key": "U1",
+          "value": 10
+        },
+        "source": {
+          "ok": true,
+          "key": "source",
+          "value": "dc"
+        },
+        "core": {
+          "ok": true,
+          "key": "core",
+          "value": "none"
+        },
+        "load": {
+          "ok": true,
+          "key": "load",
+          "value": "lamp"
+        },
+        "ideal": {
+          "ok": true,
+          "key": "ideal",
+          "value": true
+        },
+        "swapped": {
+          "ok": true,
+          "key": "swapped",
+          "value": true
+        },
+        "range": {
+          "ok": true,
+          "key": "range",
+          "value": 200
+        }
+      },
+      "parameterStatus": "pass"
     },
     {
       "number": 22,
@@ -5315,11 +7609,267 @@
       "checks": [
         "all_declared_actions_verified",
         "all_declared_measurements_observed_finite",
-        "json_audit"
+        "json_audit",
+        "declared_param_roundtrip",
+        "all_parameters_readback"
       ],
       "numericAssertions": [
         "gravityMeasured"
-      ]
+      ],
+      "parameterCount": 10,
+      "declaredParameterCount": 10,
+      "parametersVerified": [
+        "stringLengthCm",
+        "ballDiameterCm",
+        "material",
+        "angleDeg",
+        "cycleCount",
+        "gravity",
+        "timing",
+        "conical",
+        "ideal",
+        "speed"
+      ],
+      "parameterNonDefaultVerified": [
+        "stringLengthCm",
+        "ballDiameterCm",
+        "material",
+        "angleDeg",
+        "cycleCount",
+        "gravity",
+        "timing",
+        "conical",
+        "ideal",
+        "speed"
+      ],
+      "parameterReadback": {
+        "stringLengthCm": {
+          "key": "stringLengthCm",
+          "expected": 80,
+          "actual": 80,
+          "source": "__vepPendulum.getState()",
+          "scenario": "alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "ballDiameterCm": {
+          "key": "ballDiameterCm",
+          "expected": 2.5,
+          "actual": 2.5,
+          "source": "__vepPendulum.getState()",
+          "scenario": "alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "material": {
+          "key": "material",
+          "expected": "copper",
+          "actual": "copper",
+          "source": "__vepPendulum.getState()",
+          "scenario": "alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "angleDeg": {
+          "key": "angleDeg",
+          "expected": 8,
+          "actual": 8,
+          "source": "__vepPendulum.getState()",
+          "scenario": "alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "cycleCount": {
+          "key": "cycleCount",
+          "expected": 20,
+          "actual": 20,
+          "source": "__vepPendulum.getState()",
+          "scenario": "alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "gravity": {
+          "key": "gravity",
+          "expected": 9.7936,
+          "actual": 9.7936,
+          "source": "__vepPendulum.getState()",
+          "scenario": "alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "timing": {
+          "key": "timing",
+          "expected": "manual",
+          "actual": "manual",
+          "source": "__vepPendulum.getState()",
+          "scenario": "alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "conical": {
+          "key": "conical",
+          "expected": true,
+          "actual": true,
+          "source": "__vepPendulum.getState()",
+          "scenario": "alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "ideal": {
+          "key": "ideal",
+          "expected": true,
+          "actual": true,
+          "source": "__vepPendulum.getState()",
+          "scenario": "alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "speed": {
+          "key": "speed",
+          "expected": 1,
+          "actual": 1,
+          "source": "__vepPendulum.getState()",
+          "scenario": "alternate",
+          "revision": 1,
+          "status": "pass"
+        }
+      },
+      "parameterScenarios": [
+        {
+          "label": "alternate",
+          "status": "pass",
+          "requestId": "strict-param-22-0-1796903094834",
+          "revision": 1,
+          "api": "__vepPendulum",
+          "rows": [
+            {
+              "name": "stringLengthCm",
+              "readbackKey": "stringLengthCm",
+              "expected": 80,
+              "actual": 80,
+              "status": "pass"
+            },
+            {
+              "name": "ballDiameterCm",
+              "readbackKey": "ballDiameterCm",
+              "expected": 2.5,
+              "actual": 2.5,
+              "status": "pass"
+            },
+            {
+              "name": "material",
+              "readbackKey": "material",
+              "expected": "copper",
+              "actual": "copper",
+              "status": "pass"
+            },
+            {
+              "name": "angleDeg",
+              "readbackKey": "angleDeg",
+              "expected": 8,
+              "actual": 8,
+              "status": "pass"
+            },
+            {
+              "name": "cycleCount",
+              "readbackKey": "cycleCount",
+              "expected": 20,
+              "actual": 20,
+              "status": "pass"
+            },
+            {
+              "name": "gravity",
+              "readbackKey": "gravity",
+              "expected": 9.7936,
+              "actual": 9.7936,
+              "status": "pass"
+            },
+            {
+              "name": "timing",
+              "readbackKey": "timing",
+              "expected": "manual",
+              "actual": "manual",
+              "status": "pass"
+            },
+            {
+              "name": "conical",
+              "readbackKey": "conical",
+              "expected": true,
+              "actual": true,
+              "status": "pass"
+            },
+            {
+              "name": "ideal",
+              "readbackKey": "ideal",
+              "expected": true,
+              "actual": true,
+              "status": "pass"
+            },
+            {
+              "name": "speed",
+              "readbackKey": "speed",
+              "expected": 1,
+              "actual": 1,
+              "status": "pass"
+            }
+          ]
+        }
+      ],
+      "parameterConfigureCount": 1,
+      "parameterFailures": [],
+      "readback": {
+        "stringLengthCm": {
+          "ok": true,
+          "key": "stringLengthCm",
+          "value": 80
+        },
+        "ballDiameterCm": {
+          "ok": true,
+          "key": "ballDiameterCm",
+          "value": 2.5
+        },
+        "material": {
+          "ok": true,
+          "key": "material",
+          "value": "copper"
+        },
+        "angleDeg": {
+          "ok": true,
+          "key": "angleDeg",
+          "value": 8
+        },
+        "cycleCount": {
+          "ok": true,
+          "key": "cycleCount",
+          "value": 20
+        },
+        "gravity": {
+          "ok": true,
+          "key": "gravity",
+          "value": 9.7936
+        },
+        "timing": {
+          "ok": true,
+          "key": "timing",
+          "value": "manual"
+        },
+        "conical": {
+          "ok": true,
+          "key": "conical",
+          "value": true
+        },
+        "ideal": {
+          "ok": true,
+          "key": "ideal",
+          "value": true
+        },
+        "speed": {
+          "ok": true,
+          "key": "speed",
+          "value": 1
+        }
+      },
+      "parameterStatus": "pass"
     },
     {
       "number": 23,
@@ -5836,12 +8386,284 @@
       "checks": [
         "all_declared_actions_verified",
         "all_declared_measurements_observed_finite",
-        "json_audit"
+        "json_audit",
+        "declared_param_roundtrip",
+        "all_parameters_readback"
       ],
       "numericAssertions": [
         "wavelengthMeasured",
         "wavelengthFit"
-      ]
+      ],
+      "parameterCount": 10,
+      "declaredParameterCount": 10,
+      "parametersVerified": [
+        "mode",
+        "wavelengthNm",
+        "slitDistance",
+        "singleSlitWidth",
+        "screenDistance",
+        "intervalCount",
+        "ideal",
+        "brightness",
+        "oneSlit",
+        "head"
+      ],
+      "parameterNonDefaultVerified": [
+        "mode",
+        "wavelengthNm",
+        "slitDistance",
+        "singleSlitWidth",
+        "screenDistance",
+        "intervalCount",
+        "ideal",
+        "brightness",
+        "oneSlit",
+        "head"
+      ],
+      "parameterReadback": {
+        "mode": {
+          "key": "mode",
+          "expected": "wave",
+          "actual": "wave",
+          "source": "__vepDoubleSlit.getState()",
+          "scenario": "wave-stage-mode",
+          "revision": 2,
+          "status": "pass"
+        },
+        "wavelengthNm": {
+          "key": "wavelengthNm",
+          "expected": 532,
+          "actual": 532,
+          "source": "__vepDoubleSlit.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "slitDistance": {
+          "key": "slitDistance",
+          "expected": 0.35,
+          "actual": 0.35,
+          "source": "__vepDoubleSlit.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "singleSlitWidth": {
+          "key": "singleSlitWidth",
+          "expected": 0.16,
+          "actual": 0.16,
+          "source": "__vepDoubleSlit.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "screenDistance": {
+          "key": "screenDistance",
+          "expected": 550,
+          "actual": 550,
+          "source": "__vepDoubleSlit.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "intervalCount": {
+          "key": "intervalCount",
+          "expected": 8,
+          "actual": 8,
+          "source": "__vepDoubleSlit.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "ideal": {
+          "key": "ideal",
+          "expected": true,
+          "actual": true,
+          "source": "__vepDoubleSlit.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "brightness": {
+          "key": "brightness",
+          "expected": 1.3,
+          "actual": 1.3,
+          "source": "__vepDoubleSlit.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "oneSlit": {
+          "key": "oneSlit",
+          "expected": true,
+          "actual": true,
+          "source": "__vepDoubleSlit.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "head": {
+          "key": "head",
+          "expected": 4.25,
+          "actual": 4.25,
+          "source": "__vepDoubleSlit.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        }
+      },
+      "parameterScenarios": [
+        {
+          "label": "basic-alternate",
+          "status": "pass",
+          "requestId": "strict-param-23-0-1796903097739",
+          "revision": 1,
+          "api": "__vepDoubleSlit",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "basic",
+              "actual": "basic",
+              "status": "pass"
+            },
+            {
+              "name": "wavelengthNm",
+              "readbackKey": "wavelengthNm",
+              "expected": 532,
+              "actual": 532,
+              "status": "pass"
+            },
+            {
+              "name": "slitDistance",
+              "readbackKey": "slitDistance",
+              "expected": 0.35,
+              "actual": 0.35,
+              "status": "pass"
+            },
+            {
+              "name": "singleSlitWidth",
+              "readbackKey": "singleSlitWidth",
+              "expected": 0.16,
+              "actual": 0.16,
+              "status": "pass"
+            },
+            {
+              "name": "screenDistance",
+              "readbackKey": "screenDistance",
+              "expected": 550,
+              "actual": 550,
+              "status": "pass"
+            },
+            {
+              "name": "intervalCount",
+              "readbackKey": "intervalCount",
+              "expected": 8,
+              "actual": 8,
+              "status": "pass"
+            },
+            {
+              "name": "ideal",
+              "readbackKey": "ideal",
+              "expected": true,
+              "actual": true,
+              "status": "pass"
+            },
+            {
+              "name": "brightness",
+              "readbackKey": "brightness",
+              "expected": 1.3,
+              "actual": 1.3,
+              "status": "pass"
+            },
+            {
+              "name": "oneSlit",
+              "readbackKey": "oneSlit",
+              "expected": true,
+              "actual": true,
+              "status": "pass"
+            },
+            {
+              "name": "head",
+              "readbackKey": "head",
+              "expected": 4.25,
+              "actual": 4.25,
+              "status": "pass"
+            }
+          ]
+        },
+        {
+          "label": "wave-stage-mode",
+          "status": "pass",
+          "requestId": "strict-param-23-1-1796903097748",
+          "revision": 2,
+          "api": "__vepDoubleSlit",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "wave",
+              "actual": "wave",
+              "status": "pass"
+            }
+          ]
+        }
+      ],
+      "parameterConfigureCount": 2,
+      "parameterFailures": [],
+      "readback": {
+        "mode": {
+          "ok": true,
+          "key": "mode",
+          "value": "wave"
+        },
+        "wavelengthNm": {
+          "ok": true,
+          "key": "wavelengthNm",
+          "value": 532
+        },
+        "slitDistance": {
+          "ok": true,
+          "key": "slitDistance",
+          "value": 0.35
+        },
+        "singleSlitWidth": {
+          "ok": true,
+          "key": "singleSlitWidth",
+          "value": 0.16
+        },
+        "screenDistance": {
+          "ok": true,
+          "key": "screenDistance",
+          "value": 550
+        },
+        "intervalCount": {
+          "ok": true,
+          "key": "intervalCount",
+          "value": 8
+        },
+        "ideal": {
+          "ok": true,
+          "key": "ideal",
+          "value": true
+        },
+        "brightness": {
+          "ok": true,
+          "key": "brightness",
+          "value": 1.3
+        },
+        "oneSlit": {
+          "ok": true,
+          "key": "oneSlit",
+          "value": true
+        },
+        "head": {
+          "ok": true,
+          "key": "head",
+          "value": 4.25
+        }
+      },
+      "parameterStatus": "pass"
     },
     {
       "number": 24,
@@ -6290,11 +9112,214 @@
       "checks": [
         "all_declared_actions_verified",
         "all_declared_measurements_observed_finite",
-        "json_audit"
+        "json_audit",
+        "declared_param_roundtrip",
+        "all_parameters_readback"
       ],
       "numericAssertions": [
         "refractiveIndexMean"
-      ]
+      ],
+      "parameterCount": 7,
+      "declaredParameterCount": 7,
+      "parametersVerified": [
+        "mode",
+        "incidentAngle",
+        "trueIndex",
+        "bbOffsetMm",
+        "p4OffsetMm",
+        "brickRotationDeg",
+        "tirAngle"
+      ],
+      "parameterNonDefaultVerified": [
+        "mode",
+        "incidentAngle",
+        "trueIndex",
+        "bbOffsetMm",
+        "p4OffsetMm",
+        "brickRotationDeg",
+        "tirAngle"
+      ],
+      "parameterReadback": {
+        "mode": {
+          "key": "mode",
+          "expected": "law",
+          "actual": "law",
+          "source": "__vepRefraction.getState()",
+          "scenario": "law-stage-mode",
+          "revision": 2,
+          "status": "pass"
+        },
+        "incidentAngle": {
+          "key": "incidentAngle",
+          "expected": 55,
+          "actual": 55,
+          "source": "__vepRefraction.getState()",
+          "scenario": "full-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "trueIndex": {
+          "key": "trueIndex",
+          "expected": 1.7,
+          "actual": 1.7,
+          "source": "__vepRefraction.getState()",
+          "scenario": "full-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "bbOffsetMm": {
+          "key": "bbOffsetMm",
+          "expected": 3.5,
+          "actual": 3.5,
+          "source": "__vepRefraction.getState()",
+          "scenario": "full-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "p4OffsetMm": {
+          "key": "p4OffsetMm",
+          "expected": -2.5,
+          "actual": -2.5,
+          "source": "__vepRefraction.getState()",
+          "scenario": "full-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "brickRotationDeg": {
+          "key": "brickRotationDeg",
+          "expected": 3,
+          "actual": 3,
+          "source": "__vepRefraction.getState()",
+          "scenario": "full-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "tirAngle": {
+          "key": "tirAngle",
+          "expected": 45,
+          "actual": 45,
+          "source": "__vepRefraction.getState()",
+          "scenario": "full-alternate",
+          "revision": 1,
+          "status": "pass"
+        }
+      },
+      "parameterScenarios": [
+        {
+          "label": "full-alternate",
+          "status": "pass",
+          "requestId": "strict-param-24-0-1796903100306",
+          "revision": 1,
+          "api": "__vepRefraction",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "full",
+              "actual": "full",
+              "status": "pass"
+            },
+            {
+              "name": "incidentAngle",
+              "readbackKey": "incidentAngle",
+              "expected": 55,
+              "actual": 55,
+              "status": "pass"
+            },
+            {
+              "name": "trueIndex",
+              "readbackKey": "trueIndex",
+              "expected": 1.7,
+              "actual": 1.7,
+              "status": "pass"
+            },
+            {
+              "name": "bbOffsetMm",
+              "readbackKey": "bbOffsetMm",
+              "expected": 3.5,
+              "actual": 3.5,
+              "status": "pass"
+            },
+            {
+              "name": "p4OffsetMm",
+              "readbackKey": "p4OffsetMm",
+              "expected": -2.5,
+              "actual": -2.5,
+              "status": "pass"
+            },
+            {
+              "name": "brickRotationDeg",
+              "readbackKey": "brickRotationDeg",
+              "expected": 3,
+              "actual": 3,
+              "status": "pass"
+            },
+            {
+              "name": "tirAngle",
+              "readbackKey": "tirAngle",
+              "expected": 45,
+              "actual": 45,
+              "status": "pass"
+            }
+          ]
+        },
+        {
+          "label": "law-stage-mode",
+          "status": "pass",
+          "requestId": "strict-param-24-1-1796903100327",
+          "revision": 2,
+          "api": "__vepRefraction",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "law",
+              "actual": "law",
+              "status": "pass"
+            }
+          ]
+        }
+      ],
+      "parameterConfigureCount": 2,
+      "parameterFailures": [],
+      "readback": {
+        "mode": {
+          "ok": true,
+          "key": "mode",
+          "value": "law"
+        },
+        "incidentAngle": {
+          "ok": true,
+          "key": "incidentAngle",
+          "value": 55
+        },
+        "trueIndex": {
+          "ok": true,
+          "key": "trueIndex",
+          "value": 1.7
+        },
+        "bbOffsetMm": {
+          "ok": true,
+          "key": "bbOffsetMm",
+          "value": 3.5
+        },
+        "p4OffsetMm": {
+          "ok": true,
+          "key": "p4OffsetMm",
+          "value": -2.5
+        },
+        "brickRotationDeg": {
+          "ok": true,
+          "key": "brickRotationDeg",
+          "value": 3
+        },
+        "tirAngle": {
+          "ok": true,
+          "key": "tirAngle",
+          "value": 45
+        }
+      },
+      "parameterStatus": "pass"
     },
     {
       "number": 25,
@@ -6644,14 +9669,179 @@
       "checks": [
         "all_declared_actions_verified",
         "all_declared_measurements_observed_finite",
-        "json_audit"
+        "json_audit",
+        "declared_param_roundtrip",
+        "all_parameters_readback"
       ],
       "numericAssertions": [
         "orbitRadius",
         "orbitPeriod"
-      ]
+      ],
+      "parameterCount": 5,
+      "declaredParameterCount": 5,
+      "parametersVerified": [
+        "mode",
+        "acceleratingVoltage",
+        "excitationCurrent",
+        "currentDirection",
+        "particle"
+      ],
+      "parameterNonDefaultVerified": [
+        "mode",
+        "acceleratingVoltage",
+        "excitationCurrent",
+        "currentDirection",
+        "particle"
+      ],
+      "parameterReadback": {
+        "mode": {
+          "key": "mode",
+          "expected": "scan",
+          "actual": "scan",
+          "source": "__vepElectronBeam.getState()",
+          "scenario": "scan-mode",
+          "revision": 2,
+          "status": "pass"
+        },
+        "acceleratingVoltage": {
+          "key": "acceleratingVoltage",
+          "expected": 210,
+          "actual": 210,
+          "source": "__vepElectronBeam.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "excitationCurrent": {
+          "key": "excitationCurrent",
+          "expected": 1.25,
+          "actual": 1.25,
+          "source": "__vepElectronBeam.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "currentDirection": {
+          "key": "currentDirection",
+          "expected": -1,
+          "actual": -1,
+          "source": "__vepElectronBeam.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        },
+        "particle": {
+          "key": "particle",
+          "expected": "p",
+          "actual": "p",
+          "source": "__vepElectronBeam.getState()",
+          "scenario": "basic-alternate",
+          "revision": 1,
+          "status": "pass"
+        }
+      },
+      "parameterScenarios": [
+        {
+          "label": "basic-alternate",
+          "status": "pass",
+          "requestId": "strict-param-25-0-1796903104749",
+          "revision": 1,
+          "api": "__vepElectronBeam",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "basic",
+              "actual": "basic",
+              "status": "pass"
+            },
+            {
+              "name": "acceleratingVoltage",
+              "readbackKey": "acceleratingVoltage",
+              "expected": 210,
+              "actual": 210,
+              "status": "pass"
+            },
+            {
+              "name": "excitationCurrent",
+              "readbackKey": "excitationCurrent",
+              "expected": 1.25,
+              "actual": 1.25,
+              "status": "pass"
+            },
+            {
+              "name": "currentDirection",
+              "readbackKey": "currentDirection",
+              "expected": -1,
+              "actual": -1,
+              "status": "pass"
+            },
+            {
+              "name": "particle",
+              "readbackKey": "particle",
+              "expected": "p",
+              "actual": "p",
+              "status": "pass"
+            }
+          ]
+        },
+        {
+          "label": "scan-mode",
+          "status": "pass",
+          "requestId": "strict-param-25-1-1796903104765",
+          "revision": 2,
+          "api": "__vepElectronBeam",
+          "rows": [
+            {
+              "name": "mode",
+              "readbackKey": "mode",
+              "expected": "scan",
+              "actual": "scan",
+              "status": "pass"
+            }
+          ]
+        }
+      ],
+      "parameterConfigureCount": 2,
+      "parameterFailures": [],
+      "readback": {
+        "mode": {
+          "ok": true,
+          "key": "mode",
+          "value": "scan"
+        },
+        "acceleratingVoltage": {
+          "ok": true,
+          "key": "acceleratingVoltage",
+          "value": 210
+        },
+        "excitationCurrent": {
+          "ok": true,
+          "key": "excitationCurrent",
+          "value": 1.25
+        },
+        "currentDirection": {
+          "ok": true,
+          "key": "currentDirection",
+          "value": -1
+        },
+        "particle": {
+          "ok": true,
+          "key": "particle",
+          "value": "p"
+        }
+      },
+      "parameterStatus": "pass"
     }
   ],
   "pageErrors": [],
-  "finishedAt": "2026-12-10T05:41:58.154Z"
+  "finishedAt": "2026-12-10T05:41:58.154Z",
+  "parameterVerification": {
+    "verifiedAt": "2026-12-10T11:45:04.782Z",
+    "report": "scripts/lab-results/electric-params-10-25.json",
+    "policy": "legal non-default configure; every counted name compared against experiment getState in a valid scenario; ACK alone is not evidence",
+    "totalDeclared": 114,
+    "totalVerified": 114,
+    "status": "pass"
+  }
 }

@@ -1,6 +1,6 @@
 /** Portal-host schema-driven control card for controlled experiments. */
 import { LabHost } from './host.js';
-import { formatLabParams } from './format.js';
+import { formatLabParams, labParamDetailsHTML } from './format.js?v=20261211a';
 
 const CART = 'physics.student-07-acceleration-force-mass';
 const BINARY = 'physics.solar-system';
@@ -124,6 +124,8 @@ class LabPanelController {
     document.addEventListener('click', (event) => {
       if (event.target.closest('[data-lab-toggle]')) this.toggle();
       if (event.target.closest('[data-lab-run]')) this.applyAndRun();
+      const sample = event.target.closest('[data-lab-load-sample]');
+      if (sample) this.loadStarterSample(sample.dataset.labLoadSample);
       if (event.target.closest('[data-lab-confirm-semantic]')) this.confirmProposedAction();
       const semantic = event.target.closest('[data-lab-action]');
       if (semantic) this.runSemanticAction(semantic.dataset.labAction);
@@ -214,8 +216,61 @@ class LabPanelController {
     if (input) {
       input.value = JSON.stringify(documentValue, null, 2);
       const hint = input.closest('label')?.querySelector('small');
-      if (hint) hint.textContent = '结构化文档';
+      if (hint) hint.textContent = '已从实验回读当前结构化文档';
     }
+    if (Array.isArray(documentValue.components) && documentValue.components.length) {
+      const tools = this.root.querySelector('[data-lab-sample-tools]');
+      if (tools) tools.hidden = true;
+    }
+  }
+
+  updateSampleTools(params) {
+    const tools = this.root?.querySelector('[data-lab-sample-tools]');
+    if (!tools) return;
+    const documentValue = params?.document;
+    tools.hidden = Boolean(documentValue && typeof documentValue === 'object'
+      && Array.isArray(documentValue.components) && documentValue.components.length);
+  }
+
+  async loadStarterSample(kind) {
+    const select = this.root?.querySelector('[data-lab-args-for="load_sample"] [data-lab-action-arg="kind"]');
+    if (!select) {
+      this.showError('请在“加载电路样例”动作中选择串联或并联。');
+      return;
+    }
+    select.value = kind;
+    await this.runSemanticAction('load_sample');
+  }
+
+  readableError(error) {
+    const details = error?.details?.errors;
+    if (Array.isArray(details) && details.length) {
+      return details.slice(0, 3).map((item) => {
+        const name = item.field || item.path || item.parameter || '';
+        const label = this.capability?.parameters?.[name]?.label
+          || this.capability?.semanticActions?.[this.action?.semantic_action]?.argsSchema?.properties?.[name]?.label
+          || name;
+        return `${label ? `${label}：` : ''}${item.message || item.code || '参数无效'}`;
+      }).join('；');
+    }
+    if (error instanceof SyntaxError) return `结构化文档不是有效 JSON：${error.message}`;
+    return error?.message || '操作失败，请检查参数后重试。';
+  }
+
+  renderActionResult(title, result) {
+    const box = this.root.querySelector('.vep-lab-readings');
+    if (!box) return;
+    const source = result?.state && typeof result.state === 'object' ? result.state : result;
+    const entries = Object.entries(source || {})
+      .filter(([key, value]) => !['apiVersion', 'revision', 'topology', 'solution', 'result'].includes(key)
+        && ['string', 'number', 'boolean'].includes(typeof value))
+      .slice(0, 10);
+    const definitions = { ...(this.capability?.parameters || {}), ...(this.capability?.measurements || {}) };
+    const params = Object.fromEntries(entries);
+    box.hidden = false;
+    box.innerHTML = `<h3>${esc(title)}</h3>${entries.length
+      ? `<details class="lab-param-disclosure" open><summary>执行回执 · ${entries.length} 项状态</summary>${labParamDetailsHTML(params, { parameters: definitions })}</details>`
+      : '<p class="lab-param-empty">动作已被实验接收，当前没有可展开的标量状态；请查看实验画面与读数。</p>'}`;
   }
 
   paramsFromForm() {
@@ -254,8 +309,8 @@ class LabPanelController {
     const schema = this.actionArgSchema(name);
     const required = new Set(schema.requiredKeys || schema.required || []);
     if (this.action?.semantic_action === name) {
-      const summary = formatParams(this.action.args || {}, { parameters: properties });
-      return `<p class="vep-lab-proposal vep-lab-action-args-summary">待确认参数：${esc(summary || '使用默认参数')}</p>`;
+      const args = this.action.args || {};
+      return `<section class="vep-lab-proposal vep-lab-action-args-summary"><strong>待确认动作参数 · ${esc(formatParams(args, { parameters: properties }, { changedOnly: false }))}</strong>${labParamDetailsHTML(args, { parameters: properties }, { changedOnly: false })}<details class="lab-param-disclosure"><summary>查看完整动作参数</summary><pre>${esc(JSON.stringify(args, null, 2))}</pre></details></section>`;
     }
     const saved = this.semanticArgValues[name] || {};
     return `<div class="vep-lab-action-args" data-lab-args-for="${esc(name)}">${names.map((arg) => fieldHTML(
@@ -290,24 +345,39 @@ class LabPanelController {
   }
 
   renderForm() {
-    const definitions = Object.entries(this.capability.parameters)
-      .filter(([, definition]) => !definition.fixedByDefault)
-      .filter(([name]) => this.capability.basicParameterFields
-        ? this.capability.basicParameterFields.includes(name)
-        : !['seed', 'readMode', 'measurementMode', 'n'].includes(name));
-    const defaults = this.lastParams || this.defaultParams();
+    const allDefinitions = Object.entries(this.capability.parameters)
+      .filter(([, definition]) => !definition.fixedByDefault);
+    const basicNames = this.capability.basicParameterFields
+      || allDefinitions.filter(([name]) => !['seed', 'readMode', 'measurementMode', 'n'].includes(name))
+        .map(([name]) => name);
+    const definitions = allDefinitions.filter(([name]) => basicNames.includes(name));
+    const advanced = allDefinitions.filter(([name]) => !basicNames.includes(name));
+    const defaults = { ...this.defaultParams(), ...(this.lastParams || {}) };
+    const changedAdvanced = advanced.filter(([name]) => this.lastParams
+      && JSON.stringify(this.lastParams[name]) !== JSON.stringify(this.defaultParams()[name]));
     const model = this.capability.modelBoundary || {};
     const title = this.capability.title || this.variantId
       || (this.experimentId === CART ? '小车加速度' : this.experimentId.split('.').pop());
     const actions = Object.entries(this.capability.semanticActions || {});
+    const proposal = this.lastParams
+      ? `<section class="vep-lab-proposal"><strong>待确认方案 · ${esc(formatParams(this.lastParams, this.capability))}</strong>${labParamDetailsHTML(this.lastParams, this.capability, { showAllDisclosure: true })}<details class="lab-param-disclosure"><summary>查看完整机器参数</summary><pre>${esc(JSON.stringify(this.lastParams, null, 2))}</pre></details></section>`
+      : '';
+    const emptyCircuit = this.experimentId === 'physics.circuit-lab'
+      && (!defaults.document || !Array.isArray(defaults.document.components) || !defaults.document.components.length);
+    const sampleTools = this.experimentId === 'physics.circuit-lab'
+      ? `<div class="vep-lab-sample-tools" data-lab-sample-tools ${emptyCircuit ? '' : 'hidden'}><span>当前还没有可运行的电路。先载入教学样例，再按题目修改元件参数。</span><button type="button" data-lab-load-sample="series">载入串联样例</button><button type="button" data-lab-load-sample="parallel">载入并联样例</button></div>`
+      : '';
+    const fields = (entries) => entries.map(([name, definition]) => {
+      const label = name === 'stage' && definition.enum
+        ? { ...definition, enumLabels: { ...STAGE_LABELS, ...(definition.enumLabels || {}) } } : definition;
+      return fieldHTML(name, label, defaults[name]);
+    }).join('');
     this.root.innerHTML = `<button type="button" class="vep-lab-fab" data-lab-toggle aria-expanded="true">实验控制 <span>⌁</span></button>
       <div class="vep-lab-card"><header><div><p>CONTROLLED LAB · v${esc(this.capability.contractVersion)}</p><strong>${esc(title)}</strong></div><button type="button" data-lab-close aria-label="收起实验面板">×</button></header>
-      ${this.lastParams ? `<p class="vep-lab-proposal">待确认方案：${esc(formatParams(this.lastParams, this.capability))}</p>` : ''}
-      <form id="vep-lab-form">${definitions.map(([name, definition]) => {
-        const label = name === 'stage' && definition.enum
-          ? { ...definition, enumLabels: { ...STAGE_LABELS, ...(definition.enumLabels || {}) } } : definition;
-        return fieldHTML(name, label, defaults[name]);
-      }).join('')}
+      ${proposal}
+      <form id="vep-lab-form">${fields(definitions)}
+        ${sampleTools}
+        ${advanced.length ? `<details class="vep-lab-advanced" ${changedAdvanced.length ? 'open' : ''}><summary>高级参数 · ${advanced.length} 项${changedAdvanced.length ? `（含方案修改 ${changedAdvanced.length} 项）` : ''}</summary><div class="vep-lab-advanced-grid">${fields(advanced)}</div></details>` : ''}
         <p class="vep-lab-error" role="alert"></p>
         ${this.lastParams?.semantic_action || this.action?.semantic_action ? '' : '<button class="button button-primary" type="submit" data-lab-run>应用并运行</button>'}
         ${this.action?.semantic_action ? `<button class="button button-primary" type="button" data-lab-confirm-semantic>确认执行：${esc(this.capability.semanticActions[this.action.semantic_action]?.label || this.action.semantic_action)}</button>` : ''}
@@ -318,6 +388,7 @@ class LabPanelController {
     this.root.querySelector('#vep-lab-form').addEventListener('submit', (event) => {
       event.preventDefault(); this.applyAndRun();
     });
+    this.updateSampleTools(defaults);
     this.setOpen(true);
   }
 
@@ -349,14 +420,10 @@ class LabPanelController {
       this.syncStructuredReadback(result);
       this.action = null;
       this.lastParams = null;
-      const box = this.root.querySelector('.vep-lab-readings');
-      if (box) {
-        box.hidden = false;
-        box.innerHTML = `<h3>${esc(proposed.semantic_action)} 已执行</h3><p class="vep-lab-action-state">${esc(JSON.stringify(result.state || {}).slice(0, 1200))}</p>`;
-      }
       this.renderForm();
+      this.renderActionResult(this.capability.semanticActions[name]?.label || name, result);
     } catch (error) {
-      this.showError(error.message || '动作确认执行失败');
+      this.showError(this.readableError(error));
     } finally {
       this.busy = false;
     }
@@ -396,14 +463,9 @@ class LabPanelController {
       await this.markSemanticUsed(action, token);
       if (token !== this.token) return;
       this.syncStructuredReadback(result);
-      const box = this.root.querySelector('.vep-lab-readings');
-      if (box) {
-        box.hidden = false;
-        const state = result.state || {};
-        box.innerHTML = `<h3>${esc(definition.label || name)}已执行</h3><p class="vep-lab-action-state">${esc(Object.entries(state).filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value)).slice(0, 8).map(([key, value]) => `${key}=${value}`).join(' · '))}</p>`;
-      }
+      this.renderActionResult(`${definition.label || name} · 已执行`, result);
     } catch (error) {
-      if (token === this.token) this.showError(error.message || '动作执行失败');
+      if (token === this.token) this.showError(this.readableError(error));
     } finally {
       this.busy = false;
     }
@@ -480,7 +542,7 @@ class LabPanelController {
       this.renderReadings();
       await this.saveReceipt({ expectedUserId, token });
     } catch (error) {
-      if (token === this.token) this.showError(error.message || '运行失败，请重试');
+      if (token === this.token) this.showError(this.readableError(error));
     } finally {
       this.busy = false;
       if (token === this.token && button) { button.disabled = false; button.textContent = '再次运行'; }

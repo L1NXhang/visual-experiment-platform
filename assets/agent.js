@@ -108,21 +108,24 @@
     state.actions.set(action.id, action);
     const label = action.semantic_action ? "待确认实验动作" : "待确认实验方案";
     const detail = summary || (action.semantic_action ? "点击查看并填写动作参数" : "点击核对实验参数");
-    return `<div class="agent-lab-action" data-agent-action-id="${escapeHTML(action.id)}"><p><b>${label}</b><small class="agent-action-summary">${escapeHTML(detail)}</small><details class="agent-action-raw"><summary>查看完整参数</summary><pre>${escapeHTML(JSON.stringify(action.args || action.params || {}, null, 2))}</pre></details><button type="button" class="agent-primary" data-open-agent-action="${escapeHTML(action.id)}">核对并${action.semantic_action ? "确认执行" : "应用运行"}</button></div>`;
+    return `<div class="agent-lab-action" data-agent-action-id="${escapeHTML(action.id)}"><p><b>${label}</b><small class="agent-action-summary">${escapeHTML(detail)}</small><details class="agent-action-raw"><summary>逐项核对参数与完整 JSON</summary><div class="agent-action-details"></div><pre>${escapeHTML(JSON.stringify(action.args || action.params || {}, null, 2))}</pre></details><button type="button" class="agent-primary" data-open-agent-action="${escapeHTML(action.id)}">核对并${action.semantic_action ? "确认执行" : "应用运行"}</button></div>`;
   }
 
   async function hydrateActionSummaries(rootElement = body) {
     const cards = [...rootElement.querySelectorAll("[data-agent-action-id]")];
     if (!cards.length) return;
     try {
-      const { formatLabParams, actionCapability } = await import("./lab-bridge/format.js?v=20261210a");
+      const { formatLabParams, actionCapability, labParamDetailsHTML } = await import("./lab-bridge/format.js?v=20261211a");
       for (const card of cards) {
         const action = state.actions.get(card.dataset.agentActionId);
         if (!action) continue;
         const params = action.semantic_action ? action.args : action.params;
-        const summary = formatLabParams(params, actionCapability(action));
+        const capability = actionCapability(action);
+        const summary = formatLabParams(params, capability);
         const target = card.querySelector(".agent-action-summary");
         if (target) target.textContent = summary;
+        const details = card.querySelector(".agent-action-details");
+        if (details) details.innerHTML = labParamDetailsHTML(params, capability, { showAllDisclosure: true });
       }
     } catch {}
   }

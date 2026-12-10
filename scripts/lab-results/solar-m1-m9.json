@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "status": "pass",
-  "startedAt": "2026-12-10T04:18:44.726Z",
-  "finishedAt": "2026-12-10T04:18:52.348Z",
+  "startedAt": "2026-12-10T11:46:03.589Z",
+  "finishedAt": "2026-12-10T11:47:26.711Z",
   "base": "http://127.0.0.1:4174",
   "browser": {
     "executablePath": "C:/Users/13882/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe",
@@ -50,7 +50,7 @@
         {
           "check": "run_and_getMeasurements",
           "status": "pass",
-          "runId": "run_ff0159c5c9a5058906aca46c",
+          "runId": "run_c69ad46a58ce83c1182ea17d",
           "measurementCount": 10
         },
         {
@@ -161,6 +161,18 @@
           "precision": 0.000001
         }
       },
+      "actionsVerified": [
+        "select_model",
+        "pause",
+        "resume",
+        "reset"
+      ],
+      "parameterCount": 3,
+      "parametersVerified": [
+        "a",
+        "e",
+        "dt"
+      ],
       "measurementCount": 10,
       "status": "pass"
     },
@@ -202,7 +214,7 @@
         {
           "check": "run_and_getMeasurements",
           "status": "pass",
-          "runId": "run_ba1a1fbca0ffbd92b251ba57",
+          "runId": "run_38147e62752d6a3f9d7435da",
           "measurementCount": 6
         },
         {
@@ -285,6 +297,18 @@
           "precision": 0.000001
         }
       },
+      "actionsVerified": [
+        "select_model",
+        "pause",
+        "resume",
+        "reset"
+      ],
+      "parameterCount": 3,
+      "parametersVerified": [
+        "r",
+        "T",
+        "R"
+      ],
       "measurementCount": 6,
       "status": "pass"
     },
@@ -322,7 +346,7 @@
         {
           "check": "run_and_getMeasurements",
           "status": "pass",
-          "runId": "run_463585d1e3f766171849bcec",
+          "runId": "run_157ce4a77c155acfc7d1036c",
           "measurementCount": 8
         },
         {
@@ -417,6 +441,16 @@
           "precision": 0.01
         }
       },
+      "actionsVerified": [
+        "select_model",
+        "pause",
+        "resume",
+        "reset"
+      ],
+      "parameterCount": 1,
+      "parametersVerified": [
+        "v"
+      ],
       "measurementCount": 8,
       "status": "pass"
     },
@@ -456,7 +490,7 @@
         {
           "check": "run_and_getMeasurements",
           "status": "pass",
-          "runId": "run_77538587b50cdc6e2ae8716f",
+          "runId": "run_2829de35af1ed71b1ca2edf6",
           "measurementCount": 10
         },
         {
@@ -489,7 +523,7 @@
           "status": "pass",
           "canvas": {
             "width": 642,
-            "height": 579
+            "height": 577
           },
           "readoutRows": 9
         },
@@ -573,7 +607,32 @@
           }
         }
       },
+      "actionsVerified": [
+        "select_model",
+        "pause",
+        "resume",
+        "reset",
+        "burn1",
+        "burn2"
+      ],
+      "parameterCount": 2,
+      "parametersVerified": [
+        "r1",
+        "r2"
+      ],
       "measurementCount": 10,
+      "actionEvidence": {
+        "burn1": {
+          "status": "pass",
+          "phaseBefore": "c1",
+          "phaseAfter": "tr"
+        },
+        "burn2": {
+          "status": "pass",
+          "waitedFor": "atApoapsis",
+          "phaseAfter": "c2"
+        }
+      },
       "status": "pass"
     },
     {
@@ -612,7 +671,7 @@
         {
           "check": "run_and_getMeasurements",
           "status": "pass",
-          "runId": "run_9dc95c10e729e257e6cdd674",
+          "runId": "run_70684ac96bbc9c33cbc838d7",
           "measurementCount": 8
         },
         {
@@ -641,7 +700,7 @@
           "status": "pass",
           "canvas": {
             "width": 642,
-            "height": 579
+            "height": 577
           },
           "readoutRows": 7
         },
@@ -708,6 +767,17 @@
           "precision": 0.000001
         }
       },
+      "actionsVerified": [
+        "select_model",
+        "pause",
+        "resume",
+        "reset"
+      ],
+      "parameterCount": 2,
+      "parametersVerified": [
+        "r",
+        "showLeo"
+      ],
       "measurementCount": 8,
       "status": "pass"
     },
@@ -749,7 +819,7 @@
         {
           "check": "run_and_getMeasurements",
           "status": "pass",
-          "runId": "run_5b958fd081cccec52ff03bca",
+          "runId": "run_2eafbad1794061d6856892d3",
           "measurementCount": 5
         },
         {
@@ -779,7 +849,7 @@
           "status": "pass",
           "canvas": {
             "width": 642,
-            "height": 615
+            "height": 613
           },
           "readoutRows": 7
         },
@@ -825,6 +895,18 @@
           "precision": 1e-9
         }
       },
+      "actionsVerified": [
+        "select_model",
+        "pause",
+        "resume",
+        "reset"
+      ],
+      "parameterCount": 3,
+      "parametersVerified": [
+        "m1",
+        "m2",
+        "distance"
+      ],
       "measurementCount": 5,
       "status": "pass"
     },
@@ -866,7 +948,7 @@
         {
           "check": "run_and_getMeasurements",
           "status": "pass",
-          "runId": "run_3e892bbe7a8f567b5362b963",
+          "runId": "run_eab13105046f8b9bd1e3a2dc",
           "measurementCount": 7
         },
         {
@@ -896,7 +978,7 @@
           "status": "pass",
           "canvas": {
             "width": 642,
-            "height": 543
+            "height": 613
           },
           "readoutRows": 7
         },
@@ -956,6 +1038,18 @@
           "precision": 1
         }
       },
+      "actionsVerified": [
+        "select_model",
+        "pause",
+        "resume",
+        "reset"
+      ],
+      "parameterCount": 3,
+      "parametersVerified": [
+        "M",
+        "R",
+        "P"
+      ],
       "measurementCount": 7,
       "status": "pass"
     },
@@ -995,7 +1089,7 @@
         {
           "check": "run_and_getMeasurements",
           "status": "pass",
-          "runId": "run_c78c2c0efeed2d30b1e5dcb6",
+          "runId": "run_f8e3d4f23eb38a65e2dd5e47",
           "measurementCount": 8
         },
         {
@@ -1024,7 +1118,7 @@
           "status": "pass",
           "canvas": {
             "width": 642,
-            "height": 601
+            "height": 600
           },
           "readoutRows": 7
         },
@@ -1091,6 +1185,17 @@
           "precision": 1
         }
       },
+      "actionsVerified": [
+        "select_model",
+        "pause",
+        "resume",
+        "reset"
+      ],
+      "parameterCount": 2,
+      "parametersVerified": [
+        "b",
+        "M"
+      ],
       "measurementCount": 8,
       "status": "pass"
     },
@@ -1142,7 +1247,7 @@
         {
           "check": "run_and_getMeasurements",
           "status": "pass",
-          "runId": "run_8bf57a622011bc9f2117d629",
+          "runId": "run_69691153a538a136877ae583",
           "measurementCount": 11
         },
         {
@@ -1175,7 +1280,7 @@
         {
           "check": "chaos_seed_run_measurements",
           "status": "pass",
-          "runId": "run_ed80da434d698a49eff327c3",
+          "runId": "run_a9bce785ac318be02b8d4c92",
           "measurementCount": 11
         },
         {
@@ -1183,9 +1288,9 @@
           "status": "pass",
           "canvas": {
             "width": 642,
-            "height": 445
+            "height": 600
           },
-          "readoutRows": 8
+          "readoutRows": 11
         },
         {
           "check": "invalid_model_action_rejected",
@@ -1274,6 +1379,23 @@
           "reason": "NOT_APPLICABLE_IN_ANALYTIC"
         }
       },
+      "actionsVerified": [
+        "select_model",
+        "pause",
+        "resume",
+        "reset"
+      ],
+      "parameterCount": 8,
+      "parametersVerified": [
+        "m1",
+        "m2",
+        "m3",
+        "d",
+        "config",
+        "seed",
+        "frame",
+        "showForces"
+      ],
       "measurementCount": 11,
       "status": "pass"
     }
@@ -1282,5 +1404,13 @@
   "pageErrors": [],
   "badResponses": [],
   "fatal": null,
-  "scope": "Actual built single-file iframe via LabHost: select/configure/run/measurements/pause/resume/reset and DOM checks. Does not constitute human visual approval."
+  "scope": "Actual built single-file iframe via LabHost: select/configure/run/measurements/pause/resume/reset and DOM checks. Does not constitute human visual approval.",
+  "partialRerun": {
+    "ids": [
+      "M4"
+    ],
+    "startedAt": "2026-12-10T11:47:17.267Z",
+    "finishedAt": "2026-12-10T11:47:26.711Z",
+    "status": "pass"
+  }
 }

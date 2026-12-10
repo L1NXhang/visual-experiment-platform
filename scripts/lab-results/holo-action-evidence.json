@@ -1,0 +1,6793 @@
+{
+  "schemaVersion": 1,
+  "kind": "holo_declared_semantic_actions_labhost",
+  "status": "pass",
+  "startedAt": "2026-12-10T11:39:48.482Z",
+  "runNonce": "mxhhiwih-784aon",
+  "base": "http://127.0.0.1:4174",
+  "portalId": "physics.holo-phys-lab",
+  "realBrowser": true,
+  "transport": "LabHost action request -> LabRuntime -> station adapter",
+  "requestedStationCount": 42,
+  "results": [
+    {
+      "variantId": "chaos",
+      "no": 1,
+      "name": "混沌双摆",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "chaos",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 16
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "chaos",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "chaos",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "chaos",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.00025,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "chaos"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "chaos",
+            "preset": "chaos",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_reverse",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "reverse",
+          "state": {
+            "stationId": "chaos",
+            "preset": "chaos",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "reverse"
+          },
+          "durationMs": 15
+        },
+        {
+          "name": "do_random",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "random",
+          "state": {
+            "stationId": "chaos",
+            "preset": "chaos",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "random"
+          },
+          "durationMs": 17
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "chaos",
+            "preset": "chaos",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 10
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_reverse",
+        "do_random",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 12,
+      "parametersVerified": [
+        "L1",
+        "L2",
+        "m1",
+        "m2",
+        "g",
+        "damp",
+        "th1",
+        "th2",
+        "w1",
+        "w2",
+        "compare",
+        "delta"
+      ],
+      "durationMs": 3727
+    },
+    {
+      "variantId": "orbit",
+      "no": 2,
+      "name": "引力与轨道",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "orbit",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "orbit",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "orbit",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "orbit",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.0005,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "circle"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "orbit",
+            "preset": "circle",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 12
+        },
+        {
+          "name": "do_circular",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "circular",
+          "state": {
+            "stationId": "orbit",
+            "preset": "circle",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "circular"
+          },
+          "durationMs": 19
+        },
+        {
+          "name": "do_escape",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "escape",
+          "state": {
+            "stationId": "orbit",
+            "preset": "circle",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "escape"
+          },
+          "durationMs": 17
+        },
+        {
+          "name": "do_kick",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "kick",
+          "state": {
+            "stationId": "orbit",
+            "preset": "circle",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "kick"
+          },
+          "durationMs": 13
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "orbit",
+            "preset": "circle",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 11
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_circular",
+        "do_escape",
+        "do_kick",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 11,
+      "parametersVerified": [
+        "starMass",
+        "planetMass",
+        "probeR",
+        "probePos",
+        "probeV",
+        "probeAng",
+        "rate",
+        "kick",
+        "well",
+        "sweep",
+        "compare"
+      ],
+      "durationMs": 9465
+    },
+    {
+      "variantId": "oscillators",
+      "no": 3,
+      "name": "耦合振子",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "oscillators",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "oscillators",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "oscillators",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "oscillators",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.0005,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "mode1"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "oscillators",
+            "preset": "mode1",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_mode1",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "mode1",
+          "state": {
+            "stationId": "oscillators",
+            "preset": "mode1",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "mode1"
+          },
+          "durationMs": 12
+        },
+        {
+          "name": "do_mode2",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "mode2",
+          "state": {
+            "stationId": "oscillators",
+            "preset": "mode1",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "mode2"
+          },
+          "durationMs": 27
+        },
+        {
+          "name": "do_mode3",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "mode3",
+          "state": {
+            "stationId": "oscillators",
+            "preset": "mode1",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "mode3"
+          },
+          "durationMs": 15
+        },
+        {
+          "name": "do_tune",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "tune",
+          "state": {
+            "stationId": "oscillators",
+            "preset": "mode1",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "tune"
+          },
+          "durationMs": 13
+        },
+        {
+          "name": "do_rest",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "rest",
+          "state": {
+            "stationId": "oscillators",
+            "preset": "mode1",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "rest"
+          },
+          "durationMs": 28
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_mode1",
+        "do_mode2",
+        "do_mode3",
+        "do_tune",
+        "do_rest"
+      ],
+      "actionFailures": [],
+      "parameterCount": 11,
+      "parametersVerified": [
+        "k",
+        "m",
+        "b",
+        "drive",
+        "ratio",
+        "F0",
+        "sweep",
+        "sweepT",
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "durationMs": 10620
+    },
+    {
+      "variantId": "rigid",
+      "no": 4,
+      "name": "刚体转动",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "rigid",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "rigid",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "rigid",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "rigid",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.00025,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "mid"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "rigid",
+            "preset": "mid",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 15
+        },
+        {
+          "name": "do_reverse",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "reverse",
+          "state": {
+            "stationId": "rigid",
+            "preset": "mid",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "reverse"
+          },
+          "durationMs": 23
+        },
+        {
+          "name": "do_random",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "random",
+          "state": {
+            "stationId": "rigid",
+            "preset": "mid",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "random"
+          },
+          "durationMs": 31
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "rigid",
+            "preset": "mid",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 14
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_reverse",
+        "do_random",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 13,
+      "parametersVerified": [
+        "shape",
+        "gravity",
+        "damp",
+        "omega",
+        "axis",
+        "eps",
+        "theta",
+        "phi",
+        "tilt",
+        "ellipsoid",
+        "plane",
+        "polhode",
+        "accel"
+      ],
+      "durationMs": 4526
+    },
+    {
+      "variantId": "waves",
+      "no": 5,
+      "name": "波动与干涉",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "waves",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 29
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "waves",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "waves",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "waves",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.00892857142857143,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "two"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "waves",
+            "preset": "two",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 29
+        },
+        {
+          "name": "do_poke",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "poke",
+          "state": {
+            "stationId": "waves",
+            "preset": "two",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "poke"
+          },
+          "durationMs": 23
+        },
+        {
+          "name": "do_stat",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "stat",
+          "state": {
+            "stationId": "waves",
+            "preset": "two",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "stat"
+          },
+          "durationMs": 19
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "waves",
+            "preset": "two",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 21
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_poke",
+        "do_stat",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 13,
+      "parametersVerified": [
+        "lambda",
+        "sep",
+        "amp",
+        "mode",
+        "mach",
+        "c",
+        "slitOn",
+        "slit",
+        "lens",
+        "absorb",
+        "gamma",
+        "L",
+        "cut"
+      ],
+      "durationMs": 7094
+    },
+    {
+      "variantId": "foucault",
+      "no": 6,
+      "name": "傅科摆",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "foucault",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "foucault",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "foucault",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "foucault",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.0020833333333333333,
+            "actionId": null
+          },
+          "durationMs": 2
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "beijing"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "foucault",
+            "preset": "beijing",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "foucault",
+            "preset": "beijing",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "foucault",
+            "preset": "beijing",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "do_trail",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "trail",
+          "state": {
+            "stationId": "foucault",
+            "preset": "beijing",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "trail"
+          },
+          "durationMs": 10
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_record",
+        "do_clear",
+        "do_trail"
+      ],
+      "actionFailures": [],
+      "parameterCount": 8,
+      "parametersVerified": [
+        "lat",
+        "L",
+        "amp",
+        "dir",
+        "ellip",
+        "k",
+        "damp",
+        "rate"
+      ],
+      "durationMs": 6846
+    },
+    {
+      "variantId": "cavendish",
+      "no": 7,
+      "name": "卡文迪许扭秤",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cavendish",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cavendish",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cavendish",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 2
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cavendish",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.0005,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "modern"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cavendish",
+            "preset": "modern",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "do_swap",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "swap",
+          "state": {
+            "stationId": "cavendish",
+            "preset": "modern",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "swap"
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "do_axis",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "axis",
+          "state": {
+            "stationId": "cavendish",
+            "preset": "modern",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "axis"
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "do_remeasure",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "remeasure",
+          "state": {
+            "stationId": "cavendish",
+            "preset": "modern",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "remeasure"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_still",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "still",
+          "state": {
+            "stationId": "cavendish",
+            "preset": "modern",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "still"
+          },
+          "durationMs": 10
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_swap",
+        "do_axis",
+        "do_remeasure",
+        "do_still"
+      ],
+      "actionFailures": [],
+      "parameterCount": 10,
+      "parametersVerified": [
+        "M",
+        "m",
+        "d",
+        "r",
+        "T0",
+        "b",
+        "phi",
+        "L",
+        "th0",
+        "rate"
+      ],
+      "durationMs": 5973
+    },
+    {
+      "variantId": "cradle",
+      "no": 8,
+      "name": "牛顿摆",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cradle",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cradle",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cradle",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cradle",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "one"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cradle",
+            "preset": "one",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_release",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "release",
+          "state": {
+            "stationId": "cradle",
+            "preset": "one",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "release"
+          },
+          "durationMs": 12
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "cradle",
+            "preset": "one",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "cradle",
+            "preset": "one",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 8
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_release",
+        "do_record",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 10,
+      "parametersVerified": [
+        "balls",
+        "L",
+        "m",
+        "mRatio",
+        "pull",
+        "angle",
+        "e",
+        "damp",
+        "g",
+        "rate"
+      ],
+      "durationMs": 5908
+    },
+    {
+      "variantId": "gas",
+      "no": 9,
+      "name": "气体动理论",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "gas",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "gas",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "gas",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 2
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "gas",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.001,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "maxwell"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "gas",
+            "preset": "maxwell",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_heat",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "heat",
+          "state": {
+            "stationId": "gas",
+            "preset": "maxwell",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "heat"
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_cool",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "cool",
+          "state": {
+            "stationId": "gas",
+            "preset": "maxwell",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "cool"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_resample",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "resample",
+          "state": {
+            "stationId": "gas",
+            "preset": "maxwell",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "resample"
+          },
+          "durationMs": 15
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "gas",
+            "preset": "maxwell",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 18
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_heat",
+        "do_cool",
+        "do_resample",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 7,
+      "parametersVerified": [
+        "N",
+        "gas",
+        "T",
+        "rate",
+        "two",
+        "brown",
+        "gravity"
+      ],
+      "durationMs": 8252
+    },
+    {
+      "variantId": "heatengine",
+      "no": 10,
+      "name": "热机与卡诺循环",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "heatengine",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "heatengine",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "heatengine",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "heatengine",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "ideal"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "heatengine",
+            "preset": "ideal",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "heatengine",
+            "preset": "ideal",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 12
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "heatengine",
+            "preset": "ideal",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_zero",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "zero",
+          "state": {
+            "stationId": "heatengine",
+            "preset": "ideal",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "zero"
+          },
+          "durationMs": 8
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_record",
+        "do_clear",
+        "do_zero"
+      ],
+      "actionFailures": [],
+      "parameterCount": 9,
+      "parametersVerified": [
+        "Th",
+        "Tc",
+        "ratio",
+        "n",
+        "gas",
+        "regen",
+        "loss",
+        "rpm",
+        "rate"
+      ],
+      "durationMs": 4459
+    },
+    {
+      "variantId": "hall",
+      "no": 11,
+      "name": "霍尔效应",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "hall",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "hall",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "hall",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "hall",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "nsi"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "hall",
+            "preset": "nsi",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_sweep",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "sweep",
+          "state": {
+            "stationId": "hall",
+            "preset": "nsi",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "sweep"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_settle",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "settle",
+          "state": {
+            "stationId": "hall",
+            "preset": "nsi",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "settle"
+          },
+          "durationMs": 12
+        },
+        {
+          "name": "do_zero",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "zero",
+          "state": {
+            "stationId": "hall",
+            "preset": "nsi",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "zero"
+          },
+          "durationMs": 14
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "hall",
+            "preset": "nsi",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 17
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_sweep",
+        "do_settle",
+        "do_zero",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 9,
+      "parametersVerified": [
+        "type",
+        "n",
+        "t",
+        "T",
+        "phi",
+        "I",
+        "B",
+        "sweep",
+        "Bmax"
+      ],
+      "durationMs": 5537
+    },
+    {
+      "variantId": "photoelectric",
+      "no": 12,
+      "name": "光电效应",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "photoelectric",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "photoelectric",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "photoelectric",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "photoelectric",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "visible"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "photoelectric",
+            "preset": "visible",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "do_sweep",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "sweep",
+          "state": {
+            "stationId": "photoelectric",
+            "preset": "visible",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "sweep"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_h",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "h",
+          "state": {
+            "stationId": "photoelectric",
+            "preset": "visible",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "h"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "photoelectric",
+            "preset": "visible",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "photoelectric",
+            "preset": "visible",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 8
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_sweep",
+        "do_h",
+        "do_record",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 7,
+      "parametersVerified": [
+        "lambda",
+        "power",
+        "material",
+        "T",
+        "gap",
+        "U",
+        "rate"
+      ],
+      "durationMs": 5958
+    },
+    {
+      "variantId": "massspec",
+      "no": 13,
+      "name": "质谱仪",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "massspec",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "massspec",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "massspec",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "massspec",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.00025,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "neon"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "massspec",
+            "preset": "neon",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_natural",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "natural",
+          "state": {
+            "stationId": "massspec",
+            "preset": "neon",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "natural"
+          },
+          "durationMs": 21
+        },
+        {
+          "name": "do_align",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "align",
+          "state": {
+            "stationId": "massspec",
+            "preset": "neon",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "align"
+          },
+          "durationMs": 13
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "massspec",
+            "preset": "neon",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 14
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_natural",
+        "do_align",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 11,
+      "parametersVerified": [
+        "species",
+        "ab0",
+        "ab1",
+        "ab2",
+        "U",
+        "E",
+        "Bs",
+        "Ba",
+        "slit",
+        "rdec",
+        "rate"
+      ],
+      "durationMs": 6547
+    },
+    {
+      "variantId": "cyclotron",
+      "no": 14,
+      "name": "回旋加速器",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cyclotron",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 17
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cyclotron",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cyclotron",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cyclotron",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.00025,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "proton"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cyclotron",
+            "preset": "proton",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 13
+        },
+        {
+          "name": "do_tune",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "tune",
+          "state": {
+            "stationId": "cyclotron",
+            "preset": "proton",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "tune"
+          },
+          "durationMs": 15
+        },
+        {
+          "name": "do_reinject",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "reinject",
+          "state": {
+            "stationId": "cyclotron",
+            "preset": "proton",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "reinject"
+          },
+          "durationMs": 21
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "cyclotron",
+            "preset": "proton",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 14
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_tune",
+        "do_reinject",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 8,
+      "parametersVerified": [
+        "species",
+        "B",
+        "fRF",
+        "V0",
+        "R",
+        "rel",
+        "iso",
+        "rate"
+      ],
+      "durationMs": 5801
+    },
+    {
+      "variantId": "michelson",
+      "no": 15,
+      "name": "迈克尔逊干涉仪",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "michelson",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 14
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "michelson",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "michelson",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "michelson",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "rings"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "michelson",
+            "preset": "rings",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "do_scan",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "scan",
+          "state": {
+            "stationId": "michelson",
+            "preset": "rings",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "scan"
+          },
+          "durationMs": 13
+        },
+        {
+          "name": "do_zero",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "zero",
+          "state": {
+            "stationId": "michelson",
+            "preset": "rings",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "zero"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_cell",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "cell",
+          "state": {
+            "stationId": "michelson",
+            "preset": "rings",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "cell"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_align",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "align",
+          "state": {
+            "stationId": "michelson",
+            "preset": "rings",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "align"
+          },
+          "durationMs": 8
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_scan",
+        "do_zero",
+        "do_cell",
+        "do_align"
+      ],
+      "actionFailures": [],
+      "parameterCount": 13,
+      "parametersVerified": [
+        "lambda",
+        "d",
+        "fine",
+        "alpha",
+        "f",
+        "R",
+        "A",
+        "comp",
+        "cell",
+        "n",
+        "L",
+        "scan",
+        "vscan"
+      ],
+      "durationMs": 6148
+    },
+    {
+      "variantId": "newtonrings",
+      "no": 16,
+      "name": "牛顿环",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "newtonrings",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 12
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "newtonrings",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "newtonrings",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "newtonrings",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "standard"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "newtonrings",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "newtonrings",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_scan",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "scan",
+          "state": {
+            "stationId": "newtonrings",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "scan"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_center",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "center",
+          "state": {
+            "stationId": "newtonrings",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "center"
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "newtonrings",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 11
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_record",
+        "do_scan",
+        "do_center",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 9,
+      "parametersVerified": [
+        "lambda",
+        "R",
+        "n",
+        "plate",
+        "t0",
+        "alpha",
+        "x",
+        "mode",
+        "rate"
+      ],
+      "durationMs": 6032
+    },
+    {
+      "variantId": "doubleslit",
+      "no": 17,
+      "name": "杨氏双缝干涉",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "doubleslit",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "doubleslit",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "doubleslit",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "doubleslit",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "red"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "doubleslit",
+            "preset": "red",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "do_autoL",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "autoL",
+          "state": {
+            "stationId": "doubleslit",
+            "preset": "red",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "autoL"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_autoLambda",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "autoLambda",
+          "state": {
+            "stationId": "doubleslit",
+            "preset": "red",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "autoLambda"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "doubleslit",
+            "preset": "red",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "doubleslit",
+            "preset": "red",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 7
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_autoL",
+        "do_autoLambda",
+        "do_record",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 7,
+      "parametersVerified": [
+        "lambda",
+        "rate",
+        "d",
+        "a",
+        "L",
+        "mark",
+        "speed"
+      ],
+      "durationMs": 6023
+    },
+    {
+      "variantId": "spectrometer",
+      "no": 18,
+      "name": "棱镜分光计",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "spectrometer",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "spectrometer",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 2
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "spectrometer",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "spectrometer",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 2
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "sodium"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "spectrometer",
+            "preset": "sodium",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_seek",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "seek",
+          "state": {
+            "stationId": "spectrometer",
+            "preset": "sodium",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "seek"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "spectrometer",
+            "preset": "sodium",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_scan",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "scan",
+          "state": {
+            "stationId": "spectrometer",
+            "preset": "sodium",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "scan"
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_align",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "align",
+          "state": {
+            "stationId": "spectrometer",
+            "preset": "sodium",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "align"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "spectrometer",
+            "preset": "sodium",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 8
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_seek",
+        "do_record",
+        "do_scan",
+        "do_align",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 7,
+      "parametersVerified": [
+        "A",
+        "glass",
+        "lamp",
+        "i1",
+        "tele",
+        "slit",
+        "rate"
+      ],
+      "durationMs": 5843
+    },
+    {
+      "variantId": "grating",
+      "no": 19,
+      "name": "衍射光栅",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "grating",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 12
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "grating",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "grating",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "grating",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 2
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "hg"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "grating",
+            "preset": "hg",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "grating",
+            "preset": "hg",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_align",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "align",
+          "state": {
+            "stationId": "grating",
+            "preset": "hg",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "align"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_next",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "next",
+          "state": {
+            "stationId": "grating",
+            "preset": "hg",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "next"
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "do_zero",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "zero",
+          "state": {
+            "stationId": "grating",
+            "preset": "hg",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "zero"
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "grating",
+            "preset": "hg",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 5
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_record",
+        "do_align",
+        "do_next",
+        "do_zero",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 9,
+      "parametersVerified": [
+        "source",
+        "lambda",
+        "slit",
+        "lines",
+        "fill",
+        "N",
+        "thetaI",
+        "tele",
+        "rate"
+      ],
+      "durationMs": 5581
+    },
+    {
+      "variantId": "crt",
+      "no": 20,
+      "name": "阴极射线管",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "crt",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "crt",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 15
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "crt",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "crt",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "dc"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "crt",
+            "preset": "dc",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "do_sweep",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "sweep",
+          "state": {
+            "stationId": "crt",
+            "preset": "dc",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "sweep"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "crt",
+            "preset": "dc",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "crt",
+            "preset": "dc",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 9
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_sweep",
+        "do_record",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 10,
+      "parametersVerified": [
+        "Ua",
+        "beam",
+        "ux",
+        "uy",
+        "ax",
+        "ay",
+        "fx",
+        "fy",
+        "phase",
+        "rate"
+      ],
+      "durationMs": 6079
+    },
+    {
+      "variantId": "transformer",
+      "no": 21,
+      "name": "变压器",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "transformer",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 18
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "transformer",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "transformer",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "transformer",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "stepdown"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "transformer",
+            "preset": "stepdown",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "transformer",
+            "preset": "stepdown",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 13
+        },
+        {
+          "name": "do_sweepR",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "sweepR",
+          "state": {
+            "stationId": "transformer",
+            "preset": "stepdown",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "sweepR"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_sweepF",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "sweepF",
+          "state": {
+            "stationId": "transformer",
+            "preset": "stepdown",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "sweepF"
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "transformer",
+            "preset": "stepdown",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 9
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_record",
+        "do_sweepR",
+        "do_sweepF",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 8,
+      "parametersVerified": [
+        "N1",
+        "N2",
+        "core",
+        "U1",
+        "f",
+        "R",
+        "load",
+        "rate"
+      ],
+      "durationMs": 5971
+    },
+    {
+      "variantId": "oscilloscope",
+      "no": 22,
+      "name": "示波器与交流电",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "oscilloscope",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 14
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "oscilloscope",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "oscilloscope",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "oscilloscope",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "resonance"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "oscilloscope",
+            "preset": "resonance",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_sweep",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "sweep",
+          "state": {
+            "stationId": "oscilloscope",
+            "preset": "resonance",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "sweep"
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "do_settle",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "settle",
+          "state": {
+            "stationId": "oscilloscope",
+            "preset": "resonance",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "settle"
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "oscilloscope",
+            "preset": "resonance",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 8
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_sweep",
+        "do_settle",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 14,
+      "parametersVerified": [
+        "f",
+        "U",
+        "wave",
+        "src",
+        "R",
+        "L",
+        "C",
+        "ch2",
+        "tb",
+        "mode",
+        "xref",
+        "ratio",
+        "phase",
+        "rate"
+      ],
+      "durationMs": 5647
+    },
+    {
+      "variantId": "millikan",
+      "no": 23,
+      "name": "密立根油滴",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "millikan",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "millikan",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "millikan",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "millikan",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "standard"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "millikan",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_measure",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "measure",
+          "state": {
+            "stationId": "millikan",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "measure"
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "do_field",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "field",
+          "state": {
+            "stationId": "millikan",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "field"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_batch",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "batch",
+          "state": {
+            "stationId": "millikan",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "batch"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_spray",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "spray",
+          "state": {
+            "stationId": "millikan",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "spray"
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "millikan",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 9
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_measure",
+        "do_field",
+        "do_batch",
+        "do_spray",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 9,
+      "parametersVerified": [
+        "U",
+        "d",
+        "pol",
+        "field",
+        "oil",
+        "T",
+        "drop",
+        "rate",
+        "brown"
+      ],
+      "durationMs": 5715
+    },
+    {
+      "variantId": "lens",
+      "no": 24,
+      "name": "凸透镜成像",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "lens",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "lens",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "lens",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 2
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "lens",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.008333333333333333,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "standard"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "lens",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "do_focus",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "focus",
+          "state": {
+            "stationId": "lens",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "focus"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "lens",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "lens",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 7
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_focus",
+        "do_record",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 6,
+      "parametersVerified": [
+        "u",
+        "h",
+        "s",
+        "f",
+        "D",
+        "lambda"
+      ],
+      "durationMs": 6870
+    },
+    {
+      "variantId": "frankhertz",
+      "no": 25,
+      "name": "弗兰克-赫兹",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "frankhertz",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 18
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "frankhertz",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "frankhertz",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "frankhertz",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "hg"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "frankhertz",
+            "preset": "hg",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "do_sweep",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "sweep",
+          "state": {
+            "stationId": "frankhertz",
+            "preset": "hg",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "sweep"
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "frankhertz",
+            "preset": "hg",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_analyze",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "analyze",
+          "state": {
+            "stationId": "frankhertz",
+            "preset": "hg",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "analyze"
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "frankhertz",
+            "preset": "hg",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 9
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_sweep",
+        "do_record",
+        "do_analyze",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 7,
+      "parametersVerified": [
+        "Ua",
+        "Ug",
+        "gas",
+        "Tf",
+        "T",
+        "p",
+        "rate"
+      ],
+      "durationMs": 6033
+    },
+    {
+      "variantId": "coulomb",
+      "no": 26,
+      "name": "库仑扭秤",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "coulomb",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "coulomb",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 14
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "coulomb",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "coulomb",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.0020833333333333333,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "standard"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "coulomb",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "coulomb",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_kick",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "kick",
+          "state": {
+            "stationId": "coulomb",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "kick"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "coulomb",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 8
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_record",
+        "do_kick",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 6,
+      "parametersVerified": [
+        "q1",
+        "q2",
+        "r0",
+        "kappa",
+        "damp",
+        "rate"
+      ],
+      "durationMs": 5935
+    },
+    {
+      "variantId": "cloudchamber",
+      "no": 27,
+      "name": "威尔逊云室",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cloudchamber",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 15
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cloudchamber",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cloudchamber",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cloudchamber",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "alpha"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "cloudchamber",
+            "preset": "alpha",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_single",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "single",
+          "state": {
+            "stationId": "cloudchamber",
+            "preset": "alpha",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "single"
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "cloudchamber",
+            "preset": "alpha",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "cloudchamber",
+            "preset": "alpha",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 9
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_single",
+        "do_record",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 11,
+      "parametersVerified": [
+        "B",
+        "source",
+        "energy",
+        "muonE",
+        "activity",
+        "srcR",
+        "srcAz",
+        "pressure",
+        "sat",
+        "clearV",
+        "speed"
+      ],
+      "durationMs": 7000
+    },
+    {
+      "variantId": "reactor",
+      "no": 28,
+      "name": "核裂变反应堆",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "reactor",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 16
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "reactor",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "reactor",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 2
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "reactor",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "critical"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "reactor",
+            "preset": "critical",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "do_critical",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "critical",
+          "state": {
+            "stationId": "reactor",
+            "preset": "critical",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "critical"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_delayed",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "delayed",
+          "state": {
+            "stationId": "reactor",
+            "preset": "critical",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "delayed"
+          },
+          "durationMs": 18
+        },
+        {
+          "name": "do_scram",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "scram",
+          "state": {
+            "stationId": "reactor",
+            "preset": "critical",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "scram"
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "reactor",
+            "preset": "critical",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 24
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_critical",
+        "do_delayed",
+        "do_scram",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 11,
+      "parametersVerified": [
+        "rod",
+        "enrichment",
+        "moderator",
+        "size",
+        "refl",
+        "Tfuel",
+        "source",
+        "delayed",
+        "auto",
+        "pset",
+        "rate"
+      ],
+      "durationMs": 12066
+    },
+    {
+      "variantId": "rutherford",
+      "no": 29,
+      "name": "卢瑟福散射",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "rutherford",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "rutherford",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "rutherford",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 13
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "rutherford",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "gold60"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "rutherford",
+            "preset": "gold60",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 12
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "rutherford",
+            "preset": "gold60",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_scan",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "scan",
+          "state": {
+            "stationId": "rutherford",
+            "preset": "gold60",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "scan"
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "rutherford",
+            "preset": "gold60",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 9
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_record",
+        "do_scan",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 7,
+      "parametersVerified": [
+        "target",
+        "thick",
+        "proj",
+        "E",
+        "flux",
+        "theta",
+        "model"
+      ],
+      "durationMs": 5676
+    },
+    {
+      "variantId": "relativity",
+      "no": 30,
+      "name": "相对论碰撞",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "relativity",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 12
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "relativity",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "relativity",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "relativity",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 31
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "lowspeed"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "relativity",
+            "preset": "lowspeed",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 18
+        },
+        {
+          "name": "do_jump",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "jump",
+          "state": {
+            "stationId": "relativity",
+            "preset": "lowspeed",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "jump"
+          },
+          "durationMs": 12
+        },
+        {
+          "name": "do_relaunch",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "relaunch",
+          "state": {
+            "stationId": "relativity",
+            "preset": "lowspeed",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "relaunch"
+          },
+          "durationMs": 15
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "relativity",
+            "preset": "lowspeed",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 13
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_jump",
+        "do_relaunch",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 11,
+      "parametersVerified": [
+        "m1",
+        "m2",
+        "beta1",
+        "beta2",
+        "ang1",
+        "ang2",
+        "bRatio",
+        "R",
+        "type",
+        "newton",
+        "autoRepeat"
+      ],
+      "durationMs": 7832
+    },
+    {
+      "variantId": "maxwell",
+      "no": 31,
+      "name": "麦克斯韦滚摆",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "maxwell",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "maxwell",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "maxwell",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 21
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "maxwell",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 13
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "disk"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "maxwell",
+            "preset": "disk",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 12
+        },
+        {
+          "name": "do_release",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "release",
+          "state": {
+            "stationId": "maxwell",
+            "preset": "disk",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "release"
+          },
+          "durationMs": 18
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "maxwell",
+            "preset": "disk",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 12
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "maxwell",
+            "preset": "disk",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 16
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_release",
+        "do_record",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 9,
+      "parametersVerified": [
+        "m",
+        "R",
+        "r",
+        "shape",
+        "h0",
+        "loss",
+        "damp",
+        "g",
+        "rate"
+      ],
+      "durationMs": 7133
+    },
+    {
+      "variantId": "gyro",
+      "no": 32,
+      "name": "陀螺进动仪",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "gyro",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "gyro",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 28
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "gyro",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "gyro",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "slow"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "gyro",
+            "preset": "slow",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 20
+        },
+        {
+          "name": "do_release",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "release",
+          "state": {
+            "stationId": "gyro",
+            "preset": "slow",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "release"
+          },
+          "durationMs": 13
+        },
+        {
+          "name": "do_steady",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "steady",
+          "state": {
+            "stationId": "gyro",
+            "preset": "slow",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "steady"
+          },
+          "durationMs": 16
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "gyro",
+            "preset": "slow",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 35
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "gyro",
+            "preset": "slow",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 18
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_release",
+        "do_steady",
+        "do_record",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 9,
+      "parametersVerified": [
+        "m",
+        "R",
+        "l",
+        "spin",
+        "tilt",
+        "prec0",
+        "g",
+        "fric",
+        "rate"
+      ],
+      "durationMs": 9459
+    },
+    {
+      "variantId": "bridge",
+      "no": 33,
+      "name": "惠斯通电桥",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "bridge",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "bridge",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "bridge",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 17
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "bridge",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "standard"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "bridge",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_balance",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "balance",
+          "state": {
+            "stationId": "bridge",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "balance"
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "bridge",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "bridge",
+            "preset": "standard",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 9
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_balance",
+        "do_record",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 10,
+      "parametersVerified": [
+        "Lw",
+        "Rw",
+        "pos",
+        "R3",
+        "Rx",
+        "E",
+        "r",
+        "Rg",
+        "sweep",
+        "rate"
+      ],
+      "durationMs": 5415
+    },
+    {
+      "variantId": "helmholtz",
+      "no": 34,
+      "name": "亥姆霍兹线圈",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "helmholtz",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "helmholtz",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "helmholtz",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 20
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "helmholtz",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "helmholtz"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "helmholtz",
+            "preset": "helmholtz",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_scan",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "scan",
+          "state": {
+            "stationId": "helmholtz",
+            "preset": "helmholtz",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "scan"
+          },
+          "durationMs": 13
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "helmholtz",
+            "preset": "helmholtz",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 14
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "helmholtz",
+            "preset": "helmholtz",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 15
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_scan",
+        "do_record",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 7,
+      "parametersVerified": [
+        "R",
+        "d",
+        "N",
+        "I",
+        "anti",
+        "z",
+        "rate"
+      ],
+      "durationMs": 6574
+    },
+    {
+      "variantId": "polarize",
+      "no": 35,
+      "name": "偏振",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "polarize",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "polarize",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "polarize",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 13
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "polarize",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "malus"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "polarize",
+            "preset": "malus",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "polarize",
+            "preset": "malus",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_special",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "special",
+          "state": {
+            "stationId": "polarize",
+            "preset": "malus",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "special"
+          },
+          "durationMs": 13
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "polarize",
+            "preset": "malus",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 12
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_record",
+        "do_special",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 10,
+      "parametersVerified": [
+        "mode",
+        "I0",
+        "th1",
+        "th2",
+        "third",
+        "th3",
+        "n",
+        "inc",
+        "pol",
+        "rate"
+      ],
+      "durationMs": 6239
+    },
+    {
+      "variantId": "hydrogen",
+      "no": 36,
+      "name": "氢原子光谱",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "hydrogen",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "hydrogen",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "hydrogen",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "hydrogen",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 2
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "balmer"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "hydrogen",
+            "preset": "balmer",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "do_peak",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "peak",
+          "state": {
+            "stationId": "hydrogen",
+            "preset": "balmer",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "peak"
+          },
+          "durationMs": 29
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "hydrogen",
+            "preset": "balmer",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "hydrogen",
+            "preset": "balmer",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 7
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_peak",
+        "do_record",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 8,
+      "parametersVerified": [
+        "n1",
+        "n2",
+        "d",
+        "theta",
+        "order",
+        "slit",
+        "Ee",
+        "rate"
+      ],
+      "durationMs": 5581
+    },
+    {
+      "variantId": "refract",
+      "no": 37,
+      "name": "插针法测折射率",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "refract",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "refract",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 11
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "refract",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 23
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "refract",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "glass"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "refract",
+            "preset": "glass",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "refract",
+            "preset": "glass",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 12
+        },
+        {
+          "name": "do_align",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "align",
+          "state": {
+            "stationId": "refract",
+            "preset": "glass",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "align"
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "refract",
+            "preset": "glass",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 6
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_record",
+        "do_align",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 5,
+      "parametersVerified": [
+        "n",
+        "n1",
+        "h",
+        "L",
+        "lam"
+      ],
+      "durationMs": 5449
+    },
+    {
+      "variantId": "thinfilm",
+      "no": 38,
+      "name": "薄膜干涉",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "thinfilm",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "thinfilm",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "thinfilm",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "thinfilm",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 2
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "sodium"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "thinfilm",
+            "preset": "sodium",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "thinfilm",
+            "preset": "sodium",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_dark",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "dark",
+          "state": {
+            "stationId": "thinfilm",
+            "preset": "sodium",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "dark"
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "thinfilm",
+            "preset": "sodium",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 6
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_record",
+        "do_dark",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 6,
+      "parametersVerified": [
+        "lam",
+        "d",
+        "L",
+        "x",
+        "mode",
+        "rate"
+      ],
+      "durationMs": 5371
+    },
+    {
+      "variantId": "singleslit",
+      "no": 39,
+      "name": "单缝衍射",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "singleslit",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "singleslit",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 2
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "singleslit",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "singleslit",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "red"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "singleslit",
+            "preset": "red",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "singleslit",
+            "preset": "red",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_dark",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "dark",
+          "state": {
+            "stationId": "singleslit",
+            "preset": "red",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "dark"
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "singleslit",
+            "preset": "red",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 8
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_record",
+        "do_dark",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 6,
+      "parametersVerified": [
+        "a",
+        "lam",
+        "L",
+        "x",
+        "log",
+        "rate"
+      ],
+      "durationMs": 5197
+    },
+    {
+      "variantId": "compton",
+      "no": 40,
+      "name": "康普顿效应",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "compton",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "compton",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "compton",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "compton",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "mo"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "compton",
+            "preset": "mo",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "compton",
+            "preset": "mo",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "compton",
+            "preset": "mo",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 8
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_record",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 6,
+      "parametersVerified": [
+        "lam",
+        "theta",
+        "I0",
+        "source",
+        "det",
+        "rate"
+      ],
+      "durationMs": 5158
+    },
+    {
+      "variantId": "davisson",
+      "no": 41,
+      "name": "电子衍射",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "davisson",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "davisson",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 2
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "davisson",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 4
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "davisson",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 3
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "classic"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "davisson",
+            "preset": "classic",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_peak",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "peak",
+          "state": {
+            "stationId": "davisson",
+            "preset": "classic",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "peak"
+          },
+          "durationMs": 10
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "davisson",
+            "preset": "classic",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 8
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "davisson",
+            "preset": "classic",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 8
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_peak",
+        "do_record",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 6,
+      "parametersVerified": [
+        "U",
+        "d",
+        "phi",
+        "sig",
+        "crystal",
+        "rate"
+      ],
+      "durationMs": 5134
+    },
+    {
+      "variantId": "decay",
+      "no": 42,
+      "name": "半衰期与盖革计数器",
+      "status": "pass",
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "decay",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 7
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "decay",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "resume",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "decay",
+            "preset": null,
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 6
+        },
+        {
+          "name": "step",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": null,
+          "state": {
+            "stationId": "decay",
+            "preset": null,
+            "paused": true,
+            "mode": "forward",
+            "time": 0.004166666666666667,
+            "actionId": null
+          },
+          "durationMs": 5
+        },
+        {
+          "name": "apply_preset",
+          "status": "pass",
+          "args": {
+            "presetId": "ba"
+          },
+          "sourceActionId": null,
+          "state": {
+            "stationId": "decay",
+            "preset": "ba",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": null
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_record",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "record",
+          "state": {
+            "stationId": "decay",
+            "preset": "ba",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "record"
+          },
+          "durationMs": 36
+        },
+        {
+          "name": "do_reset",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "reset",
+          "state": {
+            "stationId": "decay",
+            "preset": "ba",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "reset"
+          },
+          "durationMs": 9
+        },
+        {
+          "name": "do_clear",
+          "status": "pass",
+          "args": {},
+          "sourceActionId": "clear",
+          "state": {
+            "stationId": "decay",
+            "preset": "ba",
+            "paused": false,
+            "mode": "forward",
+            "time": 0,
+            "actionId": "clear"
+          },
+          "durationMs": 7
+        }
+      ],
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "apply_preset",
+        "do_record",
+        "do_reset",
+        "do_clear"
+      ],
+      "actionFailures": [],
+      "parameterCount": 6,
+      "parametersVerified": [
+        "isotope",
+        "r",
+        "shield",
+        "bg",
+        "tau",
+        "speed"
+      ],
+      "durationMs": 5792
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ],
+  "summary": {
+    "total": 42,
+    "passed": 42,
+    "failed": 0,
+    "actionsRequired": 355,
+    "actionsVerified": 355,
+    "actionsFailed": 0
+  },
+  "finishedAt": "2026-12-10T11:44:16.405Z"
+}

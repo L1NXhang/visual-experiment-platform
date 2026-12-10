@@ -3,7 +3,7 @@
 // Writes scripts/lab-results/solar-m1-m9.json only after executing these checks.
 
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const playwrightPath = 'C:/Users/13882/AppData/Roaming/npm/node_modules/@playwright/mcp/node_modules/playwright/index.mjs';
@@ -14,7 +14,11 @@ const root = resolve(here, '../../..');
 const reportPath = resolve(root, 'scripts/lab-results/solar-m1-m9.json');
 const base = process.env.VEP_LAB_BASE || 'http://127.0.0.1:4174';
 const executablePath = 'C:/Users/13882/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe';
-const ids = ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9'];
+const onlyArgIndex = process.argv.indexOf('--only');
+const mergeExisting = process.argv.includes('--merge-existing');
+const ids = onlyArgIndex >= 0
+  ? process.argv[onlyArgIndex + 1].split(',').map((item) => item.trim()).filter(Boolean)
+  : ['M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9'];
 const samples = {
   M1: { a: 2.2, e: 0.2, dt: 45 },
   M2: { r: 42164, T: 23.93, R: 6371 },
@@ -82,7 +86,7 @@ try {
         timeoutMs: 20000,
       });
       host.attach();
-      const record = { targetId: id, checks: [], measurements: null };
+      const record = { targetId: id, checks: [], measurements: null, actionsVerified: [] };
       try {
         await host.whenReady({ timeoutMs: 15000 });
         record.checks.push({ check: 'load_and_bridge', status: 'pass', revision: host.revision });
@@ -90,12 +94,15 @@ try {
         const selected = await host.action('select_model', { model: id });
         if (selected.state.variantId !== id) throw new Error('select_model returned wrong variant');
         record.checks.push({ check: 'select_model', status: 'pass', state: selected.state });
+        record.actionsVerified.push('select_model');
 
         const configured = await host.configure(host.revision, params, { timeoutMs: 20000 });
         for (const [key, value] of Object.entries(params)) {
           if (configured.params[key] !== value) throw new Error(`configure mismatch ${key}`);
         }
         record.checks.push({ check: 'non_default_configure_readback', status: 'pass', params: configured.params });
+        record.parameterCount = Object.keys(params).length;
+        record.parametersVerified = Object.keys(params);
 
         const final = await host.run(configured.revision, { timeoutMs: 30000 });
         if (!final.runId) throw new Error('missing runId');
@@ -118,6 +125,7 @@ try {
         const resumed = await host.action('resume', {});
         if (resumed.state.paused !== false) throw new Error('resume did not take effect');
         record.checks.push({ check: 'pause_resume', status: 'pass' });
+        record.actionsVerified.push('pause', 'resume');
 
         const reset = await host.action('reset', {});
         for (const [key, value] of Object.entries(params)) {
@@ -125,6 +133,7 @@ try {
         }
         if (reset.state.paused !== false) throw new Error('reset remained paused');
         record.checks.push({ check: 'reset_preserves_config', status: 'pass', state: reset.state });
+        record.actionsVerified.push('reset');
 
         if (id === 'M4') {
           const burn1 = await host.action('burn1', {});
@@ -143,6 +152,11 @@ try {
           const burn2 = await host.action('burn2', {});
           if (burn2.state.phase !== 'c2') throw new Error('burn2 did not circularize');
           record.checks.push({ check: 'burn1_wait_apoapsis_burn2', status: 'pass' });
+          record.actionsVerified.push('burn1', 'burn2');
+          record.actionEvidence = {
+            burn1: { status: 'pass', phaseBefore: reset.state.phase, phaseAfter: burn1.state.phase },
+            burn2: { status: 'pass', waitedFor: 'atApoapsis', phaseAfter: burn2.state.phase },
+          };
         }
 
         if (id === 'M9') {
@@ -225,7 +239,25 @@ const report = {
 };
 
 if (fatal) report.status = 'fail';
+let finalReport = report;
+if (mergeExisting && onlyArgIndex >= 0) {
+  const previous = JSON.parse(await readFile(reportPath, 'utf8'));
+  const replacements = new Map(results.filter((item) => item.status === 'pass').map((item) => [item.targetId, item]));
+  finalReport = {
+    ...previous,
+    ...report,
+    startedAt: previous.startedAt,
+    targetId: previous.targetId || report.targetId,
+    results: (previous.results || []).map((item) => replacements.get(item.targetId) || item),
+    consoleErrors: [...(previous.consoleErrors || []), ...consoleErrors],
+    pageErrors: [...(previous.pageErrors || []), ...pageErrors],
+    badResponses: [...(previous.badResponses || []), ...badResponses],
+    fatal: report.fatal || previous.fatal,
+    status: report.status === 'pass' && previous.status === 'pass' ? 'pass' : 'fail',
+    partialRerun: { ids, startedAt, finishedAt: report.finishedAt, status: report.status },
+  };
+}
 await mkdir(dirname(reportPath), { recursive: true });
-await writeFile(reportPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
-console.log(`report written: ${reportPath} (${report.status})`);
-if (report.status !== 'pass') process.exit(1);
+await writeFile(reportPath, `${JSON.stringify(finalReport, null, 2)}\n`, 'utf8');
+console.log(`report written: ${reportPath} (${finalReport.status})`);
+if (finalReport.status !== 'pass') process.exit(1);
