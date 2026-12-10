@@ -838,147 +838,150 @@ window.__EXPERIMENTS__ = [
     "variants": [
       "M6"
     ],
-    "capability": {
-      "experimentId": "physics.solar-system",
-      "variantId": "M6",
-      "contractVersion": 1,
-      "protocolVersion": 1,
-      "actions": [
-        "configure",
-        "run",
-        "getMeasurements"
-      ],
-      "parameters": {
-        "m1": {
-          "type": "number",
-          "unit": "solar_mass",
-          "min": 0.5,
-          "max": 3,
-          "step": 0.05,
-          "default": 1.5,
-          "required": true,
-          "label": "恒星 ① 质量",
-          "description": "以太阳质量 M☉ 为单位，不做 kg 或其他质量单位的隐式换算。"
-        },
-        "m2": {
-          "type": "number",
-          "unit": "solar_mass",
-          "min": 0.5,
-          "max": 3,
-          "step": 0.05,
-          "default": 1,
-          "required": true,
-          "label": "恒星 ② 质量",
-          "description": "以太阳质量 M☉ 为单位，不做 kg 或其他质量单位的隐式换算。"
-        },
-        "distance": {
-          "type": "number",
-          "unit": "au",
-          "min": 0.5,
-          "max": 2.5,
-          "step": 0.05,
-          "default": 1.2,
-          "required": true,
-          "aliases": [
-            "d"
-          ],
-          "aliasConflict": "reject_when_multiple",
-          "label": "两星中心间距 d",
-          "description": "distance 是两星中心间距 d=r1+r2，不是任一单星的轨道半径。",
-          "distanceSemantics": {
-            "roleFields": [
-              "distanceKind",
-              "distanceSemantics",
-              "distanceRole"
+    "capability": null,
+    "capabilities": [
+      {
+        "experimentId": "physics.solar-system",
+        "variantId": "M6",
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "parameters": {
+          "m1": {
+            "type": "number",
+            "unit": "solar_mass",
+            "min": 0.5,
+            "max": 3,
+            "step": 0.05,
+            "default": 1.5,
+            "required": true,
+            "label": "恒星 ① 质量",
+            "description": "以太阳质量 M☉ 为单位，不做 kg 或其他质量单位的隐式换算。"
+          },
+          "m2": {
+            "type": "number",
+            "unit": "solar_mass",
+            "min": 0.5,
+            "max": 3,
+            "step": 0.05,
+            "default": 1,
+            "required": true,
+            "label": "恒星 ② 质量",
+            "description": "以太阳质量 M☉ 为单位，不做 kg 或其他质量单位的隐式换算。"
+          },
+          "distance": {
+            "type": "number",
+            "unit": "au",
+            "min": 0.5,
+            "max": 2.5,
+            "step": 0.05,
+            "default": 1.2,
+            "required": true,
+            "aliases": [
+              "d"
             ],
-            "radiusFields": [
-              "r1",
-              "r2",
-              "radius1",
-              "radius2",
-              "orbitalRadius1",
-              "orbitalRadius2"
-            ],
-            "allowedRoles": [
-              "distance",
-              "separation",
-              "center_distance",
-              "centre_distance"
-            ]
+            "aliasConflict": "reject_when_multiple",
+            "label": "两星中心间距 d",
+            "description": "distance 是两星中心间距 d=r1+r2，不是任一单星的轨道半径。",
+            "distanceSemantics": {
+              "roleFields": [
+                "distanceKind",
+                "distanceSemantics",
+                "distanceRole"
+              ],
+              "radiusFields": [
+                "r1",
+                "r2",
+                "radius1",
+                "radius2",
+                "orbitalRadius1",
+                "orbitalRadius2"
+              ],
+              "allowedRoles": [
+                "distance",
+                "separation",
+                "center_distance",
+                "centre_distance"
+              ]
+            }
           }
+        },
+        "measurements": {
+          "radius1": {
+            "unit": "au",
+            "nullable": false,
+            "valueType": "number",
+            "description": "恒星 ① 到共同质心的轨道半径。"
+          },
+          "radius2": {
+            "unit": "au",
+            "nullable": false,
+            "valueType": "number",
+            "description": "恒星 ② 到共同质心的轨道半径。"
+          },
+          "period": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "description": "双星真实物理周期，不是动画画面周期。"
+          },
+          "angularVelocity": {
+            "unit": "rad/s",
+            "nullable": false,
+            "valueType": "number",
+            "description": "两颗星共同的角速度。"
+          },
+          "radiusRatio": {
+            "unit": "dimensionless",
+            "nullable": false,
+            "valueType": "number",
+            "description": "radius1/radius2，等于 m2/m1。"
+          }
+        },
+        "run": {
+          "kind": "calculation",
+          "model": "circular_two_body",
+          "immediate": true
+        },
+        "unitPolicy": {
+          "objectForm": true,
+          "unitsObject": true,
+          "singleUnitObjectAmbiguous": true,
+          "implicitConversion": false,
+          "fieldSuffix": "Unit",
+          "massFields": [
+            "m1",
+            "m2"
+          ],
+          "lengthFields": [
+            "distance"
+          ]
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端解析模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": false
+        },
+        "modelBoundary": {
+          "summary": "仅支持两颗恒星绕共同质心做匀速圆周运动的理想双星模型；distance 必须是两星中心间距。",
+          "assumptions": [
+            "忽略双星之外的天体、潮汐、质量交换、相对论与轨道偏心率。",
+            "r1/r2 为质心轨道半径，r1+r2=distance。",
+            "period 使用真实物理秒；动画中的演示周期不参与测量。"
+          ],
+          "notSupported": [
+            "单星轨道半径直接作为两星间距",
+            "三星、椭圆轨道或质量随时间变化",
+            "未声明单位的质量或距离自动换算"
+          ]
         }
-      },
-      "measurements": {
-        "radius1": {
-          "unit": "au",
-          "nullable": false,
-          "valueType": "number",
-          "description": "恒星 ① 到共同质心的轨道半径。"
-        },
-        "radius2": {
-          "unit": "au",
-          "nullable": false,
-          "valueType": "number",
-          "description": "恒星 ② 到共同质心的轨道半径。"
-        },
-        "period": {
-          "unit": "s",
-          "nullable": false,
-          "valueType": "number",
-          "description": "双星真实物理周期，不是动画画面周期。"
-        },
-        "angularVelocity": {
-          "unit": "rad/s",
-          "nullable": false,
-          "valueType": "number",
-          "description": "两颗星共同的角速度。"
-        },
-        "radiusRatio": {
-          "unit": "dimensionless",
-          "nullable": false,
-          "valueType": "number",
-          "description": "radius1/radius2，等于 m2/m1。"
-        }
-      },
-      "run": {
-        "kind": "calculation",
-        "model": "circular_two_body",
-        "immediate": true
-      },
-      "unitPolicy": {
-        "objectForm": true,
-        "unitsObject": true,
-        "singleUnitObjectAmbiguous": true,
-        "implicitConversion": false,
-        "fieldSuffix": "Unit",
-        "massFields": [
-          "m1",
-          "m2"
-        ],
-        "lengthFields": [
-          "distance"
-        ]
-      },
-      "provenance": {
-        "kind": "client_simulation",
-        "label": "客户端解析模型",
-        "authority": "client_report",
-        "observationUsesAnimationClock": false
-      },
-      "modelBoundary": {
-        "summary": "仅支持两颗恒星绕共同质心做匀速圆周运动的理想双星模型；distance 必须是两星中心间距。",
-        "assumptions": [
-          "忽略双星之外的天体、潮汐、质量交换、相对论与轨道偏心率。",
-          "r1/r2 为质心轨道半径，r1+r2=distance。",
-          "period 使用真实物理秒；动画中的演示周期不参与测量。"
-        ],
-        "notSupported": [
-          "单星轨道半径直接作为两星间距",
-          "三星、椭圆轨道或质量随时间变化",
-          "未声明单位的质量或距离自动换算"
-        ]
       }
-    }
+    ]
   },
   {
     "id": "physics.student-01-projectile-motion",
@@ -996,7 +999,414 @@ window.__EXPERIMENTS__ = [
     "order": 21,
     "directory": "experiments/physics/student-01-projectile-motion",
     "entry": "experiments/physics/student-01-projectile-motion/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "physics.student-01-projectile-motion",
+      "title": "平抛运动",
+      "basicParameterFields": [
+        "mode",
+        "v0",
+        "h",
+        "g",
+        "dt",
+        "speed"
+      ],
+      "preferredMeasurements": [
+        "flightTime",
+        "range",
+        "positionX",
+        "height",
+        "velocityX",
+        "velocityY"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "configure_and_run",
+        "configure_experiment",
+        "run_experiment",
+        "reset",
+        "pause",
+        "resume",
+        "step"
+      ],
+      "parameters": {
+        "mode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "single",
+            "vertical",
+            "horizontal",
+            "multi"
+          ],
+          "default": "single",
+          "label": "实验模式",
+          "enumLabels": {
+            "single": "单球演示",
+            "vertical": "竖直方向对比",
+            "horizontal": "水平方向对比",
+            "multi": "不同初速度"
+          },
+          "description": "切换显示及对比球；multi 模式同时显示 0.6v0、v0、1.4v0 三条运动。"
+        },
+        "v0": {
+          "type": "number",
+          "unit": "m/s",
+          "min": 0.5,
+          "max": 3.5,
+          "step": 0.05,
+          "default": 2,
+          "label": "初速度",
+          "description": "页面会根据高度、重力和模式计算不越出坐标板的动态上限；超出当前上限必须改参，不会自动截断。"
+        },
+        "h": {
+          "type": "number",
+          "unit": "m",
+          "min": 0.2,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.6,
+          "label": "抛出高度"
+        },
+        "g": {
+          "type": "number",
+          "unit": "m/s^2",
+          "min": 1,
+          "max": 25,
+          "step": 0.01,
+          "default": 9.8,
+          "label": "重力加速度"
+        },
+        "dt": {
+          "type": "number",
+          "unit": "s",
+          "enum": [
+            0.02,
+            0.05,
+            0.1
+          ],
+          "min": 0.02,
+          "max": 0.1,
+          "step": 0.01,
+          "default": 0.05,
+          "label": "频闪间隔"
+        },
+        "speed": {
+          "type": "number",
+          "unit": "x",
+          "enum": [
+            0.1,
+            0.25,
+            0.5,
+            1
+          ],
+          "min": 0.1,
+          "max": 1,
+          "step": 0.05,
+          "default": 0.25,
+          "label": "动画速度",
+          "description": "只控制演示时钟，不参与物理测量。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置",
+          "argsSchema": {}
+        },
+        "pause": {
+          "actionType": "pause",
+          "label": "暂停",
+          "argsSchema": {}
+        },
+        "resume": {
+          "actionType": "resume",
+          "label": "继续/发射",
+          "argsSchema": {}
+        },
+        "step": {
+          "actionType": "step",
+          "label": "前进到下一频闪时刻",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "flightTime": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number",
+          "description": "由 h、g 解析得到的落地时间 T=sqrt(2h/g)。"
+        },
+        "range": {
+          "unit": "m",
+          "nullable": false,
+          "valueType": "number",
+          "description": "主球水平射程 v0*T；multi 模式另外给出三个球的射程。"
+        },
+        "positionX": {
+          "unit": "m",
+          "nullable": false,
+          "valueType": "number",
+          "description": "当前演示时刻主球相对抛出点的水平位置。"
+        },
+        "height": {
+          "unit": "m",
+          "nullable": false,
+          "valueType": "number",
+          "description": "当前演示时刻相对抛出高度基准的竖直下落剩余高度，最低为 0。"
+        },
+        "velocityX": {
+          "unit": "m/s",
+          "nullable": false,
+          "valueType": "number"
+        },
+        "velocityY": {
+          "unit": "m/s",
+          "nullable": false,
+          "valueType": "number",
+          "description": "飞行阶段为 g*t，方向向下；准备阶段为 0。"
+        },
+        "strobeCount": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "integer"
+        }
+      },
+      "run": {
+        "kind": "calculation",
+        "model": "projectile_two_axis",
+        "immediate": true
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端解析模型",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true
+      },
+      "modelBoundary": {
+        "summary": "理想平抛：忽略空气阻力，水平匀速、竖直自由落体；落地后的弹跳仅作动画，不进入测量。",
+        "assumptions": [
+          "同一重力场、无空气阻力",
+          "初速度水平",
+          "坐标板范围限制动态初速度上限"
+        ],
+        "notSupported": [
+          "任意抛体角度",
+          "空气阻力或风力",
+          "落地弹跳作为实验测量"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "physics.student-01-projectile-motion",
+        "title": "平抛运动",
+        "basicParameterFields": [
+          "mode",
+          "v0",
+          "h",
+          "g",
+          "dt",
+          "speed"
+        ],
+        "preferredMeasurements": [
+          "flightTime",
+          "range",
+          "positionX",
+          "height",
+          "velocityX",
+          "velocityY"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "configure_and_run",
+          "configure_experiment",
+          "run_experiment",
+          "reset",
+          "pause",
+          "resume",
+          "step"
+        ],
+        "parameters": {
+          "mode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "single",
+              "vertical",
+              "horizontal",
+              "multi"
+            ],
+            "default": "single",
+            "label": "实验模式",
+            "enumLabels": {
+              "single": "单球演示",
+              "vertical": "竖直方向对比",
+              "horizontal": "水平方向对比",
+              "multi": "不同初速度"
+            },
+            "description": "切换显示及对比球；multi 模式同时显示 0.6v0、v0、1.4v0 三条运动。"
+          },
+          "v0": {
+            "type": "number",
+            "unit": "m/s",
+            "min": 0.5,
+            "max": 3.5,
+            "step": 0.05,
+            "default": 2,
+            "label": "初速度",
+            "description": "页面会根据高度、重力和模式计算不越出坐标板的动态上限；超出当前上限必须改参，不会自动截断。"
+          },
+          "h": {
+            "type": "number",
+            "unit": "m",
+            "min": 0.2,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.6,
+            "label": "抛出高度"
+          },
+          "g": {
+            "type": "number",
+            "unit": "m/s^2",
+            "min": 1,
+            "max": 25,
+            "step": 0.01,
+            "default": 9.8,
+            "label": "重力加速度"
+          },
+          "dt": {
+            "type": "number",
+            "unit": "s",
+            "enum": [
+              0.02,
+              0.05,
+              0.1
+            ],
+            "min": 0.02,
+            "max": 0.1,
+            "step": 0.01,
+            "default": 0.05,
+            "label": "频闪间隔"
+          },
+          "speed": {
+            "type": "number",
+            "unit": "x",
+            "enum": [
+              0.1,
+              0.25,
+              0.5,
+              1
+            ],
+            "min": 0.1,
+            "max": 1,
+            "step": 0.05,
+            "default": 0.25,
+            "label": "动画速度",
+            "description": "只控制演示时钟，不参与物理测量。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置",
+            "argsSchema": {}
+          },
+          "pause": {
+            "actionType": "pause",
+            "label": "暂停",
+            "argsSchema": {}
+          },
+          "resume": {
+            "actionType": "resume",
+            "label": "继续/发射",
+            "argsSchema": {}
+          },
+          "step": {
+            "actionType": "step",
+            "label": "前进到下一频闪时刻",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "flightTime": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number",
+            "description": "由 h、g 解析得到的落地时间 T=sqrt(2h/g)。"
+          },
+          "range": {
+            "unit": "m",
+            "nullable": false,
+            "valueType": "number",
+            "description": "主球水平射程 v0*T；multi 模式另外给出三个球的射程。"
+          },
+          "positionX": {
+            "unit": "m",
+            "nullable": false,
+            "valueType": "number",
+            "description": "当前演示时刻主球相对抛出点的水平位置。"
+          },
+          "height": {
+            "unit": "m",
+            "nullable": false,
+            "valueType": "number",
+            "description": "当前演示时刻相对抛出高度基准的竖直下落剩余高度，最低为 0。"
+          },
+          "velocityX": {
+            "unit": "m/s",
+            "nullable": false,
+            "valueType": "number"
+          },
+          "velocityY": {
+            "unit": "m/s",
+            "nullable": false,
+            "valueType": "number",
+            "description": "飞行阶段为 g*t，方向向下；准备阶段为 0。"
+          },
+          "strobeCount": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "integer"
+          }
+        },
+        "run": {
+          "kind": "calculation",
+          "model": "projectile_two_axis",
+          "immediate": true
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端解析模型",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true
+        },
+        "modelBoundary": {
+          "summary": "理想平抛：忽略空气阻力，水平匀速、竖直自由落体；落地后的弹跳仅作动画，不进入测量。",
+          "assumptions": [
+            "同一重力场、无空气阻力",
+            "初速度水平",
+            "坐标板范围限制动态初速度上限"
+          ],
+          "notSupported": [
+            "任意抛体角度",
+            "空气阻力或风力",
+            "落地弹跳作为实验测量"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "physics.student-02-ticker-timer",
@@ -1014,7 +1424,610 @@ window.__EXPERIMENTS__ = [
     "order": 22,
     "directory": "experiments/physics/student-02-ticker-timer",
     "entry": "experiments/physics/student-02-ticker-timer/index.html",
-    "capability": null
+    "capability": {
+      "experimentId": "physics.student-02-ticker-timer",
+      "title": "打点计时器测速度",
+      "basicParameterFields": [
+        "mode",
+        "theta",
+        "mu",
+        "cartMass",
+        "hangerMass",
+        "v0",
+        "fric",
+        "n",
+        "readMode",
+        "ideal",
+        "speed"
+      ],
+      "preferredMeasurements": [
+        "accelerationModel",
+        "accelerationByDifference",
+        "accelerationByFit",
+        "countingPoints",
+        "segments",
+        "timeStep"
+      ],
+      "contractVersion": 1,
+      "protocolVersion": 1,
+      "actions": [
+        "configure",
+        "run",
+        "getMeasurements"
+      ],
+      "allowedActionTypes": [
+        "configure_and_run",
+        "configure_experiment",
+        "run_experiment",
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "experiment_action"
+      ],
+      "parameters": {
+        "mode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "incline",
+            "hanging",
+            "uniform"
+          ],
+          "default": "incline",
+          "label": "实验模式",
+          "enumLabels": {
+            "incline": "斜面释放",
+            "hanging": "钩码牵引",
+            "uniform": "水平匀速"
+          },
+          "description": "不同模式的受力模型不同；非当前模式的斜面或钩码参数保留但不参与计算。"
+        },
+        "theta": {
+          "type": "number",
+          "unit": "degree",
+          "min": 2,
+          "max": 20,
+          "step": 0.5,
+          "default": 8,
+          "label": "木板倾角"
+        },
+        "mu": {
+          "type": "number",
+          "unit": "dimensionless",
+          "min": 0,
+          "max": 0.2,
+          "step": 0.01,
+          "default": 0.05,
+          "label": "动摩擦因数"
+        },
+        "cartMass": {
+          "type": "number",
+          "unit": "kg",
+          "min": 0.1,
+          "max": 0.4,
+          "step": 0.05,
+          "default": 0.2,
+          "aliases": [
+            "m"
+          ],
+          "label": "小车质量",
+          "description": "协议统一使用 kg；页面显示的 200 g 对应 0.2 kg。"
+        },
+        "hangerMass": {
+          "type": "number",
+          "unit": "kg",
+          "min": 0.02,
+          "max": 0.12,
+          "step": 0.005,
+          "default": 0.05,
+          "aliases": [
+            "M"
+          ],
+          "label": "钩码质量",
+          "description": "仅 hanging 模式参与受力；协议使用 kg，不接受隐式克换算。"
+        },
+        "v0": {
+          "type": "number",
+          "unit": "m/s",
+          "min": 0,
+          "max": 0.5,
+          "step": 0.01,
+          "default": 0,
+          "label": "释放初速度"
+        },
+        "fric": {
+          "type": "number",
+          "unit": "N",
+          "min": 0,
+          "max": 0.15,
+          "step": 0.01,
+          "default": 0.02,
+          "label": "纸带阻力"
+        },
+        "n": {
+          "type": "integer",
+          "unit": "dots",
+          "min": 2,
+          "max": 10,
+          "step": 1,
+          "default": 5,
+          "enum": [
+            2,
+            4,
+            5,
+            10
+          ],
+          "label": "计数点间隔",
+          "description": "每隔 n 个原始打点取一个计数点，T=n*0.02 s。"
+        },
+        "readMode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "seg",
+            "cum"
+          ],
+          "default": "seg",
+          "aliases": [
+            "read"
+          ],
+          "label": "长度测量方式",
+          "enumLabels": {
+            "seg": "逐段测量",
+            "cum": "累积测量"
+          }
+        },
+        "ideal": {
+          "type": "boolean",
+          "unit": "dimensionless",
+          "default": false,
+          "label": "理想读数",
+          "description": "关闭打点抖动、估读和对齐误差，便于核对模型。"
+        },
+        "seed": {
+          "type": "integer",
+          "unit": "uint32",
+          "min": 0,
+          "max": 4294967295,
+          "step": 1,
+          "default": 20261204,
+          "label": "随机种子",
+          "description": "固定种子和测量方式可复现误差。"
+        },
+        "speed": {
+          "type": "number",
+          "unit": "x",
+          "enum": [
+            0.02,
+            0.1,
+            0.25,
+            0.5,
+            1
+          ],
+          "min": 0.02,
+          "max": 1,
+          "step": 0.01,
+          "default": 0.25,
+          "label": "动画速度",
+          "description": "只控制演示时钟，不改变纸带物理时间。"
+        }
+      },
+      "semanticActions": {
+        "reset": {
+          "actionType": "reset",
+          "label": "重置",
+          "argsSchema": {}
+        },
+        "pause": {
+          "actionType": "pause",
+          "label": "暂停",
+          "argsSchema": {}
+        },
+        "resume": {
+          "actionType": "resume",
+          "label": "接通电源并继续",
+          "argsSchema": {}
+        },
+        "step": {
+          "actionType": "step",
+          "label": "前进一个计数点时间",
+          "argsSchema": {}
+        },
+        "measure_next": {
+          "actionType": "experiment_action",
+          "label": "测量下一相邻计数点",
+          "argsSchema": {}
+        }
+      },
+      "measurements": {
+        "accelerationModel": {
+          "unit": "m/s^2",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "NO_MOTION"
+          ],
+          "description": "由当前模式受力方程得到；阻力足以阻止启动时为空，不把静止伪造成匀加速。"
+        },
+        "accelerationByDifference": {
+          "unit": "m/s^2",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "INSUFFICIENT_SEGMENTS"
+          ],
+          "description": "由纸带相邻计数点位移逐差得到。"
+        },
+        "accelerationByFit": {
+          "unit": "m/s^2",
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "INSUFFICIENT_VELOCITY_SAMPLES"
+          ],
+          "description": "由计数点瞬时速度 v-t 最小二乘拟合得到。"
+        },
+        "countingPoints": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "integer"
+        },
+        "segments": {
+          "unit": "count",
+          "nullable": false,
+          "valueType": "integer"
+        },
+        "timeStep": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number"
+        },
+        "currentTime": {
+          "unit": "s",
+          "nullable": false,
+          "valueType": "number"
+        },
+        "currentPosition": {
+          "unit": "m",
+          "nullable": false,
+          "valueType": "number"
+        },
+        "currentVelocity": {
+          "unit": "m/s",
+          "nullable": false,
+          "valueType": "number"
+        }
+      },
+      "run": {
+        "kind": "deterministic_simulation",
+        "model": "ticker_tape_dynamics",
+        "immediate": true,
+        "fixedDotPeriodSeconds": 0.02
+      },
+      "provenance": {
+        "kind": "client_simulation",
+        "label": "客户端动力学与虚拟刻度尺",
+        "authority": "client_report",
+        "observationUsesAnimationClock": true
+      },
+      "modelBoundary": {
+        "summary": "匀加速/匀速纸带模型：交流电源 50 Hz，先通电 0.30 s 再释放，最大位移 0.70 m；读数可包含可控随机误差。",
+        "assumptions": [
+          "斜面模式将摩擦与纸带阻力按给定常量处理",
+          "钩码模式把钩码与小车作为同一加速系统",
+          "计数点最多 7 个，长度不足时如实减少"
+        ],
+        "notSupported": [
+          "任意变化的拉力或非匀加速运动",
+          "真实计时器、刻度尺和学生操作误差的完全复现",
+          "水平匀速模式低于 0.25 m/s 的自动改参"
+        ]
+      }
+    },
+    "capabilities": [
+      {
+        "experimentId": "physics.student-02-ticker-timer",
+        "title": "打点计时器测速度",
+        "basicParameterFields": [
+          "mode",
+          "theta",
+          "mu",
+          "cartMass",
+          "hangerMass",
+          "v0",
+          "fric",
+          "n",
+          "readMode",
+          "ideal",
+          "speed"
+        ],
+        "preferredMeasurements": [
+          "accelerationModel",
+          "accelerationByDifference",
+          "accelerationByFit",
+          "countingPoints",
+          "segments",
+          "timeStep"
+        ],
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "allowedActionTypes": [
+          "configure_and_run",
+          "configure_experiment",
+          "run_experiment",
+          "reset",
+          "pause",
+          "resume",
+          "step",
+          "experiment_action"
+        ],
+        "parameters": {
+          "mode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "incline",
+              "hanging",
+              "uniform"
+            ],
+            "default": "incline",
+            "label": "实验模式",
+            "enumLabels": {
+              "incline": "斜面释放",
+              "hanging": "钩码牵引",
+              "uniform": "水平匀速"
+            },
+            "description": "不同模式的受力模型不同；非当前模式的斜面或钩码参数保留但不参与计算。"
+          },
+          "theta": {
+            "type": "number",
+            "unit": "degree",
+            "min": 2,
+            "max": 20,
+            "step": 0.5,
+            "default": 8,
+            "label": "木板倾角"
+          },
+          "mu": {
+            "type": "number",
+            "unit": "dimensionless",
+            "min": 0,
+            "max": 0.2,
+            "step": 0.01,
+            "default": 0.05,
+            "label": "动摩擦因数"
+          },
+          "cartMass": {
+            "type": "number",
+            "unit": "kg",
+            "min": 0.1,
+            "max": 0.4,
+            "step": 0.05,
+            "default": 0.2,
+            "aliases": [
+              "m"
+            ],
+            "label": "小车质量",
+            "description": "协议统一使用 kg；页面显示的 200 g 对应 0.2 kg。"
+          },
+          "hangerMass": {
+            "type": "number",
+            "unit": "kg",
+            "min": 0.02,
+            "max": 0.12,
+            "step": 0.005,
+            "default": 0.05,
+            "aliases": [
+              "M"
+            ],
+            "label": "钩码质量",
+            "description": "仅 hanging 模式参与受力；协议使用 kg，不接受隐式克换算。"
+          },
+          "v0": {
+            "type": "number",
+            "unit": "m/s",
+            "min": 0,
+            "max": 0.5,
+            "step": 0.01,
+            "default": 0,
+            "label": "释放初速度"
+          },
+          "fric": {
+            "type": "number",
+            "unit": "N",
+            "min": 0,
+            "max": 0.15,
+            "step": 0.01,
+            "default": 0.02,
+            "label": "纸带阻力"
+          },
+          "n": {
+            "type": "integer",
+            "unit": "dots",
+            "min": 2,
+            "max": 10,
+            "step": 1,
+            "default": 5,
+            "enum": [
+              2,
+              4,
+              5,
+              10
+            ],
+            "label": "计数点间隔",
+            "description": "每隔 n 个原始打点取一个计数点，T=n*0.02 s。"
+          },
+          "readMode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "seg",
+              "cum"
+            ],
+            "default": "seg",
+            "aliases": [
+              "read"
+            ],
+            "label": "长度测量方式",
+            "enumLabels": {
+              "seg": "逐段测量",
+              "cum": "累积测量"
+            }
+          },
+          "ideal": {
+            "type": "boolean",
+            "unit": "dimensionless",
+            "default": false,
+            "label": "理想读数",
+            "description": "关闭打点抖动、估读和对齐误差，便于核对模型。"
+          },
+          "seed": {
+            "type": "integer",
+            "unit": "uint32",
+            "min": 0,
+            "max": 4294967295,
+            "step": 1,
+            "default": 20261204,
+            "label": "随机种子",
+            "description": "固定种子和测量方式可复现误差。"
+          },
+          "speed": {
+            "type": "number",
+            "unit": "x",
+            "enum": [
+              0.02,
+              0.1,
+              0.25,
+              0.5,
+              1
+            ],
+            "min": 0.02,
+            "max": 1,
+            "step": 0.01,
+            "default": 0.25,
+            "label": "动画速度",
+            "description": "只控制演示时钟，不改变纸带物理时间。"
+          }
+        },
+        "semanticActions": {
+          "reset": {
+            "actionType": "reset",
+            "label": "重置",
+            "argsSchema": {}
+          },
+          "pause": {
+            "actionType": "pause",
+            "label": "暂停",
+            "argsSchema": {}
+          },
+          "resume": {
+            "actionType": "resume",
+            "label": "接通电源并继续",
+            "argsSchema": {}
+          },
+          "step": {
+            "actionType": "step",
+            "label": "前进一个计数点时间",
+            "argsSchema": {}
+          },
+          "measure_next": {
+            "actionType": "experiment_action",
+            "label": "测量下一相邻计数点",
+            "argsSchema": {}
+          }
+        },
+        "measurements": {
+          "accelerationModel": {
+            "unit": "m/s^2",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "NO_MOTION"
+            ],
+            "description": "由当前模式受力方程得到；阻力足以阻止启动时为空，不把静止伪造成匀加速。"
+          },
+          "accelerationByDifference": {
+            "unit": "m/s^2",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "INSUFFICIENT_SEGMENTS"
+            ],
+            "description": "由纸带相邻计数点位移逐差得到。"
+          },
+          "accelerationByFit": {
+            "unit": "m/s^2",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "INSUFFICIENT_VELOCITY_SAMPLES"
+            ],
+            "description": "由计数点瞬时速度 v-t 最小二乘拟合得到。"
+          },
+          "countingPoints": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "integer"
+          },
+          "segments": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "integer"
+          },
+          "timeStep": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number"
+          },
+          "currentTime": {
+            "unit": "s",
+            "nullable": false,
+            "valueType": "number"
+          },
+          "currentPosition": {
+            "unit": "m",
+            "nullable": false,
+            "valueType": "number"
+          },
+          "currentVelocity": {
+            "unit": "m/s",
+            "nullable": false,
+            "valueType": "number"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "ticker_tape_dynamics",
+          "immediate": true,
+          "fixedDotPeriodSeconds": 0.02
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端动力学与虚拟刻度尺",
+          "authority": "client_report",
+          "observationUsesAnimationClock": true
+        },
+        "modelBoundary": {
+          "summary": "匀加速/匀速纸带模型：交流电源 50 Hz，先通电 0.30 s 再释放，最大位移 0.70 m；读数可包含可控随机误差。",
+          "assumptions": [
+            "斜面模式将摩擦与纸带阻力按给定常量处理",
+            "钩码模式把钩码与小车作为同一加速系统",
+            "计数点最多 7 个，长度不足时如实减少"
+          ],
+          "notSupported": [
+            "任意变化的拉力或非匀加速运动",
+            "真实计时器、刻度尺和学生操作误差的完全复现",
+            "水平匀速模式低于 0.25 m/s 的自动改参"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "physics.student-03-cart-velocity",
@@ -1482,7 +2495,388 @@ window.__EXPERIMENTS__ = [
           "缺少足够计数点时仍伪造逐差或拟合加速度"
         ]
       }
-    }
+    },
+    "capabilities": [
+      {
+        "experimentId": "physics.student-07-acceleration-force-mass",
+        "contractVersion": 1,
+        "protocolVersion": 1,
+        "actions": [
+          "configure",
+          "run",
+          "getMeasurements"
+        ],
+        "parameters": {
+          "stage": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "balance",
+              "force",
+              "mass"
+            ],
+            "default": "force",
+            "errorCodes": {
+              "invalidEnum": "INVALID_STAGE"
+            },
+            "label": "实验阶段",
+            "description": "balance=平衡摩擦力；force=探究加速度与合力；mass=探究加速度与小车质量。"
+          },
+          "cartMass": {
+            "type": "number",
+            "unit": "kg",
+            "min": 0.15,
+            "max": 0.45,
+            "step": 0.05,
+            "default": 0.2,
+            "required": false,
+            "errorCodes": {
+              "outOfRange": "CART_MASS_OUT_OF_RANGE",
+              "stepMismatch": "CART_MASS_STEP_MISMATCH"
+            },
+            "requiredWhen": [
+              {
+                "stage": "mass",
+                "reason": "mass 阶段必须显式提供本次研究变量 cartMass"
+              }
+            ],
+            "aliases": [
+              "m"
+            ],
+            "label": "小车质量",
+            "description": "协议只接受 kg；200 g 应传 0.2 kg，不接受自动换算或越界截断。"
+          },
+          "hangerMass": {
+            "type": "number",
+            "unit": "kg",
+            "min": 0.01,
+            "max": 0.1,
+            "step": 0.005,
+            "default": 0.05,
+            "required": false,
+            "errorCodes": {
+              "outOfRange": "HANGER_MASS_OUT_OF_RANGE",
+              "stepMismatch": "HANGER_MASS_STEP_MISMATCH"
+            },
+            "requiredWhen": [
+              {
+                "stage": "force",
+                "reason": "force 阶段必须显式提供本次研究变量 hangerMass"
+              }
+            ],
+            "aliases": [
+              "mPrime"
+            ],
+            "label": "槽码质量",
+            "description": "协议只接受 kg；balance 阶段不挂槽码，阶段规则允许显式 0。"
+          },
+          "rampAngle": {
+            "type": "number",
+            "unit": "degree",
+            "min": 0,
+            "max": 5,
+            "step": 0.1,
+            "default": 0,
+            "required": false,
+            "errorCodes": {
+              "outOfRange": "RAMP_ANGLE_OUT_OF_RANGE",
+              "stepMismatch": "RAMP_ANGLE_STEP_MISMATCH"
+            },
+            "aliases": [
+              "theta"
+            ],
+            "label": "木板垫高角",
+            "description": "角度单位为度，不使用弧度。"
+          },
+          "frictionCoefficient": {
+            "type": "number",
+            "unit": "dimensionless",
+            "min": 0.02,
+            "max": 0.15,
+            "step": 0.01,
+            "default": 0.05,
+            "required": false,
+            "aliases": [
+              "mu"
+            ],
+            "fixedByDefault": true,
+            "fixedErrorCode": "ADVANCED_PARAMETER_LOCKED",
+            "label": "动摩擦因数",
+            "description": "当前 Agent/外部 setup 固定为默认实验条件；高级解锁不在本版协议开放。"
+          },
+          "tapeResistance": {
+            "type": "number",
+            "unit": "N",
+            "min": 0,
+            "max": 0.1,
+            "step": 0.01,
+            "default": 0.02,
+            "required": false,
+            "aliases": [
+              "fric"
+            ],
+            "fixedByDefault": true,
+            "fixedErrorCode": "ADVANCED_PARAMETER_LOCKED",
+            "label": "纸带阻力",
+            "description": "当前 Agent/外部 setup 固定为默认实验条件；高级解锁不在本版协议开放。"
+          },
+          "n": {
+            "type": "integer",
+            "unit": "dots",
+            "min": 2,
+            "max": 10,
+            "step": 1,
+            "default": 5,
+            "required": false,
+            "errorCodes": {
+              "invalidType": "INVALID_COUNT_INTERVAL",
+              "invalidEnum": "INVALID_COUNT_INTERVAL"
+            },
+            "enum": [
+              2,
+              4,
+              5,
+              10
+            ],
+            "aliases": [
+              "countInterval",
+              "countingInterval"
+            ],
+            "label": "计数间隔",
+            "description": "每隔 n 个原始打点取一个计数点；相邻计数点时间步长为 n/50 s。"
+          },
+          "seed": {
+            "type": "integer",
+            "unit": "uint32",
+            "min": 0,
+            "max": 4294967295,
+            "step": 1,
+            "default": 20261205,
+            "required": false,
+            "errorCodes": {
+              "invalidType": "INVALID_SEED",
+              "outOfRange": "INVALID_SEED"
+            },
+            "label": "伪随机数种子",
+            "description": "固定 seed 与 measurementMode 可复现打点、估读和对齐误差。"
+          },
+          "readMode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "seg",
+              "cum"
+            ],
+            "default": "seg",
+            "required": false,
+            "aliases": [
+              "read"
+            ],
+            "label": "长度读数方式",
+            "description": "seg=逐段测量；cum=累积位置测量；仅 read 测量模式产生实际读数差异。"
+          },
+          "measurementMode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "read",
+              "ideal"
+            ],
+            "default": "read",
+            "required": false,
+            "aliases": [
+              "mode"
+            ],
+            "label": "测量模式",
+            "description": "read=模拟打点与估读误差；ideal=理想读数。结果 provenance 必须注明实际模式。"
+          }
+        },
+        "measurements": {
+          "accelerationModel": {
+            "unit": "m/s^2",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "INVALID_PARAMETERS"
+            ],
+            "description": "物理模型加速度；参数校验失败时为空，不伪造数值。"
+          },
+          "accelerationByDifference": {
+            "unit": "m/s^2",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "INSUFFICIENT_COUNTING_POINTS",
+              "INVALID_TIME_STEP",
+              "INVALID_PARAMETERS"
+            ],
+            "method": "successive_differences",
+            "description": "由相邻计数点位移逐差法得到的加速度，不是模型值。"
+          },
+          "accelerationByFit": {
+            "unit": "m/s^2",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "INSUFFICIENT_COUNTING_POINTS",
+              "INSUFFICIENT_VELOCITY_SAMPLES",
+              "DEGENERATE_V_T_FIT",
+              "INVALID_TIME_STEP",
+              "INVALID_PARAMETERS"
+            ],
+            "method": "velocity_time_least_squares",
+            "description": "由计数点瞬时速度的 v-t 最小二乘拟合得到的加速度。"
+          },
+          "countingPoints": {
+            "unit": "count",
+            "nullable": false,
+            "valueType": "object",
+            "description": "含 count、intervals、indices、timeStepSeconds、maxCount 和 note；不足时 count 可小于 7。"
+          },
+          "timeStepSeconds": {
+            "unit": "s",
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "INVALID_PARAMETERS"
+            ],
+            "description": "相邻计数点时间 T=n*0.02 s；位于 countingPoints.timeStepSeconds。"
+          },
+          "stopReason": {
+            "unit": "dimensionless",
+            "nullable": true,
+            "valueType": "string",
+            "nullReasonCodes": [
+              "INVALID_PARAMETERS"
+            ],
+            "enum": [
+              "block",
+              "stopped",
+              "max_duration",
+              "insufficient_motion"
+            ],
+            "description": "到挡块、减速静止、达到最大模拟时长或拉力不足以启动。"
+          },
+          "segmentsMeters": {
+            "unit": "m",
+            "nullable": false,
+            "valueType": "array",
+            "description": "相邻计数点之间的位移数组；数据来自客户端模拟纸带。"
+          }
+        },
+        "run": {
+          "kind": "deterministic_simulation",
+          "model": "cart_ticker_tape",
+          "immediate": false,
+          "fixedTimeStepSeconds": 0.02,
+          "maxCountingPoints": 7,
+          "requiredActions": [
+            "configure",
+            "run",
+            "getMeasurements"
+          ]
+        },
+        "stageRules": {
+          "studyVariables": {
+            "force": "hangerMass",
+            "mass": "cartMass",
+            "balance": null
+          },
+          "controlledFields": {
+            "force": [
+              "cartMass",
+              "rampAngle",
+              "frictionCoefficient",
+              "tapeResistance",
+              "n"
+            ],
+            "mass": [
+              "hangerMass",
+              "rampAngle",
+              "frictionCoefficient",
+              "tapeResistance",
+              "n"
+            ],
+            "balance": [
+              "cartMass",
+              "hangerMass",
+              "frictionCoefficient",
+              "tapeResistance",
+              "n"
+            ]
+          },
+          "balance": {
+            "hangerMass": {
+              "default": 0,
+              "allowedValues": [
+                0
+              ],
+              "rejectOtherValues": true,
+              "code": "BALANCE_HANGER_MASS_CONFLICT"
+            }
+          }
+        },
+        "unitPolicy": {
+          "objectForm": false,
+          "unitsObject": false,
+          "singleUnitObjectAmbiguous": false,
+          "implicitConversion": false,
+          "fieldSuffix": "Unit",
+          "massFields": [
+            "cartMass",
+            "hangerMass"
+          ],
+          "rejectedFields": {
+            "cartMassG": {
+              "target": "cartMass",
+              "unit": "g",
+              "code": "MASS_UNIT_MUST_BE_KG",
+              "conversion": "kg = g / 1000"
+            },
+            "cartMassGrams": {
+              "target": "cartMass",
+              "unit": "g",
+              "code": "MASS_UNIT_MUST_BE_KG",
+              "conversion": "kg = g / 1000"
+            },
+            "hangerMassG": {
+              "target": "hangerMass",
+              "unit": "g",
+              "code": "MASS_UNIT_MUST_BE_KG",
+              "conversion": "kg = g / 1000"
+            },
+            "hangerMassGrams": {
+              "target": "hangerMass",
+              "unit": "g",
+              "code": "MASS_UNIT_MUST_BE_KG",
+              "conversion": "kg = g / 1000"
+            }
+          }
+        },
+        "provenance": {
+          "kind": "client_simulation",
+          "label": "客户端仿真",
+          "authority": "client_report",
+          "observationUsesAnimationClock": false,
+          "randomizedMeasurement": true
+        },
+        "modelBoundary": {
+          "summary": "车辆、细绳、槽码、斜面摩擦、纸带阻力与打点误差的高中实验近似；观察动画时钟不参与计算。",
+          "assumptions": [
+            "G=9.8 m/s^2，打点周期 0.02 s；具体运动与测量常量由共享 cart-core.mjs 固定。",
+            "将槽码重力近似为细绳拉力；当 hangerMass 大于 cartMass/5 时必须提示该近似偏差。",
+            "balance 阶段不挂槽码；重复试验的控制变量一致性由 baseline/动作层继续检查。",
+            "测量值是模拟纸带的虚拟测量，不是正式考试成绩或服务端权威实测。"
+          ],
+          "notSupported": [
+            "0.8 kg 等超出当前器材范围的小车或额外动滑轮改装",
+            "服务端真实物理实验测量",
+            "未声明的克到千克自动换算、越界 clamp 或步长取整",
+            "缺少足够计数点时仍伪造逐差或拟合加速度"
+          ]
+        }
+      }
+    ]
   },
   {
     "id": "physics.student-08-force-composition",

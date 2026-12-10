@@ -7,12 +7,15 @@
   "scripts": {
     "build:registry": "node scripts/build-registry.mjs",
     "build:holo-catalog": "node scripts/build-holo-catalog.mjs",
+    "check:lab-coverage": "node scripts/check-lab-coverage.mjs",
     "check:experiment-art": "node scripts/capture-experiment-art.mjs --check",
     "build:chem39": "node scripts/build-chem39.mjs",
     "build:lab-theme": "node scripts/inject-lab-theme.mjs",
     "build:experiments": "node sources/build-experiments.mjs",
-    "test:lab": "node scripts/test-cart-core.mjs && node scripts/test-binary-orbit.mjs && node scripts/test-lab-bridge.mjs",
-    "check": "node scripts/build-registry.mjs --check && node scripts/build-holo-catalog.mjs --check && node scripts/capture-experiment-art.mjs --check && node scripts/build-chem39.mjs --check && node scripts/inject-lab-theme.mjs --check && node --check assets/app.js",
+    "test:lab": "node scripts/test-cart-core.mjs && node scripts/test-binary-orbit.mjs && node scripts/test-lab-bridge.mjs && node scripts/test-lab-actions.mjs",
+    "verify:student-pilots": "node scripts/verify-student-pilots.mjs",
+    "check": "node scripts/build-registry.mjs --check && node scripts/build-holo-catalog.mjs --check && node scripts/capture-experiment-art.mjs --check && node scripts/build-chem39.mjs --check && node scripts/inject-lab-theme.mjs --check && node scripts/check-lab-coverage.mjs && node --check assets/app.js",
+    "check:lab-all": "node scripts/check-lab-coverage.mjs --require-all",
     "serve": "python3 -m http.server 4173"
   },
   "engines": {

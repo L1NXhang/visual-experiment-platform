@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "status": "pass",
+  "startedAt": "2026-12-10T01:59:17.832Z",
+  "base": "http://127.0.0.1:4174",
+  "portalId": null,
+  "targetId": null,
+  "results": [
+    {
+      "portalId": "physics.student-01-projectile-motion",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "load_and_bridge",
+          "status": "pass",
+          "url": "http://127.0.0.1:4174/experiments/physics/student-01-projectile-motion/index.html?vep-theme=dark"
+        },
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "revision": 1,
+          "state": {
+            "mode": "vertical",
+            "phase": "ready",
+            "playing": false,
+            "t": 0,
+            "flightTime": 0.3640299973077181,
+            "range": 0.8008659940769799,
+            "x": 0,
+            "y": 0.65,
+            "vx": 2.2,
+            "vy": 0,
+            "v0": 2.2,
+            "h": 0.65,
+            "g": 9.81,
+            "dt": 0.1,
+            "speed": 0.5,
+            "v0Cap": 3.5,
+            "strobeCount": 0
+          }
+        },
+        {
+          "check": "invalid_parameters_rejected_without_mutation",
+          "status": "pass",
+          "code": "V0_EXCEEDS_BOARD_RANGE"
+        },
+        {
+          "check": "reset_resume_pause_reset",
+          "status": "pass",
+          "pausedTime": 0.021681818181818205
+        },
+        {
+          "check": "run_and_measurements",
+          "status": "pass",
+          "runId": "run_aab9a902c75f3959f9d1208b",
+          "measurements": {
+            "flightTime": {
+              "value": 0.3640299973077181,
+              "unit": "s",
+              "status": "computed",
+              "method": "sqrt_2h/g",
+              "precision": 0.001
+            },
+            "range": {
+              "value": 0.8008659940769799,
+              "unit": "m",
+              "status": "computed",
+              "method": "v0*T",
+              "precision": 0.001
+            },
+            "positionX": {
+              "value": 0,
+              "unit": "m",
+              "status": "computed",
+              "method": "current_simulation_clock",
+              "precision": 0.001
+            },
+            "height": {
+              "value": 0.65,
+              "unit": "m",
+              "status": "computed",
+              "method": "h-gt^2/2",
+              "precision": 0.001
+            },
+            "velocityX": {
+              "value": 2.2,
+              "unit": "m/s",
+              "status": "computed",
+              "method": "constant_horizontal_velocity",
+              "precision": 0.01
+            },
+            "velocityY": {
+              "value": 0,
+              "unit": "m/s",
+              "status": "computed",
+              "method": "g*t",
+              "precision": 0.01
+            },
+            "strobeCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "equal_time_positions",
+              "precision": 1
+            }
+          }
+        },
+        {
+          "check": "step_and_final_reset",
+          "status": "pass"
+        }
+      ],
+      "parameterCount": 6,
+      "actionsVerified": [
+        "reset",
+        "resume",
+        "pause",
+        "step"
+      ],
+      "measurementsVerified": [
+        "flightTime",
+        "range",
+        "positionX",
+        "height",
+        "velocityX",
+        "velocityY",
+        "strobeCount"
+      ],
+      "runId": "run_aab9a902c75f3959f9d1208b"
+    },
+    {
+      "portalId": "physics.student-02-ticker-timer",
+      "targetId": "default",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "load_and_bridge",
+          "status": "pass",
+          "url": "http://127.0.0.1:4174/experiments/physics/student-02-ticker-timer/index.html?vep-theme=dark"
+        },
+        {
+          "check": "all_parameters_roundtrip",
+          "status": "pass",
+          "revision": 1,
+          "state": {
+            "mode": "hanging",
+            "phase": "ready",
+            "playing": false,
+            "power": false,
+            "t": 0,
+            "totalTime": 1.1527014860054563,
+            "position": 0,
+            "velocity": 0,
+            "theta": 10,
+            "mu": 0.08,
+            "cartMass": 0.25,
+            "hangerMass": 0.08,
+            "v0": 0.1,
+            "effectiveV0": 0.1,
+            "fric": 0.03,
+            "n": 4,
+            "readMode": "cum",
+            "ideal": true,
+            "seed": 42,
+            "speed": 1,
+            "accelerationModel": 1.690909090909091,
+            "countingPoints": 7,
+            "segments": 6,
+            "timeStep": 0.08,
+            "readings": [
+              0.021527272727272735,
+              0.032349090909090925,
+              0.043170909090909065,
+              0.053992727272727345,
+              0.06481454545454543,
+              0.07563636363636364
+            ],
+            "accelerationByDifference": 1.690909090909092,
+            "accelerationByFit": 1.6909090909090896,
+            "selectedSegment": 0,
+            "notes": []
+          }
+        },
+        {
+          "check": "invalid_parameters_rejected_without_mutation",
+          "status": "pass",
+          "code": "V0_TOO_LOW_FOR_UNIFORM"
+        },
+        {
+          "check": "reset_resume_pause_reset",
+          "status": "pass",
+          "pausedTime": 0.1
+        },
+        {
+          "check": "run_and_measurements",
+          "status": "pass",
+          "runId": "run_6e43dc4e0bf3b3df9e8902ee",
+          "measurements": {
+            "accelerationModel": {
+              "value": 1.690909090909091,
+              "unit": "m/s^2",
+              "status": "computed",
+              "method": "newton_second_law",
+              "precision": 0.001
+            },
+            "accelerationByDifference": {
+              "value": 1.690909090909092,
+              "unit": "m/s^2",
+              "status": "computed",
+              "method": "successive_differences",
+              "precision": 0.001
+            },
+            "accelerationByFit": {
+              "value": 1.6909090909090896,
+              "unit": "m/s^2",
+              "status": "computed",
+              "method": "velocity_time_least_squares",
+              "precision": 0.001
+            },
+            "countingPoints": {
+              "value": 7,
+              "unit": "count",
+              "status": "computed",
+              "method": "ticker_point_selection",
+              "precision": 1
+            },
+            "segments": {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "method": "adjacent_counting_point_spacing",
+              "precision": 1
+            },
+            "timeStep": {
+              "value": 0.08,
+              "unit": "s",
+              "status": "computed",
+              "method": "n*0.02",
+              "precision": 0.02
+            },
+            "currentTime": {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "method": "simulation_clock",
+              "precision": 0.001
+            },
+            "currentPosition": {
+              "value": 0,
+              "unit": "m",
+              "status": "computed",
+              "method": "current_dynamics",
+              "precision": 0.001
+            },
+            "currentVelocity": {
+              "value": 0,
+              "unit": "m/s",
+              "status": "computed",
+              "method": "current_dynamics",
+              "precision": 0.001
+            }
+          },
+          "measureNextVerified": true
+        },
+        {
+          "check": "measure_next",
+          "status": "pass",
+          "selectedSegment": 1
+        },
+        {
+          "check": "step_and_final_reset",
+          "status": "pass"
+        }
+      ],
+      "parameterCount": 12,
+      "actionsVerified": [
+        "reset",
+        "resume",
+        "pause",
+        "step",
+        "measure_next"
+      ],
+      "measurementsVerified": [
+        "accelerationModel",
+        "accelerationByDifference",
+        "accelerationByFit",
+        "countingPoints",
+        "segments",
+        "timeStep",
+        "currentTime",
+        "currentPosition",
+        "currentVelocity"
+      ],
+      "runId": "run_6e43dc4e0bf3b3df9e8902ee"
+    }
+  ],
+  "pageErrors": [],
+  "finishedAt": "2026-12-10T01:59:27.699Z"
+}

@@ -115,7 +115,7 @@ class APITestCase(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(data["status"], "ok")
         self.assertGreater(data["knowledge_entries"], 100)
-        self.assertEqual(data["capabilities"], 2)
+        self.assertGreaterEqual(data["capabilities"], 4)
         self.assertNotIn("DEEPSEEK", json.dumps(data))
         self.assertEqual(headers["x-content-type-options"], "nosniff")
         self.assertEqual(headers["x-frame-options"], "DENY")
@@ -445,7 +445,7 @@ class APITestCase(unittest.TestCase):
         user, _ = self.register()
         status, data, _ = self.client.request("GET", "/api/lab/capabilities")
         self.assertEqual(status, 200, data)
-        self.assertEqual(data["count"], 2)
+        self.assertGreaterEqual(data["count"], 4)
         self.assertTrue(all(item["actions"] == ["configure", "run", "getMeasurements"]
                             for item in data["capabilities"]))
         params = {"stage": "force", "cartMass": 0.2, "hangerMass": 0.05}

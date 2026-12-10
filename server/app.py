@@ -827,7 +827,14 @@ class APIHandler(BaseHTTPRequestHandler):
         context = context or {}
         # Deterministic controlled-intent workflow is available even when the
         # model is not configured and can only create a proposed action.
-        if experiment_id in {lab_agent.CART, lab_agent.BINARY} or any(
+        controlled_experiment = False
+        if experiment_id:
+            try:
+                lab_runs.get_capability(PROJECT_ROOT, experiment_id, context.get("variant_id", ""))
+                controlled_experiment = True
+            except lab_runs.LabError:
+                controlled_experiment = False
+        if controlled_experiment or experiment_id in {lab_agent.CART, lab_agent.BINARY} or any(
             word in message for word in ("小车", "双星", "槽码", "纸带")
         ):
             plan = lab_agent.plan(

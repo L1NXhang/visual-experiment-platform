@@ -11,8 +11,15 @@
 .vep-lab-card form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 15px 0 8px; }
 .vep-lab-card form label { display: flex; flex-direction: column; gap: 6px; color: #b7c0cc; font-size: 10px; }
 .vep-lab-card form label small { color: #77828f; }
-.vep-lab-card input, .vep-lab-card select { width: 100%; height: 36px; padding: 0 9px; border: 1px solid rgba(255,255,255,.14); border-radius: 8px; background: #171d24; color: #e9eef6; outline: none; }
-.vep-lab-card input:focus, .vep-lab-card select:focus { border-color: #a99978; }
+.vep-lab-card input, .vep-lab-card select, .vep-lab-card textarea { width: 100%; min-height: 36px; padding: 8px 9px; border: 1px solid rgba(255,255,255,.14); border-radius: 8px; background: #171d24; color: #e9eef6; outline: none; font: 11px/1.5 ui-monospace, monospace; }
+.vep-lab-card input:focus, .vep-lab-card select:focus, .vep-lab-card textarea:focus { border-color: #a99978; }
+.vep-lab-card form .vep-lab-checkbox { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
+.vep-lab-card .vep-lab-checkbox input { width: 18px; height: 18px; accent-color: #a99978; }
+.vep-lab-proposal { grid-column: 1 / -1; margin: 10px 0 0; padding: 9px; border-radius: 8px; background: rgba(169,153,120,.12); color: #d8c9aa; font-size: 10px; line-height: 1.7; }
+.vep-lab-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 12px; }
+.vep-lab-actions button { padding: 7px 10px; border: 1px solid rgba(255,255,255,.15); border-radius: 8px; background: rgba(255,255,255,.05); color: #d8dee7; font-size: 10px; cursor: pointer; }
+.vep-lab-actions button:hover { border-color: #a99978; }
+.vep-lab-action-state { overflow-wrap: anywhere; color: #aab4c0; font: 10px/1.7 ui-monospace, monospace; }
 .vep-lab-card [data-lab-run] { grid-column: 1 / -1; min-height: 40px; justify-content: center; }
 .vep-lab-error { grid-column: 1 / -1; min-height: 16px; margin: 0; color: #efaaaa; font-size: 10px; line-height: 1.6; }
 .vep-lab-status { color: #aab4c0; font-size: 11px; line-height: 1.8; }
@@ -40,7 +47,9 @@ html[data-theme="light"] .vep-lab-card { background: rgba(248,249,251,.98); colo
 html[data-theme="light"] .vep-lab-card header { border-color: rgba(29,29,31,.1); }
 html[data-theme="light"] .vep-lab-card header strong, html[data-theme="light"] .vep-lab-readings p b { color: #6d5527; }
 html[data-theme="light"] .vep-lab-card form label, html[data-theme="light"] .vep-lab-status { color: #4c5560; }
-html[data-theme="light"] .vep-lab-card input, html[data-theme="light"] .vep-lab-card select { background: #fff; color: #1d1d1f; border-color: rgba(29,29,31,.16); }
+html[data-theme="light"] .vep-lab-card input, html[data-theme="light"] .vep-lab-card select, html[data-theme="light"] .vep-lab-card textarea { background: #fff; color: #1d1d1f; border-color: rgba(29,29,31,.16); }
+html[data-theme="light"] .vep-lab-actions button { background: #f1f2f4; color: #30343a; border-color: rgba(29,29,31,.16); }
+html[data-theme="light"] .vep-lab-proposal { color: #614d28; }
 @media (max-width: 560px) {
   .vep-lab-panel { right: 12px; bottom: 76px; left: 12px; }
   .vep-lab-fab { margin-left: auto; }

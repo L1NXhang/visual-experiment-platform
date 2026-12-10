@@ -47,6 +47,7 @@ function deferred() {
 function methodForType(type) {
   switch (type) {
     case T.CONFIGURE_ACK: return 'configure';
+    case T.ACTION_RESULT: return 'action';
     case T.RUN_ACCEPTED:
     case T.RESULT: return 'run';
     case T.MEASUREMENTS_RESULT: return 'measurements';
@@ -285,6 +286,35 @@ export class LabHost {
       }
       this._requireReady();
       this._send(T.CONFIGURE_REQUEST, requestId, { expectedRevision, params });
+      this._armTimeout(record, record.timeoutMs, ERROR_CODES.TIMEOUT);
+    } catch (error) {
+      this._failRequest(record, normalizeError(error), { removePending: true });
+    }
+    return record.promise;
+  }
+
+  /** Execute one adapter-declared semantic action (reset/pause/step/...). */
+  action(name, args = {}, options = {}) {
+    if (typeof name !== 'string' || !/^[a-z][A-Za-z0-9_.-]{0,63}$/.test(name)) {
+      return Promise.reject(new ProtocolError(ERROR_CODES.INVALID_ACTION, 'action name 无效'));
+    }
+    const requestId = options.requestId ?? this._safeRequestId();
+    const payload = { name, args, revision: options.revision ?? this._readyRevision };
+    const fingerprint = this._fingerprint(payload);
+    const duplicate = this._duplicateRequest(requestId, 'action', fingerprint);
+    if (duplicate) return duplicate.promise;
+    const record = this._createRequestRecord({
+      requestId, kind: 'action', fingerprint,
+      timeoutMs: options.timeoutMs ?? this.timeoutMs,
+    });
+    try {
+      assertJsonValue(args, 'args');
+      if (!args || typeof args !== 'object' || Array.isArray(args)) {
+        throw new ProtocolError(ERROR_CODES.INVALID_REQUEST, 'action args 必须是对象');
+      }
+      assertRevision(payload.revision, 'revision');
+      this._requireReady();
+      this._send(T.ACTION_REQUEST, requestId, payload);
       this._armTimeout(record, record.timeoutMs, ERROR_CODES.TIMEOUT);
     } catch (error) {
       this._failRequest(record, normalizeError(error), { removePending: true });
@@ -815,6 +845,14 @@ export class LabHost {
         this._reject(REJECTION_REASONS.REVISION_MISMATCH, null, event, message);
         return;
       }
+      this._readyRevision = message.payload.revision;
+      this._stats.accepted += 1;
+      this._emit(message);
+      this._settleSuccess(record, message.payload);
+      return;
+    }
+
+    if (message.type === T.ACTION_RESULT) {
       this._readyRevision = message.payload.revision;
       this._stats.accepted += 1;
       this._emit(message);

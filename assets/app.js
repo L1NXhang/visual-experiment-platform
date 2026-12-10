@@ -1156,7 +1156,7 @@
 
   let labPanelPromise = null;
   function attachLabPanel(item, expSlug) {
-    if (window.VEPAgentClient?.isPages || !item.capability) {
+    if (window.VEPAgentClient?.isPages || !(item.capability || item.capabilities?.length)) {
       window.VEPLabBridge?.detach();
       return;
     }

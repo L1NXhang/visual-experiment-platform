@@ -62,13 +62,27 @@ class LabRunsTest(unittest.TestCase):
         payload.update(overrides)
         return lab_runs.record_run(self.db, 1, payload, ROOT)
 
-    def test_only_two_capabilities_are_discovered(self):
+    def test_pilot_capabilities_are_discovered(self):
         catalog = lab_runs.capabilities(ROOT)
-        self.assertEqual(set(catalog), {f"{CART}:", f"{BINARY}:M6"})
+        self.assertIn(f"{CART}:", catalog)
+        self.assertIn(f"{BINARY}:M6", catalog)
+        self.assertIn("physics.student-01-projectile-motion:", catalog)
+        self.assertIn("physics.student-02-ticker-timer:", catalog)
         self.assertEqual(lab_runs.get_capability(ROOT, BINARY, "M6")["run"]["kind"], "calculation")
-        with self.assertRaises(lab_runs.LabError) as ctx:
-            lab_runs.get_capability(ROOT, "physics.student-01-projectile-motion", "")
-        self.assertEqual(ctx.exception.status, 404)
+        # Coverage is rolling: an experiment outside the current checked-in
+        # capability catalog must remain closed.  Discover an uncontrolled one
+        # instead of pinning a particular page that a batch may have opened.
+        catalog = lab_runs.capabilities(ROOT)
+        uncontrolled = next((f"physics.student-{number:02d}-" for number in range(26, 43)
+                             if not any(key.startswith(f"physics.student-{number:02d}-") for key in catalog)), None)
+        if uncontrolled:
+            # Use the registry-independent manifest ID directly.
+            import json
+            manifest = json.loads(next((ROOT / "experiments/physics").glob(
+                f"student-{uncontrolled.split('-')[1]}-*/experiment.json")).read_text(encoding="utf-8"))
+            with self.assertRaises(lab_runs.LabError) as ctx:
+                lab_runs.get_capability(ROOT, manifest["id"], "")
+            self.assertEqual(ctx.exception.status, 404)
 
     def test_cart_units_ranges_stage_and_study_variable_are_enforced(self):
         with self.assertRaises(lab_runs.LabError) as ctx:

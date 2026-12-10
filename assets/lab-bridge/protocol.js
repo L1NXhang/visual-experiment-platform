@@ -14,6 +14,8 @@ export const MESSAGE_TYPES = Object.freeze({
   READY: 'READY',
   CONFIGURE_REQUEST: 'CONFIGURE_REQUEST',
   CONFIGURE_ACK: 'CONFIGURE_ACK',
+  ACTION_REQUEST: 'ACTION_REQUEST',
+  ACTION_RESULT: 'ACTION_RESULT',
   RUN_REQUEST: 'RUN_REQUEST',
   RUN_ACCEPTED: 'RUN_ACCEPTED',
   RESULT: 'RESULT',
@@ -29,6 +31,7 @@ export const MESSAGE_TYPES = Object.freeze({
 export const HOST_MESSAGE_TYPES = Object.freeze(new Set([
   MESSAGE_TYPES.HELLO,
   MESSAGE_TYPES.CONFIGURE_REQUEST,
+  MESSAGE_TYPES.ACTION_REQUEST,
   MESSAGE_TYPES.RUN_REQUEST,
   MESSAGE_TYPES.MEASUREMENTS_REQUEST,
   MESSAGE_TYPES.CANCEL,
@@ -37,6 +40,7 @@ export const HOST_MESSAGE_TYPES = Object.freeze(new Set([
 export const RUNTIME_MESSAGE_TYPES = Object.freeze(new Set([
   MESSAGE_TYPES.READY,
   MESSAGE_TYPES.CONFIGURE_ACK,
+  MESSAGE_TYPES.ACTION_RESULT,
   MESSAGE_TYPES.RUN_ACCEPTED,
   MESSAGE_TYPES.RESULT,
   MESSAGE_TYPES.MEASUREMENTS_RESULT,
@@ -49,6 +53,8 @@ export const RUNTIME_MESSAGE_TYPES = Object.freeze(new Set([
 export const ERROR_CODES = Object.freeze({
   INVALID_REQUEST: 'INVALID_REQUEST',
   INVALID_PARAMS: 'INVALID_PARAMS',
+  INVALID_ACTION: 'INVALID_ACTION',
+  ACTION_NOT_ALLOWED: 'ACTION_NOT_ALLOWED',
   INVALID_RESULT: 'INVALID_RESULT',
   INVALID_MEASUREMENTS: 'INVALID_MEASUREMENTS',
   STALE_STATE: 'STALE_STATE',
@@ -106,10 +112,10 @@ const ENVELOPE_KEYS = Object.freeze([
 const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
 const ERROR_CODE = /^[A-Za-z][A-Za-z0-9_.-]{0,63}$/;
 const MAX_JSON_DEPTH = 12;
-const MAX_OBJECT_KEYS = 200;
+const MAX_OBJECT_KEYS = 1000;
 const MAX_ARRAY_LENGTH = 5000;
 const MAX_WARNINGS = 100;
-const MAX_MESSAGE_CHARACTERS = 262144;
+const MAX_MESSAGE_CHARACTERS = 524288;
 
 const hasOwn = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
 
@@ -450,6 +456,28 @@ export function validatePayload(type, payload) {
         throw protocolFailure(ERROR_CODES.INVALID_REQUEST, 'params 必须是普通对象', {
           field: 'payload.params',
         });
+      }
+      break;
+
+    case MESSAGE_TYPES.ACTION_REQUEST:
+      assertExactKeys(payload, ['name', 'args'], ['revision'], type);
+      if (typeof payload.name !== 'string' || !/^[a-z][A-Za-z0-9_.-]{0,63}$/.test(payload.name)) {
+        throw protocolFailure(ERROR_CODES.INVALID_ACTION, 'action name 无效', { field: 'payload.name' });
+      }
+      if (!isJsonObject(payload.args)) {
+        throw protocolFailure(ERROR_CODES.INVALID_REQUEST, 'action args 必须是普通对象', { field: 'payload.args' });
+      }
+      if (payload.revision !== undefined) assertRevision(payload.revision, 'payload.revision');
+      break;
+
+    case MESSAGE_TYPES.ACTION_RESULT:
+      assertExactKeys(payload, ['name', 'revision', 'state'], [], type);
+      if (typeof payload.name !== 'string' || !payload.name) {
+        throw protocolFailure(ERROR_CODES.INVALID_ACTION, 'action result name 无效', { field: 'payload.name' });
+      }
+      assertRevision(payload.revision, 'payload.revision');
+      if (!isJsonObject(payload.state)) {
+        throw protocolFailure(ERROR_CODES.INVALID_RESULT, 'action state 必须是普通对象', { field: 'payload.state' });
       }
       break;
 

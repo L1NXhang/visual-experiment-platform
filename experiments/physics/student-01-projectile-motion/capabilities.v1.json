@@ -1,0 +1,60 @@
+{
+  "experimentId": "physics.student-01-projectile-motion",
+  "title": "平抛运动",
+  "basicParameterFields": ["mode", "v0", "h", "g", "dt", "speed"],
+  "preferredMeasurements": ["flightTime", "range", "positionX", "height", "velocityX", "velocityY"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step"],
+  "parameters": {
+    "mode": {
+      "type": "string", "unit": "dimensionless", "enum": ["single", "vertical", "horizontal", "multi"],
+      "default": "single", "label": "实验模式",
+      "enumLabels": {"single": "单球演示", "vertical": "竖直方向对比", "horizontal": "水平方向对比", "multi": "不同初速度"},
+      "description": "切换显示及对比球；multi 模式同时显示 0.6v0、v0、1.4v0 三条运动。"
+    },
+    "v0": {
+      "type": "number", "unit": "m/s", "min": 0.5, "max": 3.5, "step": 0.05, "default": 2,
+      "label": "初速度", "description": "页面会根据高度、重力和模式计算不越出坐标板的动态上限；超出当前上限必须改参，不会自动截断。"
+    },
+    "h": {
+      "type": "number", "unit": "m", "min": 0.2, "max": 1, "step": 0.05, "default": 0.6,
+      "label": "抛出高度"
+    },
+    "g": {
+      "type": "number", "unit": "m/s^2", "min": 1, "max": 25, "step": 0.01, "default": 9.8,
+      "label": "重力加速度"
+    },
+    "dt": {
+      "type": "number", "unit": "s", "enum": [0.02, 0.05, 0.1], "min": 0.02, "max": 0.1, "step": 0.01, "default": 0.05,
+      "label": "频闪间隔"
+    },
+    "speed": {
+      "type": "number", "unit": "x", "enum": [0.1, 0.25, 0.5, 1], "min": 0.1, "max": 1, "step": 0.05, "default": 0.25,
+      "label": "动画速度", "description": "只控制演示时钟，不参与物理测量。"
+    }
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "重置", "argsSchema": {}},
+    "pause": {"actionType": "pause", "label": "暂停", "argsSchema": {}},
+    "resume": {"actionType": "resume", "label": "继续/发射", "argsSchema": {}},
+    "step": {"actionType": "step", "label": "前进到下一频闪时刻", "argsSchema": {}}
+  },
+  "measurements": {
+    "flightTime": {"unit": "s", "nullable": false, "valueType": "number", "description": "由 h、g 解析得到的落地时间 T=sqrt(2h/g)。"},
+    "range": {"unit": "m", "nullable": false, "valueType": "number", "description": "主球水平射程 v0*T；multi 模式另外给出三个球的射程。"},
+    "positionX": {"unit": "m", "nullable": false, "valueType": "number", "description": "当前演示时刻主球相对抛出点的水平位置。"},
+    "height": {"unit": "m", "nullable": false, "valueType": "number", "description": "当前演示时刻相对抛出高度基准的竖直下落剩余高度，最低为 0。"},
+    "velocityX": {"unit": "m/s", "nullable": false, "valueType": "number"},
+    "velocityY": {"unit": "m/s", "nullable": false, "valueType": "number", "description": "飞行阶段为 g*t，方向向下；准备阶段为 0。"},
+    "strobeCount": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "calculation", "model": "projectile_two_axis", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端解析模型", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {
+    "summary": "理想平抛：忽略空气阻力，水平匀速、竖直自由落体；落地后的弹跳仅作动画，不进入测量。",
+    "assumptions": ["同一重力场、无空气阻力", "初速度水平", "坐标板范围限制动态初速度上限"],
+    "notSupported": ["任意抛体角度", "空气阻力或风力", "落地弹跳作为实验测量"]
+  }
+}

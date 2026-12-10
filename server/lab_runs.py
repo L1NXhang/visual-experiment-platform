@@ -18,11 +18,15 @@ from pathlib import Path
 from typing import Any
 
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
-EXPERIMENT_RE = re.compile(r"^physics\.[a-z0-9-]+$")
-MAX_PARAMS = 30
-MAX_JSON = 24_000
+MAX_PARAMS = 200
+MAX_JSON = 120_000
+MAX_JSON_DEPTH = 12
 ACTION_TTL_MINUTES = 30
-ALLOWED_ACTION_TYPES = {"configure_experiment", "run_experiment", "configure_and_run"}
+ALLOWED_ACTION_TYPES = {
+    "configure_experiment", "run_experiment", "configure_and_run",
+    "reset", "pause", "resume", "step", "select", "apply_document",
+    "experiment_action",
+}
 RUN_STATES = {"succeeded", "failed", "cancelled", "timeout"}
 
 
@@ -60,12 +64,24 @@ def _id(value: Any, field: str, *, maximum: int = 128, required: bool = True) ->
     return value
 
 
+def _json_depth(value: Any, depth: int = 0) -> int:
+    if depth > MAX_JSON_DEPTH:
+        return depth
+    if isinstance(value, dict):
+        return max((_json_depth(item, depth + 1) for item in value.values()), default=depth)
+    if isinstance(value, list):
+        return max((_json_depth(item, depth + 1) for item in value), default=depth)
+    return depth
+
+
 def _json_object(value: Any, field: str) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise LabError(400, "INVALID_JSON", f"{field} 必须是对象")
     encoded = canonical(value)
     if len(encoded) > MAX_JSON or len(value) > MAX_PARAMS:
         raise LabError(413, "PAYLOAD_TOO_LARGE", f"{field} 过大")
+    if _json_depth(value) > MAX_JSON_DEPTH:
+        raise LabError(400, "JSON_DEPTH_EXCEEDED", f"{field} 嵌套超过 {MAX_JSON_DEPTH} 层")
     try:
         json.loads(encoded, parse_constant=lambda value: (_ for _ in ()).throw(ValueError()))
     except (ValueError, TypeError):
@@ -98,7 +114,7 @@ CREATE INDEX IF NOT EXISTS idx_lab_actions_user ON lab_actions(user_id, created_
 CREATE INDEX IF NOT EXISTS idx_lab_actions_turn ON lab_actions(turn_id);
 """
 
-ACTION_COLUMNS = {"client_request_id": "TEXT"}
+ACTION_COLUMNS = {"client_request_id": "TEXT", "semantic_action": "TEXT"}
 
 RUN_COLUMNS = {
     "action_id": "TEXT",
@@ -176,17 +192,22 @@ def capabilities(project_root: Path) -> dict[str, dict[str, Any]]:
     for path in root.glob("**/experiment.json"):
         try:
             manifest = json.loads(path.read_text(encoding="utf-8"))
-            reference = manifest.get("capabilities")
-            if not reference:
+            references = manifest.get("capabilities")
+            if not references:
                 continue
-            if not isinstance(reference, str) or "/" in reference or ".." in reference:
+            if isinstance(references, str):
+                references = [references]
+            if not isinstance(references, list):
                 continue
-            capability_path = path.parent / reference
-            capability = json.loads(capability_path.read_text(encoding="utf-8"))
-            experiment_id = capability["experimentId"]
-            variant_id = capability.get("variantId", "")
-            key = f"{experiment_id}:{variant_id}"
-            result[key] = capability
+            for reference in references:
+                if not isinstance(reference, str) or "/" in reference or ".." in reference:
+                    continue
+                capability_path = path.parent / reference
+                capability = json.loads(capability_path.read_text(encoding="utf-8"))
+                experiment_id = capability["experimentId"]
+                variant_id = capability.get("variantId", "")
+                key = f"{experiment_id}:{variant_id}"
+                result[key] = capability
         except (OSError, ValueError, KeyError, TypeError):
             # Registry build rejects malformed capabilities.  The server fails
             # closed for an unreadable optional capability rather than guessing.
@@ -207,6 +228,9 @@ def get_capability(project_root: Path, experiment_id: str, variant_id: str = "")
         raise LabError(404, "CAPABILITY_NOT_FOUND", "该实验尚未开放受控运行")
     if capability.get("protocolVersion") != 1 or capability.get("contractVersion") != 1:
         raise LabError(409, "CAPABILITY_VERSION_MISMATCH", "实验能力版本暂不兼容")
+    allowed = capability.get("allowedActionTypes")
+    if allowed is not None and (not isinstance(allowed, list) or any(not isinstance(item, str) for item in allowed)):
+        raise LabError(409, "INVALID_CAPABILITY", "allowedActionTypes 必须是字符串数组")
     return capability
 
 
@@ -216,7 +240,17 @@ def validate_params(capability: dict[str, Any], params: Any, *, apply_defaults: 
     definitions = capability.get("parameters", {})
     if not isinstance(definitions, dict):
         raise LabError(409, "INVALID_CAPABILITY", "能力参数表无效")
-    unknown = sorted(set(params) - set(definitions))
+    alias_to_canonical = {}
+    for name, definition in definitions.items():
+        for alias in definition.get("aliases", []) if isinstance(definition.get("aliases"), list) else []:
+            if alias in params and name in params and params[alias] != params[name]:
+                raise LabError(422, "CONFLICTING_PARAMETER_ALIASES",
+                               f"参数 {name} 的规范字段与别名 {alias} 不一致", {"field": name})
+            alias_to_canonical[alias] = name
+    for alias, name in alias_to_canonical.items():
+        if alias in params and name not in params:
+            params = {**params, name: params[alias]}
+    unknown = sorted(set(params) - set(definitions) - set(alias_to_canonical))
     if unknown:
         raise LabError(422, "UNKNOWN_PARAMETER", "包含能力清单未声明的参数", {"fields": unknown})
     cleaned = {}
@@ -234,10 +268,45 @@ def validate_params(capability: dict[str, Any], params: Any, *, apply_defaults: 
         elif kind == "integer":
             valid = isinstance(value, int) and not isinstance(value, bool)
         elif kind == "string":
-            valid = isinstance(value, str) and len(value) <= 100
+            valid = isinstance(value, str) and len(value) <= 500
+        elif kind == "boolean":
+            valid = isinstance(value, bool)
+        elif kind == "object":
+            valid = isinstance(value, dict)
+        elif kind == "array":
+            valid = isinstance(value, list)
         if not valid:
             errors.append({"field": name, "code": "INVALID_TYPE"})
             continue
+        if kind in {"object", "array"}:
+            encoded_value = canonical(value)
+            if len(encoded_value) > int(definition.get("maxJsonLength", MAX_JSON)):
+                errors.append({"field": name, "code": "DOCUMENT_TOO_LARGE"})
+                continue
+            if _json_depth(value) > int(definition.get("maxDepth", MAX_JSON_DEPTH)):
+                errors.append({"field": name, "code": "JSON_DEPTH_EXCEEDED"})
+                continue
+        if kind == "array" and "maxItems" in definition and len(value) > int(definition["maxItems"]):
+            errors.append({"field": name, "code": "TOO_MANY_ITEMS", "maxItems": definition["maxItems"]})
+            continue
+        if kind == "array" and "minItems" in definition and len(value) < int(definition["minItems"]):
+            errors.append({"field": name, "code": "TOO_FEW_ITEMS", "minItems": definition["minItems"]})
+            continue
+        if kind == "object":
+            if "maxProperties" in definition and len(value) > int(definition["maxProperties"]):
+                errors.append({"field": name, "code": "TOO_MANY_PROPERTIES"})
+                continue
+            required_keys = definition.get("requiredKeys") or []
+            missing = [key for key in required_keys if key not in value]
+            if missing:
+                errors.append({"field": name, "code": "MISSING_DOCUMENT_KEYS", "fields": missing})
+                continue
+            allowed = definition.get("properties")
+            if definition.get("additionalProperties") is False and isinstance(allowed, dict):
+                extra = sorted(set(value) - set(allowed))
+                if extra:
+                    errors.append({"field": name, "code": "UNKNOWN_DOCUMENT_KEYS", "fields": extra})
+                    continue
         if kind in {"number", "integer"}:
             minimum, maximum = definition.get("min"), definition.get("max")
             if minimum is not None and value < minimum or maximum is not None and value > maximum:
@@ -302,6 +371,16 @@ def create_action(database, user_id: int, data: dict[str, Any], project_root: Pa
     action_type = data.get("action_type", "configure_and_run")
     if action_type not in ALLOWED_ACTION_TYPES:
         raise LabError(400, "INVALID_ACTION_TYPE", "不支持的实验动作")
+    allowed_types = capability.get("allowedActionTypes")
+    if allowed_types is not None and action_type not in allowed_types:
+        raise LabError(403, "ACTION_NOT_ALLOWED", "该实验能力不支持此动作",
+                       {"actionType": action_type})
+    if action_type not in {"configure_experiment", "run_experiment", "configure_and_run"}:
+        semantic_name = data.get("semantic_action")
+        semantic = capability.get("semanticActions") or {}
+        if not isinstance(semantic, dict) or semantic_name not in semantic:
+            raise LabError(403, "ACTION_NOT_ALLOWED", "该实验未声明此语义动作",
+                           {"semanticAction": semantic_name})
     expected_revision = data.get("expected_revision")
     if expected_revision is not None and (
         not isinstance(expected_revision, int) or isinstance(expected_revision, bool)
@@ -317,6 +396,7 @@ def create_action(database, user_id: int, data: dict[str, Any], project_root: Pa
     request_fingerprint = fingerprint({
         "experiment_id": experiment_id, "variant_id": variant_id,
         "params": params, "expected_revision": expected_revision,
+        "action_type": action_type, "semantic_action": data.get("semantic_action"),
         "conversation_id": data.get("conversation_id"), "turn_id": turn_id,
     })
     with database.connect() as connection:
@@ -354,11 +434,11 @@ def create_action(database, user_id: int, data: dict[str, Any], project_root: Pa
             """INSERT INTO lab_actions(
                    id,user_id,conversation_id,turn_id,experiment_id,variant_id,action_type,
                    params_json,expected_revision,client_request_id,request_fingerprint,
-                   state,expires_at,created_at,updated_at)
-               VALUES(?,?,?,?,?,?,?,?,?,?,?, 'proposed',?,?,?)""",
+                   state,expires_at,created_at,updated_at,semantic_action)
+               VALUES(?,?,?,?,?,?,?,?,?,?,?, 'proposed',?,?,?,?)""",
             (action_id, user_id, conversation_id, turn_id, experiment_id, variant_id,
              action_type, canonical(params), expected_revision, request_id, request_fingerprint,
-             expires, timestamp, timestamp),
+             expires, timestamp, timestamp, data.get("semantic_action")),
         )
         row = connection.execute("SELECT * FROM lab_actions WHERE id=?", (action_id,)).fetchone()
     return public_action(row)
@@ -369,6 +449,7 @@ def public_action(row) -> dict[str, Any]:
         "id": row["id"], "action_id": row["id"], "conversation_id": row["conversation_id"],
         "turn_id": row["turn_id"], "experiment_id": row["experiment_id"],
         "variant_id": row["variant_id"], "action_type": row["action_type"],
+        "semantic_action": row["semantic_action"] if "semantic_action" in row.keys() else None,
         "params": json.loads(row["params_json"]),
         "expected_revision": row["expected_revision"], "state": row["state"],
         "expires_at": row["expires_at"], "run_id": row["run_id"],
