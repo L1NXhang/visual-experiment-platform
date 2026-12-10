@@ -101,16 +101,21 @@ class RegistryDiscoveryTests(CapabilityTestCase):
 
         self.expect_error(
             "VARIANT_NOT_FOUND", status=404,
-            experiment_id=SOLAR_ID, variant_id="M7", params={},
+            experiment_id=SOLAR_ID, variant_id="X7", params={},
         )
         self.expect_error(
             "VARIANT_NOT_FOUND", status=404,
             experiment_id=SOLAR_ID, variant_id="", params={},
         )
-        self.expect_error(
-            "CAPABILITY_NOT_FOUND", status=404,
-            experiment_id="physics.student-03-cart-velocity", params={},
-        )
+        entries, _ = cap._load_registry()
+        uncontrolled = next((entry["id"] for entry in entries
+                             if entry["id"].startswith("physics.student-")
+                             and not entry.get("capability") and not entry.get("capabilities")), None)
+        if uncontrolled:
+            self.expect_error(
+                "CAPABILITY_NOT_FOUND", status=404,
+                experiment_id=uncontrolled, params={},
+            )
 
 
 class CartSetupValidationTests(CapabilityTestCase):

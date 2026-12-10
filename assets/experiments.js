@@ -2602,6 +2602,7 @@ window.__EXPERIMENTS__ = [
           "configure_experiment",
           "configure_and_run",
           "run_experiment",
+          "select",
           "reset",
           "pause",
           "resume"
@@ -2632,6 +2633,25 @@ window.__EXPERIMENTS__ = [
               "type": "object",
               "additionalProperties": false,
               "properties": {}
+            }
+          },
+          "select_model": {
+            "actionType": "select",
+            "label": "显式加载并选择 M1",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "model"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "enum": [
+                    "M1"
+                  ]
+                }
+              }
             }
           }
         },
@@ -2800,6 +2820,7 @@ window.__EXPERIMENTS__ = [
           "configure_experiment",
           "configure_and_run",
           "run_experiment",
+          "select",
           "reset",
           "pause",
           "resume"
@@ -2830,6 +2851,25 @@ window.__EXPERIMENTS__ = [
               "type": "object",
               "additionalProperties": false,
               "properties": {}
+            }
+          },
+          "select_model": {
+            "actionType": "select",
+            "label": "显式加载并选择 M2",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "model"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "enum": [
+                    "M2"
+                  ]
+                }
+              }
             }
           }
         },
@@ -2902,14 +2942,14 @@ window.__EXPERIMENTS__ = [
             "unit": "kg",
             "nullable": false,
             "valueType": "number",
-            "precision": 0.000001,
+            "precision": 1000000000000,
             "description": "M=4π²r³/(GT²)。"
           },
           "gm": {
             "unit": "m3/s2",
             "nullable": false,
             "valueType": "number",
-            "precision": 0.000001,
+            "precision": 1000,
             "description": "GM=4π²r³/T²。"
           },
           "meanDensityKgM3": {
@@ -2930,7 +2970,7 @@ window.__EXPERIMENTS__ = [
             "unit": "m3/s2",
             "nullable": false,
             "valueType": "number",
-            "precision": 0.000001,
+            "precision": 1000,
             "description": "gR²，与 GM 相等的黄金代换校验值。"
           },
           "periodHours": {
@@ -2998,6 +3038,7 @@ window.__EXPERIMENTS__ = [
           "configure_experiment",
           "configure_and_run",
           "run_experiment",
+          "select",
           "reset",
           "pause",
           "resume"
@@ -3028,6 +3069,25 @@ window.__EXPERIMENTS__ = [
               "type": "object",
               "additionalProperties": false,
               "properties": {}
+            }
+          },
+          "select_model": {
+            "actionType": "select",
+            "label": "显式加载并选择 M3",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "model"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "enum": [
+                    "M3"
+                  ]
+                }
+              }
             }
           }
         },
@@ -3188,6 +3248,7 @@ window.__EXPERIMENTS__ = [
           "configure_experiment",
           "configure_and_run",
           "run_experiment",
+          "select",
           "reset",
           "pause",
           "resume",
@@ -3219,6 +3280,25 @@ window.__EXPERIMENTS__ = [
               "type": "object",
               "additionalProperties": false,
               "properties": {}
+            }
+          },
+          "select_model": {
+            "actionType": "select",
+            "label": "显式加载并选择 M4",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "model"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "enum": [
+                    "M4"
+                  ]
+                }
+              }
             }
           },
           "burn1": {
@@ -3394,6 +3474,7 @@ window.__EXPERIMENTS__ = [
           "configure_experiment",
           "configure_and_run",
           "run_experiment",
+          "select",
           "reset",
           "pause",
           "resume"
@@ -3424,6 +3505,25 @@ window.__EXPERIMENTS__ = [
               "type": "object",
               "additionalProperties": false,
               "properties": {}
+            }
+          },
+          "select_model": {
+            "actionType": "select",
+            "label": "显式加载并选择 M5",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "model"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "enum": [
+                    "M5"
+                  ]
+                }
+              }
             }
           }
         },
@@ -3574,6 +3674,7 @@ window.__EXPERIMENTS__ = [
           "configure_experiment",
           "configure_and_run",
           "run_experiment",
+          "select",
           "reset",
           "pause",
           "resume"
@@ -3604,6 +3705,25 @@ window.__EXPERIMENTS__ = [
               "type": "object",
               "additionalProperties": false,
               "properties": {}
+            }
+          },
+          "select_model": {
+            "actionType": "select",
+            "label": "显式加载并选择 M6",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "model"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "enum": [
+                    "M6"
+                  ]
+                }
+              }
             }
           }
         },
@@ -3672,14 +3792,14 @@ window.__EXPERIMENTS__ = [
             "unit": "au",
             "nullable": false,
             "valueType": "number",
-            "precision": 0.000001,
+            "precision": 1e-9,
             "description": "恒星 ① 到共同质心的轨道半径。"
           },
           "radius2": {
             "unit": "au",
             "nullable": false,
             "valueType": "number",
-            "precision": 0.000001,
+            "precision": 1e-9,
             "description": "恒星 ② 到共同质心的轨道半径。"
           },
           "period": {
@@ -3700,7 +3820,7 @@ window.__EXPERIMENTS__ = [
             "unit": "dimensionless",
             "nullable": false,
             "valueType": "number",
-            "precision": 0.000001,
+            "precision": 1e-9,
             "description": "radius1/radius2，等于 m2/m1。"
           }
         },
@@ -3770,6 +3890,7 @@ window.__EXPERIMENTS__ = [
           "configure_experiment",
           "configure_and_run",
           "run_experiment",
+          "select",
           "reset",
           "pause",
           "resume"
@@ -3800,6 +3921,25 @@ window.__EXPERIMENTS__ = [
               "type": "object",
               "additionalProperties": false,
               "properties": {}
+            }
+          },
+          "select_model": {
+            "actionType": "select",
+            "label": "显式加载并选择 M7",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "model"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "enum": [
+                    "M7"
+                  ]
+                }
+              }
             }
           }
         },
@@ -3975,6 +4115,7 @@ window.__EXPERIMENTS__ = [
           "configure_experiment",
           "configure_and_run",
           "run_experiment",
+          "select",
           "reset",
           "pause",
           "resume"
@@ -4005,6 +4146,25 @@ window.__EXPERIMENTS__ = [
               "type": "object",
               "additionalProperties": false,
               "properties": {}
+            }
+          },
+          "select_model": {
+            "actionType": "select",
+            "label": "显式加载并选择 M8",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "model"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "enum": [
+                    "M8"
+                  ]
+                }
+              }
             }
           }
         },
@@ -4154,6 +4314,7 @@ window.__EXPERIMENTS__ = [
           "configure_experiment",
           "configure_and_run",
           "run_experiment",
+          "select",
           "reset",
           "pause",
           "resume",
@@ -4185,6 +4346,25 @@ window.__EXPERIMENTS__ = [
               "type": "object",
               "additionalProperties": false,
               "properties": {}
+            }
+          },
+          "select_model": {
+            "actionType": "select",
+            "label": "显式加载并选择 M9",
+            "argsSchema": {
+              "type": "object",
+              "requiredKeys": [
+                "model"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "model": {
+                  "type": "string",
+                  "enum": [
+                    "M9"
+                  ]
+                }
+              }
             }
           }
         },
@@ -8863,7 +9043,9 @@ window.__EXPERIMENTS__ = [
         "configure_experiment",
         "run_experiment",
         "reset",
-        "experiment_action"
+        "experiment_action",
+        "pause",
+        "resume"
       ],
       "parameters": {
         "app": {
@@ -8980,6 +9162,16 @@ window.__EXPERIMENTS__ = [
         "reset": {
           "actionType": "reset",
           "label": "重置实验",
+          "argsSchema": {}
+        },
+        "pause": {
+          "actionType": "pause",
+          "label": "暂停自动演示",
+          "argsSchema": {}
+        },
+        "resume": {
+          "actionType": "resume",
+          "label": "继续自动演示",
           "argsSchema": {}
         },
         "step": {
@@ -9125,7 +9317,9 @@ window.__EXPERIMENTS__ = [
           "configure_experiment",
           "run_experiment",
           "reset",
-          "experiment_action"
+          "experiment_action",
+          "pause",
+          "resume"
         ],
         "parameters": {
           "app": {
@@ -9242,6 +9436,16 @@ window.__EXPERIMENTS__ = [
           "reset": {
             "actionType": "reset",
             "label": "重置实验",
+            "argsSchema": {}
+          },
+          "pause": {
+            "actionType": "pause",
+            "label": "暂停自动演示",
+            "argsSchema": {}
+          },
+          "resume": {
+            "actionType": "resume",
+            "label": "继续自动演示",
             "argsSchema": {}
           },
           "step": {
@@ -15851,7 +16055,8 @@ window.__EXPERIMENTS__ = [
           "nullable": true,
           "valueType": "number",
           "nullReasonCodes": [
-            "SECONDARY_METER_OVER_RANGE"
+            "SECONDARY_METER_OVER_RANGE",
+            "POWER_OFF_OR_ZERO_READING"
           ]
         },
         "primaryCurrent": {
@@ -16124,7 +16329,8 @@ window.__EXPERIMENTS__ = [
             "nullable": true,
             "valueType": "number",
             "nullReasonCodes": [
-              "SECONDARY_METER_OVER_RANGE"
+              "SECONDARY_METER_OVER_RANGE",
+              "POWER_OFF_OR_ZERO_READING"
             ]
           },
           "primaryCurrent": {
@@ -16452,8 +16658,11 @@ window.__EXPERIMENTS__ = [
         },
         "currentAngle": {
           "unit": "degree",
-          "nullable": false,
-          "valueType": "number"
+          "nullable": true,
+          "valueType": "number",
+          "nullReasonCodes": [
+            "MOTION_NOT_STARTED"
+          ]
         },
         "recordedTimeTrials": {
           "unit": "count",
@@ -16734,8 +16943,11 @@ window.__EXPERIMENTS__ = [
           },
           "currentAngle": {
             "unit": "degree",
-            "nullable": false,
-            "valueType": "number"
+            "nullable": true,
+            "valueType": "number",
+            "nullReasonCodes": [
+              "MOTION_NOT_STARTED"
+            ]
           },
           "recordedTimeTrials": {
             "unit": "count",
@@ -18560,7 +18772,7 @@ window.__EXPERIMENTS__ = [
           "description": "Vsub/Vobject"
         },
         "steady": {
-          "unit": "boolean",
+          "unit": "flag",
           "nullable": false,
           "valueType": "integer",
           "description": "dynamics_settled（0/1 数值编码，布尔原值见 result.state）"
@@ -18801,7 +19013,7 @@ window.__EXPERIMENTS__ = [
             "description": "Vsub/Vobject"
           },
           "steady": {
-            "unit": "boolean",
+            "unit": "flag",
             "nullable": false,
             "valueType": "integer",
             "description": "dynamics_settled（0/1 数值编码，布尔原值见 result.state）"
@@ -19010,7 +19222,7 @@ window.__EXPERIMENTS__ = [
           "description": "card_horizontal_displacement"
         },
         "balanced": {
-          "unit": "boolean",
+          "unit": "flag",
           "nullable": false,
           "valueType": "integer",
           "description": "same_body_equal_opposite_collinear_at_rest（0/1 数值编码，布尔原值见 result.state）"
@@ -19196,7 +19408,7 @@ window.__EXPERIMENTS__ = [
             "description": "card_horizontal_displacement"
           },
           "balanced": {
-            "unit": "boolean",
+            "unit": "flag",
             "nullable": false,
             "valueType": "integer",
             "description": "same_body_equal_opposite_collinear_at_rest（0/1 数值编码，布尔原值见 result.state）"
@@ -19889,9 +20101,9 @@ window.__EXPERIMENTS__ = [
           "description": "orientation_contact_area"
         },
         "steady": {
-          "unit": "boolean",
+          "unit": "flag",
           "nullable": false,
-          "valueType": "boolean",
+          "valueType": "integer",
           "description": "uniform_pull_and_stable_force"
         },
         "velocity": {
@@ -20099,9 +20311,9 @@ window.__EXPERIMENTS__ = [
             "description": "orientation_contact_area"
           },
           "steady": {
-            "unit": "boolean",
+            "unit": "flag",
             "nullable": false,
-            "valueType": "boolean",
+            "valueType": "integer",
             "description": "uniform_pull_and_stable_force"
           },
           "velocity": {
@@ -20338,7 +20550,7 @@ window.__EXPERIMENTS__ = [
           "description": "current_velocity"
         },
         "hitsBoard": {
-          "unit": "boolean",
+          "unit": "flag",
           "nullable": false,
           "valueType": "integer",
           "description": "reaches_stop（0/1 数值编码，布尔原值见 result.state）"
@@ -20553,7 +20765,7 @@ window.__EXPERIMENTS__ = [
             "description": "current_velocity"
           },
           "hitsBoard": {
-            "unit": "boolean",
+            "unit": "flag",
             "nullable": false,
             "valueType": "integer",
             "description": "reaches_stop（0/1 数值编码，布尔原值见 result.state）"
@@ -20875,7 +21087,7 @@ window.__EXPERIMENTS__ = [
           ]
         },
         "cardHeld": {
-          "unit": "boolean",
+          "unit": "flag",
           "nullable": true,
           "valueType": "integer",
           "description": "pressure_support_check（0/1 数值编码，布尔原值见 result.state）",
@@ -20956,7 +21168,7 @@ window.__EXPERIMENTS__ = [
           ]
         },
         "pullsApart": {
-          "unit": "boolean",
+          "unit": "flag",
           "nullable": true,
           "valueType": "integer",
           "description": "F_exceeds_holding_force（0/1 数值编码，布尔原值见 result.state）",
@@ -21264,7 +21476,7 @@ window.__EXPERIMENTS__ = [
             ]
           },
           "cardHeld": {
-            "unit": "boolean",
+            "unit": "flag",
             "nullable": true,
             "valueType": "integer",
             "description": "pressure_support_check（0/1 数值编码，布尔原值见 result.state）",
@@ -21345,7 +21557,7 @@ window.__EXPERIMENTS__ = [
             ]
           },
           "pullsApart": {
-            "unit": "boolean",
+            "unit": "flag",
             "nullable": true,
             "valueType": "integer",
             "description": "F_exceeds_holding_force（0/1 数值编码，布尔原值见 result.state）",
@@ -22158,13 +22370,13 @@ window.__EXPERIMENTS__ = [
           "description": "force_required_for_level_balance"
         },
         "balanced": {
-          "unit": "boolean",
+          "unit": "flag",
           "nullable": false,
           "valueType": "integer",
           "description": "resting_and_not_at_stop（0/1 数值编码，布尔原值见 result.state）"
         },
         "level": {
-          "unit": "boolean",
+          "unit": "flag",
           "nullable": false,
           "valueType": "integer",
           "description": "balanced_within_1p5_degrees（0/1 数值编码，布尔原值见 result.state）"
@@ -22452,13 +22664,13 @@ window.__EXPERIMENTS__ = [
             "description": "force_required_for_level_balance"
           },
           "balanced": {
-            "unit": "boolean",
+            "unit": "flag",
             "nullable": false,
             "valueType": "integer",
             "description": "resting_and_not_at_stop（0/1 数值编码，布尔原值见 result.state）"
           },
           "level": {
-            "unit": "boolean",
+            "unit": "flag",
             "nullable": false,
             "valueType": "integer",
             "description": "balanced_within_1p5_degrees（0/1 数值编码，布尔原值见 result.state）"
@@ -22739,7 +22951,7 @@ window.__EXPERIMENTS__ = [
             "sourceType": "number",
             "sourceMin": 1e-9,
             "sourceMax": 0.1,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           }
         },
         "presets": [
@@ -22835,6 +23047,7 @@ window.__EXPERIMENTS__ = [
         "measurements": {
           "th1": {
             "unit": "rad",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -22851,6 +23064,7 @@ window.__EXPERIMENTS__ = [
           },
           "th2": {
             "unit": "rad",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -22867,6 +23081,7 @@ window.__EXPERIMENTS__ = [
           },
           "w1": {
             "unit": "rad/s",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -22883,6 +23098,7 @@ window.__EXPERIMENTS__ = [
           },
           "w2": {
             "unit": "rad/s",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -22899,6 +23115,7 @@ window.__EXPERIMENTS__ = [
           },
           "dTheta": {
             "unit": "rad",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -22916,6 +23133,7 @@ window.__EXPERIMENTS__ = [
           "E": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -22933,6 +23151,7 @@ window.__EXPERIMENTS__ = [
           "T": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -22950,6 +23169,7 @@ window.__EXPERIMENTS__ = [
           "V": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23112,13 +23332,10 @@ window.__EXPERIMENTS__ = [
           "planetMass",
           "probeR",
           "probePos",
-          "probeV",
-          "probeAng"
+          "probeAng",
+          "kick"
         ],
         "preferredMeasurements": [
-          "v_kms",
-          "vr_kms",
-          "vt_kms",
           "eps"
         ],
         "parameters": {
@@ -23167,17 +23384,32 @@ window.__EXPERIMENTS__ = [
             "sourceKey": "probePos"
           },
           "probeV": {
-            "type": "number",
+            "type": "object",
             "unit": "km/s",
-            "min": 0,
-            "max": 80,
-            "step": 0.01,
-            "default": 29.78,
+            "default": {
+              "value": 29.78
+            },
+            "requiredKeys": [
+              "value"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 1,
+            "properties": {
+              "value": {
+                "type": "number",
+                "min": 0,
+                "max": 80
+              }
+            },
+            "valueWrapper": true,
             "label": "探测器初速度 v₀",
-            "description": "探测器初始条件 · PROBE；1 AU 圆轨道需 29.78 km/s 严格校验类型、范围与步长；越界不会自动截断。",
+            "description": "探测器初始条件 · PROBE；1 AU 圆轨道需 29.78 km/s 对数/自由数值字段使用 {\"value\": number}；只接受 [0, 80] 内有限数值，不做 clamp。",
             "sourceKey": "probeV",
+            "sourceType": "number",
+            "sourceMin": 0,
+            "sourceMax": 80,
             "sourceStep": 0.1,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "probeAng": {
             "type": "number",
@@ -23215,7 +23447,7 @@ window.__EXPERIMENTS__ = [
             "sourceType": "number",
             "sourceMin": 0.01,
             "sourceMax": 2,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "kick": {
             "type": "number",
@@ -23351,6 +23583,7 @@ window.__EXPERIMENTS__ = [
           "t_yr": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23368,6 +23601,7 @@ window.__EXPERIMENTS__ = [
           "r_AU": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23383,7 +23617,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "v_kms": {
-            "unit": "km/s",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23393,13 +23629,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "v_kms",
-            "description": "exp.series().v_kms 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().v_kms 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "vr_kms": {
-            "unit": "km/s",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23409,13 +23647,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "vr_kms",
-            "description": "exp.series().vr_kms 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().vr_kms 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "vt_kms": {
-            "unit": "km/s",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23425,14 +23665,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "vt_kms",
-            "description": "exp.series().vt_kms 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().vt_kms 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "a_AU": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23450,6 +23691,7 @@ window.__EXPERIMENTS__ = [
           "e": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23467,6 +23709,7 @@ window.__EXPERIMENTS__ = [
           "T_yr": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23483,6 +23726,7 @@ window.__EXPERIMENTS__ = [
           },
           "eps": {
             "unit": "km²/s²",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23500,6 +23744,7 @@ window.__EXPERIMENTS__ = [
           "h": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23517,6 +23762,7 @@ window.__EXPERIMENTS__ = [
           "E_err": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23534,6 +23780,7 @@ window.__EXPERIMENTS__ = [
           "area": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23551,6 +23798,7 @@ window.__EXPERIMENTS__ = [
           "dev_AU": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23792,7 +24040,7 @@ window.__EXPERIMENTS__ = [
             "sourceType": "number",
             "sourceMin": 0.005,
             "sourceMax": 0.5,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "sweep": {
             "type": "boolean",
@@ -23814,17 +24062,32 @@ window.__EXPERIMENTS__ = [
             "sourceKey": "sweepT"
           },
           "x1": {
-            "type": "number",
+            "type": "object",
             "unit": "cm",
-            "min": -12,
-            "max": 12,
-            "step": 0.01,
-            "default": 2.83,
+            "default": {
+              "value": 2.83
+            },
+            "requiredKeys": [
+              "value"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 1,
+            "properties": {
+              "value": {
+                "type": "number",
+                "min": -12,
+                "max": 12
+              }
+            },
+            "valueWrapper": true,
             "label": "小车 1 初始位移",
-            "description": "初始条件 · INITIAL；也可以直接拖拽小车 严格校验类型、范围与步长；越界不会自动截断。",
+            "description": "初始条件 · INITIAL；也可以直接拖拽小车 对数/自由数值字段使用 {\"value\": number}；只接受 [-12, 12] 内有限数值，不做 clamp。",
             "sourceKey": "x1",
+            "sourceType": "number",
+            "sourceMin": -12,
+            "sourceMax": 12,
             "sourceStep": 0.1,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "x2": {
             "type": "number",
@@ -23838,17 +24101,32 @@ window.__EXPERIMENTS__ = [
             "sourceKey": "x2"
           },
           "x3": {
-            "type": "number",
+            "type": "object",
             "unit": "cm",
-            "min": -12,
-            "max": 12,
-            "step": 0.01,
-            "default": 2.83,
+            "default": {
+              "value": 2.83
+            },
+            "requiredKeys": [
+              "value"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 1,
+            "properties": {
+              "value": {
+                "type": "number",
+                "min": -12,
+                "max": 12
+              }
+            },
+            "valueWrapper": true,
             "label": "小车 3 初始位移",
-            "description": "来自 x3 的声明参数；单位与范围按源码原样暴露，不做隐式换算。 严格校验类型、范围与步长；越界不会自动截断。",
+            "description": "来自 x3 的声明参数；单位与范围按源码原样暴露，不做隐式换算。 对数/自由数值字段使用 {\"value\": number}；只接受 [-12, 12] 内有限数值，不做 clamp。",
             "sourceKey": "x3",
+            "sourceType": "number",
+            "sourceMin": -12,
+            "sourceMax": 12,
             "sourceStep": 0.1,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           }
         },
         "presets": [
@@ -23957,6 +24235,7 @@ window.__EXPERIMENTS__ = [
         "measurements": {
           "x1": {
             "unit": "cm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23973,6 +24252,7 @@ window.__EXPERIMENTS__ = [
           },
           "x2": {
             "unit": "cm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -23989,6 +24269,7 @@ window.__EXPERIMENTS__ = [
           },
           "x3": {
             "unit": "cm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24006,6 +24287,7 @@ window.__EXPERIMENTS__ = [
           "v1": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24023,6 +24305,7 @@ window.__EXPERIMENTS__ = [
           "v2": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24040,6 +24323,7 @@ window.__EXPERIMENTS__ = [
           "v3": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24057,6 +24341,7 @@ window.__EXPERIMENTS__ = [
           "E": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24074,6 +24359,7 @@ window.__EXPERIMENTS__ = [
           "T": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24091,6 +24377,7 @@ window.__EXPERIMENTS__ = [
           "V": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24108,6 +24395,7 @@ window.__EXPERIMENTS__ = [
           "Em1": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24125,6 +24413,7 @@ window.__EXPERIMENTS__ = [
           "Em2": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24142,6 +24431,7 @@ window.__EXPERIMENTS__ = [
           "Em3": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24159,6 +24449,7 @@ window.__EXPERIMENTS__ = [
           "amp1": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24176,6 +24467,7 @@ window.__EXPERIMENTS__ = [
           "wDrive": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24193,6 +24485,7 @@ window.__EXPERIMENTS__ = [
           "beatShare": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24423,7 +24716,7 @@ window.__EXPERIMENTS__ = [
             "sourceType": "number",
             "sourceMin": 0.5,
             "sourceMax": 200,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "axis": {
             "type": "string",
@@ -24623,6 +24916,7 @@ window.__EXPERIMENTS__ = [
           "w1": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24640,6 +24934,7 @@ window.__EXPERIMENTS__ = [
           "w2": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24657,6 +24952,7 @@ window.__EXPERIMENTS__ = [
           "w3": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24674,6 +24970,7 @@ window.__EXPERIMENTS__ = [
           "wx": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24691,6 +24988,7 @@ window.__EXPERIMENTS__ = [
           "wy": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24708,6 +25006,7 @@ window.__EXPERIMENTS__ = [
           "wz": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24725,6 +25024,7 @@ window.__EXPERIMENTS__ = [
           "Lx": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24742,6 +25042,7 @@ window.__EXPERIMENTS__ = [
           "Ly": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24759,6 +25060,7 @@ window.__EXPERIMENTS__ = [
           "Lz": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24775,6 +25077,7 @@ window.__EXPERIMENTS__ = [
           },
           "E": {
             "unit": "J / kg·m²·s⁻¹",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24792,6 +25095,7 @@ window.__EXPERIMENTS__ = [
           "nut": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24809,6 +25113,7 @@ window.__EXPERIMENTS__ = [
           "flip": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24826,6 +25131,7 @@ window.__EXPERIMENTS__ = [
           "flips": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -24843,6 +25149,7 @@ window.__EXPERIMENTS__ = [
           "prec": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25280,6 +25587,7 @@ window.__EXPERIMENTS__ = [
           "uProbe": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25297,6 +25605,7 @@ window.__EXPERIMENTS__ = [
           "ampProbe": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25314,6 +25623,7 @@ window.__EXPERIMENTS__ = [
           "E": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25331,6 +25641,7 @@ window.__EXPERIMENTS__ = [
           "Ek": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25348,6 +25659,7 @@ window.__EXPERIMENTS__ = [
           "Ep": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25365,6 +25677,7 @@ window.__EXPERIMENTS__ = [
           "fringe": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25382,6 +25695,7 @@ window.__EXPERIMENTS__ = [
           "fringes": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25399,6 +25713,7 @@ window.__EXPERIMENTS__ = [
           "doppler": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25416,6 +25731,7 @@ window.__EXPERIMENTS__ = [
           "shadow": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25588,12 +25904,7 @@ window.__EXPERIMENTS__ = [
           "damp"
         ],
         "preferredMeasurements": [
-          "lat_deg",
-          "L_m",
-          "x_m",
-          "y_m",
-          "psi_deg",
-          "amp_m"
+          "E"
         ],
         "parameters": {
           "lat": {
@@ -25793,7 +26104,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "lat_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25803,13 +26116,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "lat_deg",
-            "description": "exp.series().lat_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().lat_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "L_m": {
-            "unit": "m",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25819,13 +26134,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "L_m",
-            "description": "exp.series().L_m 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().L_m 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "k": {
             "unit": "×",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25841,7 +26157,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "declared_by_parameter"
           },
           "x_m": {
-            "unit": "m",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25851,13 +26169,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "x_m",
-            "description": "exp.series().x_m 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().x_m 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "y_m": {
-            "unit": "m",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25867,14 +26187,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "y_m",
-            "description": "exp.series().y_m 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().y_m 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "vx": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25892,6 +26213,7 @@ window.__EXPERIMENTS__ = [
           "vy": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25907,7 +26229,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "psi_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25917,13 +26241,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "psi_deg",
-            "description": "exp.series().psi_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().psi_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "amp_m": {
-            "unit": "m",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25933,14 +26259,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "amp_m",
-            "description": "exp.series().amp_m 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().amp_m 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "rate_deg_h": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25958,6 +26285,7 @@ window.__EXPERIMENTS__ = [
           "rate_over_k_deg_h": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25973,7 +26301,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "period_s": {
-            "unit": "s",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -25983,13 +26313,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "period_s",
-            "description": "exp.series().period_s 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().period_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "E": {
             "unit": "J/kg",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -26128,8 +26459,12 @@ window.__EXPERIMENTS__ = [
           "th0"
         ],
         "preferredMeasurements": [
+          "theta",
+          "omega",
           "spot_mm",
-          "phi_deg"
+          "tau_g",
+          "phi_deg",
+          "E"
         ],
         "parameters": {
           "M": {
@@ -26157,7 +26492,7 @@ window.__EXPERIMENTS__ = [
             "sourceType": "number",
             "sourceMin": 1,
             "sourceMax": 200,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "m": {
             "type": "number",
@@ -26217,7 +26552,7 @@ window.__EXPERIMENTS__ = [
             "sourceType": "number",
             "sourceMin": 30,
             "sourceMax": 1200,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "b": {
             "type": "number",
@@ -26256,7 +26591,7 @@ window.__EXPERIMENTS__ = [
             "sourceMin": -180,
             "sourceMax": 180,
             "sourceStep": 1,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "L": {
             "type": "number",
@@ -26305,7 +26640,7 @@ window.__EXPERIMENTS__ = [
             "sourceType": "number",
             "sourceMin": 1,
             "sourceMax": 200,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           }
         },
         "presets": [
@@ -26405,6 +26740,7 @@ window.__EXPERIMENTS__ = [
           "theta": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -26422,6 +26758,7 @@ window.__EXPERIMENTS__ = [
           "omega": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -26437,7 +26774,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "spot_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -26447,14 +26786,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "spot_mm",
-            "description": "exp.series().spot_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().spot_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "tau_g": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -26470,7 +26810,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "phi_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -26480,14 +26822,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "phi_deg",
-            "description": "exp.series().phi_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().phi_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "E": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -26505,6 +26848,7 @@ window.__EXPERIMENTS__ = [
           "T_meas": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -26522,6 +26866,7 @@ window.__EXPERIMENTS__ = [
           "theta_eq": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -26539,6 +26884,7 @@ window.__EXPERIMENTS__ = [
           "G_meas": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -26556,6 +26902,7 @@ window.__EXPERIMENTS__ = [
           "t_phys": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -26959,6 +27306,7 @@ window.__EXPERIMENTS__ = [
           "p": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -26976,6 +27324,7 @@ window.__EXPERIMENTS__ = [
           "E": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -26993,6 +27342,7 @@ window.__EXPERIMENTS__ = [
           "Ek": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27010,6 +27360,7 @@ window.__EXPERIMENTS__ = [
           "Ep": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27027,6 +27378,7 @@ window.__EXPERIMENTS__ = [
           "collisions": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27044,6 +27396,7 @@ window.__EXPERIMENTS__ = [
           "e_measured": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27061,6 +27414,7 @@ window.__EXPERIMENTS__ = [
           "period": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27406,6 +27760,7 @@ window.__EXPERIMENTS__ = [
         "measurements": {
           "T": {
             "unit": "K",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27423,6 +27778,7 @@ window.__EXPERIMENTS__ = [
           "P": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27439,6 +27795,7 @@ window.__EXPERIMENTS__ = [
           },
           "nkT": {
             "unit": "Pa",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27456,6 +27813,7 @@ window.__EXPERIMENTS__ = [
           "vrms": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27473,6 +27831,7 @@ window.__EXPERIMENTS__ = [
           "Ek": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27490,6 +27849,7 @@ window.__EXPERIMENTS__ = [
           "msd": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27507,6 +27867,7 @@ window.__EXPERIMENTS__ = [
           "mixing": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27637,7 +27998,12 @@ window.__EXPERIMENTS__ = [
           "regen"
         ],
         "preferredMeasurements": [
-          "T_K"
+          "W_J",
+          "Qh_J",
+          "Qc_J",
+          "eta",
+          "eta_carnot",
+          "P_W"
         ],
         "parameters": {
           "Th": {
@@ -27845,6 +28211,7 @@ window.__EXPERIMENTS__ = [
           "W_J": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27862,6 +28229,7 @@ window.__EXPERIMENTS__ = [
           "Qh_J": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27879,6 +28247,7 @@ window.__EXPERIMENTS__ = [
           "Qc_J": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27896,6 +28265,7 @@ window.__EXPERIMENTS__ = [
           "eta": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27913,6 +28283,7 @@ window.__EXPERIMENTS__ = [
           "eta_carnot": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27930,6 +28301,7 @@ window.__EXPERIMENTS__ = [
           "P_W": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27945,7 +28317,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "T_K": {
-            "unit": "K",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27955,14 +28329,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "T_K",
-            "description": "exp.series().T_K 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().T_K 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "p_kPa": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27980,6 +28355,7 @@ window.__EXPERIMENTS__ = [
           "V_cm3": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -27997,6 +28373,7 @@ window.__EXPERIMENTS__ = [
           "cycles": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28141,9 +28518,7 @@ window.__EXPERIMENTS__ = [
           "B"
         ],
         "preferredMeasurements": [
-          "Uinf",
-          "I_mA",
-          "phi_deg"
+          "Uinf"
         ],
         "parameters": {
           "type": {
@@ -28195,7 +28570,7 @@ window.__EXPERIMENTS__ = [
             "sourceType": "number",
             "sourceMin": 100000000000000000000,
             "sourceMax": 1e+29,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "t": {
             "type": "number",
@@ -28374,6 +28749,7 @@ window.__EXPERIMENTS__ = [
           "UH": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28390,6 +28766,7 @@ window.__EXPERIMENTS__ = [
           },
           "Uinf": {
             "unit": "U_H",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28407,6 +28784,7 @@ window.__EXPERIMENTS__ = [
           "RH": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28423,6 +28801,7 @@ window.__EXPERIMENTS__ = [
           },
           "n": {
             "unit": "m⁻³",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28440,6 +28819,7 @@ window.__EXPERIMENTS__ = [
           "vd": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28457,6 +28837,7 @@ window.__EXPERIMENTS__ = [
           "mu": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28474,6 +28855,7 @@ window.__EXPERIMENTS__ = [
           "thetaH": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28491,6 +28873,7 @@ window.__EXPERIMENTS__ = [
           "sigma": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28506,7 +28889,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "I_mA": {
-            "unit": "mA",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28516,13 +28901,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "I_mA",
-            "description": "exp.series().I_mA 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().I_mA 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "B": {
             "unit": "T",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28538,7 +28924,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "declared_by_parameter"
           },
           "phi_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28548,13 +28936,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "phi_deg",
-            "description": "exp.series().phi_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().phi_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "T": {
             "unit": "K",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28572,6 +28961,7 @@ window.__EXPERIMENTS__ = [
           "sweepN": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28719,10 +29109,10 @@ window.__EXPERIMENTS__ = [
         "preferredMeasurements": [
           "U_V",
           "lambda_nm",
+          "power_mW",
           "T_K",
           "gap_cm",
-          "I_meas_A",
-          "I_theory_A"
+          "I_meas_A"
         ],
         "parameters": {
           "lambda": {
@@ -28928,7 +29318,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "U_V": {
-            "unit": "V",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28938,13 +29330,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "U_V",
-            "description": "exp.series().U_V 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().U_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "lambda_nm": {
-            "unit": "nm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28954,14 +29348,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "lambda_nm",
-            "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "power_mW": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28977,7 +29372,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "T_K": {
-            "unit": "K",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -28987,13 +29384,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "T_K",
-            "description": "exp.series().T_K 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().T_K 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "gap_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29003,13 +29402,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "gap_cm",
-            "description": "exp.series().gap_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().gap_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "I_meas_A": {
-            "unit": "A",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29019,13 +29420,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "I_meas_A",
-            "description": "exp.series().I_meas_A 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().I_meas_A 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "I_theory_A": {
-            "unit": "A",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29035,13 +29438,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "I_theory_A",
-            "description": "exp.series().I_theory_A 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().I_theory_A 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "I_sat_A": {
-            "unit": "A",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29051,13 +29456,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "I_sat_A",
-            "description": "exp.series().I_sat_A 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().I_sat_A 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "Emax_eV": {
-            "unit": "eV",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29067,13 +29474,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "Emax_eV",
-            "description": "exp.series().Emax_eV 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().Emax_eV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "U0_V": {
-            "unit": "V",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29083,14 +29492,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "U0_V",
-            "description": "exp.series().U0_V 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().U0_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "alive": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29218,12 +29628,15 @@ window.__EXPERIMENTS__ = [
           "ab1",
           "ab2",
           "U",
-          "E"
+          "Bs"
         ],
         "preferredMeasurements": [
+          "total",
+          "slit",
           "rdec_cm",
           "U_kV",
-          "Ba_T"
+          "Ba_T",
+          "rate"
         ],
         "parameters": {
           "species": {
@@ -29298,17 +29711,32 @@ window.__EXPERIMENTS__ = [
             "sourceKey": "U"
           },
           "E": {
-            "type": "number",
+            "type": "object",
             "unit": "kV/m",
-            "min": 0,
-            "max": 40,
-            "step": 0.01,
-            "default": 4.79,
+            "default": {
+              "value": 4.79
+            },
+            "requiredKeys": [
+              "value"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 1,
+            "properties": {
+              "value": {
+                "type": "number",
+                "min": 0,
+                "max": 40
+              }
+            },
+            "valueWrapper": true,
             "label": "选择器电场 E",
-            "description": "速度选择器 · WIEN FILTER；与 B_s 垂直；被选速度 v = E/B_s 严格校验类型、范围与步长；越界不会自动截断。",
+            "description": "速度选择器 · WIEN FILTER；与 B_s 垂直；被选速度 v = E/B_s 对数/自由数值字段使用 {\"value\": number}；只接受 [0, 40] 内有限数值，不做 clamp。",
             "sourceKey": "E",
+            "sourceType": "number",
+            "sourceMin": 0,
+            "sourceMax": 40,
             "sourceStep": 0.05,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "Bs": {
             "type": "number",
@@ -29478,6 +29906,7 @@ window.__EXPERIMENTS__ = [
           "total": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29494,6 +29923,7 @@ window.__EXPERIMENTS__ = [
           },
           "slit": {
             "unit": "mm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29509,7 +29939,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "declared_by_parameter"
           },
           "rdec_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29519,13 +29951,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "rdec_cm",
-            "description": "exp.series().rdec_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().rdec_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "U_kV": {
-            "unit": "kV",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29535,13 +29969,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "U_kV",
-            "description": "exp.series().U_kV 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().U_kV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "Ba_T": {
-            "unit": "T",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29551,13 +29987,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "Ba_T",
-            "description": "exp.series().Ba_T 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().Ba_T 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "rate": {
             "unit": "μs/s",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29575,6 +30012,7 @@ window.__EXPERIMENTS__ = [
           "emitted": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29592,6 +30030,7 @@ window.__EXPERIMENTS__ = [
           "n0": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29607,7 +30046,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "r0_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29617,14 +30058,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "r0_cm",
-            "description": "exp.series().r0_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().r0_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "n1": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29640,7 +30082,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "r1_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29650,14 +30094,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "r1_cm",
-            "description": "exp.series().r1_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().r1_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "n2": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29673,7 +30118,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "r2_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -29683,10 +30130,10 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "r2_cm",
-            "description": "exp.series().r2_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().r2_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           }
         },
         "run": {
@@ -29826,18 +30273,12 @@ window.__EXPERIMENTS__ = [
         ],
         "basicParameterFields": [
           "species",
-          "V0",
           "R",
           "rel",
           "iso"
         ],
         "preferredMeasurements": [
-          "E_MeV",
-          "gain_keV",
-          "T_ns",
-          "Eext_MeV",
-          "fc_MHz",
-          "fRF_MHz"
+          "Emax_MeV"
         ],
         "parameters": {
           "species": {
@@ -29892,7 +30333,7 @@ window.__EXPERIMENTS__ = [
             "sourceType": "number",
             "sourceMin": 0.005,
             "sourceMax": 2,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "fRF": {
             "type": "object",
@@ -29919,19 +30360,34 @@ window.__EXPERIMENTS__ = [
             "sourceType": "number",
             "sourceMin": 0.5,
             "sourceMax": 3000,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "V0": {
-            "type": "number",
+            "type": "object",
             "unit": "kV",
-            "min": 1,
-            "max": 300,
-            "step": 1,
-            "default": 150,
+            "default": {
+              "value": 150
+            },
+            "requiredKeys": [
+              "value"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 1,
+            "properties": {
+              "value": {
+                "type": "number",
+                "min": 1,
+                "max": 300
+              }
+            },
+            "valueWrapper": true,
             "label": "射频电压 V₀",
-            "description": "射频 · RF；每次过缝隙最多获得 qV₀（不重置仿真） 严格校验类型、范围与步长；越界不会自动截断。",
+            "description": "射频 · RF；每次过缝隙最多获得 qV₀（不重置仿真） 对数/自由数值字段使用 {\"value\": number}；只接受 [1, 300] 内有限数值，不做 clamp。",
             "sourceKey": "V0",
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "sourceType": "number",
+            "sourceMin": 1,
+            "sourceMax": 300,
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "R": {
             "type": "number",
@@ -29985,7 +30441,7 @@ window.__EXPERIMENTS__ = [
             "sourceType": "number",
             "sourceMin": 0.5,
             "sourceMax": 2000,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           }
         },
         "presets": [
@@ -30089,6 +30545,7 @@ window.__EXPERIMENTS__ = [
           "x": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30106,6 +30563,7 @@ window.__EXPERIMENTS__ = [
           "y": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30123,6 +30581,7 @@ window.__EXPERIMENTS__ = [
           "vx": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30140,6 +30599,7 @@ window.__EXPERIMENTS__ = [
           "vy": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30157,6 +30617,7 @@ window.__EXPERIMENTS__ = [
           "tPhys": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30172,7 +30633,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "E_MeV": {
-            "unit": "MeV",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30182,14 +30645,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "E_MeV",
-            "description": "exp.series().E_MeV 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().E_MeV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "r": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30207,6 +30671,7 @@ window.__EXPERIMENTS__ = [
           "beta": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30224,6 +30689,7 @@ window.__EXPERIMENTS__ = [
           "gamma": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30241,6 +30707,7 @@ window.__EXPERIMENTS__ = [
           "turns": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30258,6 +30725,7 @@ window.__EXPERIMENTS__ = [
           "crossings": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30275,6 +30743,7 @@ window.__EXPERIMENTS__ = [
           "dphi": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30290,7 +30759,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "gain_keV": {
-            "unit": "keV",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30300,13 +30771,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "gain_keV",
-            "description": "exp.series().gain_keV 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().gain_keV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "T_ns": {
-            "unit": "ns",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30316,14 +30789,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "T_ns",
-            "description": "exp.series().T_ns 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().T_ns 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "status": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30339,7 +30813,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "Eext_MeV": {
-            "unit": "MeV",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30349,14 +30825,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "Eext_MeV",
-            "description": "exp.series().Eext_MeV 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().Eext_MeV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "nextractions": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30372,7 +30849,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "fc_MHz": {
-            "unit": "MHz",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30382,13 +30861,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "fc_MHz",
-            "description": "exp.series().fc_MHz 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().fc_MHz 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "fRF_MHz": {
-            "unit": "MHz",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30398,14 +30879,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "fRF_MHz",
-            "description": "exp.series().fRF_MHz 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().fRF_MHz 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "detune": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30422,6 +30904,7 @@ window.__EXPERIMENTS__ = [
           },
           "Emax_MeV": {
             "unit": "MeV",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30560,11 +31043,6 @@ window.__EXPERIMENTS__ = [
           "R"
         ],
         "preferredMeasurements": [
-          "d_um",
-          "lambda_nm",
-          "L_mm",
-          "f_mm",
-          "delta_um",
           "I_center"
         ],
         "parameters": {
@@ -30804,7 +31282,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "d_um": {
-            "unit": "um",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30814,13 +31294,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "d_um",
-            "description": "exp.series().d_um 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().d_um 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "n": {
             "unit": "dimensionless",
+            "unitStatus": "dimensionless_declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30836,7 +31317,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "declared_by_parameter"
           },
           "lambda_nm": {
-            "unit": "nm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30846,13 +31329,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "lambda_nm",
-            "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "L_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30862,14 +31347,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "L_mm",
-            "description": "exp.series().L_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().L_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "alpha_urad": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30885,7 +31371,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "f_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30895,13 +31383,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "f_mm",
-            "description": "exp.series().f_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().f_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "delta_um": {
-            "unit": "um",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30911,14 +31401,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "delta_um",
-            "description": "exp.series().delta_um 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().delta_um 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "order": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30935,6 +31426,7 @@ window.__EXPERIMENTS__ = [
           },
           "I_center": {
             "unit": "I / I₀",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30952,6 +31444,7 @@ window.__EXPERIMENTS__ = [
           "V": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30969,6 +31462,7 @@ window.__EXPERIMENTS__ = [
           "I0": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -30986,6 +31480,7 @@ window.__EXPERIMENTS__ = [
           "N_mirror": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31003,6 +31498,7 @@ window.__EXPERIMENTS__ = [
           "N_cell": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31020,6 +31516,7 @@ window.__EXPERIMENTS__ = [
           "rings": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31192,12 +31689,7 @@ window.__EXPERIMENTS__ = [
           "alpha"
         ],
         "preferredMeasurements": [
-          "x_mm",
-          "t_nm",
-          "delta_nm",
-          "I_meas",
-          "lambda_nm",
-          "R_m"
+          "I_meas"
         ],
         "parameters": {
           "lambda": {
@@ -31439,7 +31931,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "x_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31449,13 +31943,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "x_mm",
-            "description": "exp.series().x_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().x_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "t_nm": {
-            "unit": "nm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31465,13 +31961,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "t_nm",
-            "description": "exp.series().t_nm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().t_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "delta_nm": {
-            "unit": "nm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31481,14 +31979,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "delta_nm",
-            "description": "exp.series().delta_nm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().delta_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "order": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31505,6 +32004,7 @@ window.__EXPERIMENTS__ = [
           },
           "I_meas": {
             "unit": "I / I₀",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31522,6 +32022,7 @@ window.__EXPERIMENTS__ = [
           "V": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31537,7 +32038,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "lambda_nm": {
-            "unit": "nm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31547,13 +32050,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "lambda_nm",
-            "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "R_m": {
-            "unit": "m",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31563,13 +32068,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "R_m",
-            "description": "exp.series().R_m 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().R_m 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "n": {
             "unit": "dimensionless",
+            "unitStatus": "dimensionless_declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31585,7 +32091,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "declared_by_parameter"
           },
           "t0_um": {
-            "unit": "um",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31595,14 +32103,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "t0_um",
-            "description": "exp.series().t0_um 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().t0_um 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "alpha_urad": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31618,7 +32127,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "ring_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31628,13 +32139,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "ring_mm",
-            "description": "exp.series().ring_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().ring_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "spacing_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31644,14 +32157,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "spacing_mm",
-            "description": "exp.series().spacing_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().spacing_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "lamp": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31669,6 +32183,7 @@ window.__EXPERIMENTS__ = [
           "scanPts": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31686,6 +32201,7 @@ window.__EXPERIMENTS__ = [
           "measPts": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -31833,8 +32349,8 @@ window.__EXPERIMENTS__ = [
           "d_mm",
           "a_mm",
           "L_m",
-          "dy_theory_mm",
-          "last_y_mm"
+          "rate",
+          "mark"
         ],
         "parameters": {
           "lambda": {
@@ -32013,7 +32529,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "lambda_nm": {
-            "unit": "nm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32023,13 +32541,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "lambda_nm",
-            "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "d_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32039,13 +32559,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "d_mm",
-            "description": "exp.series().d_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().d_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "a_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32055,13 +32577,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "a_mm",
-            "description": "exp.series().a_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().a_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "L_m": {
-            "unit": "m",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32071,13 +32595,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "L_m",
-            "description": "exp.series().L_m 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().L_m 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "rate": {
             "unit": "个/s",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32094,6 +32619,7 @@ window.__EXPERIMENTS__ = [
           },
           "mark": {
             "unit": "dimensionless",
+            "unitStatus": "dimensionless_declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32109,7 +32635,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "declared_by_parameter"
           },
           "dy_theory_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32119,13 +32647,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "dy_theory_mm",
-            "description": "exp.series().dy_theory_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().dy_theory_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "dy_meas_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32135,14 +32665,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "dy_meas_mm",
-            "description": "exp.series().dy_meas_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().dy_meas_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "V_theory": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32160,6 +32691,7 @@ window.__EXPERIMENTS__ = [
           "V_meas": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32177,6 +32709,7 @@ window.__EXPERIMENTS__ = [
           "photons": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32192,7 +32725,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "last_y_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32202,13 +32737,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "last_y_mm",
-            "description": "exp.series().last_y_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().last_y_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "y1_theory_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32218,13 +32755,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "y1_theory_mm",
-            "description": "exp.series().y1_theory_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().y1_theory_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "y1_meas_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32234,14 +32773,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "y1_meas_mm",
-            "description": "exp.series().y1_meas_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().y1_meas_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "deviation": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32367,17 +32907,11 @@ window.__EXPERIMENTS__ = [
           "A",
           "glass",
           "lamp",
-          "i1",
           "tele",
           "slit"
         ],
         "preferredMeasurements": [
-          "A_deg",
-          "lambda_nm",
-          "i1_deg",
-          "i2_deg",
-          "delta_deg",
-          "delta_m_deg"
+          "I_eye"
         ],
         "parameters": {
           "A": {
@@ -32446,17 +32980,32 @@ window.__EXPERIMENTS__ = [
             "sourceKey": "lamp"
           },
           "i1": {
-            "type": "number",
+            "type": "object",
             "unit": "°",
-            "min": 20,
-            "max": 80,
-            "step": 0.01,
-            "default": 54.09,
+            "default": {
+              "value": 54.09
+            },
+            "requiredKeys": [
+              "value"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 1,
+            "properties": {
+              "value": {
+                "type": "number",
+                "min": 20,
+                "max": 80
+              }
+            },
+            "valueWrapper": true,
             "label": "入射角 i₁",
-            "description": "光路 · RAY；也可直接拖拽载物台（棱镜） 严格校验类型、范围与步长；越界不会自动截断。",
+            "description": "光路 · RAY；也可直接拖拽载物台（棱镜） 对数/自由数值字段使用 {\"value\": number}；只接受 [20, 80] 内有限数值，不做 clamp。",
             "sourceKey": "i1",
+            "sourceType": "number",
+            "sourceMin": 20,
+            "sourceMax": 80,
             "sourceStep": 0.1,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "tele": {
             "type": "number",
@@ -32599,7 +33148,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "A_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32609,13 +33160,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "A_deg",
-            "description": "exp.series().A_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().A_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "lambda_nm": {
-            "unit": "nm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32625,13 +33178,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "lambda_nm",
-            "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "i1_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32641,13 +33196,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "i1_deg",
-            "description": "exp.series().i1_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().i1_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "i2_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32657,13 +33214,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "i2_deg",
-            "description": "exp.series().i2_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().i2_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "delta_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32673,13 +33232,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "delta_deg",
-            "description": "exp.series().delta_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().delta_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "delta_m_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32689,14 +33250,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "delta_m_deg",
-            "description": "exp.series().delta_m_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().delta_m_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "n": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32714,6 +33276,7 @@ window.__EXPERIMENTS__ = [
           "n_from_delta": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32729,7 +33292,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "ddelta_dlambda_deg_per_nm": {
-            "unit": "nm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32739,14 +33304,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "ddelta_dlambda_deg_per_nm",
-            "description": "exp.series().ddelta_dlambda_deg_per_nm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().ddelta_dlambda_deg_per_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "R": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32762,7 +33328,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "phi_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32772,13 +33340,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "phi_deg",
-            "description": "exp.series().phi_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().phi_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "slit_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32788,13 +33358,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "slit_mm",
-            "description": "exp.series().slit_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().slit_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "I_eye": {
             "unit": "I / I₀",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -32826,7 +33397,8 @@ window.__EXPERIMENTS__ = [
           "assumptions": [
             "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
             "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
-            "measurement 来自 exp.series()；precision=null 表示源码未声明不确定度，而不是无限精确。"
+            "measurement 来自 exp.series()；precision=null 表示源码未声明不确定度，而不是无限精确。",
+            "标记 valueWrapper 的参数使用 {\"value\": number}，因为源控件是对数或自由数值，不能伪造线性步长。"
           ],
           "notSupported": [
             "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
@@ -32942,12 +33514,7 @@ window.__EXPERIMENTS__ = [
           "N"
         ],
         "preferredMeasurements": [
-          "lambda_nm",
-          "lines_per_mm",
-          "d_um",
-          "a_um",
-          "thetaI_deg",
-          "phi_deg"
+          "I_eye"
         ],
         "parameters": {
           "source": {
@@ -33195,7 +33762,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "lambda_nm": {
-            "unit": "nm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33205,13 +33774,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "lambda_nm",
-            "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "lines_per_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33221,13 +33792,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "lines_per_mm",
-            "description": "exp.series().lines_per_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().lines_per_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "d_um": {
-            "unit": "um",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33237,13 +33810,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "d_um",
-            "description": "exp.series().d_um 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().d_um 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "a_um": {
-            "unit": "um",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33253,13 +33828,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "a_um",
-            "description": "exp.series().a_um 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().a_um 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "N": {
             "unit": "dimensionless",
+            "unitStatus": "dimensionless_declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33275,7 +33851,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "declared_by_parameter"
           },
           "thetaI_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33285,13 +33863,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "thetaI_deg",
-            "description": "exp.series().thetaI_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().thetaI_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "phi_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33301,14 +33881,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "phi_deg",
-            "description": "exp.series().phi_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().phi_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "m_max": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33324,7 +33905,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "theta1_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33334,13 +33917,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "theta1_deg",
-            "description": "exp.series().theta1_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().theta1_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "dispersion_deg_per_nm": {
-            "unit": "nm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33350,14 +33935,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "dispersion_deg_per_nm",
-            "description": "exp.series().dispersion_deg_per_nm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().dispersion_deg_per_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "R": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33373,7 +33959,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "dLambda_nm": {
-            "unit": "nm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33383,13 +33971,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "dLambda_nm",
-            "description": "exp.series().dLambda_nm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().dLambda_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "I_eye": {
             "unit": "I / I₀",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33407,6 +33996,7 @@ window.__EXPERIMENTS__ = [
           "records": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33563,12 +34153,7 @@ window.__EXPERIMENTS__ = [
           "ay"
         ],
         "preferredMeasurements": [
-          "Ua_kV",
-          "Ux_V",
-          "Uy_V",
-          "x_mm",
-          "y_mm",
-          "S_mm_per_V"
+          "y_mm"
         ],
         "parameters": {
           "Ua": {
@@ -33775,7 +34360,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "Ua_kV": {
-            "unit": "kV",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33785,13 +34372,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "Ua_kV",
-            "description": "exp.series().Ua_kV 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().Ua_kV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "Ux_V": {
-            "unit": "V",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33801,13 +34390,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "Ux_V",
-            "description": "exp.series().Ux_V 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().Ux_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "Uy_V": {
-            "unit": "V",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33817,13 +34408,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "Uy_V",
-            "description": "exp.series().Uy_V 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().Uy_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "x_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33833,13 +34426,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "x_mm",
-            "description": "exp.series().x_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().x_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "y_mm": {
             "unit": "mm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33855,7 +34449,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "declared_by_graph_axis"
           },
           "S_mm_per_V": {
-            "unit": "V",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -33865,10 +34461,10 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "S_mm_per_V",
-            "description": "exp.series().S_mm_per_V 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().S_mm_per_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           }
         },
         "run": {
@@ -34007,12 +34603,9 @@ window.__EXPERIMENTS__ = [
           "R"
         ],
         "preferredMeasurements": [
-          "U1_V",
           "U2_V",
-          "f_Hz",
           "I1_A",
-          "I2_A",
-          "I0_A"
+          "I2_A"
         ],
         "parameters": {
           "N1": {
@@ -34233,7 +34826,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "U1_V": {
-            "unit": "V",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34243,13 +34838,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "U1_V",
-            "description": "exp.series().U1_V 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().U1_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "U2_V": {
             "unit": "V · A",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34266,6 +34862,7 @@ window.__EXPERIMENTS__ = [
           },
           "N1": {
             "unit": "匝",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34282,6 +34879,7 @@ window.__EXPERIMENTS__ = [
           },
           "N2": {
             "unit": "匝",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34297,7 +34895,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "declared_by_parameter"
           },
           "f_Hz": {
-            "unit": "Hz",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34307,14 +34907,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "f_Hz",
-            "description": "exp.series().f_Hz 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().f_Hz 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "R_ohm": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34331,6 +34932,7 @@ window.__EXPERIMENTS__ = [
           },
           "I1_A": {
             "unit": "V · A",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34347,6 +34949,7 @@ window.__EXPERIMENTS__ = [
           },
           "I2_A": {
             "unit": "V · A",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34362,7 +34965,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "declared_by_graph_axis"
           },
           "I0_A": {
-            "unit": "A",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34372,14 +34977,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "I0_A",
-            "description": "exp.series().I0_A 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().I0_A 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "Phi_Wb": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34395,7 +35001,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "B_T": {
-            "unit": "T",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34405,14 +35013,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "B_T",
-            "description": "exp.series().B_T 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().B_T 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "P1_W": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34430,6 +35039,7 @@ window.__EXPERIMENTS__ = [
           "P2_W": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34447,6 +35057,7 @@ window.__EXPERIMENTS__ = [
           "eta": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34464,6 +35075,7 @@ window.__EXPERIMENTS__ = [
           "M_H": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34481,6 +35093,7 @@ window.__EXPERIMENTS__ = [
           "L1_H": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34618,9 +35231,6 @@ window.__EXPERIMENTS__ = [
           "L"
         ],
         "preferredMeasurements": [
-          "f_Hz",
-          "f0_Hz",
-          "phase_deg",
           "cosphi"
         ],
         "parameters": {
@@ -34913,7 +35523,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "f_Hz": {
-            "unit": "Hz",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34923,13 +35535,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "f_Hz",
-            "description": "exp.series().f_Hz 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().f_Hz 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "f0_Hz": {
-            "unit": "Hz",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34939,14 +35553,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "f0_Hz",
-            "description": "exp.series().f0_Hz 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().f0_Hz 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "Q": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34963,6 +35578,7 @@ window.__EXPERIMENTS__ = [
           },
           "ratio": {
             "unit": "dimensionless",
+            "unitStatus": "dimensionless_declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34978,7 +35594,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "declared_by_parameter"
           },
           "phase_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -34988,14 +35606,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "phase_deg",
-            "description": "exp.series().phase_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().phase_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "P_W": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35012,6 +35631,7 @@ window.__EXPERIMENTS__ = [
           },
           "cosphi": {
             "unit": "W / 1",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35029,6 +35649,7 @@ window.__EXPERIMENTS__ = [
           "alpha": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35208,9 +35829,11 @@ window.__EXPERIMENTS__ = [
         ],
         "preferredMeasurements": [
           "t_phys_s",
+          "drop",
           "U_V",
           "d_mm",
-          "y_mm"
+          "E_Vm",
+          "field_on"
         ],
         "parameters": {
           "U": {
@@ -35495,7 +36118,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "t_phys_s": {
-            "unit": "s",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35505,13 +36130,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "t_phys_s",
-            "description": "exp.series().t_phys_s 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().t_phys_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "drop": {
             "unit": "dimensionless",
+            "unitStatus": "dimensionless_declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35527,7 +36153,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "declared_by_parameter"
           },
           "U_V": {
-            "unit": "V",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35537,13 +36165,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "U_V",
-            "description": "exp.series().U_V 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().U_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "d_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35553,14 +36183,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "d_mm",
-            "description": "exp.series().d_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().d_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "E_Vm": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35578,6 +36209,7 @@ window.__EXPERIMENTS__ = [
           "field_on": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35595,6 +36227,7 @@ window.__EXPERIMENTS__ = [
           "eta_Pas": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35610,7 +36243,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "y_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35620,14 +36255,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "y_mm",
-            "description": "exp.series().y_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().y_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "vy_mms": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35645,6 +36281,7 @@ window.__EXPERIMENTS__ = [
           "v_f_mms": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35662,6 +36299,7 @@ window.__EXPERIMENTS__ = [
           "v_r_mms": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35677,7 +36315,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "r_um": {
-            "unit": "um",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35687,14 +36327,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "r_um",
-            "description": "exp.series().r_um 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().r_um 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "q_C": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35712,6 +36353,7 @@ window.__EXPERIMENTS__ = [
           "q_over_e": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35729,6 +36371,7 @@ window.__EXPERIMENTS__ = [
           "n_records": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -35867,18 +36510,11 @@ window.__EXPERIMENTS__ = [
         "basicParameterFields": [
           "u",
           "h",
-          "s",
           "f",
-          "D",
-          "lambda"
+          "D"
         ],
         "preferredMeasurements": [
-          "u_cm",
-          "f_cm",
-          "s_cm",
-          "v_theory_cm",
-          "v_trace_cm",
-          "h_img_cm"
+          "blur_mm"
         ],
         "parameters": {
           "u": {
@@ -35904,17 +36540,32 @@ window.__EXPERIMENTS__ = [
             "sourceKey": "h"
           },
           "s": {
-            "type": "number",
+            "type": "object",
             "unit": "cm",
-            "min": 5,
-            "max": 60,
-            "step": 0.1,
-            "default": 16.7,
+            "default": {
+              "value": 16.7
+            },
+            "requiredKeys": [
+              "value"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 1,
+            "properties": {
+              "value": {
+                "type": "number",
+                "min": 5,
+                "max": 60
+              }
+            },
+            "valueWrapper": true,
             "label": "屏距 s",
-            "description": "物与屏 · OBJECT；可直接拖拽观察屏 严格校验类型、范围与步长；越界不会自动截断。",
+            "description": "物与屏 · OBJECT；可直接拖拽观察屏 对数/自由数值字段使用 {\"value\": number}；只接受 [5, 60] 内有限数值，不做 clamp。",
             "sourceKey": "s",
+            "sourceType": "number",
+            "sourceMin": 5,
+            "sourceMax": 60,
             "sourceStep": 0.5,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "f": {
             "type": "number",
@@ -35939,17 +36590,32 @@ window.__EXPERIMENTS__ = [
             "sourceKey": "D"
           },
           "lambda": {
-            "type": "number",
+            "type": "object",
             "unit": "nm",
-            "min": 400,
-            "max": 700,
-            "step": 1,
-            "default": 589,
+            "default": {
+              "value": 589
+            },
+            "requiredKeys": [
+              "value"
+            ],
+            "additionalProperties": false,
+            "maxProperties": 1,
+            "properties": {
+              "value": {
+                "type": "number",
+                "min": 400,
+                "max": 700
+              }
+            },
+            "valueWrapper": true,
             "label": "波长 λ",
-            "description": "透镜 · LENS；决定折射率（色散） 严格校验类型、范围与步长；越界不会自动截断。",
+            "description": "透镜 · LENS；决定折射率（色散） 对数/自由数值字段使用 {\"value\": number}；只接受 [400, 700] 内有限数值，不做 clamp。",
             "sourceKey": "lambda",
+            "sourceType": "number",
+            "sourceMin": 400,
+            "sourceMax": 700,
             "sourceStep": 5,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           }
         },
         "presets": [
@@ -36045,7 +36711,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "u_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36055,13 +36723,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "u_cm",
-            "description": "exp.series().u_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().u_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "f_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36071,13 +36741,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "f_cm",
-            "description": "exp.series().f_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().f_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "s_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36087,13 +36759,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "s_cm",
-            "description": "exp.series().s_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().s_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "v_theory_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36103,13 +36777,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "v_theory_cm",
-            "description": "exp.series().v_theory_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().v_theory_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "v_trace_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36119,13 +36795,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "v_trace_cm",
-            "description": "exp.series().v_trace_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().v_trace_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "h_img_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36135,13 +36813,14 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "h_img_cm",
-            "description": "exp.series().h_img_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().h_img_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "blur_mm": {
             "unit": "mm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36159,6 +36838,7 @@ window.__EXPERIMENTS__ = [
           "n": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36190,7 +36870,8 @@ window.__EXPERIMENTS__ = [
           "assumptions": [
             "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
             "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
-            "measurement 来自 exp.series()；precision=null 表示源码未声明不确定度，而不是无限精确。"
+            "measurement 来自 exp.series()；precision=null 表示源码未声明不确定度，而不是无限精确。",
+            "标记 valueWrapper 的参数使用 {\"value\": number}，因为源控件是对数或自由数值，不能伪造线性步长。"
           ],
           "notSupported": [
             "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
@@ -36292,8 +36973,8 @@ window.__EXPERIMENTS__ = [
           "Ug_V",
           "Tf_K",
           "T_K",
-          "I_meas_A",
-          "I_theory_A"
+          "p_Torr",
+          "I_meas_A"
         ],
         "parameters": {
           "Ua": {
@@ -36484,7 +37165,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "Ua_V": {
-            "unit": "V",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36494,13 +37177,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "Ua_V",
-            "description": "exp.series().Ua_V 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().Ua_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "Ug_V": {
-            "unit": "V",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36510,13 +37195,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "Ug_V",
-            "description": "exp.series().Ug_V 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().Ug_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "Tf_K": {
-            "unit": "K",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36526,13 +37213,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "Tf_K",
-            "description": "exp.series().Tf_K 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().Tf_K 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "T_K": {
-            "unit": "K",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36542,14 +37231,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "T_K",
-            "description": "exp.series().T_K 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().T_K 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "p_Torr": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36565,7 +37255,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "I_meas_A": {
-            "unit": "A",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36575,13 +37267,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "I_meas_A",
-            "description": "exp.series().I_meas_A 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().I_meas_A 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "I_theory_A": {
-            "unit": "A",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36591,13 +37285,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "I_theory_A",
-            "description": "exp.series().I_theory_A 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().I_theory_A 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "I_emit_A": {
-            "unit": "A",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36607,13 +37303,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "I_emit_A",
-            "description": "exp.series().I_emit_A 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().I_emit_A 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "lambda_m": {
-            "unit": "m",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36623,13 +37321,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "lambda_m",
-            "description": "exp.series().lambda_m 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().lambda_m 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "Estar_eV": {
-            "unit": "eV",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36639,14 +37339,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "Estar_eV",
-            "description": "exp.series().Estar_eV 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().Estar_eV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "reach_frac": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36662,7 +37363,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "kin_eV": {
-            "unit": "eV",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36672,14 +37375,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "kin_eV",
-            "description": "exp.series().kin_eV 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().kin_eV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "alive": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36817,8 +37521,10 @@ window.__EXPERIMENTS__ = [
         "preferredMeasurements": [
           "theta_mrad",
           "omega_mrad_s",
+          "F_uN",
           "d_cm",
-          "period_s"
+          "q1_nC",
+          "q2_nC"
         ],
         "parameters": {
           "q1": {
@@ -36975,7 +37681,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "theta_mrad": {
-            "unit": "mrad",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -36985,13 +37693,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "theta_mrad",
-            "description": "exp.series().theta_mrad 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().theta_mrad 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "omega_mrad_s": {
-            "unit": "s",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37001,14 +37711,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "omega_mrad_s",
-            "description": "exp.series().omega_mrad_s 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().omega_mrad_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "F_uN": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37024,7 +37735,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "d_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37034,14 +37747,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "d_cm",
-            "description": "exp.series().d_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().d_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "q1_nC": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37059,6 +37773,7 @@ window.__EXPERIMENTS__ = [
           "q2_nC": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37075,6 +37790,7 @@ window.__EXPERIMENTS__ = [
           },
           "kappa": {
             "unit": "10⁻⁴ N·m/rad",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37090,7 +37806,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "declared_by_parameter"
           },
           "period_s": {
-            "unit": "s",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37100,10 +37818,10 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "period_s",
-            "description": "exp.series().period_s 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().period_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           }
         },
         "run": {
@@ -37217,9 +37935,9 @@ window.__EXPERIMENTS__ = [
           "B_T",
           "E0_MeV",
           "activity_per_s",
-          "clearV_V",
-          "dEdx_MeV_per_cm",
-          "R_theory_cm"
+          "pressure_kPa",
+          "saturation",
+          "clearV_V"
         ],
         "parameters": {
           "B": {
@@ -37453,7 +38171,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "B_T": {
-            "unit": "T",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37463,13 +38183,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "B_T",
-            "description": "exp.series().B_T 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().B_T 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "E0_MeV": {
-            "unit": "MeV",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37479,13 +38201,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "E0_MeV",
-            "description": "exp.series().E0_MeV 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().E0_MeV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "activity_per_s": {
-            "unit": "s",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37495,14 +38219,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "activity_per_s",
-            "description": "exp.series().activity_per_s 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().activity_per_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "pressure_kPa": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37520,6 +38245,7 @@ window.__EXPERIMENTS__ = [
           "saturation": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37535,7 +38261,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "clearV_V": {
-            "unit": "V",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37545,13 +38273,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "clearV_V",
-            "description": "exp.series().clearV_V 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().clearV_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "dEdx_MeV_per_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37561,13 +38291,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "dEdx_MeV_per_cm",
-            "description": "exp.series().dEdx_MeV_per_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().dEdx_MeV_per_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "R_theory_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37577,14 +38309,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "R_theory_cm",
-            "description": "exp.series().R_theory_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().R_theory_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "p_MeV_per_c": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37600,7 +38333,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "r_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37610,14 +38345,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "r_cm",
-            "description": "exp.series().r_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().r_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "tracks": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37633,7 +38369,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "rate_per_s": {
-            "unit": "s",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37643,14 +38381,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "rate_per_s",
-            "description": "exp.series().rate_per_s 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().rate_per_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "droplets": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37666,7 +38405,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "last_len_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37676,13 +38417,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "last_len_cm",
-            "description": "exp.series().last_len_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().last_len_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "last_r_cm": {
-            "unit": "cm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37692,13 +38435,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "last_r_cm",
-            "description": "exp.series().last_r_cm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().last_r_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "last_width_mm": {
-            "unit": "mm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37708,13 +38453,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "last_width_mm",
-            "description": "exp.series().last_width_mm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().last_width_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "ion_rate_per_s": {
-            "unit": "s",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -37724,10 +38471,10 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "ion_rate_per_s",
-            "description": "exp.series().ion_rate_per_s 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().ion_rate_per_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           }
         },
         "run": {
@@ -37879,12 +38626,7 @@ window.__EXPERIMENTS__ = [
           "Tfuel"
         ],
         "preferredMeasurements": [
-          "rod_pct",
-          "enrichment_pct",
-          "Tfuel_base_K",
-          "rho_pcm",
-          "Tfuel_K",
-          "avgE_eV"
+          "rho_pcm"
         ],
         "parameters": {
           "rod": {
@@ -38140,7 +38882,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "rod_pct": {
-            "unit": "%",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38150,13 +38894,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "rod_pct",
-            "description": "exp.series().rod_pct 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().rod_pct 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "enrichment_pct": {
-            "unit": "%",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38166,13 +38912,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "enrichment_pct",
-            "description": "exp.series().enrichment_pct 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().enrichment_pct 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "Tfuel_base_K": {
-            "unit": "K",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38182,14 +38930,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "Tfuel_base_K",
-            "description": "exp.series().Tfuel_base_K 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().Tfuel_base_K 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "n_rel": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38207,6 +38956,7 @@ window.__EXPERIMENTS__ = [
           "power_MW": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38224,6 +38974,7 @@ window.__EXPERIMENTS__ = [
           "k_eff": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38241,6 +38992,7 @@ window.__EXPERIMENTS__ = [
           "k_geom": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38257,6 +39009,7 @@ window.__EXPERIMENTS__ = [
           },
           "rho_pcm": {
             "unit": "pcm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38272,7 +39025,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "declared_by_graph_axis"
           },
           "Tfuel_K": {
-            "unit": "K",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38282,14 +39037,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "Tfuel_K",
-            "description": "exp.series().Tfuel_K 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().Tfuel_K 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "neutrons_visible": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38307,6 +39063,7 @@ window.__EXPERIMENTS__ = [
           "k_mc": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38322,7 +39079,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "avgE_eV": {
-            "unit": "eV",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38332,14 +39091,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "avgE_eV",
-            "description": "exp.series().avgE_eV 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().avgE_eV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "fissions": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38357,6 +39117,7 @@ window.__EXPERIMENTS__ = [
           "absorbed": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38374,6 +39135,7 @@ window.__EXPERIMENTS__ = [
           "leaked": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38391,6 +39153,7 @@ window.__EXPERIMENTS__ = [
           "rod_absorbed": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38408,6 +39171,7 @@ window.__EXPERIMENTS__ = [
           "source_neutrons": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38573,6 +39337,10 @@ window.__EXPERIMENTS__ = [
         ],
         "preferredMeasurements": [
           "theta_deg",
+          "rate_theory",
+          "rate_measured",
+          "counts",
+          "total",
           "a_fm"
         ],
         "parameters": {
@@ -38783,7 +39551,9 @@ window.__EXPERIMENTS__ = [
         },
         "measurements": {
           "theta_deg": {
-            "unit": "deg",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38793,14 +39563,15 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "theta_deg",
-            "description": "exp.series().theta_deg 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().theta_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           },
           "rate_theory": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38818,6 +39589,7 @@ window.__EXPERIMENTS__ = [
           "rate_measured": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38835,6 +39607,7 @@ window.__EXPERIMENTS__ = [
           "counts": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38852,6 +39625,7 @@ window.__EXPERIMENTS__ = [
           "total": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38867,7 +39641,9 @@ window.__EXPERIMENTS__ = [
             "unitSource": "not_declared_by_source"
           },
           "a_fm": {
-            "unit": "fm",
+            "unit": "not_declared",
+            "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -38877,10 +39653,10 @@ window.__EXPERIMENTS__ = [
             ],
             "valueType": "number",
             "label": "a_fm",
-            "description": "exp.series().a_fm 的原始数值快照；未做单位换算。单位来源：inferred_from_field_suffix。源码未声明测量不确定度，precision=null 不代表无限精度。",
+            "description": "exp.series().a_fm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明测量不确定度，precision=null 不代表无限精度。",
             "precision": null,
             "precisionStatus": "not_declared_by_source",
-            "unitSource": "inferred_from_field_suffix"
+            "unitSource": "not_declared_by_source"
           }
         },
         "run": {
@@ -39085,7 +39861,7 @@ window.__EXPERIMENTS__ = [
             "sourceType": "number",
             "sourceMin": 0.01,
             "sourceMax": 0.995,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "beta2": {
             "type": "object",
@@ -39112,7 +39888,7 @@ window.__EXPERIMENTS__ = [
             "sourceType": "number",
             "sourceMin": 0.01,
             "sourceMax": 0.995,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           },
           "ang1": {
             "type": "number",
@@ -39295,6 +40071,7 @@ window.__EXPERIMENTS__ = [
           "x1": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39312,6 +40089,7 @@ window.__EXPERIMENTS__ = [
           "y1": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39329,6 +40107,7 @@ window.__EXPERIMENTS__ = [
           "x2": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39346,6 +40125,7 @@ window.__EXPERIMENTS__ = [
           "y2": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39362,6 +40142,7 @@ window.__EXPERIMENTS__ = [
           },
           "beta1": {
             "unit": "c",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39378,6 +40159,7 @@ window.__EXPERIMENTS__ = [
           },
           "beta2": {
             "unit": "c",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39395,6 +40177,7 @@ window.__EXPERIMENTS__ = [
           "gamma1": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39412,6 +40195,7 @@ window.__EXPERIMENTS__ = [
           "gamma2": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39429,6 +40213,7 @@ window.__EXPERIMENTS__ = [
           "E1": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39446,6 +40231,7 @@ window.__EXPERIMENTS__ = [
           "E2": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39463,6 +40249,7 @@ window.__EXPERIMENTS__ = [
           "p1": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39480,6 +40267,7 @@ window.__EXPERIMENTS__ = [
           "p2": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39497,6 +40285,7 @@ window.__EXPERIMENTS__ = [
           "Etot": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39514,6 +40303,7 @@ window.__EXPERIMENTS__ = [
           "ptot": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39531,6 +40321,7 @@ window.__EXPERIMENTS__ = [
           "sqrtS": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39548,6 +40339,7 @@ window.__EXPERIMENTS__ = [
           "T1": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39565,6 +40357,7 @@ window.__EXPERIMENTS__ = [
           "T2": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39582,6 +40375,7 @@ window.__EXPERIMENTS__ = [
           "tau1": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39599,6 +40393,7 @@ window.__EXPERIMENTS__ = [
           "tau2": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39616,6 +40411,7 @@ window.__EXPERIMENTS__ = [
           "phase": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39633,6 +40429,7 @@ window.__EXPERIMENTS__ = [
           "runs": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -39650,6 +40447,7 @@ window.__EXPERIMENTS__ = [
           "dev": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40027,6 +40825,7 @@ window.__EXPERIMENTS__ = [
           "h": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40044,6 +40843,7 @@ window.__EXPERIMENTS__ = [
           "v": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40061,6 +40861,7 @@ window.__EXPERIMENTS__ = [
           "omega": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40078,6 +40879,7 @@ window.__EXPERIMENTS__ = [
           "E": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40095,6 +40897,7 @@ window.__EXPERIMENTS__ = [
           "Ek": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40112,6 +40915,7 @@ window.__EXPERIMENTS__ = [
           "Er": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40129,6 +40933,7 @@ window.__EXPERIMENTS__ = [
           "Ep": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40146,6 +40951,7 @@ window.__EXPERIMENTS__ = [
           "bounces": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40163,6 +40969,7 @@ window.__EXPERIMENTS__ = [
           "t_desc": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40180,6 +40987,7 @@ window.__EXPERIMENTS__ = [
           "g_measured": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40196,6 +41004,7 @@ window.__EXPERIMENTS__ = [
           },
           "h0": {
             "unit": "m",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40213,6 +41022,7 @@ window.__EXPERIMENTS__ = [
           "g_set": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40567,6 +41377,7 @@ window.__EXPERIMENTS__ = [
           "theta": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40584,6 +41395,7 @@ window.__EXPERIMENTS__ = [
           "phi": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40600,6 +41412,7 @@ window.__EXPERIMENTS__ = [
           },
           "spin": {
             "unit": "rad/s",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40617,6 +41430,7 @@ window.__EXPERIMENTS__ = [
           "phi_rate": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40634,6 +41448,7 @@ window.__EXPERIMENTS__ = [
           "omega_avg": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40651,6 +41466,7 @@ window.__EXPERIMENTS__ = [
           "L": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40668,6 +41484,7 @@ window.__EXPERIMENTS__ = [
           "E": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40685,6 +41502,7 @@ window.__EXPERIMENTS__ = [
           "nutation_amp": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40702,6 +41520,7 @@ window.__EXPERIMENTS__ = [
           "tilt0": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -40718,6 +41537,7 @@ window.__EXPERIMENTS__ = [
           },
           "g": {
             "unit": "m/s²",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41067,6 +41887,7 @@ window.__EXPERIMENTS__ = [
         "measurements": {
           "Ig": {
             "unit": "A",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41084,6 +41905,7 @@ window.__EXPERIMENTS__ = [
           "needle": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41101,6 +41923,7 @@ window.__EXPERIMENTS__ = [
           "VC": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41118,6 +41941,7 @@ window.__EXPERIMENTS__ = [
           "VD": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41135,6 +41959,7 @@ window.__EXPERIMENTS__ = [
           "R1": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41152,6 +41977,7 @@ window.__EXPERIMENTS__ = [
           "R2": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41169,6 +41995,7 @@ window.__EXPERIMENTS__ = [
           "Rx_measured": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41186,6 +42013,7 @@ window.__EXPERIMENTS__ = [
           "unbalance": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41203,6 +42031,7 @@ window.__EXPERIMENTS__ = [
           "sensitivity": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41219,6 +42048,7 @@ window.__EXPERIMENTS__ = [
           },
           "pos": {
             "unit": "dimensionless",
+            "unitStatus": "dimensionless_declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41235,6 +42065,7 @@ window.__EXPERIMENTS__ = [
           },
           "E": {
             "unit": "V",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41563,6 +42394,7 @@ window.__EXPERIMENTS__ = [
         "measurements": {
           "z": {
             "unit": "cm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41580,6 +42412,7 @@ window.__EXPERIMENTS__ = [
           "B": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41597,6 +42430,7 @@ window.__EXPERIMENTS__ = [
           "B0": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41614,6 +42448,7 @@ window.__EXPERIMENTS__ = [
           "uniform_halfwidth": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41631,6 +42466,7 @@ window.__EXPERIMENTS__ = [
           "d_over_R": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41647,6 +42483,7 @@ window.__EXPERIMENTS__ = [
           },
           "I": {
             "unit": "A",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41663,6 +42500,7 @@ window.__EXPERIMENTS__ = [
           },
           "N": {
             "unit": "匝",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -41679,6 +42517,7 @@ window.__EXPERIMENTS__ = [
           },
           "anti": {
             "unit": "dimensionless",
+            "unitStatus": "dimensionless_declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42043,6 +42882,7 @@ window.__EXPERIMENTS__ = [
           "I": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42060,6 +42900,7 @@ window.__EXPERIMENTS__ = [
           "I_ideal": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42077,6 +42918,7 @@ window.__EXPERIMENTS__ = [
           "Rs": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42094,6 +42936,7 @@ window.__EXPERIMENTS__ = [
           "Rp": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42111,6 +42954,7 @@ window.__EXPERIMENTS__ = [
           "theta_t": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42128,6 +42972,7 @@ window.__EXPERIMENTS__ = [
           "I_reflected": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42145,6 +42990,7 @@ window.__EXPERIMENTS__ = [
           "I_transmitted": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42161,6 +43007,7 @@ window.__EXPERIMENTS__ = [
           },
           "th1": {
             "unit": "°",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42177,6 +43024,7 @@ window.__EXPERIMENTS__ = [
           },
           "th2": {
             "unit": "°",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42193,6 +43041,7 @@ window.__EXPERIMENTS__ = [
           },
           "inc": {
             "unit": "°",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42587,6 +43436,7 @@ window.__EXPERIMENTS__ = [
         "measurements": {
           "theta": {
             "unit": "°",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42603,6 +43453,7 @@ window.__EXPERIMENTS__ = [
           },
           "I": {
             "unit": "相对强度",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42620,6 +43471,7 @@ window.__EXPERIMENTS__ = [
           "lambda_obs": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42637,6 +43489,7 @@ window.__EXPERIMENTS__ = [
           "lambda_line": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42654,6 +43507,7 @@ window.__EXPERIMENTS__ = [
           "photons": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42670,6 +43524,7 @@ window.__EXPERIMENTS__ = [
           },
           "n1": {
             "unit": "dimensionless",
+            "unitStatus": "dimensionless_declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42686,6 +43541,7 @@ window.__EXPERIMENTS__ = [
           },
           "n2": {
             "unit": "dimensionless",
+            "unitStatus": "dimensionless_declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42702,6 +43558,7 @@ window.__EXPERIMENTS__ = [
           },
           "d": {
             "unit": "nm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42718,6 +43575,7 @@ window.__EXPERIMENTS__ = [
           },
           "order": {
             "unit": "dimensionless",
+            "unitStatus": "dimensionless_declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -42734,6 +43592,7 @@ window.__EXPERIMENTS__ = [
           },
           "Ee": {
             "unit": "eV",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43023,6 +43882,7 @@ window.__EXPERIMENTS__ = [
           "i": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43040,6 +43900,7 @@ window.__EXPERIMENTS__ = [
           "r": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43057,6 +43918,7 @@ window.__EXPERIMENTS__ = [
           "n_measured": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43074,6 +43936,7 @@ window.__EXPERIMENTS__ = [
           "shift": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43091,6 +43954,7 @@ window.__EXPERIMENTS__ = [
           "align_error": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43108,6 +43972,7 @@ window.__EXPERIMENTS__ = [
           "parallel_error": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43125,6 +43990,7 @@ window.__EXPERIMENTS__ = [
           "n_set": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43142,6 +44008,7 @@ window.__EXPERIMENTS__ = [
           "lambda": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43431,6 +44298,7 @@ window.__EXPERIMENTS__ = [
         "measurements": {
           "x": {
             "unit": "cm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43447,6 +44315,7 @@ window.__EXPERIMENTS__ = [
           },
           "I_reflect": {
             "unit": "相对强度",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43464,6 +44333,7 @@ window.__EXPERIMENTS__ = [
           "I_transmit": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43481,6 +44351,7 @@ window.__EXPERIMENTS__ = [
           "thickness": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43498,6 +44369,7 @@ window.__EXPERIMENTS__ = [
           "order": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43515,6 +44387,7 @@ window.__EXPERIMENTS__ = [
           "fringe_spacing": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43532,6 +44405,7 @@ window.__EXPERIMENTS__ = [
           "lambda": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43548,6 +44422,7 @@ window.__EXPERIMENTS__ = [
           },
           "d": {
             "unit": "μm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43564,6 +44439,7 @@ window.__EXPERIMENTS__ = [
           },
           "L": {
             "unit": "cm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43841,6 +44717,7 @@ window.__EXPERIMENTS__ = [
         "measurements": {
           "x": {
             "unit": "mm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43857,6 +44734,7 @@ window.__EXPERIMENTS__ = [
           },
           "I": {
             "unit": "相对强度",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43874,6 +44752,7 @@ window.__EXPERIMENTS__ = [
           "beta": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43891,6 +44770,7 @@ window.__EXPERIMENTS__ = [
           "theta": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43908,6 +44788,7 @@ window.__EXPERIMENTS__ = [
           "central_width": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43924,6 +44805,7 @@ window.__EXPERIMENTS__ = [
           },
           "a": {
             "unit": "mm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43941,6 +44823,7 @@ window.__EXPERIMENTS__ = [
           "lambda": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -43957,6 +44840,7 @@ window.__EXPERIMENTS__ = [
           },
           "L": {
             "unit": "m",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44258,6 +45142,7 @@ window.__EXPERIMENTS__ = [
         "measurements": {
           "theta": {
             "unit": "°",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44275,6 +45160,7 @@ window.__EXPERIMENTS__ = [
           "lambda_scattered": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44292,6 +45178,7 @@ window.__EXPERIMENTS__ = [
           "E_scattered": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44309,6 +45196,7 @@ window.__EXPERIMENTS__ = [
           "T_electron": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44326,6 +45214,7 @@ window.__EXPERIMENTS__ = [
           "p_electron": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44343,6 +45232,7 @@ window.__EXPERIMENTS__ = [
           "phi": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44360,6 +45250,7 @@ window.__EXPERIMENTS__ = [
           "intensity": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44377,6 +45268,7 @@ window.__EXPERIMENTS__ = [
           "lambda_incident": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44670,6 +45562,7 @@ window.__EXPERIMENTS__ = [
         "measurements": {
           "phi": {
             "unit": "°",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44686,6 +45579,7 @@ window.__EXPERIMENTS__ = [
           },
           "I": {
             "unit": "相对强度",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44703,6 +45597,7 @@ window.__EXPERIMENTS__ = [
           "lambda": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44719,6 +45614,7 @@ window.__EXPERIMENTS__ = [
           },
           "U": {
             "unit": "V",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44735,6 +45631,7 @@ window.__EXPERIMENTS__ = [
           },
           "d": {
             "unit": "nm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44752,6 +45649,7 @@ window.__EXPERIMENTS__ = [
           "n_peak": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -44978,7 +45876,7 @@ window.__EXPERIMENTS__ = [
             "sourceType": "number",
             "sourceMin": 1,
             "sourceMax": 100000000,
-            "gridNote": "源码未给线性 step，或默认值/最大值不在该 step 网格；已由 min/default/max 的十进制值求公共网格。"
+            "gridNote": "源码未给线性 step，或默认值/最大值不在原 step 网格；不伪造新步长，改用自由数值包装。"
           }
         },
         "presets": [
@@ -45070,6 +45968,7 @@ window.__EXPERIMENTS__ = [
           "t": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -45087,6 +45986,7 @@ window.__EXPERIMENTS__ = [
           "rate": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -45104,6 +46004,7 @@ window.__EXPERIMENTS__ = [
           "true_rate": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -45121,6 +46022,7 @@ window.__EXPERIMENTS__ = [
           "counts": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -45138,6 +46040,7 @@ window.__EXPERIMENTS__ = [
           "remaining": {
             "unit": "not_declared",
             "displayUnit": "",
+            "unitStatus": "unavailable",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -45154,6 +46057,7 @@ window.__EXPERIMENTS__ = [
           },
           "r": {
             "unit": "cm",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
@@ -45170,6 +46074,7 @@ window.__EXPERIMENTS__ = [
           },
           "speed": {
             "unit": "×",
+            "unitStatus": "declared",
             "nullable": true,
             "nullReasonCodes": [
               "measurement_pending",
