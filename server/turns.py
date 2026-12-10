@@ -37,11 +37,13 @@ def canonical(value: Any) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
-def fingerprint(message: str, experiment_id: str, variant_id: str) -> str:
+def fingerprint(message: str, experiment_id: str, variant_id: str,
+                expected_revision: int | None = None) -> str:
     return hashlib.sha256(canonical({
         "message": message,
         "experiment_id": experiment_id,
         "variant_id": variant_id,
+        "expected_revision": expected_revision,
     }).encode("utf-8")).hexdigest()
 
 
@@ -63,12 +65,19 @@ def validate_submission(data: dict[str, Any]) -> dict[str, str]:
         raise TurnError(400, "INVALID_REQUEST_ID", "client_request_id 需为 8-100 位安全字符")
     experiment_id = agent.validate_experiment_id(data.get("experiment_id") or "")
     variant_id = clean_id(data.get("variant_id"), "variant_id", 80)
+    expected_revision = data.get("expected_revision")
+    if expected_revision is not None and (
+        not isinstance(expected_revision, int) or isinstance(expected_revision, bool)
+        or expected_revision < 0
+    ):
+        raise TurnError(400, "INVALID_REVISION", "expected_revision 必须是非负整数")
     return {
         "message": message,
         "client_request_id": request_id,
         "experiment_id": experiment_id,
         "variant_id": variant_id,
-        "fingerprint": fingerprint(message, experiment_id, variant_id),
+        "expected_revision": expected_revision,
+        "fingerprint": fingerprint(message, experiment_id, variant_id, expected_revision),
     }
 
 
@@ -403,7 +412,9 @@ def submit_turn(database, user_id: int, conversation_id: int, data: dict[str, An
             return get_turn(database, user_id, turn_id), True
         return _execute(database, turn_id, answer_fn, {
             "user_id": user_id, "conversation_id": conversation_id, "turn_id": turn_id,
+            "experiment_id": submission["experiment_id"],
             "variant_id": submission["variant_id"],
+            "expected_revision": submission["expected_revision"],
             "client_request_id": submission["client_request_id"],
         }), False
 
@@ -472,7 +483,8 @@ def retry_turn(database, user_id: int, turn_id: str, answer_fn: Callable,
                 raise TurnError(409, "TURN_NOT_RETRYABLE", "轮次状态已变化，请刷新后重试")
         retry_context = context or {
             "user_id": user_id, "conversation_id": conversation_id, "turn_id": turn_id,
-            "variant_id": row["variant_id"], "client_request_id": row["client_request_id"],
+            "experiment_id": row["experiment_id"], "variant_id": row["variant_id"],
+            "expected_revision": None, "client_request_id": row["client_request_id"],
         }
         return _execute(database, turn_id, answer_fn, retry_context)
 
