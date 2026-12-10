@@ -847,7 +847,9 @@ experiments.sort((a, b) =>
   a.subject.localeCompare(b.subject) ||
   String(a.group).localeCompare(String(b.group)) ||
   a.order - b.order ||
-  a.title.localeCompare(b.title, "zh-CN")
+  // Deterministic across Windows/Linux ICU builds; do not use localeCompare
+  // for the generated registry because Chinese collation differs by Node ICU.
+  a.title < b.title ? -1 : a.title > b.title ? 1 : 0
 );
 
 if (errors.length) {
