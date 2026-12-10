@@ -1851,6 +1851,65 @@ $('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
 updateUI(); updateHud(); updateLive(); renderTable();
 requestAnimationFrame(frame);
 window.__lab = { sim: S, P, camera, controls, renderer, scene, THREE, lab, cmp, microRoot, gotoStep, setMode, setCam };
+
+function readOilFilmState() {
+  const m = S.model || filmModel(P, P.seed);
+  const n = S.step >= 5 ? (S.manual ? S.marked.size : S.cells?.N) : null;
+  const last = S.trials[S.trials.length - 1];
+  return {
+    mode: S.mode, concentrationPercent: P.phi * 100, dropsPerML: P.dropsPerML,
+    depthCm: P.depth * 100, powderPercent: P.powder * 100, dropHeightCm: P.dropH * 100,
+    seed: P.seed, compareDimension: S.cmpDim, manualCount: S.manual, microModel: S.microModel,
+    step: S.step, progress: S.p, playing: S.playing, recorded: S.recorded,
+    dropSolutionVolume: m.Vp, pureOleicVolume: m.V, modelFilmArea: m.S * 1e4,
+    countedCells: n ?? null, countedFilmArea: n == null ? null : n,
+    trialThickness: last?.d ?? null,
+    averageThickness: S.trials.length ? S.trials.reduce((a, r) => a + r.d, 0) / S.trials.length : null,
+    trialCount: S.trials.length, clipped: Boolean(m.clipped),
+  };
+}
+window.__vepOilFilm = {
+  getState: readOilFilmState,
+  getTrials: () => S.trials.map((r) => ({ ...r })),
+  setParams(p) {
+    P.phi = p.concentrationPercent / 100; P.dropsPerML = p.dropsPerML; P.depth = p.depthCm / 100;
+    P.powder = p.powderPercent / 100; P.dropH = p.dropHeightCm / 100; P.seed = p.seed;
+    S.manual = p.manualCount; S.microModel = p.microModel;
+    $('manual-count').checked = p.manualCount;
+    if (p.mode !== S.mode) setMode(p.mode);
+    if (p.compareDimension !== S.cmpDim) {
+      S.cmpDim = p.compareDimension; setupCompare(); S.cmpK = 0; S.cmpPlaying = false;
+    }
+    ensureModel(); gotoStep(0, { clean: true }); syncSliders(); updateUI();
+    return readOilFilmState();
+  },
+  reset() { resetTrial(); return readOilFilmState(); },
+  newTrial() { newTrial(); return readOilFilmState(); },
+  pause() { S.playing = false; S.cmpPlaying = false; updateUI(); return readOilFilmState(); },
+  resume() {
+    if (S.mode === 'compare') { S.cmpPlaying = true; updateUI(); }
+    else if (S.mode === 'micro') { S.microPlaying = true; updateUI(); }
+    else { S.playing = true; updateUI(); }
+    return readOilFilmState();
+  },
+  countCells() {
+    if (S.mode !== 'lab') throw Object.assign(new Error('自动数格仅用于油膜实验室模式'), { code: 'LAB_MODE_REQUIRED' });
+    ensureModel(); ensureCells(); gotoStep(5, { clean: true }); gotoStep(6, { clean: true });
+    S.p = 1; S.playing = false; updateUI();
+    return readOilFilmState();
+  },
+  recordTrial() {
+    if (S.mode !== 'lab') throw Object.assign(new Error('记录厚度仅用于油膜实验室模式'), { code: 'LAB_MODE_REQUIRED' });
+    ensureCells();
+    if (S.manual && S.marked.size === 0) throw Object.assign(new Error('手动数格尚未标记任何格子，不能记录零面积'), { code: 'ZERO_CELL_COUNT' });
+    if (S.step < 6) gotoStep(6, { clean: true });
+    if (!S.recorded) recordTrial();
+    return readOilFilmState();
+  },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

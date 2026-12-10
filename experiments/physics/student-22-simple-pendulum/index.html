@@ -1135,6 +1135,50 @@ $('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
 updatePlayBtn(); updateLive(); renderTable(); drawPlot();
 requestAnimationFrame(frame);
 window.__lab = { sim, runs, meas, show, ui, rig, camera, controls, renderer, scene, THREE };
+
+function readPendulumState() {
+  const r = curRun(), m = r.m, tau = Math.max(0, sim.t - T_REL);
+  return {
+    stringLengthCm: r.l * 100, ballDiameterCm: r.d * 100, material: r.mat,
+    angleDeg: r.theta, cycleCount: r.N, gravity: r.g, timing: r.manual ? 'manual' : 'auto',
+    conical: r.conical, ideal: meas.ideal, speed: sim.speed, phase: sim.phase, playing: sim.playing,
+    stringLengthMeasured: m.l, ballDiameterMeasured: m.d, pendulumLengthMeasured: m.L,
+    recordedCycleTimes: [...m.times], averageCycleTime: m.tAvg, periodMeasured: m.T,
+    gravityMeasured: m.g, periodModel: r.Ttrue, currentAngle: stateAt(r, tau)[6] * 180 / Math.PI,
+    timeTrialCount: m.times.length, stopwatch: sim.sw ? { ...sim.sw } : null,
+  };
+}
+window.__vepPendulum = {
+  getState: readPendulumState,
+  getTimes: () => [...curRun().m.times],
+  setParams(p) {
+    const r = curRun();
+    Object.assign(r, { l: p.stringLengthCm / 100, d: p.ballDiameterCm / 100, mat: p.material,
+      theta: p.angleDeg, N: p.cycleCount, g: p.gravity, manual: p.timing === 'manual', conical: p.conical });
+    meas.ideal = p.ideal; sim.speed = p.speed;
+    computeRun(r); syncRigParams(); syncUI(); resetSim(); return readPendulumState();
+  },
+  reset() { resetSim(); return readPendulumState(); },
+  measureLength() { measureLength(); return readPendulumState(); },
+  measureDiameter() { measureDiameter(); return readPendulumState(); },
+  pause() { if (sim.playing) togglePlay(); return readPendulumState(); },
+  resume() { if (!sim.playing) togglePlay(); return readPendulumState(); },
+  step() { stepOnce(); sim.playing = false; if (sim.stepTo != null) sim.stepTo = null; return readPendulumState(); },
+  completeAutomaticTiming() {
+    const r = curRun();
+    if (r.manual) throw Object.assign(new Error('当前为手动计时模式'), { code: 'MANUAL_TIMING_MODE' });
+    if (r.m.times.length >= 3) throw Object.assign(new Error('本摆最多保存三次计时'), { code: 'TIME_TRIALS_FULL' });
+    const rng = makeRng(r.seed + r.m.times.length * 131);
+    r.m.times.push(r.N * r.Ttrue + (meas.ideal ? 0 : SIGMA_T * gauss(rng)));
+    r.done = true; analyze(r); sim.t = r.T; sim.phase = 'done'; sim.playing = false;
+    sim.dirty = true; renderRuns(); syncUI(); return readPendulumState();
+  },
+  startStopwatch() { if (sim.phase === 'ready') { sim.phase = 'run'; sim.t = T_REL + 1e-6; } swStart(); return readPendulumState(); },
+  stopStopwatch() { swStop(); return readPendulumState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

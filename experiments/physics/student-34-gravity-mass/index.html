@@ -932,6 +932,50 @@ window.__lab = {
   sim, camera, controls, renderer, scene, THREE, G, doStep, setMode, resetAll, setN, reading, massKg, trueG, setCam,
   project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera), b = canvas.getBoundingClientRect(); return [b.left + (v.x + 1) / 2 * b.width, b.top + (1 - v.y) / 2 * b.height]; },
 };
+
+// Agent 正式适配 API：质量 kg、力 N、g N/kg；读数与真值分开。
+function vepGravityState() {
+  const m = massKg(), trueGravity = trueG(), indicated = reading();
+  return {
+    mode: sim.mode, hookCount: sim.n, gravityAcceleration: sim.g, zeroOffset: sim.zero,
+    tilt: sim.tilt, viewError: sim.err.view, frictionError: sim.err.fric, massError: sim.err.mass,
+    speed: sim.speed, step: sim.step, playing: sim.playing,
+    mass: m, trueGravity, indicatedForce: indicated, ratio: m > 0 ? indicated / m : null,
+    trueRatio: m > 0 ? trueGravity / m : null, zeroed: zeroed(), recordCount: sim.records.length,
+    records: sim.records.map((r) => ({ count: r.n, mass: r.m, indicatedForce: r.G, ratio: r.ratio })),
+  };
+}
+window.__vepGravity = {
+  getState: vepGravityState,
+  setParams(p) {
+    if (p.mode !== sim.mode) setMode(p.mode);
+    setN(p.hookCount); sim.g = p.gravityAcceleration; sim.zero = p.zeroOffset; sim.tilt = p.tilt;
+    sim.err.view = p.viewError; sim.err.fric = p.frictionError; sim.err.mass = p.massError;
+    sim.speed = p.speed; $('speed').value = String(sim.speed);
+    syncUI(); return vepGravityState();
+  },
+  reset() { resetAll(); return vepGravityState(); },
+  pause() { sim.playing = false; queue.length = 0; syncUI(); return vepGravityState(); },
+  resume() { if (!sim.playing) autoDemo(); return vepGravityState(); },
+  step() { doStep(); return vepGravityState(); },
+  add_weight() { if (sim.n >= 6) { const e = new Error('最多挂 6 个钩码'); e.code = 'HOOK_LIMIT'; throw e; } setN(sim.n + 1); syncUI(); return vepGravityState(); },
+  remove_weight() { if (sim.n <= 0) { const e = new Error('当前没有可取下的钩码'); e.code = 'NO_HOOK_WEIGHT'; throw e; } setN(sim.n - 1); syncUI(); return vepGravityState(); },
+  zero() { sim.zero = 0; syncUI(); return vepGravityState(); },
+  record() {
+    if (sim.n === 0) { const e = new Error('尚未挂钩码'); e.code = 'NO_HOOK_WEIGHT'; throw e; }
+    if (!zeroed()) { const e = new Error('测力计尚未调零到 ±0.03 N 内'); e.code = 'NOT_ZEROED'; throw e; }
+    if (sim.records.some((r) => r.n === sim.n)) { const e = new Error('该钩码数量已记录，请改变质量'); e.code = 'DUPLICATE_MASS'; throw e; }
+    const m = massKg(), force = reading();
+    sim.records.push({ n: sim.n, m, G: force, ratio: force / m });
+    tableDirty = chartDirty = true;
+    if (sim.mode === 'full') { if (sim.step === 3) sim.step = 4; else if (sim.records.length >= 6) sim.step = 5; }
+    syncUI(); return vepGravityState();
+  },
+  clear_records() { sim.records.length = 0; sim.curve.length = 0; tableDirty = chartDirty = true; syncUI(); return vepGravityState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

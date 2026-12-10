@@ -1,0 +1,43 @@
+{
+  "experimentId": "physics.student-18-photoelectric-effect",
+  "title": "光电效应与普朗克常量测量",
+  "basicParameterFields": ["mode", "nm", "inten", "cath", "shutter", "voltage", "scanRange", "speed"],
+  "preferredMeasurements": ["photocurrent", "stoppingVoltageDetected", "stoppingVoltageModel", "planckConstantMeasured", "saturationCurrentModel", "photonEnergy"],
+  "contractVersion": 1, "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["basic", "intensity", "frequency", "material", "planck"], "default": "basic", "label": "探究环节", "description": "intensity/frequency/material/planck 会按控制变量序列生成多条曲线；nm、inten、cath 是基础条件，序列中的当前曲线由 curren* 字段单独回读。"},
+    "nm": {"type": "integer", "unit": "nm", "enum": [365, 405, 436, 546, 577, 650], "default": 405, "label": "基础入射光波长"},
+    "inten": {"type": "integer", "unit": "percent", "min": 10, "max": 100, "step": 5, "default": 100, "label": "基础光强"},
+    "cath": {"type": "string", "unit": "dimensionless", "enum": ["cs", "k", "zn", "ag"], "default": "cs", "label": "基础阴极材料"},
+    "shutter": {"type": "boolean", "unit": "dimensionless", "default": true, "label": "光源快门打开"},
+    "voltage": {"type": "number", "unit": "V", "min": -2.5, "max": 25, "step": 0.01, "default": 0, "label": "手动电压", "description": "实际可用范围由 scanRange/mode 收紧；planck 只能使用 fine 的 −2.5～+2.5 V。"},
+    "scanRange": {"type": "string", "unit": "dimensionless", "enum": ["fine", "standard", "full"], "default": "standard", "label": "扫描范围", "enumLabels": {"fine": "−2.5～+2.5 V", "standard": "−2.5～+10 V", "full": "−2.5～+25 V"}},
+    "speed": {"type": "number", "unit": "x", "enum": [0.25, 0.5, 1, 2, 4], "default": 1, "label": "扫描动画速度"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "category": "observation", "label": "清空当前曲线并回到扫描起点", "argsSchema": {}},
+    "record_point": {"actionType": "experiment_action", "category": "measurement", "label": "记录当前电压下的光电流", "argsSchema": {}},
+    "pause": {"actionType": "pause", "category": "observation", "label": "暂停扫描", "argsSchema": {}},
+    "resume": {"actionType": "resume", "category": "observation", "label": "开始或继续扫描", "argsSchema": {}},
+    "step": {"actionType": "step", "category": "observation", "label": "前进一个采样时间步", "argsSchema": {}},
+    "complete_sweep": {"actionType": "experiment_action", "category": "inquiry", "label": "按当前模型确定性生成当前探究序列的全部扫描点并检测遏止电压", "argsSchema": {}},
+    "fit_planck": {"actionType": "experiment_action", "category": "inquiry", "label": "对已完成频率曲线拟合 Uc-ν 并求 h、W0", "argsSchema": {}}
+  },
+  "measurements": {
+    "voltage": {"unit": "V", "nullable": false, "valueType": "number"},
+    "photocurrent": {"unit": "uA", "nullable": false, "valueType": "number"},
+    "photonEnergy": {"unit": "eV", "nullable": false, "valueType": "number"},
+    "workFunction": {"unit": "eV", "nullable": false, "valueType": "number"},
+    "stoppingVoltageModel": {"unit": "V", "nullable": true, "valueType": "number", "nullReasonCodes": ["PHOTON_BELOW_WORK_FUNCTION"]},
+    "saturationCurrentModel": {"unit": "uA", "nullable": false, "valueType": "number"},
+    "stoppingVoltageDetected": {"unit": "V", "nullable": true, "valueType": "number", "nullReasonCodes": ["SCAN_INCOMPLETE_OR_UNDETECTABLE"]},
+    "planckConstantMeasured": {"unit": "J*s", "nullable": true, "valueType": "number", "nullReasonCodes": ["INSUFFICIENT_COMPLETED_FREQUENCY_CURVES"]},
+    "planckWorkFunctionFit": {"unit": "eV", "nullable": true, "valueType": "number", "nullReasonCodes": ["INSUFFICIENT_COMPLETED_FREQUENCY_CURVES"]},
+    "scanPoints": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "photoelectric_quantum_efficiency_collection_and_planck_fit", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端光电效应模型与扫描拟合", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {"summary": "光子能量和材料逸出功决定是否发射，光强、量子效率和电压决定电流；遏止电压检测使用扫描数据的 sqrt(I) 拟合/阈值外推。", "assumptions": ["frequency/planck 使用六种固定波长，material 使用四种固定阴极，intensity 使用 100/50/25%", "complete_sweep 是同一模型的无动画确定性采样，不是真实实验瞬时完成", "h 拟合只纳入已完成且 Uc>0.02 V 的曲线"], "notSupported": ["任意连续波长或阴极材料", "真实光电管暗电流、噪声与接触电势差", "未完成足够频率曲线时给出唯一 h"]}
+}

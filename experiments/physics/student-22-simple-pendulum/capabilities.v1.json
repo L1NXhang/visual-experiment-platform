@@ -1,0 +1,46 @@
+{
+  "experimentId": "physics.student-22-simple-pendulum",
+  "title": "用单摆测量重力加速度",
+  "basicParameterFields": ["stringLengthCm", "ballDiameterCm", "material", "angleDeg", "cycleCount", "gravity", "timing", "conical", "ideal", "speed"],
+  "preferredMeasurements": ["gravityMeasured", "periodMeasured", "pendulumLengthMeasured", "elapsedFullCyclesTime", "periodModel"],
+  "contractVersion": 1, "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "parameters": {
+    "stringLengthCm": {"type": "integer", "unit": "cm", "min": 50, "max": 110, "step": 1, "default": 50, "label": "摆线长 l′"},
+    "ballDiameterCm": {"type": "number", "unit": "cm", "min": 1, "max": 3, "step": 0.1, "default": 2, "label": "摆球直径 d"},
+    "material": {"type": "string", "unit": "dimensionless", "enum": ["steel", "copper", "alu"], "default": "steel", "label": "摆球材质"},
+    "angleDeg": {"type": "number", "unit": "degree", "min": 1, "max": 15, "step": 0.5, "default": 3, "label": "释放摆角"},
+    "cycleCount": {"type": "integer", "unit": "cycle", "min": 10, "max": 50, "step": 5, "default": 30, "label": "全振动次数 N"},
+    "gravity": {"type": "number", "unit": "m/s^2", "enum": [9.8015, 9.7936, 9.7863, 9.8], "default": 9.8015, "label": "当地重力加速度"},
+    "timing": {"type": "string", "unit": "dimensionless", "enum": ["auto", "manual"], "default": "auto", "label": "计时方式"},
+    "conical": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "圆锥摆错误演示"},
+    "ideal": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "理想读数"},
+    "speed": {"type": "number", "unit": "x", "enum": [0.25, 1, 2, 5, 10], "default": 2, "label": "动画速度"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "category": "observation", "label": "回到释放前，不清空测长和时间记录", "argsSchema": {}},
+    "measure_length": {"actionType": "experiment_action", "category": "measurement", "label": "用毫米刻度尺测量摆线长", "argsSchema": {}},
+    "measure_diameter": {"actionType": "experiment_action", "category": "measurement", "label": "用游标卡尺测量摆球直径", "argsSchema": {}},
+    "pause": {"actionType": "pause", "category": "observation", "label": "暂停摆动和计时", "argsSchema": {}},
+    "resume": {"actionType": "resume", "category": "observation", "label": "释放/继续摆动", "argsSchema": {}},
+    "step": {"actionType": "step", "category": "observation", "label": "前进到下一个最低点", "argsSchema": {}},
+    "complete_automatic_timing": {"actionType": "experiment_action", "category": "measurement", "label": "按当前模型确定性完成 N 次全振动并写入一次自动计时", "argsSchema": {}},
+    "start_stopwatch": {"actionType": "experiment_action", "category": "measurement", "label": "手动模式开始秒表", "argsSchema": {}},
+    "stop_stopwatch": {"actionType": "experiment_action", "category": "measurement", "label": "手动模式停止秒表并记录时长", "argsSchema": {}}
+  },
+  "measurements": {
+    "stringLengthMeasured": {"unit": "m", "nullable": true, "valueType": "number", "nullReasonCodes": ["LENGTH_NOT_MEASURED"]},
+    "ballDiameterMeasured": {"unit": "m", "nullable": true, "valueType": "number", "nullReasonCodes": ["DIAMETER_NOT_MEASURED"]},
+    "pendulumLengthMeasured": {"unit": "m", "nullable": true, "valueType": "number", "nullReasonCodes": ["INCOMPLETE_LENGTH_RECORDS"]},
+    "elapsedFullCyclesTime": {"unit": "s", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_CYCLE_TIME_RECORD"]},
+    "periodMeasured": {"unit": "s", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_CYCLE_TIME_RECORD"]},
+    "gravityMeasured": {"unit": "m/s^2", "nullable": true, "valueType": "number", "nullReasonCodes": ["INCOMPLETE_LENGTH_OR_TIME_RECORDS"]},
+    "periodModel": {"unit": "s", "nullable": false, "valueType": "number"},
+    "currentAngle": {"unit": "degree", "nullable": true, "valueType": "number", "nullReasonCodes": ["MOTION_NOT_STARTED"]},
+    "recordedTimeTrials": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "pendulum_finite_amplitude_conical_and_measurement_errors", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端单摆解析运动与虚拟测长计时", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {"summary": "摆长为摆线长加球半径；周期含大摆角二阶修正，圆锥摆使用 T=2π√(Lcosθ/g)。测量误差由固定种子产生。", "assumptions": ["材质只改变外观/阻力展示，不改变当前理想周期公式", "自动计时从第一次最低点开始计 N 个周期，最多保存三次", "complete_automatic_timing 直接写入同一模型周期加可选计时误差"], "notSupported": ["任意连续质量、摆线伸缩或真实空气阻力", "非手动模式下的任意秒表分段计次", "未测长度或未计时时给出 g"]}
+}

@@ -1307,6 +1307,49 @@ drawCharts(); renderTable(); renderLegend();
 requestAnimationFrame(frame);
 
 window.__lab = { sim, show, data, camera, controls, renderer, scene, THREE, setTarget, record, applyMode, clearData, pickables, tick };
+
+function readGasState() {
+  const fit = fitLine(data);
+  return {
+    mode: sim.mode, targetVolume: sim.Vt, volume: sim.V, moveRate: sim.rate,
+    temperatureC: sim.Tenv - 273.15, gasTemperatureC: Number.isFinite(sim.T) ? sim.T - 273.15 : null,
+    leakEnabled: sim.leak, leakRate: sim.leakK, handWarming: sim.hand, deadVolume: sim.dead,
+    timeScale: sim.tscale, pressure: sim.p, pvProduct: sim.p * sim.V, gasMass: sim.m,
+    stable: sim.stable, overRange: sim.over, fitSlope: Number.isFinite(fit?.k) ? fit.k : null, fitIntercept: Number.isFinite(fit?.b) ? fit.b : null,
+    rowCount: data.length,
+  };
+}
+window.__vepGas = {
+  getState: readGasState,
+  getRows: () => data.map((r) => ({ n: r.n, key: r.key, volume: r.V, pressure: r.p,
+    temperatureC: r.T, environmentC: r.env, massFraction: r.m, stable: r.stable, deadVolume: r.dead })),
+  volumeLimit(p = {}) {
+    const Tenv = (p.temperatureC ?? (sim.Tenv - 273.15)) + 273.15 + (p.handWarming ?? sim.hand ? HAND_DT : 0);
+    const dead = p.deadVolume ?? sim.dead;
+    const C = C0 * (Tenv / T_REF);
+    return Math.max(V_MIN, Math.ceil((C / P_MAX - dead) * 100) / 100);
+  },
+  setParams(p) {
+    if (p.mode !== sim.mode) applyMode(p.mode);
+    sim.rate = p.moveRate; sim.tscale = p.timeScale; sim.Tenv = p.temperatureC + 273.15;
+    sim.leak = p.leakEnabled; sim.leakK = p.leakRate; sim.hand = p.handWarming; sim.dead = p.deadVolume;
+    sim.V = sim.Vt = p.targetVolume; sim.T = sim.Tsensor = envT(); sim.p = C0 * sim.m / (sim.V + sim.dead);
+    sim.stable = true; sim.over = sim.p > P_MAX;
+    ui.rate.value = String(sim.rate); ui.tscale.value = String(sim.tscale); ui.tenv.value = String(p.temperatureC);
+    ui.leakK.value = String(sim.leakRate); ui.dead.value = String(sim.deadVolume);
+    $('tenv-out').textContent = `${p.temperatureC} °C`; $('leak-out').textContent = sim.leakK.toFixed(3) + ' /s';
+    $('dead-out').textContent = sim.dead.toFixed(2) + ' mL'; $('err-leak').checked = sim.leak; $('err-hand').checked = sim.hand;
+    setTarget(p.targetVolume); updateLimitHint(); drawCharts(); renderTable(); return readGasState();
+  },
+  reset() { resetGas(); updateLimitHint(); return readGasState(); },
+  clearData() { clearData(); return readGasState(); },
+  recordPoint() { record(false); return readGasState(); },
+  bumpVolume(delta) { setTarget(Math.round((sim.Vt + delta) * 100) / 100); stopDemo(); return readGasState(); },
+  stabilize() { sim.V = sim.Vt; sim.T = sim.Tsensor = envT(); sim.p = C0 * sim.m * (sim.T / T_REF) / (sim.V + sim.dead); sim.stable = true; return readGasState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

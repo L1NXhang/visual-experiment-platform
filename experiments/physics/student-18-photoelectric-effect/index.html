@@ -1449,6 +1449,69 @@ let coachSeen = false; try { coachSeen = localStorage.getItem('pe-coach') === '1
 if (!coachSeen) $('coach').hidden = false;
 requestAnimationFrame(frame);
 window.__lab = { sim, show, camera, controls, renderer, scene, THREE, collectP, currentAt, makeRun, electrons, photons };
+
+function readPhotoelectricState() {
+  const r = curRun(), c = cathOf(r.cath), f = filterOf(r.nm);
+  return {
+    mode: sim.mode, baseWavelength: sim.nm, baseIntensity: sim.inten, baseCathode: sim.cath,
+    currentWavelength: r.nm, currentIntensity: r.inten, currentCathode: r.cath,
+    shutter: sim.shutter, voltage: sim.U,
+    scanRange: sim.Umax === 2.5 ? 'fine' : sim.Umax === 25 ? 'full' : 'standard', speed: sim.speed,
+    phase: sim.phase, playing: sim.playing, photocurrent: currentAt(sim.U, r),
+    photonEnergy: photonE(r.nm), workFunction: c.W0,
+    stoppingVoltageModel: r.Ek > 0 ? r.Uc : null, saturationCurrentModel: r.Im,
+    stoppingVoltageDetected: r.done ? (r.uc ?? null) : null,
+    planckH: sim.fit?.h ?? null, planckW0: sim.fit?.W0 ?? null, planckErrorPercent: sim.fit?.err ?? null,
+    scanPointCount: r.data.length, runIndex: sim.ri, runCount: sim.runs.length,
+  };
+}
+function syncPhotoControls() {
+  ui.inten.value = String(sim.inten); ui.cath.value = sim.cath; ui.u.min = String(sim.Umin); ui.u.max = String(sim.Umax);
+  ui.range.value = `${sim.Umin},${sim.Umax}`; ui.speed.value = String(sim.speed); $('shutter').checked = sim.shutter;
+  sim.U = Math.max(sim.Umin, Math.min(sim.Umax, sim.U)); ui.u.value = String(sim.U);
+  syncUI(); syncInstruments(); updatePlayBtn();
+}
+window.__vepPhotoelectric = {
+  getState: readPhotoelectricState,
+  getCurves: () => sim.runs.map((r) => ({ nm: r.nm, inten: r.inten, cath: r.cath, done: r.done, uc: r.uc, dataPoints: r.data.length, data: r.data.map((p) => ({ ...p })) })),
+  setParams(p) {
+    if (p.mode !== sim.mode) setMode(p.mode);
+    else {
+      const [a, b] = p.scanRange === 'fine' ? [-2.5, 2.5] : p.scanRange === 'full' ? [-2.5, 25] : [-2.5, 10];
+      sim.Umin = a; sim.Umax = b; sim.dU = p.mode === 'planck' ? 0.02 : 0.05;
+    }
+    Object.assign(sim, { nm: p.nm, inten: p.inten, cath: p.cath, shutter: p.shutter, speed: p.speed });
+    if (sim.mode === 'basic') buildRuns(false);
+    else { sim.nm = p.nm; sim.inten = p.inten; sim.cath = p.cath; buildRuns(false); }
+    sim.U = Math.max(sim.Umin, Math.min(sim.Umax, p.voltage));
+    sim.t = (sim.U - sim.Umin) / (sim.Umax - sim.Umin) * sim.T;
+    truncateData(); syncPhotoControls(); return readPhotoelectricState();
+  },
+  reset() { resetSweep(); sim.U = sim.Umin; syncPhotoControls(); return readPhotoelectricState(); },
+  recordPoint() { recordPoint(); return readPhotoelectricState(); },
+  pause() { if (sim.playing) togglePlay(); return readPhotoelectricState(); },
+  resume() { if (!sim.playing) togglePlay(); return readPhotoelectricState(); },
+  step() { stepOnce(); sim.playing = false; if (sim.t < sim.T) { sim.stepTo = null; sim.playing = false; } return readPhotoelectricState(); },
+  completeSweep() {
+    for (let ri = 0; ri < sim.runs.length; ri++) {
+      sim.ri = ri; sim.t = 0; sim.U = sim.Umin;
+      const r = curRun(); r.data = []; r.done = false;
+      const n = Math.max(40, Math.min(800, Math.round((sim.Umax - sim.Umin) / sim.dU)));
+      for (let j = 0; j <= n; j++) {
+        const U = +uAt(j * DT_POINT).toFixed(3);
+        r.data.push({ U, I: +currentAt(U, r).toFixed(4) });
+      }
+      sim.t = sim.T; sim.U = sim.Umax; finishRun();
+    }
+    sim.ri = sim.runs.length - 1; sim.phase = 'done'; sim.playing = false;
+    if (sim.mode === 'planck') fitPlanck();
+    syncPhotoControls(); return readPhotoelectricState();
+  },
+  fitPlanck() { fitPlanck(); syncUI(); return readPhotoelectricState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

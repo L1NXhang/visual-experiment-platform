@@ -1445,6 +1445,71 @@ updateLive(derive());
 renderTable();
 requestAnimationFrame(frame);
 window.__lab = { sim, show, derive, camera, controls, renderer, scene, THREE, rtMat };
+
+// Agent 正式适配 API：长度统一 m；v/m 在 u=f 时为 null，避免把 Infinity 当测量值。
+function vepLensState() {
+  const D = derive();
+  const finite = (v) => Number.isFinite(v) ? v : null;
+  return {
+    mode: sim.mode, station: sim.station, focalLength: sim.f, objectDistance: D.u, screenDistance: D.d,
+    lensPosition: sim.xl, candleHeight: sim.hc, lit: sim.lit, block: sim.block, glass: sim.glass,
+    room: sim.room, speed: sim.speed, playing: sim.playing, burn: sim.burn,
+    effectiveFocalLength: D.feff, objectSide: D.objSide, signedImageDistance: finite(D.v),
+    signedMagnification: finite(D.m), imageHeight: finite(D.imgH), blurRadius: D.r,
+    sharp: D.sharp, atFocus: D.atFocus, outOfRail: D.outOfRail, offScreen: D.offScreen,
+    imageKind: D.nat.kind, imageNature: D.nat.text, application: D.nat.app, reach: D.reach,
+    recordCount: records.length,
+    records: records.map((r) => ({ objectDistance: r.u, screenDistance: r.d, imageDistance: finite(r.v),
+      magnification: finite(r.m), focalLength: r.f, kind: r.kind, nature: r.nat, sharp: r.sharp })),
+  };
+}
+function vepLensReadback() {
+  const D = derive();
+  return { sim, D, state: vepLensState() };
+}
+function vepSetLensGeometry(p) {
+  // 保持当前物侧；在任何写入前严格检查 3 cm 最小间距和 0~1 m 光具座，不做隐式截断。
+  const side = sim.xc <= sim.xl ? -1 : 1;
+  const xc = p.lensPosition + side * p.objectDistance;
+  const xs = p.lensPosition - side * p.screenDistance;
+  if (xc < -1e-9 || xc > 1 + 1e-9 || xs < -1e-9 || xs > 1 + 1e-9
+      || p.objectDistance < 0.03 - 1e-9 || p.screenDistance < 0.03 - 1e-9) {
+    const e = new Error('u/d 与透镜位置组合超出光具座或小于 0.03 m 最小间距；配置未写入');
+    e.code = 'LENS_GEOMETRY_OUT_OF_RANGE';
+    e.details = { lensPosition: p.lensPosition, objectPosition: xc, screenPosition: xs, requestedU: p.objectDistance, requestedD: p.screenDistance };
+    throw e;
+  }
+  sim.f = p.focalLength; sim.xl = p.lensPosition; sim.hc = p.candleHeight;
+  sim.burn = (HC0 - sim.hc) / (HC0 - HC1);
+  sim.xc = xc; sim.xs = xs;
+  sim.lit = p.lit; sim.block = p.block; sim.glass = p.glass; sim.room = p.room; sim.speed = p.speed;
+  $('speed').value = String(sim.speed); lensDirty = true; syncChips();
+  renderState(derive()); return vepLensState();
+}
+window.__vepLens = {
+  getState: vepLensState,
+  setParams(p) { return vepSetLensGeometry(p); },
+  reset() { resetAll(); renderState(derive()); return vepLensState(); },
+  pause() { sim.playing = false; updatePlayBtn(); return vepLensState(); },
+  resume() { sim.playing = true; updatePlayBtn(); return vepLensState(); },
+  step() { stepBurn(); renderState(derive()); return vepLensState(); },
+  autofocus() {
+    const before = derive();
+    if (before.nat.kind !== 'real' || before.outOfRail) {
+      const e = new Error(before.nat.kind === 'none' ? 'u=f 时不能在屏上聚焦' : '虚像或像距超出光具座，无法自动对焦');
+      e.code = before.nat.kind === 'none' ? 'IMAGE_AT_INFINITY' : 'NO_REAL_IMAGE_ON_RAIL';
+      throw e;
+    }
+    setScreenD(before.v); renderState(derive()); return vepLensState();
+  },
+  swap_object_screen() { swapObjectScreen(); renderState(derive()); return vepLensState(); },
+  record() { recordNow(); return vepLensState(); },
+  clear_records() { records.length = 0; tableDirty = true; return vepLensState(); },
+  reset_burn() { sim.burn = 0; sim.hc = HC0; sim.playing = false; updatePlayBtn(); renderState(derive()); return vepLensState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

@@ -1,0 +1,44 @@
+{
+  "experimentId": "physics.student-21-transformer",
+  "title": "探究变压器电压与匝数的关系",
+  "basicParameterFields": ["mode", "n1", "n2", "U1", "source", "core", "load", "ideal", "swapped", "range"],
+  "preferredMeasurements": ["secondaryVoltage", "secondaryMeterReading", "primaryVoltage", "primaryCurrent", "secondaryCurrent", "turnsRatio", "voltageRatio", "idealSecondaryVoltage"],
+  "contractVersion": 1, "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["n2", "n1", "u1", "core"], "default": "n2", "label": "控制变量环节"},
+    "n1": {"type": "integer", "unit": "turn", "enum": [100, 200, 400, 800, 1400], "default": 800, "label": "原线圈匝数"},
+    "n2": {"type": "integer", "unit": "turn", "enum": [100, 200, 400, 800, 1400], "default": 400, "label": "副线圈匝数"},
+    "U1": {"type": "integer", "unit": "V_rms", "min": 2, "max": 12, "step": 2, "default": 8, "label": "输入交流电压"},
+    "source": {"type": "string", "unit": "dimensionless", "enum": ["ac", "dc"], "default": "ac", "label": "电源类型", "description": "仅 core 环节允许 dc。"},
+    "core": {"type": "string", "unit": "dimensionless", "enum": ["closed", "half", "none", "copper"], "default": "closed", "label": "铁芯状态", "description": "仅 core 环节可改；copper=铁芯换成铜块。"},
+    "load": {"type": "string", "unit": "dimensionless", "enum": ["none", "lamp"], "default": "none", "label": "副线圈负载"},
+    "ideal": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "理想变压器模型"},
+    "swapped": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "原副线圈对调"},
+    "range": {"type": "integer", "unit": "V", "enum": [2, 20, 200, 750], "default": 20, "label": "V₂ 电压量程"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "category": "observation", "label": "断电、停止波形并保持当前参数", "argsSchema": {}},
+    "power_on": {"actionType": "experiment_action", "category": "observation", "label": "闭合电源开关", "argsSchema": {}},
+    "power_off": {"actionType": "experiment_action", "category": "observation", "label": "断开电源开关", "argsSchema": {}},
+    "pause": {"actionType": "pause", "category": "observation", "label": "暂停波形动画", "argsSchema": {}},
+    "resume": {"actionType": "resume", "category": "observation", "label": "继续波形动画", "argsSchema": {}},
+    "step": {"actionType": "step", "category": "observation", "label": "通电时前进一个波形采样步", "argsSchema": {}},
+    "record_reading": {"actionType": "experiment_action", "category": "measurement", "label": "记录当前 V1/V2、匝数和 U1；超量程或断电时拒绝", "argsSchema": {}}
+  },
+  "measurements": {
+    "primaryVoltage": {"unit": "V", "nullable": false, "valueType": "number"},
+    "secondaryVoltage": {"unit": "V", "nullable": false, "valueType": "number"},
+    "secondaryMeterReading": {"unit": "V", "nullable": true, "valueType": "number", "nullReasonCodes": ["SECONDARY_METER_OVER_RANGE", "POWER_OFF_OR_ZERO_READING"]},
+    "primaryCurrent": {"unit": "A", "nullable": false, "valueType": "number"},
+    "secondaryCurrent": {"unit": "A", "nullable": false, "valueType": "number"},
+    "turnsRatio": {"unit": "ratio", "nullable": false, "valueType": "number"},
+    "voltageRatio": {"unit": "ratio", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_VALID_SECONDARY_VOLTAGE"]},
+    "idealSecondaryVoltage": {"unit": "V", "nullable": false, "valueType": "number"},
+    "recordedRows": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "transformer_reluctance_loss_winding_resistance_and_load", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端变压器相量/RMS 与电表模型", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {"summary": "实际模型含漏磁、铁芯、绕组电阻和灯泡负载；理想模型置损耗系数为 1。电源频率固定 50 Hz，电压表显示 RMS。", "assumptions": ["n1/n2 字段始终指页面两个线圈；swapped 切换接线/标注，但当前 compute() 的 U2 与 HUD 仍按 n2/n1", "断电时电表为 0，但派生模型字段仍表示当前参数的通电预测值", "直流仅模拟接通瞬态，稳态 U2=0"], "notSupported": ["任意频率、波形、连续匝数或真实饱和/温升", "长时间直流通电的安全许可", "视频记录行作为 Agent 本次实验测量", "把 swapped 当作已经改变 compute() 电压比：当前页面 U2 与 HUD 仍按 n2/n1，swapped 只切换接线/标注"]}
+}

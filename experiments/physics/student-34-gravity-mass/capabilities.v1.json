@@ -1,0 +1,51 @@
+{
+  "experimentId": "physics.student-34-gravity-mass",
+  "title": "探究重力的大小与质量的关系",
+  "basicParameterFields": ["mode", "hookCount", "gravityAcceleration", "zeroOffset", "tilt", "viewError", "frictionError", "massError", "speed"],
+  "preferredMeasurements": ["mass", "trueGravity", "indicatedForce", "indicatedRatio", "trueRatio", "recordCount"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["full", "moon", "error"], "default": "full", "label": "实验模式", "description": "切换模式会重置记录；moon 预设 g=1.63、zero=0，error 预设 zero=0。之后可精确覆盖。"},
+    "hookCount": {"type": "integer", "unit": "count", "min": 0, "max": 6, "step": 1, "default": 0, "aliases": ["n"], "label": "50 g 钩码数量"},
+    "gravityAcceleration": {"type": "number", "unit": "N/kg", "min": 1.6, "max": 10, "step": 0.01, "default": 9.8, "aliases": ["g"], "label": "重力加速度", "description": "页面预设按钮含 1.63 和 10；滑块本身为 1.6~9.8/0.1，受控 API 允许完整范围 1.6~10/0.01。"},
+    "zeroOffset": {"type": "number", "unit": "N", "min": -0.6, "max": 0.6, "step": 0.05, "default": 0.2, "aliases": ["zero"], "label": "指针零点偏差", "description": "读数直接叠加该偏差；|zero|<0.03 N 时页面视为已调零。"},
+    "tilt": {"type": "number", "unit": "degree", "min": 0, "max": 20, "step": 1, "default": 0, "label": "测力计相对竖直方向的倾角", "description": "读数乘 cos(tilt)。"},
+    "viewError": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "俯视读数误差", "description": "开启时示值增加 0.08 N。"},
+    "frictionError": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "指针与外壳摩擦", "description": "开启时示值减少 0.06 N。"},
+    "massError": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "钩码实际质量比标称小 4%", "description": "开启后每个钩码实际质量为 0.048 kg；记录质量也使用实际质量。"},
+    "speed": {"type": "number", "unit": "x", "enum": [1, 2], "min": 1, "max": 2, "step": 1, "default": 1, "label": "自动演示速度"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "重置钩码、g、调零、误差和记录", "argsSchema": {}},
+    "pause": {"actionType": "pause", "label": "停止自动演示", "argsSchema": {}},
+    "resume": {"actionType": "resume", "label": "开始自动演示", "argsSchema": {}},
+    "step": {"actionType": "step", "label": "执行当前引导步骤", "argsSchema": {}},
+    "add_weight": {"actionType": "experiment_action", "label": "加挂一个钩码", "argsSchema": {}},
+    "remove_weight": {"actionType": "experiment_action", "label": "取下一个钩码", "argsSchema": {}},
+    "zero": {"actionType": "experiment_action", "label": "把零点偏差设为 0", "argsSchema": {}},
+    "record": {"actionType": "experiment_action", "label": "记录当前质量和测力计示数", "argsSchema": {}},
+    "clear_records": {"actionType": "experiment_action", "label": "清空 G–m 数据", "argsSchema": {}}
+  },
+  "measurements": {
+    "mass": {"unit": "kg", "nullable": false, "valueType": "number"},
+    "trueGravity": {"unit": "N", "nullable": false, "valueType": "number"},
+    "indicatedForce": {"unit": "N", "nullable": false, "valueType": "number", "description": "测力计读数，包含零点、倾斜、摩擦、俯视误差，并限制在 0~5 N。"},
+    "indicatedRatio": {"unit": "N/kg", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_HOOK_MASS"]},
+    "trueRatio": {"unit": "N/kg", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_HOOK_MASS"]},
+    "zeroOffset": {"unit": "N", "nullable": false, "valueType": "number"},
+    "tilt": {"unit": "degree", "nullable": false, "valueType": "number"},
+    "recordCount": {"unit": "count", "nullable": false, "valueType": "integer"},
+    "zeroed": {"unit": "boolean", "nullable": false, "valueType": "integer"},
+    "step": {"unit": "step", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "deterministic_simulation", "model": "gravity_mass_spring_scale_errors", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端重力与测力计误差模型", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {
+    "summary": "每个钩码标称 50 g，G=mg；示值在真实重力上叠加 cos(倾角)、零点、摩擦和俯视偏差，并限制在测力计量程内。",
+    "assumptions": ["g 可在 1.6~10 N/kg 设置，月球预设 1.63", "测力计量程 0~5 N，页面刻度分度值 0.2 N，但模型直接计算连续示值", "记录要求非零钩码、|zero|<0.03 N 且同钩码数不重复"],
+    "notSupported": ["真实弹簧非线性、指针动态和估读随机误差", "任意钩码标称质量、任意 g 或地理位置模型", "超过 6 个钩码及超过 5 N 的未截断真实力读数"]
+  }
+}

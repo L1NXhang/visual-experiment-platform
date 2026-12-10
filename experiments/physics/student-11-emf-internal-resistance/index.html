@@ -1005,6 +1005,42 @@ updateHud(); updateLive(); renderTable(); drawFx();
 requestAnimationFrame(frame);
 
 window.__lab = { sim, show, rig, camera, controls, renderer, scene, THREE };
+
+function readEmfState() {
+  const f = sim.fit || {};
+  return {
+    mode: sim.mode, emf: sim.E, internalResistance: sim.r, resistance: sim.R,
+    voltmeterResistance: sim.Rv, ideal: sim.ideal, seed: sim.seed,
+    closed: sim.closed, current: sim.I, voltage: sim.U, overRange: sim.over,
+    fittedEmf: f.E ?? null, fittedR: f.r ?? null, fitR2: f.r2 ?? null,
+    expectedEmf: f.Eth, expectedR: f.rth,
+    shortCircuitCurrent: sim.E / (sim.r + RA), rowCount: sim.rows.length,
+  };
+}
+function syncEmfControls() {
+  syncSliders(); $('p-ideal').checked = sim.ideal;
+  document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('active', b.dataset.mode === sim.mode));
+  solve(); analyze(); syncUI(); updateHud();
+}
+window.__vepEmf = {
+  getState: readEmfState,
+  getRows: () => sim.rows.map((r) => ({ ...r })),
+  setParams(p) {
+    const modeChanged = p.mode !== sim.mode, idealChanged = p.ideal !== sim.ideal;
+    if (modeChanged) setMode(p.mode);
+    Object.assign(sim, { mode: p.mode, E: p.emf, r: p.internalResistance, R: p.resistance,
+      Rv: p.voltmeterResistance, ideal: p.ideal, seed: p.seed });
+    if (idealChanged) sim.rows = [];
+    syncEmfControls(); return readEmfState();
+  },
+  reset() { sim.rows = []; sim.prev = null; sim.closed = false; sim.R = R_MAX; syncEmfControls(); return readEmfState(); },
+  clearData() { sim.rows = []; analyze(); syncUI(); return readEmfState(); },
+  setClosed(on) { if (sim.closed !== on) toggleSwitch(); else { solve(); syncUI(); } return readEmfState(); },
+  recordPair() { const error = record(); if (error) throw Object.assign(new Error(error), { code: error.includes('量程') ? 'METER_OVER_RANGE' : 'SWITCH_OPEN' }); syncUI(); return readEmfState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

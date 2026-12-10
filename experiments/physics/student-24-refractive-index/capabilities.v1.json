@@ -1,0 +1,39 @@
+{
+  "experimentId": "physics.student-24-refractive-index",
+  "title": "测量玻璃的折射率",
+  "basicParameterFields": ["mode", "incidentAngle", "trueIndex", "bbOffsetMm", "p4OffsetMm", "brickRotationDeg", "tirAngle"],
+  "preferredMeasurements": ["refractiveIndexFromPins", "refractedAngleFromPins", "refractiveIndexMean", "refractedAngleModel", "criticalAngle", "lateralShiftModel"],
+  "contractVersion": 1, "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "step", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["full", "law", "error", "tir"], "default": "full", "label": "实验环节"},
+    "incidentAngle": {"type": "integer", "unit": "degree", "min": 0, "max": 85, "step": 1, "default": 46, "label": "入射角 θ1"},
+    "trueIndex": {"type": "number", "unit": "ratio", "min": 1.2, "max": 2, "step": 0.01, "default": 1.5, "label": "玻璃真实折射率"},
+    "bbOffsetMm": {"type": "number", "unit": "mm", "min": -8, "max": 8, "step": 0.5, "default": 0, "label": "bb′ 界面线绘制偏移", "description": "仅误差分析使用；内部换算为 m。"},
+    "p4OffsetMm": {"type": "number", "unit": "mm", "min": -8, "max": 8, "step": 0.5, "default": 0, "label": "P4 横向偏移"},
+    "brickRotationDeg": {"type": "number", "unit": "degree", "min": -6, "max": 6, "step": 0.5, "default": 0, "label": "玻璃砖转角"},
+    "tirAngle": {"type": "integer", "unit": "degree", "min": 0, "max": 80, "step": 1, "default": 30, "label": "全反射演示的玻璃内入射角"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "category": "observation", "label": "重置完整实验、参数、插针和记录", "argsSchema": {}},
+    "next_step": {"actionType": "step", "category": "measurement", "label": "执行当前引导步骤（画线、放砖、插针、连线或记录）", "argsSchema": {}},
+    "place_protractor_o": {"actionType": "experiment_action", "category": "measurement", "label": "把量角器放到 O 点并完成入射角测量流程", "argsSchema": {}},
+    "place_protractor_op": {"actionType": "experiment_action", "category": "measurement", "label": "把量角器放到 O′ 点并完成折射角测量流程", "argsSchema": {}},
+    "record_measurement": {"actionType": "experiment_action", "category": "measurement", "label": "校验作图和两处量角后记录 n；不足条件时拒绝", "argsSchema": {}}
+  },
+  "measurements": {
+    "incidentAngleModel": {"unit": "degree", "nullable": false, "valueType": "number"},
+    "refractedAngleModel": {"unit": "degree", "nullable": false, "valueType": "number"},
+    "refractedAngleFromPins": {"unit": "degree", "nullable": true, "valueType": "number", "nullReasonCodes": ["PINS_OR_CONSTRUCTION_INCOMPLETE", "DEGENERATE_ZERO_REFRACTED_ANGLE"]},
+    "refractiveIndexFromPins": {"unit": "ratio", "nullable": true, "valueType": "number", "nullReasonCodes": ["PINS_OR_CONSTRUCTION_INCOMPLETE", "DEGENERATE_ZERO_REFRACTED_ANGLE"]},
+    "refractiveIndexMean": {"unit": "ratio", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_RECORDED_GROUPS", "NONFINITE_RECORDED_INDEX"]},
+    "lateralShiftModel": {"unit": "mm", "nullable": false, "valueType": "number"},
+    "criticalAngle": {"unit": "degree", "nullable": false, "valueType": "number"},
+    "tirIncidentAngle": {"unit": "degree", "nullable": false, "valueType": "number"},
+    "recordedGroups": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "snell_law_pin_construction_error_and_total_internal_reflection", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端光学几何、插针和量角流程", "authority": "client_report", "observationUsesAnimationClock": false},
+  "modelBoundary": {"summary": "真实折射角由 Snell 定律给出；测量角由 P3P4 与所画 bb′ 的交点反推，因此 bb′ 和 P4 偏移会产生系统误差。", "assumptions": ["玻璃砖厚度、针距和纸面坐标固定", "record_measurement 需要 P3/P4、第六步连线和 O/O′ 两处量角", "全反射临界角由真实 n 计算，当前是否 TIR 由 tirAngle 与临界角比较"], "notSupported": ["任意手工插针坐标、量角器任意拖动或玻璃砖自由移动", "不同波长色散和各向异性材料", "未完成实验流程时把模型 nTrue 当作测得折射率"]}
+}

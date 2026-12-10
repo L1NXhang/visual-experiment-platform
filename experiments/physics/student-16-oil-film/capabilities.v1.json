@@ -1,0 +1,42 @@
+{
+  "experimentId": "physics.student-16-oil-film",
+  "title": "油膜法估测油酸分子的大小",
+  "basicParameterFields": ["mode", "concentrationPercent", "dropsPerML", "depthCm", "powderPercent", "dropHeightCm", "seed", "compareDimension", "manualCount", "microModel"],
+  "preferredMeasurements": ["trialThickness", "averageThickness", "countedCells", "countedFilmArea", "pureOleicVolume", "modelFilmArea"],
+  "contractVersion": 1, "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["lab", "compare", "micro"], "default": "lab", "label": "观察模式"},
+    "concentrationPercent": {"type": "number", "unit": "percent", "min": 0.05, "max": 0.5, "step": 0.01, "default": 0.2, "label": "油酸酒精溶液体积分数", "description": "0.20 表示 0.20%，内部换算为 0.002 体积比。"},
+    "dropsPerML": {"type": "integer", "unit": "drops/mL", "min": 100, "max": 250, "step": 1, "default": 168, "label": "每毫升滴数"},
+    "depthCm": {"type": "number", "unit": "cm", "min": 1, "max": 2, "step": 0.1, "default": 1.5, "label": "水深"},
+    "powderPercent": {"type": "integer", "unit": "percent", "min": 0, "max": 100, "step": 1, "default": 55, "label": "痱子粉相对用量"},
+    "dropHeightCm": {"type": "number", "unit": "cm", "min": 0.5, "max": 6, "step": 0.1, "default": 1, "label": "针头距水面高度"},
+    "seed": {"type": "integer", "unit": "uint32", "min": 1, "max": 4294967295, "step": 1, "default": 1, "label": "油膜形状种子"},
+    "compareDimension": {"type": "string", "unit": "dimensionless", "enum": ["phi", "powder", "height"], "default": "phi", "label": "控制变量对比维度"},
+    "manualCount": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "手动数格模式", "description": "协议只提供自动完整数格；逐格点击标记不通过 Agent 坐标操作暴露。"},
+    "microModel": {"type": "string", "unit": "dimensionless", "enum": ["chain", "sphere"], "default": "chain", "label": "微观分子模型"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "category": "observation", "label": "回到第一步并清空本次标记，保留试验记录", "argsSchema": {}},
+    "new_trial": {"actionType": "experiment_action", "category": "measurement", "label": "换清水并开始新一次试验", "argsSchema": {}},
+    "pause": {"actionType": "pause", "category": "observation", "label": "暂停滴液/扩散演示", "argsSchema": {}},
+    "resume": {"actionType": "resume", "category": "observation", "label": "继续当前演示", "argsSchema": {}},
+    "count_cells": {"actionType": "experiment_action", "category": "measurement", "label": "生成稳定油膜轮廓并执行自动数格", "argsSchema": {}},
+    "record_trial": {"actionType": "experiment_action", "category": "measurement", "label": "把当前格数、面积和厚度写入试验记录", "argsSchema": {}}
+  },
+  "measurements": {
+    "dropSolutionVolume": {"unit": "mL", "nullable": false, "valueType": "number"},
+    "pureOleicVolume": {"unit": "m^3", "nullable": false, "valueType": "number"},
+    "modelFilmArea": {"unit": "cm^2", "nullable": false, "valueType": "number"},
+    "countedCells": {"unit": "count", "nullable": true, "valueType": "integer", "nullReasonCodes": ["FILM_NOT_COUNTED"]},
+    "countedFilmArea": {"unit": "cm^2", "nullable": true, "valueType": "number", "nullReasonCodes": ["FILM_NOT_COUNTED"]},
+    "trialThickness": {"unit": "m", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_RECORDED_TRIAL"]},
+    "averageThickness": {"unit": "m", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_RECORDED_TRIAL"]},
+    "trialCount": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "oleic_acid_monolayer_tray_and_grid_counting", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端油膜形状与数格模型", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {"summary": "一滴溶液体积为 1/n mL，纯油酸体积乘浓度；面积由种子化轮廓、盘壁裁剪和 1 cm 方格计数得到。", "assumptions": ["每格面积 1 cm²，不足半格舍去、多于半格算一格", "粉厚、浓度和滴高通过展开效率影响面积", "多次记录的厚度算术平均作为 averageThickness"], "notSupported": ["真实量筒、注射器和痱子粉操作", "任意手绘轮廓或 Agent 逐格点击", "把未记录的模型参考面积宣称为本次实验厚度"]}
+}

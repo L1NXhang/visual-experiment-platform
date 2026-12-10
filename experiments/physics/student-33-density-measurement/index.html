@@ -2169,6 +2169,142 @@ initRun(); renderAll();
 requestAnimationFrame(frame);
 if (window.innerWidth < 1000) setPanels(true, false);   // 窄屏默认收起公式面板
 window.__lab = { S, show, camera, controls, renderer, scene, THREE, cylRead, balReading, leftMass, steps: () => steps, gotoStep, setCam, autoRun };
+
+// Agent 正式适配 API：质量 kg、体积 m³、密度 kg/m³；分步操作只走现有实验状态机。
+const VEP_ML_TO_M3 = 1e-6;
+const vepFinite = (v) => typeof v === 'number' && Number.isFinite(v) ? v : null;
+function vepDensityContext() {
+  const scenario = S.scenario;
+  const liquid = S.mode === 'liquid' || (S.mode === 'error' && ['A', 'B', 'D'].includes(scenario));
+  const solid = S.mode === 'solid' || (S.mode === 'error' && ['C', 'E'].includes(scenario));
+  return { liquid, solid, kind: liquid ? 'liquid' : solid ? 'stone' : 'wax' };
+}
+function vepCurrentMeasurement() {
+  const r = S.rec, ctx = vepDensityContext();
+  let massG = null, volumeMl = null, rhoGcm3 = null;
+  if (ctx.liquid) {
+    const second = S.scenario === 'D' ? r.m0 : r.m2;
+    if (Number.isFinite(r.m1) && Number.isFinite(second) && Number.isFinite(r.V) && r.V > 0) {
+      massG = r.m1 - second; volumeMl = r.V; rhoGcm3 = massG / volumeMl;
+    }
+  } else if (ctx.solid) {
+    if (Number.isFinite(r.m) && Number.isFinite(r.V1) && Number.isFinite(r.V2) && r.V2 > r.V1) {
+      massG = r.m; volumeMl = r.V2 - r.V1; rhoGcm3 = massG / volumeMl;
+    }
+  } else if (Number.isFinite(r.m) && Number.isFinite(r.V1) && Number.isFinite(r.V2)) {
+    const base = S.waxPlan === 'sinker' ? r.V1p : r.V1;
+    if (Number.isFinite(base) && r.V2 > base) {
+      massG = r.m; volumeMl = r.V2 - base; rhoGcm3 = massG / volumeMl;
+    }
+  }
+  const trueRho = ctx.liquid ? LIQUIDS[S.liquidKey].rho : (ctx.solid ? SOLIDS.stone.mass / SOLIDS.stone.vol : SOLIDS.wax.mass / SOLIDS.wax.vol);
+  return { massG, volumeMl, rhoGcm3, trueRho, errorPercent: rhoGcm3 == null ? null : (rhoGcm3 - trueRho) / trueRho * 100 };
+}
+function vepDensityState() {
+  const ctx = vepDensityContext(), current = vepCurrentMeasurement(), last = S.records[S.records.length - 1];
+  const step = curStep();
+  return {
+    mode: S.mode, scenario: S.scenario, liquid: S.liquidKey, waxPlan: S.waxPlan,
+    sightHeight: S.eye, speed: S.speed, step: S.step, stepCount: steps.length,
+    stepId: step ? step.id : null, stepTitle: step ? step.title : null, autoRunning: S.auto,
+    balanceReading: balReading() / 1000, rightMass: rightMass() / 1000, leftMass: leftMass() / 1000,
+    rider: S.bal.rider / 1000, nut: S.bal.nut, balanceAngle: S.bal.theta,
+    balanceBalanced: balBalanced(), weights: S.bal.on.map((on, i) => on ? WSET[i] / 1000 : 0),
+    cylinderVolume: S.cyl.vol * VEP_ML_TO_M3, cylinderRawReading: cylReadRaw() * VEP_ML_TO_M3,
+    cylinderReading: cylRead() * VEP_ML_TO_M3, beakerLiquidVolume: S.beaker.liq * VEP_ML_TO_M3,
+    cylinderLiquid: S.cyl.key, stoneSubmerged: S.stone.sub, waxSubmerged: S.wax.sub,
+    sinkerSubmerged: S.sinker.sub, stringVolume: S.stringVol * VEP_ML_TO_M3,
+    recordedMass: vepFinite(current.massG) == null ? null : current.massG / 1000,
+    recordedVolume: vepFinite(current.volumeMl) == null ? null : current.volumeMl * VEP_ML_TO_M3,
+    currentDensity: vepFinite(current.rhoGcm3) == null ? null : current.rhoGcm3 * 1000,
+    trueDensity: current.trueRho * 1000,
+    relativeErrorPercent: vepFinite(current.errorPercent),
+    recordCount: S.records.length,
+    lastRecordDensity: last && Number.isFinite(last.rho) ? last.rho * 1000 : null,
+    records: S.records.map((r) => ({
+      n: r.n, kind: r.kind, mass: vepFinite(r.m) == null ? null : r.m / 1000,
+      m0: vepFinite(r.m0) == null ? null : r.m0 / 1000,
+      m1: vepFinite(r.m1) == null ? null : r.m1 / 1000,
+      m2: vepFinite(r.m2) == null ? null : r.m2 / 1000,
+      volume: vepFinite(r.V) == null ? null : r.V * VEP_ML_TO_M3,
+      v1: vepFinite(r.V1) == null ? null : r.V1 * VEP_ML_TO_M3,
+      v1p: vepFinite(r.V1p) == null ? null : r.V1p * VEP_ML_TO_M3,
+      v2: vepFinite(r.V2) == null ? null : r.V2 * VEP_ML_TO_M3,
+      solidVolume: vepFinite(r.Vs) == null ? null : r.Vs * VEP_ML_TO_M3,
+      density: vepFinite(r.rho) == null ? null : r.rho * 1000,
+      trueDensity: vepFinite(r.rhoTrue) == null ? null : r.rhoTrue * 1000,
+      errorPercent: vepFinite(r.err),
+    })),
+  };
+}
+function vepSettleBalance() {
+  S.bal.theta = eqAngle(balNet()); S.bal.omega = 0;
+  if (!balBalanced()) {
+    const e = new Error('天平无法在当前砝码/游码组合下调平'); e.code = 'BALANCE_NOT_BALANCED';
+    e.details = { netGrams: balNet(), rider: S.bal.rider }; throw e;
+  }
+}
+function vepCompleteCurrentStep() {
+  const st = curStep();
+  if (!st) return vepDensityState();
+  if (st.id === 'level') {
+    S.bal.rider = 0; S.bal.nut = 0; vepSettleBalance();
+  } else if (st.id.startsWith('weigh-')) {
+    const key = st.id.slice('weigh-'.length), target = leftMass();
+    for (let i = 0; i < WSET.length; i++) {
+      if (!S.bal.on[i] && rightMass() + WSET[i] <= target + 1e-9) S.bal.on[i] = true;
+    }
+    S.bal.rider = clamp(Math.round((target - rightMass()) * 2) / 2, 0, 10);
+    vepSettleBalance(); S.rec[key] = balReading();
+  } else if (st.id === 'pour' || st.id === 'v1') {
+    const target = st.id === 'pour' && S.scenario !== 'D' ? 39 : 30;
+    const desired = st.id === 'pour' && S.scenario === 'D' ? S.beaker.liq - FILM : target;
+    const amount = Math.max(0, Math.min(desired - S.cyl.vol, CYL_MAX - S.cyl.vol, S.beaker.liq - FILM));
+    if (amount > 0) { S.beaker.liq -= amount; S.cyl.liq += amount; }
+    cylUpdate();
+    const key = st.id === 'pour' ? 'V' : 'V1';
+    if (S.cyl.vol >= 5) S.rec[key] = cylRead();
+  } else if (st.id === 'v2' || st.id === 'v1p') {
+    if (S.mode === 'wax') {
+      if (S.waxPlan === 'sinker') {
+        S.sinker.inCyl = true; S.sinker.d = 1; S.sinker.sub = 1;
+        if (st.id === 'v2') { S.wax.inCyl = true; S.wax.d = 1; S.wax.sub = 1; }
+      } else { S.wax.inCyl = true; S.wax.d = 1; S.wax.press = 1; S.wax.sub = 1; }
+    } else { S.stone.inCyl = true; S.stone.d = 1; S.stone.sub = 1; }
+    cylUpdate(); S.rec[st.id === 'v1p' ? 'V1p' : 'V2'] = cylRead();
+  }
+  uiDirty = tableDirty = true;
+  return vepDensityState();
+}
+window.__vepDensity = {
+  getState: vepDensityState,
+  setParams(p) {
+    const restart = p.mode !== S.mode || p.scenario !== S.scenario
+      || p.liquid !== S.liquidKey || p.waxPlan !== S.waxPlan;
+    S.mode = p.mode; S.scenario = p.scenario; S.waxPlan = p.waxPlan;
+    if (restart) { setLiquidKey(p.liquid); startRun(false); }
+    S.eye = p.sightHeight; S.speed = p.speed; uiDirty = true;
+    if (!restart) renderOps();
+    return vepDensityState();
+  },
+  reset() { startRun(false); S.eye = 0; renderAll(); return vepDensityState(); },
+  pause() { stopAuto(); return vepDensityState(); },
+  resume() { if (!S.auto) void autoRun(); return vepDensityState(); },
+  step() { gotoStep(Math.min(steps.length - 1, S.step + 1)); renderAll(); return vepDensityState(); },
+  previous_step() { gotoStep(Math.max(0, S.step - 1)); renderAll(); return vepDensityState(); },
+  complete_step() { vepCompleteCurrentStep(); renderAll(); return vepDensityState(); },
+  run_procedure() {
+    for (let guard = 0; guard < steps.length + 1; guard++) {
+      if (!curStep() || curStep().id === 'calc') break;
+      vepCompleteCurrentStep();
+      if (S.step < steps.length - 1) gotoStep(S.step + 1);
+    }
+    renderAll(); return vepDensityState();
+  },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

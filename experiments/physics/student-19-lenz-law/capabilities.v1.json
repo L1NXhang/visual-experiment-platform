@@ -1,0 +1,46 @@
+{
+  "experimentId": "physics.student-19-lenz-law",
+  "title": "楞次定律与电磁感应现象",
+  "basicParameterFields": ["mode", "magnetStrength", "speed"],
+  "preferredMeasurements": ["inducedEmf", "inducedCurrent", "magneticFlux", "fluxRate", "ringForce", "primaryCurrent"],
+  "contractVersion": 1, "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "integer", "unit": "stage", "enum": [1, 2, 3, 4], "default": 1, "label": "实验环节", "enumLabels": {"1": "校准电流计", "2": "磁铁插入/拔出线圈", "3": "通电螺线管与副线圈", "4": "楞次环"}},
+    "magnetStrength": {"type": "integer", "unit": "A*m", "min": 150, "max": 900, "step": 10, "default": 300, "label": "等效磁荷 q", "description": "环节2实际范围150–450，环节4为300–900，由 validateParams 按 mode 收紧；环节1/3不使用。"},
+    "speed": {"type": "number", "unit": "x", "enum": [0.1, 0.25, 0.5, 1], "default": 0.5, "label": "自动播放速度", "description": "页面下拉速度；磁铁运动快慢系数另由内部 P.speedK 控制，不在本版暴露。"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "category": "observation", "label": "重置当前环节并清空记录", "argsSchema": {}},
+    "pause": {"actionType": "pause", "category": "observation", "label": "暂停自动演示", "argsSchema": {}},
+    "resume": {"actionType": "resume", "category": "observation", "label": "开始/继续自动演示", "argsSchema": {}},
+    "step": {"actionType": "step", "category": "observation", "label": "播放当前步骤到下一阶段", "argsSchema": {}},
+    "set_magnet_in": {"actionType": "experiment_action", "category": "inquiry", "label": "环节2：磁铁移到插入位置", "argsSchema": {}},
+    "set_magnet_out": {"actionType": "experiment_action", "category": "inquiry", "label": "环节2：磁铁移到线圈外", "argsSchema": {}},
+    "reverse_pole": {"actionType": "experiment_action", "category": "inquiry", "label": "反转磁极或电池接法", "argsSchema": {}},
+    "close_switch": {"actionType": "experiment_action", "category": "observation", "label": "闭合环节1/3开关", "argsSchema": {}},
+    "open_switch": {"actionType": "experiment_action", "category": "observation", "label": "断开环节1/3开关", "argsSchema": {}},
+    "increase_rheostat": {"actionType": "experiment_action", "category": "inquiry", "label": "环节3：滑片向电阻增大方向移动0.1", "argsSchema": {}},
+    "decrease_rheostat": {"actionType": "experiment_action", "category": "inquiry", "label": "环节3：滑片向电阻减小方向移动0.1", "argsSchema": {}},
+    "insert_core": {"actionType": "experiment_action", "category": "inquiry", "label": "环节3：插入铁芯", "argsSchema": {}},
+    "remove_core": {"actionType": "experiment_action", "category": "inquiry", "label": "环节3：拔出铁芯", "argsSchema": {}},
+    "select_closed_ring": {"actionType": "experiment_action", "category": "inquiry", "label": "环节4：选择闭合铝环", "argsSchema": {}},
+    "select_open_ring": {"actionType": "experiment_action", "category": "inquiry", "label": "环节4：选择开口铝环", "argsSchema": {}},
+    "bring_magnet_near": {"actionType": "experiment_action", "category": "inquiry", "label": "环节4：磁铁靠近铝环", "argsSchema": {}},
+    "move_magnet_away": {"actionType": "experiment_action", "category": "inquiry", "label": "环节4：磁铁远离铝环", "argsSchema": {}},
+    "record_observation": {"actionType": "experiment_action", "category": "measurement", "label": "记录当前环节的方向/现象", "argsSchema": {}}
+  },
+  "measurements": {
+    "magneticFlux": {"unit": "mWb", "nullable": false, "valueType": "number"},
+    "fluxRate": {"unit": "mWb/s", "nullable": false, "valueType": "number"},
+    "inducedEmf": {"unit": "V", "nullable": false, "valueType": "number"},
+    "inducedCurrent": {"unit": "mA", "nullable": false, "valueType": "number"},
+    "primaryCurrent": {"unit": "A", "nullable": false, "valueType": "number"},
+    "ringForce": {"unit": "N", "nullable": false, "valueType": "number"},
+    "recordedObservations": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "lenz_law_flux_induction_and_ring_force", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端电磁序列与手动状态模型", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {"summary": "环节2使用等效磁荷穿过线圈的磁通及法拉第定律；环节3用原线圈电流、铁芯系数和互感；环节4计算铝环感应电流与磁力。", "assumptions": ["方向符号遵循页面坐标、绕向和电表接线约定", "无参靠近/远离动作设置目标控制量，动态响应由页面推进", "自动序列可直接提供预计算状态"], "notSupported": ["连续位置/速度动作参数", "任意线圈匝数、铁芯材料和磁铁形状", "把演示记录当作真实实验观测"]}
+}

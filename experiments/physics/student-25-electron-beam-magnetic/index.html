@@ -1054,6 +1054,40 @@ $('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
 updateHud(); updateLive();
 requestAnimationFrame(frame);
 window.__lab = { sim, rig, camera, controls, renderer, scene, THREE, path, radius, period, vElec, bField };
+
+function readElectronBeamState() {
+  const B = bField(), r = radius(), T = period();
+  return {
+    mode: sim.mode, acceleratingVoltage: sim.U, excitationCurrent: sim.I,
+    currentDirection: sim.dir, particle: sim.part, beamOn: sim.beam,
+    speed: vElec(), magneticField: B, radius: Number.isFinite(r) ? r : null,
+    period: Number.isFinite(T) ? T : null, lorentzForce: lorentz(),
+    bendDirection: path().bend || 0, rowCount: sim.rows.length, scanning: Boolean(sim.auto),
+  };
+}
+window.__vepElectronBeam = {
+  getState: readElectronBeamState,
+  getRows: () => sim.rows.map((r) => ({ ...r })),
+  setParams(p) {
+    if (p.mode !== sim.mode) {
+      sim.mode = p.mode; sim.rows = []; sim.auto = null;
+      sim.U = p.mode === 'basic' ? 150 : 150; sim.I = p.mode === 'period' ? 1.2 : (p.mode === 'scan' ? 1 : 0);
+      document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('active', b.dataset.mode === sim.mode));
+    }
+    Object.assign(sim, { U: p.acceleratingVoltage, I: p.excitationCurrent, dir: p.currentDirection, part: p.particle });
+    $('p-U').value = String(sim.U); $('p-I').value = String(sim.I); $('p-dir').value = String(sim.dir); $('p-part').value = sim.part;
+    refresh(); return readElectronBeamState();
+  },
+  reset() { sim.rows = []; sim.auto = null; sim.U = 150; sim.I = 0; sim.dir = 1; sim.part = 'e'; sim.beam = true; sim.lastNote = '已重置。'; $('p-part').value = 'e'; refresh(); return readElectronBeamState(); },
+  toggleBeam() { sim.beam = !sim.beam; syncBeam(); syncUI(); return readElectronBeamState(); },
+  recordPoint() { recordRow('Agent 记录当前模型状态'); return readElectronBeamState(); },
+  nextGuidedStep() { doStep(); return readElectronBeamState(); },
+  startAutoScan() { sim.rows = []; sim.auto = { i: 0, n: 8, wait: 0 }; syncUI(); return readElectronBeamState(); },
+  stopAutoScan() { sim.auto = null; syncUI(); return readElectronBeamState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

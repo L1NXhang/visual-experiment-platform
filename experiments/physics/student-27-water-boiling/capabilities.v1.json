@@ -1,0 +1,53 @@
+{
+  "experimentId": "physics.student-27-water-boiling",
+  "title": "探究水沸腾时温度变化的特点",
+  "basicParameterFields": ["mode", "power", "initialMass", "pressure", "initialTemperature", "cover", "autoRecord", "ideal", "speed"],
+  "preferredMeasurements": ["time", "temperature", "thermometerReading", "boilingPoint", "mass", "boiling", "boilTime"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["basic", "plateau", "mass", "cover"], "default": "basic", "label": "实验模式", "description": "切换模式会应用该模式预设并重启实验；之后仍可精确覆盖每个参数。"},
+    "power": {"type": "number", "unit": "W", "min": 150, "max": 400, "step": 10, "default": 250, "label": "加热功率"},
+    "initialMass": {"type": "number", "unit": "kg", "min": 0.08, "max": 0.25, "step": 0.01, "default": 0.15, "label": "初始水质量", "aliases": ["mass"], "description": "协议使用 kg；页面显示的克数由适配层换算。修改水量、气压、初温或纸板会重启实验。"},
+    "pressure": {"type": "number", "unit": "kPa", "min": 70, "max": 110, "step": 0.1, "default": 101.3, "label": "环境气压"},
+    "initialTemperature": {"type": "number", "unit": "degree_Celsius", "min": 10, "max": 40, "step": 1, "default": 20, "label": "水的初温", "aliases": ["T0"]},
+    "cover": {"type": "boolean", "unit": "dimensionless", "default": true, "label": "烧杯加盖纸板", "description": "加盖时散热系数 0.55 W/℃，否则 1.25 W/℃；修改会重启。"},
+    "autoRecord": {"type": "boolean", "unit": "dimensionless", "default": true, "label": "每 30 s 自动记录"},
+    "ideal": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "理想温度计读数", "description": "true 时不加入高斯估读误差；模型真实温度始终由 temperature 提供。"},
+    "seed": {"type": "integer", "unit": "uint32", "min": 0, "max": 4294967295, "step": 1, "default": 20261206, "label": "估读误差随机种子"},
+    "speed": {"type": "number", "unit": "x", "enum": [1, 2, 5, 10, 20], "min": 1, "max": 20, "step": 1, "default": 5, "label": "动画时间倍率", "description": "只影响实时动画；step 动作固定推进 30 s 实验时间。"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "重新开始并熄灭酒精灯", "argsSchema": {}},
+    "pause": {"actionType": "pause", "label": "暂停实验时钟", "argsSchema": {}},
+    "resume": {"actionType": "resume", "label": "恢复实验时钟", "argsSchema": {}},
+    "step": {"actionType": "step", "label": "暂停并推进 30 s 实验时间（上限 900 s）", "argsSchema": {}},
+    "ignite": {"actionType": "experiment_action", "label": "点燃酒精灯并恢复时钟", "argsSchema": {}},
+    "extinguish": {"actionType": "experiment_action", "label": "熄灭酒精灯", "argsSchema": {}},
+    "record": {"actionType": "experiment_action", "label": "记录当前温度计读数", "argsSchema": {}},
+    "clear_records": {"actionType": "experiment_action", "label": "清空温度记录", "argsSchema": {}}
+  },
+  "measurements": {
+    "time": {"unit": "s", "nullable": false, "valueType": "number"},
+    "temperature": {"unit": "degree_Celsius", "nullable": false, "valueType": "number", "description": "模型内部真实水温。"},
+    "thermometerReading": {"unit": "degree_Celsius", "nullable": false, "valueType": "number", "description": "按当前种子和实验时刻生成的虚拟温度计估读值。"},
+    "boilingPoint": {"unit": "degree_Celsius", "nullable": false, "valueType": "number"},
+    "mass": {"unit": "kg", "nullable": false, "valueType": "number"},
+    "vaporizedMass": {"unit": "kg", "nullable": false, "valueType": "number"},
+    "netPower": {"unit": "W", "nullable": false, "valueType": "number"},
+    "heatingRate": {"unit": "degree_Celsius/s", "nullable": false, "valueType": "number", "description": "仅灯亮且未达沸点时的瞬时升温速率，其余状态为 0。"},
+    "boiling": {"unit": "boolean", "nullable": false, "valueType": "integer", "description": "1/0 编码；阶段字符串见 result.state.phase。"},
+    "lampLit": {"unit": "boolean", "nullable": false, "valueType": "integer"},
+    "boilTime": {"unit": "s", "nullable": false, "valueType": "number"},
+    "recordCount": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "deterministic_simulation", "model": "water_heating_boiling_clapeyron", "immediate": true, "maxExperimentalTimeSeconds": 900},
+  "provenance": {"kind": "client_simulation", "label": "客户端热平衡、汽化与虚拟温度计", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {
+    "summary": "水按集中热容升温和散热；达到气压对应沸点后温度固定，净功率用于汽化，质量下降。沸点由克拉佩龙关系计算。",
+    "assumptions": ["c水=4200 J/(kg·K)，L=2.26×10⁶ J/kg，环境 20 ℃", "加盖/不加盖的散热系数分别为 0.55/1.25 W/℃", "温度计估读标准差 0.1 ℃，可用 ideal 关闭"],
+    "notSupported": ["沸腾前气泡的详细成核与流体动力学", "烧杯、石棉网和酒精灯的独立热容", "超过 900 s 的实验时间或水完全烧干后的后续过程"]
+  }
+}

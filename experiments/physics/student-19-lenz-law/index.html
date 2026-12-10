@@ -1487,6 +1487,66 @@ $('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
 updateLive();
 requestAnimationFrame(frame);
 window.__lab = { sim, S, show, camera, controls, renderer, scene, THREE, P, SEQ, rec };
+
+function readLenzState() {
+  return {
+    mode: sim.mode, magnetStrength: P.q[sim.mode], speed: sim.speed,
+    time: sim.t, playing: sim.playing, manual: sim.manual, step: stepIndexAt(sim.t),
+    fluxMilliWb: S.Phi * 1e3, fluxRate: S.dPhi * 1e3, emf: S.emf,
+    currentMilliA: S.I * 1e3, primaryCurrent: S.IA, ringForce: S.Fx,
+    magnetY: liveT.y ?? S.y, magnetX: liveT.x ?? S.x, switchClosed: Boolean(liveT.sw ?? S.sw),
+    rheostatPosition: liveT.p ?? S.p, coreInserted: Boolean(liveT.core ?? S.core),
+    closedRing: (liveT.zm ?? S.zm) > 0, poleDown: (liveT.ang ?? S.ang) < Math.PI / 2,
+    fluxTrend: Math.abs(S.dPhi) < 1e-9 ? 'constant' : (S.Phi * S.dPhi > 0 ? 'increasing_magnitude' : 'decreasing_magnitude'),
+    currentDirection: Math.abs(S.I) < 1e-9 ? 'none' : (S.I > 0 ? 'clockwise_from_top' : 'counterclockwise_from_top'),
+    forceDirection: Math.abs(S.Fx) < 1e-7 ? 'none' : (S.Fx < 0 ? 'repelled' : 'attracted'),
+    recordedCount: rec[sim.mode].filter(Boolean).length,
+  };
+}
+function agentManualPhysics() { physStep(sim.mode, liveT, 1 / 60); syncCtl(); updateTip(); }
+function requireLenzMode(mode) { if (sim.mode !== mode) throw Object.assign(new Error(`该动作仅适用于环节 ${mode}`), { code: 'WRONG_LENS_STAGE', details: { requiredMode: mode, currentMode: sim.mode } }); }
+window.__vepLenz = {
+  getState: readLenzState,
+  getRecords: () => rec[sim.mode].map((row, index) => row ? { index, row: [...row] } : null).filter(Boolean),
+  setParams(p) {
+    if (p.mode !== sim.mode) setMode(p.mode);
+    P.q[p.mode] = p.magnetStrength; sim.speed = p.speed;
+    $('p-q').value = String(p.magnetStrength); $('p-q-out').textContent = `${p.magnetStrength} A·m`;
+    $('p-v').value = String(P.speedK); $('speed').value = String(p.speed);
+    buildSeq(p.mode); sim.t = 0; applySeq(0); updatePlayBtn(); return readLenzState();
+  },
+  reset() { resetSim(); return readLenzState(); },
+  pause() { if (sim.playing) togglePlay(); return readLenzState(); },
+  resume() { if (!sim.playing) togglePlay(); return readLenzState(); },
+  step() { stepOnce(); return readLenzState(); },
+  setMagnetPosition(k) { requireLenzMode(2); enterManual(); liveT.y = P.yOut + (P.yIn - P.yOut) * k; agentManualPhysics(); return readLenzState(); },
+  reversePole() {
+    if (sim.mode !== 1 && sim.mode !== 2 && sim.mode !== 4) throw Object.assign(new Error('当前环节没有可反转的磁极/电池接法'), { code: 'ACTION_NOT_APPLICABLE' });
+    enterManual();
+    if (sim.mode === 1) liveT.rot = liveT.rot < Math.PI / 2 ? Math.PI : 0;
+    else liveT.ang = liveT.ang < Math.PI / 2 ? Math.PI : 0;
+    agentManualPhysics(); markPole(); markBatt(); return readLenzState();
+  },
+  setSwitch(on) { requireLenzMode(sim.mode === 1 ? 1 : 3); enterManual(); liveT.sw = on ? 1 : 0; touchT = 0; agentManualPhysics(); return readLenzState(); },
+  bumpRheostat(delta) { requireLenzMode(3); enterManual(); liveT.p = Math.max(0, Math.min(1, liveT.p + delta)); agentManualPhysics(); return readLenzState(); },
+  setCore(on) { requireLenzMode(3); enterManual(); liveT.core = on ? 1 : 0; agentManualPhysics(); return readLenzState(); },
+  setRing(closed) { requireLenzMode(4); enterManual(); liveT.zm = closed ? 0.055 : -0.055; agentManualPhysics(); markRing(); return readLenzState(); },
+  setRingPosition(k) { requireLenzMode(4); enterManual(); liveT.x = P.xFar + (P.xNear - P.xFar) * k; agentManualPhysics(); return readLenzState(); },
+  recordObservation() {
+    if (sim.manual && sim.mode === 2) {
+      const pole = Math.cos(liveT.ang) > 0 ? 1 : -1, dir = liveT.y < 0.09 ? 'in' : 'out';
+      const i = (pole > 0 ? 0 : 2) + (dir === 'in' ? 0 : 1);
+      record(2, i, rowMode2(pole, dir));
+    } else if (sim.manual && sim.mode === 4) {
+      const closed = liveT.zm > 0 ? 1 : 0, dir = liveT.x < 0.15 ? 'in' : 'out';
+      record(4, closed * 2 + (dir === 'in' ? 0 : 1), rowMode4(closed, dir));
+    } else recordStep(stepIndexAt(sim.t));
+    renderTable(); return readLenzState();
+  },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

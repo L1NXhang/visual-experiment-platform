@@ -1644,6 +1644,63 @@ window.__lab = {
   KNOB, ZKNOB, MECH, RANGE, TERM, RHEO, LAMP, STEPS, measure, reading, probeTarget, ohmSolve, circuit, nodes, setRange, setRheo, snapProbe,
   project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera), b = canvas.getBoundingClientRect(); return [b.left + (v.x + 1) / 2 * b.width, b.top + (1 - v.y) / 2 * b.height]; },
 };
+
+function readMultimeterState() {
+  const r = RANGE[sim.range], m = measure();
+  let status = m.ok ? 'valid' : 'invalid';
+  if (m.over) status = 'over';
+  else if (m.rev) status = 'reverse';
+  else if (m.ok && r.type === 'ohm' && m.k < 0.004) status = 'infinite';
+  const rd = m.ok ? reading(r, m.k) : null;
+  const valid = status === 'valid';
+  return {
+    mode: sim.mode, range: sim.range, redProbe: sim.probe.red || '', blackProbe: sim.probe.black || '',
+    ohmZero: sim.ohmZero, rheostat: sim.rheo, switchClosed: sim.sw, jumperInstalled: sim.jumper,
+    rxPosition: sim.rx, rxOhms: rxValue(), step: sim.step, stepCount: sim.stepCount,
+    zeroedFor: sim.zeroedFor, readingStatus: status, readingNote: m.note,
+    pointer: sim.k, pointerTarget: sim.kTarget, pointerSettled: Math.abs(sim.k - sim.kTarget) <= 0.02,
+    dcVoltage: valid && r.type === 'dcv' ? rd.val : null,
+    dcCurrent: valid && r.type === 'dca' ? rd.val : null,
+    resistance: valid && r.type === 'ohm' ? rd.val : null,
+    dialDeflection: m.ok ? Math.max(-1.1, Math.min(1.1, m.k)) : null,
+    voltageSelected: r.type === 'dcv', currentSelected: r.type === 'dca', resistanceSelected: r.type === 'ohm',
+    precision: r.type === 'ohm' ? r.mult : (r.dec != null ? 10 ** -r.dec : null),
+    trialCount: trials.length,
+  };
+}
+window.__vepMultimeter = {
+  getState: readMultimeterState,
+  getTrials: () => trials.map((t) => ({ ...t })),
+  setParams(p) {
+    if (p.mode !== sim.mode) setMode(p.mode);
+    sim.range = p.range; dialDirty = true; chartDirty = true;
+    if (RANGE[p.range].type === 'ohm' && sim.zeroedFor !== p.range) sim.zeroedFor = '';
+    for (const side of ['red', 'black']) {
+      const id = side === 'red' ? p.redProbe : p.blackProbe;
+      sim.probe[side] = id || null;
+      sim.probePos[side] = id ? [TERM[id].x, TERM[id].z] : [0.10, 0.16];
+    }
+    sim.ohmZero = p.ohmZero; sim.rheo = p.rheostat; sim.sw = p.switchClosed; sim.jumper = p.jumperInstalled; sim.rx = p.rxPosition;
+    if (RANGE[p.range].type === 'ohm') sim.zeroedFor = Math.abs(p.ohmZero - RANGE[p.range].zt) < 0.006 ? p.range : '';
+    setRheo(p.rheostat); syncUI(); return readMultimeterState();
+  },
+  reset() { resetAll(); return readMultimeterState(); },
+  mechanicalZero() { sim.mech = 1; if (sim.step === 1) setStep(2); else syncUI(); return readMultimeterState(); },
+  ohmZero() { const r = RANGE[sim.range]; if (r.type !== 'ohm') throw Object.assign(new Error('请先选择欧姆档'), { code: 'OHM_RANGE_REQUIRED' }); sim.ohmZero = r.zt; sim.zeroedFor = r.id; dialDirty = true; syncUI(); return readMultimeterState(); },
+  connectStepProbes() { autoWire(); return readMultimeterState(); },
+  setSwitch(on) { sim.sw = on; syncUI(); return readMultimeterState(); },
+  setJumper(on) { sim.jumper = on; syncUI(); return readMultimeterState(); },
+  recordTrial() {
+    const before = trials.length;
+    if (Math.abs(sim.k - sim.kTarget) > 0.02) throw Object.assign(new Error('指针尚未稳定，请稍后重试'), { code: 'POINTER_NOT_SETTLED', details: { pointer: sim.k, target: sim.kTarget } });
+    const ok = record();
+    if (!ok || trials.length === before) throw Object.assign(new Error($('mode-tip').textContent || '当前条件不满足记录要求'), { code: 'TRIAL_NOT_RECORDABLE' });
+    return readMultimeterState();
+  },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

@@ -1,0 +1,38 @@
+{
+  "experimentId": "physics.student-11-emf-internal-resistance",
+  "title": "测量电源电动势和内阻",
+  "basicParameterFields": ["mode", "emf", "internalResistance", "resistance", "voltmeterResistance", "ideal", "seed"],
+  "preferredMeasurements": ["fittedEmf", "fittedInternalResistance", "terminalVoltage", "current", "expectedObservedEmf", "expectedObservedInternalResistance"],
+  "contractVersion": 1, "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["basic", "err", "src", "short"], "default": "basic", "label": "实验环节"},
+    "emf": {"type": "number", "unit": "V", "min": 1.5, "max": 6, "step": 0.1, "default": 3, "label": "电源电动势"},
+    "internalResistance": {"type": "number", "unit": "ohm", "min": 0.1, "max": 5, "step": 0.1, "default": 2, "label": "电源内阻"},
+    "resistance": {"type": "number", "unit": "ohm", "min": 0, "max": 20, "step": 0.1, "default": 20, "label": "滑动变阻器接入阻值"},
+    "voltmeterResistance": {"type": "number", "unit": "ohm", "min": 100, "max": 3000, "step": 100, "default": 3000, "label": "电压表内阻"},
+    "ideal": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "理想读数"},
+    "seed": {"type": "integer", "unit": "uint32", "min": 0, "max": 4294967295, "step": 1, "default": 20261208, "label": "随机种子"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "category": "observation", "label": "断开开关、清空记录并恢复最大阻值", "argsSchema": {}},
+    "clear_data": {"actionType": "experiment_action", "category": "measurement", "label": "清空 U-I 数据与拟合", "argsSchema": {}},
+    "close_switch": {"actionType": "experiment_action", "category": "observation", "label": "闭合开关", "argsSchema": {}},
+    "open_switch": {"actionType": "experiment_action", "category": "observation", "label": "断开开关", "argsSchema": {}},
+    "record_pair": {"actionType": "experiment_action", "category": "measurement", "label": "记录当前一组电流、电压", "argsSchema": {}}
+  },
+  "measurements": {
+    "current": {"unit": "A", "nullable": false, "valueType": "number"},
+    "terminalVoltage": {"unit": "V", "nullable": false, "valueType": "number"},
+    "fittedEmf": {"unit": "V", "nullable": true, "valueType": "number", "nullReasonCodes": ["INSUFFICIENT_OR_DEGENERATE_UI_DATA"]},
+    "fittedInternalResistance": {"unit": "ohm", "nullable": true, "valueType": "number", "nullReasonCodes": ["INSUFFICIENT_OR_DEGENERATE_UI_DATA"]},
+    "expectedObservedEmf": {"unit": "V", "nullable": false, "valueType": "number"},
+    "expectedObservedInternalResistance": {"unit": "ohm", "nullable": false, "valueType": "number"},
+    "shortCircuitCurrent": {"unit": "A", "nullable": false, "valueType": "number"},
+    "recordedRows": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "closed_circuit_ohm_law_with_voltmeter_shunt", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端电路与虚拟电表", "authority": "client_report", "observationUsesAnimationClock": false},
+  "modelBoundary": {"summary": "电流表内阻固定 0.1 Ω，电压表固定 0–3 V、电流表固定 0–0.6 A；U-I 拟合来自记录数据。", "assumptions": ["电源为线性戴维南模型", "电压表分流和电表估读按页面模型", "超量程时禁止记录"], "notSupported": ["可调电流表/电压表量程", "真实电池非线性、极化和温度漂移", "不足两组或电流无变化时给出唯一拟合值"]}
+}

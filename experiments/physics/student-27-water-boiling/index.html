@@ -169,7 +169,7 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 18px;
       <div class="row"><div class="top"><label for="p-m">水的质量</label><output id="p-m-out">150 g</output></div>
         <input type="range" id="p-m" min="80" max="250" step="10" value="150"></div>
       <div class="row"><div class="top"><label for="p-p">环境气压</label><output id="p-p-out">101.3 kPa</output></div>
-        <input type="range" id="p-p" min="70" max="110" step="0.5" value="101.3"><div class="lim">气压越低沸点越低（高原上水不到 100 ℃ 就沸腾）</div></div>
+        <input type="range" id="p-p" min="70" max="110" step="0.1" value="101.3"><div class="lim">气压越低沸点越低（高原上水不到 100 ℃ 就沸腾）</div></div>
       <div class="row"><div class="top"><label for="p-T0">水的初温</label><output id="p-T0-out">20 ℃</output></div>
         <input type="range" id="p-T0" min="10" max="40" step="1" value="20"></div>
       <label class="chk"><input type="checkbox" id="p-cover" checked>烧杯上加盖纸板（中心有孔）</label>
@@ -351,7 +351,7 @@ const SIGMA_READ = 0.1;                 // 温度计估读误差 ℃
 
 const sim = {
   mode: 'basic', P: 250, m0: 0.150, p: 101.3, T0: 20, cover: true, auto: true, ideal: false,
-  lamp: false, t: 0, T: 20, m: 0.150, phase: 'idle', speed: 5, sound: true,
+  lamp: false, t: 0, T: 20, m: 0.150, phase: 'idle', speed: 5, sound: true, paused: false,
   rows: [], hist: [], nextAuto: 0, tableDirty: true, seed: 20261206,
 };
 const show = { lab: true, bubble: true, mist: true, conv: true };
@@ -363,7 +363,8 @@ const hLoss = () => (sim.cover ? 0.55 : 1.25);            // 散热系数 W/℃�
 const PHASE_NAME = { idle: '未加热', heat: '升温', boil: '沸腾', cool: '降温' };
 
 function resetSim() {
-  sim.t = 0; sim.T = sim.T0; sim.m = sim.m0; sim.phase = 'idle'; sim.lamp = false;
+  sim.t = 0; sim.T = sim.T0; sim.m = sim.m0; sim.phase = 'idle'; sim.lamp = false; sim.paused = false;
+  sim.boiled = false; sim.boilTime = 0;
   sim.rows = []; sim.hist = [{ t: 0, T: sim.T, m: sim.m, phase: 'idle' }]; sim.nextAuto = 0; sim.tableDirty = true;
 }
 function stepPhysics(dt) {              // 推进 dt 秒（内部再细分步长保证稳定）
@@ -1223,7 +1224,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   frameNo++;
   const dtRaw = Math.max(0, (now - last) / 1000), dtReal = Math.min(0.05, dtRaw); last = now;
-  if (sim.lamp || sim.T > T_ENV + 0.05) {                    // 点燃或水温高于室温时时间才走
+  if (!sim.paused && (sim.lamp || sim.T > T_ENV + 0.05)) {   // 点燃或水温高于室温时时间才走
     if (sim.t < T_MAX) stepPhysics(dtReal * sim.speed);
     else if (sim.lamp) { sim.lamp = false; flashTip('已达到时间上限 15 min，酒精灯已熄灭'); }
   }
@@ -1296,6 +1297,51 @@ drawThermo(); renderTable(); drawFx(); updateLive();
 requestAnimationFrame(frame);
 
 window.__lab = { sim, show, rig, camera, controls, renderer, scene, THREE, boilPoint, setLamp, restart };
+
+// Agent 正式适配 API：质量使用 kg，气压使用 kPa，温度使用 ℃。
+function vepBoilingState() {
+  const tb = boilPoint(sim.p), h = hLoss();
+  return {
+    mode: sim.mode, power: sim.P, initialMass: sim.m0, pressure: sim.p, initialTemperature: sim.T0,
+    cover: sim.cover, autoRecord: sim.auto, ideal: sim.ideal, seed: sim.seed, speed: sim.speed,
+    lamp: sim.lamp, paused: sim.paused, time: sim.t, temperature: sim.T, thermometerReading: readTemp(),
+    mass: sim.m, phase: sim.phase, boilingPoint: tb, netPower: sim.P - h * (sim.T - T_ENV),
+    heatingRate: sim.lamp && sim.T < tb ? (sim.P - h * (sim.T - T_ENV)) / (sim.m * C_W) : 0,
+    vaporizedMass: sim.m0 - sim.m, boiled: !!sim.boiled, boilTime: sim.boilTime || 0,
+    recordCount: sim.rows.length, records: sim.rows.map((r) => ({ n: r.n, time: r.t, temperature: r.T })),
+  };
+}
+window.__vepBoiling = {
+  getState: vepBoilingState,
+  setParams(p) {
+    const modeChanged = p.mode !== sim.mode;
+    const initialChanged = modeChanged || p.pressure !== sim.p || p.initialMass !== sim.m0
+      || p.initialTemperature !== sim.T0 || p.cover !== sim.cover;
+    if (modeChanged) setMode(p.mode);
+    sim.P = p.power; sim.m0 = p.initialMass; sim.p = p.pressure; sim.T0 = p.initialTemperature;
+    sim.cover = p.cover; sim.auto = p.autoRecord; sim.ideal = p.ideal; sim.seed = p.seed; sim.speed = p.speed;
+    $('p-P').value = sim.P; $('p-m').value = Math.round(sim.m0 * 1000); $('p-p').value = sim.p;
+    $('p-T0').value = sim.T0; $('p-cover').checked = sim.cover; $('p-auto').checked = sim.auto;
+    $('speed').value = String(sim.speed);
+    if (initialChanged) restart(); else syncUI();
+    return vepBoilingState();
+  },
+  reset() { restart(); return vepBoilingState(); },
+  pause() { sim.paused = true; return vepBoilingState(); },
+  resume() { sim.paused = false; return vepBoilingState(); },
+  step() {
+    sim.paused = true;
+    if (sim.t < T_MAX && (sim.lamp || sim.T > T_ENV + 0.05)) stepPhysics(Math.min(30, T_MAX - sim.t));
+    syncUI(); updateHud(); return vepBoilingState();
+  },
+  ignite() { sim.paused = false; setLamp(true); syncUI(); return vepBoilingState(); },
+  extinguish() { setLamp(false); syncUI(); return vepBoilingState(); },
+  record() { recordRow(); syncUI(); return vepBoilingState(); },
+  clear_records() { sim.rows = []; sim.tableDirty = true; syncUI(); return vepBoilingState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

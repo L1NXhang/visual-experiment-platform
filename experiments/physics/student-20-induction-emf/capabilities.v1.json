@@ -1,0 +1,38 @@
+{
+  "experimentId": "physics.student-20-induction-emf",
+  "title": "探究感应电动势与磁通量变化率",
+  "basicParameterFields": ["mode", "magnet", "turns", "height", "speed"],
+  "preferredMeasurements": ["inducedEmf", "entryPeak", "exitPeak", "predictedEntryPeak", "fluxRate", "velocity", "coilSpeedAtCenter"],
+  "contractVersion": 1, "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "integer", "unit": "stage", "enum": [1, 2, 3, 4], "default": 1, "label": "探究环节", "enumLabels": {"1": "磁铁穿过线圈", "2": "电动势与速度", "3": "电动势与匝数", "4": "电动势与磁性"}},
+    "magnet": {"type": "integer", "unit": "magnet_id", "enum": [1, 2, 3, 4], "default": 2, "label": "磁铁", "enumLabels": {"1": "钕薄片×1", "2": "钕薄片×2", "3": "钕薄片×3", "4": "铁氧体"}},
+    "turns": {"type": "integer", "unit": "turn", "enum": [100, 200, 400, 800], "default": 400, "label": "线圈匝数"},
+    "height": {"type": "number", "unit": "m", "min": 0.1, "max": 0.6, "step": 0.01, "default": 0.3, "label": "释放高度"},
+    "speed": {"type": "number", "unit": "x", "enum": [0.1, 0.25, 0.5, 1], "default": 0.25, "label": "动画速度"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "category": "observation", "label": "重置当前下落、峰值与记录", "argsSchema": {}},
+    "pause": {"actionType": "pause", "category": "observation", "label": "暂停演示", "argsSchema": {}},
+    "resume": {"actionType": "resume", "category": "observation", "label": "开始/继续演示", "argsSchema": {}},
+    "step": {"actionType": "step", "category": "observation", "label": "播放到下一阶段结束", "argsSchema": {}},
+    "record_peaks": {"actionType": "experiment_action", "category": "measurement", "label": "把当前步骤的固定步长峰值写入数据表", "argsSchema": {}}
+  },
+  "measurements": {
+    "velocity": {"unit": "m/s", "nullable": false, "valueType": "number"},
+    "magneticFlux": {"unit": "mWb", "nullable": false, "valueType": "number"},
+    "fluxRate": {"unit": "mWb/s", "nullable": false, "valueType": "number"},
+    "inducedEmf": {"unit": "V", "nullable": false, "valueType": "number"},
+    "inducedCurrent": {"unit": "mA", "nullable": false, "valueType": "number"},
+    "entryPeak": {"unit": "V", "nullable": true, "valueType": "number", "nullReasonCodes": ["PEAK_NOT_YET_AVAILABLE"]},
+    "exitPeak": {"unit": "V", "nullable": true, "valueType": "number", "nullReasonCodes": ["PEAK_NOT_YET_AVAILABLE"]},
+    "predictedEntryPeak": {"unit": "V", "nullable": false, "valueType": "number"},
+    "coilSpeedAtCenter": {"unit": "m/s", "nullable": false, "valueType": "number"},
+    "recordedRows": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "falling_magnet_coil_flux_and_faraday_emf", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端磁铁下落、磁通和电动势模型", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {"summary": "磁铁按自由落体进入/穿出线圈，磁通由预计算磁场表插值，ε=−N·dΦ/dt；峰值可用 4 kHz 固定步长扫描复现。", "assumptions": ["环节2–4按脚本分别只改变 h、N 或磁铁，不接受同时修改受控量", "predictedEntryPeak 使用当前自定义试验条件，与当前脚本环节的预期值可能不同", "磁铁静止时 ε=0"], "notSupported": ["任意连续匝数或磁铁强度", "真实空气阻力、涡流和示波器带宽", "把峰值扫描等同于实际电压表瞬态记录"]}
+}

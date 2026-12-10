@@ -1,0 +1,55 @@
+{
+  "experimentId": "physics.student-32-convex-lens",
+  "title": "探究凸透镜成像的规律",
+  "basicParameterFields": ["focalLength", "objectDistance", "screenDistance", "lensPosition", "candleHeight", "lit", "block", "glass", "room", "speed"],
+  "preferredMeasurements": ["focalLength", "effectiveFocalLength", "objectDistance", "screenDistance", "imageDistance", "magnification", "sharp"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "parameters": {
+    "focalLength": {"type": "number", "unit": "m", "min": 0.05, "max": 0.2, "step": 0.005, "default": 0.1, "aliases": ["f"], "label": "凸透镜焦距"},
+    "objectDistance": {"type": "number", "unit": "m", "min": 0.03, "max": 0.45, "step": 0.001, "default": 0.3, "aliases": ["u"], "label": "物距", "description": "相对当前透镜位置和当前物侧；组合后的蜡烛坐标必须位于 0~1 m 光具座。"},
+    "screenDistance": {"type": "number", "unit": "m", "min": 0.03, "max": 0.45, "step": 0.001, "default": 0.15, "aliases": ["d"], "label": "光屏到透镜的距离"},
+    "lensPosition": {"type": "number", "unit": "m", "min": 0.2, "max": 0.8, "step": 0.001, "default": 0.5, "aliases": ["xl"], "label": "透镜在光具座上的位置"},
+    "candleHeight": {"type": "number", "unit": "m", "min": 0.03, "max": 0.09, "step": 0.001, "default": 0.066, "aliases": ["hc"], "label": "蜡烛高度", "description": "页面标注为烛焰中心高度的输入；适配器按原状态字段 sim.hc 回读，不重新解释物理定义。"},
+    "lit": {"type": "integer", "unit": "boolean", "enum": [0, 1], "min": 0, "max": 1, "step": 1, "default": 1, "label": "蜡烛点燃（1）或熄灭（0）"},
+    "block": {"type": "integer", "unit": "dimensionless", "enum": [0, 1, 2], "min": 0, "max": 2, "step": 1, "default": 0, "label": "透镜遮挡", "enumLabels": {"0": "不遮挡", "1": "遮住上半", "2": "遮住下半"}},
+    "glass": {"type": "integer", "unit": "dimensionless", "enum": [0, 1, 2], "min": 0, "max": 2, "step": 1, "default": 0, "label": "附加眼镜片", "enumLabels": {"0": "不加", "1": "近视镜 f=-0.30 m", "2": "远视镜 f=+0.30 m"}},
+    "room": {"type": "integer", "unit": "boolean", "enum": [0, 1], "min": 0, "max": 1, "step": 1, "default": 0, "label": "开灯（1）或暗室（0）"},
+    "speed": {"type": "number", "unit": "x", "enum": [1, 3, 8], "min": 1, "max": 8, "step": 1, "default": 3, "label": "燃烧速度"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "重置透镜、蜡烛、光屏和燃烧", "argsSchema": {}},
+    "pause": {"actionType": "pause", "label": "暂停蜡烛燃烧", "argsSchema": {}},
+    "resume": {"actionType": "resume", "label": "继续蜡烛燃烧", "argsSchema": {}},
+    "step": {"actionType": "step", "label": "蜡烛burn进度推进一个页面单步", "argsSchema": {}},
+    "autofocus": {"actionType": "experiment_action", "label": "把光屏移到理论实像位置", "argsSchema": {}},
+    "swap_object_screen": {"actionType": "experiment_action", "label": "物屏对调以验证光路可逆", "argsSchema": {}},
+    "record": {"actionType": "experiment_action", "label": "记录当前 u、d、v、m 和清晰度", "argsSchema": {}},
+    "clear_records": {"actionType": "experiment_action", "label": "清空数据记录", "argsSchema": {}},
+    "reset_burn": {"actionType": "experiment_action", "label": "换一支新蜡烛", "argsSchema": {}}
+  },
+  "measurements": {
+    "focalLength": {"unit": "m", "nullable": false, "valueType": "number"},
+    "effectiveFocalLength": {"unit": "m", "nullable": false, "valueType": "number"},
+    "objectDistance": {"unit": "m", "nullable": false, "valueType": "number"},
+    "screenDistance": {"unit": "m", "nullable": false, "valueType": "number"},
+    "imageDistance": {"unit": "m", "nullable": true, "valueType": "number", "nullReasonCodes": ["OBJECT_AT_FOCUS_IMAGE_AT_INFINITY"], "description": "signed v：正值实像，负值虚像；u=f 时为 null。"},
+    "magnification": {"unit": "ratio", "nullable": true, "valueType": "number", "nullReasonCodes": ["OBJECT_AT_FOCUS_IMAGE_AT_INFINITY"], "description": "带符号 m=-v/u；负号表示倒立。"},
+    "imageHeight": {"unit": "m", "nullable": true, "valueType": "number", "nullReasonCodes": ["OBJECT_AT_FOCUS_IMAGE_AT_INFINITY"]},
+    "blurRadius": {"unit": "m", "nullable": true, "valueType": "number", "nullReasonCodes": ["OBJECT_AT_FOCUS_PARALLEL_RAYS"]},
+    "sharp": {"unit": "boolean", "nullable": false, "valueType": "integer"},
+    "outOfRail": {"unit": "boolean", "nullable": false, "valueType": "integer"},
+    "offScreen": {"unit": "boolean", "nullable": false, "valueType": "integer"},
+    "recordCount": {"unit": "count", "nullable": false, "valueType": "integer"},
+    "candleBurn": {"unit": "fraction", "nullable": false, "valueType": "number"}
+  },
+  "run": {"kind": "deterministic_simulation", "model": "thin_lens_paraxial_imaging_and_blur", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端薄透镜几何光学与屏上弥散模型", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {
+    "summary": "薄透镜近轴公式 1/u+1/v=1/f，m=-v/u；附加眼镜片紧贴主透镜并计算组合焦距。屏上清晰度由有效口径和弥散圆半径判断。",
+    "assumptions": ["光具座长 1 m，透镜位置 0.2~0.8 m，元件最小间距 0.03 m", "主透镜 f=0.05~0.20 m，近视/远视镜片焦距分别 ∓0.30 m", "蜡烛高度字段沿用页面 sim.hc，燃烧范围 0.066→0.030 m"],
+    "notSupported": ["厚透镜、像差、衍射和精确烛焰发光模型", "任意透镜组合、任意光具座长度或蜡烛自动回到光轴中心", "理论像距超出光具座时自动移动透镜或截断 v"]
+  }
+}

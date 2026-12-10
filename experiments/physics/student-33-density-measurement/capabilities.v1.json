@@ -1,0 +1,52 @@
+{
+  "experimentId": "physics.student-33-density-measurement",
+  "title": "测量固体和液体的密度",
+  "basicParameterFields": ["mode", "scenario", "liquid", "waxPlan", "sightHeight", "speed"],
+  "preferredMeasurements": ["balanceReading", "cylinderReading", "recordedMass", "recordedVolume", "currentDensity", "trueDensity", "relativeErrorPercent"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["liquid", "solid", "wax", "error"], "default": "liquid", "label": "测量对象", "description": "切换模式、液体、场景或蜡块方案会启动新的本次测量并清空当前未完成记录；已完成数据表由原页面 startRun(false) 保留。"},
+    "scenario": {"type": "string", "unit": "dimensionless", "enum": ["none", "A", "B", "C", "D", "E"], "default": "none", "label": "误差探究场景", "enumLabels": {"none": "常规测量", "A": "俯视读数", "B": "仰视读数", "C": "先测体积后测质量", "D": "液体全部倒入量筒", "E": "细线体积不可忽略"}, "description": "error 模式必须指定 A~E；其他模式只能为 none。"},
+    "liquid": {"type": "string", "unit": "dimensionless", "enum": ["brine", "alcohol", "oil"], "default": "brine", "label": "待测液体", "enumLabels": {"brine": "盐水 1.077 g/cm³", "alcohol": "酒精 0.80 g/cm³", "oil": "食用油 0.92 g/cm³"}},
+    "waxPlan": {"type": "string", "unit": "dimensionless", "enum": ["sinker", "needle"], "default": "sinker", "label": "蜡块体积测量方案", "enumLabels": {"sinker": "沉坠法", "needle": "针压法"}},
+    "sightHeight": {"type": "number", "unit": "m", "enum": [-0.08, 0, 0.08], "min": -0.08, "max": 0.08, "step": 0.01, "default": 0, "label": "量筒读数视线高度偏移", "description": "+0.08 m 俯视，-0.08 m 仰视，0 平视；仅影响虚拟读数，不改变液体实际体积。"},
+    "speed": {"type": "number", "unit": "x", "enum": [0.35, 0.6, 1], "min": 0.35, "max": 1, "step": 0.05, "default": 0.6, "label": "自动演示速度"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "重置当前测量", "argsSchema": {}},
+    "pause": {"actionType": "pause", "label": "停止自动演示", "argsSchema": {}},
+    "resume": {"actionType": "resume", "label": "运行页面原有自动演示", "argsSchema": {}},
+    "step": {"actionType": "step", "label": "进入下一步骤", "argsSchema": {}},
+    "previous_step": {"actionType": "experiment_action", "label": "返回上一步骤", "argsSchema": {}},
+    "complete_step": {"actionType": "experiment_action", "label": "按当前步骤语义完成调平、称量、倒液、浸没或记录", "argsSchema": {}},
+    "run_procedure": {"actionType": "experiment_action", "label": "依次完成当前测量的剩余步骤并生成密度记录", "argsSchema": {}}
+  },
+  "measurements": {
+    "balanceReading": {"unit": "kg", "nullable": false, "valueType": "number", "description": "右盘砝码总质量加游码；不包含平衡螺母的零点修正。"},
+    "leftMass": {"unit": "kg", "nullable": false, "valueType": "number"},
+    "balanceAngle": {"unit": "degree", "nullable": false, "valueType": "number"},
+    "balanceBalanced": {"unit": "boolean", "nullable": false, "valueType": "integer"},
+    "cylinderVolume": {"unit": "m^3", "nullable": false, "valueType": "number", "description": "量筒内液体、细线与浸没固体的实际总体积；1 mL=1e-6 m³。"},
+    "cylinderReading": {"unit": "m^3", "nullable": false, "valueType": "number", "description": "含视线高度造成的视差并按 0.1 mL 圆整的读数。"},
+    "recordedMass": {"unit": "kg", "nullable": true, "valueType": "number", "nullReasonCodes": ["INCOMPLETE_OR_INVALID_MASS_VOLUME_DATA"], "description": "当前 S.rec 已具备完整质量差/物体质量时给出，否则 null。"},
+    "recordedVolume": {"unit": "m^3", "nullable": true, "valueType": "number", "nullReasonCodes": ["INCOMPLETE_OR_INVALID_MASS_VOLUME_DATA"]},
+    "currentDensity": {"unit": "kg/m^3", "nullable": true, "valueType": "number", "nullReasonCodes": ["INCOMPLETE_OR_INVALID_MASS_VOLUME_DATA"]},
+    "trueDensity": {"unit": "kg/m^3", "nullable": false, "valueType": "number", "description": "页面物质参考密度，不是测得值。"},
+    "relativeErrorPercent": {"unit": "percent", "nullable": true, "valueType": "number", "nullReasonCodes": ["INCOMPLETE_OR_INVALID_MASS_VOLUME_DATA"]},
+    "lastRecordDensity": {"unit": "kg/m^3", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_COMPLETED_DENSITY_RECORD"]},
+    "recordCount": {"unit": "count", "nullable": false, "valueType": "integer"},
+    "step": {"unit": "step", "nullable": false, "valueType": "integer", "description": "从 0 开始的步骤索引；stepId/stepTitle 见 result.state。"},
+    "stoneSubmerged": {"unit": "fraction", "nullable": false, "valueType": "number"},
+    "waxSubmerged": {"unit": "fraction", "nullable": false, "valueType": "number"}
+  },
+  "run": {"kind": "deterministic_simulation", "model": "balance_cylinder_density_procedure", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端天平、量筒和分步测量状态机", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {
+    "summary": "质量由砝码和游码读出，体积由量筒液量及浸没物排水得到；密度只对已记录的 m/V 或质量/体积差进行计算。",
+    "assumptions": ["天平称量和量筒操作沿用页面分步状态机，砝码规格为 200/200/100/50/20/20/10/5 g，游码 0~10 g", "量筒 50 mL，读数按 0.1 mL 圆整；视线偏移产生固定视差", "盐水/酒精/食用油参考密度分别 1077/800/920 kg/m³，石块 3 g/cm³，蜡 0.9 g/cm³"],
+    "notSupported": ["任意物体质量、体积、液体密度或任意天平/量筒规格", "真实手持操作、液体飞溅、秤盘碰撞和复杂润湿误差", "直接写入一个与已记录原始数据无关的最终密度"]
+  }
+}

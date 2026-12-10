@@ -1201,6 +1201,60 @@ STEPS[0].enter(); STEPS[0].track(0); guide.step = 0; guide.t = 0;
 syncUI(); updatePlayBtn(); renderState(); updateLive();
 requestAnimationFrame(frame);
 window.__lab = { sim, show, guide, records, camera, controls, renderer, scene, THREE };
+
+// Agent 正式适配 API：角度使用 degree，颜色/环境/环节均为受控枚举。
+function vepReflectionState() {
+  const trace = $('hud-trace').textContent;
+  return {
+    incidentAngle: sim.i, foldAngle: sim.fold, foldDirection: sim.dir, boardTilt: sim.tilt,
+    incidentSide: sim.side, laser: sim.laser, laserColor: sim.color, room: sim.room,
+    protractor: sim.prot > 0.5 ? 1 : 0, guideTime: guide.t, guideStep: guide.step,
+    playing: guide.on, speed: guide.speed, freeMode, reflectedAngle: sim.i, trace,
+    reflectedTraceVisible: trace === '可见', recordCount: records.length,
+    averageAbsDifference: avgDiff(), records: records.map((r) => ({
+      incidentAngle: r.i, incidentMeasured: r.iMeas, reflectedMeasured: r.rMeas,
+    })),
+  };
+}
+function vepResetReflection() {
+  guide.on = false; freeMode = false;
+  for (const s of STEPS) for (const ev of (s.events || [])) ev.done = false;
+  clearRecords(); STEPS[0].enter(); STEPS[0].track(0);
+  guide.t = 0; guide.step = 0; syncUI(); updatePlayBtn();
+  return vepReflectionState();
+}
+window.__vepReflection = {
+  getState: vepReflectionState,
+  setParams(p) {
+    free(); guide.on = false; updatePlayBtn();
+    sim.i = p.incidentAngle; sim.fold = p.foldAngle; sim.dir = p.foldDirection;
+    sim.tilt = p.boardTilt; sim.side = p.incidentSide; sim.laser = p.laser;
+    sim.color = p.laserColor; sim.room = p.room; guide.speed = p.speed;
+    if (sim.fold > 0.5 && sim.prot > 0.5) sim.prot = 0;
+    ui.speed.value = String(p.speed);
+    syncUI(); renderState(); return vepReflectionState();
+  },
+  reset: vepResetReflection,
+  pause() { guide.on = false; updatePlayBtn(); return vepReflectionState(); },
+  resume() { freeMode = false; guide.on = true; updatePlayBtn(); return vepReflectionState(); },
+  step() { nextStep(); renderState(); return vepReflectionState(); },
+  record() {
+    if (!sim.laser) { const e = new Error('激光笔关闭，无法记录光路'); e.code = 'LASER_OFF'; throw e; }
+    if (sim.fold > 0.5) { const e = new Error('右板已折转，无法在纸板上记录反射光路'); e.code = 'BOARD_FOLDED'; throw e; }
+    if (records.length >= 6) { const e = new Error('记录已满 6 组，请先清空'); e.code = 'RECORD_LIMIT'; throw e; }
+    free(); addRecord(false); syncUI(); renderState(); return vepReflectionState();
+  },
+  clear_records() { clearRecords(); syncUI(); renderState(); return vepReflectionState(); },
+  toggle_protractor() {
+    if (sim.prot < 0.5 && sim.fold > 0.5) {
+      const e = new Error('右板折转时无法同时贴合量角器'); e.code = 'BOARD_FOLDED'; throw e;
+    }
+    sim.prot = sim.prot > 0.5 ? 0 : 1; syncUI(); renderState(); return vepReflectionState();
+  },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

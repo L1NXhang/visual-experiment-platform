@@ -1169,6 +1169,69 @@ $('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
 updateHud(); updateLive();
 requestAnimationFrame(frame);
 window.__lab = { sim, microAnim, camera, controls, renderer, scene, meters, dev, THREE };
+
+// Agent 正式适配门面：仅暴露受控参数、语义动作和可序列化读数。
+function readResistivityState() {
+  const s = solve(), dAvgMm = dAvg(), rAvgOhm = rAvg();
+  const rho = dAvgMm != null && sim.len != null && rAvgOhm != null
+    ? rAvgOhm * Math.PI * (dAvgMm * 1e-3) ** 2 / 4 / sim.len : null;
+  return {
+    mode: sim.mode, material: sim.mat, diameter: sim.d, length: sim.L, emf: sim.E,
+    rheostat: sim.rp, currentRange: sim.ia, voltageRange: sim.uv, connection: sim.link,
+    ideal: sim.ideal, seed: sim.seed, wired: sim.wired, switchOn: sim.on,
+    time: sim.time, temperature: T_AMB + sim.dT,
+    wireResistance: s.R, modelCurrent: s.I, modelVoltage: s.U,
+    current: sim.on && sim.wired ? readMeter(s.I, RES_IA[sim.ia]) : 0,
+    voltage: sim.on && sim.wired ? readMeter(s.U, RES_UV[sim.uv]) : 0,
+    currentResolution: RES_IA[sim.ia], voltageResolution: RES_UV[sim.uv],
+    diameterAverage: dAvgMm, measuredLength: sim.len,
+    resistanceAverage: Number.isFinite(rAvgOhm) ? rAvgOhm : null,
+    resistanceInvalid: rAvgOhm != null && !Number.isFinite(rAvgOhm),
+    resistivityMeasured: Number.isFinite(rho) ? rho : null,
+    rowCount: sim.rows.length, diameterCount: sim.dias.length,
+    note: sim.lastNote,
+  };
+}
+function syncResistivityControls() {
+  $('p-mat').value = sim.mat; $('p-d').value = String(sim.d); $('p-L').value = String(sim.L);
+  $('p-E').value = String(sim.E); $('p-ia').value = String(sim.ia); $('p-uv').value = String(sim.uv);
+  $('p-link').value = sim.link; $('p-ideal').checked = sim.ideal; $('p-slider').value = String(sim.rp);
+  meters.A.dialMat.map = dialTexture('A', sim.ia, DIV_IA[sim.ia]);
+  meters.V.dialMat.map = dialTexture('V', sim.uv, DIV_UV[sim.uv]);
+  document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('active', b.dataset.mode === sim.mode));
+  refresh(); updateHud();
+}
+window.__vepResistivity = {
+  getState: readResistivityState,
+  getRows: () => sim.rows.map((r) => ({ ...r, I: Number.isFinite(r.I) ? r.I : null,
+    U: Number.isFinite(r.U) ? r.U : null, R: Number.isFinite(r.R) ? r.R : null,
+    resistanceInfiniteOrInvalid: !Number.isFinite(r.R) })),
+  setParams(p) {
+    const geometryChanged = p.diameter !== sim.d || p.length !== sim.L || p.emf !== sim.E || p.material !== sim.mat;
+    Object.assign(sim, { mode: p.mode, mat: p.material, d: p.diameter, L: p.length, E: p.emf,
+      rp: p.rheostat, ia: p.currentRange, uv: p.voltageRange, link: p.connection,
+      ideal: p.ideal, seed: p.seed });
+    if (geometryChanged) { sim.dias = []; sim.len = null; sim.rows = []; sim.lengths = []; sim.time = 0; sim.dT = 0; }
+    syncResistivityControls(); return readResistivityState();
+  },
+  reset() { sim.on = false; sim.time = 0; sim.dT = 0; sim.rows = []; sim.lastNote = '已重置：开关断开，温度回到室温。'; syncResistivityControls(); return readResistivityState(); },
+  clearData() { clearData(); updateHud(); return readResistivityState(); },
+  connectCircuit() { sim.wired = true; sim.lastNote = '电路已连接。'; syncResistivityControls(); return readResistivityState(); },
+  closeSwitch() { if (!sim.wired) throw Object.assign(new Error('请先连接电路'), { code: 'CIRCUIT_NOT_CONNECTED' }); sim.on = true; sim.lastNote = '开关闭合。'; syncUI(); updateHud(); return readResistivityState(); },
+  openSwitch() { sim.on = false; sim.lastNote = '开关断开。'; syncUI(); updateHud(); return readResistivityState(); },
+  measureDiameter() { if (sim.dias.length >= 3) throw Object.assign(new Error('直径已测满 3 次'), { code: 'DIAMETER_ALREADY_FULL' }); finishDiameter(); updateHud(); return readResistivityState(); },
+  measureLength() { measureLength(); updateHud(); return readResistivityState(); },
+  recordPair() {
+    if (!sim.wired) throw Object.assign(new Error('请先连接电路'), { code: 'CIRCUIT_NOT_CONNECTED' });
+    if (!sim.on) throw Object.assign(new Error('请先闭合开关'), { code: 'SWITCH_OPEN' });
+    const before = sim.rows.length; recordRow();
+    if (sim.rows.length === before) throw Object.assign(new Error(sim.lastNote || '读数未记录'), { code: 'READING_NOT_RECORDED' });
+    updateHud(); return readResistivityState();
+  },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

@@ -362,9 +362,9 @@ const STEPS = [
 ];
 const sim = {
   mode: 'full', step: 1, mat: 'hypo', lit: false, power: 1, running: false,
-  t: 0, T: 20, f: 0, Tw: 20, timed: false, records: [], nextRec: 0, autoRec: true,
+  t: 0, T: 20, Tread: 20, f: 0, Tw: 20, timed: false, records: [], nextRec: 0, autoRec: true,
   pack: 1, bulb: 0.5, assembled: false, water: false, thermo: false, packed: false,
-  show: { label: true, read: true, hideRead: false }, playing: false, speed: 2, curve: [],
+  paused: false, show: { label: true, read: true, hideRead: false }, playing: false, speed: 2, curve: [],
 };
 let tableDirty = true, chartDirty = true;
 
@@ -823,7 +823,7 @@ function startGrindAnim() {            // 研磨 → 倒入试管 → 压实（�
 }
 function resetAll() {
   anims = []; queue.length = 0; sim.playing = false;
-  sim.step = 1; sim.lit = false; sim.running = false; sim.t = 0; sim.T = MATS[sim.mat].T0; sim.f = 0; sim.Tw = MATS[sim.mat].Tw0; sim.timed = false;
+  sim.step = 1; sim.lit = false; sim.running = false; sim.paused = false; sim.t = 0; sim.T = MATS[sim.mat].T0; sim.f = 0; sim.Tw = MATS[sim.mat].Tw0; sim.Tread = sim.T; sim.timed = false; sim.nextRec = 0;
   sim.records.length = 0; sim.curve.length = 0; sim.nextRec = 0; sim.assembled = false; sim.water = false; sim.thermo = false; sim.packed = false;
   sim.grind = 0; sim.pourK = 0; sim.fill = 0; sim.packK = 0; sim.grindPhase = 0; sim.phase = '';
   tableDirty = chartDirty = true; syncUI();
@@ -1023,7 +1023,7 @@ function frame(now) {
   const dtA = Math.min(0.3, dtRaw);          // 动画步长：低帧率时也按真实时间推进
   for (const a of anims.slice()) { a.t += dtA; const k = Math.min(1, a.t / a.dur); if (a.tick) a.tick(k); if (k >= 1) { anims.splice(anims.indexOf(a), 1); if (a.done) a.done(); } }
   // 实验时间推进：1× 时 1 s 现实 = 15 s 实验（可在速度里调）；低帧率时用较大步长并分步积分
-  if (sim.lit || sim.running) {
+  if (!sim.paused && (sim.lit || sim.running)) {
     const dtSim = Math.min(0.3, dtRaw) * 15 * sim.speed;
     simAcc += dtSim;
     while (simAcc > 0) { const h = Math.min(simAcc, 0.5); simAcc -= h; physics(h); }
@@ -1124,6 +1124,61 @@ window.__lab = {
   sim, camera, controls, renderer, scene, THREE, MATS, G, physics, doStep, setMode, setMat, resetAll, record, stateName, setCam, camAnim: () => camAnim,
   project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera), b = canvas.getBoundingClientRect(); return [b.left + (v.x + 1) / 2 * b.width, b.top + (1 - v.y) / 2 * b.height]; },
 };
+
+// Agent 正式适配 API：温度 ℃，时间 s，熔化分数 0~1。
+function vepMeltingState() {
+  const m = MATS[sim.mat];
+  return {
+    mode: sim.mode, material: sim.mat, power: sim.power, packing: sim.pack, bulbPosition: sim.bulb,
+    autoRecord: sim.autoRec, speed: sim.speed, stepNumber: sim.step, lit: sim.lit, running: sim.running,
+    paused: sim.paused, time: sim.t, timed: sim.timed, temperature: sim.T, thermometerReading: sim.Tread,
+    waterTemperature: sim.Tw, meltedFraction: sim.f, materialState: stateName(),
+    meltingPoint: m.kind === 'crystal' ? m.Tm : null,
+    softeningStart: m.soft ? m.soft[0] : null, softeningEnd: m.soft ? m.soft[1] : null,
+    recordCount: sim.records.length, records: sim.records.map((r) => ({ time: r.t, temperature: r.T, state: r.s })),
+  };
+}
+function vepAdvanceSeconds(seconds) {
+  let remain = seconds;
+  while (remain > 1e-9) {
+    const h = Math.min(remain, 0.5); remain -= h; physics(h);
+    if (!sim.timed && sim.T >= MATS[sim.mat].tStart) { sim.timed = true; sim.t = 0; sim.nextRec = 60; }
+    if (sim.timed) {
+      sim.t += h;
+      if (sim.autoRec && sim.t >= sim.nextRec) {
+        sim.nextRec += 60;
+        sim.records.push({ t: sim.nextRec - 60, T: sim.Tread, s: stateName() });
+        tableDirty = chartDirty = true;
+      }
+    }
+    sim.curve.push([sim.timed ? sim.t : 0, sim.Tread]);
+    if (sim.curve.length > 900) sim.curve.shift();
+  }
+}
+window.__vepMelting = {
+  getState: vepMeltingState,
+  setParams(p) {
+    if (p.material !== sim.mat) setMat(p.material);
+    if (p.mode !== sim.mode) setMode(p.mode);
+    sim.power = p.power; sim.pack = p.packing; sim.bulb = p.bulbPosition; sim.autoRec = p.autoRecord; sim.speed = p.speed;
+    $('p-power').value = sim.power; $('p-pack').value = sim.pack; $('p-bulb').value = sim.bulb;
+    $('auto-rec').checked = sim.autoRec; $('speed').value = String(sim.speed);
+    syncUI(); return vepMeltingState();
+  },
+  reset() { resetAll(); return vepMeltingState(); },
+  pause() { sim.paused = true; return vepMeltingState(); },
+  resume() { sim.paused = false; if (sim.mode !== 'full' || sim.step >= 6) { sim.lit = true; sim.running = true; } return vepMeltingState(); },
+  step() { sim.paused = true; vepAdvanceSeconds(60); tableDirty = chartDirty = true; syncUI(); return vepMeltingState(); },
+  ignite() { sim.lit = true; if (sim.mode === 'full' && sim.step === 6) sim.step = 7; syncUI(); return vepMeltingState(); },
+  extinguish() { sim.lit = false; syncUI(); return vepMeltingState(); },
+  start_timer() { sim.running = true; syncUI(); return vepMeltingState(); },
+  stop_timer() { sim.running = false; syncUI(); return vepMeltingState(); },
+  record() { record(); return vepMeltingState(); },
+  next_step() { doStep(); return vepMeltingState(); },
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {
+  console.error('VEP lab adapter failed', error); window.__errs.push(`adapter: ${error.message}`);
+});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

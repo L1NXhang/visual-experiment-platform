@@ -1,0 +1,51 @@
+{
+  "experimentId": "physics.student-10-resistivity",
+  "title": "测量金属丝的电阻率",
+  "basicParameterFields": ["mode", "material", "diameter", "length", "emf", "rheostat", "currentRange", "voltageRange", "connection", "ideal", "seed"],
+  "preferredMeasurements": ["resistivityMeasured", "resistanceAverage", "diameterAverage", "lengthMeasured", "current", "voltage"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "experiment_action"],
+  "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["basic", "compare", "lengths"], "default": "basic", "label": "实验环节", "enumLabels": {"basic": "基础实验", "compare": "换接法对比", "lengths": "不同长度"}},
+    "material": {"type": "string", "unit": "dimensionless", "enum": ["nicr", "cu", "al", "fe"], "default": "nicr", "label": "金属丝材料"},
+    "diameter": {"type": "number", "unit": "mm", "min": 0.1, "max": 1, "step": 0.01, "default": 0.4, "label": "金属丝真实直径", "description": "模型输入用 mm；螺旋测微器读数 measurement 也用 mm。"},
+    "length": {"type": "number", "unit": "m", "min": 0.2, "max": 1, "step": 0.01, "default": 0.5, "label": "有效长度"},
+    "emf": {"type": "number", "unit": "V", "min": 1.5, "max": 6, "step": 0.5, "default": 3, "label": "电源电动势"},
+    "rheostat": {"type": "number", "unit": "ohm", "min": 0, "max": 20, "step": 0.5, "default": 10, "label": "滑动变阻器接入阻值"},
+    "currentRange": {"type": "number", "unit": "A", "enum": [0.6, 3], "default": 0.6, "label": "电流表量程"},
+    "voltageRange": {"type": "number", "unit": "V", "enum": [3, 15], "default": 3, "label": "电压表量程"},
+    "connection": {"type": "string", "unit": "dimensionless", "enum": ["out", "in"], "default": "out", "label": "电流表接法", "enumLabels": {"out": "外接法", "in": "内接法"}},
+    "ideal": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "理想读数"},
+    "seed": {"type": "integer", "unit": "uint32", "min": 0, "max": 4294967295, "step": 1, "default": 20261205, "label": "随机种子", "description": "当前页面内部测量误差由读数和种子共同确定；保留参数用于状态复现。"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "category": "observation", "label": "断开开关、降温并清空 UI 记录", "argsSchema": {}},
+    "clear_data": {"actionType": "experiment_action", "category": "measurement", "label": "清空直径、长度和 U-I 数据", "argsSchema": {}},
+    "connect_circuit": {"actionType": "experiment_action", "category": "measurement", "label": "按当前接法连接电路", "argsSchema": {}},
+    "close_switch": {"actionType": "experiment_action", "category": "observation", "label": "闭合开关", "argsSchema": {}},
+    "open_switch": {"actionType": "experiment_action", "category": "observation", "label": "断开开关", "argsSchema": {}},
+    "measure_diameter": {"actionType": "experiment_action", "category": "measurement", "label": "完成一次螺旋测微器直径测量", "argsSchema": {}},
+    "measure_length": {"actionType": "experiment_action", "category": "measurement", "label": "用刻度尺测量有效长度", "argsSchema": {}},
+    "record_pair": {"actionType": "experiment_action", "category": "measurement", "label": "记录当前一组 U、I", "argsSchema": {}}
+  },
+  "measurements": {
+    "current": {"unit": "A", "nullable": false, "valueType": "number"},
+    "voltage": {"unit": "V", "nullable": false, "valueType": "number"},
+    "wireResistanceModel": {"unit": "ohm", "nullable": false, "valueType": "number"},
+    "diameterAverage": {"unit": "mm", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_DIAMETER_READINGS"]},
+    "lengthMeasured": {"unit": "m", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_LENGTH_READING"]},
+    "resistanceAverage": {"unit": "ohm", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_UI_PAIRS", "INVALID_OR_NONFINITE_RECORDED_RESISTANCE"]},
+    "resistivityMeasured": {"unit": "ohm*m", "nullable": true, "valueType": "number", "nullReasonCodes": ["INCOMPLETE_GEOMETRY_OR_UI_DATA", "INVALID_OR_NONFINITE_RECORDED_RESISTANCE"]},
+    "temperature": {"unit": "degree_C", "nullable": false, "valueType": "number"},
+    "recordedRows": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "current_model_snapshot", "model": "resistivity_voltmeter_ammeter_thermal", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端电路与虚拟测量", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {
+    "summary": "使用金属丝电阻、电表内阻、限流电路、温度效应和虚拟估读；只有完成相应测量步骤后才给出测量平均与电阻率。",
+    "assumptions": ["金属丝温度与通电热模型由页面给定", "电流表外接/内接分别计入实际电表影响", "直径最多记录三处，长度和 UI 数据由显式动作产生"],
+    "notSupported": ["任意滑动变阻器分压/限流自定义接线", "真实器材故障、接触电阻和学生操作误差", "未完成直径、长度或 UI 测量时伪造完整电阻率"]
+  }
+}

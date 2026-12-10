@@ -1,0 +1,48 @@
+{
+  "experimentId": "physics.student-29-reflection-law",
+  "title": "探究光的反射定律",
+  "basicParameterFields": ["incidentAngle", "foldAngle", "foldDirection", "boardTilt", "incidentSide", "laser", "laserColor", "room", "speed"],
+  "preferredMeasurements": ["incidentAngle", "reflectionAngle", "foldAngle", "boardTilt", "reflectedTraceVisible", "recordCount"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
+  "parameters": {
+    "incidentAngle": {"type": "number", "unit": "degree", "min": 0, "max": 80, "step": 0.5, "default": 40, "aliases": ["i"], "label": "入射角"},
+    "foldAngle": {"type": "number", "unit": "degree", "min": 0, "max": 90, "step": 1, "default": 0, "aliases": ["fold"], "label": "右板折转角"},
+    "foldDirection": {"type": "integer", "unit": "dimensionless", "enum": [-1, 1], "min": -1, "max": 1, "step": 1, "default": -1, "label": "折转方向", "enumLabels": {"-1": "向后折", "1": "向前折"}},
+    "boardTilt": {"type": "number", "unit": "degree", "min": 60, "max": 90, "step": 1, "default": 90, "aliases": ["tilt"], "label": "纸板与镜面夹角"},
+    "incidentSide": {"type": "integer", "unit": "dimensionless", "enum": [-1, 1], "min": -1, "max": 1, "step": 1, "default": -1, "label": "入射光所在侧", "description": "-1 左侧，+1 右侧；用于光路可逆对照。"},
+    "laser": {"type": "boolean", "unit": "dimensionless", "default": true, "label": "激光笔开启"},
+    "laserColor": {"type": "string", "unit": "dimensionless", "enum": ["red", "green"], "default": "red", "label": "激光颜色", "enumLabels": {"red": "红光 650 nm", "green": "绿光 532 nm"}},
+    "room": {"type": "string", "unit": "dimensionless", "enum": ["dark", "dim", "bright"], "default": "dim", "label": "环境亮度"},
+    "speed": {"type": "number", "unit": "x", "enum": [0.5, 1, 2], "min": 0.5, "max": 2, "step": 0.5, "default": 1, "label": "探究演示速度"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "重置引导、参数和记录", "argsSchema": {}},
+    "pause": {"actionType": "pause", "label": "暂停探究演示", "argsSchema": {}},
+    "resume": {"actionType": "resume", "label": "继续探究演示", "argsSchema": {}},
+    "step": {"actionType": "step", "label": "跳到下一探究环节", "argsSchema": {}},
+    "record": {"actionType": "experiment_action", "label": "描出并记录当前光路", "argsSchema": {}},
+    "clear_records": {"actionType": "experiment_action", "label": "清空光路记录", "argsSchema": {}},
+    "toggle_protractor": {"actionType": "experiment_action", "label": "放上或取下量角器", "argsSchema": {}}
+  },
+  "measurements": {
+    "incidentAngle": {"unit": "degree", "nullable": false, "valueType": "number"},
+    "reflectionAngle": {"unit": "degree", "nullable": false, "valueType": "number", "description": "理想模型反射角，始终等于当前入射角；纸板折转导致的不可见不改变该理论量。"},
+    "foldAngle": {"unit": "degree", "nullable": false, "valueType": "number"},
+    "boardTilt": {"unit": "degree", "nullable": false, "valueType": "number"},
+    "guideTime": {"unit": "s", "nullable": false, "valueType": "number"},
+    "recordCount": {"unit": "count", "nullable": false, "valueType": "integer"},
+    "averageAbsDifference": {"unit": "degree", "nullable": true, "valueType": "number", "nullReasonCodes": ["NO_RECORDS"]},
+    "reflectedTraceVisible": {"unit": "boolean", "nullable": false, "valueType": "integer", "description": "当前右板是否可见反射光迹，1/0 编码；文字状态见 result.state.trace。"},
+    "laserOn": {"unit": "boolean", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "deterministic_simulation", "model": "specular_reflection_board_geometry", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端反射光路与虚拟量角器", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {
+    "summary": "采用镜面反射 i=r 和理想光线几何；右板折转、纸板倾斜决定光迹能否落在板上，记录读数含确定性估读误差。",
+    "assumptions": ["镜面为理想平面，激光为几何光线", "量角器估读误差由记录序号确定性生成，可通过显示开关改变", "颜色和环境亮度只影响视觉，不改变反射定律"],
+    "notSupported": ["真实激光发散、散射光强和镜面粗糙度", "任意曲面镜、折射或三维矢量反射的非平面布置", "超过 6 组的光路记录"]
+  }
+}

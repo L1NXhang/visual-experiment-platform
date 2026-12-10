@@ -1,0 +1,41 @@
+{
+  "experimentId": "physics.student-26-sound-propagation",
+  "title": "探究声音的产生与传播",
+  "basicParameterFields": ["stage", "forkFrequency", "hit", "speakerFrequency", "pressureFraction", "medium"],
+  "preferredMeasurements": ["forkFrequency", "forkPeriod", "sourceAmplitude", "relativeLoudness", "soundSpeed"],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": ["configure", "run", "getMeasurements"],
+  "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "experiment_action"],
+  "parameters": {
+    "stage": {"type": "string", "unit": "dimensionless", "enum": ["fork", "drum", "spk", "vacuum", "liquid"], "default": "fork", "label": "探究环节", "enumLabels": {"fork": "音叉振动", "drum": "鼓面振动", "spk": "扬声器与声波能量", "vacuum": "真空罩传声", "liquid": "液体传声"}, "description": "切换环节会执行页面原有的该环节复位，停止当前声源并清除瞬时振动。"},
+    "forkFrequency": {"type": "integer", "unit": "Hz", "enum": [256, 440, 512], "min": 256, "max": 512, "step": 1, "default": 440, "label": "音叉频率"},
+    "hit": {"type": "number", "unit": "dimensionless", "min": 0.4, "max": 1.6, "step": 0.1, "default": 1, "label": "敲击力度"},
+    "speakerFrequency": {"type": "integer", "unit": "Hz", "enum": [110, 220, 440], "min": 110, "max": 440, "step": 1, "default": 220, "label": "扬声器音调"},
+    "pressureFraction": {"type": "number", "unit": "fraction", "min": 0, "max": 1, "step": 0.01, "default": 1, "label": "真空罩内相对气压", "description": "仅 vacuum 环节直接控制响度；0 表示模型中的真空。切换到 vacuum 时页面复位为 1，因此应在切换后再次配置。"},
+    "medium": {"type": "string", "unit": "dimensionless", "enum": ["air", "water"], "default": "air", "label": "液体传声对照介质", "description": "仅 liquid 环节用于空气/水对照；水的相对响度固定为 0.6。"}
+  },
+  "semanticActions": {
+    "reset": {"actionType": "reset", "label": "复位当前环节", "argsSchema": {}},
+    "excite": {"actionType": "experiment_action", "label": "执行当前环节主操作：敲击、开关扬声器或闹铃", "argsSchema": {}}
+  },
+  "measurements": {
+    "forkFrequency": {"unit": "Hz", "nullable": false, "valueType": "integer"},
+    "forkPeriod": {"unit": "s", "nullable": false, "valueType": "number"},
+    "speakerFrequency": {"unit": "Hz", "nullable": false, "valueType": "integer"},
+    "pressureFraction": {"unit": "fraction", "nullable": false, "valueType": "number"},
+    "sourceAmplitude": {"unit": "dimensionless", "nullable": false, "valueType": "number", "description": "瞬时声源振幅；敲击后随仿真时间衰减。"},
+    "relativeLoudness": {"unit": "fraction", "nullable": false, "valueType": "number", "description": "传到人耳的简化相对响度；未发声时为 0。"},
+    "soundSpeed": {"unit": "m/s", "nullable": false, "valueType": "number", "description": "当前介质查表值：空气 340、水 1500；其他环节均按空气。"},
+    "active": {"unit": "boolean", "nullable": false, "valueType": "integer", "description": "1/0 数值编码，表示当前声源是否开启或仍在振动。"},
+    "ballAngle": {"unit": "radian", "nullable": false, "valueType": "number"},
+    "logCount": {"unit": "count", "nullable": false, "valueType": "integer"}
+  },
+  "run": {"kind": "deterministic_simulation", "model": "sound_vibration_and_medium_attenuation", "immediate": true},
+  "provenance": {"kind": "client_simulation", "label": "客户端声学现象与简化传播模型", "authority": "client_report", "observationUsesAnimationClock": true},
+  "modelBoundary": {
+    "summary": "五个声源/介质演示共享简化振幅、响度和声速查表；频率决定音叉周期与波形，气压和介质影响相对响度。",
+    "assumptions": ["空气声速固定 340 m/s，水固定 1500 m/s", "真空罩响度按气压比例近似，0.02 以下界面视为真空", "敲击振幅按页面给定力度和衰减规律计算"],
+    "notSupported": ["连续可变频率、真实录音或声学频谱测量", "温度对声速的影响、固体传声定量计算", "真实抽气泵、密封盒和人耳听觉响应仿真"]
+  }
+}
