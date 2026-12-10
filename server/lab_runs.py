@@ -140,6 +140,22 @@ def ensure_schema(connection) -> None:
     connection.execute(
         "CREATE INDEX IF NOT EXISTS idx_runs_user_created ON experiment_runs(user_id, created_at DESC)"
     )
+    # Older builds could record more than one run for the same action.  Keep
+    # every run and its measurements; preserve the newest action binding and
+    # detach only older duplicate pointers before enforcing one-run-once.
+    duplicate_run_actions = connection.execute(
+        """SELECT action_id FROM experiment_runs
+           WHERE action_id IS NOT NULL
+           GROUP BY action_id HAVING COUNT(*)>1"""
+    ).fetchall()
+    for duplicate in duplicate_run_actions:
+        rows = connection.execute(
+            """SELECT id FROM experiment_runs WHERE action_id=?
+               ORDER BY created_at DESC,id DESC""",
+            (duplicate["action_id"],),
+        ).fetchall()
+        for row in rows[1:]:
+            connection.execute("UPDATE experiment_runs SET action_id=NULL WHERE id=?", (row["id"],))
     connection.execute(
         """CREATE UNIQUE INDEX IF NOT EXISTS idx_runs_action_once
            ON experiment_runs(action_id) WHERE action_id IS NOT NULL"""
