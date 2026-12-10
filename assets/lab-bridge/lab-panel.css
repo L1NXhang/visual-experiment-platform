@@ -43,6 +43,17 @@
 .vep-lab-readings p span { color: #939eaa; }
 .vep-lab-readings p b { color: #e7d4a8; font: 12px ui-monospace, monospace; }
 .vep-lab-readings p em { color: #98a3af; font-style: normal; font-size: 8px; }
+.vep-lab-run-stage { grid-column: 1 / -1; margin: 0; padding: 8px 10px; border-radius: 8px; background: rgba(169,153,120,.1); color: #d8c9aa; font-size: 10px; line-height: 1.6; }
+.vep-lab-run-stage[data-stage="error"] { background: rgba(239,170,170,.08); color: #efaaaa; }
+.vep-lab-run-stage[data-stage="done"] { background: rgba(168,195,179,.08); color: #a8c3b3; }
+.vep-lab-actions-disclosure { margin: 2px 0 12px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 10px; }
+.vep-lab-actions-disclosure > summary, .vep-lab-more-readings > summary { cursor: pointer; color: #a99978; font-size: 10px; line-height: 1.6; }
+.vep-lab-actions-disclosure[open] > summary { margin-bottom: 10px; }
+.vep-lab-more-readings { margin: 10px 0; }
+.vep-lab-more-readings > div { margin-top: 8px; }
+.vep-lab-readings h3 small { display: inline; margin-left: 6px; color: #77828f; font: 9px inherit; }
+.vep-lab-readings p.has-reason { grid-template-columns: 1fr auto; }
+.vep-lab-readings p small { grid-column: 1 / -1; color: #c3a575; font-size: 9px; line-height: 1.55; }
 .vep-lab-run-id { margin-top: 8px; color: #98a3af; font-size: 9px; }
 .vep-lab-run-id summary { cursor: pointer; }
 .vep-lab-run-id code { display: block; margin-top: 6px; overflow-wrap: anywhere; font-size: 8px; }
@@ -63,6 +74,8 @@ html[data-theme="light"] .vep-lab-proposal { color: #614d28; }
 @media (max-width: 560px) {
   .vep-lab-panel { right: 12px; bottom: 76px; left: 12px; }
   .vep-lab-fab { margin-left: auto; }
-  .vep-lab-card { width: 100%; max-height: 62vh; }
+  .vep-lab-card { width: 100%; max-height: 68vh; scroll-padding-bottom: 84px; }
+  .vep-lab-card [data-lab-run], .vep-lab-card [data-lab-confirm-semantic] { position: sticky; bottom: -4px; z-index: 2; box-shadow: 0 -10px 20px rgba(12,15,19,.88); }
+  html[data-theme="light"] .vep-lab-card [data-lab-run], html[data-theme="light"] .vep-lab-card [data-lab-confirm-semantic] { box-shadow: 0 -10px 20px rgba(248,249,251,.94); }
 }
 @media (prefers-reduced-motion: reduce) { .vep-lab-card { scroll-behavior: auto; } }

@@ -115,7 +115,7 @@
     const cards = [...rootElement.querySelectorAll("[data-agent-action-id]")];
     if (!cards.length) return;
     try {
-      const { formatLabParams, actionCapability, labParamDetailsHTML } = await import("./lab-bridge/format.js?v=20261211a");
+      const { formatLabParams, actionCapability, labParamDetailsHTML } = await import("./lab-bridge/format.js?v=20261211b");
       for (const card of cards) {
         const action = state.actions.get(card.dataset.agentActionId);
         if (!action) continue;

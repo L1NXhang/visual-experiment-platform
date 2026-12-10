@@ -233,6 +233,112 @@ for (const experiment of registry) {
             if (report.status !== "pass" || !matchingResult || !matchedIdentity
                 || matchingResult.status !== "pass") {
               fail(`${experiment.id}/${targetId}: 证据报告不匹配或未通过`);
+            } else {
+              // Only the matching portal/target result is runtime evidence.
+              // sourceModuleVerification is useful diagnostic data, but module
+              // API calls are not a substitute for the per-page LabHost proof.
+              const evidenceChecks = [...(matchingResult.checks || [])];
+              const checkNames = new Set(evidenceChecks.map((check) => typeof check === "string" ? check : check.check));
+              const declaredParameters = Object.keys(capability?.parameters || {});
+              const declaredActions = Object.keys(capability?.semanticActions || {});
+              const declaredMeasurements = Object.keys(capability?.measurements || {});
+              const parameterEvidence = Number.isInteger(matchingResult.parameterCount)
+                ? matchingResult.parameterCount
+                : Array.isArray(matchingResult.parametersVerified)
+                  ? matchingResult.parametersVerified.length
+                  : Number.isInteger(matchingResult.parametersVerified)
+                    ? matchingResult.parametersVerified
+                    : matchingResult.readback && typeof matchingResult.readback === "object"
+                      ? Object.values(matchingResult.readback).every((item) => item?.ok !== false)
+                        ? Object.keys(matchingResult.readback).length : 0
+                      : matchingResult.checks?.some((check) => {
+                        const name = typeof check === "string" ? check : check.check;
+                        return name === "declared_param_roundtrip" || name === "all_parameter_readback"
+                          || name === "all_parameters_roundtrip";
+                      }) ? declaredParameters.length : 0;
+              const actionRows = Array.isArray(matchingResult.actions)
+                ? matchingResult.actions
+                : Object.entries(matchingResult.actionEvidence || {}).map(([name, value]) => ({ name, status: value?.status }));
+              const actionEvidence = new Set([
+                ...(Array.isArray(matchingResult.actionsVerified) ? matchingResult.actionsVerified : []),
+                ...(Array.isArray(matchingResult.actionChecks) ? matchingResult.actionChecks.map((item) => item.name) : []),
+                ...actionRows.filter((item) => item && item.status !== "fail" && item.status !== "error")
+                  .map((item) => item.name),
+              ]);
+              if (checkNames.has('pause_resume') || checkNames.has('pause_resume_step')
+                  || checkNames.has('pause_resume_step_reverse_pause')) {
+                for (const name of ['pause', 'resume', 'step']) if (declaredActions.includes(name)) actionEvidence.add(name);
+              }
+              if (checkNames.has('reset_preserves_config') || checkNames.has('reset')
+                  || checkNames.has('negative_validation_revision_reset')) {
+                if (declaredActions.includes('reset')) actionEvidence.add('reset');
+              }
+              if (checkNames.has('select_model') && declaredActions.includes('select_model')) {
+                actionEvidence.add('select_model');
+              }
+              if (matchingResult.customActionVerified && declaredActions.includes(matchingResult.customActionVerified)) {
+                actionEvidence.add(matchingResult.customActionVerified);
+              }
+              const measurementContainers = [
+                matchingResult.measurementEvidence,
+                matchingResult.measurements,
+                matchingResult.finalMeasurements,
+                matchingResult.measurements?.values,
+                matchingResult.initialMeasurements,
+                matchingResult.initialMeasurementEvidence,
+                ...(Array.isArray(matchingResult.contexts)
+                  ? matchingResult.contexts.map((context) => context.values) : []),
+                ...evidenceChecks.map((check) => typeof check === "object" ? [
+                  check.measurements, check.readings, check.values,
+                  check.after?.readings, check.after?.measurements,
+                ] : []).flat(),
+              ].filter((value) => value && typeof value === "object" && !Array.isArray(value));
+              const measurementEvidence = new Set();
+              const rejectedMeasurements = [];
+              const applicableExceptions = capability?.measurementNotApplicable || {};
+              for (const name of declaredMeasurements) {
+                const observations = measurementContainers
+                  .map((container) => container[name])
+                  .filter((value) => value !== undefined);
+                const valid = observations.some((item) => {
+                  if (typeof item === "number") return Number.isFinite(item);
+                  if (!item || typeof item !== "object") return false;
+                  if (item.status === "not_applicable" || item.applicable === false) {
+                    return Boolean(applicableExceptions[name]?.reason || applicableExceptions[name]);
+                  }
+                  if (!["computed", "state_snapshot"].includes(item.status)) return false;
+                  const raw = Object.hasOwn(item, "value") ? item.value : item;
+                  const valueType = capability?.measurements?.[name]?.valueType;
+                  if (valueType === "string") return typeof raw === "string" && raw.length > 0;
+                  if (valueType === "boolean") return typeof raw === "boolean";
+                  if (["integer", "number"].includes(valueType)) {
+                    return typeof raw === "number" && Number.isFinite(raw)
+                      && (valueType !== "integer" || Number.isInteger(raw));
+                  }
+                  if (typeof raw === "number") return Number.isFinite(raw);
+                  return typeof raw === "string" ? raw.length > 0 : typeof raw === "boolean";
+                });
+                if (valid) measurementEvidence.add(name);
+                else if (observations.length) rejectedMeasurements.push(name);
+              }
+              // Compact reports may list names only when they also carry an
+              // explicit all-measurement finite audit from the same runtime.
+              if (matchingResult.allMeasurementsFinite === true
+                  && Array.isArray(matchingResult.measurementsVerified)) {
+                for (const name of matchingResult.measurementsVerified) {
+                  if (declaredMeasurements.includes(name)) measurementEvidence.add(name);
+                }
+              }
+              const parameterComplete = parameterEvidence === declaredParameters.length
+                || (matchingResult.allParametersRoundtrip === true);
+              const actionsComplete = declaredActions.every((name) => actionEvidence.has(name))
+                && actionEvidence.size <= declaredActions.length;
+              const measurementsComplete = declaredMeasurements.every((name) => measurementEvidence.has(name));
+              if (!parameterComplete || !actionsComplete || !measurementsComplete) {
+                const invalid = rejectedMeasurements.length ? `；无效/非有限：${rejectedMeasurements.join(",")}` : "";
+                fail(`${experiment.id}/${targetId}: 证据集合不完整（参数 ${parameterEvidence}/${declaredParameters.length}，`
+                  + `动作 ${actionEvidence.size}/${declaredActions.length}，测量 ${measurementEvidence.size}/${declaredMeasurements.length}）${invalid}`);
+              }
             }
           }
         }
