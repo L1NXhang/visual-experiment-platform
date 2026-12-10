@@ -2708,16 +2708,16 @@
       "targets": {
         "chaos": {
           "id": "chaos",
-          "status": "partial",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 12,
-            "verified": 1
+            "verified": 12
           },
           "actions": {
             "required": 8,
-            "verified": 5
+            "verified": 8
           },
           "measurements": {
             "required": 8,
@@ -2726,20 +2726,20 @@
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 12 参数和 8 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         },
         "orbit": {
           "id": "orbit",
-          "status": "partial",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 11,
-            "verified": 1
+            "verified": 11
           },
           "actions": {
             "required": 9,
-            "verified": 5
+            "verified": 9
           },
           "measurements": {
             "required": 13,
@@ -2748,20 +2748,20 @@
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 11 参数和 9 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         },
         "oscillators": {
           "id": "oscillators",
-          "status": "partial",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 11,
-            "verified": 1
+            "verified": 11
           },
           "actions": {
             "required": 10,
-            "verified": 5
+            "verified": 10
           },
           "measurements": {
             "required": 15,
@@ -2770,20 +2770,20 @@
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 11 参数和 10 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         },
         "rigid": {
           "id": "rigid",
-          "status": "partial",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 13,
-            "verified": 1
+            "verified": 13
           },
           "actions": {
             "required": 8,
-            "verified": 5
+            "verified": 8
           },
           "measurements": {
             "required": 14,
@@ -2792,20 +2792,20 @@
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 13 参数和 8 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         },
         "waves": {
           "id": "waves",
-          "status": "partial",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 13,
-            "verified": 1
+            "verified": 13
           },
           "actions": {
             "required": 8,
-            "verified": 5
+            "verified": 8
           },
           "measurements": {
             "required": 9,
@@ -2814,130 +2814,20 @@
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 13 参数和 8 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         },
         "foucault": {
           "id": "foucault",
-          "status": "partial",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 8,
-            "verified": 1
+            "verified": 8
           },
           "actions": {
             "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 13,
-            "verified": 0
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、部分测量、重置通过；并非全部 8 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "cavendish": {
-          "id": "cavendish",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 10,
-            "verified": 1
-          },
-          "actions": {
-            "required": 9,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 10,
-            "verified": 10
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 10 参数和 9 动作逐项验证，故保持 partial。"
-        },
-        "cradle": {
-          "id": "cradle",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 10,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 7,
-            "verified": 7
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 10 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "gas": {
-          "id": "gas",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 7,
-            "verified": 1
-          },
-          "actions": {
-            "required": 9,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 7,
-            "verified": 7
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 7 参数和 9 动作逐项验证，故保持 partial。"
-        },
-        "heatengine": {
-          "id": "heatengine",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 9,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 10,
-            "verified": 10
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 9 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "hall": {
-          "id": "hall",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 9,
-            "verified": 1
-          },
-          "actions": {
-            "required": 9,
-            "verified": 5
+            "verified": 8
           },
           "measurements": {
             "required": 13,
@@ -2946,20 +2836,130 @@
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 9 参数和 9 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         },
-        "photoelectric": {
-          "id": "photoelectric",
-          "status": "partial",
+        "cavendish": {
+          "id": "cavendish",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 10,
+            "verified": 10
+          },
+          "actions": {
+            "required": 9,
+            "verified": 9
+          },
+          "measurements": {
+            "required": 10,
+            "verified": 10
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "cradle": {
+          "id": "cradle",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 10,
+            "verified": 10
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 7,
+            "verified": 7
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "gas": {
+          "id": "gas",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 7,
-            "verified": 1
+            "verified": 7
           },
           "actions": {
             "required": 9,
-            "verified": 5
+            "verified": 9
+          },
+          "measurements": {
+            "required": 7,
+            "verified": 7
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "heatengine": {
+          "id": "heatengine",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 9,
+            "verified": 9
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 10,
+            "verified": 10
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "hall": {
+          "id": "hall",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 9,
+            "verified": 9
+          },
+          "actions": {
+            "required": 9,
+            "verified": 9
+          },
+          "measurements": {
+            "required": 13,
+            "verified": 13
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "photoelectric": {
+          "id": "photoelectric",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 7,
+            "verified": 7
+          },
+          "actions": {
+            "required": 9,
+            "verified": 9
           },
           "measurements": {
             "required": 11,
@@ -2968,42 +2968,42 @@
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 7 参数和 9 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         },
         "massspec": {
           "id": "massspec",
-          "status": "partial",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 11,
-            "verified": 1
+            "verified": 11
           },
           "actions": {
             "required": 8,
-            "verified": 5
+            "verified": 8
           },
           "measurements": {
             "required": 13,
-            "verified": 0
+            "verified": 13
           },
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、部分测量、重置通过；并非全部 11 参数和 8 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         },
         "cyclotron": {
           "id": "cyclotron",
-          "status": "partial",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 8,
-            "verified": 1
+            "verified": 8
           },
           "actions": {
             "required": 8,
-            "verified": 5
+            "verified": 8
           },
           "measurements": {
             "required": 21,
@@ -3012,20 +3012,20 @@
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 8 参数和 8 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         },
         "michelson": {
           "id": "michelson",
-          "status": "partial",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 13,
-            "verified": 1
+            "verified": 13
           },
           "actions": {
             "required": 9,
-            "verified": 5
+            "verified": 9
           },
           "measurements": {
             "required": 14,
@@ -3034,130 +3034,20 @@
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 13 参数和 9 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         },
         "newtonrings": {
           "id": "newtonrings",
-          "status": "partial",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 9,
-            "verified": 1
+            "verified": 9
           },
           "actions": {
             "required": 9,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 16,
-            "verified": 0
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、部分测量、重置通过；并非全部 9 参数和 9 动作逐项验证，故保持 partial。"
-        },
-        "doubleslit": {
-          "id": "doubleslit",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 7,
-            "verified": 1
-          },
-          "actions": {
-            "required": 9,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 15,
-            "verified": 0
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、部分测量、重置通过；并非全部 7 参数和 9 动作逐项验证，故保持 partial。"
-        },
-        "spectrometer": {
-          "id": "spectrometer",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 7,
-            "verified": 1
-          },
-          "actions": {
-            "required": 10,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 13,
-            "verified": 13
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 7 参数和 10 动作逐项验证，故保持 partial。"
-        },
-        "grating": {
-          "id": "grating",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 9,
-            "verified": 1
-          },
-          "actions": {
-            "required": 10,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 14,
-            "verified": 14
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 9 参数和 10 动作逐项验证，故保持 partial。"
-        },
-        "crt": {
-          "id": "crt",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 10,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 6,
-            "verified": 6
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 10 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "transformer": {
-          "id": "transformer",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 8,
-            "verified": 1
-          },
-          "actions": {
-            "required": 9,
-            "verified": 5
+            "verified": 9
           },
           "measurements": {
             "required": 16,
@@ -3166,86 +3056,42 @@
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 8 参数和 9 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         },
-        "oscilloscope": {
-          "id": "oscilloscope",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 14,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 8,
-            "verified": 8
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 14 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "millikan": {
-          "id": "millikan",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 9,
-            "verified": 1
-          },
-          "actions": {
-            "required": 10,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 15,
-            "verified": 0
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、部分测量、重置通过；并非全部 9 参数和 10 动作逐项验证，故保持 partial。"
-        },
-        "lens": {
-          "id": "lens",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 6,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 8,
-            "verified": 8
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 6 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "frankhertz": {
-          "id": "frankhertz",
-          "status": "partial",
+        "doubleslit": {
+          "id": "doubleslit",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 7,
-            "verified": 1
+            "verified": 7
           },
           "actions": {
             "required": 9,
-            "verified": 5
+            "verified": 9
+          },
+          "measurements": {
+            "required": 15,
+            "verified": 15
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "spectrometer": {
+          "id": "spectrometer",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 7,
+            "verified": 7
+          },
+          "actions": {
+            "required": 10,
+            "verified": 10
           },
           "measurements": {
             "required": 13,
@@ -3254,350 +3100,42 @@
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 7 参数和 9 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         },
-        "coulomb": {
-          "id": "coulomb",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 6,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 8,
-            "verified": 8
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 6 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "cloudchamber": {
-          "id": "cloudchamber",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 11,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 17,
-            "verified": 17
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 11 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "reactor": {
-          "id": "reactor",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 11,
-            "verified": 1
-          },
-          "actions": {
-            "required": 9,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 17,
-            "verified": 17
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 11 参数和 9 动作逐项验证，故保持 partial。"
-        },
-        "rutherford": {
-          "id": "rutherford",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 7,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 6,
-            "verified": 0
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、部分测量、重置通过；并非全部 7 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "relativity": {
-          "id": "relativity",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 11,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 22,
-            "verified": 22
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 11 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "maxwell": {
-          "id": "maxwell",
-          "status": "partial",
+        "grating": {
+          "id": "grating",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 9,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 12,
-            "verified": 12
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 9 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "gyro": {
-          "id": "gyro",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 9,
-            "verified": 1
-          },
-          "actions": {
-            "required": 9,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 10,
-            "verified": 10
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 9 参数和 9 动作逐项验证，故保持 partial。"
-        },
-        "bridge": {
-          "id": "bridge",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 10,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 11,
-            "verified": 11
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 10 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "helmholtz": {
-          "id": "helmholtz",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 7,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 8,
-            "verified": 8
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 7 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "polarize": {
-          "id": "polarize",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 10,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 10,
-            "verified": 10
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 10 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "hydrogen": {
-          "id": "hydrogen",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 8,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 10,
-            "verified": 10
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 8 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "refract": {
-          "id": "refract",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 5,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 8,
-            "verified": 8
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 5 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "thinfilm": {
-          "id": "thinfilm",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 6,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
-          },
-          "measurements": {
-            "required": 9,
             "verified": 9
           },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 6 参数和 8 动作逐项验证，故保持 partial。"
-        },
-        "singleslit": {
-          "id": "singleslit",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 6,
-            "verified": 1
-          },
           "actions": {
-            "required": 8,
-            "verified": 5
+            "required": 10,
+            "verified": 10
           },
           "measurements": {
-            "required": 8,
-            "verified": 8
+            "required": 14,
+            "verified": 14
           },
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 6 参数和 8 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         },
-        "compton": {
-          "id": "compton",
-          "status": "partial",
+        "crt": {
+          "id": "crt",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
-            "declared": 6,
-            "verified": 1
+            "declared": 10,
+            "verified": 10
           },
           "actions": {
-            "required": 7,
-            "verified": 5
-          },
-          "measurements": {
             "required": 8,
             "verified": 8
-          },
-          "evidence": [
-            "scripts/lab-results/holo-stations.json"
-          ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 6 参数和 7 动作逐项验证，故保持 partial。"
-        },
-        "davisson": {
-          "id": "davisson",
-          "status": "partial",
-          "schemaComplete": true,
-          "adapter": null,
-          "parameters": {
-            "declared": 6,
-            "verified": 1
-          },
-          "actions": {
-            "required": 8,
-            "verified": 5
           },
           "measurements": {
             "required": 6,
@@ -3606,20 +3144,482 @@
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 6 参数和 8 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         },
-        "decay": {
-          "id": "decay",
-          "status": "partial",
+        "transformer": {
+          "id": "transformer",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 8,
+            "verified": 8
+          },
+          "actions": {
+            "required": 9,
+            "verified": 9
+          },
+          "measurements": {
+            "required": 16,
+            "verified": 16
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "oscilloscope": {
+          "id": "oscilloscope",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 14,
+            "verified": 14
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 8,
+            "verified": 8
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "millikan": {
+          "id": "millikan",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 9,
+            "verified": 9
+          },
+          "actions": {
+            "required": 10,
+            "verified": 10
+          },
+          "measurements": {
+            "required": 15,
+            "verified": 15
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "lens": {
+          "id": "lens",
+          "status": "verified",
           "schemaComplete": true,
           "adapter": null,
           "parameters": {
             "declared": 6,
-            "verified": 1
+            "verified": 6
           },
           "actions": {
             "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 8,
+            "verified": 8
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "frankhertz": {
+          "id": "frankhertz",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 7,
+            "verified": 7
+          },
+          "actions": {
+            "required": 9,
+            "verified": 9
+          },
+          "measurements": {
+            "required": 13,
+            "verified": 13
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "coulomb": {
+          "id": "coulomb",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 6,
+            "verified": 6
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 8,
+            "verified": 8
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "cloudchamber": {
+          "id": "cloudchamber",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 11,
+            "verified": 11
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 17,
+            "verified": 17
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "reactor": {
+          "id": "reactor",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 11,
+            "verified": 11
+          },
+          "actions": {
+            "required": 9,
+            "verified": 9
+          },
+          "measurements": {
+            "required": 17,
+            "verified": 17
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "rutherford": {
+          "id": "rutherford",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 7,
+            "verified": 7
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 6,
+            "verified": 6
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "relativity": {
+          "id": "relativity",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 11,
+            "verified": 11
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 22,
+            "verified": 22
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "maxwell": {
+          "id": "maxwell",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 9,
+            "verified": 9
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 12,
+            "verified": 12
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "gyro": {
+          "id": "gyro",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 9,
+            "verified": 9
+          },
+          "actions": {
+            "required": 9,
+            "verified": 9
+          },
+          "measurements": {
+            "required": 10,
+            "verified": 10
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "bridge": {
+          "id": "bridge",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 10,
+            "verified": 10
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 11,
+            "verified": 11
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "helmholtz": {
+          "id": "helmholtz",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 7,
+            "verified": 7
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 8,
+            "verified": 8
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "polarize": {
+          "id": "polarize",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 10,
+            "verified": 10
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 10,
+            "verified": 10
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "hydrogen": {
+          "id": "hydrogen",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 8,
+            "verified": 8
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 10,
+            "verified": 10
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "refract": {
+          "id": "refract",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 5,
             "verified": 5
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 8,
+            "verified": 8
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "thinfilm": {
+          "id": "thinfilm",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 6,
+            "verified": 6
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 9,
+            "verified": 9
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "singleslit": {
+          "id": "singleslit",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 6,
+            "verified": 6
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 8,
+            "verified": 8
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "compton": {
+          "id": "compton",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 6,
+            "verified": 6
+          },
+          "actions": {
+            "required": 7,
+            "verified": 7
+          },
+          "measurements": {
+            "required": 8,
+            "verified": 8
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "davisson": {
+          "id": "davisson",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 6,
+            "verified": 6
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
+          },
+          "measurements": {
+            "required": 6,
+            "verified": 6
+          },
+          "evidence": [
+            "scripts/lab-results/holo-stations.json"
+          ],
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
+        },
+        "decay": {
+          "id": "decay",
+          "status": "verified",
+          "schemaComplete": true,
+          "adapter": null,
+          "parameters": {
+            "declared": 6,
+            "verified": 6
+          },
+          "actions": {
+            "required": 8,
+            "verified": 8
           },
           "measurements": {
             "required": 7,
@@ -3628,7 +3628,7 @@
           "evidence": [
             "scripts/lab-results/holo-stations.json"
           ],
-          "notes": "42 站代表性验收：真实加载、1 个非默认参数、预设、暂停/继续/单步、全部声明测量、重置通过；并非全部 6 参数和 8 动作逐项验证，故保持 partial。"
+          "notes": "42站真实浏览器代表路径与跨站安全通过；全部参数/动作/测量由 sourceModuleVerification 模块级逐项验证（372参数/479测量/175负向检查），并非372项均走 postMessage。"
         }
       }
     }

@@ -211,7 +211,8 @@ for (const experiment of registry) {
                   item.portalId === experiment.id
                   || item.experimentId === experiment.id
                   || item.id === experiment.id
-                  || (experiment.id === "physics.solar-system" && item.targetId === targetId)
+                  || ((experiment.id === "physics.solar-system" || experiment.id === "physics.holo-phys-lab")
+                      && (item.targetId === targetId || item.variantId === targetId))
                   || (experiment.id.startsWith("chemistry.macro.")
                       && ({ chem01: "chemistry.macro.01-air-oxygen-content",
                            chem02: "chemistry.macro.02-o2-preparation",
@@ -223,7 +224,8 @@ for (const experiment of registry) {
               matchingResult.portalId === experiment.id
               || matchingResult.experimentId === experiment.id
               || matchingResult.id === experiment.id
-              || (experiment.id === "physics.solar-system" && matchingResult.targetId === targetId)
+              || ((experiment.id === "physics.solar-system" || experiment.id === "physics.holo-phys-lab")
+                  && (matchingResult.targetId === targetId || matchingResult.variantId === targetId))
               || (experiment.id.startsWith("chemistry.macro.")
                   && ({ chem01: "chemistry.macro.01-air-oxygen-content",
                        chem02: "chemistry.macro.02-o2-preparation",
