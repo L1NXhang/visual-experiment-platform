@@ -1163,7 +1163,13 @@ window.__vepPendulum = {
   measureDiameter() { measureDiameter(); return readPendulumState(); },
   pause() { if (sim.playing) togglePlay(); return readPendulumState(); },
   resume() { if (!sim.playing) togglePlay(); return readPendulumState(); },
-  step() { stepOnce(); sim.playing = false; if (sim.stepTo != null) sim.stepTo = null; return readPendulumState(); },
+  step() {
+    stepOnce();
+    const target = sim.stepTo;
+    if (target != null) tick(Math.max(0, target - sim.t) / (sim.speed || 1) + 1e-6);
+    sim.playing = false; sim.stepTo = null; updatePlayBtn();
+    return readPendulumState();
+  },
   completeAutomaticTiming() {
     const r = curRun();
     if (r.manual) throw Object.assign(new Error('当前为手动计时模式'), { code: 'MANUAL_TIMING_MODE' });

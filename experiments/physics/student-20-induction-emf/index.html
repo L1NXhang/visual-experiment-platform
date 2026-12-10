@@ -1073,7 +1073,7 @@ function stepOnce() {
   if (sim.manual) sim.manual = false;
   const st = SEQ[sim.mode].steps, cur = stepIndexAt(sim.t);
   const target = sim.t >= st[cur].t1 - 1e-6 ? Math.min(cur + 1, st.length - 1) : cur;
-  sim.t = st[target].t0; sim.step = target; sim.stepTo = st[target].t1; sim.playing = true; sim.phase = 'flight'; resetPeaks(); updatePlayBtn();
+  sim.t = st[target].t0; sim.step = target; sim.stepTo = st[target].t1; sim.playing = true; sim.phase = 'flight'; updatePlayBtn();
 }
 $('btn-play').addEventListener('click', togglePlay);
 $('btn-reset').addEventListener('click', resetSim);
@@ -1163,7 +1163,7 @@ function tick(dtReal) {
   sim.t = t1;
   const st = sq.steps, i = stepIndexAt(sim.t);
   for (let k = 0; k < st.length; k++) if (sim.t >= st[k].t1 - 1e-6 && !rec[sim.mode][k]) recordStep(k);
-  if (i !== sim.step) { sim.step = i; resetPeaks(); updateTip(); }
+  if (i !== sim.step) { sim.step = i; updateTip(); }
   if (sim.t >= sq.T - 1e-9) { sim.t = sq.T; sim.phase = 'done'; stopped = true; }
   if (stopped) { sim.playing = false; updatePlayBtn(); }
 }

@@ -1491,7 +1491,13 @@ window.__vepPhotoelectric = {
   recordPoint() { recordPoint(); return readPhotoelectricState(); },
   pause() { if (sim.playing) togglePlay(); return readPhotoelectricState(); },
   resume() { if (!sim.playing) togglePlay(); return readPhotoelectricState(); },
-  step() { stepOnce(); sim.playing = false; if (sim.t < sim.T) { sim.stepTo = null; sim.playing = false; } return readPhotoelectricState(); },
+  step() {
+    stepOnce();
+    const target = sim.stepTo;
+    if (target != null) tick(Math.max(0, target - sim.t) / (sim.speed || 1) + 1e-6);
+    sim.playing = false; sim.stepTo = null; updatePlayBtn(); syncUI();
+    return readPhotoelectricState();
+  },
   completeSweep() {
     for (let ri = 0; ri < sim.runs.length; ri++) {
       sim.ri = ri; sim.t = 0; sim.U = sim.Umin;
