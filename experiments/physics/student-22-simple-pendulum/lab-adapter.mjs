@@ -9,7 +9,7 @@ const mm = (s) => ({
   periodMeasured: measured(s.periodMeasured, 's', 'average_N_cycle_time_divided_by_N', 0.001, s.periodMeasured == null ? 'NO_CYCLE_TIME_RECORD' : null),
   gravityMeasured: measured(s.gravityMeasured, 'm/s^2', '4_pi^2_L_measured/T_measured^2', 0.01, s.gravityMeasured == null ? 'INCOMPLETE_LENGTH_OR_TIME_RECORDS' : null),
   periodModel: measured(s.periodModel, 's', 'finite_amplitude_or_conical_pendulum_model', 0.001),
-  currentAngle: measured(s.currentAngleDeg, 'degree', 'current_analytic_motion_state', 0.1, s.currentAngleDeg == null ? 'MOTION_NOT_STARTED' : null),
+  currentAngle: measured(s.currentAngle, 'degree', 'current_analytic_motion_state', 0.1, s.currentAngle == null ? 'MOTION_NOT_STARTED' : null),
   recordedTimeTrials: measured(s.timeTrialCount, 'count', 'recorded_cycle_time_trials', 1),
 });
 await mountCapabilityRuntime({

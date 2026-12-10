@@ -1656,6 +1656,7 @@ function readMultimeterState() {
   return {
     mode: sim.mode, range: sim.range, redProbe: sim.probe.red || '', blackProbe: sim.probe.black || '',
     ohmZero: sim.ohmZero, rheostat: sim.rheo, switchClosed: sim.sw, jumperInstalled: sim.jumper,
+    probeConnected: Boolean(sim.probe.red && sim.probe.black),
     rxPosition: sim.rx, rxOhms: rxValue(), step: sim.step, stepCount: sim.stepCount,
     zeroedFor: sim.zeroedFor, readingStatus: status, readingNote: m.note,
     pointer: sim.k, pointerTarget: sim.kTarget, pointerSettled: Math.abs(sim.k - sim.kTarget) <= 0.02,
@@ -1664,7 +1665,7 @@ function readMultimeterState() {
     resistance: valid && r.type === 'ohm' ? rd.val : null,
     dialDeflection: m.ok ? Math.max(-1.1, Math.min(1.1, m.k)) : null,
     voltageSelected: r.type === 'dcv', currentSelected: r.type === 'dca', resistanceSelected: r.type === 'ohm',
-    precision: r.type === 'ohm' ? r.mult : (r.dec != null ? 10 ** -r.dec : null),
+    precision: r.type === 'ohm' ? r.mult : (r.dec != null && Number.isFinite(r.k) ? 10 ** -r.dec * Math.abs(r.k) : 0.1),
     trialCount: trials.length,
   };
 }

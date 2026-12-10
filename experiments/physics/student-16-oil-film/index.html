@@ -1857,8 +1857,8 @@ function readOilFilmState() {
   const n = S.step >= 5 ? (S.manual ? S.marked.size : S.cells?.N) : null;
   const last = S.trials[S.trials.length - 1];
   return {
-    mode: S.mode, concentrationPercent: P.phi * 100, dropsPerML: P.dropsPerML,
-    depthCm: P.depth * 100, powderPercent: P.powder * 100, dropHeightCm: P.dropH * 100,
+    mode: S.mode, concentrationPercent: +(P.phi * 100).toFixed(6), dropsPerML: P.dropsPerML,
+    depthCm: +(P.depth * 100).toFixed(6), powderPercent: +(P.powder * 100).toFixed(6), dropHeightCm: +(P.dropH * 100).toFixed(6),
     seed: P.seed, compareDimension: S.cmpDim, manualCount: S.manual, microModel: S.microModel,
     step: S.step, progress: S.p, playing: S.playing, recorded: S.recorded,
     dropSolutionVolume: m.Vp, pureOleicVolume: m.V, modelFilmArea: m.S * 1e4,
