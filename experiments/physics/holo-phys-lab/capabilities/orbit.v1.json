@@ -160,6 +160,22 @@
       "description": "仿真 · SIMULATION；供\"扰动天体速度\"动作使用 严格校验类型、范围与步长；越界不会自动截断。",
       "sourceKey": "kick"
     },
+    "well": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": true,
+      "label": "引力势阱",
+      "description": "显示 · VIEW；把引力势画成下陷的网格",
+      "sourceKey": "well"
+    },
+    "sweep": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": true,
+      "label": "面积扫掠",
+      "description": "显示 · VIEW；开普勒第二定律：等时扇形",
+      "sourceKey": "sweep"
+    },
     "compare": {
       "type": "boolean",
       "unit": "dimensionless",
@@ -535,21 +551,10 @@
     ],
     "notSupported": [
       "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
-      "well：只改变引力势阱的可视化网格。",
-      "sweep：只控制开普勒面积的显示叠加。",
       "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
     ]
   },
-  "excludedParameters": [
-    {
-      "key": "well",
-      "reason": "只改变引力势阱的可视化网格。"
-    },
-    {
-      "key": "sweep",
-      "reason": "只控制开普勒面积的显示叠加。"
-    }
-  ],
+  "excludedParameters": [],
   "excludedSeries": [],
   "sourceParamIndex": {
     "starMass": {
@@ -605,6 +610,20 @@
       "label": "速度扰动幅度",
       "group": "仿真 · SIMULATION",
       "hint": "供\"扰动天体速度\"动作使用",
+      "reset": false,
+      "log": false
+    },
+    "well": {
+      "label": "引力势阱",
+      "group": "显示 · VIEW",
+      "hint": "把引力势画成下陷的网格",
+      "reset": false,
+      "log": false
+    },
+    "sweep": {
+      "label": "面积扫掠",
+      "group": "显示 · VIEW",
+      "hint": "开普勒第二定律：等时扇形",
       "reset": false,
       "log": false
     },

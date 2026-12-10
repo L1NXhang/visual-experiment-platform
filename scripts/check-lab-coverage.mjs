@@ -209,6 +209,7 @@ for (const experiment of registry) {
             const matchingResult = Array.isArray(report.results)
               ? report.results.find((item) => (
                   item.portalId === experiment.id
+                  || item.experimentId === experiment.id
                   || item.id === experiment.id
                   || (experiment.id === "physics.solar-system" && item.targetId === targetId)
                   || (experiment.id.startsWith("chemistry.macro.")
@@ -220,6 +221,7 @@ for (const experiment of registry) {
               : report;
             const matchedIdentity = matchingResult && (
               matchingResult.portalId === experiment.id
+              || matchingResult.experimentId === experiment.id
               || matchingResult.id === experiment.id
               || (experiment.id === "physics.solar-system" && matchingResult.targetId === targetId)
               || (experiment.id.startsWith("chemistry.macro.")

@@ -5418,7 +5418,7 @@ window.__EXPERIMENTS__ = [
           "step": 0.1,
           "default": 0,
           "label": "物距与焦距之比",
-          "description": "0 表示未选站；mode=station 且取 0.6/1/1.5/2/3 时设置 u=station*f。其他模式回读为 0。"
+          "description": "0 表示未选站；mode=station 且取 0.6/1/1.5/2/3 时要求 objectDistance=station*f，不会自动改 u。其他模式只能为 0。"
         },
         "focalLength": {
           "type": "number",
@@ -5657,11 +5657,9 @@ window.__EXPERIMENTS__ = [
         },
         "blurRadius": {
           "unit": "m",
-          "nullable": true,
+          "nullable": false,
           "valueType": "number",
-          "nullReasonCodes": [
-            "OBJECT_AT_FOCUS_PARALLEL_RAYS"
-          ]
+          "description": "屏上弥散圆半径；u=f 时折射光平行，仍按有限孔径和屏距计算，不是无穷大。"
         },
         "sharp": {
           "unit": "boolean",
@@ -5798,7 +5796,7 @@ window.__EXPERIMENTS__ = [
             "step": 0.1,
             "default": 0,
             "label": "物距与焦距之比",
-            "description": "0 表示未选站；mode=station 且取 0.6/1/1.5/2/3 时设置 u=station*f。其他模式回读为 0。"
+            "description": "0 表示未选站；mode=station 且取 0.6/1/1.5/2/3 时要求 objectDistance=station*f，不会自动改 u。其他模式只能为 0。"
           },
           "focalLength": {
             "type": "number",
@@ -6037,11 +6035,9 @@ window.__EXPERIMENTS__ = [
           },
           "blurRadius": {
             "unit": "m",
-            "nullable": true,
+            "nullable": false,
             "valueType": "number",
-            "nullReasonCodes": [
-              "OBJECT_AT_FOCUS_PARALLEL_RAYS"
-            ]
+            "description": "屏上弥散圆半径；u=f 时折射光平行，仍按有限孔径和屏距计算，不是无穷大。"
           },
           "sharp": {
             "unit": "boolean",
@@ -6280,7 +6276,8 @@ window.__EXPERIMENTS__ = [
           "aliases": [
             "u"
           ],
-          "label": "蜡烛 A 的纵向位置（倾角 0 时等于垂直物距）"
+          "label": "蜡烛 A 的纵向坐标 z",
+          "description": "直接设置 state.a.z；仅在 tilt=0 且 x 不影响距离时等于垂直物距。实际垂直物距读取 objectDistance measurement。"
         },
         "candleBX": {
           "type": "number",
@@ -6304,7 +6301,8 @@ window.__EXPERIMENTS__ = [
           "aliases": [
             "v"
           ],
-          "label": "蜡烛 B 的纵向位置绝对值（倾角 0 时等于到镜面垂直距离）"
+          "label": "蜡烛 B 的纵向坐标绝对值",
+          "description": "直接设置 -state.b.z；实际到前反射面的垂直距离读取 candleBDistance measurement。"
         },
         "screen": {
           "type": "boolean",
@@ -6648,7 +6646,8 @@ window.__EXPERIMENTS__ = [
             "aliases": [
               "u"
             ],
-            "label": "蜡烛 A 的纵向位置（倾角 0 时等于垂直物距）"
+            "label": "蜡烛 A 的纵向坐标 z",
+            "description": "直接设置 state.a.z；仅在 tilt=0 且 x 不影响距离时等于垂直物距。实际垂直物距读取 objectDistance measurement。"
           },
           "candleBX": {
             "type": "number",
@@ -6672,7 +6671,8 @@ window.__EXPERIMENTS__ = [
             "aliases": [
               "v"
             ],
-            "label": "蜡烛 B 的纵向位置绝对值（倾角 0 时等于到镜面垂直距离）"
+            "label": "蜡烛 B 的纵向坐标绝对值",
+            "description": "直接设置 -state.b.z；实际到前反射面的垂直距离读取 candleBDistance measurement。"
           },
           "screen": {
             "type": "boolean",
@@ -26081,6 +26081,22 @@ window.__EXPERIMENTS__ = [
             "description": "仿真 · SIMULATION；供\"扰动天体速度\"动作使用 严格校验类型、范围与步长；越界不会自动截断。",
             "sourceKey": "kick"
           },
+          "well": {
+            "type": "boolean",
+            "unit": "dimensionless",
+            "default": true,
+            "label": "引力势阱",
+            "description": "显示 · VIEW；把引力势画成下陷的网格",
+            "sourceKey": "well"
+          },
+          "sweep": {
+            "type": "boolean",
+            "unit": "dimensionless",
+            "default": true,
+            "label": "面积扫掠",
+            "description": "显示 · VIEW；开普勒第二定律：等时扇形",
+            "sourceKey": "sweep"
+          },
           "compare": {
             "type": "boolean",
             "unit": "dimensionless",
@@ -26456,21 +26472,10 @@ window.__EXPERIMENTS__ = [
           ],
           "notSupported": [
             "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
-            "well：只改变引力势阱的可视化网格。",
-            "sweep：只控制开普勒面积的显示叠加。",
             "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
           ]
         },
-        "excludedParameters": [
-          {
-            "key": "well",
-            "reason": "只改变引力势阱的可视化网格。"
-          },
-          {
-            "key": "sweep",
-            "reason": "只控制开普勒面积的显示叠加。"
-          }
-        ],
+        "excludedParameters": [],
         "excludedSeries": [],
         "sourceParamIndex": {
           "starMass": {
@@ -26526,6 +26531,20 @@ window.__EXPERIMENTS__ = [
             "label": "速度扰动幅度",
             "group": "仿真 · SIMULATION",
             "hint": "供\"扰动天体速度\"动作使用",
+            "reset": false,
+            "log": false
+          },
+          "well": {
+            "label": "引力势阱",
+            "group": "显示 · VIEW",
+            "hint": "把引力势画成下陷的网格",
+            "reset": false,
+            "log": false
+          },
+          "sweep": {
+            "label": "面积扫掠",
+            "group": "显示 · VIEW",
+            "hint": "开普勒第二定律：等时扇形",
             "reset": false,
             "log": false
           },
@@ -37966,6 +37985,17 @@ window.__EXPERIMENTS__ = [
             "description": "示波器 · SCOPE；切换 CH2 观察的电压 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
             "sourceKey": "ch2"
           },
+          "tb": {
+            "type": "number",
+            "unit": "周期",
+            "min": 1,
+            "max": 6,
+            "step": 1,
+            "default": 3,
+            "label": "时基（每屏周期数）",
+            "description": "示波器 · SCOPE；一屏显示多少个周期 严格校验类型、范围与步长；越界不会自动截断。",
+            "sourceKey": "tb"
+          },
           "mode": {
             "type": "string",
             "unit": "dimensionless",
@@ -38306,16 +38336,10 @@ window.__EXPERIMENTS__ = [
           ],
           "notSupported": [
             "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
-            "tb：只改变屏幕波形的时间窗口，不是电路或 RLC 模型参数。",
             "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
           ]
         },
-        "excludedParameters": [
-          {
-            "key": "tb",
-            "reason": "只改变屏幕波形的时间窗口，不是电路或 RLC 模型参数。"
-          }
-        ],
+        "excludedParameters": [],
         "excludedSeries": [],
         "sourceParamIndex": {
           "f": {
@@ -38371,6 +38395,13 @@ window.__EXPERIMENTS__ = [
             "label": "CH2 通道",
             "group": "示波器 · SCOPE",
             "hint": "切换 CH2 观察的电压",
+            "reset": false,
+            "log": false
+          },
+          "tb": {
+            "label": "时基（每屏周期数）",
+            "group": "示波器 · SCOPE",
+            "hint": "一屏显示多少个周期",
             "reset": false,
             "log": false
           },
@@ -42576,6 +42607,14 @@ window.__EXPERIMENTS__ = [
             "description": "来自 type 的声明参数；单位与范围按源码原样暴露，不做隐式换算。 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
             "sourceKey": "type"
           },
+          "newton": {
+            "type": "boolean",
+            "unit": "dimensionless",
+            "default": true,
+            "label": "牛顿对照",
+            "description": "对照与显示 · A/B；显示牛顿力学预测的幽灵粒子",
+            "sourceKey": "newton"
+          },
           "autoRepeat": {
             "type": "boolean",
             "unit": "dimensionless",
@@ -43105,16 +43144,10 @@ window.__EXPERIMENTS__ = [
           ],
           "notSupported": [
             "任意 JavaScript、URL、CSS/DOM 选择器、通用坐标点击或未注册字段。",
-            "newton：只切换牛顿力学幽灵轨迹的显示。",
             "把客户端仿真读数宣称为真实仪器测量、权威实验成绩或未声明精度的测量。"
           ]
         },
-        "excludedParameters": [
-          {
-            "key": "newton",
-            "reason": "只切换牛顿力学幽灵轨迹的显示。"
-          }
-        ],
+        "excludedParameters": [],
         "excludedSeries": [],
         "sourceParamIndex": {
           "m1": {
@@ -43178,6 +43211,13 @@ window.__EXPERIMENTS__ = [
             "group": "",
             "hint": "",
             "reset": true,
+            "log": false
+          },
+          "newton": {
+            "label": "牛顿对照",
+            "group": "对照与显示 · A/B",
+            "hint": "显示牛顿力学预测的幽灵粒子",
+            "reset": false,
             "log": false
           },
           "autoRepeat": {

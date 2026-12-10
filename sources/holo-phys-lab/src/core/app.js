@@ -11,6 +11,7 @@ import { LabelLayer, DragManager, Trail } from './interact.js';
 import { UI } from './ui.js';
 import { LabAudio } from './audio.js';
 import { EXPERIMENTS, CATEGORIES } from '../experiments/registry.js';
+import { installStationApi } from '../agent/station-api.js';
 
 export class App {
   constructor({ canvas, uiRoot, labelRoot }) {
@@ -50,6 +51,7 @@ export class App {
 
     this.registry = EXPERIMENTS;
     this.current = null;
+    installStationApi(this);
     this.mode = 'forward'; // forward | reverse
     this._series = null;
     this._tween = null;
@@ -117,6 +119,7 @@ export class App {
     this.sim.paused = false;
     this.ui.bind(exp);
     this.setView('default', instant);
+    this.__stationControl.notifyLoaded(exp.id, { instant });
     this.pipeline.warmUp(2000);
   }
 
@@ -130,21 +133,23 @@ export class App {
     this._seriesAcc = 0;
   }
 
-  reset() {
+  reset({ notifyAgent = true } = {}) {
     if (!this.current) return;
     this.current.reset();
     this._resetRun();
     this.ui.syncTransport();
+    if (notifyAgent) this.__stationControl?.notifyReset();
   }
 
   applyPreset(id) {
-    if (!this.current) return;
-    if (!this.current._applyPreset(id)) return;
+    if (!this.current) return false;
+    if (!this.current._applyPreset(id)) return false;
     this._resetRun();
     this.sim.paused = false;
     this.ui._markPreset(id);
     this.ui.refreshParams();
     this.ui.syncTransport();
+    return true;
   }
 
   // —— 时间控制 ——

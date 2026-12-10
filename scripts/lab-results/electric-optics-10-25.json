@@ -1,0 +1,1563 @@
+{
+  "schemaVersion": 1,
+  "status": "pass",
+  "startedAt": "2026-12-10T04:24:50.008Z",
+  "base": "http://127.0.0.1:4174",
+  "transport": "LabHost parent iframe postMessage v1",
+  "requestIdPolicy": "globally unique per verification call",
+  "registryPanelCaveat": "assets/experiments.js and generated registry not modified; direct LabHost binding verifies iframe runtime, not generated portal schema panel.",
+  "results": [
+    {
+      "number": 10,
+      "directory": "student-10-resistivity",
+      "experimentId": "physics.student-10-resistivity",
+      "status": "pass",
+      "parameterCount": 11,
+      "actions": [
+        "connect_circuit",
+        "close_switch",
+        "measure_diameter",
+        "measure_diameter",
+        "measure_diameter",
+        "measure_length",
+        "record_pair"
+      ],
+      "checks": [
+        "all_parameters_readback",
+        "invalid_parameters_rejected",
+        "run_and_measurements"
+      ],
+      "outOfRange": {
+        "field": "diameter",
+        "code": "PARAM_OUT_OF_RANGE"
+      },
+      "initialMeasurementCount": 9,
+      "numericAssertions": [
+        "resistivityMeasured",
+        "resistanceAverage"
+      ],
+      "measurements": {
+        "current": {
+          "value": 0.28,
+          "unit": "A",
+          "status": "computed",
+          "method": "simulated_analog_reading",
+          "precision": 0.01
+        },
+        "voltage": {
+          "value": 0.04,
+          "unit": "V",
+          "status": "computed",
+          "method": "simulated_analog_reading",
+          "precision": 0.01
+        },
+        "wireResistanceModel": {
+          "value": 0.05878942780103033,
+          "unit": "ohm",
+          "status": "computed",
+          "method": "rho_L_over_area_with_temperature",
+          "precision": 0.001
+        },
+        "diameterAverage": {
+          "value": 0.4504000620475061,
+          "unit": "mm",
+          "status": "computed",
+          "method": "mean_of_three_micrometer_readings",
+          "precision": 0.001
+        },
+        "lengthMeasured": {
+          "value": 0.55,
+          "unit": "m",
+          "status": "computed",
+          "method": "simulated_millimeter_ruler",
+          "precision": 0.001
+        },
+        "resistanceAverage": {
+          "value": 0.14285714285714285,
+          "unit": "ohm",
+          "status": "computed",
+          "method": "mean_recorded_U_over_I",
+          "precision": 0.001
+        },
+        "resistivityMeasured": {
+          "value": 4.1383387269687986e-8,
+          "unit": "ohm*m",
+          "status": "computed",
+          "method": "R_avg*pi*d_avg^2/(4*L_measured)",
+          "precision": 1e-9
+        },
+        "temperature": {
+          "value": 20.001494473564065,
+          "unit": "degree_C",
+          "status": "computed",
+          "method": "joule_heating_thermal_model",
+          "precision": 0.1
+        },
+        "recordedRows": {
+          "value": 1,
+          "unit": "count",
+          "status": "computed",
+          "method": "recorded_UI_rows",
+          "precision": 1
+        }
+      },
+      "finalState": {
+        "mode": "compare",
+        "material": "cu",
+        "diameter": 0.45,
+        "length": 0.55,
+        "emf": 3.5,
+        "rheostat": 12.5,
+        "currentRange": 0.6,
+        "voltageRange": 3,
+        "connection": "in",
+        "ideal": true,
+        "seed": 42,
+        "wired": true,
+        "switchOn": true,
+        "time": 0.08,
+        "temperature": 20.001494473564065,
+        "wireResistance": 0.05878942780103033,
+        "modelCurrent": 0.27647328356190826,
+        "modelVoltage": 0.04390103449906742,
+        "current": 0.28,
+        "voltage": 0.04,
+        "currentResolution": 0.01,
+        "voltageResolution": 0.01,
+        "diameterAverage": 0.4504000620475061,
+        "measuredLength": 0.55,
+        "resistanceAverage": 0.14285714285714285,
+        "resistanceInvalid": false,
+        "resistivityMeasured": 4.1383387269687986e-8,
+        "rowCount": 1,
+        "diameterCount": 3,
+        "note": "已记录第 1 组：I = 0.28 A，U = 0.04 V，R = 0.143 Ω"
+      },
+      "adapterErrors": []
+    },
+    {
+      "number": 11,
+      "directory": "student-11-emf-internal-resistance",
+      "experimentId": "physics.student-11-emf-internal-resistance",
+      "status": "pass",
+      "parameterCount": 7,
+      "actions": [
+        "close_switch",
+        "record_pair",
+        "record_R_16.4",
+        "record_R_8.2",
+        "record_R_4.1"
+      ],
+      "checks": [
+        "all_parameters_readback",
+        "invalid_parameters_rejected",
+        "run_and_measurements"
+      ],
+      "outOfRange": {
+        "field": "emf",
+        "code": "PARAM_OUT_OF_RANGE"
+      },
+      "initialMeasurementCount": 8,
+      "numericAssertions": [
+        "fittedEmf",
+        "fittedInternalResistance"
+      ],
+      "measurements": {
+        "current": {
+          "value": 0.48117406471791174,
+          "unit": "A",
+          "status": "computed",
+          "method": "closed_circuit_solution",
+          "precision": 0.001
+        },
+        "terminalVoltage": {
+          "value": 2.020931071815229,
+          "unit": "V",
+          "status": "computed",
+          "method": "voltmeter_branch_solution",
+          "precision": 0.001
+        },
+        "fittedEmf": {
+          "value": 3.1620553359683776,
+          "unit": "V",
+          "status": "computed",
+          "method": "U_I_least_squares_intercept",
+          "precision": 0.01
+        },
+        "fittedInternalResistance": {
+          "value": 2.3715415019762793,
+          "unit": "ohm",
+          "status": "computed",
+          "method": "negative_U_I_slope",
+          "precision": 0.01
+        },
+        "expectedObservedEmf": {
+          "value": 3.1620553359683794,
+          "unit": "V",
+          "status": "computed",
+          "method": "voltmeter_shunt_correction_model",
+          "precision": 0.001
+        },
+        "expectedObservedInternalResistance": {
+          "value": 2.3715415019762847,
+          "unit": "ohm",
+          "status": "computed",
+          "method": "voltmeter_shunt_correction_model",
+          "precision": 0.001
+        },
+        "shortCircuitCurrent": {
+          "value": 1.28,
+          "unit": "A",
+          "status": "computed",
+          "method": "E/(r+ammeter_resistance)",
+          "precision": 0.01
+        },
+        "recordedRows": {
+          "value": 4,
+          "unit": "count",
+          "status": "computed",
+          "method": "recorded_UI_rows",
+          "precision": 1
+        }
+      },
+      "finalState": {
+        "mode": "err",
+        "emf": 3.2,
+        "internalResistance": 2.4,
+        "resistance": 4.1,
+        "voltmeterResistance": 200,
+        "ideal": true,
+        "seed": 42,
+        "closed": true,
+        "current": 0.48117406471791174,
+        "voltage": 2.020931071815229,
+        "overRange": false,
+        "fittedEmf": 3.1620553359683776,
+        "fittedR": 2.3715415019762793,
+        "fitR2": 1,
+        "expectedEmf": 3.1620553359683794,
+        "expectedR": 2.3715415019762847,
+        "shortCircuitCurrent": 1.28,
+        "rowCount": 4
+      },
+      "adapterErrors": []
+    },
+    {
+      "number": 12,
+      "directory": "student-12-multimeter",
+      "experimentId": "physics.student-12-multimeter",
+      "status": "pass",
+      "parameterCount": 9,
+      "actions": [
+        "mechanical_zero",
+        "connect_step_probes",
+        "record_trial"
+      ],
+      "checks": [
+        "all_parameters_readback",
+        "invalid_parameters_rejected",
+        "run_and_measurements"
+      ],
+      "outOfRange": {
+        "field": "ohmZero",
+        "code": "PARAM_OUT_OF_RANGE"
+      },
+      "initialMeasurementCount": 6,
+      "numericAssertions": [],
+      "measurements": {
+        "dcVoltage": {
+          "value": 3,
+          "unit": "V",
+          "status": "computed",
+          "method": "probe_circuit_model_dial_conversion",
+          "precision": 0.1
+        },
+        "dcCurrent": {
+          "value": null,
+          "unit": "mA",
+          "status": "unavailable",
+          "method": "probe_circuit_model_dial_conversion",
+          "precision": 0.1,
+          "reason": "NO_VALID_PROBE_RANGE_OR_CIRCUIT"
+        },
+        "resistance": {
+          "value": null,
+          "unit": "ohm",
+          "status": "unavailable",
+          "method": "ohm_circuit_nonlinear_scale_conversion",
+          "precision": 0.1,
+          "reason": "NO_VALID_PROBE_RANGE_OR_CIRCUIT"
+        },
+        "dialDeflection": {
+          "value": 0.3,
+          "unit": "ratio",
+          "status": "computed",
+          "method": "model_pointer_fraction",
+          "precision": 0.001
+        },
+        "resistanceSource": {
+          "value": 562.341325190349,
+          "unit": "ohm",
+          "status": "computed",
+          "method": "rx_logarithmic_dial_model",
+          "precision": 0.1
+        },
+        "recordedTrials": {
+          "value": 1,
+          "unit": "count",
+          "status": "computed",
+          "method": "explicit_successful_trial_records",
+          "precision": 1
+        }
+      },
+      "finalState": {
+        "mode": "full",
+        "range": "dcv10",
+        "redProbe": "B+",
+        "blackProbe": "B-",
+        "ohmZero": 0.46,
+        "rheostat": 26.5,
+        "switchClosed": false,
+        "jumperInstalled": false,
+        "rxPosition": 55,
+        "rxOhms": 562.341325190349,
+        "step": 2,
+        "stepCount": 1,
+        "zeroedFor": "ohm100",
+        "readingStatus": "valid",
+        "readingNote": "",
+        "pointer": 0.05,
+        "pointerTarget": 0.05,
+        "pointerSettled": true,
+        "dcVoltage": 3,
+        "dcCurrent": null,
+        "resistance": null,
+        "dialDeflection": 0.3,
+        "voltageSelected": true,
+        "currentSelected": false,
+        "resistanceSelected": false,
+        "precision": 0.1,
+        "trialCount": 1
+      },
+      "adapterErrors": []
+    },
+    {
+      "number": 13,
+      "directory": "student-13-bulb-iv-curve",
+      "experimentId": "physics.student-13-bulb-iv-curve",
+      "status": "pass",
+      "parameterCount": 10,
+      "actions": [
+        "connect_circuit",
+        "close_switch",
+        "record_pair"
+      ],
+      "checks": [
+        "all_parameters_readback",
+        "invalid_parameters_rejected",
+        "run_and_measurements"
+      ],
+      "outOfRange": {
+        "field": "emf",
+        "code": "PARAM_OUT_OF_RANGE"
+      },
+      "initialMeasurementCount": 5,
+      "numericAssertions": [],
+      "measurements": {
+        "voltage": {
+          "value": 1.8062001092607685,
+          "unit": "V",
+          "status": "computed",
+          "method": "circuit_solution",
+          "precision": 0.001
+        },
+        "current": {
+          "value": 1e-9,
+          "unit": "A",
+          "status": "computed",
+          "method": "circuit_solution",
+          "precision": 0.001
+        },
+        "elementResistance": {
+          "value": 1806200109.2607684,
+          "unit": "ohm",
+          "status": "computed",
+          "method": "U/I_model_operating_point",
+          "precision": 0.01
+        },
+        "filamentTemperature": {
+          "value": 20,
+          "unit": "degree_C",
+          "status": "computed",
+          "method": "thermal_model",
+          "precision": 1
+        },
+        "recordedRows": {
+          "value": 1,
+          "unit": "count",
+          "status": "computed",
+          "method": "recorded_UI_rows",
+          "precision": 1
+        }
+      },
+      "finalState": {
+        "mode": "diode",
+        "polarity": -1,
+        "emf": 3.5,
+        "rheostat": 10.5,
+        "currentRange": 0.06,
+        "voltageRange": 3,
+        "connection": "in",
+        "ideal": true,
+        "theoryCurve": false,
+        "seed": 42,
+        "wired": true,
+        "on": true,
+        "burnt": false,
+        "temperature": 20,
+        "voltage": 1.8062001092607685,
+        "current": 1e-9,
+        "elementResistance": 1806200109.2607684,
+        "rowCount": 1,
+        "scanning": false,
+        "note": "已记录第 1 组：U = 1.81 V，I = 0.0 mA，R = Infinity Ω"
+      },
+      "adapterErrors": []
+    },
+    {
+      "number": 16,
+      "directory": "student-16-oil-film",
+      "experimentId": "physics.student-16-oil-film",
+      "status": "pass",
+      "parameterCount": 10,
+      "actions": [
+        "count_cells",
+        "record_trial"
+      ],
+      "checks": [
+        "all_parameters_readback",
+        "invalid_parameters_rejected",
+        "run_and_measurements"
+      ],
+      "outOfRange": {
+        "field": "concentrationPercent",
+        "code": "PARAM_OUT_OF_RANGE"
+      },
+      "initialMeasurementCount": 8,
+      "numericAssertions": [
+        "averageThickness"
+      ],
+      "measurements": {
+        "dropSolutionVolume": {
+          "value": 0.005555555555555556,
+          "unit": "mL",
+          "status": "computed",
+          "method": "1/drops_per_mL",
+          "precision": 0.000001
+        },
+        "pureOleicVolume": {
+          "value": 1.3888888888888888e-11,
+          "unit": "m^3",
+          "status": "computed",
+          "method": "concentration*drop_volume",
+          "precision": 1e-12
+        },
+        "modelFilmArea": {
+          "value": 106.644572335347,
+          "unit": "cm^2",
+          "status": "computed",
+          "method": "seeded_outline_and_tray_clipping",
+          "precision": 0.01
+        },
+        "countedCells": {
+          "value": 106,
+          "unit": "count",
+          "status": "computed",
+          "method": "half_cell_rounding",
+          "precision": 1
+        },
+        "countedFilmArea": {
+          "value": 106,
+          "unit": "cm^2",
+          "status": "computed",
+          "method": "counted_cells_times_1cm2",
+          "precision": 1
+        },
+        "trialThickness": {
+          "value": 1.310272536687631e-9,
+          "unit": "m",
+          "status": "computed",
+          "method": "pure_oleic_volume/counted_area",
+          "precision": 1e-11
+        },
+        "averageThickness": {
+          "value": 1.310272536687631e-9,
+          "unit": "m",
+          "status": "computed",
+          "method": "mean_recorded_trials",
+          "precision": 1e-11
+        },
+        "trialCount": {
+          "value": 1,
+          "unit": "count",
+          "status": "computed",
+          "method": "recorded_trials",
+          "precision": 1
+        }
+      },
+      "finalState": {
+        "mode": "lab",
+        "concentrationPercent": 0.25,
+        "dropsPerML": 180,
+        "depthCm": 1.6,
+        "powderPercent": 60,
+        "dropHeightCm": 1.2,
+        "seed": 7,
+        "compareDimension": "powder",
+        "manualCount": false,
+        "microModel": "sphere",
+        "step": 6,
+        "progress": 1,
+        "playing": false,
+        "recorded": true,
+        "dropSolutionVolume": 0.005555555555555556,
+        "pureOleicVolume": 1.3888888888888888e-11,
+        "modelFilmArea": 106.644572335347,
+        "countedCells": 106,
+        "countedFilmArea": 106,
+        "trialThickness": 1.310272536687631e-9,
+        "averageThickness": 1.310272536687631e-9,
+        "trialCount": 1,
+        "clipped": false
+      },
+      "adapterErrors": []
+    },
+    {
+      "number": 17,
+      "directory": "student-17-gas-isothermal",
+      "experimentId": "physics.student-17-gas-isothermal",
+      "status": "pass",
+      "parameterCount": 9,
+      "actions": [
+        "record_point",
+        "compress_step",
+        "stabilize",
+        "record_point",
+        "record_V_1.8",
+        "record_V_1.4"
+      ],
+      "checks": [
+        "all_parameters_readback",
+        "invalid_parameters_rejected",
+        "run_and_measurements"
+      ],
+      "outOfRange": {
+        "field": "targetVolume",
+        "code": "PARAM_OUT_OF_RANGE"
+      },
+      "initialMeasurementCount": 9,
+      "numericAssertions": [],
+      "measurements": {
+        "volume": {
+          "value": 1.4,
+          "unit": "mL",
+          "status": "computed",
+          "method": "current_gas_column_volume",
+          "precision": 0.01
+        },
+        "pressure": {
+          "value": 140845.0704225352,
+          "unit": "Pa",
+          "status": "computed",
+          "method": "gas_law_pV_nRT_model",
+          "precision": 1000
+        },
+        "pvProduct": {
+          "value": 1.971830985915493,
+          "unit": "1e5_Pa*mL",
+          "status": "computed",
+          "method": "pressure_scaled_times_volume",
+          "precision": 0.001
+        },
+        "temperatureC": {
+          "value": 25,
+          "unit": "degree_C",
+          "status": "computed",
+          "method": "gas_temperature_sensor_model",
+          "precision": 0.1
+        },
+        "gasMassFraction": {
+          "value": 1,
+          "unit": "fraction_of_initial_charge",
+          "status": "computed",
+          "method": "gas_mass_fraction",
+          "precision": 0.01
+        },
+        "inverseVolume": {
+          "value": 0.7142857142857143,
+          "unit": "mL^-1",
+          "status": "computed",
+          "method": "reciprocal_volume",
+          "precision": 0.001
+        },
+        "fitSlope": {
+          "value": 1.8793838328372319,
+          "unit": "1e5_Pa*mL",
+          "status": "computed",
+          "method": "p_vs_1_over_V_least_squares",
+          "precision": 0.001
+        },
+        "fitIntercept": {
+          "value": 0.06443886740045324,
+          "unit": "1e5_Pa",
+          "status": "computed",
+          "method": "p_vs_1_over_V_least_squares",
+          "precision": 0.001
+        },
+        "recordedRows": {
+          "value": 4,
+          "unit": "count",
+          "status": "computed",
+          "method": "explicit_gas_state_records",
+          "precision": 1
+        }
+      },
+      "finalState": {
+        "mode": "temp",
+        "targetVolume": 1.4,
+        "volume": 1.4,
+        "moveRate": 0.6,
+        "temperatureC": 25,
+        "gasTemperatureC": 33,
+        "leakEnabled": true,
+        "leakRate": 0.025,
+        "handWarming": true,
+        "deadVolume": 0.02,
+        "timeScale": 0.25,
+        "pressure": 1.4084507042253522,
+        "pvProduct": 1.971830985915493,
+        "gasMass": 1,
+        "stable": true,
+        "overRange": false,
+        "fitSlope": 1.8793838328372319,
+        "fitIntercept": 0.06443886740045324,
+        "rowCount": 4
+      },
+      "adapterErrors": []
+    },
+    {
+      "number": 18,
+      "directory": "student-18-photoelectric-effect",
+      "experimentId": "physics.student-18-photoelectric-effect",
+      "status": "pass",
+      "parameterCount": 8,
+      "actions": [
+        "record_point",
+        "complete_sweep",
+        "complete_planck_sweep"
+      ],
+      "checks": [
+        "all_parameters_readback",
+        "invalid_parameters_rejected",
+        "run_and_measurements"
+      ],
+      "outOfRange": {
+        "field": "inten",
+        "code": "PARAM_OUT_OF_RANGE"
+      },
+      "initialMeasurementCount": 10,
+      "numericAssertions": [
+        "planckConstantMeasured"
+      ],
+      "measurements": {
+        "voltage": {
+          "value": 2.5,
+          "unit": "V",
+          "status": "computed",
+          "method": "current_scan_voltage",
+          "precision": 0.001
+        },
+        "photocurrent": {
+          "value": 2,
+          "unit": "uA",
+          "status": "computed",
+          "method": "photon_energy_intensity_and_collection_probability",
+          "precision": 0.0001
+        },
+        "photonEnergy": {
+          "value": 1.9074492066646196,
+          "unit": "eV",
+          "status": "computed",
+          "method": "hc/lambda",
+          "precision": 0.001
+        },
+        "workFunction": {
+          "value": 1.881728802100356,
+          "unit": "eV",
+          "status": "computed",
+          "method": "cathode_material_model",
+          "precision": 0.001
+        },
+        "stoppingVoltageModel": {
+          "value": 0.02572040456426361,
+          "unit": "V",
+          "status": "computed",
+          "method": "max(hc/lambda-W0,0)/e",
+          "precision": 0.001
+        },
+        "saturationCurrentModel": {
+          "value": 2,
+          "unit": "uA",
+          "status": "computed",
+          "method": "quantum_efficiency_times_intensity",
+          "precision": 0.001
+        },
+        "stoppingVoltageDetected": {
+          "value": 0.018993522670652716,
+          "unit": "V",
+          "status": "computed",
+          "method": "sqrt_I_extrapolation_or_threshold_fit_from_scan",
+          "precision": 0.001
+        },
+        "planckConstantMeasured": {
+          "value": 6.612424643263613e-34,
+          "unit": "J*s",
+          "status": "computed",
+          "method": "Uc_vs_nu_least_squares_slope_times_e",
+          "precision": 1e-37
+        },
+        "planckWorkFunctionFit": {
+          "value": 1.8778699730019415,
+          "unit": "eV",
+          "status": "computed",
+          "method": "Uc_nu_fit_intercept",
+          "precision": 0.01
+        },
+        "scanPoints": {
+          "value": 251,
+          "unit": "count",
+          "status": "computed",
+          "method": "current_curve_recorded_points",
+          "precision": 1
+        }
+      },
+      "finalState": {
+        "mode": "planck",
+        "baseWavelength": 405,
+        "baseIntensity": 100,
+        "baseCathode": "cs",
+        "currentWavelength": 650,
+        "currentIntensity": 100,
+        "currentCathode": "cs",
+        "shutter": true,
+        "voltage": 2.5,
+        "scanRange": "fine",
+        "speed": 1,
+        "phase": "done",
+        "playing": false,
+        "photocurrent": 2,
+        "photonEnergy": 1.9074492066646196,
+        "workFunction": 1.881728802100356,
+        "stoppingVoltageModel": 0.02572040456426361,
+        "saturationCurrentModel": 2,
+        "stoppingVoltageDetected": 0.018993522670652716,
+        "planckH": 6.612424643263613e-34,
+        "planckW0": 1.8778699730019415,
+        "planckErrorPercent": -0.2059366476279535,
+        "scanPointCount": 251,
+        "runIndex": 5,
+        "runCount": 6
+      },
+      "adapterErrors": []
+    },
+    {
+      "number": 19,
+      "directory": "student-19-lenz-law",
+      "experimentId": "physics.student-19-lenz-law",
+      "status": "pass",
+      "parameterCount": 3,
+      "actions": [
+        "set_magnet_in",
+        "reverse_pole",
+        "set_magnet_out",
+        "record_observation"
+      ],
+      "checks": [
+        "all_parameters_readback",
+        "invalid_parameters_rejected",
+        "run_and_measurements"
+      ],
+      "outOfRange": {
+        "field": "magnetStrength",
+        "code": "PARAM_OUT_OF_RANGE"
+      },
+      "initialMeasurementCount": 7,
+      "numericAssertions": [],
+      "measurements": {
+        "magneticFlux": {
+          "value": -0.004311135421459883,
+          "unit": "mWb",
+          "status": "computed",
+          "method": "magnetic_charge_flux_model",
+          "precision": 0.001
+        },
+        "fluxRate": {
+          "value": 22.498037764635548,
+          "unit": "mWb/s",
+          "status": "computed",
+          "method": "finite_difference_or_primary_circuit_model",
+          "precision": 0.01
+        },
+        "inducedEmf": {
+          "value": -1.1249018882317774,
+          "unit": "V",
+          "status": "computed",
+          "method": "-N_dPhi_dt",
+          "precision": 0.001
+        },
+        "inducedCurrent": {
+          "value": -6.249454934620985,
+          "unit": "mA",
+          "status": "computed",
+          "method": "coil_and_galvanometer_circuit",
+          "precision": 0.001
+        },
+        "primaryCurrent": {
+          "value": 0,
+          "unit": "A",
+          "status": "computed",
+          "method": "primary_solenoid_circuit",
+          "precision": 0.01
+        },
+        "ringForce": {
+          "value": 0,
+          "unit": "N",
+          "status": "computed",
+          "method": "induced_current_magnet_force_model",
+          "precision": 0.0001
+        },
+        "recordedObservations": {
+          "value": 1,
+          "unit": "count",
+          "status": "computed",
+          "method": "precomputed_or_manual_semantic_records",
+          "precision": 1
+        }
+      },
+      "finalState": {
+        "mode": 2,
+        "magnetStrength": 350,
+        "speed": 1,
+        "time": 0,
+        "playing": false,
+        "manual": true,
+        "step": 0,
+        "fluxMilliWb": -0.004311135421459883,
+        "fluxRate": 22.498037764635548,
+        "emf": -1.1249018882317774,
+        "currentMilliA": -6.249454934620985,
+        "primaryCurrent": 0,
+        "ringForce": 0,
+        "magnetY": 0.16,
+        "magnetX": 0.23999999463558197,
+        "switchClosed": false,
+        "rheostatPosition": 0.5,
+        "coreInserted": false,
+        "closedRing": true,
+        "poleDown": false,
+        "fluxTrend": "decreasing_magnitude",
+        "currentDirection": "counterclockwise_from_top",
+        "forceDirection": "none",
+        "recordedCount": 1
+      },
+      "adapterErrors": []
+    },
+    {
+      "number": 20,
+      "directory": "student-20-induction-emf",
+      "experimentId": "physics.student-20-induction-emf",
+      "status": "pass",
+      "parameterCount": 5,
+      "actions": [
+        "step",
+        "step",
+        "record_peaks"
+      ],
+      "checks": [
+        "all_parameters_readback",
+        "invalid_parameters_rejected",
+        "run_and_measurements"
+      ],
+      "outOfRange": {
+        "field": "height",
+        "code": "PARAM_OUT_OF_RANGE"
+      },
+      "initialMeasurementCount": 10,
+      "numericAssertions": [],
+      "measurements": {
+        "velocity": {
+          "value": 0,
+          "unit": "m/s",
+          "status": "computed",
+          "method": "free_fall_kinematics",
+          "precision": 0.01
+        },
+        "magneticFlux": {
+          "value": 0.0000678610076649494,
+          "unit": "mWb",
+          "status": "computed",
+          "method": "magnet_coil_flux_model",
+          "precision": 0.001
+        },
+        "fluxRate": {
+          "value": 0,
+          "unit": "mWb/s",
+          "status": "computed",
+          "method": "motion_induced_flux_derivative",
+          "precision": 0.1
+        },
+        "inducedEmf": {
+          "value": 0,
+          "unit": "V",
+          "status": "computed",
+          "method": "-N_dPhi_dt",
+          "precision": 0.001
+        },
+        "inducedCurrent": {
+          "value": 0,
+          "unit": "mA",
+          "status": "computed",
+          "method": "coil_resistance_and_voltmeter_internal_resistance",
+          "precision": 0.001
+        },
+        "entryPeak": {
+          "value": null,
+          "unit": "V",
+          "status": "unavailable",
+          "method": "fixed_step_peak_scan",
+          "precision": 0.001,
+          "reason": "PEAK_NOT_YET_AVAILABLE"
+        },
+        "exitPeak": {
+          "value": null,
+          "unit": "V",
+          "status": "unavailable",
+          "method": "fixed_step_peak_scan",
+          "precision": 0.001,
+          "reason": "PEAK_NOT_YET_AVAILABLE"
+        },
+        "predictedEntryPeak": {
+          "value": -19.06857938948421,
+          "unit": "V",
+          "status": "computed",
+          "method": "deterministic_trial_scan",
+          "precision": 0.001
+        },
+        "coilSpeedAtCenter": {
+          "value": 2.869146214468688,
+          "unit": "m/s",
+          "status": "computed",
+          "method": "sqrt_2gh",
+          "precision": 0.01
+        },
+        "recordedRows": {
+          "value": 1,
+          "unit": "count",
+          "status": "computed",
+          "method": "current_stage_record_rows",
+          "precision": 1
+        }
+      },
+      "finalState": {
+        "mode": 1,
+        "magnet": 3,
+        "turns": 800,
+        "height": 0.42,
+        "speed": 1,
+        "time": 0,
+        "playing": true,
+        "manual": false,
+        "step": 0,
+        "velocity": 0,
+        "fluxMilliWb": 0.0000678610076649494,
+        "fluxRate": 0,
+        "emf": 0,
+        "currentMilliA": 0,
+        "pegged": false,
+        "entryPeak": null,
+        "exitPeak": null,
+        "predictedEntryPeak": -19.06857938948421,
+        "predictedExitPeak": 19.836434466460663,
+        "coilSpeedAtCenter": 2.869146214468688,
+        "recordedCount": 1
+      },
+      "adapterErrors": []
+    },
+    {
+      "number": 21,
+      "directory": "student-21-transformer",
+      "experimentId": "physics.student-21-transformer",
+      "status": "pass",
+      "parameterCount": 10,
+      "actions": [
+        "power_on",
+        "record_reading"
+      ],
+      "checks": [
+        "all_parameters_readback",
+        "invalid_parameters_rejected",
+        "run_and_measurements"
+      ],
+      "outOfRange": {
+        "field": "U1",
+        "code": "PARAM_OUT_OF_RANGE"
+      },
+      "initialMeasurementCount": 9,
+      "numericAssertions": [],
+      "measurements": {
+        "primaryVoltage": {
+          "value": 10,
+          "unit": "V",
+          "status": "computed",
+          "method": "primary_meter_rms",
+          "precision": 0.01
+        },
+        "secondaryVoltage": {
+          "value": 0,
+          "unit": "V",
+          "status": "computed",
+          "method": "transformer_load_and_loss_model_rms",
+          "precision": 0.001
+        },
+        "secondaryMeterReading": {
+          "value": 0,
+          "unit": "V",
+          "status": "computed",
+          "method": "range_quantization_and_deterministic_error",
+          "precision": 0.1
+        },
+        "primaryCurrent": {
+          "value": 2.7777777777777777,
+          "unit": "A",
+          "status": "computed",
+          "method": "loaded_transformer_equivalent_model",
+          "precision": 0.001
+        },
+        "secondaryCurrent": {
+          "value": 0,
+          "unit": "A",
+          "status": "computed",
+          "method": "secondary_load_model",
+          "precision": 0.001
+        },
+        "turnsRatio": {
+          "value": 2,
+          "unit": "ratio",
+          "status": "computed",
+          "method": "n1/n2",
+          "precision": 0.01
+        },
+        "voltageRatio": {
+          "value": null,
+          "unit": "ratio",
+          "status": "unavailable",
+          "method": "U1/U2_meter_reading",
+          "precision": 0.01,
+          "reason": "NO_VALID_SECONDARY_VOLTAGE"
+        },
+        "idealSecondaryVoltage": {
+          "value": 5,
+          "unit": "V",
+          "status": "computed",
+          "method": "n2/n1*U1",
+          "precision": 0.01
+        },
+        "recordedRows": {
+          "value": 1,
+          "unit": "count",
+          "status": "computed",
+          "method": "explicit_transformer_records",
+          "precision": 1
+        }
+      },
+      "finalState": {
+        "mode": "core",
+        "n1": 400,
+        "n2": 200,
+        "primaryTurns": 400,
+        "secondaryTurns": 200,
+        "U1": 10,
+        "inputVoltage": 10,
+        "source": "dc",
+        "core": "none",
+        "load": "lamp",
+        "ideal": true,
+        "swapped": true,
+        "range": 200,
+        "power": true,
+        "playing": true,
+        "primaryVoltage": 10,
+        "secondaryVoltage": 0,
+        "secondaryMeterReading": 0,
+        "secondaryOverRange": false,
+        "secondaryResolution": 0.1,
+        "primaryCurrent": 2.7777777777777777,
+        "secondaryCurrent": 0,
+        "turnsRatio": 2,
+        "voltageRatio": null,
+        "idealSecondaryVoltage": 5,
+        "rowCount": 1
+      },
+      "adapterErrors": []
+    },
+    {
+      "number": 22,
+      "directory": "student-22-simple-pendulum",
+      "experimentId": "physics.student-22-simple-pendulum",
+      "status": "pass",
+      "parameterCount": 10,
+      "actions": [
+        "measure_length",
+        "measure_diameter",
+        "complete_automatic_timing"
+      ],
+      "checks": [
+        "all_parameters_readback",
+        "invalid_parameters_rejected",
+        "run_and_measurements"
+      ],
+      "outOfRange": {
+        "field": "stringLengthCm",
+        "code": "PARAM_OUT_OF_RANGE"
+      },
+      "initialMeasurementCount": 9,
+      "numericAssertions": [
+        "gravityMeasured"
+      ],
+      "measurements": {
+        "stringLengthMeasured": {
+          "value": 0.6,
+          "unit": "m",
+          "status": "computed",
+          "method": "simulated_millimeter_ruler",
+          "precision": 0.0001
+        },
+        "ballDiameterMeasured": {
+          "value": 0.022000000000000002,
+          "unit": "m",
+          "status": "computed",
+          "method": "simulated_vernier_caliper",
+          "precision": 0.00005
+        },
+        "pendulumLengthMeasured": {
+          "value": 0.611,
+          "unit": "m",
+          "status": "computed",
+          "method": "l_plus_d_over_2_from_records",
+          "precision": 0.0001
+        },
+        "elapsedFullCyclesTime": {
+          "value": 31.395514821061163,
+          "unit": "s",
+          "status": "computed",
+          "method": "mean_recorded_N_cycle_times",
+          "precision": 0.02
+        },
+        "periodMeasured": {
+          "value": 1.5697757410530582,
+          "unit": "s",
+          "status": "computed",
+          "method": "average_N_cycle_time_divided_by_N",
+          "precision": 0.001
+        },
+        "gravityMeasured": {
+          "value": 9.788715815758826,
+          "unit": "m/s^2",
+          "status": "computed",
+          "method": "4_pi^2_L_measured/T_measured^2",
+          "precision": 0.01
+        },
+        "periodModel": {
+          "value": 1.5697757410530582,
+          "unit": "s",
+          "status": "computed",
+          "method": "finite_amplitude_or_conical_pendulum_model",
+          "precision": 0.001
+        },
+        "currentAngle": {
+          "value": null,
+          "unit": "degree",
+          "status": "unavailable",
+          "method": "current_analytic_motion_state",
+          "precision": 0.1,
+          "reason": "MOTION_NOT_STARTED"
+        },
+        "recordedTimeTrials": {
+          "value": 1,
+          "unit": "count",
+          "status": "computed",
+          "method": "recorded_cycle_time_trials",
+          "precision": 1
+        }
+      },
+      "finalState": {
+        "stringLengthCm": 60,
+        "ballDiameterCm": 2.2,
+        "material": "copper",
+        "angleDeg": 5.5,
+        "cycleCount": 20,
+        "gravity": 9.8,
+        "timing": "auto",
+        "conical": false,
+        "ideal": true,
+        "speed": 5,
+        "phase": "done",
+        "playing": false,
+        "stringLengthMeasured": 0.6,
+        "ballDiameterMeasured": 0.022000000000000002,
+        "pendulumLengthMeasured": 0.611,
+        "recordedCycleTimes": [
+          31.395514821061163
+        ],
+        "averageCycleTime": 31.395514821061163,
+        "periodMeasured": 1.5697757410530582,
+        "gravityMeasured": 9.788715815758826,
+        "periodModel": 1.5697757410530582,
+        "currentAngle": -5.497484783114297,
+        "timeTrialCount": 1,
+        "stopwatch": null
+      },
+      "adapterErrors": []
+    },
+    {
+      "number": 23,
+      "directory": "student-23-double-slit",
+      "experimentId": "physics.student-23-double-slit",
+      "status": "pass",
+      "parameterCount": 10,
+      "actions": [
+        "next_fringe",
+        "record_a1",
+        "next_fringe_before_a2_1",
+        "next_fringe_before_a2_2",
+        "next_fringe_before_a2_3",
+        "next_fringe_before_a2_4",
+        "next_fringe_before_a2_5",
+        "next_fringe_before_a2_6",
+        "next_fringe_before_a2_7",
+        "next_fringe_before_a2_8",
+        "record_a2"
+      ],
+      "checks": [
+        "all_parameters_readback",
+        "invalid_parameters_rejected",
+        "run_and_measurements"
+      ],
+      "outOfRange": {
+        "field": "slitDistance",
+        "code": "PARAM_OUT_OF_RANGE"
+      },
+      "initialMeasurementCount": 8,
+      "numericAssertions": [
+        "wavelengthMeasured"
+      ],
+      "measurements": {
+        "headPosition": {
+          "value": 9.75,
+          "unit": "mm",
+          "status": "computed",
+          "method": "measurement_head_model_position",
+          "precision": 0.01
+        },
+        "headReading": {
+          "value": 9.75,
+          "unit": "mm",
+          "status": "computed",
+          "method": "head_position_with_optional_reading_error",
+          "precision": 0.01
+        },
+        "fringeSpacingTheory": {
+          "value": 0.9753333333333335,
+          "unit": "mm",
+          "status": "computed",
+          "method": "lambda_L/d",
+          "precision": 0.001
+        },
+        "fringeSpacingMeasured": {
+          "value": 0.975,
+          "unit": "mm",
+          "status": "computed",
+          "method": "abs(a2-a1)/n_recorded_pair",
+          "precision": 0.001
+        },
+        "wavelengthMeasured": {
+          "value": 531.8181818181818,
+          "unit": "nm",
+          "status": "computed",
+          "method": "mean_dx*d/L*1e6_over_recorded_rows",
+          "precision": 0.1
+        },
+        "wavelengthFit": {
+          "value": null,
+          "unit": "nm",
+          "status": "unavailable",
+          "method": "dx_L_slope_times_d",
+          "precision": 0.1,
+          "reason": "INSUFFICIENT_OR_DEGENERATE_DX_L_DATA"
+        },
+        "fitSlope": {
+          "value": null,
+          "unit": "mm/mm",
+          "status": "unavailable",
+          "method": "dx_vs_L_least_squares",
+          "precision": 0.000001,
+          "reason": "INSUFFICIENT_OR_DEGENERATE_DX_L_DATA"
+        },
+        "recordedPairs": {
+          "value": 1,
+          "unit": "count",
+          "status": "computed",
+          "method": "completed_a1_a2_pairs",
+          "precision": 1
+        }
+      },
+      "finalState": {
+        "mode": "multi",
+        "wavelengthNm": 532,
+        "slitDistance": 0.3,
+        "singleSlitWidth": 0.12,
+        "screenDistance": 550,
+        "intervalCount": 8,
+        "ideal": true,
+        "brightness": 1.2,
+        "oneSlit": false,
+        "head": 9.75,
+        "light": true,
+        "headReading": 9.75,
+        "fringeSpacingTheory": 0.9753333333333335,
+        "pendingA1": null,
+        "pendingA2": null,
+        "latestSpacing": 0.975,
+        "wavelengthLatest": 531.8181818181818,
+        "wavelengthMean": 531.8181818181818,
+        "wavelengthFit": null,
+        "fitSlope": null,
+        "fitR2": null,
+        "rowCount": 1
+      },
+      "adapterErrors": []
+    },
+    {
+      "number": 24,
+      "directory": "student-24-refractive-index",
+      "experimentId": "physics.student-24-refractive-index",
+      "status": "pass",
+      "parameterCount": 7,
+      "actions": [
+        "next_step",
+        "next_step",
+        "next_step",
+        "next_step",
+        "next_step",
+        "next_step",
+        "place_protractor_o",
+        "place_protractor_op",
+        "record_measurement"
+      ],
+      "checks": [
+        "all_parameters_readback",
+        "invalid_parameters_rejected",
+        "run_and_measurements"
+      ],
+      "outOfRange": {
+        "field": "incidentAngle",
+        "code": "PARAM_OUT_OF_RANGE"
+      },
+      "initialMeasurementCount": 9,
+      "numericAssertions": [
+        "refractiveIndexMean"
+      ],
+      "measurements": {
+        "incidentAngleModel": {
+          "value": 35,
+          "unit": "degree",
+          "status": "computed",
+          "method": "incident_ray_parameter",
+          "precision": 0.1
+        },
+        "refractedAngleModel": {
+          "value": 21.0072005417941,
+          "unit": "degree",
+          "status": "computed",
+          "method": "snell_law_arcsin_sin_theta1/n",
+          "precision": 0.1
+        },
+        "refractedAngleFromPins": {
+          "value": 23.31811291236426,
+          "unit": "degree",
+          "status": "computed",
+          "method": "P3P4_line_intersection_with_drawn_bb",
+          "precision": 0.1
+        },
+        "refractiveIndexFromPins": {
+          "value": 1.4490260636569097,
+          "unit": "ratio",
+          "status": "computed",
+          "method": "sin_theta1/sin_theta2_from_pins",
+          "precision": 0.001
+        },
+        "refractiveIndexMean": {
+          "value": 1.4490260636569097,
+          "unit": "ratio",
+          "status": "computed",
+          "method": "mean_recorded_experimental_groups",
+          "precision": 0.001
+        },
+        "lateralShiftModel": {
+          "value": 11.655688816029228,
+          "unit": "mm",
+          "status": "computed",
+          "method": "glass_slab_lateral_displacement",
+          "precision": 0.01
+        },
+        "criticalAngle": {
+          "value": 38.68218745348944,
+          "unit": "degree",
+          "status": "computed",
+          "method": "arcsin_1/n",
+          "precision": 0.1
+        },
+        "tirIncidentAngle": {
+          "value": 45,
+          "unit": "degree",
+          "status": "computed",
+          "method": "glass_to_air_incident_parameter",
+          "precision": 0.1
+        },
+        "recordedGroups": {
+          "value": 1,
+          "unit": "count",
+          "status": "computed",
+          "method": "recorded_refraction_groups",
+          "precision": 1
+        }
+      },
+      "finalState": {
+        "mode": "full",
+        "incidentAngle": 35,
+        "trueIndex": 1.6,
+        "bbOffsetMm": 2.5,
+        "p4OffsetMm": -1.5,
+        "brickRotationDeg": 1.5,
+        "tirAngle": 45,
+        "step": 8,
+        "nextPin": null,
+        "protractorDone": {
+          "O": true,
+          "Op": true
+        },
+        "incidentAngleModel": 35,
+        "refractedAngleModel": 21.0072005417941,
+        "measuredAngle": 23.31811291236426,
+        "measuredIndex": 1.4490260636569097,
+        "measuredIndexDegenerate": false,
+        "recordedIndexMean": 1.4490260636569097,
+        "lateralShiftMm": 11.655688816029228,
+        "criticalAngle": 38.68218745348944,
+        "totalInternalReflection": true,
+        "recordable": true,
+        "recordedCount": 1
+      },
+      "adapterErrors": []
+    },
+    {
+      "number": 25,
+      "directory": "student-25-electron-beam-magnetic",
+      "experimentId": "physics.student-25-electron-beam-magnetic",
+      "status": "pass",
+      "parameterCount": 5,
+      "actions": [
+        "toggle_beam",
+        "record_point",
+        "next_guided_step"
+      ],
+      "checks": [
+        "all_parameters_readback",
+        "invalid_parameters_rejected",
+        "run_and_measurements"
+      ],
+      "outOfRange": {
+        "field": "acceleratingVoltage",
+        "code": "PARAM_OUT_OF_RANGE"
+      },
+      "initialMeasurementCount": 6,
+      "numericAssertions": [
+        "orbitRadius",
+        "orbitPeriod"
+      ],
+      "measurements": {
+        "electronSpeed": {
+          "value": 8387371.904544615,
+          "unit": "m/s",
+          "status": "computed",
+          "method": "sqrt_2eU/m",
+          "precision": 10000
+        },
+        "magneticField": {
+          "value": 0.000625,
+          "unit": "T",
+          "status": "computed",
+          "method": "B=kI_k=5e-4_T/A",
+          "precision": 0.000001
+        },
+        "orbitRadius": {
+          "value": 0.07630518919200688,
+          "unit": "m",
+          "status": "computed",
+          "method": "mv/eB",
+          "precision": 0.0001
+        },
+        "orbitPeriod": {
+          "value": 5.716208236014866e-8,
+          "unit": "s",
+          "status": "computed",
+          "method": "2pi_m/eB",
+          "precision": 1e-12
+        },
+        "lorentzForce": {
+          "value": 8.397856119425296e-16,
+          "unit": "N",
+          "status": "computed",
+          "method": "evB",
+          "precision": 1e-20
+        },
+        "recordedRows": {
+          "value": 2,
+          "unit": "count",
+          "status": "computed",
+          "method": "recorded_UI_state_rows",
+          "precision": 1
+        }
+      },
+      "finalState": {
+        "mode": "basic",
+        "acceleratingVoltage": 200,
+        "excitationCurrent": 1.25,
+        "currentDirection": -1,
+        "particle": "p",
+        "beamOn": true,
+        "speed": 8387371.904544615,
+        "magneticField": 0.000625,
+        "radius": 0.07630518919200688,
+        "period": 5.716208236014866e-8,
+        "lorentzForce": 8.397856119425296e-16,
+        "bendDirection": 1,
+        "rowCount": 2,
+        "scanning": false
+      },
+      "adapterErrors": []
+    }
+  ],
+  "pageErrors": [],
+  "finishedAt": "2026-12-10T04:25:31.353Z"
+}

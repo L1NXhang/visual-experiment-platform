@@ -16,8 +16,7 @@ function measurements(s) {
     imageDistance: measured(s.signedImageDistance, 'm', 'uf_over_u_minus_f_signed', 0.0001, nullReason),
     magnification: measured(s.signedMagnification, 'ratio', 'negative_v_over_u', 0.001, nullReason),
     imageHeight: measured(s.imageHeight, 'm', 'abs_m_times_flame_height', 0.0001, nullReason),
-    blurRadius: measured(s.blurRadius, 'm', 'aperture_times_abs_1_minus_d_over_v', 0.00001,
-      atFocus ? 'OBJECT_AT_FOCUS_PARALLEL_RAYS' : null),
+    blurRadius: measured(s.blurRadius, 'm', 'aperture_times_abs_1_minus_d_over_v', 0.00001),
     sharp: measured(s.sharp ? 1 : 0, 'boolean', 'real_image_and_blur_radius_below_1_5mm', 1),
     outOfRail: measured(s.outOfRail ? 1 : 0, 'boolean', 'theoretical_image_beyond_screen_reach', 1),
     offScreen: measured(s.offScreen ? 1 : 0, 'boolean', 'image_extent_exceeds_screen', 1),
@@ -43,6 +42,22 @@ function verify(params, state) {
 
 await mountCapabilityRuntime({
   experimentId: ID,
+  validateParams(params) {
+    if (params.mode === 'station' && params.station > 0) {
+      const expected = params.station * params.focalLength;
+      if (Math.abs(params.objectDistance - expected) > 1e-9) {
+        return { ok: false, errors: [{
+          field: 'objectDistance', code: 'STATION_DISTANCE_MISMATCH',
+          message: `逐站模式要求 u=station*f=${expected} m；请同步修改 objectDistance，或把 station 设为 0。`,
+          details: { expectedObjectDistance: expected, requested: params.objectDistance, noImplicitClamp: true },
+        }] };
+      }
+    }
+    if (params.mode !== 'station' && params.station !== 0) {
+      return { ok: false, errors: [{ field: 'station', code: 'STATION_REQUIRES_STATION_MODE', message: '只有 mode=station 时才能选择非零 station。' }] };
+    }
+    return { ok: true, value: params };
+  },
   applyParams(params) {
     const state = api().setParams(params);
     verify(params, state);
