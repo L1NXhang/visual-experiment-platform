@@ -8,7 +8,7 @@
   "actions": ["configure", "run", "getMeasurements"],
   "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
   "parameters": {
-    "mode": {"type": "string", "unit": "dimensionless", "enum": ["liquid", "solid", "wax", "error"], "default": "liquid", "label": "测量对象", "description": "切换模式、液体、场景或蜡块方案会启动新的本次测量并清空当前未完成记录；已完成数据表由原页面 startRun(false) 保留。"},
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["liquid", "solid", "wax", "error"], "default": "liquid", "label": "测量对象", "description": "切换模式、液体、场景或蜡块方案会启动新测量，并按原页面 startRun(false) 清空当前未完成数据及已完成记录表。"},
     "scenario": {"type": "string", "unit": "dimensionless", "enum": ["none", "A", "B", "C", "D", "E"], "default": "none", "label": "误差探究场景", "enumLabels": {"none": "常规测量", "A": "俯视读数", "B": "仰视读数", "C": "先测体积后测质量", "D": "液体全部倒入量筒", "E": "细线体积不可忽略"}, "description": "error 模式必须指定 A~E；其他模式只能为 none。"},
     "liquid": {"type": "string", "unit": "dimensionless", "enum": ["brine", "alcohol", "oil"], "default": "brine", "label": "待测液体", "enumLabels": {"brine": "盐水 1.077 g/cm³", "alcohol": "酒精 0.80 g/cm³", "oil": "食用油 0.92 g/cm³"}},
     "waxPlan": {"type": "string", "unit": "dimensionless", "enum": ["sinker", "needle"], "default": "sinker", "label": "蜡块体积测量方案", "enumLabels": {"sinker": "沉坠法", "needle": "针压法"}},

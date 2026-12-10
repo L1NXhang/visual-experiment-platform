@@ -2,7 +2,7 @@ import { mountCapabilityRuntime, measured } from '../../../assets/lab-bridge/cap
 
 const ID = 'physics.student-31-plane-mirror';
 const api = () => window.__vepMirror;
-const FIELDS = ['mirror', 'thickness', 'tilt', 'candleBScale', 'environment', 'paper', 'lit',
+const FIELDS = ['mode', 'mirror', 'thickness', 'tilt', 'candleBScale', 'environment', 'paper', 'lit',
   'objectX', 'objectDistance', 'candleBX', 'candleBDistance', 'screen', 'flowSpeed'];
 
 function measurements(s) {

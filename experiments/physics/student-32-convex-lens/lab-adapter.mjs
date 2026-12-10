@@ -2,7 +2,7 @@ import { mountCapabilityRuntime, measured } from '../../../assets/lab-bridge/cap
 
 const ID = 'physics.student-32-convex-lens';
 const api = () => window.__vepLens;
-const FIELDS = ['focalLength', 'objectDistance', 'screenDistance', 'lensPosition', 'candleHeight',
+const FIELDS = ['mode', 'station', 'focalLength', 'objectDistance', 'screenDistance', 'lensPosition', 'candleHeight',
   'lit', 'block', 'glass', 'room', 'speed'];
 
 function measurements(s) {

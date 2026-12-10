@@ -1451,7 +1451,7 @@ function vepLensState() {
   const D = derive();
   const finite = (v) => Number.isFinite(v) ? v : null;
   return {
-    mode: sim.mode, station: sim.station, focalLength: sim.f, objectDistance: D.u, screenDistance: D.d,
+    mode: sim.mode, station: sim.station ?? 0, focalLength: sim.f, objectDistance: D.u, screenDistance: D.d,
     lensPosition: sim.xl, candleHeight: sim.hc, lit: sim.lit, block: sim.block, glass: sim.glass,
     room: sim.room, speed: sim.speed, playing: sim.playing, burn: sim.burn,
     effectiveFocalLength: D.feff, objectSide: D.objSide, signedImageDistance: finite(D.v),
@@ -1469,6 +1469,8 @@ function vepLensReadback() {
 }
 function vepSetLensGeometry(p) {
   // 保持当前物侧；在任何写入前严格检查 3 cm 最小间距和 0~1 m 光具座，不做隐式截断。
+  if (p.mode !== sim.mode) { sim.mode = p.mode; sim.station = null; }
+  sim.playing = false;
   const side = sim.xc <= sim.xl ? -1 : 1;
   const xc = p.lensPosition + side * p.objectDistance;
   const xs = p.lensPosition - side * p.screenDistance;
@@ -1479,10 +1481,12 @@ function vepSetLensGeometry(p) {
     e.details = { lensPosition: p.lensPosition, objectPosition: xc, screenPosition: xs, requestedU: p.objectDistance, requestedD: p.screenDistance };
     throw e;
   }
+  sim.station = p.mode === 'station' && p.station > 0 ? p.station : null;
   sim.f = p.focalLength; sim.xl = p.lensPosition; sim.hc = p.candleHeight;
   sim.burn = (HC0 - sim.hc) / (HC0 - HC1);
   sim.xc = xc; sim.xs = xs;
   sim.lit = p.lit; sim.block = p.block; sim.glass = p.glass; sim.room = p.room; sim.speed = p.speed;
+  if (p.mode !== 'station') sim.station = null;
   $('speed').value = String(sim.speed); lensDirty = true; syncChips();
   renderState(derive()); return vepLensState();
 }

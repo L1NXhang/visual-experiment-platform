@@ -1173,7 +1173,10 @@ window.__vepMelting = {
   extinguish() { sim.lit = false; syncUI(); return vepMeltingState(); },
   start_timer() { sim.running = true; syncUI(); return vepMeltingState(); },
   stop_timer() { sim.running = false; syncUI(); return vepMeltingState(); },
-  record() { record(); return vepMeltingState(); },
+  record() {
+    if (!sim.timed) { const e = new Error('尚未达到开始计时温度，不能记录熔化数据'); e.code = 'TIMING_NOT_STARTED'; throw e; }
+    record(); return vepMeltingState();
+  },
   next_step() { doStep(); return vepMeltingState(); },
 };
 import(new URL('./lab-adapter.mjs', window.location.href)).catch((error) => {

@@ -288,9 +288,9 @@
       ],
       "valueType": "number",
       "label": "θ₁",
-      "description": "exp.series().th1 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-      "precision": 0.000001,
-      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "description": "exp.series().th1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
       "unitSource": "declared_by_graph_axis"
     },
     "th2": {
@@ -305,9 +305,9 @@
       ],
       "valueType": "number",
       "label": "θ₂",
-      "description": "exp.series().th2 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-      "precision": 0.000001,
-      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "description": "exp.series().th2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
       "unitSource": "declared_by_graph_axis"
     },
     "w1": {
@@ -322,9 +322,9 @@
       ],
       "valueType": "number",
       "label": "w1",
-      "description": "exp.series().w1 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-      "precision": 0.000001,
-      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "description": "exp.series().w1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
       "unitSource": "declared_by_parameter"
     },
     "w2": {
@@ -339,9 +339,9 @@
       ],
       "valueType": "number",
       "label": "w2",
-      "description": "exp.series().w2 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-      "precision": 0.000001,
-      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "description": "exp.series().w2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
       "unitSource": "declared_by_parameter"
     },
     "dTheta": {
@@ -356,9 +356,9 @@
       ],
       "valueType": "number",
       "label": "A–B",
-      "description": "exp.series().dTheta 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-      "precision": 0.000001,
-      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "description": "exp.series().dTheta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
       "unitSource": "declared_by_graph_axis"
     },
     "E": {
@@ -374,9 +374,9 @@
       ],
       "valueType": "number",
       "label": "E",
-      "description": "exp.series().E 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-      "precision": 0.000001,
-      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
       "unitSource": "not_declared_by_source"
     },
     "T": {
@@ -392,9 +392,9 @@
       ],
       "valueType": "number",
       "label": "T",
-      "description": "exp.series().T 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-      "precision": 0.000001,
-      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "description": "exp.series().T 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
       "unitSource": "not_declared_by_source"
     },
     "V": {
@@ -410,9 +410,9 @@
       ],
       "valueType": "number",
       "label": "V",
-      "description": "exp.series().V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-      "precision": 0.000001,
-      "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+      "description": "exp.series().V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+      "precision": 0,
+      "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
       "unitSource": "not_declared_by_source"
     }
   },
@@ -432,7 +432,7 @@
     "assumptions": [
       "参数名称、范围、选项和单位来自实际初始化的 index.js；不做隐式单位换算。",
       "preset 调用该站自己的 definePresets.apply；动作只允许 defineActions 中注册的无参数动作。",
-      "measurement 来自 exp.series()；precision=1e-6 只是协议序列化/显示容差，源码未声明物理不确定度或仪器误差。",
+      "measurement 来自 exp.series()；precision=0 只表示未额外舍入，源码未声明物理不确定度或仪器误差，不能解释为零误差。",
       "标记 valueWrapper 的参数使用 {\"value\": number}，因为源控件是对数或自由数值，不能伪造线性步长。"
     ],
     "notSupported": [

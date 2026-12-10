@@ -1,13 +1,14 @@
 {
   "experimentId": "physics.student-31-plane-mirror",
   "title": "探究平面镜成像的特点",
-  "basicParameterFields": ["mirror", "thickness", "tilt", "candleBScale", "environment", "paper", "lit", "objectX", "objectDistance", "candleBX", "candleBDistance", "screen", "flowSpeed"],
+  "basicParameterFields": ["mode", "mirror", "thickness", "tilt", "candleBScale", "environment", "paper", "lit", "objectX", "objectDistance", "candleBX", "candleBDistance", "screen", "flowSpeed"],
   "preferredMeasurements": ["objectDistance", "candleBDistance", "imageDeviation", "alignmentLevel", "objectImageLineAngle", "imageZ"],
   "contractVersion": 1,
   "protocolVersion": 1,
   "actions": ["configure", "run", "getMeasurements"],
   "allowedActionTypes": ["configure_and_run", "configure_experiment", "run_experiment", "reset", "pause", "resume", "step", "experiment_action"],
   "parameters": {
+    "mode": {"type": "string", "unit": "dimensionless", "enum": ["size", "dist", "perp", "rays", "virtual"], "default": "size", "label": "探究环节", "enumLabels": {"size": "比较像与物大小", "dist": "比较物距像距", "perp": "物像连线与镜面垂直", "rays": "光路图", "virtual": "虚像与光屏"}, "description": "切换到 virtual 会放置光屏，切回其他环节会撤去光屏；随后 screen 参数按本次配置显式应用。"},
     "mirror": {"type": "string", "unit": "dimensionless", "enum": ["tea", "clear", "mirror"], "default": "tea", "label": "镜面类型", "enumLabels": {"tea": "茶色玻璃板", "clear": "透明玻璃板", "mirror": "不透光平面镜"}},
     "thickness": {"type": "number", "unit": "m", "enum": [0.002, 0.003, 0.005], "min": 0.002, "max": 0.005, "step": 0.001, "default": 0.002, "label": "玻璃板厚度"},
     "tilt": {"type": "number", "unit": "degree", "min": -10, "max": 10, "step": 0.5, "default": 0, "label": "玻璃板倾角"},
@@ -16,9 +17,9 @@
     "paper": {"type": "string", "unit": "dimensionless", "enum": ["plain", "grid"], "default": "plain", "label": "记录纸"},
     "lit": {"type": "boolean", "unit": "dimensionless", "default": true, "label": "点燃蜡烛 A"},
     "objectX": {"type": "number", "unit": "m", "min": -0.06, "max": 0.06, "step": 0.001, "default": 0.05, "aliases": ["ax"], "label": "蜡烛 A 沿镜面坐标"},
-    "objectDistance": {"type": "number", "unit": "m", "min": 0.04, "max": 0.17, "step": 0.001, "default": 0.09, "aliases": ["u"], "label": "蜡烛 A 到镜面的垂直距离"},
+    "objectDistance": {"type": "number", "unit": "m", "min": 0.04, "max": 0.17, "step": 0.001, "default": 0.09, "aliases": ["u"], "label": "蜡烛 A 的纵向位置（倾角 0 时等于垂直物距）"},
     "candleBX": {"type": "number", "unit": "m", "min": -0.06, "max": 0.06, "step": 0.001, "default": 0.05, "aliases": ["bx"], "label": "蜡烛 B 沿镜面坐标"},
-    "candleBDistance": {"type": "number", "unit": "m", "min": 0.04, "max": 0.17, "step": 0.001, "default": 0.14, "aliases": ["v"], "label": "蜡烛 B 到镜面的距离"},
+    "candleBDistance": {"type": "number", "unit": "m", "min": 0.04, "max": 0.17, "step": 0.001, "default": 0.14, "aliases": ["v"], "label": "蜡烛 B 的纵向位置绝对值（倾角 0 时等于到镜面垂直距离）"},
     "screen": {"type": "boolean", "unit": "dimensionless", "default": false, "label": "在像的位置放置光屏", "description": "放置光屏时页面会撤走蜡烛 B；撤去后 B 回到原位置。"},
     "flowSpeed": {"type": "number", "unit": "x", "enum": [0.5, 1, 2], "min": 0.5, "max": 2, "step": 0.5, "default": 1, "label": "自动演示速度"}
   },

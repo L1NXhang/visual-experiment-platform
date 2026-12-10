@@ -21035,6 +21035,7 @@ window.__EXPERIMENTS__ = [
       "experimentId": "physics.student-31-plane-mirror",
       "title": "探究平面镜成像的特点",
       "basicParameterFields": [
+        "mode",
         "mirror",
         "thickness",
         "tilt",
@@ -21075,6 +21076,27 @@ window.__EXPERIMENTS__ = [
         "experiment_action"
       ],
       "parameters": {
+        "mode": {
+          "type": "string",
+          "unit": "dimensionless",
+          "enum": [
+            "size",
+            "dist",
+            "perp",
+            "rays",
+            "virtual"
+          ],
+          "default": "size",
+          "label": "探究环节",
+          "enumLabels": {
+            "size": "比较像与物大小",
+            "dist": "比较物距像距",
+            "perp": "物像连线与镜面垂直",
+            "rays": "光路图",
+            "virtual": "虚像与光屏"
+          },
+          "description": "切换到 virtual 会放置光屏，切回其他环节会撤去光屏；随后 screen 参数按本次配置显式应用。"
+        },
         "mirror": {
           "type": "string",
           "unit": "dimensionless",
@@ -21177,7 +21199,7 @@ window.__EXPERIMENTS__ = [
           "aliases": [
             "u"
           ],
-          "label": "蜡烛 A 到镜面的垂直距离"
+          "label": "蜡烛 A 的纵向位置（倾角 0 时等于垂直物距）"
         },
         "candleBX": {
           "type": "number",
@@ -21201,7 +21223,7 @@ window.__EXPERIMENTS__ = [
           "aliases": [
             "v"
           ],
-          "label": "蜡烛 B 到镜面的距离"
+          "label": "蜡烛 B 的纵向位置绝对值（倾角 0 时等于到镜面垂直距离）"
         },
         "screen": {
           "type": "boolean",
@@ -21381,6 +21403,7 @@ window.__EXPERIMENTS__ = [
         "experimentId": "physics.student-31-plane-mirror",
         "title": "探究平面镜成像的特点",
         "basicParameterFields": [
+          "mode",
           "mirror",
           "thickness",
           "tilt",
@@ -21421,6 +21444,27 @@ window.__EXPERIMENTS__ = [
           "experiment_action"
         ],
         "parameters": {
+          "mode": {
+            "type": "string",
+            "unit": "dimensionless",
+            "enum": [
+              "size",
+              "dist",
+              "perp",
+              "rays",
+              "virtual"
+            ],
+            "default": "size",
+            "label": "探究环节",
+            "enumLabels": {
+              "size": "比较像与物大小",
+              "dist": "比较物距像距",
+              "perp": "物像连线与镜面垂直",
+              "rays": "光路图",
+              "virtual": "虚像与光屏"
+            },
+            "description": "切换到 virtual 会放置光屏，切回其他环节会撤去光屏；随后 screen 参数按本次配置显式应用。"
+          },
           "mirror": {
             "type": "string",
             "unit": "dimensionless",
@@ -21523,7 +21567,7 @@ window.__EXPERIMENTS__ = [
             "aliases": [
               "u"
             ],
-            "label": "蜡烛 A 到镜面的垂直距离"
+            "label": "蜡烛 A 的纵向位置（倾角 0 时等于垂直物距）"
           },
           "candleBX": {
             "type": "number",
@@ -21547,7 +21591,7 @@ window.__EXPERIMENTS__ = [
             "aliases": [
               "v"
             ],
-            "label": "蜡烛 B 到镜面的距离"
+            "label": "蜡烛 B 的纵向位置绝对值（倾角 0 时等于到镜面垂直距离）"
           },
           "screen": {
             "type": "boolean",
@@ -22480,7 +22524,7 @@ window.__EXPERIMENTS__ = [
           ],
           "default": "liquid",
           "label": "测量对象",
-          "description": "切换模式、液体、场景或蜡块方案会启动新的本次测量并清空当前未完成记录；已完成数据表由原页面 startRun(false) 保留。"
+          "description": "切换模式、液体、场景或蜡块方案会启动新测量，并按原页面 startRun(false) 清空当前未完成数据及已完成记录表。"
         },
         "scenario": {
           "type": "string",
@@ -22780,7 +22824,7 @@ window.__EXPERIMENTS__ = [
             ],
             "default": "liquid",
             "label": "测量对象",
-            "description": "切换模式、液体、场景或蜡块方案会启动新的本次测量并清空当前未完成记录；已完成数据表由原页面 startRun(false) 保留。"
+            "description": "切换模式、液体、场景或蜡块方案会启动新测量，并按原页面 startRun(false) 清空当前未完成数据及已完成记录表。"
           },
           "scenario": {
             "type": "string",

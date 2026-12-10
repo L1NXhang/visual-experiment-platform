@@ -1961,6 +1961,7 @@ window.__vepMirror = {
   getState: vepMirrorState,
   setParams(p) {
     userTouch(); clearSeq();
+    if (p.mode !== state.mode) setMode(p.mode);
     state.mirror = p.mirror; state.thickness = p.thickness; state.tilt = p.tilt;
     state.bScale = p.candleBScale; state.env = p.environment; state.paper = p.paper; state.lit = p.lit;
     state.a.x = p.objectX; state.a.z = p.objectDistance;
