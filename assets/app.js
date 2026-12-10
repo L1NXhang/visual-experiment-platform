@@ -1180,7 +1180,11 @@
   function enterLab(item, expSlug) {
     const theme = currentTheme();
     const separator = item.entry.includes("?") ? "&" : "?";
-    const entryWithTheme = `${item.entry}${separator}vep-theme=${encodeURIComponent(theme)}`;
+    // A hash-only variant change would reuse the same iframe document. Holo and
+    // solar deliberately destroy the old variant bridge on that transition, so
+    // force a full document load whenever the selected child changes.
+    const variantQuery = expSlug ? `&vep-variant=${encodeURIComponent(expSlug)}` : "";
+    const entryWithTheme = `${item.entry}${separator}vep-theme=${encodeURIComponent(theme)}${variantQuery}`;
     const target = expSlug ? `${entryWithTheme}#${encodeURIComponent(expSlug)}` : entryWithTheme;
     if (labFrame.dataset.id !== item.id || labFrame.dataset.exp !== (expSlug || "")) {
       labFrame.dataset.id = item.id;
