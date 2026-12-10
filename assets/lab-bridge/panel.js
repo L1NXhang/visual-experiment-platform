@@ -110,6 +110,7 @@ class LabPanelController {
     document.addEventListener('click', (event) => {
       if (event.target.closest('[data-lab-toggle]')) this.toggle();
       if (event.target.closest('[data-lab-run]')) this.applyAndRun();
+      if (event.target.closest('[data-lab-confirm-semantic]')) this.confirmProposedAction();
       const semantic = event.target.closest('[data-lab-action]');
       if (semantic) this.runSemanticAction(semantic.dataset.labAction);
       if (event.target.closest('[data-lab-close]')) this.setOpen(false);
@@ -220,7 +221,8 @@ class LabPanelController {
         return fieldHTML(name, label, defaults[name]);
       }).join('')}
         <p class="vep-lab-error" role="alert"></p>
-        <button class="button button-primary" type="submit" data-lab-run>应用并运行</button>
+        ${this.lastParams?.semantic_action || this.action?.semantic_action ? '' : '<button class="button button-primary" type="submit" data-lab-run>应用并运行</button>'}
+        ${this.action?.semantic_action ? `<button class="button button-primary" type="button" data-lab-confirm-semantic>确认执行：${esc(this.capability.semanticActions[this.action.semantic_action]?.label || this.action.semantic_action)}</button>` : ''}
       </form>
       ${actions.length ? `<div class="vep-lab-actions">${actions.map(([name, action]) => `<button type="button" data-lab-action="${esc(name)}">${esc(action.label || name)}</button>`).join('')}</div>` : ''}
       <div class="vep-lab-readings" hidden></div>
@@ -234,6 +236,39 @@ class LabPanelController {
   showError(message) {
     const box = this.root.querySelector('.vep-lab-error');
     if (box) box.textContent = message;
+  }
+
+  async confirmProposedAction() {
+    const proposed = this.action;
+    const name = proposed?.semantic_action;
+    if (!name || this.busy) return;
+    this.busy = true;
+    const token = this.token;
+    const client = this.client();
+    try {
+      if (client?.state.user) {
+        await client.api(`/lab/actions/${proposed.id}/confirm`, {
+          method: 'POST',
+          body: JSON.stringify({ confirmed: true, expected_revision: this.host.revision }),
+        });
+      }
+      if (token !== this.token) return;
+      const result = await this.host.action(name, {}, {
+        revision: this.host.revision, requestId: `agent-${proposed.id}`,
+      });
+      this.action = null;
+      this.lastParams = null;
+      const box = this.root.querySelector('.vep-lab-readings');
+      if (box) {
+        box.hidden = false;
+        box.innerHTML = `<h3>${esc(proposed.semantic_action)} 已执行</h3><p class="vep-lab-action-state">${esc(JSON.stringify(result.state || {}).slice(0, 1200))}</p>`;
+      }
+      this.renderForm();
+    } catch (error) {
+      this.showError(error.message || '动作确认执行失败');
+    } finally {
+      this.busy = false;
+    }
   }
 
   async runSemanticAction(name) {
@@ -451,8 +486,11 @@ window.VEPLabBridge = {
     }
     panel.action = action;
     panel.lastParams = action.params;
+    panel.renderForm();
     panel.setOpen(true);
-    panel.showError('这是 Agent 生成的待确认方案；核对参数后点击“应用并运行”。');
+    panel.showError(action.semantic_action
+      ? '这是 Agent 生成的待确认动作；核对后点击“确认执行”。'
+      : '这是 Agent 生成的待确认方案；核对参数后点击“应用并运行”。');
   },
   getCurrentRun: () => window.__vepLabPanel.run,
   subscribe: () => () => {},
