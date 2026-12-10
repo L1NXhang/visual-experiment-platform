@@ -262,9 +262,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "θ₁",
-        "description": "exp.series().th1 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().th1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "th2": {
@@ -279,9 +279,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "θ₂",
-        "description": "exp.series().th2 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().th2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "w1": {
@@ -296,9 +296,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "w1",
-        "description": "exp.series().w1 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().w1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "w2": {
@@ -313,9 +313,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "w2",
-        "description": "exp.series().w2 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().w2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "dTheta": {
@@ -330,9 +330,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "A–B",
-        "description": "exp.series().dTheta 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().dTheta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "E": {
@@ -348,9 +348,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E",
-        "description": "exp.series().E 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "T": {
@@ -366,9 +366,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "T",
-        "description": "exp.series().T 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().T 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "V": {
@@ -384,9 +384,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "V",
-        "description": "exp.series().V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -606,6 +606,22 @@ export const STATION_SCHEMAS = Object.freeze({
         "description": "仿真 · SIMULATION；供\"扰动天体速度\"动作使用 严格校验类型、范围与步长；越界不会自动截断。",
         "sourceKey": "kick"
       },
+      "well": {
+        "type": "boolean",
+        "unit": "dimensionless",
+        "default": true,
+        "label": "引力势阱",
+        "description": "显示 · VIEW；把引力势画成下陷的网格",
+        "sourceKey": "well"
+      },
+      "sweep": {
+        "type": "boolean",
+        "unit": "dimensionless",
+        "default": true,
+        "label": "面积扫掠",
+        "description": "显示 · VIEW；开普勒第二定律：等时扇形",
+        "sourceKey": "sweep"
+      },
       "compare": {
         "type": "boolean",
         "unit": "dimensionless",
@@ -745,9 +761,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "t_yr",
-        "description": "exp.series().t_yr 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().t_yr 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "r_AU": {
@@ -763,9 +779,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "r_AU",
-        "description": "exp.series().r_AU 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().r_AU 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "v_kms": {
@@ -781,9 +797,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "v_kms",
-        "description": "exp.series().v_kms 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().v_kms 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "vr_kms": {
@@ -799,9 +815,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "vr_kms",
-        "description": "exp.series().vr_kms 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().vr_kms 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "vt_kms": {
@@ -817,9 +833,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "vt_kms",
-        "description": "exp.series().vt_kms 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().vt_kms 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "a_AU": {
@@ -835,9 +851,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "a_AU",
-        "description": "exp.series().a_AU 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().a_AU 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "e": {
@@ -853,9 +869,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "e",
-        "description": "exp.series().e 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().e 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "T_yr": {
@@ -871,9 +887,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "T_yr",
-        "description": "exp.series().T_yr 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().T_yr 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "eps": {
@@ -888,9 +904,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "总能 E",
-        "description": "exp.series().eps 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().eps 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "h": {
@@ -906,9 +922,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "h",
-        "description": "exp.series().h 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().h 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E_err": {
@@ -924,9 +940,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E_err",
-        "description": "exp.series().E_err 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E_err 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "area": {
@@ -942,9 +958,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "area",
-        "description": "exp.series().area 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().area 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "dev_AU": {
@@ -960,22 +976,13 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "dev_AU",
-        "description": "exp.series().dev_AU 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().dev_AU 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
-    "excludedParameters": [
-      {
-        "key": "well",
-        "reason": "只改变引力势阱的可视化网格。"
-      },
-      {
-        "key": "sweep",
-        "reason": "只控制开普勒面积的显示叠加。"
-      }
-    ],
+    "excludedParameters": [],
     "sourceParamIndex": {
       "starMass": {
         "label": "中心天体质量 M",
@@ -1030,6 +1037,20 @@ export const STATION_SCHEMAS = Object.freeze({
         "label": "速度扰动幅度",
         "group": "仿真 · SIMULATION",
         "hint": "供\"扰动天体速度\"动作使用",
+        "reset": false,
+        "log": false
+      },
+      "well": {
+        "label": "引力势阱",
+        "group": "显示 · VIEW",
+        "hint": "把引力势画成下陷的网格",
+        "reset": false,
+        "log": false
+      },
+      "sweep": {
+        "label": "面积扫掠",
+        "group": "显示 · VIEW",
+        "hint": "开普勒第二定律：等时扇形",
         "reset": false,
         "log": false
       },
@@ -1338,9 +1359,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "x1",
-        "description": "exp.series().x1 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().x1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "x2": {
@@ -1355,9 +1376,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "x2",
-        "description": "exp.series().x2 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().x2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "x3": {
@@ -1372,9 +1393,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "x3",
-        "description": "exp.series().x3 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().x3 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "v1": {
@@ -1390,9 +1411,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "v1",
-        "description": "exp.series().v1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().v1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "v2": {
@@ -1408,9 +1429,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "v2",
-        "description": "exp.series().v2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().v2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "v3": {
@@ -1426,9 +1447,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "v3",
-        "description": "exp.series().v3 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().v3 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E": {
@@ -1444,9 +1465,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E",
-        "description": "exp.series().E 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "T": {
@@ -1462,9 +1483,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "T",
-        "description": "exp.series().T 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().T 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "V": {
@@ -1480,9 +1501,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "V",
-        "description": "exp.series().V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Em1": {
@@ -1498,9 +1519,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Em1",
-        "description": "exp.series().Em1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Em1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Em2": {
@@ -1516,9 +1537,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Em2",
-        "description": "exp.series().Em2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Em2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Em3": {
@@ -1534,9 +1555,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Em3",
-        "description": "exp.series().Em3 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Em3 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "amp1": {
@@ -1552,9 +1573,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "amp1",
-        "description": "exp.series().amp1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().amp1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "wDrive": {
@@ -1570,9 +1591,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "wDrive",
-        "description": "exp.series().wDrive 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().wDrive 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "beatShare": {
@@ -1588,9 +1609,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "beatShare",
-        "description": "exp.series().beatShare 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().beatShare 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -1965,9 +1986,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "w1",
-        "description": "exp.series().w1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().w1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "w2": {
@@ -1983,9 +2004,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "w2",
-        "description": "exp.series().w2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().w2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "w3": {
@@ -2001,9 +2022,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "w3",
-        "description": "exp.series().w3 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().w3 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "wx": {
@@ -2019,9 +2040,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "wx",
-        "description": "exp.series().wx 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().wx 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "wy": {
@@ -2037,9 +2058,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "wy",
-        "description": "exp.series().wy 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().wy 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "wz": {
@@ -2055,9 +2076,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "wz",
-        "description": "exp.series().wz 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().wz 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Lx": {
@@ -2073,9 +2094,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Lx",
-        "description": "exp.series().Lx 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Lx 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Ly": {
@@ -2091,9 +2112,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Ly",
-        "description": "exp.series().Ly 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ly 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Lz": {
@@ -2109,9 +2130,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Lz",
-        "description": "exp.series().Lz 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Lz 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E": {
@@ -2126,9 +2147,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E",
-        "description": "exp.series().E 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "nut": {
@@ -2144,9 +2165,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "nut",
-        "description": "exp.series().nut 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().nut 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "flip": {
@@ -2162,9 +2183,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "flip",
-        "description": "exp.series().flip 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().flip 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "flips": {
@@ -2180,9 +2201,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "flips",
-        "description": "exp.series().flips 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().flips 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "prec": {
@@ -2198,9 +2219,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "prec",
-        "description": "exp.series().prec 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().prec 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -2577,9 +2598,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "uProbe",
-        "description": "exp.series().uProbe 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().uProbe 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "ampProbe": {
@@ -2595,9 +2616,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "ampProbe",
-        "description": "exp.series().ampProbe 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().ampProbe 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E": {
@@ -2613,9 +2634,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E",
-        "description": "exp.series().E 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Ek": {
@@ -2631,9 +2652,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Ek",
-        "description": "exp.series().Ek 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ek 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Ep": {
@@ -2649,9 +2670,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Ep",
-        "description": "exp.series().Ep 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ep 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "fringe": {
@@ -2667,9 +2688,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "fringe",
-        "description": "exp.series().fringe 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().fringe 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "fringes": {
@@ -2685,9 +2706,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "fringes",
-        "description": "exp.series().fringes 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().fringes 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "doppler": {
@@ -2703,9 +2724,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "doppler",
-        "description": "exp.series().doppler 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().doppler 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "shadow": {
@@ -2721,9 +2742,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "shadow",
-        "description": "exp.series().shadow 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().shadow 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -3043,9 +3064,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lat_deg",
-        "description": "exp.series().lat_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lat_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "L_m": {
@@ -3061,9 +3082,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "L_m",
-        "description": "exp.series().L_m 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().L_m 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "k": {
@@ -3078,9 +3099,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "k",
-        "description": "exp.series().k 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().k 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "x_m": {
@@ -3096,9 +3117,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "x_m",
-        "description": "exp.series().x_m 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().x_m 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "y_m": {
@@ -3114,9 +3135,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "y_m",
-        "description": "exp.series().y_m 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().y_m 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "vx": {
@@ -3132,9 +3153,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "vx",
-        "description": "exp.series().vx 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().vx 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "vy": {
@@ -3150,9 +3171,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "vy",
-        "description": "exp.series().vy 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().vy 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "psi_deg": {
@@ -3168,9 +3189,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "psi_deg",
-        "description": "exp.series().psi_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().psi_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "amp_m": {
@@ -3186,9 +3207,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "amp_m",
-        "description": "exp.series().amp_m 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().amp_m 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "rate_deg_h": {
@@ -3204,9 +3225,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "rate_deg_h",
-        "description": "exp.series().rate_deg_h 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().rate_deg_h 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "rate_over_k_deg_h": {
@@ -3222,9 +3243,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "rate_over_k_deg_h",
-        "description": "exp.series().rate_over_k_deg_h 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().rate_over_k_deg_h 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "period_s": {
@@ -3240,9 +3261,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "period_s",
-        "description": "exp.series().period_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().period_s 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E": {
@@ -3257,9 +3278,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E",
-        "description": "exp.series().E 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       }
     },
@@ -3619,9 +3640,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "theta",
-        "description": "exp.series().theta 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().theta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "omega": {
@@ -3637,9 +3658,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "omega",
-        "description": "exp.series().omega 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().omega 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "spot_mm": {
@@ -3655,9 +3676,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "spot_mm",
-        "description": "exp.series().spot_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().spot_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "tau_g": {
@@ -3673,9 +3694,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "tau_g",
-        "description": "exp.series().tau_g 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().tau_g 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "phi_deg": {
@@ -3691,9 +3712,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "phi_deg",
-        "description": "exp.series().phi_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().phi_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E": {
@@ -3709,9 +3730,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E",
-        "description": "exp.series().E 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "T_meas": {
@@ -3727,9 +3748,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "T_meas",
-        "description": "exp.series().T_meas 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().T_meas 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "theta_eq": {
@@ -3745,9 +3766,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "theta_eq",
-        "description": "exp.series().theta_eq 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().theta_eq 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "G_meas": {
@@ -3763,9 +3784,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "G_meas",
-        "description": "exp.series().G_meas 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().G_meas 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "t_phys": {
@@ -3781,9 +3802,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "t_phys",
-        "description": "exp.series().t_phys 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().t_phys 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -4125,9 +4146,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "p",
-        "description": "exp.series().p 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().p 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E": {
@@ -4143,9 +4164,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E",
-        "description": "exp.series().E 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Ek": {
@@ -4161,9 +4182,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Ek",
-        "description": "exp.series().Ek 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ek 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Ep": {
@@ -4179,9 +4200,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Ep",
-        "description": "exp.series().Ep 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ep 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "collisions": {
@@ -4197,9 +4218,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "collisions",
-        "description": "exp.series().collisions 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().collisions 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "e_measured": {
@@ -4215,9 +4236,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "e_measured",
-        "description": "exp.series().e_measured 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().e_measured 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "period": {
@@ -4233,9 +4254,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "period",
-        "description": "exp.series().period 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().period 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -4521,9 +4542,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "T",
-        "description": "exp.series().T 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().T 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "P": {
@@ -4539,9 +4560,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "P",
-        "description": "exp.series().P 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().P 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "nkT": {
@@ -4556,9 +4577,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n·k·T",
-        "description": "exp.series().nkT 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().nkT 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "vrms": {
@@ -4574,9 +4595,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "vrms",
-        "description": "exp.series().vrms 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().vrms 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Ek": {
@@ -4592,9 +4613,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Ek",
-        "description": "exp.series().Ek 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ek 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "msd": {
@@ -4610,9 +4631,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "msd",
-        "description": "exp.series().msd 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().msd 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "mixing": {
@@ -4628,9 +4649,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "mixing",
-        "description": "exp.series().mixing 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().mixing 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -4914,9 +4935,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "W_J",
-        "description": "exp.series().W_J 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().W_J 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Qh_J": {
@@ -4932,9 +4953,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Qh_J",
-        "description": "exp.series().Qh_J 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Qh_J 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Qc_J": {
@@ -4950,9 +4971,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Qc_J",
-        "description": "exp.series().Qc_J 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Qc_J 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "eta": {
@@ -4968,9 +4989,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "eta",
-        "description": "exp.series().eta 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().eta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "eta_carnot": {
@@ -4986,9 +5007,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "eta_carnot",
-        "description": "exp.series().eta_carnot 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().eta_carnot 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "P_W": {
@@ -5004,9 +5025,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "P_W",
-        "description": "exp.series().P_W 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().P_W 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "T_K": {
@@ -5022,9 +5043,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "T_K",
-        "description": "exp.series().T_K 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().T_K 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "p_kPa": {
@@ -5040,9 +5061,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "p_kPa",
-        "description": "exp.series().p_kPa 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().p_kPa 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "V_cm3": {
@@ -5058,9 +5079,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "V_cm3",
-        "description": "exp.series().V_cm3 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().V_cm3 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "cycles": {
@@ -5076,9 +5097,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "cycles",
-        "description": "exp.series().cycles 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().cycles 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -5400,9 +5421,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "UH",
-        "description": "exp.series().UH 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().UH 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Uinf": {
@@ -5417,9 +5438,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "U_H∞（稳态）",
-        "description": "exp.series().Uinf 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Uinf 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "RH": {
@@ -5435,9 +5456,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "RH",
-        "description": "exp.series().RH 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().RH 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "n": {
@@ -5452,9 +5473,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n",
-        "description": "exp.series().n 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "vd": {
@@ -5470,9 +5491,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "vd",
-        "description": "exp.series().vd 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().vd 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "mu": {
@@ -5488,9 +5509,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "mu",
-        "description": "exp.series().mu 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().mu 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "thetaH": {
@@ -5506,9 +5527,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "thetaH",
-        "description": "exp.series().thetaH 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().thetaH 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "sigma": {
@@ -5524,9 +5545,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "sigma",
-        "description": "exp.series().sigma 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().sigma 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I_mA": {
@@ -5542,9 +5563,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I_mA",
-        "description": "exp.series().I_mA 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_mA 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "B": {
@@ -5559,9 +5580,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "B",
-        "description": "exp.series().B 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().B 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "phi_deg": {
@@ -5577,9 +5598,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "phi_deg",
-        "description": "exp.series().phi_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().phi_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "T": {
@@ -5594,9 +5615,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "T",
-        "description": "exp.series().T 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().T 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "sweepN": {
@@ -5612,9 +5633,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "sweepN",
-        "description": "exp.series().sweepN 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().sweepN 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -5913,9 +5934,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "U_V",
-        "description": "exp.series().U_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().U_V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "lambda_nm": {
@@ -5931,9 +5952,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda_nm",
-        "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "power_mW": {
@@ -5949,9 +5970,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "power_mW",
-        "description": "exp.series().power_mW 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().power_mW 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "T_K": {
@@ -5967,9 +5988,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "T_K",
-        "description": "exp.series().T_K 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().T_K 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "gap_cm": {
@@ -5985,9 +6006,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "gap_cm",
-        "description": "exp.series().gap_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().gap_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I_meas_A": {
@@ -6003,9 +6024,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I_meas_A",
-        "description": "exp.series().I_meas_A 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_meas_A 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I_theory_A": {
@@ -6021,9 +6042,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I_theory_A",
-        "description": "exp.series().I_theory_A 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_theory_A 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I_sat_A": {
@@ -6039,9 +6060,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I_sat_A",
-        "description": "exp.series().I_sat_A 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_sat_A 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Emax_eV": {
@@ -6057,9 +6078,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Emax_eV",
-        "description": "exp.series().Emax_eV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Emax_eV 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "U0_V": {
@@ -6075,9 +6096,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "U0_V",
-        "description": "exp.series().U0_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().U0_V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "alive": {
@@ -6093,9 +6114,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "alive",
-        "description": "exp.series().alive 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().alive 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -6441,9 +6462,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "total",
-        "description": "exp.series().total 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().total 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "slit": {
@@ -6458,9 +6479,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "slit",
-        "description": "exp.series().slit 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().slit 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "rdec_cm": {
@@ -6476,9 +6497,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "rdec_cm",
-        "description": "exp.series().rdec_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().rdec_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "U_kV": {
@@ -6494,9 +6515,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "U_kV",
-        "description": "exp.series().U_kV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().U_kV 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Ba_T": {
@@ -6512,9 +6533,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Ba_T",
-        "description": "exp.series().Ba_T 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ba_T 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "rate": {
@@ -6529,9 +6550,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "rate",
-        "description": "exp.series().rate 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().rate 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "emitted": {
@@ -6547,9 +6568,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "emitted",
-        "description": "exp.series().emitted 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().emitted 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "n0": {
@@ -6565,9 +6586,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n0",
-        "description": "exp.series().n0 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n0 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "r0_cm": {
@@ -6583,9 +6604,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "r0_cm",
-        "description": "exp.series().r0_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().r0_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "n1": {
@@ -6601,9 +6622,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n1",
-        "description": "exp.series().n1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "r1_cm": {
@@ -6619,9 +6640,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "r1_cm",
-        "description": "exp.series().r1_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().r1_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "n2": {
@@ -6637,9 +6658,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n2",
-        "description": "exp.series().n2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "r2_cm": {
@@ -6655,9 +6676,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "r2_cm",
-        "description": "exp.series().r2_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().r2_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -7028,9 +7049,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "x",
-        "description": "exp.series().x 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().x 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "y": {
@@ -7046,9 +7067,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "y",
-        "description": "exp.series().y 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().y 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "vx": {
@@ -7064,9 +7085,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "vx",
-        "description": "exp.series().vx 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().vx 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "vy": {
@@ -7082,9 +7103,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "vy",
-        "description": "exp.series().vy 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().vy 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "tPhys": {
@@ -7100,9 +7121,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "tPhys",
-        "description": "exp.series().tPhys 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().tPhys 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E_MeV": {
@@ -7118,9 +7139,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E_MeV",
-        "description": "exp.series().E_MeV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E_MeV 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "r": {
@@ -7136,9 +7157,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "r",
-        "description": "exp.series().r 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().r 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "beta": {
@@ -7154,9 +7175,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "beta",
-        "description": "exp.series().beta 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().beta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "gamma": {
@@ -7172,9 +7193,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "gamma",
-        "description": "exp.series().gamma 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().gamma 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "turns": {
@@ -7190,9 +7211,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "turns",
-        "description": "exp.series().turns 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().turns 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "crossings": {
@@ -7208,9 +7229,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "crossings",
-        "description": "exp.series().crossings 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().crossings 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "dphi": {
@@ -7226,9 +7247,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "dphi",
-        "description": "exp.series().dphi 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().dphi 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "gain_keV": {
@@ -7244,9 +7265,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "gain_keV",
-        "description": "exp.series().gain_keV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().gain_keV 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "T_ns": {
@@ -7262,9 +7283,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "T_ns",
-        "description": "exp.series().T_ns 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().T_ns 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "status": {
@@ -7280,9 +7301,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "status",
-        "description": "exp.series().status 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().status 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Eext_MeV": {
@@ -7298,9 +7319,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Eext_MeV",
-        "description": "exp.series().Eext_MeV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Eext_MeV 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "nextractions": {
@@ -7316,9 +7337,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "nextractions",
-        "description": "exp.series().nextractions 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().nextractions 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "fc_MHz": {
@@ -7334,9 +7355,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "fc_MHz",
-        "description": "exp.series().fc_MHz 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().fc_MHz 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "fRF_MHz": {
@@ -7352,9 +7373,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "fRF_MHz",
-        "description": "exp.series().fRF_MHz 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().fRF_MHz 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "detune": {
@@ -7370,9 +7391,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "detune",
-        "description": "exp.series().detune 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().detune 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Emax_MeV": {
@@ -7387,9 +7408,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "理论 E_max",
-        "description": "exp.series().Emax_MeV 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Emax_MeV 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       }
     },
@@ -7714,9 +7735,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "d_um",
-        "description": "exp.series().d_um 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().d_um 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "n": {
@@ -7731,9 +7752,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n",
-        "description": "exp.series().n 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "lambda_nm": {
@@ -7749,9 +7770,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda_nm",
-        "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "L_mm": {
@@ -7767,9 +7788,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "L_mm",
-        "description": "exp.series().L_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().L_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "alpha_urad": {
@@ -7785,9 +7806,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "alpha_urad",
-        "description": "exp.series().alpha_urad 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().alpha_urad 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "f_mm": {
@@ -7803,9 +7824,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "f_mm",
-        "description": "exp.series().f_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().f_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "delta_um": {
@@ -7821,9 +7842,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "delta_um",
-        "description": "exp.series().delta_um 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().delta_um 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "order": {
@@ -7839,9 +7860,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "order",
-        "description": "exp.series().order 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().order 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I_center": {
@@ -7856,9 +7877,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "中心强度",
-        "description": "exp.series().I_center 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_center 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "V": {
@@ -7874,9 +7895,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "V",
-        "description": "exp.series().V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I0": {
@@ -7892,9 +7913,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I0",
-        "description": "exp.series().I0 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I0 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "N_mirror": {
@@ -7910,9 +7931,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "N_mirror",
-        "description": "exp.series().N_mirror 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().N_mirror 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "N_cell": {
@@ -7928,9 +7949,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "N_cell",
-        "description": "exp.series().N_cell 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().N_cell 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "rings": {
@@ -7946,9 +7967,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "rings",
-        "description": "exp.series().rings 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().rings 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -8311,9 +8332,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "x_mm",
-        "description": "exp.series().x_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().x_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "t_nm": {
@@ -8329,9 +8350,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "t_nm",
-        "description": "exp.series().t_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().t_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "delta_nm": {
@@ -8347,9 +8368,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "delta_nm",
-        "description": "exp.series().delta_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().delta_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "order": {
@@ -8365,9 +8386,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "order",
-        "description": "exp.series().order 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().order 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I_meas": {
@@ -8382,9 +8403,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "实测 I",
-        "description": "exp.series().I_meas 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_meas 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "V": {
@@ -8400,9 +8421,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "V",
-        "description": "exp.series().V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "lambda_nm": {
@@ -8418,9 +8439,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda_nm",
-        "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "R_m": {
@@ -8436,9 +8457,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "R_m",
-        "description": "exp.series().R_m 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().R_m 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "n": {
@@ -8453,9 +8474,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n",
-        "description": "exp.series().n 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "t0_um": {
@@ -8471,9 +8492,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "t0_um",
-        "description": "exp.series().t0_um 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().t0_um 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "alpha_urad": {
@@ -8489,9 +8510,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "alpha_urad",
-        "description": "exp.series().alpha_urad 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().alpha_urad 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "ring_mm": {
@@ -8507,9 +8528,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "ring_mm",
-        "description": "exp.series().ring_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().ring_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "spacing_mm": {
@@ -8525,9 +8546,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "spacing_mm",
-        "description": "exp.series().spacing_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().spacing_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "lamp": {
@@ -8543,9 +8564,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lamp",
-        "description": "exp.series().lamp 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lamp 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "scanPts": {
@@ -8561,9 +8582,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "scanPts",
-        "description": "exp.series().scanPts 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().scanPts 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "measPts": {
@@ -8579,9 +8600,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "measPts",
-        "description": "exp.series().measPts 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().measPts 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -8853,9 +8874,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda_nm",
-        "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "d_mm": {
@@ -8871,9 +8892,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "d_mm",
-        "description": "exp.series().d_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().d_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "a_mm": {
@@ -8889,9 +8910,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "a_mm",
-        "description": "exp.series().a_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().a_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "L_m": {
@@ -8907,9 +8928,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "L_m",
-        "description": "exp.series().L_m 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().L_m 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "rate": {
@@ -8924,9 +8945,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "rate",
-        "description": "exp.series().rate 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().rate 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "mark": {
@@ -8941,9 +8962,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "mark",
-        "description": "exp.series().mark 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().mark 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "dy_theory_mm": {
@@ -8959,9 +8980,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "dy_theory_mm",
-        "description": "exp.series().dy_theory_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().dy_theory_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "dy_meas_mm": {
@@ -8977,9 +8998,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "dy_meas_mm",
-        "description": "exp.series().dy_meas_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().dy_meas_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "V_theory": {
@@ -8995,9 +9016,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "V_theory",
-        "description": "exp.series().V_theory 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().V_theory 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "V_meas": {
@@ -9013,9 +9034,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "V_meas",
-        "description": "exp.series().V_meas 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().V_meas 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "photons": {
@@ -9031,9 +9052,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "photons",
-        "description": "exp.series().photons 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().photons 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "last_y_mm": {
@@ -9049,9 +9070,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "last_y_mm",
-        "description": "exp.series().last_y_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().last_y_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "y1_theory_mm": {
@@ -9067,9 +9088,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "y1_theory_mm",
-        "description": "exp.series().y1_theory_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().y1_theory_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "y1_meas_mm": {
@@ -9085,9 +9106,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "y1_meas_mm",
-        "description": "exp.series().y1_meas_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().y1_meas_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "deviation": {
@@ -9103,9 +9124,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "deviation",
-        "description": "exp.series().deviation 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().deviation 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -9422,9 +9443,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "A_deg",
-        "description": "exp.series().A_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().A_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "lambda_nm": {
@@ -9440,9 +9461,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda_nm",
-        "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "i1_deg": {
@@ -9458,9 +9479,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "i1_deg",
-        "description": "exp.series().i1_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().i1_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "i2_deg": {
@@ -9476,9 +9497,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "i2_deg",
-        "description": "exp.series().i2_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().i2_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "delta_deg": {
@@ -9494,9 +9515,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "delta_deg",
-        "description": "exp.series().delta_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().delta_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "delta_m_deg": {
@@ -9512,9 +9533,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "delta_m_deg",
-        "description": "exp.series().delta_m_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().delta_m_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "n": {
@@ -9530,9 +9551,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n",
-        "description": "exp.series().n 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "n_from_delta": {
@@ -9548,9 +9569,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n_from_delta",
-        "description": "exp.series().n_from_delta 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n_from_delta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "ddelta_dlambda_deg_per_nm": {
@@ -9566,9 +9587,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "ddelta_dlambda_deg_per_nm",
-        "description": "exp.series().ddelta_dlambda_deg_per_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().ddelta_dlambda_deg_per_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "R": {
@@ -9584,9 +9605,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "R",
-        "description": "exp.series().R 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().R 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "phi_deg": {
@@ -9602,9 +9623,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "phi_deg",
-        "description": "exp.series().phi_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().phi_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "slit_mm": {
@@ -9620,9 +9641,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "slit_mm",
-        "description": "exp.series().slit_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().slit_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I_eye": {
@@ -9637,9 +9658,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "十字丝光强",
-        "description": "exp.series().I_eye 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_eye 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       }
     },
@@ -9972,9 +9993,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda_nm",
-        "description": "exp.series().lambda_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "lines_per_mm": {
@@ -9990,9 +10011,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lines_per_mm",
-        "description": "exp.series().lines_per_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lines_per_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "d_um": {
@@ -10008,9 +10029,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "d_um",
-        "description": "exp.series().d_um 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().d_um 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "a_um": {
@@ -10026,9 +10047,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "a_um",
-        "description": "exp.series().a_um 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().a_um 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "N": {
@@ -10043,9 +10064,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "N",
-        "description": "exp.series().N 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().N 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "thetaI_deg": {
@@ -10061,9 +10082,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "thetaI_deg",
-        "description": "exp.series().thetaI_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().thetaI_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "phi_deg": {
@@ -10079,9 +10100,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "phi_deg",
-        "description": "exp.series().phi_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().phi_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "m_max": {
@@ -10097,9 +10118,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "m_max",
-        "description": "exp.series().m_max 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().m_max 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "theta1_deg": {
@@ -10115,9 +10136,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "theta1_deg",
-        "description": "exp.series().theta1_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().theta1_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "dispersion_deg_per_nm": {
@@ -10133,9 +10154,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "dispersion_deg_per_nm",
-        "description": "exp.series().dispersion_deg_per_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().dispersion_deg_per_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "R": {
@@ -10151,9 +10172,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "R",
-        "description": "exp.series().R 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().R 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "dLambda_nm": {
@@ -10169,9 +10190,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "dLambda_nm",
-        "description": "exp.series().dLambda_nm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().dLambda_nm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I_eye": {
@@ -10186,9 +10207,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "十字丝光强",
-        "description": "exp.series().I_eye 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_eye 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "records": {
@@ -10204,9 +10225,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "records",
-        "description": "exp.series().records 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().records 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -10510,9 +10531,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Ua_kV",
-        "description": "exp.series().Ua_kV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ua_kV 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Ux_V": {
@@ -10528,9 +10549,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Ux_V",
-        "description": "exp.series().Ux_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ux_V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Uy_V": {
@@ -10546,9 +10567,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Uy_V",
-        "description": "exp.series().Uy_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Uy_V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "x_mm": {
@@ -10564,9 +10585,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "x_mm",
-        "description": "exp.series().x_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().x_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "y_mm": {
@@ -10581,9 +10602,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "y",
-        "description": "exp.series().y_mm 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().y_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "S_mm_per_V": {
@@ -10599,9 +10620,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "S_mm_per_V",
-        "description": "exp.series().S_mm_per_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().S_mm_per_V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -10922,9 +10943,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "U1_V",
-        "description": "exp.series().U1_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().U1_V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "U2_V": {
@@ -10939,9 +10960,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "U₂ (V)",
-        "description": "exp.series().U2_V 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().U2_V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "N1": {
@@ -10956,9 +10977,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "N1",
-        "description": "exp.series().N1 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().N1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "N2": {
@@ -10973,9 +10994,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "N2",
-        "description": "exp.series().N2 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().N2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "f_Hz": {
@@ -10991,9 +11012,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "f_Hz",
-        "description": "exp.series().f_Hz 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().f_Hz 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "R_ohm": {
@@ -11009,9 +11030,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "R_ohm",
-        "description": "exp.series().R_ohm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().R_ohm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I1_A": {
@@ -11026,9 +11047,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I₁ (A)",
-        "description": "exp.series().I1_A 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I1_A 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "I2_A": {
@@ -11043,9 +11064,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I₂ (A)",
-        "description": "exp.series().I2_A 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I2_A 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "I0_A": {
@@ -11061,9 +11082,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I0_A",
-        "description": "exp.series().I0_A 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I0_A 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Phi_Wb": {
@@ -11079,9 +11100,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Phi_Wb",
-        "description": "exp.series().Phi_Wb 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Phi_Wb 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "B_T": {
@@ -11097,9 +11118,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "B_T",
-        "description": "exp.series().B_T 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().B_T 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "P1_W": {
@@ -11115,9 +11136,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "P1_W",
-        "description": "exp.series().P1_W 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().P1_W 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "P2_W": {
@@ -11133,9 +11154,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "P2_W",
-        "description": "exp.series().P2_W 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().P2_W 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "eta": {
@@ -11151,9 +11172,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "eta",
-        "description": "exp.series().eta 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().eta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "M_H": {
@@ -11169,9 +11190,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "M_H",
-        "description": "exp.series().M_H 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().M_H 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "L1_H": {
@@ -11187,9 +11208,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "L1_H",
-        "description": "exp.series().L1_H 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().L1_H 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -11370,6 +11391,17 @@ export const STATION_SCHEMAS = Object.freeze({
         "label": "CH2 通道",
         "description": "示波器 · SCOPE；切换 CH2 观察的电压 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
         "sourceKey": "ch2"
+      },
+      "tb": {
+        "type": "number",
+        "unit": "周期",
+        "min": 1,
+        "max": 6,
+        "step": 1,
+        "default": 3,
+        "label": "时基（每屏周期数）",
+        "description": "示波器 · SCOPE；一屏显示多少个周期 严格校验类型、范围与步长；越界不会自动截断。",
+        "sourceKey": "tb"
       },
       "mode": {
         "type": "string",
@@ -11566,9 +11598,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "f_Hz",
-        "description": "exp.series().f_Hz 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().f_Hz 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "f0_Hz": {
@@ -11584,9 +11616,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "f0_Hz",
-        "description": "exp.series().f0_Hz 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().f0_Hz 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Q": {
@@ -11602,9 +11634,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Q",
-        "description": "exp.series().Q 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Q 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "ratio": {
@@ -11619,9 +11651,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "ratio",
-        "description": "exp.series().ratio 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().ratio 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "phase_deg": {
@@ -11637,9 +11669,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "phase_deg",
-        "description": "exp.series().phase_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().phase_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "P_W": {
@@ -11655,9 +11687,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "P_W",
-        "description": "exp.series().P_W 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().P_W 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "cosphi": {
@@ -11672,9 +11704,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "cosφ",
-        "description": "exp.series().cosphi 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().cosphi 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "alpha": {
@@ -11690,18 +11722,13 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "alpha",
-        "description": "exp.series().alpha 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().alpha 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
-    "excludedParameters": [
-      {
-        "key": "tb",
-        "reason": "只改变屏幕波形的时间窗口，不是电路或 RLC 模型参数。"
-      }
-    ],
+    "excludedParameters": [],
     "sourceParamIndex": {
       "f": {
         "label": "信号源频率 f",
@@ -11756,6 +11783,13 @@ export const STATION_SCHEMAS = Object.freeze({
         "label": "CH2 通道",
         "group": "示波器 · SCOPE",
         "hint": "切换 CH2 观察的电压",
+        "reset": false,
+        "log": false
+      },
+      "tb": {
+        "label": "时基（每屏周期数）",
+        "group": "示波器 · SCOPE",
+        "hint": "一屏显示多少个周期",
         "reset": false,
         "log": false
       },
@@ -12104,9 +12138,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "t_phys_s",
-        "description": "exp.series().t_phys_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().t_phys_s 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "drop": {
@@ -12121,9 +12155,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "drop",
-        "description": "exp.series().drop 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().drop 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "U_V": {
@@ -12139,9 +12173,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "U_V",
-        "description": "exp.series().U_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().U_V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "d_mm": {
@@ -12157,9 +12191,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "d_mm",
-        "description": "exp.series().d_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().d_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E_Vm": {
@@ -12175,9 +12209,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E_Vm",
-        "description": "exp.series().E_Vm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E_Vm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "field_on": {
@@ -12193,9 +12227,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "field_on",
-        "description": "exp.series().field_on 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().field_on 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "eta_Pas": {
@@ -12211,9 +12245,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "eta_Pas",
-        "description": "exp.series().eta_Pas 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().eta_Pas 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "y_mm": {
@@ -12229,9 +12263,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "y_mm",
-        "description": "exp.series().y_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().y_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "vy_mms": {
@@ -12247,9 +12281,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "vy_mms",
-        "description": "exp.series().vy_mms 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().vy_mms 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "v_f_mms": {
@@ -12265,9 +12299,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "v_f_mms",
-        "description": "exp.series().v_f_mms 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().v_f_mms 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "v_r_mms": {
@@ -12283,9 +12317,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "v_r_mms",
-        "description": "exp.series().v_r_mms 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().v_r_mms 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "r_um": {
@@ -12301,9 +12335,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "r_um",
-        "description": "exp.series().r_um 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().r_um 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "q_C": {
@@ -12319,9 +12353,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "q_C",
-        "description": "exp.series().q_C 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().q_C 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "q_over_e": {
@@ -12337,9 +12371,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "q_over_e",
-        "description": "exp.series().q_over_e 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().q_over_e 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "n_records": {
@@ -12355,9 +12389,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n_records",
-        "description": "exp.series().n_records 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n_records 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -12646,9 +12680,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "u_cm",
-        "description": "exp.series().u_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().u_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "f_cm": {
@@ -12664,9 +12698,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "f_cm",
-        "description": "exp.series().f_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().f_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "s_cm": {
@@ -12682,9 +12716,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "s_cm",
-        "description": "exp.series().s_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().s_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "v_theory_cm": {
@@ -12700,9 +12734,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "v_theory_cm",
-        "description": "exp.series().v_theory_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().v_theory_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "v_trace_cm": {
@@ -12718,9 +12752,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "v_trace_cm",
-        "description": "exp.series().v_trace_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().v_trace_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "h_img_cm": {
@@ -12736,9 +12770,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "h_img_cm",
-        "description": "exp.series().h_img_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().h_img_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "blur_mm": {
@@ -12753,9 +12787,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "弥散圆",
-        "description": "exp.series().blur_mm 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().blur_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "n": {
@@ -12771,9 +12805,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n",
-        "description": "exp.series().n 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -13041,9 +13075,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Ua_V",
-        "description": "exp.series().Ua_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ua_V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Ug_V": {
@@ -13059,9 +13093,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Ug_V",
-        "description": "exp.series().Ug_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ug_V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Tf_K": {
@@ -13077,9 +13111,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Tf_K",
-        "description": "exp.series().Tf_K 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Tf_K 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "T_K": {
@@ -13095,9 +13129,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "T_K",
-        "description": "exp.series().T_K 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().T_K 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "p_Torr": {
@@ -13113,9 +13147,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "p_Torr",
-        "description": "exp.series().p_Torr 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().p_Torr 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I_meas_A": {
@@ -13131,9 +13165,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I_meas_A",
-        "description": "exp.series().I_meas_A 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_meas_A 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I_theory_A": {
@@ -13149,9 +13183,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I_theory_A",
-        "description": "exp.series().I_theory_A 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_theory_A 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I_emit_A": {
@@ -13167,9 +13201,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I_emit_A",
-        "description": "exp.series().I_emit_A 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_emit_A 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "lambda_m": {
@@ -13185,9 +13219,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda_m",
-        "description": "exp.series().lambda_m 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda_m 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Estar_eV": {
@@ -13203,9 +13237,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Estar_eV",
-        "description": "exp.series().Estar_eV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Estar_eV 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "reach_frac": {
@@ -13221,9 +13255,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "reach_frac",
-        "description": "exp.series().reach_frac 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().reach_frac 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "kin_eV": {
@@ -13239,9 +13273,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "kin_eV",
-        "description": "exp.series().kin_eV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().kin_eV 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "alive": {
@@ -13257,9 +13291,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "alive",
-        "description": "exp.series().alive 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().alive 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -13494,9 +13528,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "theta_mrad",
-        "description": "exp.series().theta_mrad 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().theta_mrad 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "omega_mrad_s": {
@@ -13512,9 +13546,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "omega_mrad_s",
-        "description": "exp.series().omega_mrad_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().omega_mrad_s 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "F_uN": {
@@ -13530,9 +13564,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "F_uN",
-        "description": "exp.series().F_uN 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().F_uN 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "d_cm": {
@@ -13548,9 +13582,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "d_cm",
-        "description": "exp.series().d_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().d_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "q1_nC": {
@@ -13566,9 +13600,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "q1_nC",
-        "description": "exp.series().q1_nC 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().q1_nC 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "q2_nC": {
@@ -13584,9 +13618,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "q2_nC",
-        "description": "exp.series().q2_nC 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().q2_nC 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "kappa": {
@@ -13601,9 +13635,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "kappa",
-        "description": "exp.series().kappa 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().kappa 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "period_s": {
@@ -13619,9 +13653,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "period_s",
-        "description": "exp.series().period_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().period_s 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -13926,9 +13960,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "B_T",
-        "description": "exp.series().B_T 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().B_T 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E0_MeV": {
@@ -13944,9 +13978,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E0_MeV",
-        "description": "exp.series().E0_MeV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E0_MeV 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "activity_per_s": {
@@ -13962,9 +13996,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "activity_per_s",
-        "description": "exp.series().activity_per_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().activity_per_s 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "pressure_kPa": {
@@ -13980,9 +14014,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "pressure_kPa",
-        "description": "exp.series().pressure_kPa 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().pressure_kPa 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "saturation": {
@@ -13998,9 +14032,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "saturation",
-        "description": "exp.series().saturation 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().saturation 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "clearV_V": {
@@ -14016,9 +14050,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "clearV_V",
-        "description": "exp.series().clearV_V 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().clearV_V 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "dEdx_MeV_per_cm": {
@@ -14034,9 +14068,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "dEdx_MeV_per_cm",
-        "description": "exp.series().dEdx_MeV_per_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().dEdx_MeV_per_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "R_theory_cm": {
@@ -14052,9 +14086,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "R_theory_cm",
-        "description": "exp.series().R_theory_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().R_theory_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "p_MeV_per_c": {
@@ -14070,9 +14104,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "p_MeV_per_c",
-        "description": "exp.series().p_MeV_per_c 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().p_MeV_per_c 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "r_cm": {
@@ -14088,9 +14122,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "r_cm",
-        "description": "exp.series().r_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().r_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "tracks": {
@@ -14106,9 +14140,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "tracks",
-        "description": "exp.series().tracks 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().tracks 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "rate_per_s": {
@@ -14124,9 +14158,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "rate_per_s",
-        "description": "exp.series().rate_per_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().rate_per_s 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "droplets": {
@@ -14142,9 +14176,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "droplets",
-        "description": "exp.series().droplets 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().droplets 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "last_len_cm": {
@@ -14160,9 +14194,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "last_len_cm",
-        "description": "exp.series().last_len_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().last_len_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "last_r_cm": {
@@ -14178,9 +14212,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "last_r_cm",
-        "description": "exp.series().last_r_cm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().last_r_cm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "last_width_mm": {
@@ -14196,9 +14230,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "last_width_mm",
-        "description": "exp.series().last_width_mm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().last_width_mm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "ion_rate_per_s": {
@@ -14214,9 +14248,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "ion_rate_per_s",
-        "description": "exp.series().ion_rate_per_s 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().ion_rate_per_s 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -14579,9 +14613,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "rod_pct",
-        "description": "exp.series().rod_pct 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().rod_pct 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "enrichment_pct": {
@@ -14597,9 +14631,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "enrichment_pct",
-        "description": "exp.series().enrichment_pct 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().enrichment_pct 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Tfuel_base_K": {
@@ -14615,9 +14649,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Tfuel_base_K",
-        "description": "exp.series().Tfuel_base_K 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Tfuel_base_K 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "n_rel": {
@@ -14633,9 +14667,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n_rel",
-        "description": "exp.series().n_rel 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n_rel 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "power_MW": {
@@ -14651,9 +14685,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "power_MW",
-        "description": "exp.series().power_MW 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().power_MW 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "k_eff": {
@@ -14669,9 +14703,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "k_eff",
-        "description": "exp.series().k_eff 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().k_eff 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "k_geom": {
@@ -14687,9 +14721,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "k_geom",
-        "description": "exp.series().k_geom 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().k_geom 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "rho_pcm": {
@@ -14704,9 +14738,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "ρ (pcm)",
-        "description": "exp.series().rho_pcm 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().rho_pcm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "Tfuel_K": {
@@ -14722,9 +14756,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Tfuel_K",
-        "description": "exp.series().Tfuel_K 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Tfuel_K 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "neutrons_visible": {
@@ -14740,9 +14774,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "neutrons_visible",
-        "description": "exp.series().neutrons_visible 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().neutrons_visible 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "k_mc": {
@@ -14758,9 +14792,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "k_mc",
-        "description": "exp.series().k_mc 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().k_mc 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "avgE_eV": {
@@ -14776,9 +14810,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "avgE_eV",
-        "description": "exp.series().avgE_eV 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().avgE_eV 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "fissions": {
@@ -14794,9 +14828,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "fissions",
-        "description": "exp.series().fissions 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().fissions 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "absorbed": {
@@ -14812,9 +14846,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "absorbed",
-        "description": "exp.series().absorbed 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().absorbed 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "leaked": {
@@ -14830,9 +14864,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "leaked",
-        "description": "exp.series().leaked 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().leaked 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "rod_absorbed": {
@@ -14848,9 +14882,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "rod_absorbed",
-        "description": "exp.series().rod_absorbed 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().rod_absorbed 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "source_neutrons": {
@@ -14866,9 +14900,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "source_neutrons",
-        "description": "exp.series().source_neutrons 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().source_neutrons 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -15184,9 +15218,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "theta_deg",
-        "description": "exp.series().theta_deg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().theta_deg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "rate_theory": {
@@ -15202,9 +15236,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "rate_theory",
-        "description": "exp.series().rate_theory 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().rate_theory 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "rate_measured": {
@@ -15220,9 +15254,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "rate_measured",
-        "description": "exp.series().rate_measured 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().rate_measured 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "counts": {
@@ -15238,9 +15272,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "counts",
-        "description": "exp.series().counts 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().counts 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "total": {
@@ -15256,9 +15290,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "total",
-        "description": "exp.series().total 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().total 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "a_fm": {
@@ -15274,9 +15308,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "a_fm",
-        "description": "exp.series().a_fm 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().a_fm 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -15513,6 +15547,14 @@ export const STATION_SCHEMAS = Object.freeze({
         "description": "来自 type 的声明参数；单位与范围按源码原样暴露，不做隐式换算。 使用枚举中的显式选项 ID；适配器映射到源码原始数值。",
         "sourceKey": "type"
       },
+      "newton": {
+        "type": "boolean",
+        "unit": "dimensionless",
+        "default": true,
+        "label": "牛顿对照",
+        "description": "对照与显示 · A/B；显示牛顿力学预测的幽灵粒子",
+        "sourceKey": "newton"
+      },
       "autoRepeat": {
         "type": "boolean",
         "unit": "dimensionless",
@@ -15644,9 +15686,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "x1",
-        "description": "exp.series().x1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().x1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "y1": {
@@ -15662,9 +15704,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "y1",
-        "description": "exp.series().y1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().y1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "x2": {
@@ -15680,9 +15722,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "x2",
-        "description": "exp.series().x2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().x2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "y2": {
@@ -15698,9 +15740,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "y2",
-        "description": "exp.series().y2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().y2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "beta1": {
@@ -15715,9 +15757,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "beta1",
-        "description": "exp.series().beta1 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().beta1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "beta2": {
@@ -15732,9 +15774,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "beta2",
-        "description": "exp.series().beta2 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().beta2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "gamma1": {
@@ -15750,9 +15792,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "gamma1",
-        "description": "exp.series().gamma1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().gamma1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "gamma2": {
@@ -15768,9 +15810,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "gamma2",
-        "description": "exp.series().gamma2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().gamma2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E1": {
@@ -15786,9 +15828,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E1",
-        "description": "exp.series().E1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E2": {
@@ -15804,9 +15846,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E2",
-        "description": "exp.series().E2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "p1": {
@@ -15822,9 +15864,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "p1",
-        "description": "exp.series().p1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().p1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "p2": {
@@ -15840,9 +15882,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "p2",
-        "description": "exp.series().p2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().p2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Etot": {
@@ -15858,9 +15900,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Etot",
-        "description": "exp.series().Etot 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Etot 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "ptot": {
@@ -15876,9 +15918,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "ptot",
-        "description": "exp.series().ptot 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().ptot 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "sqrtS": {
@@ -15894,9 +15936,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "sqrtS",
-        "description": "exp.series().sqrtS 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().sqrtS 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "T1": {
@@ -15912,9 +15954,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "T1",
-        "description": "exp.series().T1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().T1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "T2": {
@@ -15930,9 +15972,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "T2",
-        "description": "exp.series().T2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().T2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "tau1": {
@@ -15948,9 +15990,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "tau1",
-        "description": "exp.series().tau1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().tau1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "tau2": {
@@ -15966,9 +16008,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "tau2",
-        "description": "exp.series().tau2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().tau2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "phase": {
@@ -15984,9 +16026,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "phase",
-        "description": "exp.series().phase 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().phase 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "runs": {
@@ -16002,9 +16044,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "runs",
-        "description": "exp.series().runs 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().runs 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "dev": {
@@ -16020,18 +16062,13 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "dev",
-        "description": "exp.series().dev 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().dev 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
-    "excludedParameters": [
-      {
-        "key": "newton",
-        "reason": "只切换牛顿力学幽灵轨迹的显示。"
-      }
-    ],
+    "excludedParameters": [],
     "sourceParamIndex": {
       "m1": {
         "label": "粒子 1 静止质量 m₁",
@@ -16094,6 +16131,13 @@ export const STATION_SCHEMAS = Object.freeze({
         "group": "",
         "hint": "",
         "reset": true,
+        "log": false
+      },
+      "newton": {
+        "label": "牛顿对照",
+        "group": "对照与显示 · A/B",
+        "hint": "显示牛顿力学预测的幽灵粒子",
+        "reset": false,
         "log": false
       },
       "autoRepeat": {
@@ -16338,9 +16382,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "h",
-        "description": "exp.series().h 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().h 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "v": {
@@ -16356,9 +16400,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "v",
-        "description": "exp.series().v 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().v 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "omega": {
@@ -16374,9 +16418,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "omega",
-        "description": "exp.series().omega 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().omega 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E": {
@@ -16392,9 +16436,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E",
-        "description": "exp.series().E 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Ek": {
@@ -16410,9 +16454,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Ek",
-        "description": "exp.series().Ek 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ek 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Er": {
@@ -16428,9 +16472,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Er",
-        "description": "exp.series().Er 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Er 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Ep": {
@@ -16446,9 +16490,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Ep",
-        "description": "exp.series().Ep 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ep 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "bounces": {
@@ -16464,9 +16508,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "bounces",
-        "description": "exp.series().bounces 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().bounces 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "t_desc": {
@@ -16482,9 +16526,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "t_desc",
-        "description": "exp.series().t_desc 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().t_desc 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "g_measured": {
@@ -16500,9 +16544,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "g_measured",
-        "description": "exp.series().g_measured 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().g_measured 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "h0": {
@@ -16517,9 +16561,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "h0",
-        "description": "exp.series().h0 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().h0 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "g_set": {
@@ -16535,9 +16579,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "g_set",
-        "description": "exp.series().g_set 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().g_set 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -16833,9 +16877,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "theta",
-        "description": "exp.series().theta 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().theta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "phi": {
@@ -16851,9 +16895,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "phi",
-        "description": "exp.series().phi 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().phi 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "spin": {
@@ -16868,9 +16912,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "ω₃",
-        "description": "exp.series().spin 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().spin 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "phi_rate": {
@@ -16886,9 +16930,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "phi_rate",
-        "description": "exp.series().phi_rate 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().phi_rate 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "omega_avg": {
@@ -16904,9 +16948,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "omega_avg",
-        "description": "exp.series().omega_avg 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().omega_avg 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "L": {
@@ -16922,9 +16966,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "L",
-        "description": "exp.series().L 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().L 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E": {
@@ -16940,9 +16984,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E",
-        "description": "exp.series().E 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "nutation_amp": {
@@ -16958,9 +17002,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "nutation_amp",
-        "description": "exp.series().nutation_amp 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().nutation_amp 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "tilt0": {
@@ -16976,9 +17020,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "tilt0",
-        "description": "exp.series().tilt0 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().tilt0 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "g": {
@@ -16993,9 +17037,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "g",
-        "description": "exp.series().g 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().g 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       }
     },
@@ -17290,9 +17334,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I_g",
-        "description": "exp.series().Ig 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ig 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "needle": {
@@ -17308,9 +17352,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "needle",
-        "description": "exp.series().needle 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().needle 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "VC": {
@@ -17326,9 +17370,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "VC",
-        "description": "exp.series().VC 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().VC 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "VD": {
@@ -17344,9 +17388,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "VD",
-        "description": "exp.series().VD 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().VD 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "R1": {
@@ -17362,9 +17406,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "R1",
-        "description": "exp.series().R1 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().R1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "R2": {
@@ -17380,9 +17424,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "R2",
-        "description": "exp.series().R2 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().R2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Rx_measured": {
@@ -17398,9 +17442,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Rx_measured",
-        "description": "exp.series().Rx_measured 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Rx_measured 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "unbalance": {
@@ -17416,9 +17460,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "unbalance",
-        "description": "exp.series().unbalance 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().unbalance 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "sensitivity": {
@@ -17434,9 +17478,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "sensitivity",
-        "description": "exp.series().sensitivity 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().sensitivity 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "pos": {
@@ -17451,9 +17495,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "pos",
-        "description": "exp.series().pos 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().pos 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "E": {
@@ -17468,9 +17512,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E",
-        "description": "exp.series().E 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       }
     },
@@ -17739,9 +17783,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "z",
-        "description": "exp.series().z 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().z 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "B": {
@@ -17757,9 +17801,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "B",
-        "description": "exp.series().B 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().B 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "B0": {
@@ -17775,9 +17819,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "B0",
-        "description": "exp.series().B0 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().B0 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "uniform_halfwidth": {
@@ -17793,9 +17837,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "uniform_halfwidth",
-        "description": "exp.series().uniform_halfwidth 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().uniform_halfwidth 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "d_over_R": {
@@ -17811,9 +17855,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "d_over_R",
-        "description": "exp.series().d_over_R 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().d_over_R 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I": {
@@ -17828,9 +17872,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I",
-        "description": "exp.series().I 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "N": {
@@ -17845,9 +17889,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "N",
-        "description": "exp.series().N 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().N 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "anti": {
@@ -17862,9 +17906,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "anti",
-        "description": "exp.series().anti 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().anti 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       }
     },
@@ -18169,9 +18213,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I",
-        "description": "exp.series().I 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I_ideal": {
@@ -18187,9 +18231,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I_ideal",
-        "description": "exp.series().I_ideal 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_ideal 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Rs": {
@@ -18205,9 +18249,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Rs",
-        "description": "exp.series().Rs 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Rs 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "Rp": {
@@ -18223,9 +18267,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Rp",
-        "description": "exp.series().Rp 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Rp 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "theta_t": {
@@ -18241,9 +18285,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "theta_t",
-        "description": "exp.series().theta_t 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().theta_t 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I_reflected": {
@@ -18259,9 +18303,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I_reflected",
-        "description": "exp.series().I_reflected 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_reflected 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "I_transmitted": {
@@ -18277,9 +18321,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I_transmitted",
-        "description": "exp.series().I_transmitted 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_transmitted 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "th1": {
@@ -18294,9 +18338,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "th1",
-        "description": "exp.series().th1 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().th1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "th2": {
@@ -18311,9 +18355,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "th2",
-        "description": "exp.series().th2 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().th2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "inc": {
@@ -18328,9 +18372,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "inc",
-        "description": "exp.series().inc 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().inc 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       }
     },
@@ -18664,9 +18708,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "theta",
-        "description": "exp.series().theta 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().theta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "I": {
@@ -18681,9 +18725,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I",
-        "description": "exp.series().I 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "lambda_obs": {
@@ -18699,9 +18743,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda_obs",
-        "description": "exp.series().lambda_obs 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda_obs 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "lambda_line": {
@@ -18717,9 +18761,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda_line",
-        "description": "exp.series().lambda_line 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda_line 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "photons": {
@@ -18735,9 +18779,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "photons",
-        "description": "exp.series().photons 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().photons 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "n1": {
@@ -18752,9 +18796,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n1",
-        "description": "exp.series().n1 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n1 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "n2": {
@@ -18769,9 +18813,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n2",
-        "description": "exp.series().n2 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n2 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "d": {
@@ -18786,9 +18830,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "d",
-        "description": "exp.series().d 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().d 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "order": {
@@ -18803,9 +18847,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "order",
-        "description": "exp.series().order 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().order 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "Ee": {
@@ -18820,9 +18864,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "Ee",
-        "description": "exp.series().Ee 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().Ee 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       }
     },
@@ -19053,9 +19097,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "i",
-        "description": "exp.series().i 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().i 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "r": {
@@ -19071,9 +19115,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "r",
-        "description": "exp.series().r 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().r 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "n_measured": {
@@ -19089,9 +19133,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n_measured",
-        "description": "exp.series().n_measured 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n_measured 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "shift": {
@@ -19107,9 +19151,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "shift",
-        "description": "exp.series().shift 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().shift 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "align_error": {
@@ -19125,9 +19169,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "align_error",
-        "description": "exp.series().align_error 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().align_error 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "parallel_error": {
@@ -19143,9 +19187,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "parallel_error",
-        "description": "exp.series().parallel_error 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().parallel_error 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "n_set": {
@@ -19161,9 +19205,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n_set",
-        "description": "exp.series().n_set 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n_set 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "lambda": {
@@ -19179,9 +19223,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda",
-        "description": "exp.series().lambda 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -19416,9 +19460,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "x",
-        "description": "exp.series().x 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().x 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "I_reflect": {
@@ -19433,9 +19477,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "反射",
-        "description": "exp.series().I_reflect 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_reflect 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "I_transmit": {
@@ -19451,9 +19495,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I_transmit",
-        "description": "exp.series().I_transmit 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I_transmit 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "thickness": {
@@ -19469,9 +19513,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "thickness",
-        "description": "exp.series().thickness 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().thickness 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "order": {
@@ -19487,9 +19531,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "order",
-        "description": "exp.series().order 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().order 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "fringe_spacing": {
@@ -19505,9 +19549,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "fringe_spacing",
-        "description": "exp.series().fringe_spacing 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().fringe_spacing 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "lambda": {
@@ -19523,9 +19567,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda",
-        "description": "exp.series().lambda 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "d": {
@@ -19540,9 +19584,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "d",
-        "description": "exp.series().d 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().d 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "L": {
@@ -19557,9 +19601,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "L",
-        "description": "exp.series().L 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().L 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       }
     },
@@ -19783,9 +19827,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "x",
-        "description": "exp.series().x 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().x 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "I": {
@@ -19800,9 +19844,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I",
-        "description": "exp.series().I 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "beta": {
@@ -19818,9 +19862,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "beta",
-        "description": "exp.series().beta 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().beta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "theta": {
@@ -19836,9 +19880,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "theta",
-        "description": "exp.series().theta 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().theta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "central_width": {
@@ -19854,9 +19898,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "central_width",
-        "description": "exp.series().central_width 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().central_width 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "a": {
@@ -19871,9 +19915,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "a",
-        "description": "exp.series().a 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().a 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "lambda": {
@@ -19889,9 +19933,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda",
-        "description": "exp.series().lambda 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "L": {
@@ -19906,9 +19950,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "L",
-        "description": "exp.series().L 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().L 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       }
     },
@@ -20150,9 +20194,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "theta",
-        "description": "exp.series().theta 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().theta 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "lambda_scattered": {
@@ -20168,9 +20212,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda_scattered",
-        "description": "exp.series().lambda_scattered 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda_scattered 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "E_scattered": {
@@ -20186,9 +20230,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "E_scattered",
-        "description": "exp.series().E_scattered 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().E_scattered 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "T_electron": {
@@ -20204,9 +20248,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "T_electron",
-        "description": "exp.series().T_electron 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().T_electron 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "p_electron": {
@@ -20222,9 +20266,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "p_electron",
-        "description": "exp.series().p_electron 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().p_electron 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "phi": {
@@ -20240,9 +20284,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "phi",
-        "description": "exp.series().phi 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().phi 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "intensity": {
@@ -20258,9 +20302,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "intensity",
-        "description": "exp.series().intensity 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().intensity 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "lambda_incident": {
@@ -20276,9 +20320,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda_incident",
-        "description": "exp.series().lambda_incident 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda_incident 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -20518,9 +20562,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "phi",
-        "description": "exp.series().phi 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().phi 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "I": {
@@ -20535,9 +20579,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "I",
-        "description": "exp.series().I 的原始数值快照；未做单位换算。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().I 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_graph_axis。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_graph_axis"
       },
       "lambda": {
@@ -20553,9 +20597,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "lambda",
-        "description": "exp.series().lambda 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().lambda 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "U": {
@@ -20570,9 +20614,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "U",
-        "description": "exp.series().U 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().U 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "d": {
@@ -20587,9 +20631,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "d",
-        "description": "exp.series().d 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().d 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "n_peak": {
@@ -20605,9 +20649,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "n_peak",
-        "description": "exp.series().n_peak 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().n_peak 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       }
     },
@@ -20867,9 +20911,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "t",
-        "description": "exp.series().t 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().t 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "rate": {
@@ -20885,9 +20929,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "rate",
-        "description": "exp.series().rate 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().rate 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "true_rate": {
@@ -20903,9 +20947,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "true_rate",
-        "description": "exp.series().true_rate 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().true_rate 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "counts": {
@@ -20921,9 +20965,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "counts",
-        "description": "exp.series().counts 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().counts 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "remaining": {
@@ -20939,9 +20983,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "remaining",
-        "description": "exp.series().remaining 的原始数值快照；未做单位换算。单位来源：not_declared_by_source。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().remaining 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：not_declared_by_source。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "not_declared_by_source"
       },
       "r": {
@@ -20956,9 +21000,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "r",
-        "description": "exp.series().r 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().r 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       },
       "speed": {
@@ -20973,9 +21017,9 @@ export const STATION_SCHEMAS = Object.freeze({
         ],
         "valueType": "number",
         "label": "speed",
-        "description": "exp.series().speed 的原始数值快照；未做单位换算。单位来源：declared_by_parameter。源码未声明物理测量不确定度；precision=1e-6 仅表示协议数值序列化/显示容差，不是仪器误差。",
-        "precision": 0.000001,
-        "precisionStatus": "serialization_tolerance_not_physical_uncertainty",
+        "description": "exp.series().speed 的原始 JavaScript 数值快照；未做单位换算或额外舍入。单位来源：declared_by_parameter。源码未声明物理测量不确定度；协议 precision=0 只表示未额外舍入，不代表零误差或无限精度。",
+        "precision": 0,
+        "precisionStatus": "no_physical_uncertainty_declared_zero_means_unrounded_js_number",
         "unitSource": "declared_by_parameter"
       }
     },
