@@ -1091,6 +1091,30 @@ requestAnimationFrame(frame);
 
 // 调试入口：在控制台可通过 __lab.sim、__lab.camera 查看状态
 window.__lab = { sim, show, rig, camera, controls, renderer, scene, THREE };
+
+// Agent 正式适配 API：国际单位制参数 + 白名单语义动作。
+
+function readVepState(){return {mode:sim.mode,mA:sim.mA,rA:sim.rA,mB:sim.mB,rB:sim.rB,omega:sim.omega,ideal:sim.ideal,speed:sim.speed,
+ playing:sim.playing,t:sim.t,forceA:fTrue(sim.mA,sim.rA,sim.omega),forceB:fTrue(sim.mB,sim.rB,sim.omega),
+ measuredA:scaleNow(sim.mA,sim.rA,sim.omega,sim.t,sim.zeroA)/SCALE_PER_N,measuredB:scaleNow(sim.mB,sim.rB,sim.omega,sim.t,sim.zeroB)/SCALE_PER_N,
+ speedA:sim.omega*sim.rA,speedB:sim.omega*sim.rB,accelerationA:sim.omega*sim.omega*sim.rA,accelerationB:sim.omega*sim.omega*sim.rB,
+ rows:sim.rows.length,fitSlope:sim.fit?.k??null,fitIntercept:sim.fit?.b??null};}
+function syncVepControls(){syncUI();updatePlayBtn();}
+window.__vepCentripetal={
+ getState:readVepState,
+ validate(p){
+  if((p.mode==='m'||p.mode==='w')&&Math.abs(p.rA-p.rB)>1e-9)return {ok:false,errors:[{field:'rB',code:'CONTROL_VARIABLE_RADIUS_LOCKED',message:'当前模式要求 A/B 半径相同；请提供相等 rA/rB，或切换 free/r 模式。'}]};
+  if((p.mode==='r'||p.mode==='w')&&Math.abs(p.mA-p.mB)>1e-9)return {ok:false,errors:[{field:'mB',code:'CONTROL_VARIABLE_MASS_LOCKED',message:'当前模式要求 A/B 质量相同；请提供相等 mA/mB，或切换 free/m 模式。'}]};
+  if(Math.max(fTrue(p.mA,p.rA,p.omega),fTrue(p.mB,p.rB,p.omega))*SCALE_PER_N>30)return {ok:false,errors:[{field:'omega',code:'FORCE_SCALE_OVER_RANGE',message:'至少一个球超过 3 N（30 格）量程；请降低 ω、质量或半径。'}]};
+  return {ok:true,value:p};
+ },
+ setParams(p){Object.assign(sim,{mode:p.mode,mA:p.mA,rA:p.rA,mB:p.mB,rB:p.rB,omega:p.omega,ideal:p.ideal,speed:p.speed});applyParams();syncVepControls();return readVepState();},
+ reset(){clearData();sim.playing=false;sim.t=0;whirSound(false);updatePlayBtn();return readVepState();},
+ pause(){sim.playing=false;whirSound(false);updatePlayBtn();return readVepState();},resume(){sim.playing=true;whirSound(true);updatePlayBtn();return readVepState();},
+ step(){sim.playing=false;whirSound(false);stepQuarter();updatePlayBtn();return readVepState();},
+ record(){if(!sim.playing){const e=new Error('请先开始转动，待平稳后记录');e.code='ROTATION_NOT_RUNNING';throw e;}record();return readVepState();}
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error)=>{console.error('VEP lab adapter failed',error);window.__errs.push(`adapter: ${error.message}`);});
 </script>
 </body>
 </html>

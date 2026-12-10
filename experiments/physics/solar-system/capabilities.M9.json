@@ -1,0 +1,319 @@
+{
+  "experimentId": "physics.solar-system",
+  "variantId": "M9",
+  "title": "三星系统",
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "basicParameterFields": [
+    "config",
+    "m1",
+    "m2",
+    "m3",
+    "d",
+    "seed"
+  ],
+  "preferredMeasurements": [
+    "totalMassSolar",
+    "maxStarDistanceAu",
+    "centerOfMassSpeedAuPerYear",
+    "angularVelocityRadS",
+    "periodSeconds",
+    "simulationTimeYears",
+    "energyRelativeDrift"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "configure_and_run",
+    "run_experiment",
+    "select",
+    "reset",
+    "pause",
+    "resume",
+    "experiment_action"
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置运动状态（保留已配置学习参数）",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "select_model": {
+      "actionType": "select",
+      "label": "显式加载并选择 M9",
+      "argsSchema": {
+        "type": "object",
+        "requiredKeys": [
+          "model"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "M9"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "parameters": {
+    "m1": {
+      "type": "number",
+      "unit": "solar_mass",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.05,
+      "default": 1.5,
+      "required": false,
+      "label": "恒星 ① 质量 m₁",
+      "description": "恒星 ① 质量，单位 solar_mass；line 构型要求三颗星质量完全相等。"
+    },
+    "m2": {
+      "type": "number",
+      "unit": "solar_mass",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.05,
+      "default": 1,
+      "required": false,
+      "label": "恒星 ② 质量 m₂",
+      "description": "恒星 ② 质量，单位 solar_mass；line 构型要求三颗星质量完全相等。"
+    },
+    "m3": {
+      "type": "number",
+      "unit": "solar_mass",
+      "min": 0.5,
+      "max": 3,
+      "step": 0.05,
+      "default": 0.8,
+      "required": false,
+      "label": "恒星 ③ 质量 m₃",
+      "description": "恒星 ③ 质量，单位 solar_mass；line 构型要求三颗星质量完全相等。"
+    },
+    "d": {
+      "type": "number",
+      "unit": "au",
+      "min": 0.5,
+      "max": 2.5,
+      "step": 0.05,
+      "default": 1.2,
+      "required": false,
+      "label": "间距 / 初始尺度 d",
+      "description": "tri 为等边三角形边长，line 为相邻恒星间距，chaos 为随机初值尺度；chaos 中改 d 不重置当前积分，只调整视野并用于下一组初值。单位 au。"
+    },
+    "config": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "tri",
+        "line",
+        "chaos"
+      ],
+      "default": "tri",
+      "required": false,
+      "enumLabels": {
+        "tri": "三角形解",
+        "line": "直线解",
+        "chaos": "混沌三体"
+      },
+      "label": "三体构型",
+      "description": "tri=拉格朗日三角形解；line=等质量等间距直线解；chaos=软化引力 RK4 数值积分。"
+    },
+    "seed": {
+      "type": "integer",
+      "unit": "uint32",
+      "min": 1,
+      "max": 4294967295,
+      "step": 1,
+      "default": 20261206,
+      "required": false,
+      "label": "混沌初值种子",
+      "description": "chaos 初值的 uint32 随机种子；相同质量、d、seed 产生相同初值。"
+    },
+    "frame": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "cm",
+        "star1",
+        "star2",
+        "star3"
+      ],
+      "default": "cm",
+      "required": false,
+      "label": "参考系",
+      "description": "chaos 绘制参考系：cm=质心，star1/2/3=跟随指定恒星；不改变物理状态。"
+    },
+    "showForces": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "required": false,
+      "label": "显示引力矢量",
+      "description": "是否显示各星所受引力/合力矢量；不影响积分和测量。"
+    }
+  },
+  "measurements": {
+    "totalMassSolar": {
+      "unit": "solar_mass",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "m1+m2+m3。"
+    },
+    "maxStarDistanceAu": {
+      "unit": "au",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "解析构型为最大质心轨道半径；chaos 为当前数值状态中的最远离质心星距（state_snapshot）。"
+    },
+    "centerOfMassSpeedAuPerYear": {
+      "unit": "au/year",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "质心速度；解析构型为 0，chaos 由当前数值状态计算（state_snapshot）。"
+    },
+    "angularVelocityRadS": {
+      "unit": "rad/s",
+      "nullable": true,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "解析三星共同角速度；chaos 不适用。",
+      "nullReasonCodes": [
+        "NOT_APPLICABLE_IN_CHAOS"
+      ]
+    },
+    "periodSeconds": {
+      "unit": "s",
+      "nullable": true,
+      "valueType": "number",
+      "precision": 0.001,
+      "description": "解析构型共同周期；chaos 不适用。",
+      "nullReasonCodes": [
+        "NOT_APPLICABLE_IN_CHAOS"
+      ]
+    },
+    "star1RadiusAu": {
+      "unit": "au",
+      "nullable": true,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "解析构型恒星 ① 的质心轨道半径；chaos 不适用。",
+      "nullReasonCodes": [
+        "NOT_APPLICABLE_IN_CHAOS"
+      ]
+    },
+    "star2RadiusAu": {
+      "unit": "au",
+      "nullable": true,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "解析构型恒星 ② 的质心轨道半径；chaos 不适用。",
+      "nullReasonCodes": [
+        "NOT_APPLICABLE_IN_CHAOS"
+      ]
+    },
+    "star3RadiusAu": {
+      "unit": "au",
+      "nullable": true,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "解析构型恒星 ③ 的质心轨道半径；chaos 不适用。",
+      "nullReasonCodes": [
+        "NOT_APPLICABLE_IN_CHAOS"
+      ]
+    },
+    "simulationTimeYears": {
+      "unit": "year",
+      "nullable": true,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "chaos 当前积分时刻，属于数值状态快照；解析构型不适用。",
+      "nullReasonCodes": [
+        "NOT_APPLICABLE_IN_ANALYTIC"
+      ]
+    },
+    "totalEnergy": {
+      "unit": "solar_mass*au2/year2",
+      "nullable": true,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "chaos 当前含软化势的总能量，属于数值状态快照；解析构型不适用。",
+      "nullReasonCodes": [
+        "NOT_APPLICABLE_IN_ANALYTIC"
+      ]
+    },
+    "energyRelativeDrift": {
+      "unit": "dimensionless",
+      "nullable": true,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "chaos 相对初始能量的漂移，属于数值状态快照；解析构型不适用。",
+      "nullReasonCodes": [
+        "NOT_APPLICABLE_IN_ANALYTIC"
+      ]
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "three_body_analytic_or_rk4_snapshot",
+    "immediate": true
+  },
+  "unitPolicy": {
+    "objectForm": false,
+    "unitsObject": false,
+    "singleUnitObjectAmbiguous": false,
+    "implicitConversion": false,
+    "fieldSuffix": null
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端天体物理解析/数值模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "三体的两种特殊解析构型（等边三角形、等质量直线）与带 0.08 au 软化长度的混沌 RK4 数值积分。",
+    "assumptions": [
+      "tri 的 d 为三角形边长；line 为等质量、相邻间距 d 的直线解。",
+      "chaos 使用 au/M☉/年，初始质心静止，种子确定初值。",
+      "chaos 能量含软化势；自适应步长与动画速度不改变已完成的积分状态。",
+      "chaos 中修改 d 保持当前积分连续，仅扩大视野并用于下一组初值；修改质量或 seed 按原模型规则处理。"
+    ],
+    "notSupported": [
+      "任意三星初始位置/速度文档或通用 N 体",
+      "line 构型下不等质量",
+      "无软化的密近碰撞、相对论与精确长期星历"
+    ]
+  }
+}

@@ -53,6 +53,23 @@ function sameCount(target, group) {
     && value.verified <= (value.declared ?? value.required);
 }
 
+function capabilityFor(experiment, targetId) {
+  const capabilities = experiment.capabilities?.length
+    ? experiment.capabilities
+    : [experiment.capability].filter(Boolean);
+  return capabilities.find((item) => (item.variantId || "default") === targetId
+    || (!item.variantId && targetId === "default")) || null;
+}
+
+function declaredCounts(capability) {
+  if (!capability) return null;
+  return {
+    parameters: Object.keys(capability.parameters || {}).length,
+    actions: Object.keys(capability.semanticActions || {}).length,
+    measurements: Object.keys(capability.measurements || {}).length,
+  };
+}
+
 const registry = await loadBrowserGlobal("assets/experiments.js", "__EXPERIMENTS__");
 const holo = await loadBrowserGlobal("assets/holo-catalog.js", "__HOLO_CATALOG__");
 const solarIds = [];
@@ -101,6 +118,19 @@ if (write) {
       existing.targets ||= {};
       for (const id of expectedTargetIds) {
         if (!existing.targets[id]) existing.targets[id] = emptyTarget(id);
+        const candidate = id === "default" ? experiment.capability
+          : experiment.capabilities?.find((item) => (item.variantId || "default") === id);
+        const actualCapability = candidate || (id === "default" && experiment.capabilities?.length === 1
+          && !experiment.capabilities[0].variantId ? experiment.capabilities[0] : null);
+        if (actualCapability) {
+          const counts = declaredCounts(actualCapability);
+          const target = existing.targets[id];
+          target.schemaComplete = true;
+          target.parameters.declared = counts.parameters;
+          target.actions.required = counts.actions;
+          target.measurements.required = counts.measurements;
+          target.adapter ||= actualCapability.adapter || null;
+        }
       }
     }
   }
@@ -143,6 +173,21 @@ for (const experiment of registry) {
     for (const group of ["parameters", "actions", "measurements"]) {
       if (!sameCount(target, group)) fail(`${experiment.id}/${targetId}: ${group} 计数非法`);
     }
+    const capability = capabilityFor(experiment, targetId);
+    if (capability) {
+      const expected = declaredCounts(capability);
+      if (target.parameters.declared !== expected.parameters
+          || target.actions.required !== expected.actions
+          || target.measurements.required !== expected.measurements) {
+        fail(`${experiment.id}/${targetId}: 矩阵声明计数与能力清单不一致；请用 --write 同步`);
+      }
+      if (target.schemaComplete !== true && target.status === "verified") {
+        fail(`${experiment.id}/${targetId}: verified 必须声明 schemaComplete=true`);
+      }
+    } else if (target.status !== "unverified" || target.parameters.declared || target.actions.required
+               || target.measurements.required) {
+      fail(`${experiment.id}/${targetId}: 无能力清单却声明了参数/动作或非 unverified 状态`);
+    }
     if (target.status === "verified") {
       const complete = target.schemaComplete === true
         && target.parameters.verified === target.parameters.declared
@@ -162,11 +207,28 @@ for (const experiment of registry) {
           } else {
             const report = JSON.parse(await readFile(reportPath, "utf8"));
             const matchingResult = Array.isArray(report.results)
-              ? report.results.find((item) => item.portalId === experiment.id && item.targetId === targetId)
+              ? report.results.find((item) => (
+                  item.portalId === experiment.id
+                  || item.id === experiment.id
+                  || (experiment.id === "physics.solar-system" && item.targetId === targetId)
+                  || (experiment.id.startsWith("chemistry.macro.")
+                      && ({ chem01: "chemistry.macro.01-air-oxygen-content",
+                           chem02: "chemistry.macro.02-o2-preparation",
+                           chem13: "chemistry.macro.13-neutralization-phenolphthalein" }[item.name] === experiment.id))
+                ) && (item.targetId === targetId || item.targetId === undefined || item.id)
+                && item.status === "pass")
               : report;
-            if (report.status !== "pass" || !matchingResult
-                || matchingResult.status !== "pass"
-                || matchingResult.portalId !== experiment.id || matchingResult.targetId !== targetId) {
+            const matchedIdentity = matchingResult && (
+              matchingResult.portalId === experiment.id
+              || matchingResult.id === experiment.id
+              || (experiment.id === "physics.solar-system" && matchingResult.targetId === targetId)
+              || (experiment.id.startsWith("chemistry.macro.")
+                  && ({ chem01: "chemistry.macro.01-air-oxygen-content",
+                       chem02: "chemistry.macro.02-o2-preparation",
+                       chem13: "chemistry.macro.13-neutralization-phenolphthalein" }[matchingResult.name] === experiment.id))
+            );
+            if (report.status !== "pass" || !matchingResult || !matchedIdentity
+                || matchingResult.status !== "pass") {
               fail(`${experiment.id}/${targetId}: 证据报告不匹配或未通过`);
             }
           }

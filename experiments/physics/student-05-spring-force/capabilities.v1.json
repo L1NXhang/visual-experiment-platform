@@ -1,0 +1,291 @@
+{
+  "experimentId": "physics.student-05-spring-force",
+  "title": "探究弹簧弹力与形变量的关系",
+  "basicParameterFields": [
+    "mode",
+    "k",
+    "massPerWeight",
+    "l0",
+    "xLimit",
+    "k2Ratio",
+    "origin",
+    "ideal",
+    "seed",
+    "n",
+    "speed"
+  ],
+  "preferredMeasurements": [
+    "force",
+    "length",
+    "extension",
+    "kFit",
+    "overLimit"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "mode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "basic",
+        "limit",
+        "self",
+        "compare"
+      ],
+      "default": "basic",
+      "label": "实验模式"
+    },
+    "k": {
+      "type": "number",
+      "unit": "N/m",
+      "min": 15,
+      "max": 60,
+      "step": 1,
+      "default": 25,
+      "label": "劲度系数"
+    },
+    "massPerWeight": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.02,
+      "max": 0.1,
+      "step": 0.005,
+      "default": 0.05,
+      "label": "每个钩码质量",
+      "aliases": [
+        "m1"
+      ]
+    },
+    "l0": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.08,
+      "max": 0.14,
+      "step": 0.005,
+      "default": 0.1,
+      "label": "弹簧原长"
+    },
+    "xLimit": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.06,
+      "max": 0.2,
+      "step": 0.005,
+      "default": 0.12,
+      "label": "弹性限度伸长量"
+    },
+    "k2Ratio": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.55,
+      "label": "超限度劲度系数比例"
+    },
+    "origin": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "hanging",
+        "horizontal"
+      ],
+      "default": "hanging",
+      "label": "原长取法",
+      "enumLabels": {
+        "hanging": "竖直悬挂原长",
+        "horizontal": "水平真实原长"
+      }
+    },
+    "ideal": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "理想读数"
+    },
+    "seed": {
+      "type": "integer",
+      "unit": "uint32",
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "default": 20261205,
+      "label": "随机种子"
+    },
+    "n": {
+      "type": "integer",
+      "unit": "weights",
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "default": 0,
+      "label": "悬挂钩码数"
+    },
+    "speed": {
+      "type": "number",
+      "unit": "x",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05,
+      "default": 1,
+      "label": "振动动画速度",
+      "enum": [
+        0.1,
+        0.25,
+        0.5,
+        1
+      ]
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "label": "清空并重置",
+      "argsSchema": {}
+    },
+    "pause": {
+      "label": "暂停振动",
+      "argsSchema": {}
+    },
+    "resume": {
+      "label": "继续振动",
+      "argsSchema": {}
+    },
+    "step": {
+      "label": "推进振动 0.05 s",
+      "argsSchema": {}
+    },
+    "addWeight": {
+      "actionType": "experiment_action",
+      "label": "增加一个钩码",
+      "argsSchema": {}
+    },
+    "removeWeight": {
+      "actionType": "experiment_action",
+      "label": "减少一个钩码",
+      "argsSchema": {}
+    },
+    "record": {
+      "actionType": "experiment_action",
+      "label": "记录静止读数",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "force": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "n*m1*g"
+    },
+    "length": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "equilibrium_spring_length"
+    },
+    "extension": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "length_minus_l0"
+    },
+    "trueExtension": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "model_extension_relative_true_rest_length"
+    },
+    "selfExtension": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "m_spring*g/(2k)"
+    },
+    "kFit": {
+      "unit": "N/m",
+      "nullable": true,
+      "valueType": "number",
+      "description": "Fx_least_squares",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "bFit": {
+      "unit": "N",
+      "nullable": true,
+      "valueType": "number",
+      "description": "Fx_intercept",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "r2": {
+      "unit": "dimensionless",
+      "nullable": true,
+      "valueType": "number",
+      "description": "fit_goodness",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "kTwo": {
+      "unit": "N/m",
+      "nullable": true,
+      "valueType": "number",
+      "description": "two_far_points",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "rowCount": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "recorded_rows"
+    },
+    "overLimit": {
+      "unit": "flag",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "当前总伸长是否超过弹性限度。（0/1 数值编码，布尔原值见 result.state）"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "hooke_law_spring",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端理想物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "钩码负载、弹簧自重和分段劲度模型；平衡长度、理论力和已记录 F-x 拟合可立即读取。",
+    "assumptions": [
+      "弹簧质量固定 20 g，自重等效为一半负载",
+      "超过弹性限度后 k 变为 k*k2Ratio；记录拟合只使用限度内点"
+    ],
+    "notSupported": [
+      "任意弹簧串并联拓扑（页面公式仅作提示）",
+      "超限度后的永久塑性形变"
+    ]
+  }
+}

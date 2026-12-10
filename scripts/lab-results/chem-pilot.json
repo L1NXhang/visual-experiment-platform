@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 1,
+  "kind": "chemistry_macro_pilot_verification",
+  "status": "pass",
+  "startedAt": "2026-12-10T03:16:08.263Z",
+  "base": "http://127.0.0.1:4174",
+  "browser": "Chromium 1234 via Playwright, headless SwiftShader",
+  "verificationPath": "real portal iframe and LabHost same-origin postMessage configure/action/run/getMeasurements",
+  "adapterVersion": 1,
+  "runtimeHooks": {
+    "shared": "assets/lab-bridge/chem-macro.js mounts window.__vepLabRuntime and window.__vepLabCapability",
+    "chem13": [
+      "window.__af.state()",
+      "window.__af.sim",
+      "window.__af.act(name,{})",
+      "window.__af.reset()",
+      "window.__af.advance(2)"
+    ],
+    "chem01": [
+      "window.__af.state() (added by this pilot)",
+      "window.__af.sim",
+      "window.__af.app.act(name,{silent:true})",
+      "window.__af.app.resetAll(true)",
+      "window.__af.advance(1)"
+    ],
+    "chem02": [
+      "window.__af.sim()",
+      "window.__af.act(name)",
+      "window.__af.reset()",
+      "window.__af.setRoute(route)",
+      "window.__af.advance(1)"
+    ]
+  },
+  "registryBuildCheck": {
+    "exitCode": 1,
+    "totalOutOfScopeErrors": 61,
+    "chemPilotErrors": 0
+  },
+  "bridgeRegression": [
+    "node scripts/test-lab-bridge.mjs: pass",
+    "node scripts/test-lab-actions.mjs: pass"
+  ],
+  "registryNote": "Capability injection was response-only for this browser run; assets/experiments.js was not edited. A later registry rebuild is required for normal discovery, and the full build is currently blocked by out-of-scope errors.",
+  "results": [
+    {
+      "name": "chem13",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "iframe_runtime_and_host_ready",
+          "revision": 0
+        },
+        {
+          "check": "all_six_parameters_roundtrip",
+          "params": {
+            "naohC": 0.6,
+            "naohV": 12,
+            "hclC": 0.8,
+            "rate": 2.5,
+            "ambient": 22,
+            "indicator": "phenol"
+          },
+          "revision": 1
+        },
+        {
+          "check": "invalid_parameters_unregistered_action_and_arbitrary_args_rejected_atomically"
+        },
+        {
+          "check": "pour_naoh_reaches_configured_volume",
+          "naohV": 11.999999999999979,
+          "pH": 13.778498511135322
+        },
+        {
+          "check": "indicator_and_thermometer_actions",
+          "indDrops": 1
+        },
+        {
+          "check": "single_acid_drop_changes_model",
+          "hclV": 0.05,
+          "pH": 13.771319926508198
+        },
+        {
+          "check": "titrate_to_real_endpoint",
+          "hclV": 8.999999999999993,
+          "pH": 7,
+          "t": 96.37499999999399
+        },
+        {
+          "check": "run_and_measurements",
+          "runId": "run_c03bd3d14a48fff2b5bb7b8d",
+          "pH": 7,
+          "paper": 7,
+          "heatKJ": 0.4125600000000003
+        },
+        {
+          "check": "reset_preserves_acknowledged_parameters_and_clears_progress"
+        }
+      ],
+      "parameterCount": 6,
+      "actionsVerified": [
+        "pourNaoh",
+        "addIndicatorDrop",
+        "insertThermometer",
+        "addAcidDrop",
+        "titrateToEndpoint",
+        "testWithPhPaper",
+        "testWithLitmus",
+        "advanceTime",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "pH",
+        "temperatureC",
+        "temperatureRiseC",
+        "thermometerTemperatureC",
+        "naohVolumeML",
+        "hclVolumeML",
+        "solutionVolumeML",
+        "acidDrops",
+        "indicatorDrops",
+        "theoreticalEquivalenceVolumeML",
+        "actualEquivalenceVolumeML",
+        "reactedHClMMol",
+        "reactionHeatKJ",
+        "phPaperValue",
+        "procedureStep"
+      ]
+    },
+    {
+      "name": "chem01",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "unformed_water_reading_is_null_with_reason"
+        },
+        {
+          "check": "all_four_parameters_roundtrip",
+          "params": {
+            "redP": 0.18,
+            "beakerWater": 240,
+            "reagent": "red",
+            "seal": "good"
+          }
+        },
+        {
+          "check": "invalid_mass_and_unregistered_action_rejected"
+        },
+        {
+          "check": "load_clamp_light_ignite_insert_route",
+          "lit": true,
+          "inserted": true
+        },
+        {
+          "check": "cooled_water_rise_and_oxygen_measurement",
+          "runId": "run_29a84232f82d5b7220f5895b",
+          "measuredWaterML": 52.8736996391123,
+          "measuredOxygenPercent": 21.097779005049393,
+          "pressureKPa": 101.17481994933082,
+          "temperatureC": 20.316151006375037
+        },
+        {
+          "check": "reset_preserves_all_four_acknowledged_parameters"
+        }
+      ],
+      "parameterCount": 4,
+      "actionsVerified": [
+        "loadReagent",
+        "closeClamp",
+        "lightLamp",
+        "igniteReagent",
+        "insertSpoon",
+        "openClamp",
+        "advanceTime",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "pressureKPa",
+        "temperatureC",
+        "enteredWaterML",
+        "oxygenVolumePercent",
+        "measuredWaterML",
+        "measuredOxygenPercent",
+        "oxygenRemainingPercent",
+        "initialAirVolumeML",
+        "theoreticalOxygenVolumeML",
+        "burnPercent",
+        "elapsedSeconds",
+        "procedureStep"
+      ]
+    },
+    {
+      "name": "chem02",
+      "status": "pass",
+      "checks": [
+        {
+          "check": "route_switch_and_all_eight_parameters_roundtrip",
+          "route": "h2o2",
+          "params": {
+            "heat": 1.1,
+            "kmno4": 4.2,
+            "preheat": "yes",
+            "h2o2Conc": 7,
+            "h2o2Vol": 50,
+            "seal": "good",
+            "water": 0.8
+          }
+        },
+        {
+          "check": "h2o2_route_generates_and_collects_oxygen",
+          "oxygenMadeML": 629.8909080502523,
+          "bottleGasVolumeML": 149.76702034991422,
+          "purity": 0.949532293670779,
+          "purge": 0.9694477426842388,
+          "full": true
+        },
+        {
+          "check": "h2o2_splint_test_and_tube_removal",
+          "rekindle": 1,
+          "tubeIn": 0
+        },
+        {
+          "check": "kmno4_route_cotton_preheat_and_oxygen_generation",
+          "oxygenMadeML": 20.63318534121674
+        },
+        {
+          "check": "remove_tube_before_extinguishing_lamp",
+          "tubeIn": 0,
+          "lit": false
+        },
+        {
+          "check": "reset_preserves_route_and_acknowledged_parameters"
+        }
+      ],
+      "parameterCount": 8,
+      "routesVerified": [
+        "h2o2",
+        "kmno4"
+      ],
+      "actionsVerified": [
+        "immerseTube",
+        "loadReagent",
+        "addHydrogenPeroxide",
+        "collectOverWater",
+        "coverBottle",
+        "removeBottle",
+        "testWithSplint",
+        "removeTubeFromWater",
+        "addCotton",
+        "clampTube",
+        "removeLampCap",
+        "lightLamp",
+        "extinguishLamp",
+        "advanceTime",
+        "reset"
+      ],
+      "measurementsVerified": [
+        "oxygenMadeML",
+        "theoreticalOxygenML",
+        "gasRateMLPerSecond",
+        "purgeFraction",
+        "bottleGasVolumeML",
+        "oxygenInBottleML",
+        "oxygenPurityPercent",
+        "fillPercent",
+        "rekindleLevel",
+        "elapsedSeconds",
+        "procedureStep"
+      ]
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "finishedAt": "2026-12-10T03:16:32.022Z",
+  "supplementalParameterEffects": {
+    "status": "pass",
+    "at": "2026-12-10T03:29:21.071Z",
+    "pageErrors": [],
+    "checks": [
+      {
+        "check": "indicator_nondefault_changes_color_model",
+        "litmus": {
+          "indicator": "litmus",
+          "colorEq": [
+            0.49114951164537946,
+            0.24139744552967693,
+            0.6446581517655897
+          ],
+          "ph": 7
+        },
+        "phenol": {
+          "indicator": "phenol",
+          "colorEq": [
+            0.93,
+            0.97,
+            0.99
+          ],
+          "ph": 7
+        }
+      },
+      {
+        "check": "charcoal_leak_and_water_volume_enter_model",
+        "state": {
+          "params": {
+            "redP": 0.1,
+            "beakerWater": 200,
+            "reagent": "char",
+            "seal": "leak"
+          },
+          "leaky": true,
+          "reagentSolid": false,
+          "beakerWaterL": 0.2
+        }
+      },
+      {
+        "check": "kmno4_mass_preheat_leak_and_trough_water_enter_model",
+        "before": {
+          "route": "kmno4",
+          "params": {
+            "heat": 0.9,
+            "kmno4": 3.2,
+            "preheat": "no",
+            "h2o2Conc": 9,
+            "h2o2Vol": 55,
+            "seal": "leak",
+            "water": 0.4
+          },
+          "leaky": true,
+          "waterY": 4,
+          "o2Total": 226.88000000000002,
+          "expectedO2": 226.88000000000002
+        },
+        "after": {
+          "preheated": true,
+          "lit": true,
+          "directHeatingEnabled": true,
+          "waterY": 4
+        }
+      }
+    ]
+  }
+}

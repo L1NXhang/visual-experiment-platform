@@ -930,6 +930,23 @@ $('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
 updateHud(); updateLive();
 requestAnimationFrame(frame);
 window.__lab = { sim, rig, camera, controls, renderer, scene, THREE, tension, accel, syncScene, stateText, balanced };
+
+// Agent 正式适配 API：国际单位制参数 + 白名单语义动作。
+
+function readVepState(){return {mode:sim.mode,nL:sim.nL,nR:sim.nR,theta:sim.theta,cut:sim.cut,held:sim.held,
+ x:sim.x,v:sim.v,omega:sim.omega,forceLeft:tension(sim.nL),forceRight:tension(sim.nR),netForce:netForce(),
+ acceleration:accel(),balanced:balanced(),state:stateText(),rows:sim.rows.length};}
+function syncVepControls(){for(const [id,v] of [['p-l',sim.nL],['p-r',sim.nR],['p-th',sim.theta],['p-cut',sim.cut?'1':'0']]){const el=$(id);if(el)el.value=String(v);}$('btn-play').textContent=sim.held?'释放卡片':'扶住卡片';refresh();}
+window.__vepTwoForce={
+ getState:readVepState,
+ setParams(p){Object.assign(sim,{mode:p.mode,nL:p.nL,nR:p.nR,theta:p.theta,cut:p.cut,held:p.held,x:0,v:0,omega:0,hx:[0,0],hv:[0,0]});syncVepControls();return readVepState();},
+ reset(){sim.rows=[];sim.done={};Object.assign(sim,{nL:2,nR:2,theta:0,cut:false,x:0,v:0,omega:0,held:true,hx:[0,0],hv:[0,0]});syncVepControls();return readVepState();},
+ pause(){sim.held=true;sim.v=0;sim.omega=0;sim.hv=[0,0];syncVepControls();return readVepState();},
+ resume(){sim.held=false;sim.v=0;sim.omega=0;syncVepControls();return readVepState();},
+ step(){sim.held=false;for(let i=0;i<10;i++)tickPhysics(.005);syncScene();syncUI();return readVepState();},
+ release(){return window.__vepTwoForce.resume();},record(){recordRow();return readVepState();}
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error)=>{console.error('VEP lab adapter failed',error);window.__errs.push(`adapter: ${error.message}`);});
 </script>
 </body>
 </html>

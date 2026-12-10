@@ -1,0 +1,192 @@
+{
+  "experimentId": "physics.solar-system",
+  "variantId": "M8",
+  "title": "相对论初步与恒星演化",
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "basicParameterFields": [
+    "b",
+    "M"
+  ],
+  "preferredMeasurements": [
+    "lorentzFactor",
+    "timeDilationFactor",
+    "lengthContractionRatio",
+    "schwarzschildRadiusKm"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "configure_and_run",
+    "run_experiment",
+    "select",
+    "reset",
+    "pause",
+    "resume"
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置运动状态（保留已配置学习参数）",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "select_model": {
+      "actionType": "select",
+      "label": "显式加载并选择 M8",
+      "argsSchema": {
+        "type": "object",
+        "requiredKeys": [
+          "model"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "M8"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "parameters": {
+    "b": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0,
+      "max": 0.99,
+      "step": 0.01,
+      "default": 0.8,
+      "required": false,
+      "label": "速度 v / c",
+      "description": "速度与光速之比 v/c，必须小于 1；0.99 是本模型上限。"
+    },
+    "M": {
+      "type": "number",
+      "unit": "solar_mass",
+      "min": 0.1,
+      "max": 40,
+      "step": 0.1,
+      "default": 1,
+      "required": false,
+      "label": "恒星质量 M",
+      "description": "恒星质量，单位 solar_mass（M☉）；演化结局阈值沿用原模型：0.5、8、20 M☉。"
+    }
+  },
+  "measurements": {
+    "lorentzFactor": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "γ=1/√(1−b²)。"
+    },
+    "timeDilationFactor": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "运动钟时间间隔/静止钟时间间隔，等于 γ。"
+    },
+    "lengthContractionRatio": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "L/L0=1/γ。"
+    },
+    "movingClockElapsedPerLabSecond": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "静止钟每经过 1 s，运动钟经过 1/γ s。"
+    },
+    "schwarzschildRadiusM": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 1,
+      "description": "Rs=2GM/c²。"
+    },
+    "schwarzschildRadiusKm": {
+      "unit": "km",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.01,
+      "description": "Rs/1000。"
+    },
+    "stellarEndingCode": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "简化演化结局编码：0=白矮星，1=中子星，2=黑洞。"
+    },
+    "evolutionStageCount": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 1,
+      "description": "原模型演化路径中的阶段数。"
+    }
+  },
+  "run": {
+    "kind": "calculation",
+    "model": "special_relativity_and_stellar_thresholds",
+    "immediate": true
+  },
+  "unitPolicy": {
+    "objectForm": false,
+    "unitsObject": false,
+    "singleUnitObjectAmbiguous": false,
+    "implicitConversion": false,
+    "fieldSuffix": null
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端天体物理解析/数值模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "狭义相对论时间膨胀、长度收缩、史瓦西半径，以及按质量阈值给出的恒星演化结局。",
+    "assumptions": [
+      "b=v/c 且 0≤b≤0.99；γ=1/√(1-b²)。",
+      "史瓦西半径仅作尺度演示，不表示任意质量天体已经是黑洞。",
+      "演化分类沿用原模型的简化质量阈值。"
+    ],
+    "notSupported": [
+      "广义相对论完整轨道、动力学或黑洞吸积",
+      "精确恒星寿命、金属量和质量损失",
+      "把演化路径当作真实年代预测"
+    ]
+  }
+}

@@ -25,7 +25,7 @@ ACTION_TTL_MINUTES = 30
 ALLOWED_ACTION_TYPES = {
     "configure_experiment", "run_experiment", "configure_and_run",
     "reset", "pause", "resume", "step", "select", "apply_document",
-    "experiment_action",
+    "experiment_action", "previous", "next",
 }
 RUN_STATES = {"succeeded", "failed", "cancelled", "timeout"}
 
@@ -364,13 +364,15 @@ def create_action(database, user_id: int, data: dict[str, Any], project_root: Pa
     experiment_id = _id(data.get("experiment_id"), "experiment_id", maximum=160)
     variant_id = _id(data.get("variant_id"), "variant_id", maximum=80, required=False)
     capability = get_capability(project_root, experiment_id, variant_id)
-    params = validate_params(
-        capability, data.get("params", {}), apply_defaults=True,
-        require_study_variables=True,
-    )
     action_type = data.get("action_type", "configure_and_run")
     if action_type not in ALLOWED_ACTION_TYPES:
         raise LabError(400, "INVALID_ACTION_TYPE", "不支持的实验动作")
+    params = validate_params(
+        capability, data.get("params", {}), apply_defaults=True,
+        require_study_variables=action_type in {
+            "configure_experiment", "run_experiment", "configure_and_run",
+        },
+    )
     allowed_types = capability.get("allowedActionTypes")
     if allowed_types is not None and action_type not in allowed_types:
         raise LabError(403, "ACTION_NOT_ALLOWED", "该实验能力不支持此动作",

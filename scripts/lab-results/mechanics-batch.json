@@ -1,0 +1,3175 @@
+{
+  "schemaVersion": 1,
+  "status": "pass",
+  "startedAt": "2026-12-10T04:03:38.186Z",
+  "base": "http://127.0.0.1:4174",
+  "evidenceType": "direct_iframe_lab_host_not_portal_registry",
+  "note": "未经过 assets/experiments.js 门户注册表；直接加载实验页并创建 LabHost。",
+  "results": [
+    {
+      "id": "physics.student-03-cart-velocity",
+      "directory": "student-03-cart-velocity",
+      "status": "pass",
+      "parameterCount": 10,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "mode": {
+          "expected": "incline",
+          "actual": "incline",
+          "ok": true
+        },
+        "hangerMass": {
+          "expected": 0.055,
+          "actual": 0.055,
+          "ok": true
+        },
+        "theta": {
+          "expected": 8.5,
+          "actual": 8.5,
+          "ok": true
+        },
+        "cartMass": {
+          "expected": 0.21,
+          "actual": 0.21,
+          "ok": true
+        },
+        "mu": {
+          "expected": 0.06,
+          "actual": 0.06,
+          "ok": true
+        },
+        "fric": {
+          "expected": 0.03,
+          "actual": 0.03,
+          "ok": true
+        },
+        "n": {
+          "expected": 2,
+          "actual": 2,
+          "ok": true
+        },
+        "ideal": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "seed": {
+          "expected": 20261206,
+          "actual": 20261206,
+          "ok": true
+        },
+        "speed": {
+          "expected": 0.02,
+          "actual": 0.02,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_cfbcfd9b00053f1deafff302",
+      "runHasState": true,
+      "measurements": {
+        "accelerationModel": {
+          "value": 0.7241337585562343,
+          "unit": "m/s^2",
+          "status": "computed"
+        },
+        "accelerationByDifference": {
+          "value": 0.724133758556234,
+          "unit": "m/s^2",
+          "status": "computed"
+        },
+        "accelerationByFit": {
+          "value": 0.7241337585562353,
+          "unit": "m/s^2",
+          "status": "computed"
+        },
+        "position": {
+          "value": 0,
+          "unit": "m",
+          "status": "computed"
+        },
+        "velocity": {
+          "value": 0,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "time": {
+          "value": 0,
+          "unit": "s",
+          "status": "computed"
+        },
+        "countingPoints": {
+          "value": 7,
+          "unit": "count",
+          "status": "computed"
+        },
+        "segments": {
+          "value": 6,
+          "unit": "count",
+          "status": "computed"
+        },
+        "timeStep": {
+          "value": 0.04,
+          "unit": "s",
+          "status": "computed"
+        },
+        "totalTime": {
+          "value": 1.6904475801885328,
+          "unit": "s",
+          "status": "computed"
+        }
+      },
+      "getMeasurementCount": 10,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-04-free-fall",
+      "directory": "student-04-free-fall",
+      "status": "pass",
+      "parameterCount": 10,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        },
+        {
+          "name": "measureNext",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "mode": {
+          "expected": "compare",
+          "actual": "compare",
+          "ok": true
+        },
+        "mass": {
+          "expected": 0.21,
+          "actual": 0.21,
+          "ok": true
+        },
+        "height": {
+          "expected": 0.85,
+          "actual": 0.85,
+          "ok": true
+        },
+        "g": {
+          "expected": 9.81,
+          "actual": 9.81,
+          "ok": true
+        },
+        "dragForce": {
+          "expected": 0.03,
+          "actual": 0.03,
+          "ok": true
+        },
+        "n": {
+          "expected": 4,
+          "actual": 4,
+          "ok": true
+        },
+        "readMode": {
+          "expected": "cum",
+          "actual": "cum",
+          "ok": true
+        },
+        "ideal": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "seed": {
+          "expected": 20261206,
+          "actual": 20261206,
+          "ok": true
+        },
+        "speed": {
+          "expected": 0.02,
+          "actual": 0.02,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_84411c0a1a61bfe31351ea9b",
+      "runHasState": true,
+      "measurements": {
+        "accelerationModel": {
+          "value": 9.667142857142858,
+          "unit": "m/s^2",
+          "status": "computed"
+        },
+        "fallTime": {
+          "value": 0.4193487882850575,
+          "unit": "s",
+          "status": "computed"
+        },
+        "position": {
+          "value": 0,
+          "unit": "m",
+          "status": "computed"
+        },
+        "velocity": {
+          "value": 0,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "time": {
+          "value": 0,
+          "unit": "s",
+          "status": "computed"
+        },
+        "accelerationByDifference": {
+          "value": 9.667142857142862,
+          "unit": "m/s^2",
+          "status": "computed"
+        },
+        "accelerationByFit": {
+          "value": 9.667142857142863,
+          "unit": "m/s^2",
+          "status": "computed"
+        },
+        "countingPoints": {
+          "value": 5,
+          "unit": "count",
+          "status": "computed"
+        },
+        "segments": {
+          "value": 4,
+          "unit": "count",
+          "status": "computed"
+        },
+        "timeStep": {
+          "value": 0.08,
+          "unit": "s",
+          "status": "computed"
+        },
+        "g": {
+          "value": 9.81,
+          "unit": "m/s^2",
+          "status": "computed"
+        }
+      },
+      "getMeasurementCount": 11,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "measureNext"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "measureNext"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-05-spring-force",
+      "directory": "student-05-spring-force",
+      "status": "pass",
+      "parameterCount": 11,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        },
+        {
+          "name": "addWeight",
+          "status": "pass"
+        },
+        {
+          "name": "removeWeight",
+          "status": "pass"
+        },
+        {
+          "name": "record",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "mode": {
+          "expected": "limit",
+          "actual": "limit",
+          "ok": true
+        },
+        "k": {
+          "expected": 26,
+          "actual": 26,
+          "ok": true
+        },
+        "massPerWeight": {
+          "expected": 0.055,
+          "actual": 0.055,
+          "ok": true
+        },
+        "l0": {
+          "expected": 0.105,
+          "actual": 0.105,
+          "ok": true
+        },
+        "xLimit": {
+          "expected": 0.125,
+          "actual": 0.125,
+          "ok": true
+        },
+        "k2Ratio": {
+          "expected": 0.6,
+          "actual": 0.6,
+          "ok": true
+        },
+        "origin": {
+          "expected": "horizontal",
+          "actual": "horizontal",
+          "ok": true
+        },
+        "ideal": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "seed": {
+          "expected": 20261206,
+          "actual": 20261206,
+          "ok": true
+        },
+        "n": {
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        "speed": {
+          "expected": 0.1,
+          "actual": 0.1,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_81c8b1928773d690fe96485e",
+      "runHasState": true,
+      "measurements": {
+        "force": {
+          "value": 0.539,
+          "unit": "N",
+          "status": "computed"
+        },
+        "length": {
+          "value": 0.1295,
+          "unit": "m",
+          "status": "computed"
+        },
+        "extension": {
+          "value": 0.024500000000000008,
+          "unit": "m",
+          "status": "computed"
+        },
+        "trueExtension": {
+          "value": 0.0245,
+          "unit": "m",
+          "status": "computed"
+        },
+        "selfExtension": {
+          "value": 0.0037692307692307695,
+          "unit": "m",
+          "status": "computed"
+        },
+        "kFit": {
+          "value": null,
+          "unit": "N/m",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        },
+        "bFit": {
+          "value": null,
+          "unit": "N",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        },
+        "r2": {
+          "value": null,
+          "unit": "dimensionless",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        },
+        "kTwo": {
+          "value": null,
+          "unit": "N/m",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        },
+        "rowCount": {
+          "value": 0,
+          "unit": "count",
+          "status": "computed"
+        },
+        "overLimit": {
+          "value": 0,
+          "unit": "flag",
+          "status": "computed"
+        }
+      },
+      "getMeasurementCount": 11,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "addWeight",
+        "removeWeight",
+        "record"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "addWeight",
+        "removeWeight",
+        "record"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-06-work-energy",
+      "directory": "student-06-work-energy",
+      "status": "pass",
+      "parameterCount": 15,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        },
+        {
+          "name": "measureNext",
+          "status": "pass"
+        },
+        {
+          "name": "autoBalance",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "stage": {
+          "expected": "band",
+          "actual": "band",
+          "ok": true
+        },
+        "bands": {
+          "expected": 2,
+          "actual": 2,
+          "ok": true
+        },
+        "x0": {
+          "expected": 0.105,
+          "actual": 0.105,
+          "ok": true
+        },
+        "k": {
+          "expected": 16,
+          "actual": 16,
+          "ok": true
+        },
+        "mPrime": {
+          "expected": 0.035,
+          "actual": 0.035,
+          "ok": true
+        },
+        "s": {
+          "expected": 0.45,
+          "actual": 0.45,
+          "ok": true
+        },
+        "cartMass": {
+          "expected": 0.25,
+          "actual": 0.25,
+          "ok": true
+        },
+        "theta": {
+          "expected": 0.1,
+          "actual": 0.1,
+          "ok": true
+        },
+        "mu": {
+          "expected": 0.06,
+          "actual": 0.06,
+          "ok": true
+        },
+        "fric": {
+          "expected": 0.03,
+          "actual": 0.03,
+          "ok": true
+        },
+        "n": {
+          "expected": 2,
+          "actual": 2,
+          "ok": true
+        },
+        "readMode": {
+          "expected": "cum",
+          "actual": "cum",
+          "ok": true
+        },
+        "ideal": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "seed": {
+          "expected": 20261206,
+          "actual": 20261206,
+          "ok": true
+        },
+        "speed": {
+          "expected": 0.02,
+          "actual": 0.02,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_08e81d018d4f1b0dbb201918",
+      "runHasState": true,
+      "measurements": {
+        "work": {
+          "value": 0.17639999999999997,
+          "unit": "J",
+          "status": "computed"
+        },
+        "trueWork": {
+          "value": 0.17639999999999997,
+          "unit": "J",
+          "status": "computed"
+        },
+        "speedAfter": {
+          "value": 1.0170132332902206,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "speedSquared": {
+          "value": 1.0343159166874287,
+          "unit": "m^2/s^2",
+          "status": "computed"
+        },
+        "kineticEnergy": {
+          "value": 0.1292894895859286,
+          "unit": "J",
+          "status": "computed"
+        },
+        "workEnergyDeviation": {
+          "value": 36.43800479447382,
+          "unit": "percent",
+          "status": "computed"
+        },
+        "accelerationByFit": {
+          "value": -0.6908948864392587,
+          "unit": "m/s^2",
+          "status": "computed"
+        },
+        "position": {
+          "value": 0,
+          "unit": "m",
+          "status": "computed"
+        },
+        "velocity": {
+          "value": 0,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "countingPoints": {
+          "value": 7,
+          "unit": "count",
+          "status": "computed"
+        },
+        "segments": {
+          "value": 6,
+          "unit": "count",
+          "status": "computed"
+        }
+      },
+      "getMeasurementCount": 11,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "measureNext",
+        "autoBalance"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "measureNext",
+        "autoBalance"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-08-force-composition",
+      "directory": "student-08-force-composition",
+      "status": "pass",
+      "parameterCount": 11,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        },
+        {
+          "name": "aimAtO",
+          "status": "pass"
+        },
+        {
+          "name": "nextTrial",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "app": {
+          "expected": "board",
+          "actual": "board",
+          "ok": true
+        },
+        "mode": {
+          "expected": "angle",
+          "actual": "angle",
+          "ok": true
+        },
+        "step": {
+          "expected": 2,
+          "actual": 2,
+          "ok": true
+        },
+        "F1": {
+          "expected": 2,
+          "actual": 2,
+          "ok": true
+        },
+        "F2": {
+          "expected": 2.2,
+          "actual": 2.2,
+          "ok": true
+        },
+        "theta": {
+          "expected": 60,
+          "actual": 60,
+          "ok": true
+        },
+        "phi": {
+          "expected": 10,
+          "actual": 10,
+          "ok": true
+        },
+        "Fp": {
+          "expected": 1.5,
+          "actual": 1.5,
+          "ok": true
+        },
+        "phip": {
+          "expected": 5,
+          "actual": 5,
+          "ok": true
+        },
+        "scale": {
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        "ideal": {
+          "expected": false,
+          "actual": false,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_e143f6d3219dadc726b97a06",
+      "runHasState": true,
+      "measurements": {
+        "resultantForce": {
+          "value": 3.638681079732051,
+          "unit": "N",
+          "status": "computed"
+        },
+        "resultantAngle": {
+          "value": 0.7256176469979263,
+          "unit": "rad",
+          "status": "computed"
+        },
+        "nodeX": {
+          "value": -0.09939543052796632,
+          "unit": "m",
+          "status": "computed"
+        },
+        "nodeY": {
+          "value": 0.024792379208817304,
+          "unit": "m",
+          "status": "computed"
+        },
+        "recordedF": {
+          "value": null,
+          "unit": "N",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        },
+        "recordedFp": {
+          "value": null,
+          "unit": "N",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        },
+        "angleDifference": {
+          "value": null,
+          "unit": "degree",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        },
+        "relativeDeviation": {
+          "value": null,
+          "unit": "percent",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        },
+        "trialCount": {
+          "value": 0,
+          "unit": "count",
+          "status": "computed"
+        }
+      },
+      "getMeasurementCount": 9,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "aimAtO",
+        "nextTrial"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "aimAtO",
+        "nextTrial"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-09-mechanical-energy",
+      "directory": "student-09-mechanical-energy",
+      "status": "pass",
+      "parameterCount": 8,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "mode": {
+          "expected": "graph",
+          "actual": "graph",
+          "ok": true
+        },
+        "mass": {
+          "expected": 0.35,
+          "actual": 0.35,
+          "ok": true
+        },
+        "fric": {
+          "expected": 0.01,
+          "actual": 0.01,
+          "ok": true
+        },
+        "hMax": {
+          "expected": 0.75,
+          "actual": 0.75,
+          "ok": true
+        },
+        "n": {
+          "expected": 2,
+          "actual": 2,
+          "ok": true
+        },
+        "ideal": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "seed": {
+          "expected": 20261208,
+          "actual": 20261208,
+          "ok": true
+        },
+        "speed": {
+          "expected": 0.02,
+          "actual": 0.02,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_bf4167ba30fc9100f6453298",
+      "runHasState": true,
+      "measurements": {
+        "acceleration": {
+          "value": 9.771428571428572,
+          "unit": "m/s^2",
+          "status": "computed"
+        },
+        "fallTime": {
+          "value": 0.39180195498468934,
+          "unit": "s",
+          "status": "computed"
+        },
+        "position": {
+          "value": 0,
+          "unit": "m",
+          "status": "computed"
+        },
+        "velocity": {
+          "value": 0,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "fitSlope": {
+          "value": 19.542857142857148,
+          "unit": "m^2/s^2/m",
+          "status": "computed"
+        },
+        "fitIntercept": {
+          "value": 3.552713678800501e-16,
+          "unit": "m^2/s^2",
+          "status": "computed"
+        },
+        "r2": {
+          "value": 1,
+          "unit": "dimensionless",
+          "status": "computed"
+        },
+        "energyLoss": {
+          "value": 0.001954285714285464,
+          "unit": "J",
+          "status": "computed"
+        },
+        "countingPoints": {
+          "value": 7,
+          "unit": "count",
+          "status": "computed"
+        }
+      },
+      "getMeasurementCount": 9,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-14-collision-momentum",
+      "directory": "student-14-collision-momentum",
+      "status": "pass",
+      "parameterCount": 9,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "m1": {
+          "expected": 0.25,
+          "actual": 0.25,
+          "ok": true
+        },
+        "m2": {
+          "expected": 0.3,
+          "actual": 0.3,
+          "ok": true
+        },
+        "v1": {
+          "expected": 0.55,
+          "actual": 0.55,
+          "ok": true
+        },
+        "e": {
+          "expected": 0,
+          "actual": 0,
+          "ok": true
+        },
+        "d": {
+          "expected": 0.02,
+          "actual": 0.02,
+          "ok": true
+        },
+        "tilt": {
+          "expected": 0.05,
+          "actual": 0.05,
+          "ok": true
+        },
+        "ideal": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "seed": {
+          "expected": 20261206,
+          "actual": 20261206,
+          "ok": true
+        },
+        "speed": {
+          "expected": 0.02,
+          "actual": 0.02,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_57b22309bb14c762629f361e",
+      "runHasState": true,
+      "measurements": {
+        "pBefore": {
+          "value": 0.13522655162565303,
+          "unit": "kg*m/s",
+          "status": "computed"
+        },
+        "pAfter": {
+          "value": 0.12971585893727283,
+          "unit": "kg*m/s",
+          "status": "computed"
+        },
+        "momentumDeviation": {
+          "value": -4.075155819720538,
+          "unit": "percent",
+          "status": "computed"
+        },
+        "ekBefore": {
+          "value": 0.036572440529130806,
+          "unit": "J",
+          "status": "computed"
+        },
+        "ekAfter": {
+          "value": 0.015297446913153174,
+          "unit": "J",
+          "status": "computed"
+        },
+        "kineticEnergyDeviation": {
+          "value": -58.172201002095015,
+          "unit": "percent",
+          "status": "computed"
+        },
+        "v1BeforeModel": {
+          "value": 0.5402039441507968,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "v2BeforeModel": {
+          "value": -0.009796055849203294,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "v1AfterModel": {
+          "value": 0.2402039441507967,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "v2AfterModel": {
+          "value": 0.2402039441507967,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "collisionTime": {
+          "value": 1.145454545454545,
+          "unit": "s",
+          "status": "computed"
+        },
+        "gateEventCount": {
+          "value": 3,
+          "unit": "count",
+          "status": "computed"
+        }
+      },
+      "getMeasurementCount": 12,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-15-spring-oscillator",
+      "directory": "student-15-spring-oscillator",
+      "status": "pass",
+      "parameterCount": 10,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        },
+        {
+          "name": "clearData",
+          "status": "pass"
+        },
+        {
+          "name": "startAutoMeasure",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "mode": {
+          "expected": "t2m",
+          "actual": "t2m",
+          "ok": true
+        },
+        "A": {
+          "expected": 0.035,
+          "actual": 0.035,
+          "ok": true
+        },
+        "m": {
+          "expected": 0.225,
+          "actual": 0.225,
+          "ok": true
+        },
+        "k": {
+          "expected": 21,
+          "actual": 21,
+          "ok": true
+        },
+        "b": {
+          "expected": 0.001,
+          "actual": 0.001,
+          "ok": true
+        },
+        "g": {
+          "expected": 3.71,
+          "actual": 3.71,
+          "ok": true
+        },
+        "springMass": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "strobe": {
+          "expected": false,
+          "actual": false,
+          "ok": true
+        },
+        "vec": {
+          "expected": false,
+          "actual": false,
+          "ok": true
+        },
+        "speed": {
+          "expected": 2,
+          "actual": 2,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_a2e59b85dbf3c2cbea1c30e0",
+      "runHasState": true,
+      "measurements": {
+        "period": {
+          "value": 0.6646670705092094,
+          "unit": "s",
+          "status": "computed"
+        },
+        "omega": {
+          "value": 9.453131868733218,
+          "unit": "rad/s",
+          "status": "computed"
+        },
+        "gamma": {
+          "value": 0.002127659574468085,
+          "unit": "1/s",
+          "status": "computed"
+        },
+        "effectiveMass": {
+          "value": 0.23500000000000001,
+          "unit": "kg",
+          "status": "computed"
+        },
+        "equilibriumExtension": {
+          "value": 0.03975,
+          "unit": "m",
+          "status": "computed"
+        },
+        "displacement": {
+          "value": 0.035,
+          "unit": "m",
+          "status": "computed"
+        },
+        "velocity": {
+          "value": -0.00007446808510638299,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "kineticEnergy": {
+          "value": 6.515957446808514e-10,
+          "unit": "J",
+          "status": "computed"
+        },
+        "springPotential": {
+          "value": 0.04207875000000001,
+          "unit": "J",
+          "status": "computed"
+        },
+        "rowCount": {
+          "value": 0,
+          "unit": "count",
+          "status": "computed"
+        }
+      },
+      "getMeasurementCount": 10,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "clearData",
+        "startAutoMeasure"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "clearData",
+        "startAutoMeasure"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-35-buoyancy-factors",
+      "directory": "student-35-buoyancy-factors",
+      "status": "pass",
+      "parameterCount": 8,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        },
+        {
+          "name": "record",
+          "status": "pass"
+        },
+        {
+          "name": "refill",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "mode": {
+          "expected": "shape",
+          "actual": "shape",
+          "ok": true
+        },
+        "liquid": {
+          "expected": "brine",
+          "actual": "brine",
+          "ok": true
+        },
+        "obj": {
+          "expected": "clay",
+          "actual": "clay",
+          "ok": true
+        },
+        "shape": {
+          "expected": "cone",
+          "actual": "cone",
+          "ok": true
+        },
+        "zeroed": {
+          "expected": false,
+          "actual": false,
+          "ok": true
+        },
+        "attached": {
+          "expected": false,
+          "actual": false,
+          "ok": true
+        },
+        "yb": {
+          "expected": 0.08,
+          "actual": 0.08,
+          "ok": true
+        },
+        "speed": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_104daa49f2b8e6945deb1b76",
+      "runHasState": true,
+      "measurements": {
+        "force": {
+          "value": -0.2,
+          "unit": "N",
+          "status": "computed"
+        },
+        "buoyancy": {
+          "value": 0,
+          "unit": "N",
+          "status": "computed"
+        },
+        "trueBuoyancy": {
+          "value": 0,
+          "unit": "N",
+          "status": "computed"
+        },
+        "gravity": {
+          "value": 1.197,
+          "unit": "N",
+          "status": "computed"
+        },
+        "depth": {
+          "value": 0,
+          "unit": "m",
+          "status": "computed"
+        },
+        "liquidHeight": {
+          "value": 0.095,
+          "unit": "m",
+          "status": "computed"
+        },
+        "displacedVolume": {
+          "value": 0,
+          "unit": "m^3",
+          "status": "computed"
+        },
+        "submergedFraction": {
+          "value": 0,
+          "unit": "dimensionless",
+          "status": "computed"
+        },
+        "steady": {
+          "value": 1,
+          "unit": "flag",
+          "status": "computed"
+        },
+        "recordCount": {
+          "value": 0,
+          "unit": "count",
+          "status": "computed"
+        }
+      },
+      "getMeasurementCount": 10,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "record",
+        "refill"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "record",
+        "refill"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-36-two-force-balance",
+      "directory": "student-36-two-force-balance",
+      "status": "pass",
+      "parameterCount": 6,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        },
+        {
+          "name": "release",
+          "status": "pass"
+        },
+        {
+          "name": "record",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "mode": {
+          "expected": "free",
+          "actual": "free",
+          "ok": true
+        },
+        "nL": {
+          "expected": 3,
+          "actual": 3,
+          "ok": true
+        },
+        "nR": {
+          "expected": 3,
+          "actual": 3,
+          "ok": true
+        },
+        "theta": {
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        "cut": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "held": {
+          "expected": false,
+          "actual": false,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_994d2c7dd6013d2bf6346d99",
+      "runHasState": true,
+      "measurements": {
+        "forceLeft": {
+          "value": 1.4700000000000004,
+          "unit": "N",
+          "status": "computed"
+        },
+        "forceRight": {
+          "value": 1.4700000000000004,
+          "unit": "N",
+          "status": "computed"
+        },
+        "netForce": {
+          "value": 0,
+          "unit": "N",
+          "status": "computed"
+        },
+        "acceleration": {
+          "value": 0,
+          "unit": "m/s^2",
+          "status": "computed"
+        },
+        "theta": {
+          "value": 1,
+          "unit": "degree",
+          "status": "computed"
+        },
+        "position": {
+          "value": 0,
+          "unit": "m",
+          "status": "computed"
+        },
+        "balanced": {
+          "value": 0,
+          "unit": "flag",
+          "status": "computed"
+        }
+      },
+      "getMeasurementCount": 7,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "release",
+        "record"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "release",
+        "record"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-37-centripetal-force",
+      "directory": "student-37-centripetal-force",
+      "status": "pass",
+      "parameterCount": 8,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        },
+        {
+          "name": "record",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "mode": {
+          "expected": "r",
+          "actual": "r",
+          "ok": true
+        },
+        "mA": {
+          "expected": 0.06,
+          "actual": 0.06,
+          "ok": true
+        },
+        "rA": {
+          "expected": 0.22,
+          "actual": 0.22,
+          "ok": true
+        },
+        "mB": {
+          "expected": 0.06,
+          "actual": 0.06,
+          "ok": true
+        },
+        "rB": {
+          "expected": 0.11,
+          "actual": 0.11,
+          "ok": true
+        },
+        "omega": {
+          "expected": 6.5,
+          "actual": 6.5,
+          "ok": true
+        },
+        "ideal": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "speed": {
+          "expected": 0.1,
+          "actual": 0.1,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_08f248e63bf7e604977f1de8",
+      "runHasState": true,
+      "measurements": {
+        "forceA": {
+          "value": 0.5577000000000001,
+          "unit": "N",
+          "status": "computed"
+        },
+        "forceB": {
+          "value": 0.27885000000000004,
+          "unit": "N",
+          "status": "computed"
+        },
+        "measuredA": {
+          "value": 0.5577000000000001,
+          "unit": "N",
+          "status": "computed"
+        },
+        "measuredB": {
+          "value": 0.27885000000000004,
+          "unit": "N",
+          "status": "computed"
+        },
+        "speedA": {
+          "value": 1.43,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "speedB": {
+          "value": 0.715,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "accelerationA": {
+          "value": 9.295,
+          "unit": "m/s^2",
+          "status": "computed"
+        },
+        "accelerationB": {
+          "value": 4.6475,
+          "unit": "m/s^2",
+          "status": "computed"
+        },
+        "fitSlope": {
+          "value": null,
+          "unit": "dimensionless",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        }
+      },
+      "getMeasurementCount": 9,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "record"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "record"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-38-friction-factors",
+      "directory": "student-38-friction-factors",
+      "status": "pass",
+      "parameterCount": 6,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        },
+        {
+          "name": "record",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "mode": {
+          "expected": "normal",
+          "actual": "normal",
+          "ok": true
+        },
+        "surf": {
+          "expected": "cotton",
+          "actual": "cotton",
+          "ok": true
+        },
+        "nW": {
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        "orient": {
+          "expected": "side",
+          "actual": "side",
+          "ok": true
+        },
+        "vPull": {
+          "expected": 0.11,
+          "actual": 0.11,
+          "ok": true
+        },
+        "ideal": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_c3898964bd63924efc3f9247",
+      "runHasState": true,
+      "measurements": {
+        "springForce": {
+          "value": 0,
+          "unit": "N",
+          "status": "computed"
+        },
+        "friction": {
+          "value": 0,
+          "unit": "N",
+          "status": "computed"
+        },
+        "normalForce": {
+          "value": 2.45,
+          "unit": "N",
+          "status": "computed"
+        },
+        "frictionModel": {
+          "value": 1.0290000000000001,
+          "unit": "N",
+          "status": "computed"
+        },
+        "maxStaticFriction": {
+          "value": 1.2740000000000002,
+          "unit": "N",
+          "status": "computed"
+        },
+        "mass": {
+          "value": 0.25,
+          "unit": "kg",
+          "status": "computed"
+        },
+        "mu": {
+          "value": 0.42,
+          "unit": "dimensionless",
+          "status": "computed"
+        },
+        "contactArea": {
+          "value": 30,
+          "unit": "cm^2",
+          "status": "computed"
+        },
+        "steady": {
+          "value": 0,
+          "unit": "flag",
+          "status": "computed"
+        },
+        "velocity": {
+          "value": 0,
+          "unit": "m/s",
+          "status": "computed"
+        }
+      },
+      "getMeasurementCount": 10,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "record"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "record"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-39-resistance-motion",
+      "directory": "student-39-resistance-motion",
+      "status": "pass",
+      "parameterCount": 7,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "stage": {
+          "expected": "run",
+          "actual": "run",
+          "ok": true
+        },
+        "mat": {
+          "expected": "towel",
+          "actual": "towel",
+          "ok": true
+        },
+        "theta": {
+          "expected": 21,
+          "actual": 21,
+          "ok": true
+        },
+        "mass": {
+          "expected": 0.25,
+          "actual": 0.25,
+          "ok": true
+        },
+        "ideal": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "block": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "speed": {
+          "expected": 0.25,
+          "actual": 0.25,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_a4585aac4d58830dcfce398a",
+      "runHasState": true,
+      "measurements": {
+        "rampAcceleration": {
+          "value": 3.054551496560314,
+          "unit": "m/s^2",
+          "status": "computed"
+        },
+        "initialFlatSpeed": {
+          "value": 1.747727523546023,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "horizontalDeceleration": {
+          "value": 0,
+          "unit": "m/s^2",
+          "status": "computed"
+        },
+        "stoppingDistance": {
+          "value": 1.55,
+          "unit": "m",
+          "status": "computed"
+        },
+        "frictionForce": {
+          "value": 0,
+          "unit": "N",
+          "status": "computed"
+        },
+        "endSpeed": {
+          "value": 1.747727523546023,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "blockDistance": {
+          "value": 0.6233778564408804,
+          "unit": "m",
+          "status": "computed"
+        },
+        "position": {
+          "value": 0,
+          "unit": "m",
+          "status": "computed"
+        },
+        "velocity": {
+          "value": 0,
+          "unit": "m/s",
+          "status": "computed"
+        },
+        "hitsBoard": {
+          "value": 1,
+          "unit": "flag",
+          "status": "computed"
+        }
+      },
+      "getMeasurementCount": 10,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-40-atmospheric-pressure",
+      "directory": "student-40-atmospheric-pressure",
+      "status": "pass",
+      "parameterCount": 17,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        },
+        {
+          "name": "previous",
+          "status": "pass"
+        },
+        {
+          "name": "record",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "mode": {
+          "expected": "tor",
+          "actual": "tor",
+          "ok": true
+        },
+        "cupWater": {
+          "expected": 0.99,
+          "actual": 0.99,
+          "ok": true
+        },
+        "cupCard": {
+          "expected": "gauze",
+          "actual": "gauze",
+          "ok": true
+        },
+        "cupTilt": {
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        "cupPump": {
+          "expected": 0.01,
+          "actual": 0.01,
+          "ok": true
+        },
+        "cupBell": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "torLiquid": {
+          "expected": "water",
+          "actual": "water",
+          "ok": true
+        },
+        "torTilt": {
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        "torDia": {
+          "expected": 0.006,
+          "actual": 0.006,
+          "ok": true
+        },
+        "torLen": {
+          "expected": 0.8,
+          "actual": 0.8,
+          "ok": true
+        },
+        "torLift": {
+          "expected": 0.001,
+          "actual": 0.001,
+          "ok": true
+        },
+        "torAir": {
+          "expected": 0.01,
+          "actual": 0.01,
+          "ok": true
+        },
+        "torAlt": {
+          "expected": 50,
+          "actual": 50,
+          "ok": true
+        },
+        "torHole": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "magPump": {
+          "expected": 0.01,
+          "actual": 0.01,
+          "ok": true
+        },
+        "magRadius": {
+          "expected": 0.05,
+          "actual": 0.05,
+          "ok": true
+        },
+        "magPull": {
+          "expected": 0.01,
+          "actual": 0.01,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_828d896133a8c3bbe2033689",
+      "runHasState": true,
+      "measurements": {
+        "atmosphericPressure": {
+          "value": 100725.78239860303,
+          "unit": "Pa",
+          "status": "computed"
+        },
+        "waterPressure": {
+          "value": null,
+          "unit": "Pa",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        },
+        "requiredPressure": {
+          "value": null,
+          "unit": "Pa",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        },
+        "cardHeld": {
+          "value": null,
+          "unit": "flag",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        },
+        "liquidColumnHeight": {
+          "value": 0,
+          "unit": "m",
+          "status": "computed"
+        },
+        "liquidColumnLength": {
+          "value": 0.02900441751327332,
+          "unit": "m",
+          "status": "computed"
+        },
+        "measuredPressure": {
+          "value": 0,
+          "unit": "Pa",
+          "status": "computed"
+        },
+        "gasPressure": {
+          "value": 100725.78239860303,
+          "unit": "Pa",
+          "status": "computed"
+        },
+        "boilingPoint": {
+          "value": 99.83151625156773,
+          "unit": "degree_Celsius",
+          "status": "computed"
+        },
+        "internalPressure": {
+          "value": null,
+          "unit": "Pa",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        },
+        "maxHoldingForce": {
+          "value": null,
+          "unit": "N",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        },
+        "appliedForce": {
+          "value": null,
+          "unit": "N",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        },
+        "pullsApart": {
+          "value": null,
+          "unit": "flag",
+          "status": "unavailable",
+          "reason": "UNAVAILABLE"
+        }
+      },
+      "getMeasurementCount": 13,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "previous",
+        "record"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "previous",
+        "record"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-41-archimedes-principle",
+      "directory": "student-41-archimedes-principle",
+      "status": "pass",
+      "parameterCount": 7,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        },
+        {
+          "name": "record",
+          "status": "pass"
+        },
+        {
+          "name": "refill",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "loweringDistance": {
+          "expected": 0.08,
+          "actual": 0.08,
+          "ok": true
+        },
+        "obj": {
+          "expected": "stone",
+          "actual": "stone",
+          "ok": true
+        },
+        "liquid": {
+          "expected": "alcohol",
+          "actual": "alcohol",
+          "ok": true
+        },
+        "notFull": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "wet": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "residue": {
+          "expected": true,
+          "actual": true,
+          "ok": true
+        },
+        "speed": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_6c6e986ea662039dd46b4981",
+      "runHasState": true,
+      "measurements": {
+        "objectGravity": {
+          "value": 2.94,
+          "unit": "N",
+          "status": "computed"
+        },
+        "measuredObjectGravity": {
+          "value": 2.9899999999999998,
+          "unit": "N",
+          "status": "computed"
+        },
+        "bucketGravity": {
+          "value": 0.45,
+          "unit": "N",
+          "status": "computed"
+        },
+        "forceA": {
+          "value": 1.9991999999999999,
+          "unit": "N",
+          "status": "computed"
+        },
+        "forceB": {
+          "value": 0.8959190643251496,
+          "unit": "N",
+          "status": "computed"
+        },
+        "buoyancy": {
+          "value": 0.9907999999999999,
+          "unit": "N",
+          "status": "computed"
+        },
+        "displacedWaterGravity": {
+          "value": 0.44591906432514955,
+          "unit": "N",
+          "status": "computed"
+        },
+        "theoreticalBuoyancy": {
+          "value": 0.9408000000000001,
+          "unit": "N",
+          "status": "computed"
+        },
+        "displacedVolume": {
+          "value": 0.00012,
+          "unit": "m^3",
+          "status": "computed"
+        },
+        "immersionDepth": {
+          "value": 0.06,
+          "unit": "m",
+          "status": "computed"
+        },
+        "overflowVolume": {
+          "value": 0.00006325498269453438,
+          "unit": "m^3",
+          "status": "computed"
+        },
+        "cupShortfall": {
+          "value": 0,
+          "unit": "m",
+          "status": "computed"
+        },
+        "pressureUp": {
+          "value": 0.9408000000000003,
+          "unit": "N",
+          "status": "computed"
+        },
+        "pressureDown": {
+          "value": 2.176037128265307e-16,
+          "unit": "N",
+          "status": "computed"
+        }
+      },
+      "getMeasurementCount": 14,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "record",
+        "refill"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "record",
+        "refill"
+      ],
+      "actionCoverageStatus": "complete"
+    },
+    {
+      "id": "physics.student-42-lever-balance",
+      "directory": "student-42-lever-balance",
+      "status": "pass",
+      "parameterCount": 13,
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass"
+        },
+        {
+          "name": "pause",
+          "status": "pass"
+        },
+        {
+          "name": "resume",
+          "status": "pass"
+        },
+        {
+          "name": "step",
+          "status": "pass"
+        },
+        {
+          "name": "autoBalance",
+          "status": "pass"
+        },
+        {
+          "name": "record",
+          "status": "pass"
+        },
+        {
+          "name": "clearData",
+          "status": "pass"
+        }
+      ],
+      "checks": [
+        "load_and_handshake",
+        "configure",
+        "all_parameter_readback",
+        "unknown_parameter_rejected",
+        "run_and_measurements",
+        "getMeasurements"
+      ],
+      "errors": [],
+      "pageErrors": [],
+      "revision": 1,
+      "readback": {
+        "mode": {
+          "expected": "free",
+          "actual": "free",
+          "ok": true
+        },
+        "xO": {
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        "dL": {
+          "expected": 0.0145,
+          "actual": 0.0145,
+          "ok": true
+        },
+        "dR": {
+          "expected": 0.0265,
+          "actual": 0.0265,
+          "ok": true
+        },
+        "nL": {
+          "expected": 1,
+          "actual": 1,
+          "ok": true
+        },
+        "kL": {
+          "expected": 4,
+          "actual": 4,
+          "ok": true
+        },
+        "nR": {
+          "expected": 2,
+          "actual": 2,
+          "ok": true
+        },
+        "kR": {
+          "expected": 2,
+          "actual": 2,
+          "ok": true
+        },
+        "springOn": {
+          "expected": false,
+          "actual": false,
+          "ok": true
+        },
+        "springK": {
+          "expected": 4,
+          "actual": 4,
+          "ok": true
+        },
+        "springPhi": {
+          "expected": 30,
+          "actual": 30,
+          "ok": true
+        },
+        "springForce": {
+          "expected": 1.2,
+          "actual": 1.2,
+          "ok": true
+        },
+        "attach": {
+          "expected": "lu",
+          "actual": "lu",
+          "ok": true
+        }
+      },
+      "invalidCode": "page.evaluate: LabBridgeError: 实验参数校验失败\n    at LabHost._receive (http://127.0.0.1:4174/assets/lab-bridge/host.js:822:21)\n    at LabHost._onMessage (http://127.0.0.1:4174/assets/lab-bridge/host.js:160:39)",
+      "runId": "run_4c13b4ff8aedb43ffdcd3e8d",
+      "runHasState": true,
+      "measurements": {
+        "F1": {
+          "value": 0.49000000000000005,
+          "unit": "N",
+          "status": "computed"
+        },
+        "F2": {
+          "value": 0.9800000000000001,
+          "unit": "N",
+          "status": "computed"
+        },
+        "l1": {
+          "value": 0.2,
+          "unit": "m",
+          "status": "computed"
+        },
+        "l2": {
+          "value": 0.1,
+          "unit": "m",
+          "status": "computed"
+        },
+        "moment1": {
+          "value": 0.09800000000000002,
+          "unit": "N*m",
+          "status": "computed"
+        },
+        "moment2": {
+          "value": 0.09800000000000002,
+          "unit": "N*m",
+          "status": "computed"
+        },
+        "netTorque": {
+          "value": 0.03974879999999999,
+          "unit": "N*m",
+          "status": "computed"
+        },
+        "theta": {
+          "value": 0,
+          "unit": "degree",
+          "status": "computed"
+        },
+        "springBalanceForce": {
+          "value": 0.22948980379964584,
+          "unit": "N",
+          "status": "computed"
+        },
+        "balanced": {
+          "value": 0,
+          "unit": "flag",
+          "status": "computed"
+        },
+        "level": {
+          "value": 0,
+          "unit": "flag",
+          "status": "computed"
+        }
+      },
+      "getMeasurementCount": 11,
+      "actionsVerified": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "autoBalance",
+        "record",
+        "clearData"
+      ],
+      "actionsDeclared": [
+        "reset",
+        "pause",
+        "resume",
+        "step",
+        "autoBalance",
+        "record",
+        "clearData"
+      ],
+      "actionCoverageStatus": "complete"
+    }
+  ],
+  "finishedAt": "2026-12-10T04:04:24.684Z",
+  "numericAndCombinationChecks": {
+    "status": "pass",
+    "startedAt": "2026-12-10T04:02:30.077Z",
+    "evidenceType": "direct_iframe_numeric_and_invalid_combinations",
+    "checks": [
+      {
+        "check": "04 a=g-F/m and t=sqrt(2H/a)"
+      },
+      {
+        "check": "08 3N,4N,90deg -> 5N"
+      },
+      {
+        "check": "08 dial phi",
+        "code": "ANGLE_OUT_OF_APPARATUS_RANGE"
+      },
+      {
+        "check": "08 full theta",
+        "code": "ANGLE_OUT_OF_MODE_RANGE"
+      },
+      {
+        "check": "14 model momentum conserved"
+      },
+      {
+        "check": "15 T=2pi sqrt(m/k)"
+      },
+      {
+        "check": "35 V=50cm3, Fb=0.5N"
+      },
+      {
+        "check": "35 shape combo",
+        "code": "SHAPE_REQUIRES_CLAY"
+      },
+      {
+        "check": "37 F values .4N/.1N"
+      },
+      {
+        "check": "37 radius lock",
+        "code": "CONTROL_VARIABLE_RADIUS_LOCKED"
+      },
+      {
+        "check": "38 N=2.45N, sliding model=.735N"
+      },
+      {
+        "check": "39 glass a2=.98m/s2 f=.196N"
+      },
+      {
+        "check": "40 rho gh = standard atmosphere"
+      },
+      {
+        "check": "40 Fmax=0.96p0*piR2"
+      },
+      {
+        "check": "41 full immersion V=100cm3 and Fb=Gdisp"
+      },
+      {
+        "check": "42 F1l1=F2l2=.147Nm"
+      },
+      {
+        "check": "42 spring+weights",
+        "code": "SPRING_AND_WEIGHTS_CONFLICT"
+      },
+      {
+        "check": "42 pivot lock",
+        "code": "PIVOT_OFFSET_REQUIRES_FREE_MODE"
+      }
+    ],
+    "failures": [],
+    "finishedAt": "2026-12-10T04:02:55.553Z"
+  },
+  "supplementalActionEvidence": [
+    {
+      "id": "05",
+      "status": "pass",
+      "checks": [
+        {
+          "action": "record",
+          "ok": true,
+          "r": {
+            "name": "record",
+            "revision": 1,
+            "state": {
+              "mode": "basic",
+              "k": 25,
+              "massPerWeight": 0.05,
+              "l0": 0.1,
+              "xLimit": 0.12,
+              "k2Ratio": 0.55,
+              "origin": "hanging",
+              "ideal": true,
+              "seed": 20261205,
+              "n": 1,
+              "speed": 1,
+              "phase": "ready",
+              "playing": false,
+              "t": 0,
+              "force": 0.49000000000000005,
+              "length": 0.1196,
+              "extension": 0.019599999999999992,
+              "trueExtension": 0.023520000000000003,
+              "selfExtension": 0.00392,
+              "overLimit": false,
+              "settled": true,
+              "rowCount": 1,
+              "kFit": null,
+              "bFit": null,
+              "r2": null,
+              "kTwo": null
+            }
+          }
+        }
+      ],
+      "rows": 1,
+      "pageErrors": []
+    },
+    {
+      "id": "08",
+      "status": "pass",
+      "checks": [
+        {
+          "action": "reset",
+          "ok": true,
+          "r": {
+            "name": "reset",
+            "revision": 1,
+            "state": {
+              "app": "board",
+              "mode": "full",
+              "step": 1,
+              "F1": 3,
+              "F2": 4.2,
+              "theta": 94,
+              "phi": 0,
+              "Fp": 0,
+              "phip": 0,
+              "scale": 1,
+              "ideal": true,
+              "zeroed": false,
+              "resultantForce": 4.988199761602179,
+              "resultantAngle": 0.9971654480731167,
+              "nodeX": -0.07023600476795638,
+              "nodeY": 0,
+              "limited": "",
+              "recorded": {
+                "has2": false,
+                "has4": false,
+                "O": null,
+                "F1": 0,
+                "F2": 0,
+                "a1": 0,
+                "a2": 0,
+                "theta": 0,
+                "Fp": 0,
+                "ap": 0,
+                "F": 0,
+                "aF": 0,
+                "dTheta": 0,
+                "err": 0,
+                "dev": 0,
+                "concluded": false
+              },
+              "trialCount": 0,
+              "playing": false
+            }
+          }
+        },
+        {
+          "action": "step-zero",
+          "ok": true,
+          "r": {
+            "name": "step",
+            "revision": 1,
+            "state": {
+              "app": "board",
+              "mode": "full",
+              "step": 1,
+              "F1": 3,
+              "F2": 4.2,
+              "theta": 94,
+              "phi": 0,
+              "Fp": 0,
+              "phip": 0,
+              "scale": 1,
+              "ideal": true,
+              "zeroed": false,
+              "resultantForce": 4.988199761602179,
+              "resultantAngle": 0.9971654480731167,
+              "nodeX": -0.07023600476795638,
+              "nodeY": 0,
+              "limited": "",
+              "recorded": {
+                "has2": false,
+                "has4": false,
+                "O": null,
+                "F1": 0,
+                "F2": 0,
+                "a1": 0,
+                "a2": 0,
+                "theta": 0,
+                "Fp": 0,
+                "ap": 0,
+                "F": 0,
+                "aF": 0,
+                "dTheta": 0,
+                "err": 0,
+                "dev": 0,
+                "concluded": false
+              },
+              "trialCount": 0,
+              "playing": false
+            }
+          }
+        },
+        {
+          "action": "step-record2",
+          "ok": true,
+          "r": {
+            "name": "step",
+            "revision": 1,
+            "state": {
+              "app": "board",
+              "mode": "full",
+              "step": 2,
+              "F1": 3,
+              "F2": 4.2,
+              "theta": 94,
+              "phi": 0,
+              "Fp": 0,
+              "phip": 0,
+              "scale": 1,
+              "ideal": true,
+              "zeroed": true,
+              "resultantForce": 4.988199761602179,
+              "resultantAngle": 0.9971654480731167,
+              "nodeX": -0.07023600476795638,
+              "nodeY": 0,
+              "limited": "",
+              "recorded": {
+                "has2": true,
+                "has4": false,
+                "O": [
+                  -0.07023600476795638,
+                  0
+                ],
+                "F1": 3,
+                "F2": 4.2,
+                "a1": 0.9971654480731167,
+                "a2": -0.6434440488015531,
+                "theta": 94,
+                "Fp": 0,
+                "ap": 0,
+                "F": 0,
+                "aF": 0,
+                "dTheta": 0,
+                "err": 0,
+                "dev": 0,
+                "concluded": false
+              },
+              "trialCount": 0,
+              "playing": false
+            }
+          }
+        },
+        {
+          "action": "aimAtO",
+          "ok": true,
+          "r": {
+            "name": "aimAtO",
+            "revision": 1,
+            "state": {
+              "app": "board",
+              "mode": "full",
+              "step": 2,
+              "F1": 3,
+              "F2": 4.2,
+              "theta": 94,
+              "phi": 0,
+              "Fp": 4.988199761602179,
+              "phip": 0,
+              "scale": 1,
+              "ideal": true,
+              "zeroed": true,
+              "resultantForce": 4.988199761602179,
+              "resultantAngle": 0.9971654480731167,
+              "nodeX": -0.07023600476795638,
+              "nodeY": 0,
+              "limited": "",
+              "recorded": {
+                "has2": true,
+                "has4": false,
+                "O": [
+                  -0.07023600476795638,
+                  0
+                ],
+                "F1": 3,
+                "F2": 4.2,
+                "a1": 0.9971654480731167,
+                "a2": -0.6434440488015531,
+                "theta": 94,
+                "Fp": 0,
+                "ap": 0,
+                "F": 0,
+                "aF": 0,
+                "dTheta": 0,
+                "err": 0,
+                "dev": 0,
+                "concluded": false
+              },
+              "trialCount": 0,
+              "playing": false
+            }
+          }
+        },
+        {
+          "action": "pause",
+          "ok": true,
+          "r": {
+            "name": "pause",
+            "revision": 1,
+            "state": {
+              "app": "board",
+              "mode": "full",
+              "step": 2,
+              "F1": 3,
+              "F2": 4.2,
+              "theta": 94,
+              "phi": 0,
+              "Fp": 4.988199761602179,
+              "phip": 0,
+              "scale": 1,
+              "ideal": true,
+              "zeroed": true,
+              "resultantForce": 4.988199761602179,
+              "resultantAngle": 0.9971654480731167,
+              "nodeX": -0.07023600476795638,
+              "nodeY": 0,
+              "limited": "",
+              "recorded": {
+                "has2": true,
+                "has4": false,
+                "O": [
+                  -0.07023600476795638,
+                  0
+                ],
+                "F1": 3,
+                "F2": 4.2,
+                "a1": 0.9971654480731167,
+                "a2": -0.6434440488015531,
+                "theta": 94,
+                "Fp": 0,
+                "ap": 0,
+                "F": 0,
+                "aF": 0,
+                "dTheta": 0,
+                "err": 0,
+                "dev": 0,
+                "concluded": false
+              },
+              "trialCount": 0,
+              "playing": false
+            }
+          }
+        },
+        {
+          "action": "resume",
+          "ok": true,
+          "r": {
+            "name": "resume",
+            "revision": 1,
+            "state": {
+              "app": "board",
+              "mode": "full",
+              "step": 2,
+              "F1": 3,
+              "F2": 4.2,
+              "theta": 94,
+              "phi": 0,
+              "Fp": 4.988199761602179,
+              "phip": 0,
+              "scale": 1,
+              "ideal": true,
+              "zeroed": true,
+              "resultantForce": 4.988199761602179,
+              "resultantAngle": 0.9971654480731167,
+              "nodeX": -0.07023600476795638,
+              "nodeY": 0,
+              "limited": "",
+              "recorded": {
+                "has2": true,
+                "has4": false,
+                "O": [
+                  -0.07023600476795638,
+                  0
+                ],
+                "F1": 3,
+                "F2": 4.2,
+                "a1": 0.9971654480731167,
+                "a2": -0.6434440488015531,
+                "theta": 94,
+                "Fp": 0,
+                "ap": 0,
+                "F": 0,
+                "aF": 0,
+                "dTheta": 0,
+                "err": 0,
+                "dev": 0,
+                "concluded": false
+              },
+              "trialCount": 0,
+              "playing": false
+            }
+          }
+        }
+      ],
+      "state": {
+        "step": 2,
+        "Fp": 4.988199761602179
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "38",
+      "status": "pass",
+      "checks": [
+        {
+          "action": "record",
+          "ok": true,
+          "r": {
+            "name": "record",
+            "revision": 1,
+            "state": {
+              "mode": "basic",
+              "surf": "wood",
+              "nW": 1,
+              "orient": "flat",
+              "vPull": 0.1,
+              "ideal": true,
+              "auto": true,
+              "moving": true,
+              "reached": false,
+              "xBlock": 0.16792365680206914,
+              "vBlock": 0.11072517271945155,
+              "springForce": 0.764868006498004,
+              "friction": 0.735,
+              "normalForce": 2.45,
+              "frictionModel": 0.735,
+              "maxStaticFriction": 0.931,
+              "steady": true,
+              "mass": 0.25,
+              "mu": 0.3,
+              "contactArea": 50,
+              "rows": 1
+            }
+          }
+        }
+      ],
+      "setup": {
+        "n": 16,
+        "steady": true,
+        "reached": false,
+        "F": 0.764868006498004,
+        "v": 0.11072517271945155
+      },
+      "rows": 1,
+      "runId": "run_970c28d9a5395dc09768ecab",
+      "pageErrors": []
+    },
+    {
+      "id": "36",
+      "status": "pass",
+      "checks": [
+        "configure",
+        "pause_preserves_pose",
+        "resume",
+        "reset",
+        "run",
+        "getMeasurements"
+      ],
+      "paused": {
+        "held": true,
+        "x": 0,
+        "theta": 0
+      },
+      "runId": "run_c371817a8ea8f496dc79d265",
+      "measurementCount": 7,
+      "pageErrors": [],
+      "finalCodeOnly": true
+    }
+  ],
+  "release36Evidence": {
+    "ok": true,
+    "actionResult": "release",
+    "held": false,
+    "pageErrors": []
+  },
+  "finalAudit": {
+    "at": "2026-12-10T04:14:42.886Z",
+    "allDeclaredActionsVerified": true,
+    "numericStatus": "pass"
+  }
+}

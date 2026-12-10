@@ -1126,6 +1126,21 @@ drawView(); renderTable(); drawFx(); updateLive();
 requestAnimationFrame(frame);
 
 window.__lab = { sim, show, rig, camera, controls, renderer, scene, THREE, stepPhysics, advance, resetBlock, recordRow, startPull, setMode, isSteady, startDemo, SURF, ORIENT };
+
+// Agent 正式适配 API：国际单位制参数 + 白名单语义动作。
+
+function readVepState(){return {mode:sim.mode,surf:sim.surf,nW:sim.nW,orient:sim.orient,vPull:sim.vPull,ideal:sim.ideal,
+ auto:sim.auto,moving:sim.moving,reached:sim.reached,xBlock:sim.xBlock,vBlock:sim.vBlock,springForce:sim.F,friction:Math.abs(sim.f),normalForce:sim.N,
+ frictionModel:fSlideOf(),maxStaticFriction:fMaxOf(),steady:isSteady(),mass:massOf(),mu:muOf(),contactArea:ORIENT[sim.orient].area,rows:sim.rows.length};}
+function syncVepControls(){markDirty();}
+window.__vepFriction={
+ getState:readVepState,
+ setParams(p){sim.auto=false;Object.assign(sim,{mode:p.mode,surf:p.surf,nW:p.nW,orient:p.orient,vPull:p.vPull,ideal:p.ideal});resetBlock();syncVepControls();return readVepState();},
+ reset(){sim.demo=null;resetBlock();syncVepControls();return readVepState();},pause(){sim.auto=false;updateHud();return readVepState();},
+ resume(){if(!sim.auto)startPull();return readVepState();},step(){sim.auto=true;advance(.05);sim.auto=false;return readVepState();},
+ record(){if(!isSteady()){const e=new Error('木块尚未匀速、示数未稳定');e.code='MEASUREMENT_NOT_STEADY';throw e;}recordRow();return readVepState();}
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error)=>{console.error('VEP lab adapter failed',error);window.__errs.push(`adapter: ${error.message}`);});
 </script>
 </body>
 </html>

@@ -1,0 +1,240 @@
+{
+  "experimentId": "physics.student-35-buoyancy-factors",
+  "title": "探究浮力大小与哪些因素有关",
+  "basicParameterFields": [
+    "mode",
+    "liquid",
+    "obj",
+    "shape",
+    "zeroed",
+    "attached",
+    "yb",
+    "speed"
+  ],
+  "preferredMeasurements": [
+    "force",
+    "buoyancy",
+    "trueBuoyancy",
+    "gravity",
+    "depth"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "mode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "check",
+        "depth",
+        "volume",
+        "liquid",
+        "material",
+        "shape"
+      ],
+      "default": "check",
+      "label": "探究环节"
+    },
+    "liquid": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "water",
+        "brine",
+        "alcohol"
+      ],
+      "default": "water",
+      "label": "液体"
+    },
+    "obj": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "plastic",
+        "clay",
+        "alu",
+        "iron"
+      ],
+      "default": "plastic",
+      "label": "物体"
+    },
+    "shape": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "cyl",
+        "box",
+        "cone",
+        "sphere"
+      ],
+      "default": "cyl",
+      "label": "橡皮泥形状"
+    },
+    "zeroed": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": true,
+      "label": "测力计已调零"
+    },
+    "attached": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": true,
+      "label": "物体挂在测力计上"
+    },
+    "yb": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.002,
+      "max": 0.16,
+      "step": 0.001,
+      "default": 0.16,
+      "label": "物体下表面到杯内底高度"
+    },
+    "speed": {
+      "type": "number",
+      "unit": "x",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5,
+      "default": 1,
+      "label": "演示速度",
+      "enum": [
+        0.5,
+        1,
+        2
+      ]
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停自动演示",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续自动演示",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "推进一个演示步骤",
+      "argsSchema": {}
+    },
+    "record": {
+      "actionType": "experiment_action",
+      "label": "记录当前稳定读数",
+      "argsSchema": {}
+    },
+    "refill": {
+      "actionType": "experiment_action",
+      "label": "提起物体并复位液面",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "force": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "spring_scale_reading"
+    },
+    "buoyancy": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "G_minus_F_reading"
+    },
+    "trueBuoyancy": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "rho_liquid_g_Vsub"
+    },
+    "gravity": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "rho_object_V_g"
+    },
+    "depth": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "immersion_depth"
+    },
+    "liquidHeight": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "displaced_volume_corrected_level"
+    },
+    "displacedVolume": {
+      "unit": "m^3",
+      "nullable": false,
+      "valueType": "number",
+      "description": "submerged_volume"
+    },
+    "submergedFraction": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "description": "Vsub/Vobject"
+    },
+    "steady": {
+      "unit": "flag",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "dynamics_settled（0/1 数值编码，布尔原值见 result.state）"
+    },
+    "recordCount": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "current_mode_records"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "buoyancy_factors_static",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "由物体体积、形状、液面顶高和浸入几何求解 V排、浮力与弹簧拉力；同一块橡皮泥改变形状时体积不变。",
+    "assumptions": [
+      "g=10 N/kg；液体密度 water=1000、brine=1110、alcohol=800 kg/m³",
+      "plastic/clay 体积 90 cm³，alu/iron 体积 50 cm³；只支持页面给定形状"
+    ],
+    "notSupported": [
+      "任意物体密度、体积或液体密度",
+      "物体触底、碰杯壁或任意容器形状"
+    ]
+  }
+}

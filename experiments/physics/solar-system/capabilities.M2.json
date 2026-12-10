@@ -1,0 +1,219 @@
+{
+  "experimentId": "physics.solar-system",
+  "variantId": "M2",
+  "title": "中心天体质量与密度",
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "basicParameterFields": [
+    "r",
+    "T",
+    "R"
+  ],
+  "preferredMeasurements": [
+    "centralMassKg",
+    "gm",
+    "meanDensityKgM3",
+    "surfaceGravityMS2"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "configure_and_run",
+    "run_experiment",
+    "select",
+    "reset",
+    "pause",
+    "resume"
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置运动状态（保留已配置学习参数）",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "select_model": {
+      "actionType": "select",
+      "label": "显式加载并选择 M2",
+      "argsSchema": {
+        "type": "object",
+        "requiredKeys": [
+          "model"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "M2"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "presets": [
+    {
+      "id": "moon",
+      "label": "月球绕地球",
+      "params": {
+        "r": 384400,
+        "T": 655.7,
+        "R": 6371
+      }
+    },
+    {
+      "id": "geo",
+      "label": "地球同步卫星",
+      "params": {
+        "r": 42164,
+        "T": 23.93,
+        "R": 6371
+      }
+    },
+    {
+      "id": "io",
+      "label": "木卫一绕木星",
+      "params": {
+        "r": 421800,
+        "T": 42.46,
+        "R": 69911
+      }
+    }
+  ],
+  "parameters": {
+    "r": {
+      "type": "number",
+      "unit": "km",
+      "min": 20000,
+      "max": 500000,
+      "step": 1,
+      "default": 384400,
+      "required": false,
+      "label": "卫星轨道半径 r",
+      "description": "卫星绕中心天体的轨道半径，单位 km，不是中心天体半径。"
+    },
+    "T": {
+      "type": "number",
+      "unit": "h",
+      "min": 10,
+      "max": 700,
+      "step": 0.01,
+      "default": 655.7,
+      "required": false,
+      "label": "卫星周期 T",
+      "description": "卫星公转周期，单位 h。"
+    },
+    "R": {
+      "type": "number",
+      "unit": "km",
+      "min": 3000,
+      "max": 80000,
+      "step": 1,
+      "default": 6371,
+      "required": false,
+      "label": "中心天体半径 R",
+      "description": "中心天体自身半径，单位 km；用于平均密度和黄金代换。"
+    }
+  },
+  "measurements": {
+    "centralMassKg": {
+      "unit": "kg",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 1000000000000,
+      "description": "M=4π²r³/(GT²)。"
+    },
+    "gm": {
+      "unit": "m3/s2",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 1000,
+      "description": "GM=4π²r³/T²。"
+    },
+    "meanDensityKgM3": {
+      "unit": "kg/m3",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 1,
+      "description": "ρ=3M/(4πR³)。"
+    },
+    "surfaceGravityMS2": {
+      "unit": "m/s2",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.01,
+      "description": "g=GM/R²。"
+    },
+    "goldenGm": {
+      "unit": "m3/s2",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 1000,
+      "description": "gR²，与 GM 相等的黄金代换校验值。"
+    },
+    "periodHours": {
+      "unit": "h",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "输入周期 T 的回显。"
+    }
+  },
+  "run": {
+    "kind": "calculation",
+    "model": "central_mass_density_from_orbit",
+    "immediate": true
+  },
+  "unitPolicy": {
+    "objectForm": false,
+    "unitsObject": false,
+    "singleUnitObjectAmbiguous": false,
+    "implicitConversion": false,
+    "fieldSuffix": null
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端天体物理解析/数值模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "由卫星圆轨道半径 r、周期 T 和中心天体半径 R 反推 GM、质量、平均密度与表面重力。",
+    "assumptions": [
+      "卫星质量可忽略且做匀速圆周运动。",
+      "中心天体为球体，R 为用于密度计算的半径。",
+      "r 是轨道半径而非中心天体半径。"
+    ],
+    "notSupported": [
+      "椭圆轨道、卫星自身质量或潮汐作用",
+      "直接选择任意真实天体数据库",
+      "km、h 与 SI 之外的自动单位换算"
+    ]
+  }
+}

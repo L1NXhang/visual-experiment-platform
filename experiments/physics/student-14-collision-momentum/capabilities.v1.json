@@ -1,0 +1,274 @@
+{
+  "experimentId": "physics.student-14-collision-momentum",
+  "title": "探究碰撞中的不变量",
+  "basicParameterFields": [
+    "m1",
+    "m2",
+    "v1",
+    "e",
+    "d",
+    "tilt",
+    "ideal",
+    "seed",
+    "speed"
+  ],
+  "preferredMeasurements": [
+    "pBefore",
+    "pAfter",
+    "momentumDeviation",
+    "ekBefore",
+    "ekAfter"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step"
+  ],
+  "parameters": {
+    "m1": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.15,
+      "max": 0.4,
+      "step": 0.05,
+      "default": 0.2,
+      "label": "滑块1质量"
+    },
+    "m2": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.15,
+      "max": 0.4,
+      "step": 0.05,
+      "default": 0.25,
+      "label": "滑块2质量"
+    },
+    "v1": {
+      "type": "number",
+      "unit": "m/s",
+      "min": 0.2,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.5,
+      "label": "滑块1初速度"
+    },
+    "e": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0,
+      "max": 1,
+      "step": 0.5,
+      "default": 1,
+      "label": "恢复系数",
+      "enum": [
+        0,
+        0.5,
+        1
+      ]
+    },
+    "d": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.01,
+      "max": 0.03,
+      "step": 0.01,
+      "default": 0.01,
+      "label": "挡光片宽度",
+      "enum": [
+        0.01,
+        0.02,
+        0.03
+      ]
+    },
+    "tilt": {
+      "type": "number",
+      "unit": "degree",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0,
+      "label": "导轨右端垫高角"
+    },
+    "ideal": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "理想光电门读数"
+    },
+    "seed": {
+      "type": "integer",
+      "unit": "uint32",
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "default": 20261205,
+      "label": "随机种子"
+    },
+    "speed": {
+      "type": "number",
+      "unit": "x",
+      "min": 0.02,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.25,
+      "label": "动画速度",
+      "enum": [
+        0.02,
+        0.1,
+        0.25,
+        0.5,
+        1
+      ]
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "前进 0.05 s",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "pBefore": {
+      "unit": "kg*m/s",
+      "nullable": true,
+      "valueType": "number",
+      "description": "photogate_momentum_before",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "pAfter": {
+      "unit": "kg*m/s",
+      "nullable": true,
+      "valueType": "number",
+      "description": "photogate_momentum_after",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "momentumDeviation": {
+      "unit": "percent",
+      "nullable": true,
+      "valueType": "number",
+      "description": "momentum_after_vs_before",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "ekBefore": {
+      "unit": "J",
+      "nullable": true,
+      "valueType": "number",
+      "description": "kinetic_energy_before",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "ekAfter": {
+      "unit": "J",
+      "nullable": true,
+      "valueType": "number",
+      "description": "kinetic_energy_after",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "kineticEnergyDeviation": {
+      "unit": "percent",
+      "nullable": true,
+      "valueType": "number",
+      "description": "kinetic_energy_change",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "v1BeforeModel": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "pre_collision_model"
+    },
+    "v2BeforeModel": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "pre_collision_model"
+    },
+    "v1AfterModel": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "post_collision_model"
+    },
+    "v2AfterModel": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "post_collision_model"
+    },
+    "collisionTime": {
+      "unit": "s",
+      "nullable": true,
+      "valueType": "number",
+      "description": "relative_time_after_air_release",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "gateEventCount": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "photogate_events"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "collision_momentum_gates",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "两滑块在倾斜气垫导轨上碰撞，按动量守恒与恢复系数计算，并用有限宽度挡光片生成光电门事件。",
+    "assumptions": [
+      "滑块2初始静止；碰撞瞬间动量守恒，恢复系数由 e 指定",
+      "导轨倾斜产生共同加速度；端板碰撞后滑块停下"
+    ],
+    "notSupported": [
+      "任意二维碰撞或多个滑块",
+      "缺少光电门事件时不伪造完整动量守恒结论"
+    ]
+  }
+}

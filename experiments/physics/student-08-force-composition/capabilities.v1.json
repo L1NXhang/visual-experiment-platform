@@ -1,0 +1,273 @@
+{
+  "experimentId": "physics.student-08-force-composition",
+  "title": "探究求合力的方法",
+  "basicParameterFields": [
+    "app",
+    "mode",
+    "step",
+    "F1",
+    "F2",
+    "theta",
+    "phi",
+    "Fp",
+    "phip",
+    "scale",
+    "ideal"
+  ],
+  "preferredMeasurements": [
+    "resultantForce",
+    "recordedF",
+    "recordedFp",
+    "angleDifference"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "experiment_action",
+    "pause",
+    "resume"
+  ],
+  "parameters": {
+    "app": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "board",
+        "dial"
+      ],
+      "default": "board",
+      "label": "器材版本",
+      "enumLabels": {
+        "board": "教材标准版",
+        "dial": "视频演示器版"
+      }
+    },
+    "mode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "full",
+        "angle",
+        "size"
+      ],
+      "default": "full",
+      "label": "探究模式"
+    },
+    "step": {
+      "type": "integer",
+      "unit": "step",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 1,
+      "label": "实验步骤"
+    },
+    "F1": {
+      "type": "number",
+      "unit": "N",
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "default": 3,
+      "label": "分力 F1"
+    },
+    "F2": {
+      "type": "number",
+      "unit": "N",
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "default": 4.2,
+      "label": "分力 F2"
+    },
+    "theta": {
+      "type": "number",
+      "unit": "degree",
+      "min": 0,
+      "max": 180,
+      "step": 1,
+      "default": 94,
+      "label": "两力夹角"
+    },
+    "phi": {
+      "type": "number",
+      "unit": "degree",
+      "min": -40,
+      "max": 60,
+      "step": 1,
+      "default": 0,
+      "label": "合力方向角（相对当前器材参考方向）"
+    },
+    "Fp": {
+      "type": "number",
+      "unit": "N",
+      "min": 0,
+      "max": 5,
+      "step": 0.01,
+      "default": 0,
+      "label": "单测力计拉力"
+    },
+    "phip": {
+      "type": "number",
+      "unit": "degree",
+      "min": -60,
+      "max": 60,
+      "step": 1,
+      "default": 0,
+      "label": "单测力计方向角"
+    },
+    "scale": {
+      "type": "number",
+      "unit": "N/cm",
+      "min": 0.5,
+      "max": 2,
+      "step": 0.5,
+      "default": 1,
+      "label": "图示标度",
+      "enum": [
+        0.5,
+        1,
+        2
+      ],
+      "description": "每 1 cm 图示长度对应的力（N/cm）。"
+    },
+    "ideal": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": true,
+      "label": "理想读数"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停自动演示",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续自动演示",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "experiment_action",
+      "label": "执行当前引导步骤",
+      "argsSchema": {}
+    },
+    "aimAtO": {
+      "actionType": "experiment_action",
+      "label": "自动对准已记录的 O 点",
+      "argsSchema": {}
+    },
+    "nextTrial": {
+      "actionType": "experiment_action",
+      "label": "开始下一次实验",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "resultantForce": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "vector_sum_or_single_force"
+    },
+    "resultantAngle": {
+      "unit": "rad",
+      "nullable": false,
+      "valueType": "number",
+      "description": "geometry_direction"
+    },
+    "nodeX": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "equilibrium_node_x"
+    },
+    "nodeY": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "equilibrium_node_y"
+    },
+    "recordedF": {
+      "unit": "N",
+      "nullable": true,
+      "valueType": "number",
+      "description": "recorded_resultant_from_measurements",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "recordedFp": {
+      "unit": "N",
+      "nullable": true,
+      "valueType": "number",
+      "description": "recorded_single_force",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "angleDifference": {
+      "unit": "degree",
+      "nullable": true,
+      "valueType": "number",
+      "description": "recorded_direction_difference",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "relativeDeviation": {
+      "unit": "percent",
+      "nullable": true,
+      "valueType": "number",
+      "description": "recorded_F_vs_Fp",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "trialCount": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "completed_trials"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "force_composition_parallelogram",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "两个测力计或一个测力计与弹性体平衡；由余弦定理、方向角和器材区域求合力与结点位置。",
+    "assumptions": [
+      "board 版 φ∈[-60°,60°]，dial 版 φ∈[-40°,40°]",
+      "完整实验/分力大小模式 θ∈[20°,170°]；仅 angle 模式允许 0°–180°",
+      "超出器材可及范围的组合被拒绝，不自动缩小输入"
+    ],
+    "notSupported": [
+      "任意多力合成",
+      "任意结点坐标或自定义测力计方向几何"
+    ]
+  }
+}

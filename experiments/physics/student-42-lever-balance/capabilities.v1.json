@@ -1,0 +1,293 @@
+{
+  "experimentId": "physics.student-42-lever-balance",
+  "title": "探究杠杆的平衡条件",
+  "basicParameterFields": [
+    "mode",
+    "xO",
+    "dL",
+    "dR",
+    "nL",
+    "kL",
+    "nR",
+    "kR",
+    "springOn",
+    "springK",
+    "springPhi",
+    "springForce",
+    "attach"
+  ],
+  "preferredMeasurements": [
+    "F1",
+    "F2",
+    "l1",
+    "l2",
+    "moment1"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "mode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "basic",
+        "free",
+        "arm"
+      ],
+      "default": "basic",
+      "label": "探究模式"
+    },
+    "xO": {
+      "type": "integer",
+      "unit": "cells",
+      "min": -3,
+      "max": 3,
+      "step": 1,
+      "default": 0,
+      "label": "支点偏离中点格数"
+    },
+    "dL": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.004,
+      "max": 0.044,
+      "step": 0.0005,
+      "default": 0.014,
+      "label": "左平衡螺母外移距离"
+    },
+    "dR": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.004,
+      "max": 0.044,
+      "step": 0.0005,
+      "default": 0.026,
+      "label": "右平衡螺母外移距离"
+    },
+    "nL": {
+      "type": "integer",
+      "unit": "weights",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 0,
+      "label": "左侧钩码数"
+    },
+    "kL": {
+      "type": "integer",
+      "unit": "cells",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3,
+      "label": "左侧挂点格数"
+    },
+    "nR": {
+      "type": "integer",
+      "unit": "weights",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 0,
+      "label": "右侧钩码数"
+    },
+    "kR": {
+      "type": "integer",
+      "unit": "cells",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3,
+      "label": "右侧钩码挂点格数"
+    },
+    "springOn": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "右侧位置改用弹簧测力计"
+    },
+    "springK": {
+      "type": "integer",
+      "unit": "cells",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 3,
+      "label": "弹簧挂点格数"
+    },
+    "springPhi": {
+      "type": "number",
+      "unit": "degree",
+      "min": -60,
+      "max": 60,
+      "step": 1,
+      "default": 0,
+      "label": "拉力偏离竖直方向角"
+    },
+    "springForce": {
+      "type": "number",
+      "unit": "N",
+      "min": 0,
+      "max": 5,
+      "step": 0.01,
+      "default": 0,
+      "label": "弹簧测力计拉力"
+    },
+    "attach": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "rd",
+        "lu"
+      ],
+      "default": "rd",
+      "label": "测力计接法",
+      "enumLabels": {
+        "rd": "右侧向下拉",
+        "lu": "左侧向上拉"
+      }
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置当前模式",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停杠杆物理",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续杠杆物理",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "推进约 0.05 s",
+      "argsSchema": {}
+    },
+    "autoBalance": {
+      "actionType": "experiment_action",
+      "label": "计算平衡拉力或将螺母调平",
+      "argsSchema": {}
+    },
+    "record": {
+      "actionType": "experiment_action",
+      "label": "记录当前力、力臂与状态",
+      "argsSchema": {}
+    },
+    "clearData": {
+      "actionType": "experiment_action",
+      "label": "清空数据",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "F1": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "nL*0.05*9.8"
+    },
+    "F2": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "weights_or_spring_force"
+    },
+    "l1": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "left_force_arm"
+    },
+    "l2": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "right_force_arm_with_angle"
+    },
+    "moment1": {
+      "unit": "N*m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "F1*l1"
+    },
+    "moment2": {
+      "unit": "N*m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "F2*l2"
+    },
+    "netTorque": {
+      "unit": "N*m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "full_weight_nut_load_torque"
+    },
+    "theta": {
+      "unit": "degree",
+      "nullable": false,
+      "valueType": "number",
+      "description": "lever_angle"
+    },
+    "springBalanceForce": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "force_required_for_level_balance"
+    },
+    "balanced": {
+      "unit": "flag",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "resting_and_not_at_stop（0/1 数值编码，布尔原值见 result.state）"
+    },
+    "level": {
+      "unit": "flag",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "balanced_within_1p5_degrees（0/1 数值编码，布尔原值见 result.state）"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "lever_torque_balance",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "含杠杆自重、支点偏移、平衡螺母、钩码和斜拉弹簧的力矩与阻尼转动模型；力臂按作用线垂直距离计算。",
+    "assumptions": [
+      "每格 0.05 m，每个钩码 0.05 kg，杆质量 0.06 kg，螺母各 0.012 kg",
+      "弹簧启用时 nR 必须为 0；xO 非零仅允许 free 模式"
+    ],
+    "notSupported": [
+      "任意多点加载或可变形杠杆",
+      "支点偏离中点时仅靠螺母消除全部自重影响"
+    ]
+  }
+}

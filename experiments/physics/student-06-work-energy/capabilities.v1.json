@@ -1,0 +1,339 @@
+{
+  "experimentId": "physics.student-06-work-energy",
+  "title": "探究功与速度变化的关系",
+  "basicParameterFields": [
+    "stage",
+    "bands",
+    "x0",
+    "k",
+    "mPrime",
+    "s",
+    "cartMass",
+    "theta",
+    "mu",
+    "fric",
+    "n",
+    "readMode",
+    "ideal",
+    "seed",
+    "speed"
+  ],
+  "preferredMeasurements": [
+    "work",
+    "speedAfter",
+    "speedSquared",
+    "kineticEnergy",
+    "workEnergyDeviation"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "stage": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "balance",
+        "band",
+        "force"
+      ],
+      "default": "balance",
+      "label": "实验阶段",
+      "enumLabels": {
+        "balance": "平衡摩擦力",
+        "band": "橡皮筋做功",
+        "force": "恒力做功"
+      }
+    },
+    "bands": {
+      "type": "integer",
+      "unit": "bands",
+      "min": 1,
+      "max": 5,
+      "step": 1,
+      "default": 1,
+      "label": "橡皮筋条数"
+    },
+    "x0": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.05,
+      "max": 0.15,
+      "step": 0.005,
+      "default": 0.1,
+      "label": "橡皮筋初始伸长量"
+    },
+    "k": {
+      "type": "number",
+      "unit": "N/m",
+      "min": 8,
+      "max": 30,
+      "step": 1,
+      "default": 15,
+      "label": "单根橡皮筋劲度系数"
+    },
+    "mPrime": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.01,
+      "max": 0.1,
+      "step": 0.005,
+      "default": 0.03,
+      "label": "槽码质量"
+    },
+    "s": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.2,
+      "max": 0.6,
+      "step": 0.05,
+      "default": 0.4,
+      "label": "恒力做功位移"
+    },
+    "cartMass": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.15,
+      "max": 0.45,
+      "step": 0.05,
+      "default": 0.2,
+      "label": "小车质量"
+    },
+    "theta": {
+      "type": "number",
+      "unit": "degree",
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "default": 0,
+      "label": "木板倾角"
+    },
+    "mu": {
+      "type": "number",
+      "unit": "dimensionless",
+      "min": 0.02,
+      "max": 0.15,
+      "step": 0.01,
+      "default": 0.05,
+      "label": "动摩擦因数"
+    },
+    "fric": {
+      "type": "number",
+      "unit": "N",
+      "min": 0,
+      "max": 0.1,
+      "step": 0.01,
+      "default": 0.02,
+      "label": "纸带阻力"
+    },
+    "n": {
+      "type": "integer",
+      "unit": "dots",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 5,
+      "label": "计数点间隔",
+      "enum": [
+        2,
+        4,
+        5,
+        10
+      ]
+    },
+    "readMode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "seg",
+        "cum"
+      ],
+      "default": "seg",
+      "label": "长度测量方式"
+    },
+    "ideal": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "理想读数"
+    },
+    "seed": {
+      "type": "integer",
+      "unit": "uint32",
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "default": 20261205,
+      "label": "随机种子"
+    },
+    "speed": {
+      "type": "number",
+      "unit": "x",
+      "min": 0.02,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.25,
+      "label": "动画速度",
+      "enum": [
+        0.02,
+        0.1,
+        0.25,
+        0.5,
+        1
+      ]
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "label": "重置",
+      "argsSchema": {}
+    },
+    "pause": {
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "label": "下一计数点时刻",
+      "argsSchema": {}
+    },
+    "measureNext": {
+      "actionType": "experiment_action",
+      "label": "测量下一相邻计数点",
+      "argsSchema": {}
+    },
+    "autoBalance": {
+      "actionType": "experiment_action",
+      "label": "自动计算平衡角并应用",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "work": {
+      "unit": "J",
+      "nullable": true,
+      "valueType": "number",
+      "description": "elastic_or_gravity_work",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "trueWork": {
+      "unit": "J",
+      "nullable": true,
+      "valueType": "number",
+      "description": "net_force_work",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "speedAfter": {
+      "unit": "m/s",
+      "nullable": true,
+      "valueType": "number",
+      "description": "tape_speed_or_fit_extrapolation",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "speedSquared": {
+      "unit": "m^2/s^2",
+      "nullable": true,
+      "valueType": "number",
+      "description": "speed_after_squared",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "kineticEnergy": {
+      "unit": "J",
+      "nullable": true,
+      "valueType": "number",
+      "description": "0.5*m*v^2",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "workEnergyDeviation": {
+      "unit": "percent",
+      "nullable": true,
+      "valueType": "number",
+      "description": "work_vs_kinetic_energy",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "accelerationByFit": {
+      "unit": "m/s^2",
+      "nullable": true,
+      "valueType": "number",
+      "description": "velocity_time_fit",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "position": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "current_position"
+    },
+    "velocity": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "current_velocity"
+    },
+    "countingPoints": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "counting_points"
+    },
+    "segments": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "measured_segments"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "work_energy_tape",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端理想物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "橡皮筋变力做功或槽码恒力做功，预计算小车轨迹和纸带，比较 W、v² 与动能。",
+    "assumptions": [
+      "橡皮筋恢复原长后不再做功；条数以倍乘弹性功处理",
+      "恒力方案把槽码重力作为教材近似拉力，小车与槽码共同进入加速度系统"
+    ],
+    "notSupported": [
+      "任意变力做功曲线",
+      "未恢复原长或纸带样本不足时伪造匀速速度"
+    ]
+  }
+}

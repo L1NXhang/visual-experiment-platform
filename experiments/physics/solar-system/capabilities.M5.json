@@ -1,0 +1,199 @@
+{
+  "experimentId": "physics.solar-system",
+  "variantId": "M5",
+  "title": "同步卫星",
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "basicParameterFields": [
+    "r",
+    "showLeo"
+  ],
+  "preferredMeasurements": [
+    "periodHours",
+    "heightKm",
+    "orbitalSpeedKmS",
+    "periodToRotationRatio",
+    "syncRadiusKm"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "configure_and_run",
+    "run_experiment",
+    "select",
+    "reset",
+    "pause",
+    "resume"
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置运动状态（保留已配置学习参数）",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "select_model": {
+      "actionType": "select",
+      "label": "显式加载并选择 M5",
+      "argsSchema": {
+        "type": "object",
+        "requiredKeys": [
+          "model"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "M5"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "presets": [
+    {
+      "id": "sync",
+      "label": "一键同步轨道",
+      "params": {
+        "r": 42164
+      }
+    }
+  ],
+  "parameters": {
+    "r": {
+      "type": "number",
+      "unit": "km",
+      "min": 7000,
+      "max": 60000,
+      "step": 1,
+      "default": 42164,
+      "required": false,
+      "label": "轨道半径 r",
+      "description": "卫星圆轨道半径（距地心），单位 km；同步高度需再减去地球半径。"
+    },
+    "showLeo": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": true,
+      "required": false,
+      "label": "显示近地卫星对比",
+      "description": "是否显示 300 km 高度的近地卫星对比。"
+    }
+  },
+  "measurements": {
+    "periodHours": {
+      "unit": "h",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.001,
+      "description": "T=2π√(r³/GM)/3600。"
+    },
+    "heightKm": {
+      "unit": "km",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 1,
+      "description": "h=r−R_EARTH/1000。"
+    },
+    "orbitalSpeedKmS": {
+      "unit": "km/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.001,
+      "description": "v=√(GM/r)/1000。"
+    },
+    "periodToRotationRatio": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "T/T_ROT。"
+    },
+    "syncRadiusKm": {
+      "unit": "km",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 1,
+      "description": "由恒星日反解的同步轨道半径。"
+    },
+    "leoPeriodHours": {
+      "unit": "h",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.01,
+      "description": "300 km 高度近地卫星的周期。"
+    },
+    "leoSpeedKmS": {
+      "unit": "km/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.01,
+      "description": "近地卫星圆轨道速度。"
+    },
+    "rotationPeriodHours": {
+      "unit": "h",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "模型固定的地球恒星日 23.9345 h。"
+    }
+  },
+  "run": {
+    "kind": "calculation",
+    "model": "geostationary_circular_orbit",
+    "immediate": true
+  },
+  "unitPolicy": {
+    "objectForm": false,
+    "unitsObject": false,
+    "singleUnitObjectAmbiguous": false,
+    "implicitConversion": false,
+    "fieldSuffix": null
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端天体物理解析/数值模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "由圆轨道周期公式计算卫星周期、高度、速度及与地球自转的同步条件，并可显示近地卫星对比。",
+    "assumptions": [
+      "地球自转周期固定为 23.9345 h。",
+      "轨道为圆轨道，地球半径采用 kit 中的 6371 km。",
+      "同步判据沿用原模型：相对恒星日偏差小于 0.2%。"
+    ],
+    "notSupported": [
+      "椭圆轨道、倾角或地面轨迹的精确预报",
+      "任意行星自转参数",
+      "把动画中的相对位置当作真实星下点预报"
+    ]
+  }
+}

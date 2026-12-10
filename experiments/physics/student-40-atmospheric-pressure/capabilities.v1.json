@@ -1,0 +1,388 @@
+{
+  "experimentId": "physics.student-40-atmospheric-pressure",
+  "title": "大气压强的存在与测量",
+  "basicParameterFields": [
+    "mode",
+    "cupWater",
+    "cupCard",
+    "cupTilt",
+    "cupPump",
+    "cupBell",
+    "torLiquid",
+    "torTilt",
+    "torDia",
+    "torLen",
+    "torLift",
+    "torAir",
+    "torAlt",
+    "torHole",
+    "magPump",
+    "magRadius",
+    "magPull"
+  ],
+  "preferredMeasurements": [
+    "atmosphericPressure",
+    "waterPressure",
+    "requiredPressure",
+    "cardHeld",
+    "liquidColumnHeight"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "previous",
+    "experiment_action"
+  ],
+  "parameters": {
+    "mode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "cup",
+        "tor",
+        "mag"
+      ],
+      "default": "cup",
+      "label": "实验模式"
+    },
+    "cupWater": {
+      "type": "number",
+      "unit": "fraction",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 1,
+      "label": "杯中水体积比例"
+    },
+    "cupCard": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "card",
+        "gauze",
+        "hole"
+      ],
+      "default": "card",
+      "label": "纸片类型"
+    },
+    "cupTilt": {
+      "type": "number",
+      "unit": "degree",
+      "min": 0,
+      "max": 180,
+      "step": 1,
+      "default": 0,
+      "label": "杯口方向角（0 朝下，180 朝上）"
+    },
+    "cupPump": {
+      "type": "number",
+      "unit": "fraction",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0,
+      "label": "钟罩抽气比例"
+    },
+    "cupBell": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "钟罩已启用"
+    },
+    "torLiquid": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "hg",
+        "water",
+        "alcohol"
+      ],
+      "default": "hg",
+      "label": "托里拆利液体"
+    },
+    "torTilt": {
+      "type": "number",
+      "unit": "degree",
+      "min": 0,
+      "max": 60,
+      "step": 1,
+      "default": 0,
+      "label": "玻璃管倾角"
+    },
+    "torDia": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.006,
+      "max": 0.014,
+      "step": 0.001,
+      "default": 0.008,
+      "label": "管内径",
+      "enum": [
+        0.006,
+        0.008,
+        0.014
+      ]
+    },
+    "torLen": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.8,
+      "max": 1.2,
+      "step": 0.2,
+      "default": 1,
+      "label": "管基准长度",
+      "enum": [
+        0.8,
+        1,
+        1.2
+      ]
+    },
+    "torLift": {
+      "type": "number",
+      "unit": "m",
+      "min": -0.03,
+      "max": 0.04,
+      "step": 0.001,
+      "default": 0,
+      "label": "管口上提（正）或下压（负）"
+    },
+    "torAir": {
+      "type": "number",
+      "unit": "fraction",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0,
+      "label": "混入空气量指标"
+    },
+    "torAlt": {
+      "type": "number",
+      "unit": "m",
+      "min": 0,
+      "max": 5000,
+      "step": 50,
+      "default": 0,
+      "label": "海拔"
+    },
+    "torHole": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "管顶有孔"
+    },
+    "magPump": {
+      "type": "number",
+      "unit": "fraction",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0,
+      "label": "半球抽气比例"
+    },
+    "magRadius": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.05,
+      "max": 0.1775,
+      "step": 0.0025,
+      "default": 0.075,
+      "label": "半球半径",
+      "enum": [
+        0.05,
+        0.075,
+        0.1775
+      ]
+    },
+    "magPull": {
+      "type": "number",
+      "unit": "fraction",
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0,
+      "label": "拉力计满量程比例"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置当前实验",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "停止自动演示",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "开始自动演示",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "下一步",
+      "argsSchema": {}
+    },
+    "previous": {
+      "actionType": "previous",
+      "label": "上一步",
+      "argsSchema": {}
+    },
+    "record": {
+      "actionType": "experiment_action",
+      "label": "记录当前数据",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "atmosphericPressure": {
+      "unit": "Pa",
+      "nullable": false,
+      "valueType": "number",
+      "description": "standard_atmosphere_or_altitude_or_bell"
+    },
+    "waterPressure": {
+      "unit": "Pa",
+      "nullable": true,
+      "valueType": "number",
+      "description": "rho_water_g_hvertical",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "requiredPressure": {
+      "unit": "Pa",
+      "nullable": true,
+      "valueType": "number",
+      "description": "p_inside+p_water+p_card",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "cardHeld": {
+      "unit": "flag",
+      "nullable": true,
+      "valueType": "integer",
+      "description": "pressure_support_check（0/1 数值编码，布尔原值见 result.state）",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "liquidColumnHeight": {
+      "unit": "m",
+      "nullable": true,
+      "valueType": "number",
+      "description": "vertical_height_difference",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "liquidColumnLength": {
+      "unit": "m",
+      "nullable": true,
+      "valueType": "number",
+      "description": "along_tube_column_length",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "measuredPressure": {
+      "unit": "Pa",
+      "nullable": true,
+      "valueType": "number",
+      "description": "rho_liquid_g_h",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "gasPressure": {
+      "unit": "Pa",
+      "nullable": true,
+      "valueType": "number",
+      "description": "trapped_air_pressure",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "boilingPoint": {
+      "unit": "degree_Celsius",
+      "nullable": true,
+      "valueType": "number",
+      "description": "antoine_equation",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "internalPressure": {
+      "unit": "Pa",
+      "nullable": true,
+      "valueType": "number",
+      "description": "hemisphere_internal_pressure",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "maxHoldingForce": {
+      "unit": "N",
+      "nullable": true,
+      "valueType": "number",
+      "description": "(p0-pin)*pi*R2",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "appliedForce": {
+      "unit": "N",
+      "nullable": true,
+      "valueType": "number",
+      "description": "pull_fraction*16000",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "pullsApart": {
+      "unit": "flag",
+      "nullable": true,
+      "valueType": "integer",
+      "description": "F_exceeds_holding_force（0/1 数值编码，布尔原值见 result.state）",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "atmospheric_three_experiments",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "覆杯压强平衡、托里拆利液柱/混入空气/海拔模型，以及马德堡半球压差和拉力模型。",
+    "assumptions": [
+      "标准大气压 101325 Pa，g=9.8；海拔按标准大气近似，沸点用 Antoine 方程",
+      "托里拆利配置后直接进入稳定读数状态；管子长度会按液体和海拔自动加长"
+    ],
+    "notSupported": [
+      "真实水银操作安全替代之外的实验误差",
+      "任意玻璃管几何、侧孔或复杂漏气过程"
+    ]
+  }
+}

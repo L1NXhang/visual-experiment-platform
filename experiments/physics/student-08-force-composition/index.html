@@ -1459,6 +1459,53 @@ $('preset-note').textContent = PRESETS[0].note;
 syncUI(); drawFace(); renderScene(0.016);
 requestAnimationFrame(frame);
 window.__lab = { sim, rec, trials, camera, controls, renderer, scene, THREE, phys2, phys1 };
+
+// Agent 正式适配 API：白名单状态/参数/语义动作，不暴露任意 DOM 或脚本入口。
+
+function readVepState(){
+ const q=sim.step>=3&&sim.mode==='full'?phys1():phys2();
+ return {app:sim.app,mode:sim.mode,step:sim.step,F1:sim.F1,F2:sim.F2,theta:sim.theta,phi:sim.phi,
+  Fp:sim.Fp,phip:sim.phip,scale:sim.scale,ideal:sim.ideal,zeroed:sim.zeroed,
+  resultantForce:q.R,resultantAngle:sim.step>=3&&sim.mode==='full'?q.ph:(q.ph+q.alpha),
+  nodeX:q.node[0],nodeY:q.node[1],limited:q.limited||'',recorded:{...rec},trialCount:trials.length,
+  playing:sim.playing
+};
+}
+function syncVepControls(){
+ for(const [id,v] of [['p-F1',sim.F1],['p-F2',sim.F2],['p-theta',sim.theta],['p-phi',sim.phi],['p-Fp',sim.Fp],['p-phip',sim.phip],['p-scale',String(sim.scale)],['p-ideal',sim.ideal]]){
+  const el=$(id);if(!el)continue;if(el.type==='checkbox')el.checked=!!v;else el.value=String(v);
+ }
+ document.querySelectorAll('#apps button').forEach(b=>b.classList.toggle('active',b.dataset.app===sim.app));
+ document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('active',b.dataset.mode===sim.mode));
+ syncUI();
+}
+window.__vepForceComposition={
+ getState:readVepState,
+ validate(p){
+  if(p.app==='dial'&&(p.phi<-40||p.phi>40)) return {ok:false,errors:[{field:'phi',code:'ANGLE_OUT_OF_APPARATUS_RANGE',message:'刻度盘版合力方向角范围为 -40°～40°。'}]};
+  if(p.app==='board'&&(p.phi<-60||p.phi>60)) return {ok:false,errors:[{field:'phi',code:'ANGLE_OUT_OF_APPARATUS_RANGE',message:'教材标准版合力方向角范围为 -60°～60°。'}]};
+  if(p.mode!=='angle'&&(p.theta<20||p.theta>170)) return {ok:false,errors:[{field:'theta',code:'ANGLE_OUT_OF_MODE_RANGE',message:'完整实验/分力大小模式要求两力夹角 20°～170°；0°～180° 仅用于夹角影响模式。'}]};
+  const old={app:sim.app,F1:sim.F1,F2:sim.F2,theta:sim.theta,phi:sim.phi};
+  Object.assign(sim,{app:p.app,F1:p.F1,F2:p.F2,theta:p.theta,phi:p.phi});
+  const q=phys2(); const bad=q.limited&&(Math.abs(q.F1-p.F1)>1e-7||Math.abs(q.F2-p.F2)>1e-7);
+  Object.assign(sim,old);
+  if(bad) return {ok:false,errors:[{field:'F1',code:'FORCES_EXCEED_APPARATUS_RANGE',message:'两力合力超出当前器材可及范围；请减小分力、改变夹角或方向，系统不会自动按比例缩小。',details:{maxResultant:q.Rmax,requestedResultant:resultant(p.F1,p.F2,p.theta*DEG).R}}]};
+  return {ok:true,value:p};
+ },
+ setParams(p){
+  const oldApp=sim.app;
+    Object.assign(sim,{app:p.app,mode:p.mode,step:p.step,F1:p.F1,F2:p.F2,theta:p.theta,phi:p.phi,Fp:p.Fp,phip:p.phip,scale:p.scale,ideal:p.ideal});
+  if(oldApp!==p.app){ buildRig(); setCam('oblique'); }
+  queue.length=0;sim.playing=false;faceDirty=chartDirty=true;syncVepControls();return readVepState();
+ },
+ pause(){sim.playing=false;syncUI();return readVepState();},
+ resume(){if(queue.length)sim.playing=true;syncUI();return readVepState();},
+ reset(){queue.length=0;sim.playing=false;clearTrial();sim.p.zero=0;sim.zeroed=false;sim.Fp=0;sim.phip=0;trials.length=0;tableDirty=chartDirty=true;setStep(1);syncVepControls();return readVepState();},
+ step(){doStep();syncVepControls();return readVepState();},
+ aimAtO(){if(!rec.O){const e=new Error('请先记录双测力计的 O 点');e.code='NO_RECORDED_NODE';throw e;}aimAtO();syncVepControls();return readVepState();},
+ nextTrial(){newTrial();syncVepControls();return readVepState();}
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error)=>{console.error('VEP lab adapter failed',error);window.__errs.push(`adapter: ${error.message}`);});
 </script>
   <script src="../../../assets/student-lab-mobile.js"></script>
 </body>

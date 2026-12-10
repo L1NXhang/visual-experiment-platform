@@ -897,6 +897,21 @@ requestAnimationFrame(() => requestAnimationFrame(() => { app.classList.remove('
 $('gl-badge').textContent = `WebGL2 ✓ · three.js r${THREE.REVISION}`;
 requestAnimationFrame(frame);
 window.__lab = { ui, sim, runs, R, kinematics, camera, controls, renderer, scene, THREE };
+
+// Agent 正式适配 API：国际单位制参数 + 白名单语义动作。
+
+function readVepState(){const k=R.k,s=carAt(k,sim.t);return {stage:ui.stage,mat:ui.mat,theta:ui.theta,mass:ui.mass,ideal:ui.ideal,block:ui.block,speed:sim.speed,
+ phase:sim.phase,playing:sim.playing,t:sim.t,totalTime:k.T,onRamp:s.onRamp,position:s.d,velocity:s.v,rampAcceleration:k.a1,
+ horizontalDeceleration:k.a2,initialFlatSpeed:k.v0,stoppingDistance:k.s,hitsBoard:k.hitBoard,endSpeed:k.vEnd,blockDistance:k.blockS,
+ blockTime:k.blockT,frictionForce:k.mu2*ui.mass*G,runs:runs.length};}
+function syncVepControls(){syncUI();updatePlayBtn();}
+window.__vepResistance={
+ getState:readVepState,
+ setParams(p){Object.assign(ui,{stage:p.stage,mat:p.mat,theta:p.theta,mass:p.mass,ideal:p.ideal,block:p.block});sim.speed=p.speed;refresh();return readVepState();},
+ reset(){resetSim();return readVepState();},pause(){if(sim.playing)togglePlay();return readVepState();},resume(){if(!sim.playing)togglePlay();return readVepState();},
+ step(){if(sim.phase==='done')resetSim();sim.stepTo=Math.min((Math.floor(sim.t/.05+1e-9)+1)*.05,R.k.T);sim.playing=true;tick(Math.max(0,sim.stepTo-sim.t)/sim.speed);updatePlayBtn();return readVepState();}
+};
+import(new URL('./lab-adapter.mjs', window.location.href)).catch((error)=>{console.error('VEP lab adapter failed',error);window.__errs.push(`adapter: ${error.message}`);});
 </script>
 </body>
 </html>

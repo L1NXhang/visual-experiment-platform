@@ -1,0 +1,209 @@
+{
+  "experimentId": "physics.student-38-friction-factors",
+  "title": "探究影响滑动摩擦力大小的因素",
+  "basicParameterFields": [
+    "mode",
+    "surf",
+    "nW",
+    "orient",
+    "vPull",
+    "ideal"
+  ],
+  "preferredMeasurements": [
+    "springForce",
+    "friction",
+    "normalForce",
+    "frictionModel",
+    "maxStaticFriction"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step",
+    "experiment_action"
+  ],
+  "parameters": {
+    "mode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "basic",
+        "normal",
+        "surface",
+        "area",
+        "speed"
+      ],
+      "default": "basic",
+      "label": "探究模式"
+    },
+    "surf": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "wood",
+        "cotton",
+        "towel",
+        "sand"
+      ],
+      "default": "wood",
+      "label": "接触面"
+    },
+    "nW": {
+      "type": "integer",
+      "unit": "weights",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "default": 0,
+      "label": "50 g 砝码数"
+    },
+    "orient": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "flat",
+        "side",
+        "up"
+      ],
+      "default": "flat",
+      "label": "木块放置方式"
+    },
+    "vPull": {
+      "type": "number",
+      "unit": "m/s",
+      "min": 0.02,
+      "max": 0.2,
+      "step": 0.01,
+      "default": 0.1,
+      "label": "匀速拉动速度"
+    },
+    "ideal": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "理想测力计读数"
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "木块归位",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "停止拉动",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "开始/继续匀速拉动",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "推进拉动 0.05 s",
+      "argsSchema": {}
+    },
+    "record": {
+      "actionType": "experiment_action",
+      "label": "记录稳定匀速数据",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "springForce": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "dynamic_spring_force"
+    },
+    "friction": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "kinetic_or_static_friction_magnitude"
+    },
+    "normalForce": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "(0.2+nW*0.05)*9.8"
+    },
+    "frictionModel": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "mu*N"
+    },
+    "maxStaticFriction": {
+      "unit": "N",
+      "nullable": false,
+      "valueType": "number",
+      "description": "mu_s*N"
+    },
+    "mass": {
+      "unit": "kg",
+      "nullable": false,
+      "valueType": "number",
+      "description": "block_plus_weights"
+    },
+    "mu": {
+      "unit": "dimensionless",
+      "nullable": false,
+      "valueType": "number",
+      "description": "surface_mu"
+    },
+    "contactArea": {
+      "unit": "cm^2",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "orientation_contact_area"
+    },
+    "steady": {
+      "unit": "flag",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "uniform_pull_and_stable_force"
+    },
+    "velocity": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "block_velocity"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "friction_spring_block",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": true
+  },
+  "modelBoundary": {
+    "summary": "弹簧测力计拉木块的静摩擦/滑动摩擦动力学；压力、接触面、面积和速度可独立改变。",
+    "assumptions": [
+      "木块 0.20 kg，每个砝码 0.05 kg；μ 与 μs 由四种表面固定",
+      "平放/侧放/竖放接触面积分别为 50/30/15 cm²，滑动摩擦系数不随面积改变"
+    ],
+    "notSupported": [
+      "任意材料摩擦系数或自定义木块尺寸",
+      "非匀速、未稳定状态下记录为有效匀速数据"
+    ]
+  }
+}

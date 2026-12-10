@@ -1,0 +1,235 @@
+{
+  "experimentId": "physics.student-09-mechanical-energy",
+  "title": "验证机械能守恒定律",
+  "basicParameterFields": [
+    "mode",
+    "mass",
+    "fric",
+    "hMax",
+    "n",
+    "ideal",
+    "seed",
+    "speed"
+  ],
+  "preferredMeasurements": [
+    "fitSlope",
+    "energyLoss",
+    "velocity",
+    "position"
+  ],
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "allowedActionTypes": [
+    "configure_and_run",
+    "configure_experiment",
+    "run_experiment",
+    "reset",
+    "pause",
+    "resume",
+    "step"
+  ],
+  "parameters": {
+    "mode": {
+      "type": "string",
+      "unit": "dimensionless",
+      "enum": [
+        "basic",
+        "graph",
+        "drag",
+        "mass"
+      ],
+      "default": "basic",
+      "label": "实验模式"
+    },
+    "mass": {
+      "type": "number",
+      "unit": "kg",
+      "min": 0.1,
+      "max": 0.5,
+      "step": 0.05,
+      "default": 0.3,
+      "label": "重锤质量"
+    },
+    "fric": {
+      "type": "number",
+      "unit": "N",
+      "min": 0,
+      "max": 0.3,
+      "step": 0.01,
+      "default": 0,
+      "label": "纸带及空气等效阻力"
+    },
+    "hMax": {
+      "type": "number",
+      "unit": "m",
+      "min": 0.3,
+      "max": 0.8,
+      "step": 0.05,
+      "default": 0.8,
+      "label": "下落高度"
+    },
+    "n": {
+      "type": "integer",
+      "unit": "dots",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 5,
+      "label": "计数点间隔",
+      "enum": [
+        2,
+        4,
+        5,
+        10
+      ]
+    },
+    "ideal": {
+      "type": "boolean",
+      "unit": "dimensionless",
+      "default": false,
+      "label": "理想读数"
+    },
+    "seed": {
+      "type": "integer",
+      "unit": "uint32",
+      "min": 0,
+      "max": 4294967295,
+      "step": 1,
+      "default": 20261207,
+      "label": "随机种子"
+    },
+    "speed": {
+      "type": "number",
+      "unit": "x",
+      "min": 0.02,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.25,
+      "label": "动画速度",
+      "enum": [
+        0.02,
+        0.1,
+        0.25,
+        0.5,
+        1
+      ]
+    }
+  },
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置",
+      "argsSchema": {}
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停",
+      "argsSchema": {}
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续",
+      "argsSchema": {}
+    },
+    "step": {
+      "actionType": "step",
+      "label": "下一计数点时刻",
+      "argsSchema": {}
+    }
+  },
+  "measurements": {
+    "acceleration": {
+      "unit": "m/s^2",
+      "nullable": false,
+      "valueType": "number",
+      "description": "G_minus_f/m"
+    },
+    "fallTime": {
+      "unit": "s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "sqrt_2h/a"
+    },
+    "position": {
+      "unit": "m",
+      "nullable": false,
+      "valueType": "number",
+      "description": "current_drop"
+    },
+    "velocity": {
+      "unit": "m/s",
+      "nullable": false,
+      "valueType": "number",
+      "description": "current_velocity"
+    },
+    "fitSlope": {
+      "unit": "m^2/s^2/m",
+      "nullable": true,
+      "valueType": "number",
+      "description": "v2_h_fit_slope",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "fitIntercept": {
+      "unit": "m^2/s^2",
+      "nullable": true,
+      "valueType": "number",
+      "description": "v2_h_fit_intercept",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "r2": {
+      "unit": "dimensionless",
+      "nullable": true,
+      "valueType": "number",
+      "description": "fit_goodness",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "energyLoss": {
+      "unit": "J",
+      "nullable": true,
+      "valueType": "number",
+      "description": "last_sample_dEp_minus_dEk",
+      "nullReasonCodes": [
+        "UNAVAILABLE"
+      ]
+    },
+    "countingPoints": {
+      "unit": "count",
+      "nullable": false,
+      "valueType": "integer",
+      "description": "counting_points"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "mechanical_energy_free_fall",
+    "immediate": true
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端物理模型与虚拟测量",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "重锤自由下落，以累积高度 h 和中间时刻速度比较 gh 与 v²/2，并拟合 v²-h。",
+    "assumptions": [
+      "重力加速度固定 9.8 m/s²，阻力恒定",
+      "计数点从释放点 O 起每 n 个打点选取"
+    ],
+    "notSupported": [
+      "变化阻力或真实纸带操作",
+      "未形成足够速度样本时的能量损失值"
+    ]
+  }
+}

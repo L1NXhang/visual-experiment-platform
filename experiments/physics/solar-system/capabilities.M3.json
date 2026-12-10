@@ -1,0 +1,207 @@
+{
+  "experimentId": "physics.solar-system",
+  "variantId": "M3",
+  "title": "宇宙速度",
+  "contractVersion": 1,
+  "protocolVersion": 1,
+  "actions": [
+    "configure",
+    "run",
+    "getMeasurements"
+  ],
+  "basicParameterFields": [
+    "v"
+  ],
+  "preferredMeasurements": [
+    "launchSpeedKmS",
+    "specificOrbitalEnergyMJKg",
+    "semiMajorAxisKm",
+    "maxRadiusKm",
+    "maxAltitudeKm"
+  ],
+  "allowedActionTypes": [
+    "configure_experiment",
+    "configure_and_run",
+    "run_experiment",
+    "select",
+    "reset",
+    "pause",
+    "resume"
+  ],
+  "semanticActions": {
+    "reset": {
+      "actionType": "reset",
+      "label": "重置运动状态（保留已配置学习参数）",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "pause": {
+      "actionType": "pause",
+      "label": "暂停模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "resume": {
+      "actionType": "resume",
+      "label": "继续模型动画/积分时钟",
+      "argsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    "select_model": {
+      "actionType": "select",
+      "label": "显式加载并选择 M3",
+      "argsSchema": {
+        "type": "object",
+        "requiredKeys": [
+          "model"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "type": "string",
+            "enum": [
+              "M3"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "presets": [
+    {
+      "id": "v1",
+      "label": "第一宇宙速度",
+      "params": {
+        "v": 7.91
+      }
+    },
+    {
+      "id": "v2",
+      "label": "第二宇宙速度",
+      "params": {
+        "v": 11.19
+      }
+    },
+    {
+      "id": "v3",
+      "label": "第三宇宙速度（近似）",
+      "params": {
+        "v": 16.65
+      }
+    }
+  ],
+  "parameters": {
+    "v": {
+      "type": "number",
+      "unit": "km/s",
+      "min": 2,
+      "max": 18,
+      "step": 0.01,
+      "default": 9.6,
+      "required": false,
+      "label": "发射速度 v",
+      "description": "距地表约 127 km 处的初始切向发射速度，单位 km/s；只接受有限数值和声明网格。"
+    }
+  },
+  "measurements": {
+    "launchSpeedKmS": {
+      "unit": "km/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.01,
+      "description": "初始切向速度。"
+    },
+    "specificOrbitalEnergyMJKg": {
+      "unit": "MJ/kg",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.01,
+      "description": "ε=v²/2−GM/R0。"
+    },
+    "semiMajorAxisKm": {
+      "unit": "km",
+      "nullable": true,
+      "valueType": "number",
+      "precision": 0.000001,
+      "description": "束缚轨道由 a=−GM/(2ε) 得到；非束缚轨道为 null。",
+      "nullReasonCodes": [
+        "UNBOUND_ORBIT"
+      ]
+    },
+    "maxRadiusKm": {
+      "unit": "km",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 1,
+      "description": "数值轨迹中出现的最大地心距。"
+    },
+    "maxAltitudeKm": {
+      "unit": "km",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 1,
+      "description": "最大地心距减去地球平均半径。"
+    },
+    "firstCosmicSpeedKmS": {
+      "unit": "km/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.01,
+      "description": "模型常量 v1。"
+    },
+    "secondCosmicSpeedKmS": {
+      "unit": "km/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.01,
+      "description": "模型常量 v2。"
+    },
+    "thirdCosmicSpeedKmS": {
+      "unit": "km/s",
+      "nullable": false,
+      "valueType": "number",
+      "precision": 0.01,
+      "description": "模型采用的近似 v3。"
+    }
+  },
+  "run": {
+    "kind": "deterministic_simulation",
+    "model": "earth_launch_symplectic_euler_snapshot",
+    "immediate": true
+  },
+  "unitPolicy": {
+    "objectForm": false,
+    "unitsObject": false,
+    "singleUnitObjectAmbiguous": false,
+    "implicitConversion": false,
+    "fieldSuffix": null
+  },
+  "provenance": {
+    "kind": "client_simulation",
+    "label": "客户端天体物理解析/数值模型",
+    "authority": "client_report",
+    "observationUsesAnimationClock": false
+  },
+  "modelBoundary": {
+    "summary": "地球表面附近切向发射的二体数值轨迹与三个宇宙速度；轨迹使用固定 4 s 辛欧拉步长。",
+    "assumptions": [
+      "发射点约为 1.02 个地球半径，忽略大气、地球自转和太阳引力。",
+      "第三宇宙速度采用原模型的近似合成口径。",
+      "轨道分类使用原模型的 0.02 km/s 近圆/抛物线容差。"
+    ],
+    "notSupported": [
+      "任意发射方向、精确弹道导弹或太阳系星际轨道",
+      "大气阻力、升力、火箭推进和质量变化",
+      "任意数值积分步长选择"
+    ]
+  }
+}
