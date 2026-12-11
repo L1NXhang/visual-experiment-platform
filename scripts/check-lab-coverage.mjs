@@ -237,9 +237,12 @@ for (const experiment of registry) {
                   && /^chem\d{2}$/.test(item.name || "")
                   && experiment.id.startsWith(`chemistry.macro.${item.name.slice(4)}-`))
             );
+            const targetMatches = (key, item) => key === targetId
+              || item.targetId === targetId || item.variantId === targetId
+              || (targetId === "default" && item.targetId === undefined && item.variantId === undefined);
             const matchingEntry = resultEntries.find(([key, item]) => item && typeof item === "object"
               && matchesIdentity(key, item)
-              && (item.targetId === targetId || item.targetId === undefined || item.id)
+              && targetMatches(key, item)
               && item.status !== "running");
             const matchingResult = matchingEntry?.[1] || null;
             const matchedIdentity = matchingEntry
@@ -325,10 +328,20 @@ for (const experiment of registry) {
                   const nonDefault = fixedCondition || row?.nonDefault === true
                     || (row?.expected !== undefined
                       && JSON.stringify(row.expected) !== JSON.stringify(definition.default));
+                  const evidenceCandidate = row?.candidates?.[row.evidenceCandidate]
+                    || row?.candidates?.find((candidate) => candidate?.pass === true
+                      && candidate?.run === "pass" && candidate?.runId && candidate?.revision !== undefined);
                   const valid = row?.status === "pass" && nonDefault
                     && row.expected !== undefined && row.actual !== undefined
                     && JSON.stringify(row.expected) === JSON.stringify(row.actual)
-                    && (row.readback !== "mappedSourceState" || row.sourceActual !== undefined);
+                    && (row.readback !== "mappedSourceState" || row.sourceActual !== undefined)
+                    && evidenceCandidate?.pass === true && evidenceCandidate.run === "pass"
+                    && typeof evidenceCandidate.runId === "string" && evidenceCandidate.runId.length > 0
+                    && Number.isInteger(evidenceCandidate.revision)
+                    && evidenceCandidate.revision === evidenceCandidate.configuredRevision
+                    && JSON.stringify(evidenceCandidate.expected) === JSON.stringify(row.expected)
+                    && JSON.stringify(evidenceCandidate.actual ?? null) === JSON.stringify(row.actual)
+                    && JSON.stringify(evidenceCandidate.sourceActual ?? null) === JSON.stringify(row.sourceActual ?? null);
                   if (!valid) missingNonDefault.push(name);
                 }
                 const missingNegative = declaredParameters.filter((name) => {
