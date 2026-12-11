@@ -115,12 +115,12 @@
     const cards = [...rootElement.querySelectorAll("[data-agent-action-id]")];
     if (!cards.length) return;
     try {
-      const { formatLabParams, actionCapability, labParamDetailsHTML } = await import("./lab-bridge/format.js?v=20261211b");
+      const { formatLabParams, actionCapability, labParamDetailsHTML } = await import("./lab-bridge/format.js?v=20261211d");
       for (const card of cards) {
         const action = state.actions.get(card.dataset.agentActionId);
         if (!action) continue;
         const params = action.semantic_action ? action.args : action.params;
-        const capability = actionCapability(action);
+        const capability = await actionCapability(action);
         const summary = formatLabParams(params, capability);
         const target = card.querySelector(".agent-action-summary");
         if (target) target.textContent = summary;

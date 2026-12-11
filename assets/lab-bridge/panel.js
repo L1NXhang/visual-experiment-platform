@@ -1,6 +1,6 @@
 /** Portal-host schema-driven control card for controlled experiments. */
 import { LabHost } from './host.js';
-import { formatLabParams, labParamDetailsHTML } from './format.js?v=20261211b';
+import { formatLabParams, labParamDetailsHTML } from './format.js?v=20261211d';
 
 const CART = 'physics.student-07-acceleration-force-mass';
 const BINARY = 'physics.solar-system';
