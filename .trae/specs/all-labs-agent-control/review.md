@@ -1,6 +1,6 @@
 # 全实验 Agent 控制 · 独立 Review 记录
 
-> 状态：**FAIL / 整改中**。本文件记录证据审查，不把 manifest 存在、页面可加载或旧名称数组当作完整运行验收。
+> 状态：**AC-1/2/3/4/6/7/9 按声明范围通过，AC-8 达标；AC-5 部分通过（真实 DeepSeek 自主工具编排未验收）**。第四轮独立复审确认上一轮 Major 全部关闭、无新增 Major。不得把本结论扩大为任意实验装置/结构/路线或真实模型自主能力全部完成。
 
 ## 第二轮审查（2026-12-10）
 
@@ -22,19 +22,27 @@
 5. **AC-6 浏览器时序证据 — 本地通过**：`session-timing.json` 八项 PASS：重复 request 单次发送、旧 source/session 拒绝、双击单提交、快速切换无旧结果、换号后无旧进度写入、双标签事件幂等、空电路样例引导与回读后恢复。测试使用临时账号，已级联清理，测试库 integrity=ok。
 6. **AC-7 最终生产验收未签署**：此前生产备份、`integrity_check=ok`、`zhanglin` 等真实数据保留仍有效；本轮代码与证据尚未合并/部署，最终生产全量回归待完成。公网曾出现未到达 nginx 的链路 502/超时，服务器本机服务正常，需与应用故障区分。
 
+### 第四轮整改与复审结论（2026-12-11）
+
+1. **AC-2 运行绑定（Major）**：PR #60 后独立复审指出顶层 expected/actual 仍可复制，且 variant 匹配可能接受同门户其他子目标。PR #61 将报告升级 v2：1035/1035 参数均绑定唯一 `runId`、`configuredRevision/revision` 和该次候选的 expected/actual/sourceActual；coverage/audit 必须匹配 `evidenceCandidate`，并精确匹配 targetId/variantId。全量合法路径已重跑，负向结果沿用同一 commit 的结构化拒绝证据。
+2. **AC-7 生产证据**：生产 90/90、90 schemaLoaded、90 bridgeReady，0 pageerror/HTTP/requestfailed；`production-version-a99210e.json` 绑定 main `a99210e` 与资源 SHA-256；`production-db-a99210e.json` 记录 integrity ok、真实 `zhanglin`(id6) 及旧数据计数；生产摩擦系数 0.08、滴速 7、温度 300 与游客电路均真实回读，0 API 写。
+3. **AC-9 手动操作**：`pages-a99210e.json` 与 `pages-manual-a99210e.json` 记录 0 `/api`、账号/Agent/面板隐藏，并在无 Agent 面板时点击学生07“接通电源”，仿真时钟 0→0.142675 s。
+4. **独立复审结果**：上一轮 AC-2 Major、跨 variant 误匹配、AC-7/9 证据缺口均 **CLOSED**，无新增 Major；AC-2 PASS、AC-7 PASS、AC-9 代表抽测 PASS。Minor：电路仅声明范围内的拓扑与元件状态回读、Pages 为代表页抽测；`audit-parameter-evidence.mjs` 默认只读、`--write` 才更新报告，门禁只接受显式 `evidenceCandidate`，这两项已在最终收尾中处理。
+5. **仍需保留的边界**：电路整份规范化文档回读不等于任意拓扑均被支持；分子/有机只支持已枚举结构与路线；AC-5 真实模型自主工具编排未验收。
+
 ## AC 状态快照
 
 | AC | 当前结论 | 依据/缺口 |
 |---|---|---|
-| AC-1 | PASS（本地证据，待独立复核） | 严格门禁 90/90、139/139、0 partial；最终生产 90 页复测待完成 |
-| AC-2 | PASS（本地证据，待独立复核） | 1035 参数逐项回读/正式映射；B 组旧计数证据已补跑 |
-| AC-3 | PASS（本地证据，待独立复核） | 1190 动作与 1775 测量逐项证据；化学长流程和 34 号模型缺陷已闭环 |
-| AC-4 | PASS（待最终复审） | 电路、分子/有机、太阳系、全息结构化样例及负向测试已有证据；不表示任意网表/合成路线 |
-| AC-5 | PASS（规划测试范围） | 注册能力/澄清/越权与提示注入测试通过；真实 DeepSeek 自主工具编排未验收 |
-| AC-6 | PASS（本地证据，待独立复核） | Python 109 项、JS 协议/幂等与 `session-timing.json` 八项浏览器断言通过；临时账号已清理 |
-| AC-7 | PENDING | 已有备份、生产加载/抽检和数据核对；严格整改后需最终部署与回归 |
+| AC-1 | PASS（按声明范围） | 严格门禁 90/90、139/139、0 partial；生产 `a99210e` 90/90 加载与 schema 完成 |
+| AC-2 | PASS（v2 运行绑定） | 1035 参数均绑定成功 runId/revision；1034 非默认 + 1 固定条件；1035 负向；0 缺口 |
+| AC-3 | PASS（按声明范围） | 1190 动作与 1775 测量逐项证据；化学长流程和 34 号模型缺陷已闭环 |
+| AC-4 | PASS（按声明的结构化模型边界） | 电路、分子/有机、太阳系、全息结构化样例及负向测试已有证据；不表示任意网表/合成路线 |
+| AC-5 | **PARTIAL / BLOCKED（外部模型未验收）** | 确定性规划/澄清/越权与提示注入测试通过；真实 DeepSeek 自主工具编排未验收 |
+| AC-6 | PASS（按声明范围） | Python 109 项、JS 协议/幂等与 `session-timing.json` 八项浏览器断言通过；临时账号已清理 |
+| AC-7 | PASS（生产验收证据） | main `a99210e` 部署；90/90、health=139、备份/integrity/真实数据/版本哈希齐全 |
 | AC-8 | **PASS 4.0/5** | 独立物理4/化学4/结构化4；仅代表页面 |
-| AC-9 | PASS（最新抽测） | 真实 Pages 0 API、0 pageerror、手动实验可用 |
+| AC-9 | PASS（Pages 代表抽测与手动播放） | Pages `a99210e` 0 API、0 pageerror、控件隐藏；学生07 手动播放成功 |
 
 ## 最终复审要求
 
