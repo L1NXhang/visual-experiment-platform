@@ -9,14 +9,19 @@ const number = (value) => typeof value === 'number' && Number.isFinite(value) ? 
 
 function measurements(result) {
   const cp = result.countingPoints || {};
+  const segments = Array.isArray(result.measurements?.segmentsMeters)
+    ? result.measurements.segmentsMeters
+    : Array.isArray(result.segmentsMeters) ? result.segmentsMeters : null;
+  const stopReason = typeof result.stopReason === 'string' && result.stopReason
+    ? result.stopReason : null;
   return {
     accelerationModel: { value: number(result.accelerationModel), unit: 'm/s^2', method: 'newton_second_law', precision: 0.001, status: result.accelerationModel == null ? 'unavailable' : 'computed', ...(result.accelerationModel == null ? { reason: 'INVALID_PARAMETERS' } : {}) },
     accelerationByDifference: { value: number(result.accelerationByDifference), unit: 'm/s^2', method: 'successive_differences', precision: 0.001, status: result.accelerationByDifference == null ? 'unavailable' : 'computed', reason: result.accelerationByDifferenceReason || 'MEASURED' },
     accelerationByFit: { value: number(result.accelerationByFit), unit: 'm/s^2', method: 'velocity_time_least_squares', precision: 0.001, status: result.accelerationByFit == null ? 'unavailable' : 'computed', reason: result.accelerationByFitReason || 'MEASURED' },
-    countingPoints: { value: cp.count ?? null, unit: 'count', method: 'ticker_tape_selection', precision: 1, status: 'computed', ...(cp.count == null ? { reason: 'INSUFFICIENT_POINTS' } : {}) },
+    countingPoints: { value: Number.isInteger(cp.count) ? cp : null, unit: 'count', method: 'counting_point_indices_intervals_and_time_step', precision: 1, status: Number.isInteger(cp.count) ? 'computed' : 'unavailable', ...(!Number.isInteger(cp.count) ? { reason: 'INSUFFICIENT_POINTS' } : {}) },
     timeStepSeconds: { value: cp.timeStepSeconds ?? null, unit: 's', method: 'count_interval_times_0.02s', precision: 0.02, status: cp.timeStepSeconds == null ? 'unavailable' : 'computed', ...(cp.timeStepSeconds == null ? { reason: 'INVALID_PARAMETERS' } : {}) },
-    stopReason: { value: result.stopReason ? 1 : null, unit: 'state', method: `stop_reason:${result.stopReason || 'unavailable'}`, precision: 1, status: result.stopReason ? 'computed' : 'unavailable', ...(!result.stopReason ? { reason: 'INVALID_PARAMETERS' } : {}) },
-    segmentsMeters: { value: Array.isArray(result.segmentsMeters) ? result.segmentsMeters.length : null, unit: 'count', method: 'segment_array_length; values in run.result.segmentsMeters', precision: 1, status: Array.isArray(result.segmentsMeters) ? 'computed' : 'unavailable', ...(!Array.isArray(result.segmentsMeters) ? { reason: 'SEGMENTS_UNAVAILABLE' } : {}) },
+    stopReason: { value: stopReason, unit: 'dimensionless', method: 'simulation_stop_reason', precision: 0, status: stopReason ? 'state_snapshot' : 'unavailable', ...(!stopReason ? { reason: 'INVALID_PARAMETERS' } : {}) },
+    segmentsMeters: { value: Array.isArray(segments) ? segments : null, unit: 'm', method: 'counting_point_segment_displacements', precision: 0.001, status: Array.isArray(segments) ? 'computed' : 'unavailable', ...(!Array.isArray(segments) ? { reason: 'SEGMENTS_UNAVAILABLE' } : {}) },
   };
 }
 
@@ -45,6 +50,13 @@ export function installCartLabAdapter() {
       run.fric = params.tapeResistance ?? CART_DEFAULTS.tapeResistance;
       run.n = params.n;
       run.seed = params.seed;
+      lab.meas.read = params.readMode ?? lab.meas.read;
+      lab.meas.ideal = params.measurementMode
+        ? params.measurementMode === 'ideal' : lab.meas.ideal;
+      const readSelect = document.getElementById('p-read');
+      const idealCheckbox = document.getElementById('p-ideal');
+      if (readSelect) readSelect.value = lab.meas.read;
+      if (idealCheckbox) idealCheckbox.checked = lab.meas.ideal;
       document.querySelectorAll('#stages button').forEach((button) => {
         button.classList.toggle('active', button.dataset.stage === params.stage);
       });

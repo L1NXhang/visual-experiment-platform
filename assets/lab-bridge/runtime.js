@@ -42,10 +42,11 @@ function validateDefaultMeasurement(measurement) {
       throw new ProtocolError(ERROR_CODES.INVALID_MEASUREMENTS, `measurement.${key} is required`);
     }
   }
-  if (measurement.value !== null && (
-    typeof measurement.value !== 'number' || !Number.isFinite(measurement.value)
-  )) {
-    throw new ProtocolError(ERROR_CODES.INVALID_MEASUREMENTS, 'measurement value must be finite or null');
+  if (measurement.value !== null) {
+    // Numeric finiteness and JSON depth/size/cycle checks are enforced by
+    // assertJsonValue on the complete measurement message.  Structured values
+    // are valid only for capabilities that declare object/array schemas.
+    assertJsonValue(measurement.value, 'measurement.value');
   }
 }
 

@@ -220,22 +220,21 @@ for (const experiment of registry) {
               || ((experiment.id === "physics.solar-system" || experiment.id === "physics.holo-phys-lab")
                   && (item.targetId === targetId || item.variantId === targetId))
               || (experiment.id.startsWith("chemistry.macro.")
-                  && ({ chem01: "chemistry.macro.01-air-oxygen-content",
-                       chem02: "chemistry.macro.02-o2-preparation",
-                       chem13: "chemistry.macro.13-neutralization-phenolphthalein" }[item.name] === experiment.id))
+                  && /^chem\d{2}$/.test(item.name || "")
+                  && experiment.id.startsWith(`chemistry.macro.${item.name.slice(4)}-`))
             );
             const matchingEntry = resultEntries.find(([key, item]) => item && typeof item === "object"
               && matchesIdentity(key, item)
               && (item.targetId === targetId || item.targetId === undefined || item.id)
-              && item.status === "pass");
+              && item.status !== "running");
             const matchingResult = matchingEntry?.[1] || null;
             const matchedIdentity = matchingEntry
               && matchesIdentity(matchingEntry[0], matchingResult);
             // Batch-level failure may belong to another experiment.  Judge
             // this target by its own result; final coverage still fails any
             // target whose own status/evidence is incomplete.
-            if (!matchingResult || !matchedIdentity || matchingResult.status !== "pass") {
-              fail(`${experiment.id}/${targetId}: 证据报告不匹配或未通过`);
+            if (!matchingResult || !matchedIdentity) {
+              fail(`${experiment.id}/${targetId}: 证据报告不匹配或尚未完成`);
             } else {
               // Only the matching portal/target result is runtime evidence.
               // sourceModuleVerification is useful diagnostic data, but module
@@ -245,29 +244,53 @@ for (const experiment of registry) {
               const declaredParameters = Object.keys(capability?.parameters || {});
               const declaredActions = Object.keys(capability?.semanticActions || {});
               const declaredMeasurements = Object.keys(capability?.measurements || {});
-              const parameterEvidence = Number.isInteger(matchingResult.parameterCount)
-                ? matchingResult.parameterCount
-                : Array.isArray(matchingResult.parametersVerified)
-                  ? matchingResult.parametersVerified.length
-                  : Number.isInteger(matchingResult.parametersVerified)
-                    ? matchingResult.parametersVerified
-                    : matchingResult.readback && typeof matchingResult.readback === "object"
-                      ? Object.values(matchingResult.readback).every((item) => item?.ok !== false)
-                        ? Object.keys(matchingResult.readback).length : 0
-                      : matchingResult.checks?.some((check) => {
-                        const name = typeof check === "string" ? check : check.check;
-                        return name === "declared_param_roundtrip" || name === "all_parameter_readback"
-                          || name === "all_parameters_roundtrip";
-                      }) ? declaredParameters.length : 0;
+              const parameterContainers = [
+                matchingResult.parameterReadback,
+                matchingResult.parameterEvidence,
+                matchingResult.readback,
+              ].filter(Boolean).flatMap((value) => Array.isArray(value) ? value : [value])
+                .filter((value) => value && typeof value === "object");
+              const parameterRows = parameterContainers
+                .filter((row) => row && typeof row === "object" && row.name);
+              const parameterNames = new Set();
+              for (const name of declaredParameters) {
+                const rows = [
+                  ...parameterContainers.map((container) => container[name]),
+                  ...parameterRows.filter((row) => row.name === name),
+                ].filter(Boolean);
+                const valid = rows.some((row) => {
+                  if (row.wireReadback !== undefined && row.sourceReadback !== undefined) {
+                    const unwrap = (value) => value && typeof value === "object" && !Array.isArray(value)
+                      && Object.keys(value).length === 1 && Object.hasOwn(value, "value")
+                      ? value.value : value;
+                    const definition = capability?.parameters?.[name] || {};
+                    const sourceValue = definition.optionValues && row.input !== undefined
+                      ? definition.optionValues[unwrap(row.input)] ?? row.sourceReadback
+                      : unwrap(row.input);
+                    return row.status === "pass"
+                      && JSON.stringify(unwrap(row.input)) === JSON.stringify(unwrap(row.wireReadback))
+                      && JSON.stringify(sourceValue) === JSON.stringify(unwrap(row.sourceReadback));
+                  }
+                  return row && (
+                    row.ok === true || row.status === "pass" || row.status === "computed"
+                    || (row.expected !== undefined && row.actual !== undefined
+                      && JSON.stringify(row.expected) === JSON.stringify(row.actual))
+                  );
+                });
+                if (valid) parameterNames.add(name);
+              }
+              const parameterEvidence = parameterNames.size;
               const actionRows = Array.isArray(matchingResult.actions)
                 ? matchingResult.actions
                 : Object.entries(matchingResult.actionEvidence || {}).map(([name, value]) => ({ name, status: value?.status }));
               const actionEvidence = new Set([
                 ...(Array.isArray(matchingResult.actionsVerified) ? matchingResult.actionsVerified : []),
                 ...(Array.isArray(matchingResult.actionChecks) ? matchingResult.actionChecks.map((item) => item.name) : []),
-                ...actionRows.filter((item) => item && item.status !== "fail" && item.status !== "error")
-                  .map((item) => item.name),
-              ]);
+                ...actionRows.filter((item) => item && (
+                  item.status === "pass" || item.status === "ok" || item.status === "success"
+                  || item.status === "computed" || item.ok === true
+                )).map((item) => item.name),
+              ].filter((name) => declaredActions.includes(name)));
               if (checkNames.has('pause_resume') || checkNames.has('pause_resume_step')
                   || checkNames.has('pause_resume_step_reverse_pause')) {
                 for (const name of ['pause', 'resume', 'step']) if (declaredActions.includes(name)) actionEvidence.add(name);
@@ -319,14 +342,18 @@ for (const experiment of registry) {
                     return typeof raw === "number" && Number.isFinite(raw)
                       && (valueType !== "integer" || Number.isInteger(raw));
                   }
+                  if (valueType === "object") {
+                    return raw && typeof raw === "object" && !Array.isArray(raw)
+                      && Object.keys(raw).length > 0;
+                  }
+                  if (valueType === "array") return Array.isArray(raw) && raw.length > 0;
                   if (typeof raw === "number") return Number.isFinite(raw);
                   return typeof raw === "string" ? raw.length > 0 : typeof raw === "boolean";
                 });
                 if (valid) measurementEvidence.add(name);
                 else if (observations.length) rejectedMeasurements.push(name);
               }
-              const parameterComplete = parameterEvidence === declaredParameters.length
-                || (matchingResult.allParametersRoundtrip === true);
+              const parameterComplete = parameterEvidence === declaredParameters.length;
               const actionsComplete = declaredActions.every((name) => actionEvidence.has(name))
                 && actionEvidence.size <= declaredActions.length;
               const measurementsComplete = declaredMeasurements.every((name) => measurementEvidence.has(name));

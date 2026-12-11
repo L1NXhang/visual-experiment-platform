@@ -883,8 +883,10 @@ function syncTapeArea() {
     const xa = cpX(j0), xb = cpX(j1), z = TAPE_Z + 0.024;
     tape.bracket.a.position.set(xa, 0.0018, z); tape.bracket.b.position.set(xb, 0.0018, z);
     tape.bracket.h.scale.x = Math.max(0.001, xb - xa); tape.bracket.h.position.set((xa + xb) / 2, 0.0018, z + 0.011);
-    const val = cum ? sim.cumReadings[j1] : sim.xs[tape.sel];
-    setLabel(tape.dim, cum ? `计数点 ${j1} 位置读数 ${(val * 100).toFixed(2)} cm` : `x${sub(tape.sel + 1)} = ${(val * 100).toFixed(2)} cm`);
+    const rawVal = cum ? sim.cumReadings?.[j1] : sim.xs?.[tape.sel];
+    const val = Number.isFinite(rawVal) ? rawVal : null;
+    setLabel(tape.dim, val === null ? '当前计数点读数待测量'
+      : cum ? `计数点 ${j1} 位置读数 ${(val * 100).toFixed(2)} cm` : `x${sub(tape.sel + 1)} = ${(val * 100).toFixed(2)} cm`);
     tape.dim.position.set((xa + xb) / 2, 0.018, z + 0.03);
   }
 }
@@ -953,7 +955,8 @@ function updateHud() {
     $('hud-t').textContent = f2(TAPE_LEN) + ' m';
     $('hud-x').textContent = String(made);
     $('hud-v').textContent = done && nCp >= 2 ? (sim.read === 'cum' ? '计数点 0' : `计数点 ${tape.sel}`) : '—';
-    $('hud-dots').textContent = done && nCp >= 2 ? ((sim.read === 'cum' ? sim.cumReadings[Math.min(tape.sel + 1, nCp - 1)] : sim.xs[tape.sel]) * 100).toFixed(2) + ' cm' : '—';
+    const hudRaw = sim.read === 'cum' ? sim.cumReadings?.[Math.min(tape.sel + 1, nCp - 1)] : sim.xs?.[tape.sel];
+    $('hud-dots').textContent = done && nCp >= 2 && Number.isFinite(hudRaw) ? (hudRaw * 100).toFixed(2) + ' cm' : '—';
     $('hud-pwr').textContent = (sim.n * T_DOT).toFixed(2) + ' s';
   }
   $('t-now').textContent = f3(sim.t);
@@ -1259,8 +1262,9 @@ function drawZoom() {
   }
   g.textAlign = 'left'; g.font = '18px sans-serif'; g.fillStyle = '#64748b';
   g.fillText('刻度尺读数 / cm', 10, ry + rh + 24);
-  const val = cum ? sim.cumReadings[j1] : sim.xs[tape.sel];
-  $('zoom-note').innerHTML = `显示范围：计数点 ${j0} ~ ${j1} 附近，1 mm ≈ ${(ppm / 1000).toFixed(1)} px。<br>尺的零刻度对齐<b>计数点 ${j0}</b>，在计数点 ${j1} 处读数 <b>${(val * 100).toFixed(2)} cm</b>（估读到 0.1 mm）。`;
+  const rawVal = cum ? sim.cumReadings?.[j1] : sim.xs?.[tape.sel];
+  const val = Number.isFinite(rawVal) ? rawVal : null;
+  $('zoom-note').innerHTML = `显示范围：计数点 ${j0} ~ ${j1} 附近，1 mm ≈ ${(ppm / 1000).toFixed(1)} px。<br>尺的零刻度对齐<b>计数点 ${j0}</b>，在计数点 ${j1} 处读数 <b>${val === null ? '待测量' : (val * 100).toFixed(2) + ' cm'}</b>（估读到 0.1 mm）。`;
 }
 
 /* ============================================================
