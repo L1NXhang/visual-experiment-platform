@@ -29,6 +29,8 @@ MAX_PARAMETERS = 128
 MAX_PARAMETER_NAME = 80
 
 _CACHE_LOCK = threading.Lock()
+_CAPABILITY_FILE_LOCK = threading.Lock()
+_CAPABILITY_FILE_CACHE: dict[str, dict[str, Any]] = {}
 _CACHE: dict[str, Any] = {
     "path": None,
     "mtime_ns": None,
@@ -106,18 +108,37 @@ def _parse_registry_source(text: str) -> list[dict[str, Any]]:
     for item in data:
         if not isinstance(item, dict) or not isinstance(item.get("id"), str):
             raise ValueError("注册表条目缺少字符串 id")
+        references = item.get("capabilities")
+        if isinstance(references, list):
+            for index, reference in enumerate(references):
+                if not isinstance(reference, dict):
+                    continue
+                if isinstance(reference.get("parameters"), dict):
+                    continue
+                try:
+                    references[index] = _load_full_capability(reference)
+                except (OSError, ValueError, json.JSONDecodeError) as exc:
+                    raise ValueError(f"{item['id']} 的能力文件无效：{exc}") from exc
         capability = item.get("capability")
         if capability is not None:
             if not isinstance(capability, dict):
                 raise ValueError(f"{item['id']} 的 capability 必须是对象或 null")
             if capability.get("experimentId") != item["id"]:
                 raise ValueError(f"{item['id']} 的 capability.experimentId 不一致")
+            if not isinstance(capability.get("parameters"), dict):
+                relative = capability.get("capabilityPath")
+                if not isinstance(relative, str) or not relative.startswith("experiments/"):
+                    raise ValueError(f"{item['id']} 的 capability 必须包含完整参数或 capabilityPath")
+            if not isinstance(capability.get("parameters"), dict):
+                try:
+                    capability = _load_full_capability(capability)
+                    item["capability"] = capability
+                except (OSError, ValueError, json.JSONDecodeError) as exc:
+                    raise ValueError(f"{item['id']} 的能力文件无效：{exc}") from exc
             if capability.get("contractVersion") not in SUPPORTED_CONTRACT_VERSIONS:
                 raise ValueError(f"{item['id']} 的 contractVersion 不受支持")
             if capability.get("protocolVersion") not in SUPPORTED_PROTOCOL_VERSIONS:
                 raise ValueError(f"{item['id']} 的 protocolVersion 不受支持")
-            if not isinstance(capability.get("parameters"), dict):
-                raise ValueError(f"{item['id']} 的 capability.parameters 必须是对象")
             if not isinstance(capability.get("actions"), list):
                 raise ValueError(f"{item['id']} 的 capability.actions 必须是数组")
             variant_id = capability.get("variantId") or ""
@@ -184,20 +205,56 @@ def clear_cache() -> None:
         })
 
 
+def _load_full_capability(reference: Mapping[str, Any]) -> dict[str, Any]:
+    """Resolve a registry capability reference to its authoritative JSON.
+
+    The browser registry intentionally contains only ``capabilityPath``.  The
+    path was validated by the registry build and is resolved under the project
+    root here; it is never supplied by an API caller.  Full documents are keyed
+    by path/mtime so capability edits become visible without a restart.
+    """
+
+    if isinstance(reference.get("parameters"), dict):
+        return _deep_copy(dict(reference))
+    relative = reference.get("capabilityPath")
+    if not isinstance(relative, str) or not relative:
+        raise ValueError("能力引用缺少 capabilityPath")
+    path = (PROJECT_ROOT / relative).resolve()
+    experiments_root = (PROJECT_ROOT / "experiments").resolve()
+    if not path.is_relative_to(experiments_root) or not path.is_file():
+        raise ValueError(f"能力文件不在 experiments 目录或不存在：{relative}")
+    stat = path.stat()
+    cache_key = str(path)
+    with _CAPABILITY_FILE_LOCK:
+        cached = _CAPABILITY_FILE_CACHE.get(cache_key)
+        if cached and cached["mtime_ns"] == stat.st_mtime_ns and cached["size"] == stat.st_size:
+            return _deep_copy(cached["document"])
+    document = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(document, dict):
+        raise ValueError(f"能力文件根节点必须是对象：{relative}")
+    with _CAPABILITY_FILE_LOCK:
+        _CAPABILITY_FILE_CACHE[cache_key] = {
+            "mtime_ns": stat.st_mtime_ns, "size": stat.st_size, "document": document,
+        }
+    return _deep_copy(document)
+
+
 def _capability_records() -> list[dict[str, Any]]:
     entries, _ = _load_registry()
     records: list[dict[str, Any]] = []
     for entry in entries:
         capabilities = entry.get("capabilities")
         if isinstance(capabilities, list):
-            for capability in capabilities:
-                if isinstance(capability, dict):
+            for reference in capabilities:
+                if isinstance(reference, dict):
+                    capability = _load_full_capability(reference)
                     record = _deep_copy(capability)
                     record["revision"] = _revision(capability)
                     records.append(record)
             continue
-        capability = entry.get("capability")
-        if isinstance(capability, dict):
+        reference = entry.get("capability")
+        if isinstance(reference, dict):
+            capability = _load_full_capability(reference)
             record = _deep_copy(capability)
             record["revision"] = _revision(capability)
             records.append(record)
@@ -256,6 +313,11 @@ def get_capability(experiment_id: str, variant_id: str = "") -> dict[str, Any]:
             )
     else:
         capability = entry.get("capability") if variant_id == "" else None
+    if isinstance(capability, dict):
+        try:
+            capability = _load_full_capability(capability)
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            raise _empty_registry_error(f"能力文件无效：{exc}") from exc
     if not isinstance(capability, dict):
         raise CapabilityError(
             404,
