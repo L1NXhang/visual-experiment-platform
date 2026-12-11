@@ -819,7 +819,14 @@ for (const { directory, manifestPath } of manifests) {
       } else if (declaredVariants?.length) {
         fail(capabilityPath, "清单声明了 variants 时，默认 capability 不能使用空 variantId");
       }
-      capabilities.push(validated);
+      // Keep the portal registry small. Full parameter/measurement schemas are
+      // fetched on demand by the lab panel and remain directly available to
+      // CI/coverage tooling from their authoritative per-experiment files.
+      capabilities.push({
+        experimentId: validated.experimentId,
+        ...(variantId ? { variantId } : {}),
+        capabilityPath: path.relative(root, capabilityPath).split(path.sep).join("/"),
+      });
     }
     if (capabilities.length === 1 && !(capabilities[0].variantId)) capability = capabilities[0];
   }

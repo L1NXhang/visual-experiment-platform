@@ -62,10 +62,27 @@ const BOOLEAN_MEASUREMENTS = new Set([
   'voltmeterOverrange', 'galvanometerOverrange', 'atomMappingComplete',
 ]);
 
-function capabilityFor(experimentId, variantId) {
+const capabilityCache = new Map();
+async function capabilityFor(experimentId, variantId) {
   const item = registry().find((entry) => entry.id === experimentId);
   const capabilities = item?.capabilities?.length ? item.capabilities : [item?.capability].filter(Boolean);
-  return capabilities.find((capability) => (capability.variantId || '') === (variantId || '')) || null;
+  const reference = capabilities.find((capability) => (capability.variantId || '') === (variantId || '')) || null;
+  if (!reference) return null;
+  if (reference.parameters && reference.measurements) return reference;
+  if (!reference.capabilityPath) return null;
+  if (!capabilityCache.has(reference.capabilityPath)) {
+    const capabilityUrl = new URL(`../../${reference.capabilityPath}`, import.meta.url).href;
+    capabilityCache.set(reference.capabilityPath, fetch(capabilityUrl, { cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`能力清单加载失败：${response.status}`);
+        return response.json();
+      })
+      .catch((error) => {
+        capabilityCache.delete(reference.capabilityPath);
+        throw error;
+      }));
+  }
+  return capabilityCache.get(reference.capabilityPath);
 }
 
 function fieldHTML(name, definition, value, attribute = 'data-lab-param', idPrefix = 'lab-param', required = true) {
@@ -195,17 +212,14 @@ class LabPanelController {
   client() { return window.VEPAgentClient; }
 
   attach({ frame, experimentId, variantId }) {
-    let capability = capabilityFor(experimentId, variantId);
+    let capability = null;
     // Parent routes for solar/holo open their first child by default even
     // though the hash may omit ?exp=.  Use the manifest's declared default so
     // Agent context and capability lookup refer to the same active station.
-    if (!capability && !variantId) {
+    if (!variantId) {
       const item = registry().find((entry) => entry.id === experimentId);
       const variants = item?.variants || [];
-      if (variants.length) {
-        variantId = variants[0];
-        capability = capabilityFor(experimentId, variantId);
-      }
+      if (variants.length) variantId = variants[0];
     }
     this.detach();
     this.experimentId = experimentId;
@@ -220,7 +234,9 @@ class LabPanelController {
     this.routeCatalogToken += 1;
     this.busy = false;
     this.token += 1;
-    if (!capability) { this.root.hidden = true; return; }
+    const item = registry().find((entry) => entry.id === experimentId);
+    const hasCapabilityReference = Boolean(item?.capability || item?.capabilities?.length);
+    if (!hasCapabilityReference) { this.root.hidden = true; return; }
     this.root.hidden = false;
     this.root.classList.remove('is-open');
     document.body.dataset.labPanelOpen = 'false';
@@ -242,14 +258,21 @@ class LabPanelController {
     }, 12000);
   }
 
-  showReadyForm() {
+  async showReadyForm() {
     if (!this.host) return;
-    this.capability = capabilityFor(this.experimentId, this.variantId);
-    if (!this.capability) {
-      this.renderShell('注册表能力信息未加载，仍可使用原实验页面。', true);
-      return;
+    const token = this.token;
+    try {
+      const capability = await capabilityFor(this.experimentId, this.variantId);
+      if (token !== this.token || !this.host?.ready) return;
+      this.capability = capability;
+      if (!this.capability) {
+        this.renderShell('注册表能力信息未加载，仍可使用原实验页面。', true);
+        return;
+      }
+      if (!this.root.querySelector('[data-lab-run]')) this.renderForm();
+    } catch (error) {
+      if (token === this.token) this.renderShell(`能力信息加载失败：${error.message}`, true);
     }
-    if (!this.root.querySelector('[data-lab-run]')) this.renderForm();
   }
 
   detach() {
