@@ -53,12 +53,22 @@ function sameCount(target, group) {
     && value.verified <= (value.declared ?? value.required);
 }
 
-function capabilityFor(experiment, targetId) {
+const fullCapabilityCache = new Map();
+async function capabilityFor(experiment, targetId) {
   const capabilities = experiment.capabilities?.length
     ? experiment.capabilities
     : [experiment.capability].filter(Boolean);
-  return capabilities.find((item) => (item.variantId || "default") === targetId
+  const reference = capabilities.find((item) => (item.variantId || "default") === targetId
     || (!item.variantId && targetId === "default")) || null;
+  if (!reference) return null;
+  if (reference.parameters && reference.measurements) return reference;
+  if (!reference.capabilityPath) return null;
+  if (!fullCapabilityCache.has(reference.capabilityPath)) {
+    fullCapabilityCache.set(reference.capabilityPath, readFile(
+      path.resolve(root, reference.capabilityPath), "utf8",
+    ).then((text) => JSON.parse(text)));
+  }
+  return fullCapabilityCache.get(reference.capabilityPath);
 }
 
 function declaredCounts(capability) {
@@ -123,7 +133,8 @@ if (write) {
         const actualCapability = candidate || (id === "default" && experiment.capabilities?.length === 1
           && !experiment.capabilities[0].variantId ? experiment.capabilities[0] : null);
         if (actualCapability) {
-          const counts = declaredCounts(actualCapability);
+          const fullCapability = await capabilityFor(experiment, id);
+          const counts = declaredCounts(fullCapability);
           const target = existing.targets[id];
           target.schemaComplete = true;
           target.parameters.declared = counts.parameters;
@@ -174,7 +185,7 @@ for (const experiment of registry) {
     for (const group of ["parameters", "actions", "measurements"]) {
       if (!sameCount(target, group)) fail(`${experiment.id}/${targetId}: ${group} 计数非法`);
     }
-    const capability = capabilityFor(experiment, targetId);
+    const capability = await capabilityFor(experiment, targetId);
     if (capability) {
       const expected = declaredCounts(capability);
       if (target.parameters.declared !== expected.parameters

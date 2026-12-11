@@ -176,10 +176,27 @@ export function labParamDetailsHTML(params, capability = {}, options = {}) {
     ? `<details class="lab-param-disclosure"><summary>其余 ${unchanged.length} 项默认/附加参数</summary>${list(unchanged)}</details>` : ''}`;
 }
 
-export function actionCapability(action, experiments = window.__EXPERIMENTS__ || []) {
+const actionCapabilityCache = new Map();
+export async function actionCapability(action, experiments = window.__EXPERIMENTS__ || []) {
   const item = experiments.find((entry) => entry.id === action?.experiment_id);
   const capabilities = item?.capabilities?.length ? item.capabilities : [item?.capability].filter(Boolean);
-  const capability = capabilities.find((entry) => (entry.variantId || '') === (action?.variant_id || '')) || {};
+  const reference = capabilities.find((entry) => (entry.variantId || '') === (action?.variant_id || '')) || {};
+  let capability = reference;
+  if (!reference.parameters && reference.capabilityPath) {
+    if (!actionCapabilityCache.has(reference.capabilityPath)) {
+      const url = new URL(`../../${reference.capabilityPath}`, import.meta.url).href;
+      actionCapabilityCache.set(reference.capabilityPath, fetch(url, { cache: 'no-store' })
+        .then((response) => {
+          if (!response.ok) throw new Error(`能力清单加载失败：${response.status}`);
+          return response.json();
+        })
+        .catch((error) => {
+          actionCapabilityCache.delete(reference.capabilityPath);
+          throw error;
+        }));
+    }
+    capability = await actionCapabilityCache.get(reference.capabilityPath);
+  }
   if (action?.semantic_action) {
     const args = capability.semanticActions?.[action.semantic_action]?.argsSchema || {};
     return { parameters: args.properties || {} };
