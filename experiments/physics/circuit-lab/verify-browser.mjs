@@ -394,7 +394,16 @@ try {
   });
 
   const sampleEvidence = [];
+  const finalSampleRuns = {};
   for (const kind of ['series', 'parallel', 'short']) {
+    // Each sample is an independent physical setup.  In particular the short
+    // sample's fuse may have blown in the preceding fault simulation; reset
+    // protection before asserting that a newly loaded short path is detected.
+    if (kind === 'short') {
+      const protectionReset = await ok('action', 'reset', {},
+        { revision, requestId: requestId('before-short-sample-reset') });
+      revision = protectionReset.revision;
+    }
     const beforeDocument = await currentDocument();
     const beforeState = await currentApiState();
     const before = {
@@ -414,6 +423,11 @@ try {
     const loaded = await ok('action', 'load_sample', sampleArgs,
       { revision, requestId: requestId(`load-sample-${kind}`) });
     revision = loaded.revision;
+    if (kind === 'short') {
+      const freshProtection = await ok('action', 'reset', {},
+        { revision, requestId: requestId('short-sample-fresh-protection') });
+      revision = freshProtection.revision;
+    }
     const afterDocument = await currentDocument();
     const afterState = await currentApiState();
     assert.notEqual(afterDocument?.name, before.name, `${kind}: sample name should change`);
@@ -437,6 +451,7 @@ try {
       assert.equal(afterState.shortPaths.length > 0, true);
     }
     const sampleRun = await runAndMeasurements(revision, `sample-${kind}`);
+    finalSampleRuns[kind] = sampleRun;
     const item = {
       kind,
       args: sampleArgs,
@@ -467,12 +482,119 @@ try {
   }
   record('all_declared_measurements_present', { count: declared.length });
 
+  // Strict per-field evidence across all real contexts exercised above.
+  const measurementContexts = [];
+  const addMeasurementContext = (id, run, extra = {}) => {
+    const context = {
+      id, runId: run.run.runId, revision: run.run.revision,
+      values: run.measurements.values,
+      state: run.run.result?.summary || null,
+      ...extra,
+    };
+    measurementContexts.push(context);
+    return context;
+  };
+  addMeasurementContext('series-closed', seriesRun);
+  addMeasurementContext('series-r1-30', parameterRun);
+  addMeasurementContext('parallel-closed', parallelRun);
+  addMeasurementContext('open-switch', openRun);
+  addMeasurementContext('explicit-short-fault', shortRun);
+  addMeasurementContext('before-clear-records', beforeClearRun);
+  addMeasurementContext('after-clear-records', afterClearRun);
+
+  // The base samples have no galvanometer. Add a real galvanometer branch to
+  // the parallel network, with its declared sensitive range and finite readout.
+  const galvanometerDoc = createSampleDocument('parallel', { switchClosed: true });
+  galvanometerDoc.name = 'galvanometer-measurement';
+  galvanometerDoc.nodes.push({ id: 'ng' });
+  galvanometerDoc.components.push(
+    { id: 'rg', type: 'resistor', nodes: ['n2', 'ng'], params: { R: 1000 } },
+    { id: 'ga', type: 'galvanometer', nodes: ['ng', 'n3'], params: { Ig: 0.003, Rg: 100 } },
+  );
+  const galvanometerApplied = await ok('action', 'apply_document',
+    { document: galvanometerDoc },
+    { revision, requestId: requestId('galvanometer-document') });
+  revision = galvanometerApplied.revision;
+  const galvanometerRun = await runAndMeasurements(revision, 'galvanometer');
+  closeTo(galvanometerRun.measurements.values.galvanometerReading.value,
+    galvanometerRun.run.result.devices.find((item) => item.id === 'ga').reading.value,
+    1e-9, 'bridge galvanometer measurement');
+  addMeasurementContext('galvanometer-branch', galvanometerRun);
+
+  for (const item of sampleEvidence) {
+    // sampleEvidence keeps the complete row values through after.measurements
+    // when available; the final fresh sample run is appended below as needed.
+    if (item.run) addMeasurementContext(`sample-${item.kind}`, item.run);
+  }
+  for (const [kind, run] of Object.entries(finalSampleRuns)) {
+    addMeasurementContext(`sample-final-${kind}`, run);
+  }
+  const measurementEvidence = {};
+  const rejected = {};
+  for (const name of declared) {
+    const definition = capability.measurements[name];
+    const observations = [];
+    for (const context of measurementContexts) {
+      const row = context.values?.[name];
+      if (row === undefined) continue;
+      const raw = row?.value ?? null;
+      let valid = ['computed', 'state_snapshot'].includes(row?.status)
+        && raw !== null && raw !== undefined;
+      if (valid && definition.valueType === 'number') {
+        valid = typeof raw === 'number' && Number.isFinite(raw)
+          && (definition.valueType !== 'integer' || Number.isInteger(raw));
+      } else if (valid && definition.valueType === 'integer') {
+        valid = typeof raw === 'number' && Number.isFinite(raw) && Number.isInteger(raw);
+      } else if (valid && definition.valueType === 'string') {
+        valid = typeof raw === 'string' && raw.length > 0;
+      } else if (valid && definition.valueType === 'boolean') {
+        valid = typeof raw === 'boolean';
+      }
+      observations.push({
+        value: raw, unit: row?.unit ?? definition.unit, status: row?.status || 'missing',
+        reason: row?.reason || null, context: context.id, runId: context.runId, valid,
+      });
+    }
+    const accepted = observations.filter((item) => item.valid).at(-1) || null;
+    measurementEvidence[name] = {
+      value: accepted?.value ?? observations.at(-1)?.value ?? null,
+      unit: accepted?.unit ?? definition.unit,
+      status: accepted?.status ?? observations.at(-1)?.status ?? 'missing',
+      reason: accepted ? null : (observations.at(-1)?.reason || null),
+      context: accepted?.context ?? observations.at(-1)?.context ?? null,
+      runId: accepted?.runId ?? observations.at(-1)?.runId ?? null,
+      valid: Boolean(accepted),
+      observations,
+    };
+    if (!accepted) rejected[name] = measurementEvidence[name];
+  }
+  report.results[0].contexts = measurementContexts;
+  report.results[0].measurementEvidence = measurementEvidence;
+  report.results[0].measurementFailures = Object.keys(rejected);
+  report.results[0].allMeasurementsFinite = Object.keys(rejected).length === 0;
+  if (Object.keys(rejected).length) {
+    throw new Error(`measurements lacking valid context: ${Object.keys(rejected).join(',')}`);
+  }
+
   report.results[0].status = 'pass';
   report.results[0].parameterCount = Object.keys(capability.parameters).length;
-  report.results[0].parametersVerified = 1;
-  report.results[0].parameterEvidence = {
-    document: 'configure_document_nondefault_full_roundtrip',
+  report.results[0].parametersVerified = Object.keys(capability.parameters);
+  // Name-level evidence: one declared object parameter, with the complete
+  // normalized non-default document in expected/actual and an exact readback.
+  const documentParameterEvidence = {
+    name: 'document',
+    expected: expectedConfiguration.value,
+    actual: configuredReadback,
+    ack: configured.params.document,
+    ok: JSON.stringify(configuredReadback) === JSON.stringify(expectedConfiguration.value)
+      && JSON.stringify(configured.params.document) === JSON.stringify(expectedConfiguration.value),
+    context: 'configure_document_nondefault_full_roundtrip',
   };
+  report.results[0].parameterReadback = { document: documentParameterEvidence };
+  report.results[0].readback = { document: documentParameterEvidence };
+  report.results[0].parameterEvidence = [documentParameterEvidence];
+  report.results[0].allParametersRoundtrip = documentParameterEvidence.ok;
+  assert.equal(documentParameterEvidence.ok, true, 'complete document parameter evidence must match');
   report.results[0].actionCount = declaredActions.length;
   report.results[0].actionsVerifiedCount = declaredActions.filter((name) => verifiedActions.has(name)).length;
   report.results[0].actionsVerified = declaredActions.filter((name) => verifiedActions.has(name));

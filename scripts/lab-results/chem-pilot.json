@@ -43,70 +43,121 @@
   "registryNote": "Capability injection was response-only for this browser run; assets/experiments.js was not edited. A later registry rebuild is required for normal discovery, and the full build is currently blocked by out-of-scope errors.",
   "results": [
     {
+      "portalId": "chemistry.macro.13-neutralization-phenolphthalein",
       "name": "chem13",
+      "targetId": "default",
+      "directory": "chem-13-neutralization-phenolphthalein",
       "status": "pass",
-      "checks": [
-        {
-          "check": "iframe_runtime_and_host_ready",
-          "revision": 0
-        },
-        {
-          "check": "all_six_parameters_roundtrip",
-          "params": {
-            "naohC": 0.6,
-            "naohV": 12,
-            "hclC": 0.8,
-            "rate": 2.5,
-            "ambient": 22,
-            "indicator": "phenol"
-          },
-          "revision": 1
-        },
-        {
-          "check": "invalid_parameters_unregistered_action_and_arbitrary_args_rejected_atomically"
-        },
-        {
-          "check": "pour_naoh_reaches_configured_volume",
-          "naohV": 11.999999999999979,
-          "pH": 13.778498511135322
-        },
-        {
-          "check": "indicator_and_thermometer_actions",
-          "indDrops": 1
-        },
-        {
-          "check": "single_acid_drop_changes_model",
-          "hclV": 0.05,
-          "pH": 13.771319926508198
-        },
-        {
-          "check": "titrate_to_real_endpoint",
-          "hclV": 8.999999999999993,
-          "pH": 7,
-          "t": 96.37499999999399
-        },
-        {
-          "check": "run_and_measurements",
-          "runId": "run_c03bd3d14a48fff2b5bb7b8d",
-          "pH": 7,
-          "paper": 7,
-          "heatKJ": 0.4125600000000003
-        },
-        {
-          "check": "reset_preserves_acknowledged_parameters_and_clears_progress"
-        }
-      ],
+      "startedAt": "2026-12-10T15:16:33.818Z",
       "parameterCount": 6,
+      "parameterReadback": {
+        "naohC": {
+          "expected": 0.5,
+          "actual": 0.5,
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 7,
+          "contextId": "param-readback:indicator",
+          "scenarios": [
+            {
+              "expected": 0.5,
+              "actual": 0.5,
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "naohV": {
+          "expected": 10,
+          "actual": 10,
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 7,
+          "contextId": "param-readback:indicator",
+          "scenarios": [
+            {
+              "expected": 10,
+              "actual": 10,
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "hclC": {
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 7,
+          "contextId": "param-readback:indicator",
+          "scenarios": [
+            {
+              "expected": 1,
+              "actual": 1,
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "rate": {
+          "expected": 4,
+          "actual": 4,
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 7,
+          "contextId": "param-readback:indicator",
+          "scenarios": [
+            {
+              "expected": 4,
+              "actual": 4,
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "ambient": {
+          "expected": 25,
+          "actual": 25,
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 7,
+          "contextId": "param-readback:indicator",
+          "scenarios": [
+            {
+              "expected": 25,
+              "actual": 25,
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "indicator": {
+          "expected": "litmus",
+          "actual": "litmus",
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 7,
+          "contextId": "param-readback:indicator",
+          "scenarios": [
+            {
+              "expected": "phenol",
+              "actual": "phenol",
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        }
+      },
       "actionsVerified": [
+        "reset",
+        "advanceTime",
         "pourNaoh",
         "addIndicatorDrop",
         "insertThermometer",
         "addAcidDrop",
         "titrateToEndpoint",
         "testWithPhPaper",
-        "testWithLitmus",
-        "advanceTime",
-        "reset"
+        "testWithLitmus"
       ],
       "measurementsVerified": [
         "pH",
@@ -124,54 +175,1508 @@
         "reactionHeatKJ",
         "phPaperValue",
         "procedureStep"
-      ]
-    },
-    {
-      "name": "chem01",
-      "status": "pass",
-      "checks": [
-        {
-          "check": "unformed_water_reading_is_null_with_reason"
+      ],
+      "measurementCount": 15,
+      "measurementEvidence": {
+        "naohVolumeML": {
+          "name": "naohVolumeML",
+          "value": 2.453333333333331,
+          "unit": "mL",
+          "status": "computed",
+          "method": "NaOH_added_volume",
+          "precision": 0.01,
+          "context": {
+            "contextId": "legacy-after:pourNaoh#1",
+            "phase": "after_action",
+            "runId": "run_cffddc04ac9eb0241d020f6c",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:43.897Z"
         },
-        {
-          "check": "all_four_parameters_roundtrip",
-          "params": {
-            "redP": 0.18,
-            "beakerWater": 240,
-            "reagent": "red",
-            "seal": "good"
-          }
+        "hclVolumeML": {
+          "name": "hclVolumeML",
+          "value": 0.05,
+          "unit": "mL",
+          "status": "computed",
+          "method": "HCl_added_volume",
+          "precision": 0.01,
+          "context": {
+            "contextId": "legacy-order:addAcidDrop",
+            "phase": "after_action",
+            "runId": "run_cffddc04ac9eb0241d020f6c",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:44.135Z"
         },
-        {
-          "check": "invalid_mass_and_unregistered_action_rejected"
+        "solutionVolumeML": {
+          "name": "solutionVolumeML",
+          "value": 2.453333333333331,
+          "unit": "mL",
+          "status": "computed",
+          "method": "acid_base_indicator_volume",
+          "precision": 0.01,
+          "context": {
+            "contextId": "legacy-after:pourNaoh#1",
+            "phase": "after_action",
+            "runId": "run_cffddc04ac9eb0241d020f6c",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:43.897Z"
         },
-        {
-          "check": "load_clamp_light_ignite_insert_route",
-          "lit": true,
-          "inserted": true
+        "acidDrops": {
+          "name": "acidDrops",
+          "value": 1,
+          "unit": "drop",
+          "status": "computed",
+          "method": "0.05_mL_per_drop",
+          "precision": 1,
+          "context": {
+            "contextId": "legacy-order:addAcidDrop",
+            "phase": "after_action",
+            "runId": "run_cffddc04ac9eb0241d020f6c",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:44.135Z"
         },
-        {
-          "check": "cooled_water_rise_and_oxygen_measurement",
-          "runId": "run_29a84232f82d5b7220f5895b",
-          "measuredWaterML": 52.8736996391123,
-          "measuredOxygenPercent": 21.097779005049393,
-          "pressureKPa": 101.17481994933082,
-          "temperatureC": 20.316151006375037
+        "indicatorDrops": {
+          "name": "indicatorDrops",
+          "value": 1,
+          "unit": "drop",
+          "status": "computed",
+          "method": "indicator_drop_count",
+          "precision": 1,
+          "context": {
+            "contextId": "legacy-order:addIndicatorDrop",
+            "phase": "after_action",
+            "runId": "run_cffddc04ac9eb0241d020f6c",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:43.955Z"
         },
+        "theoreticalEquivalenceVolumeML": {
+          "name": "theoreticalEquivalenceVolumeML",
+          "value": 5,
+          "unit": "mL",
+          "status": "computed",
+          "method": "naohV*naohC/hclC",
+          "precision": 0.01,
+          "context": {
+            "contextId": "initial",
+            "phase": "ready",
+            "runId": "run_754949d91457f8724d5dc73e",
+            "revision": 0
+          },
+          "verifiedAt": "2026-12-10T14:21:29.221Z"
+        },
+        "actualEquivalenceVolumeML": {
+          "name": "actualEquivalenceVolumeML",
+          "value": 1.2266666666666655,
+          "unit": "mL",
+          "status": "computed",
+          "method": "nNaoh/hclC",
+          "precision": 0.01,
+          "context": {
+            "contextId": "legacy-after:pourNaoh#1",
+            "phase": "after_action",
+            "runId": "run_cffddc04ac9eb0241d020f6c",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:43.897Z"
+        },
+        "reactedHClMMol": {
+          "name": "reactedHClMMol",
+          "value": 0.05,
+          "unit": "mmol",
+          "status": "computed",
+          "method": "min(nNaoh,nHcl)",
+          "precision": 0.001,
+          "context": {
+            "contextId": "legacy-order:addAcidDrop",
+            "phase": "after_action",
+            "runId": "run_cffddc04ac9eb0241d020f6c",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:44.135Z"
+        },
+        "reactionHeatKJ": {
+          "name": "reactionHeatKJ",
+          "value": 0.002865,
+          "unit": "kJ",
+          "status": "computed",
+          "method": "nReact_mmol*0.0573_kJ/mmol",
+          "precision": 0.001,
+          "context": {
+            "contextId": "legacy-order:addAcidDrop",
+            "phase": "after_action",
+            "runId": "run_cffddc04ac9eb0241d020f6c",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:44.135Z"
+        },
+        "procedureStep": {
+          "name": "procedureStep",
+          "value": 1,
+          "unit": "step",
+          "status": "computed",
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "context": {
+            "contextId": "legacy-after:addIndicatorDrop#1",
+            "phase": "after_action",
+            "runId": "run_cffddc04ac9eb0241d020f6c",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:43.978Z"
+        },
+        "pH": {
+          "name": "pH",
+          "value": 13.699317265087696,
+          "unit": "pH",
+          "status": "computed",
+          "method": "strong_acid_base_ion_product",
+          "precision": 0.01,
+          "context": {
+            "contextId": "legacy-after:pourNaoh#1",
+            "phase": "after_action",
+            "runId": "run_cffddc04ac9eb0241d020f6c",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:43.897Z"
+        },
+        "temperatureC": {
+          "name": "temperatureC",
+          "value": 25.000000000000036,
+          "unit": "degC",
+          "status": "computed",
+          "method": "solution_heat_balance",
+          "precision": 0.01,
+          "context": {
+            "contextId": "legacy-after:pourNaoh#1",
+            "phase": "after_action",
+            "runId": "run_cffddc04ac9eb0241d020f6c",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:43.897Z"
+        },
+        "temperatureRiseC": {
+          "name": "temperatureRiseC",
+          "value": 3.552713678800501e-14,
+          "unit": "K",
+          "status": "computed",
+          "method": "reaction_heat_and_newton_cooling",
+          "precision": 0.01,
+          "context": {
+            "contextId": "legacy-after:pourNaoh#1",
+            "phase": "after_action",
+            "runId": "run_cffddc04ac9eb0241d020f6c",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:43.897Z"
+        },
+        "thermometerTemperatureC": {
+          "name": "thermometerTemperatureC",
+          "value": 25,
+          "unit": "degC",
+          "status": "computed",
+          "method": "thermometer_lagged_readout",
+          "precision": 0.1,
+          "context": {
+            "contextId": "legacy-after:insertThermometer#1",
+            "phase": "after_action",
+            "runId": "run_cffddc04ac9eb0241d020f6c",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:44.103Z"
+        },
+        "phPaperValue": {
+          "name": "phPaperValue",
+          "value": 13,
+          "unit": "pH",
+          "status": "computed",
+          "method": "ph_paper_half_unit_readout",
+          "precision": 0.5,
+          "context": {
+            "contextId": "legacy-order:testWithPhPaper",
+            "phase": "after_action",
+            "runId": "run_cffddc04ac9eb0241d020f6c",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:47.776Z"
+        }
+      },
+      "measurementFailures": [],
+      "allMeasurementsFinite": true,
+      "pageErrors": [],
+      "parametersVerified": [
+        "naohC",
+        "naohV",
+        "hclC",
+        "rate",
+        "ambient",
+        "indicator"
+      ],
+      "allParametersRoundtrip": true,
+      "parameterFailures": [],
+      "parameterSweepStatus": "pass",
+      "finishedAt": "2026-12-10T15:16:48.046Z",
+      "strictMeasurement": true,
+      "allActionsVerified": true,
+      "actionMergeProvenance": [
         {
-          "check": "reset_preserves_all_four_acknowledged_parameters"
+          "source": "current-report",
+          "passingRowsAdded": 9
         }
       ],
+      "actionChecks": [
+        {
+          "check": "reset",
+          "name": "reset",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem13"
+        },
+        {
+          "check": "advanceTime",
+          "name": "advanceTime",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem13"
+        },
+        {
+          "check": "pourNaoh",
+          "name": "pourNaoh",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem13"
+        },
+        {
+          "check": "addIndicatorDrop",
+          "name": "addIndicatorDrop",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem13"
+        },
+        {
+          "check": "insertThermometer",
+          "name": "insertThermometer",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem13"
+        },
+        {
+          "check": "addAcidDrop",
+          "name": "addAcidDrop",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem13"
+        },
+        {
+          "check": "titrateToEndpoint",
+          "name": "titrateToEndpoint",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem13"
+        },
+        {
+          "check": "testWithPhPaper",
+          "name": "testWithPhPaper",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem13"
+        },
+        {
+          "check": "testWithLitmus",
+          "name": "testWithLitmus",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem13"
+        }
+      ],
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "advanceTime",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "pourNaoh",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "addIndicatorDrop",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "insertThermometer",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "addAcidDrop",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "titrateToEndpoint",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "testWithPhPaper",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "testWithLitmus",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        }
+      ],
+      "actionRuns": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "advanceTime",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "pourNaoh",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "addIndicatorDrop",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "insertThermometer",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "addAcidDrop",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "titrateToEndpoint",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "testWithPhPaper",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        },
+        {
+          "name": "testWithLitmus",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem13"
+          ]
+        }
+      ],
+      "missingActions": [],
+      "strictActionAndMeasurementAudit": {
+        "declaredActions": 9,
+        "passingActions": 9,
+        "missingActions": [],
+        "declaredParameters": 6,
+        "passingParameters": 6,
+        "failedParameters": [],
+        "declaredMeasurements": 15,
+        "validMeasurements": 15,
+        "invalidMeasurements": [],
+        "auditedAt": "2026-12-11T01:51:04.993Z"
+      },
+      "legacyMeasurementFailures": [
+        {
+          "name": "pH",
+          "status": "missing",
+          "value": null,
+          "reason": "NO_LIVE_MEASUREMENT_EVIDENCE"
+        },
+        {
+          "name": "temperatureC",
+          "status": "missing",
+          "value": null,
+          "reason": "NO_LIVE_MEASUREMENT_EVIDENCE"
+        },
+        {
+          "name": "temperatureRiseC",
+          "status": "missing",
+          "value": null,
+          "reason": "NO_LIVE_MEASUREMENT_EVIDENCE"
+        },
+        {
+          "name": "thermometerTemperatureC",
+          "status": "missing",
+          "value": null,
+          "reason": "NO_LIVE_MEASUREMENT_EVIDENCE"
+        },
+        {
+          "name": "phPaperValue",
+          "status": "missing",
+          "value": null,
+          "reason": "NO_LIVE_MEASUREMENT_EVIDENCE"
+        }
+      ],
+      "legacyReportStatus": "fail",
+      "durationMs": 14228,
+      "contextSummaries": [
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_754949d91457f8724d5dc73e",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_f1938b0230961fb369c7cee6",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_f1938b0230961fb369c7cee6",
+          "revision": 1
+        },
+        {
+          "contextId": "param-sweep-reset:naohC",
+          "phase": "after_action",
+          "runId": "run_f1938b0230961fb369c7cee6",
+          "revision": 1
+        },
+        {
+          "contextId": "param-readback:naohC",
+          "phase": "after_configure",
+          "runId": "run_04395cc4adb76bc0a19ae139",
+          "revision": 2
+        },
+        {
+          "contextId": "param-sweep-reset:naohV",
+          "phase": "after_action",
+          "runId": "run_04395cc4adb76bc0a19ae139",
+          "revision": 2
+        },
+        {
+          "contextId": "param-readback:naohV",
+          "phase": "after_configure",
+          "runId": "run_d2a23d0a1f63ba729c6e4141",
+          "revision": 3
+        },
+        {
+          "contextId": "param-sweep-reset:hclC",
+          "phase": "after_action",
+          "runId": "run_d2a23d0a1f63ba729c6e4141",
+          "revision": 3
+        },
+        {
+          "contextId": "param-readback:hclC",
+          "phase": "after_configure",
+          "runId": "run_f2789e0750b1726fddfab4ca",
+          "revision": 4
+        },
+        {
+          "contextId": "param-sweep-reset:rate",
+          "phase": "after_action",
+          "runId": "run_f2789e0750b1726fddfab4ca",
+          "revision": 4
+        },
+        {
+          "contextId": "param-readback:rate",
+          "phase": "after_configure",
+          "runId": "run_fa162a2267558e726b8b62ae",
+          "revision": 5
+        },
+        {
+          "contextId": "param-sweep-reset:ambient",
+          "phase": "after_action",
+          "runId": "run_fa162a2267558e726b8b62ae",
+          "revision": 5
+        },
+        {
+          "contextId": "param-readback:ambient",
+          "phase": "after_configure",
+          "runId": "run_37e4a13226023bdbe0629cf4",
+          "revision": 6
+        },
+        {
+          "contextId": "param-sweep-reset:indicator",
+          "phase": "after_action",
+          "runId": "run_37e4a13226023bdbe0629cf4",
+          "revision": 6
+        },
+        {
+          "contextId": "param-readback:indicator",
+          "phase": "after_configure",
+          "runId": "run_da01c6b6c40f7046ca35f965",
+          "revision": 7
+        },
+        {
+          "contextId": "restore-scenario-parameters",
+          "phase": "after_configure",
+          "runId": "run_fcc0bab8697292d18003685b",
+          "revision": 8
+        },
+        {
+          "contextId": "reset-after-parameter-sweep",
+          "phase": "after_action",
+          "runId": "run_fcc0bab8697292d18003685b",
+          "revision": 8
+        },
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_158c5885ce40d60070439a7a",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:pourNaoh",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:pourNaoh#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:pourNaoh#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:addIndicatorDrop",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addIndicatorDrop#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addIndicatorDrop#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:insertThermometer",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertThermometer#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertThermometer#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:addAcidDrop",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addAcidDrop#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addAcidDrop#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:titrateToEndpoint",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#3",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#4",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#5",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#6",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#7",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#8",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#9",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#10",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:testWithPhPaper",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithPhPaper#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithPhPaper#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_158c5885ce40d60070439a7a",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:pourNaoh",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:pourNaoh#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:pourNaoh#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:addIndicatorDrop",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addIndicatorDrop#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addIndicatorDrop#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:insertThermometer",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertThermometer#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertThermometer#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:addAcidDrop",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addAcidDrop#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addAcidDrop#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:titrateToEndpoint",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#3",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#4",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#5",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#6",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#7",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#8",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#9",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#10",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:testWithPhPaper",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithPhPaper#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithPhPaper#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_158c5885ce40d60070439a7a",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:pourNaoh",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:pourNaoh#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:pourNaoh#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:addIndicatorDrop",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addIndicatorDrop#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addIndicatorDrop#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:insertThermometer",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertThermometer#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertThermometer#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:addAcidDrop",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addAcidDrop#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addAcidDrop#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:titrateToEndpoint",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#3",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#4",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#5",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#6",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#7",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#8",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#9",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#10",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:testWithPhPaper",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithPhPaper#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithPhPaper#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_158c5885ce40d60070439a7a",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:pourNaoh",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:pourNaoh#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:pourNaoh#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:addIndicatorDrop",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addIndicatorDrop#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addIndicatorDrop#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:insertThermometer",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertThermometer#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertThermometer#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:addAcidDrop",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addAcidDrop#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addAcidDrop#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:titrateToEndpoint",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#3",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#4",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#5",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#6",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#7",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#8",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#9",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:titrateToEndpoint#10",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:testWithPhPaper",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithPhPaper#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithPhPaper#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#1",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#2",
+          "phase": "after_action",
+          "runId": "run_cffddc04ac9eb0241d020f6c",
+          "revision": 1
+        }
+      ],
+      "contextCount": 149
+    },
+    {
+      "portalId": "chemistry.macro.01-air-oxygen-content",
+      "name": "chem01",
+      "targetId": "default",
+      "directory": "chem-01-air-oxygen-content",
+      "status": "pass",
+      "startedAt": "2026-12-10T15:15:58.500Z",
       "parameterCount": 4,
+      "parameterReadback": {
+        "redPMass": {
+          "expected": 0.16,
+          "actual": 0.16,
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 5,
+          "contextId": "param-readback:seal",
+          "scenarios": [
+            {
+              "expected": 0.16,
+              "actual": 0.16,
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "beakerWaterVolume": {
+          "expected": 230,
+          "actual": 230,
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 5,
+          "contextId": "param-readback:seal",
+          "scenarios": [
+            {
+              "expected": 230,
+              "actual": 230,
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "reagent": {
+          "expected": "red",
+          "actual": "red",
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 5,
+          "contextId": "param-readback:seal",
+          "scenarios": [
+            {
+              "expected": "red",
+              "actual": "red",
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "seal": {
+          "expected": "leak",
+          "actual": "leak",
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 5,
+          "contextId": "param-readback:seal",
+          "scenarios": [
+            {
+              "expected": "good",
+              "actual": "good",
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        }
+      },
       "actionsVerified": [
+        "reset",
+        "advanceTime",
         "loadReagent",
         "closeClamp",
         "lightLamp",
         "igniteReagent",
         "insertSpoon",
-        "openClamp",
-        "advanceTime",
-        "reset"
+        "openClamp"
       ],
       "measurementsVerified": [
         "pressureKPa",
@@ -186,72 +1691,1754 @@
         "burnPercent",
         "elapsedSeconds",
         "procedureStep"
-      ]
-    },
-    {
-      "name": "chem02",
-      "status": "pass",
-      "checks": [
-        {
-          "check": "route_switch_and_all_eight_parameters_roundtrip",
-          "route": "h2o2",
-          "params": {
-            "heat": 1.1,
-            "kmno4": 4.2,
-            "preheat": "yes",
-            "h2o2Conc": 7,
-            "h2o2Vol": 50,
-            "seal": "good",
-            "water": 0.8
-          }
+      ],
+      "measurementCount": 12,
+      "measurementEvidence": {
+        "pressureKPa": {
+          "name": "pressureKPa",
+          "value": 101.325,
+          "unit": "kPa",
+          "status": "computed",
+          "method": "ideal_gas_nRT/V",
+          "precision": 0.1,
+          "context": {
+            "contextId": "initial",
+            "phase": "ready",
+            "runId": "run_d7d0bf982edc8c9fe1796602",
+            "revision": 0
+          },
+          "verifiedAt": "2026-12-10T14:21:14.534Z"
         },
-        {
-          "check": "h2o2_route_generates_and_collects_oxygen",
-          "oxygenMadeML": 629.8909080502523,
-          "bottleGasVolumeML": 149.76702034991422,
-          "purity": 0.949532293670779,
-          "purge": 0.9694477426842388,
-          "full": true
+        "temperatureC": {
+          "name": "temperatureC",
+          "value": 20,
+          "unit": "degC",
+          "status": "computed",
+          "method": "jar_gas_temperature",
+          "precision": 0.1,
+          "context": {
+            "contextId": "initial",
+            "phase": "ready",
+            "runId": "run_d7d0bf982edc8c9fe1796602",
+            "revision": 0
+          },
+          "verifiedAt": "2026-12-10T14:21:14.534Z"
         },
-        {
-          "check": "h2o2_splint_test_and_tube_removal",
-          "rekindle": 1,
-          "tubeIn": 0
+        "enteredWaterML": {
+          "name": "enteredWaterML",
+          "value": 0.01654576600347837,
+          "unit": "mL",
+          "status": "computed",
+          "method": "current_water_entry_volume",
+          "precision": 0.1,
+          "context": {
+            "contextId": "settle:openClamp:1",
+            "phase": "after_action",
+            "runId": "run_e339e642d7ca2050e28279cb",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:10.801Z"
         },
-        {
-          "check": "kmno4_route_cotton_preheat_and_oxygen_generation",
-          "oxygenMadeML": 20.63318534121674
+        "oxygenVolumePercent": {
+          "name": "oxygenVolumePercent",
+          "value": 0.00018283522337972095,
+          "unit": "%",
+          "status": "computed",
+          "method": "current_Vin/Vair0*100",
+          "precision": 0.1,
+          "context": {
+            "contextId": "settle:openClamp:1",
+            "phase": "after_action",
+            "runId": "run_e339e642d7ca2050e28279cb",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:10.801Z"
         },
-        {
-          "check": "remove_tube_before_extinguishing_lamp",
-          "tubeIn": 0,
-          "lit": false
+        "oxygenRemainingPercent": {
+          "name": "oxygenRemainingPercent",
+          "value": 100,
+          "unit": "%",
+          "status": "computed",
+          "method": "nO2/nO2_0*100",
+          "precision": 1,
+          "context": {
+            "contextId": "initial",
+            "phase": "ready",
+            "runId": "run_d7d0bf982edc8c9fe1796602",
+            "revision": 0
+          },
+          "verifiedAt": "2026-12-10T14:21:14.534Z"
         },
+        "initialAirVolumeML": {
+          "name": "initialAirVolumeML",
+          "value": 250.6126338059465,
+          "unit": "mL",
+          "status": "computed",
+          "method": "jar_volume_minus_initial_water",
+          "precision": 1,
+          "context": {
+            "contextId": "initial",
+            "phase": "ready",
+            "runId": "run_d7d0bf982edc8c9fe1796602",
+            "revision": 0
+          },
+          "verifiedAt": "2026-12-10T14:21:14.534Z"
+        },
+        "theoreticalOxygenVolumeML": {
+          "name": "theoreticalOxygenVolumeML",
+          "value": 52.628653099248766,
+          "unit": "mL",
+          "status": "computed",
+          "method": "0.21*Vair0",
+          "precision": 1,
+          "context": {
+            "contextId": "initial",
+            "phase": "ready",
+            "runId": "run_d7d0bf982edc8c9fe1796602",
+            "revision": 0
+          },
+          "verifiedAt": "2026-12-10T14:21:14.534Z"
+        },
+        "burnPercent": {
+          "name": "burnPercent",
+          "value": 11.31861294530836,
+          "unit": "%",
+          "status": "computed",
+          "method": "consumed_reagent_fraction",
+          "precision": 0.1,
+          "context": {
+            "contextId": "legacy-after:igniteReagent#1",
+            "phase": "after_action",
+            "runId": "run_e339e642d7ca2050e28279cb",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:09.619Z"
+        },
+        "elapsedSeconds": {
+          "name": "elapsedSeconds",
+          "value": 0.115,
+          "unit": "s",
+          "status": "computed",
+          "method": "model_simulation_clock",
+          "precision": 0.1,
+          "context": {
+            "contextId": "initial",
+            "phase": "ready",
+            "runId": "run_d7d0bf982edc8c9fe1796602",
+            "revision": 0
+          },
+          "verifiedAt": "2026-12-10T14:21:14.534Z"
+        },
+        "procedureStep": {
+          "name": "procedureStep",
+          "value": 1,
+          "unit": "step",
+          "status": "computed",
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "context": {
+            "contextId": "legacy-after:loadReagent#1",
+            "phase": "after_action",
+            "runId": "run_e339e642d7ca2050e28279cb",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:09.472Z"
+        },
+        "measuredWaterML": {
+          "name": "measuredWaterML",
+          "value": 0.00045820816883690435,
+          "unit": "mL",
+          "status": "computed",
+          "method": "stable_water_level_reading",
+          "precision": 0.1,
+          "context": {
+            "contextId": "settle:openClamp:1",
+            "phase": "after_action",
+            "runId": "run_e339e642d7ca2050e28279cb",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:10.801Z"
+        },
+        "measuredOxygenPercent": {
+          "name": "measuredOxygenPercent",
+          "value": 0.00018283522337972095,
+          "unit": "%",
+          "status": "computed",
+          "method": "measured_VinRead/Vair0*100",
+          "precision": 0.1,
+          "context": {
+            "contextId": "settle:openClamp:1",
+            "phase": "after_action",
+            "runId": "run_e339e642d7ca2050e28279cb",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:10.801Z"
+        }
+      },
+      "measurementFailures": [],
+      "allMeasurementsFinite": true,
+      "pageErrors": [],
+      "parametersVerified": [
+        "redPMass",
+        "beakerWaterVolume",
+        "reagent",
+        "seal"
+      ],
+      "allParametersRoundtrip": true,
+      "parameterFailures": [],
+      "parameterSweepStatus": "pass",
+      "finishedAt": "2026-12-10T15:16:11.016Z",
+      "strictMeasurement": true,
+      "allActionsVerified": true,
+      "actionMergeProvenance": [
         {
-          "check": "reset_preserves_route_and_acknowledged_parameters"
+          "source": "current-report",
+          "passingRowsAdded": 8
         }
       ],
-      "parameterCount": 8,
-      "routesVerified": [
-        "h2o2",
-        "kmno4"
+      "actionChecks": [
+        {
+          "check": "reset",
+          "name": "reset",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem01"
+        },
+        {
+          "check": "advanceTime",
+          "name": "advanceTime",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem01"
+        },
+        {
+          "check": "loadReagent",
+          "name": "loadReagent",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem01"
+        },
+        {
+          "check": "closeClamp",
+          "name": "closeClamp",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem01"
+        },
+        {
+          "check": "lightLamp",
+          "name": "lightLamp",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem01"
+        },
+        {
+          "check": "igniteReagent",
+          "name": "igniteReagent",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem01"
+        },
+        {
+          "check": "insertSpoon",
+          "name": "insertSpoon",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem01"
+        },
+        {
+          "check": "openClamp",
+          "name": "openClamp",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem01"
+        }
       ],
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        },
+        {
+          "name": "advanceTime",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        },
+        {
+          "name": "loadReagent",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        },
+        {
+          "name": "closeClamp",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        },
+        {
+          "name": "lightLamp",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        },
+        {
+          "name": "igniteReagent",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        },
+        {
+          "name": "insertSpoon",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        },
+        {
+          "name": "openClamp",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        }
+      ],
+      "actionRuns": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        },
+        {
+          "name": "advanceTime",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        },
+        {
+          "name": "loadReagent",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        },
+        {
+          "name": "closeClamp",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        },
+        {
+          "name": "lightLamp",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        },
+        {
+          "name": "igniteReagent",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        },
+        {
+          "name": "insertSpoon",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        },
+        {
+          "name": "openClamp",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem01"
+          ]
+        }
+      ],
+      "missingActions": [],
+      "strictActionAndMeasurementAudit": {
+        "declaredActions": 8,
+        "passingActions": 8,
+        "missingActions": [],
+        "declaredParameters": 4,
+        "passingParameters": 4,
+        "failedParameters": [],
+        "declaredMeasurements": 12,
+        "validMeasurements": 12,
+        "invalidMeasurements": [],
+        "auditedAt": "2026-12-11T01:51:04.994Z"
+      },
+      "legacyMeasurementFailures": [
+        {
+          "name": "measuredWaterML",
+          "status": "missing",
+          "value": null,
+          "reason": "NO_LIVE_MEASUREMENT_EVIDENCE"
+        },
+        {
+          "name": "measuredOxygenPercent",
+          "status": "missing",
+          "value": null,
+          "reason": "NO_LIVE_MEASUREMENT_EVIDENCE"
+        }
+      ],
+      "legacyReportStatus": "fail",
+      "durationMs": 12516,
+      "contextSummaries": [
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_d7d0bf982edc8c9fe1796602",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_7f08c6f0bb85df40d0f06756",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_7f08c6f0bb85df40d0f06756",
+          "revision": 1
+        },
+        {
+          "contextId": "param-sweep-reset:redPMass",
+          "phase": "after_action",
+          "runId": "run_7f08c6f0bb85df40d0f06756",
+          "revision": 1
+        },
+        {
+          "contextId": "param-readback:redPMass",
+          "phase": "after_configure",
+          "runId": "run_6d667ff3b00b042345da9cf2",
+          "revision": 2
+        },
+        {
+          "contextId": "param-sweep-reset:beakerWaterVolume",
+          "phase": "after_action",
+          "runId": "run_6d667ff3b00b042345da9cf2",
+          "revision": 2
+        },
+        {
+          "contextId": "param-readback:beakerWaterVolume",
+          "phase": "after_configure",
+          "runId": "run_9571bdcf4d2317b9be08facb",
+          "revision": 3
+        },
+        {
+          "contextId": "param-sweep-reset:reagent",
+          "phase": "after_action",
+          "runId": "run_9571bdcf4d2317b9be08facb",
+          "revision": 3
+        },
+        {
+          "contextId": "param-readback:reagent",
+          "phase": "after_configure",
+          "runId": "run_30867b031e2475f7f66da5ee",
+          "revision": 4
+        },
+        {
+          "contextId": "param-sweep-reset:seal",
+          "phase": "after_action",
+          "runId": "run_30867b031e2475f7f66da5ee",
+          "revision": 4
+        },
+        {
+          "contextId": "param-readback:seal",
+          "phase": "after_configure",
+          "runId": "run_5ca04f651bca39208eb0a60d",
+          "revision": 5
+        },
+        {
+          "contextId": "restore-scenario-parameters",
+          "phase": "after_configure",
+          "runId": "run_5b527d904aa5042884051d63",
+          "revision": 6
+        },
+        {
+          "contextId": "reset-after-parameter-sweep",
+          "phase": "after_action",
+          "runId": "run_5b527d904aa5042884051d63",
+          "revision": 6
+        },
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_2fedc65e64441a26f284be0b",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:loadReagent",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:closeClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:closeClamp#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:closeClamp#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:lightLamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:igniteReagent",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:igniteReagent#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:igniteReagent#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:insertSpoon",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertSpoon#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertSpoon#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:openClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:openClamp#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:openClamp#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "explore-r0:closeClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:3",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:4",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:5",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:6",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:7",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:8",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "explore-r1:openClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:3",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:4",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:5",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:6",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:7",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:8",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "after:openClamp:time-1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "after:openClamp:time-2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_2fedc65e64441a26f284be0b",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:loadReagent",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:closeClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:closeClamp#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:closeClamp#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:lightLamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:igniteReagent",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:igniteReagent#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:igniteReagent#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:insertSpoon",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertSpoon#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertSpoon#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:openClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:openClamp#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:openClamp#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "explore-r0:closeClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:3",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:4",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:5",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:6",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:7",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:8",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "explore-r1:openClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:3",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:4",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:5",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:6",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:7",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:8",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "after:openClamp:time-1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "after:openClamp:time-2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_2fedc65e64441a26f284be0b",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:loadReagent",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:closeClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:closeClamp#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:closeClamp#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:lightLamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:igniteReagent",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:igniteReagent#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:igniteReagent#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:insertSpoon",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertSpoon#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertSpoon#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:openClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:openClamp#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:openClamp#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "explore-r0:closeClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:3",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:4",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:5",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:6",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:7",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:8",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "explore-r1:openClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:3",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:4",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:5",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:6",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:7",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:8",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "after:openClamp:time-1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "after:openClamp:time-2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_2fedc65e64441a26f284be0b",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:loadReagent",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:closeClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:closeClamp#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:closeClamp#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:lightLamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:igniteReagent",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:igniteReagent#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:igniteReagent#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:insertSpoon",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertSpoon#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:insertSpoon#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:openClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:openClamp#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:openClamp#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "explore-r0:closeClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:3",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:4",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:5",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:6",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:7",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:closeClamp:8",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "explore-r1:openClamp",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:3",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:4",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:5",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:6",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:7",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "settle:openClamp:8",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "after:openClamp:time-1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "after:openClamp:time-2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#1",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#2",
+          "phase": "after_action",
+          "runId": "run_e339e642d7ca2050e28279cb",
+          "revision": 1
+        }
+      ],
+      "contextCount": 193
+    },
+    {
+      "portalId": "chemistry.macro.02-o2-preparation",
+      "name": "chem02",
+      "targetId": "default",
+      "directory": "chem-02-o2-preparation",
+      "status": "pass",
+      "startedAt": "2026-12-10T15:16:13.280Z",
+      "parameterCount": 8,
+      "parameterReadback": {
+        "route": {
+          "expected": "kmno4",
+          "actual": "kmno4",
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 9,
+          "contextId": "param-readback:troughWaterFraction",
+          "scenarios": [
+            {
+              "expected": "kmno4",
+              "actual": "kmno4",
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "heat": {
+          "expected": 1,
+          "actual": 1,
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 9,
+          "contextId": "param-readback:troughWaterFraction",
+          "scenarios": [
+            {
+              "expected": 1,
+              "actual": 1,
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "kmno4Mass": {
+          "expected": 4,
+          "actual": 4,
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 9,
+          "contextId": "param-readback:troughWaterFraction",
+          "scenarios": [
+            {
+              "expected": 4,
+              "actual": 4,
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "preheat": {
+          "expected": "yes",
+          "actual": "yes",
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 9,
+          "contextId": "param-readback:troughWaterFraction",
+          "scenarios": [
+            {
+              "expected": "yes",
+              "actual": "yes",
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "h2o2Concentration": {
+          "expected": 5,
+          "actual": 5,
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 9,
+          "contextId": "param-readback:troughWaterFraction",
+          "scenarios": [
+            {
+              "expected": 5,
+              "actual": 5,
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "h2o2Volume": {
+          "expected": 45,
+          "actual": 45,
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 9,
+          "contextId": "param-readback:troughWaterFraction",
+          "scenarios": [
+            {
+              "expected": 45,
+              "actual": 45,
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "seal": {
+          "expected": "good",
+          "actual": "good",
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 9,
+          "contextId": "param-readback:troughWaterFraction",
+          "scenarios": [
+            {
+              "expected": "good",
+              "actual": "good",
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        },
+        "troughWaterFraction": {
+          "expected": 0.15,
+          "actual": 0.15,
+          "status": "pass",
+          "source": "LabHost run result.state.params",
+          "revision": 9,
+          "contextId": "param-readback:troughWaterFraction",
+          "scenarios": [
+            {
+              "expected": 0.8,
+              "actual": 0.8,
+              "status": "pass",
+              "contextId": "declared-defaults-and-old-verified-params"
+            }
+          ]
+        }
+      },
       "actionsVerified": [
+        "reset",
+        "advanceTime",
         "immerseTube",
         "loadReagent",
-        "addHydrogenPeroxide",
-        "collectOverWater",
-        "coverBottle",
-        "removeBottle",
-        "testWithSplint",
-        "removeTubeFromWater",
         "addCotton",
         "clampTube",
         "removeLampCap",
         "lightLamp",
+        "addHydrogenPeroxide",
+        "collectOverWater",
+        "removeTubeFromWater",
         "extinguishLamp",
-        "advanceTime",
-        "reset"
+        "coverBottle",
+        "removeBottle",
+        "testWithSplint"
       ],
       "measurementsVerified": [
         "oxygenMadeML",
@@ -265,12 +3452,1953 @@
         "rekindleLevel",
         "elapsedSeconds",
         "procedureStep"
-      ]
+      ],
+      "measurementCount": 11,
+      "measurementEvidence": {
+        "oxygenMadeML": {
+          "name": "oxygenMadeML",
+          "value": 9.275455838023635,
+          "unit": "mL",
+          "status": "computed",
+          "method": "oxygen_generated_by_reagent_model",
+          "precision": 0.1,
+          "context": {
+            "contextId": "legacy-after:collectOverWater#2",
+            "phase": "after_action",
+            "runId": "run_cd811fa48674036811e97f0a",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:29.606Z"
+        },
+        "theoreticalOxygenML": {
+          "name": "theoreticalOxygenML",
+          "value": 283.6,
+          "unit": "mL",
+          "status": "computed",
+          "method": "reagent_stoichiometric_limit",
+          "precision": 0.1,
+          "context": {
+            "contextId": "initial",
+            "phase": "ready",
+            "runId": "run_1d7f7bb158e2fff924258376",
+            "revision": 0
+          },
+          "verifiedAt": "2026-12-10T14:21:22.480Z"
+        },
+        "gasRateMLPerSecond": {
+          "name": "gasRateMLPerSecond",
+          "value": 12.881260713092026,
+          "unit": "mL/s",
+          "status": "computed",
+          "method": "current_oxygen_flow",
+          "precision": 0.01,
+          "context": {
+            "contextId": "legacy-after:collectOverWater#2",
+            "phase": "after_action",
+            "runId": "run_cd811fa48674036811e97f0a",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:29.606Z"
+        },
+        "purgeFraction": {
+          "name": "purgeFraction",
+          "value": 15.900642001205084,
+          "unit": "%",
+          "status": "computed",
+          "method": "dead_volume_oxygen_displacement",
+          "precision": 0.1,
+          "context": {
+            "contextId": "legacy-after:collectOverWater#2",
+            "phase": "after_action",
+            "runId": "run_cd811fa48674036811e97f0a",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:29.606Z"
+        },
+        "bottleGasVolumeML": {
+          "name": "bottleGasVolumeML",
+          "value": 7.948865896783631,
+          "unit": "mL",
+          "status": "computed",
+          "method": "water_displacement_gas_volume",
+          "precision": 0.1,
+          "context": {
+            "contextId": "legacy-after:collectOverWater#2",
+            "phase": "after_action",
+            "runId": "run_cd811fa48674036811e97f0a",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:29.606Z"
+        },
+        "oxygenInBottleML": {
+          "name": "oxygenInBottleML",
+          "value": 0.6656000527522876,
+          "unit": "mL",
+          "status": "computed",
+          "method": "integrated_purge_weighted_collection",
+          "precision": 0.1,
+          "context": {
+            "contextId": "legacy-after:collectOverWater#2",
+            "phase": "after_action",
+            "runId": "run_cd811fa48674036811e97f0a",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:29.606Z"
+        },
+        "fillPercent": {
+          "name": "fillPercent",
+          "value": 5.2278751957799505,
+          "unit": "%",
+          "status": "computed",
+          "method": "bottle_water_displacement_fraction",
+          "precision": 0.1,
+          "context": {
+            "contextId": "legacy-after:collectOverWater#2",
+            "phase": "after_action",
+            "runId": "run_cd811fa48674036811e97f0a",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:29.606Z"
+        },
+        "elapsedSeconds": {
+          "name": "elapsedSeconds",
+          "value": 0.12790000000000054,
+          "unit": "s",
+          "status": "computed",
+          "method": "model_simulation_clock",
+          "precision": 0.1,
+          "context": {
+            "contextId": "initial",
+            "phase": "ready",
+            "runId": "run_1d7f7bb158e2fff924258376",
+            "revision": 0
+          },
+          "verifiedAt": "2026-12-10T14:21:22.480Z"
+        },
+        "procedureStep": {
+          "name": "procedureStep",
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "method": "guided_mode_step_index",
+          "precision": 1,
+          "context": {
+            "contextId": "initial",
+            "phase": "ready",
+            "runId": "run_1d7f7bb158e2fff924258376",
+            "revision": 0
+          },
+          "verifiedAt": "2026-12-10T14:21:22.480Z"
+        },
+        "oxygenPurityPercent": {
+          "name": "oxygenPurityPercent",
+          "value": 8.373522228140885,
+          "unit": "%",
+          "status": "computed",
+          "method": "o2InBottle/Vb*100",
+          "precision": 0.1,
+          "context": {
+            "contextId": "legacy-after:collectOverWater#2",
+            "phase": "after_action",
+            "runId": "run_cd811fa48674036811e97f0a",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:29.606Z"
+        },
+        "rekindleLevel": {
+          "name": "rekindleLevel",
+          "value": 0.5,
+          "unit": "level",
+          "status": "computed",
+          "method": "splint_test_0_none_0.5_weak_1_rekindled",
+          "precision": 0.5,
+          "context": {
+            "contextId": "legacy-order:testWithSplint",
+            "phase": "after_action",
+            "runId": "run_cd811fa48674036811e97f0a",
+            "revision": 1
+          },
+          "verifiedAt": "2026-12-10T15:16:30.251Z"
+        }
+      },
+      "measurementFailures": [],
+      "allMeasurementsFinite": true,
+      "pageErrors": [],
+      "parametersVerified": [
+        "route",
+        "heat",
+        "kmno4Mass",
+        "preheat",
+        "h2o2Concentration",
+        "h2o2Volume",
+        "seal",
+        "troughWaterFraction"
+      ],
+      "allParametersRoundtrip": true,
+      "parameterFailures": [],
+      "parameterSweepStatus": "pass",
+      "finishedAt": "2026-12-10T15:16:30.427Z",
+      "strictMeasurement": true,
+      "allActionsVerified": true,
+      "actionMergeProvenance": [
+        {
+          "source": "current-report",
+          "passingRowsAdded": 15
+        }
+      ],
+      "actionChecks": [
+        {
+          "check": "reset",
+          "name": "reset",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        },
+        {
+          "check": "advanceTime",
+          "name": "advanceTime",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        },
+        {
+          "check": "immerseTube",
+          "name": "immerseTube",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        },
+        {
+          "check": "loadReagent",
+          "name": "loadReagent",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        },
+        {
+          "check": "addCotton",
+          "name": "addCotton",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        },
+        {
+          "check": "clampTube",
+          "name": "clampTube",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        },
+        {
+          "check": "removeLampCap",
+          "name": "removeLampCap",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        },
+        {
+          "check": "lightLamp",
+          "name": "lightLamp",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        },
+        {
+          "check": "addHydrogenPeroxide",
+          "name": "addHydrogenPeroxide",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        },
+        {
+          "check": "collectOverWater",
+          "name": "collectOverWater",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        },
+        {
+          "check": "removeTubeFromWater",
+          "name": "removeTubeFromWater",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        },
+        {
+          "check": "extinguishLamp",
+          "name": "extinguishLamp",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        },
+        {
+          "check": "coverBottle",
+          "name": "coverBottle",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        },
+        {
+          "check": "removeBottle",
+          "name": "removeBottle",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        },
+        {
+          "check": "testWithSplint",
+          "name": "testWithSplint",
+          "status": "pass",
+          "source": "current-report,main:chem-pilot.json:chem02"
+        }
+      ],
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "advanceTime",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "immerseTube",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "loadReagent",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "addCotton",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "clampTube",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "removeLampCap",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "lightLamp",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "addHydrogenPeroxide",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "collectOverWater",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "removeTubeFromWater",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "extinguishLamp",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "coverBottle",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "removeBottle",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "testWithSplint",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        }
+      ],
+      "actionRuns": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "advanceTime",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "immerseTube",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "loadReagent",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "addCotton",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "clampTube",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "removeLampCap",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "lightLamp",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "addHydrogenPeroxide",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "collectOverWater",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "removeTubeFromWater",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "extinguishLamp",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "coverBottle",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "removeBottle",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        },
+        {
+          "name": "testWithSplint",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report",
+            "main:chem-pilot.json:chem02"
+          ]
+        }
+      ],
+      "missingActions": [],
+      "strictActionAndMeasurementAudit": {
+        "declaredActions": 15,
+        "passingActions": 15,
+        "missingActions": [],
+        "declaredParameters": 8,
+        "passingParameters": 8,
+        "failedParameters": [],
+        "declaredMeasurements": 11,
+        "validMeasurements": 11,
+        "invalidMeasurements": [],
+        "auditedAt": "2026-12-11T01:51:04.994Z"
+      },
+      "legacyMeasurementFailures": [
+        {
+          "name": "oxygenPurityPercent",
+          "status": "missing",
+          "value": null,
+          "reason": "NO_LIVE_MEASUREMENT_EVIDENCE"
+        },
+        {
+          "name": "rekindleLevel",
+          "status": "missing",
+          "value": null,
+          "reason": "NO_LIVE_MEASUREMENT_EVIDENCE"
+        }
+      ],
+      "legacyReportStatus": "fail",
+      "durationMs": 17147,
+      "contextSummaries": [
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_1d7f7bb158e2fff924258376",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_5ddbae7d6df5a54584f73f97",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_5ddbae7d6df5a54584f73f97",
+          "revision": 1
+        },
+        {
+          "contextId": "param-sweep-reset:route",
+          "phase": "after_action",
+          "runId": "run_5ddbae7d6df5a54584f73f97",
+          "revision": 1
+        },
+        {
+          "contextId": "param-readback:route",
+          "phase": "after_configure",
+          "runId": "run_bc637061fee7ff099b46958c",
+          "revision": 2
+        },
+        {
+          "contextId": "param-sweep-reset:heat",
+          "phase": "after_action",
+          "runId": "run_bc637061fee7ff099b46958c",
+          "revision": 2
+        },
+        {
+          "contextId": "param-readback:heat",
+          "phase": "after_configure",
+          "runId": "run_654589d6cf1adb593e70c997",
+          "revision": 3
+        },
+        {
+          "contextId": "param-sweep-reset:kmno4Mass",
+          "phase": "after_action",
+          "runId": "run_654589d6cf1adb593e70c997",
+          "revision": 3
+        },
+        {
+          "contextId": "param-readback:kmno4Mass",
+          "phase": "after_configure",
+          "runId": "run_d8f2679faa2c6b37337a922d",
+          "revision": 4
+        },
+        {
+          "contextId": "param-sweep-reset:preheat",
+          "phase": "after_action",
+          "runId": "run_d8f2679faa2c6b37337a922d",
+          "revision": 4
+        },
+        {
+          "contextId": "param-readback:preheat",
+          "phase": "after_configure",
+          "runId": "run_5ea2144afd6538b6e426a6f0",
+          "revision": 5
+        },
+        {
+          "contextId": "param-sweep-reset:h2o2Concentration",
+          "phase": "after_action",
+          "runId": "run_5ea2144afd6538b6e426a6f0",
+          "revision": 5
+        },
+        {
+          "contextId": "param-readback:h2o2Concentration",
+          "phase": "after_configure",
+          "runId": "run_897afec6e6c88209f3b7c0c6",
+          "revision": 6
+        },
+        {
+          "contextId": "param-sweep-reset:h2o2Volume",
+          "phase": "after_action",
+          "runId": "run_897afec6e6c88209f3b7c0c6",
+          "revision": 6
+        },
+        {
+          "contextId": "param-readback:h2o2Volume",
+          "phase": "after_configure",
+          "runId": "run_85ddcac21aa115ed77f03eca",
+          "revision": 7
+        },
+        {
+          "contextId": "param-sweep-reset:seal",
+          "phase": "after_action",
+          "runId": "run_85ddcac21aa115ed77f03eca",
+          "revision": 7
+        },
+        {
+          "contextId": "param-readback:seal",
+          "phase": "after_configure",
+          "runId": "run_ba916633eb2281ec492a336c",
+          "revision": 8
+        },
+        {
+          "contextId": "param-sweep-reset:troughWaterFraction",
+          "phase": "after_action",
+          "runId": "run_ba916633eb2281ec492a336c",
+          "revision": 8
+        },
+        {
+          "contextId": "param-readback:troughWaterFraction",
+          "phase": "after_configure",
+          "runId": "run_a1c46c05684ef844f3d83af2",
+          "revision": 9
+        },
+        {
+          "contextId": "restore-scenario-parameters",
+          "phase": "after_configure",
+          "runId": "run_0441a3bfe3af9efaa8be8f92",
+          "revision": 10
+        },
+        {
+          "contextId": "reset-after-parameter-sweep",
+          "phase": "after_action",
+          "runId": "run_0441a3bfe3af9efaa8be8f92",
+          "revision": 10
+        },
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_7cd75c885557fda5030a551f",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:immerseTube",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:immerseTube#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:immerseTube#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:loadReagent",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:addCotton",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addCotton#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addCotton#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:clampTube",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:clampTube#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:clampTube#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:removeLampCap",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeLampCap#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeLampCap#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:lightLamp",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:collectOverWater",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#3",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#4",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#5",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#6",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#7",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#8",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#9",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#10",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:removeTubeFromWater",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeTubeFromWater#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeTubeFromWater#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:extinguishLamp",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:extinguishLamp#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:extinguishLamp#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:coverBottle",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:coverBottle#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:coverBottle#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:removeBottle",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeBottle#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeBottle#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:testWithSplint",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithSplint#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithSplint#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_7cd75c885557fda5030a551f",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:immerseTube",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:immerseTube#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:immerseTube#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:loadReagent",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:addCotton",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addCotton#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addCotton#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:clampTube",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:clampTube#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:clampTube#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:removeLampCap",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeLampCap#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeLampCap#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:lightLamp",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:collectOverWater",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#3",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#4",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#5",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#6",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#7",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#8",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#9",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#10",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:removeTubeFromWater",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeTubeFromWater#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeTubeFromWater#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:extinguishLamp",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:extinguishLamp#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:extinguishLamp#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:coverBottle",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:coverBottle#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:coverBottle#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:removeBottle",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeBottle#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeBottle#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:testWithSplint",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithSplint#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithSplint#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_7cd75c885557fda5030a551f",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:immerseTube",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:immerseTube#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:immerseTube#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:loadReagent",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:addCotton",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addCotton#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addCotton#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:clampTube",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:clampTube#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:clampTube#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:removeLampCap",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeLampCap#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeLampCap#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:lightLamp",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:collectOverWater",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#3",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#4",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#5",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#6",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#7",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#8",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#9",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#10",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:removeTubeFromWater",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeTubeFromWater#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeTubeFromWater#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:extinguishLamp",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:extinguishLamp#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:extinguishLamp#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:coverBottle",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:coverBottle#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:coverBottle#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:removeBottle",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeBottle#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeBottle#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:testWithSplint",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithSplint#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithSplint#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "initial",
+          "phase": "ready",
+          "runId": "run_7cd75c885557fda5030a551f",
+          "revision": 0
+        },
+        {
+          "contextId": "declared-defaults-and-old-verified-params",
+          "phase": "after_configure",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "reset-after-configure",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:immerseTube",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:immerseTube#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:immerseTube#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:loadReagent",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:loadReagent#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:addCotton",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addCotton#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:addCotton#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:clampTube",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:clampTube#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:clampTube#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:removeLampCap",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeLampCap#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeLampCap#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:lightLamp",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:lightLamp#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:collectOverWater",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#3",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#4",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#5",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#6",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#7",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#8",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#9",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:collectOverWater#10",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:removeTubeFromWater",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeTubeFromWater#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeTubeFromWater#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:extinguishLamp",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:extinguishLamp#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:extinguishLamp#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:coverBottle",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:coverBottle#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:coverBottle#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:removeBottle",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeBottle#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:removeBottle#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-order:testWithSplint",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithSplint#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "legacy-after:testWithSplint#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-1#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#1",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        },
+        {
+          "contextId": "time-burst-2#2",
+          "phase": "after_action",
+          "runId": "run_cd811fa48674036811e97f0a",
+          "revision": 1
+        }
+      ],
+      "contextCount": 225
     }
   ],
   "pageErrors": [],
   "consoleErrors": [],
-  "finishedAt": "2026-12-10T03:16:32.022Z",
+  "finishedAt": "2026-12-10T15:16:52.529Z",
   "supplementalParameterEffects": {
     "status": "pass",
     "at": "2026-12-10T03:29:21.071Z",
@@ -337,5 +5465,13 @@
         }
       }
     ]
+  },
+  "strictMeasurementRule": "getMeasurements after real actions; computed/state_snapshot + declared valueType; finite/integer/nonempty string/boolean; null/pending/unavailable rejected",
+  "reconciledAt": "2026-12-11T01:51:04.994Z",
+  "actionMergeRule": "Union of passing actionsVerified/actionChecks/actions/actionRuns/actionEvidence; failed replay cannot erase prior pass",
+  "rawEvidenceArchive": {
+    "sha256": "fb8fabc96bf21616dfb60b8ab8cf1491e43521e8bd73a9f140775f57329c3f47",
+    "bytes": 1861567,
+    "note": "Raw untruncated browser report archived outside Git; this file retains per-parameter readback, passing actions, valid measurements and context references."
   }
 }

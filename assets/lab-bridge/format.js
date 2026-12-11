@@ -22,6 +22,8 @@ const MOLECULE_LABELS = {
   CH4: '甲烷', C2H4: '乙烯', C2H2: '乙炔', C2H6: '乙烷', C6H6: '苯',
   NaOH: '氢氧化钠', NaCl: '氯化钠', CaCO3: '碳酸钙', CaO: '氧化钙',
   CuO: '氧化铜', Fe2O3: '氧化铁', CuSO4: '硫酸铜', AgCl: '氯化银', BaSO4: '硫酸钡',
+  C2H6O: '乙醇', C2H6O2: '乙二醇', C3H8O: '丙醇', CH3COOH: '乙酸',
+  CH3CHO: '乙醛', CH3COOC2H5: '乙酸乙酯', C6H5OH: '苯酚', C6H5NH2: '苯胺',
 };
 const COMPONENT_LABELS = {
   battery: '电源', powerSupply: '电源', bulb: '灯泡', switch: '开关',
@@ -35,7 +37,7 @@ if (typeof document !== 'undefined' && !document.getElementById('vep-lab-format-
   const link = document.createElement('link');
   link.id = 'vep-lab-format-css';
   link.rel = 'stylesheet';
-  link.href = new URL('./format.css?v=20261211a', import.meta.url).href;
+  link.href = new URL('./format.css?v=20261211b', import.meta.url).href;
   document.head.appendChild(link);
 }
 
@@ -72,14 +74,19 @@ function circuitSummary(value) {
   const complete = value.schemaVersion === 1 && nodes.length && components.length;
   const types = [...new Set(components.map((item) => COMPONENT_LABELS[item?.type] || item?.type).filter(Boolean))];
   const name = value.name ? `「${value.name}」` : '';
-  const scale = `${complete ? name || '电路' : '未完成网表'}：${components.length} 个元件 · ${nodes.length} 个节点 · ${edges.length} 条导线`;
+  const emptyReplacement = !components.length && !nodes.length
+    ? '空白文档（确认后将替换当前电路，不能直接运行）' : '';
+  const scale = emptyReplacement || `${complete ? name || '电路' : '未完成网表'}：${components.length} 个元件 · ${nodes.length} 个节点 · ${edges.length} 条导线`;
   return types.length ? `${scale}（${types.slice(0, 4).join('、')}${types.length > 4 ? '等' : ''}）` : scale;
 }
 
 export function humanValue(name, value, definition = {}) {
   if (value == null) return '未提供';
   const enumerated = enumLabel(definition, value);
-  if (enumerated !== undefined && definition.enum?.includes(value)) return enumerated;
+  if (enumerated !== undefined && (!definition.enum || definition.enum.includes(value))) return enumerated;
+  if (definition.unit === 'boolean' || definition.valueType === 'boolean') {
+    return value === true || value === 1 ? '是' : '否';
+  }
   if (typeof value === 'boolean') return value ? '开启' : '关闭';
   if (typeof value !== 'object') return String(value);
   if (Array.isArray(value)) return value.length ? `${value.length} 项` : '空列表';

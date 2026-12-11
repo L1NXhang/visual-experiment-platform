@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { LabRuntime } from '../assets/lab-bridge/runtime.js';
 import { LabHost } from '../assets/lab-bridge/host.js';
+import { validatePayload, MESSAGE_TYPES as T } from '../assets/lab-bridge/protocol.js';
 
 class MemoryWindow {
   constructor(origin = 'https://lab.example') {
@@ -68,4 +69,15 @@ await assert.rejects(host.action('evaluate', { code: 'alert(1)' }, { requestId: 
 });
 host.detach();
 runtime.destroy();
-console.log('lab action tests passed: allowlisted action, result, idempotent replay, rejected unknown action');
+
+const measurementPayload = (value) => ({
+  values: { tape: { value, unit: 'm', status: 'computed', method: 'test', precision: 0.001 } },
+  provenance: 'client_simulation', runId: 'run-structured', revision: 1, warnings: [],
+});
+assert.doesNotThrow(() => validatePayload(T.MEASUREMENTS_RESULT, measurementPayload({
+  count: 2, indices: [1, 2], nested: { ok: true },
+})));
+assert.doesNotThrow(() => validatePayload(T.MEASUREMENTS_RESULT, measurementPayload([0.01, 0.02])));
+assert.throws(() => validatePayload(T.MEASUREMENTS_RESULT, measurementPayload(Number.POSITIVE_INFINITY)),
+  /有限|finite/);
+console.log('lab action tests passed: allowlisted action, result, idempotent replay, rejected unknown action, structured measurements');

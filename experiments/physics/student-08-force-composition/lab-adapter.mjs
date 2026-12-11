@@ -8,10 +8,10 @@ function measurements(s){
     resultantAngle: measured(s.resultantAngle, 'rad', 'geometry_direction', 0.001),
     nodeX: measured(s.nodeX, 'm', 'equilibrium_node_x', 0.001),
     nodeY: measured(s.nodeY, 'm', 'equilibrium_node_y', 0.001),
-    recordedF: measured(s.recordedF, 'N', 'recorded_resultant_from_measurements', 0.001, (s.recordedF) == null || !Number.isFinite(s.recordedF) ? 'UNAVAILABLE' : null),
-    recordedFp: measured(s.recordedFp, 'N', 'recorded_single_force', 0.001, (s.recordedFp) == null || !Number.isFinite(s.recordedFp) ? 'UNAVAILABLE' : null),
-    angleDifference: measured(s.angleDifference, 'degree', 'recorded_direction_difference', 0.001, (s.angleDifference) == null || !Number.isFinite(s.angleDifference) ? 'UNAVAILABLE' : null),
-    relativeDeviation: measured(s.relativeDeviation, 'percent', 'recorded_F_vs_Fp', 0.001, (s.relativeDeviation) == null || !Number.isFinite(s.relativeDeviation) ? 'UNAVAILABLE' : null),
+    recordedF: measured(s.recorded?.F, 'N', 'recorded_resultant_from_measurements', 0.001, (s.recorded?.F) == null || !Number.isFinite(s.recorded.F) ? 'UNAVAILABLE' : null),
+    recordedFp: measured(s.recorded?.Fp, 'N', 'recorded_single_force', 0.001, (s.recorded?.Fp) == null || !Number.isFinite(s.recorded.Fp) ? 'UNAVAILABLE' : null),
+    angleDifference: measured(s.recorded?.dTheta, 'degree', 'recorded_direction_difference', 0.001, (s.recorded?.dTheta) == null || !Number.isFinite(s.recorded.dTheta) ? 'UNAVAILABLE' : null),
+    relativeDeviation: measured(s.recorded?.err, 'percent', 'recorded_F_vs_Fp', 0.001, (s.recorded?.err) == null || !Number.isFinite(s.recorded.err) ? 'UNAVAILABLE' : null),
     trialCount: measured(s.trialCount, 'count', 'completed_trials', 1)
   };
 }

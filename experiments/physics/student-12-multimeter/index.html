@@ -1694,8 +1694,11 @@ window.__vepMultimeter = {
   recordTrial() {
     const before = trials.length;
     if (Math.abs(sim.k - sim.kTarget) > 0.02) throw Object.assign(new Error('指针尚未稳定，请稍后重试'), { code: 'POINTER_NOT_SETTLED', details: { pointer: sim.k, target: sim.kTarget } });
-    const ok = record();
-    if (!ok || trials.length === before) throw Object.assign(new Error($('mode-tip').textContent || '当前条件不满足记录要求'), { code: 'TRIAL_NOT_RECORDABLE' });
+    // doStep performs exactly one record() and advances the guided step when
+    // the required number of distinct trials is complete.  Calling record()
+    // and then doStep() counted the same trial twice and blocked progression.
+    doStep();
+    if (trials.length === before) throw Object.assign(new Error($('mode-tip').textContent || '当前条件不满足记录要求'), { code: 'TRIAL_NOT_RECORDABLE' });
     return readMultimeterState();
   },
 };

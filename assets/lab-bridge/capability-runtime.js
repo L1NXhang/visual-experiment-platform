@@ -41,13 +41,15 @@ export async function mountCapabilityRuntime(options) {
 }
 
 export function measured(value, unit, method, precision, reason = null) {
-  const finite = typeof value === 'number' && Number.isFinite(value);
+  const invalidNumber = typeof value === 'number' && !Number.isFinite(value);
+  const emptyString = typeof value === 'string' && value.trim().length === 0;
+  const available = value !== null && value !== undefined && !invalidNumber && !emptyString;
   return {
-    value: finite ? value : null,
+    value: available ? value : null,
     unit,
-    status: finite ? 'computed' : 'unavailable',
+    status: available ? 'computed' : 'unavailable',
     method,
     precision,
-    ...(!finite && reason ? { reason } : {}),
+    ...(!available && reason ? { reason } : {}),
   };
 }

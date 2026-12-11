@@ -411,10 +411,12 @@ function assertMeasurement(value, key) {
   }
   if (value.value === null) {
     assertString(value.reason, `${field}.reason`, 128);
-  } else if (typeof value.value !== 'number' || !Number.isFinite(value.value)) {
-    throw protocolFailure(ERROR_CODES.INVALID_REQUEST, 'value 必须是有限数值或 null', {
-      field: `${field}.value`,
-    });
+  } else {
+    // Measurement schemas may declare strings, booleans and bounded structured
+    // values (for example counting-point objects or displacement arrays).  The
+    // complete message still passes assertJsonValue below/above, so non-finite
+    // numbers, cycles, excessive depth and non-JSON values remain rejected.
+    assertJsonValue(value.value, `${field}.value`);
   }
   if (typeof value.precision !== 'number' || !Number.isFinite(value.precision) || value.precision < 0) {
     throw protocolFailure(ERROR_CODES.INVALID_REQUEST, 'precision 必须是非负有限数值', {

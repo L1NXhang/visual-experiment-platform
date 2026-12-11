@@ -14273,7 +14273,7 @@ window.AF = window.AF || {};
       vol: 0, xi: 0, xi0: 0,
       nThio: 0, nAcid: 0, nH2O2: 0, nCat: 0,
       T: 25, clock: 0, tDone: null, t10: null,
-      bub: 0, f: 1, o2: 0, cyl: 0, lost: 0, rate: 0, log: []
+      bub: 0, f: 1, o2: 0, cyl: 0, pipe: 0, lost: 0, rate: 0, log: []
     };
   }
 
@@ -14402,18 +14402,19 @@ window.AF = window.AF || {};
     if (!T) return 0;
     var key = rid + "@" + ti;
     if ((S.doses[key] || 0) >= S.maxDose(ti, rid)) return 0;
+    // Compute this dose from the amount already dispensed BEFORE advancing
+    // the click count. Otherwise the final 1 mL dose is clamped to 0.1 mL,
+    // leaving both H2O2 tubes below the funnel-seal volume.
+    var v = rid === "cat" ? 0 : S.doseVol(ti, rid);
     S.doses[key] = (S.doses[key] || 0) + 1;
     S.dosed = true;
     S.tLast = S.t;
-    var v = 0;
     if (rid === "cat") {
       T.nCat += S.P.mCat;
     } else if (rid === "h2o2") {
-      v = S.doseVol(ti, rid);
       T.vol += v;
       T.nH2O2 += S.P.cH2O2 * v;
     } else {
-      v = S.doseVol(ti, rid);
       T.vol += v;
       T.nAcid += C_ACID * v;
       if (T.kind === "thio" && T.clock === 0) T.clock = 1e-6;   // 秒表从第一次加酸开始走
@@ -14475,11 +14476,19 @@ window.AF = window.AF || {};
           T.rate = dc / Math.max(dt, 1e-4);
         }
         var vNew = T.xi / 2 * VMOL;                 // 已生成的 O₂ 体积 mL
-        var dV = vNew - T.o2;
+        var dV = Math.max(0, vNew - T.o2);
         T.o2 = vNew;
-        if (dV > 0) {
-          if (T.vol >= SEAL_V) T.cyl += dV * (1 - Math.exp(-dt / PIPE_TAU));
-          else T.lost += dV;
+        if (T.vol >= SEAL_V) {
+          // Generated gas enters the delivery tube and continues moving after
+          // the reaction rate falls to zero. `pipe` is the unresolved gas
+          // inventory; draining only dV every step stranded the entire
+          // pipeline volume when the reaction ended quickly.
+          T.pipe += dV;
+          var transferred = T.pipe * (1 - Math.exp(-dt / PIPE_TAU));
+          T.pipe -= transferred;
+          T.cyl += transferred;
+        } else {
+          T.lost += dV;
         }
         if (T.t10 === null && T.cyl >= 10) T.t10 = S.t;
         T.bub = Math.max(T.bub * Math.exp(-2.4 * dt), Math.min(1, T.rate * 900));
@@ -20169,6 +20178,6 @@ window.AF = window.AF || {};
 })();
 
 </script>
-<script type="module" src="../../../../assets/lab-bridge/chem-macro-c.js?v=20261209c" data-chem-experiment="chemistry.macro.34-reaction-rate"></script>
+<script type="module" src="../../../../assets/lab-bridge/chem-macro-c.js?v=20261211a" data-chem-experiment="chemistry.macro.34-reaction-rate"></script>
 </body>
 </html>

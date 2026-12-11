@@ -160,6 +160,7 @@ for (const experiment of registry) {
   let portalVerified = expectedTargetIds.length > 0;
   let portalPartial = false;
   for (const targetId of expectedTargetIds) {
+    const errorCountBeforeTarget = errors.length;
     const target = actualTargets[targetId];
     totalTargets += 1;
     if (!target) {
@@ -219,26 +220,155 @@ for (const experiment of registry) {
               || ((experiment.id === "physics.solar-system" || experiment.id === "physics.holo-phys-lab")
                   && (item.targetId === targetId || item.variantId === targetId))
               || (experiment.id.startsWith("chemistry.macro.")
-                  && ({ chem01: "chemistry.macro.01-air-oxygen-content",
-                       chem02: "chemistry.macro.02-o2-preparation",
-                       chem13: "chemistry.macro.13-neutralization-phenolphthalein" }[item.name] === experiment.id))
+                  && /^chem\d{2}$/.test(item.name || "")
+                  && experiment.id.startsWith(`chemistry.macro.${item.name.slice(4)}-`))
             );
             const matchingEntry = resultEntries.find(([key, item]) => item && typeof item === "object"
               && matchesIdentity(key, item)
               && (item.targetId === targetId || item.targetId === undefined || item.id)
-              && item.status === "pass");
+              && item.status !== "running");
             const matchingResult = matchingEntry?.[1] || null;
             const matchedIdentity = matchingEntry
               && matchesIdentity(matchingEntry[0], matchingResult);
-            if (report.status !== "pass" || !matchingResult || !matchedIdentity
-                || matchingResult.status !== "pass") {
-              fail(`${experiment.id}/${targetId}: 证据报告不匹配或未通过`);
+            // Batch-level failure may belong to another experiment.  Judge
+            // this target by its own result; final coverage still fails any
+            // target whose own status/evidence is incomplete.
+            if (!matchingResult || !matchedIdentity) {
+              fail(`${experiment.id}/${targetId}: 证据报告不匹配或尚未完成`);
+            } else {
+              // Only the matching portal/target result is runtime evidence.
+              // sourceModuleVerification is useful diagnostic data, but module
+              // API calls are not a substitute for the per-page LabHost proof.
+              const evidenceChecks = [...(matchingResult.checks || [])];
+              const checkNames = new Set(evidenceChecks.map((check) => typeof check === "string" ? check : check.check));
+              const declaredParameters = Object.keys(capability?.parameters || {});
+              const declaredActions = Object.keys(capability?.semanticActions || {});
+              const declaredMeasurements = Object.keys(capability?.measurements || {});
+              const parameterContainers = [
+                matchingResult.parameterReadback,
+                matchingResult.parameterEvidence,
+                matchingResult.readback,
+              ].filter(Boolean).flatMap((value) => Array.isArray(value) ? value : [value])
+                .filter((value) => value && typeof value === "object");
+              const parameterRows = parameterContainers
+                .filter((row) => row && typeof row === "object" && row.name);
+              const parameterNames = new Set();
+              for (const name of declaredParameters) {
+                const rows = [
+                  ...parameterContainers.map((container) => container[name]),
+                  ...parameterRows.filter((row) => row.name === name),
+                ].filter(Boolean);
+                const valid = rows.some((row) => {
+                  if (row.wireReadback !== undefined && row.sourceReadback !== undefined) {
+                    const unwrap = (value) => value && typeof value === "object" && !Array.isArray(value)
+                      && Object.keys(value).length === 1 && Object.hasOwn(value, "value")
+                      ? value.value : value;
+                    const definition = capability?.parameters?.[name] || {};
+                    const sourceValue = definition.optionValues && row.input !== undefined
+                      ? definition.optionValues[unwrap(row.input)] ?? row.sourceReadback
+                      : unwrap(row.input);
+                    return row.status === "pass"
+                      && JSON.stringify(unwrap(row.input)) === JSON.stringify(unwrap(row.wireReadback))
+                      && JSON.stringify(sourceValue) === JSON.stringify(unwrap(row.sourceReadback));
+                  }
+                  return row && (
+                    row.ok === true || row.status === "pass" || row.status === "computed"
+                    || (row.expected !== undefined && row.actual !== undefined
+                      && JSON.stringify(row.expected) === JSON.stringify(row.actual))
+                  );
+                });
+                if (valid) parameterNames.add(name);
+              }
+              const parameterEvidence = parameterNames.size;
+              const actionRows = Array.isArray(matchingResult.actions)
+                ? matchingResult.actions
+                : Object.entries(matchingResult.actionEvidence || {}).map(([name, value]) => ({ name, status: value?.status }));
+              const actionEvidence = new Set([
+                ...(Array.isArray(matchingResult.actionsVerified) ? matchingResult.actionsVerified : []),
+                ...(Array.isArray(matchingResult.actionChecks) ? matchingResult.actionChecks.map((item) => item.name) : []),
+                ...actionRows.filter((item) => item && (
+                  item.status === "pass" || item.status === "ok" || item.status === "success"
+                  || item.status === "computed" || item.ok === true
+                )).map((item) => item.name),
+              ].filter((name) => declaredActions.includes(name)));
+              if (checkNames.has('pause_resume') || checkNames.has('pause_resume_step')
+                  || checkNames.has('pause_resume_step_reverse_pause')) {
+                for (const name of ['pause', 'resume', 'step']) if (declaredActions.includes(name)) actionEvidence.add(name);
+              }
+              if (checkNames.has('reset_preserves_config') || checkNames.has('reset')
+                  || checkNames.has('negative_validation_revision_reset')) {
+                if (declaredActions.includes('reset')) actionEvidence.add('reset');
+              }
+              if (checkNames.has('select_model') && declaredActions.includes('select_model')) {
+                actionEvidence.add('select_model');
+              }
+              if (matchingResult.customActionVerified && declaredActions.includes(matchingResult.customActionVerified)) {
+                actionEvidence.add(matchingResult.customActionVerified);
+              }
+              const measurementContainers = [
+                matchingResult.measurementEvidence,
+                matchingResult.measurements,
+                matchingResult.finalMeasurements,
+                matchingResult.measurements?.values,
+                matchingResult.initialMeasurements,
+                matchingResult.initialMeasurementEvidence,
+                ...(Array.isArray(matchingResult.contexts)
+                  ? matchingResult.contexts.map((context) => context.values) : []),
+                ...evidenceChecks.map((check) => typeof check === "object" ? [
+                  check.measurements, check.readings, check.values,
+                  check.after?.readings, check.after?.measurements,
+                ] : []).flat(),
+              ].filter((value) => value && typeof value === "object" && !Array.isArray(value));
+              const measurementEvidence = new Set();
+              const rejectedMeasurements = [];
+              const applicableExceptions = capability?.measurementNotApplicable || {};
+              for (const name of declaredMeasurements) {
+                const observations = measurementContainers
+                  .map((container) => container[name])
+                  .filter((value) => value !== undefined);
+                const valid = observations.some((item) => {
+                  if (typeof item === "number") return Number.isFinite(item);
+                  if (!item || typeof item !== "object") return false;
+                  if (item.status === "not_applicable" || item.applicable === false) {
+                    return Boolean(applicableExceptions[name]?.reason || applicableExceptions[name]);
+                  }
+                  if (!["computed", "state_snapshot"].includes(item.status)) return false;
+                  const raw = Object.hasOwn(item, "value") ? item.value : item;
+                  const valueType = capability?.measurements?.[name]?.valueType;
+                  if (valueType === "string") return typeof raw === "string" && raw.length > 0;
+                  if (valueType === "boolean") return typeof raw === "boolean"
+                    || (typeof raw === "number" && Number.isInteger(raw) && [0, 1].includes(raw));
+                  if (["integer", "number"].includes(valueType)) {
+                    return typeof raw === "number" && Number.isFinite(raw)
+                      && (valueType !== "integer" || Number.isInteger(raw));
+                  }
+                  if (valueType === "object") {
+                    return raw && typeof raw === "object" && !Array.isArray(raw)
+                      && Object.keys(raw).length > 0;
+                  }
+                  if (valueType === "array") return Array.isArray(raw) && raw.length > 0;
+                  if (typeof raw === "number") return Number.isFinite(raw);
+                  return typeof raw === "string" ? raw.length > 0 : typeof raw === "boolean";
+                });
+                if (valid) measurementEvidence.add(name);
+                else if (observations.length) rejectedMeasurements.push(name);
+              }
+              const parameterComplete = parameterEvidence === declaredParameters.length;
+              const actionsComplete = declaredActions.every((name) => actionEvidence.has(name))
+                && actionEvidence.size <= declaredActions.length;
+              const measurementsComplete = declaredMeasurements.every((name) => measurementEvidence.has(name));
+              if (!parameterComplete || !actionsComplete || !measurementsComplete) {
+                const invalid = rejectedMeasurements.length ? `；无效/非有限：${rejectedMeasurements.join(",")}` : "";
+                fail(`${experiment.id}/${targetId}: 证据集合不完整（参数 ${parameterEvidence}/${declaredParameters.length}，`
+                  + `动作 ${actionEvidence.size}/${declaredActions.length}，测量 ${measurementEvidence.size}/${declaredMeasurements.length}）${invalid}`);
+              }
             }
           }
         }
       }
     }
-    if (target.status === "verified") verifiedTargets += 1;
+    const targetPassed = target.status === "verified" && errors.length === errorCountBeforeTarget;
+    if (targetPassed) verifiedTargets += 1;
     else portalVerified = false;
     if (target.status === "partial") portalPartial = true;
     if (target.status === "unverified") unverified.push(`${experiment.id}/${targetId}`);

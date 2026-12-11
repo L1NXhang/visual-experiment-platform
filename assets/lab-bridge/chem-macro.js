@@ -39,13 +39,16 @@ function round(value, digits = 4) {
 }
 
 function measurement(value, unit, method, precision, reason = null) {
-  const finite = typeof value === 'number' && Number.isFinite(value);
+  const validNumber = typeof value === 'number' && Number.isFinite(value);
+  const validBoolean = typeof value === 'boolean';
+  const validString = typeof value === 'string' && value.trim().length > 0;
+  const valid = validNumber || validBoolean || validString;
   return measured(
-    finite ? value : null,
+    valid ? value : null,
     unit,
     method,
     precision,
-    finite ? null : (reason || 'VALUE_UNAVAILABLE'),
+    valid ? null : (reason || 'VALUE_UNAVAILABLE'),
   );
 }
 
@@ -122,9 +125,47 @@ function actChem13(name) {
 
 function actChem01(name) {
   const owner = api();
+  const s = sim();
+  // The page's app.act() only starts camera/hand tweens and app.busy causes
+  // subsequent requests to be dropped. The model itself exposes synchronous
+  // semantic commits; use those for deterministic Agent actions. insertSpoon
+  // is committed when the animated spoon reaches the jar, so record the same
+  // explicit insertion transition here without changing the visual path.
+  switch (name) {
+    case 'load':
+      requireCondition(!s.loaded, '药品已经装入');
+      requireCondition(s.load() !== false, '药品加入失败');
+      return;
+    case 'clamp':
+      requireCondition(s.loaded, '请先装入药品');
+      requireCondition(s.clampOpen, '弹簧夹已经夹紧');
+      s.commitClamp(0);
+      return;
+    case 'light':
+      requireCondition(s.loaded, '请先装入药品');
+      requireCondition(!s.lampOn, '酒精灯已经点燃');
+      requireCondition(s.light() !== false, '酒精灯点燃失败');
+      return;
+    case 'ignite':
+      requireCondition(s.loaded && s.lampOn, '需要先装入药品并点燃酒精灯');
+      requireCondition(!s.lit && !s.everLit, '药品已经点燃过');
+      requireCondition(s.ignite() !== false, '药品点燃失败');
+      return;
+    case 'insert':
+      requireCondition(s.everLit, '请先点燃燃烧匙中的药品');
+      requireCondition(!s.inserted, '燃烧匙已经伸入并塞紧');
+      s.recordInsert();
+      return;
+    case 'open':
+      requireCondition(s.everLit, '尚未发生燃烧，不能执行实验后开夹读数');
+      requireCondition(!s.clampOpen, '弹簧夹已经打开');
+      s.commitClamp(1);
+      return;
+    default:
+      break;
+  }
   const app = owner.app;
   if (!app || typeof app.act !== 'function') fail('ACTION_UNAVAILABLE', '页面未开放实验动作');
-  if (app.busy) fail('ACTION_BUSY', '上一个实验操作尚未完成，请先推进仿真时间');
   const accepted = app.act(name, { silent: true });
   if (accepted === false) fail('ACTION_REJECTED', `当前状态不能执行 ${name}`);
 }
@@ -383,11 +424,13 @@ const configs = {
       },
       testWithPhPaper(s) {
         if (s.V() < 0.5) fail('ACTION_PRECONDITION_FAILED', '烧杯中尚无溶液，无法蘸取');
-        actChem13('phpaper');
+        requireCondition(s.dipRod() !== false, '玻璃棒蘸取溶液失败');
+        requireCondition(s.touchPhPaper() !== false, 'pH 试纸显色失败');
       },
       testWithLitmus(s) {
         if (s.V() < 0.5) fail('ACTION_PRECONDITION_FAILED', '烧杯中尚无溶液，无法蘸取');
-        actChem13('litmus');
+        requireCondition(s.dipRod() !== false, '玻璃棒蘸取溶液失败');
+        requireCondition(s.touchLitmus() !== false, '石蕊试纸显色失败');
       },
     },
     reset() {
@@ -1022,11 +1065,11 @@ const configs = {
         co2ProducedML: measurement(s.co2Ml(), 'mL', 'stoichiometric_co2_output', 0.1),
         coConsumedML: measurement(s.coInMl(), 'mL', 'cumulative_co_supplied', 0.1),
         limewaterTurbidity: measurement(s.limeTurbid, 'fraction', 'caco3_and_excess_co2_clearing', 0.01),
-        tailGasBurnning: measurement(s.tailLit ? 1 : 0, 'boolean', 'tail_flame_state', 1),
+        tailGasBurnning: measurement(Boolean(s.tailLit), 'boolean', 'tail_flame_state', 1),
         gasPurityAtTest: measurement(s.pureTested ? s.purityAtTest * 100 : null, '%', '1-airFraction_at_purity_test', 0.1, 'PURITY_TEST_NOT_PERFORMED'),
         ventedCOML: measurement(s.vented * 24000, 'mL', 'unburned_or_uncollected_co', 1),
         balloonVolumeL: measurement(s.balloonVol, 'L', 'tail_gas_balloon_balance', 0.01),
-        magnetAttracted: measurement(s.magnetTested ? (s.attracted ? 1 : 0) : null, 'boolean', 'cold_fe_product_magnet_test', 1, 'MAGNET_TEST_NOT_PERFORMED'),
+        magnetAttracted: measurement(s.magnetTested ? Boolean(s.attracted) : null, 'boolean', 'cold_fe_product_magnet_test', 1, 'MAGNET_TEST_NOT_PERFORMED'),
         elapsedSeconds: measurement(s.t, 's', 'model_simulation_clock', 0.1),
         procedureStep: measurement(procedureStep(s), 'step', 'guided_mode_step_index', 1),
       };
@@ -1084,8 +1127,8 @@ const configs = {
         p2o5GeneratedMmol: measurement(s.p2o5, 'mmol', 'phosphorus_oxidation_stoichiometry', 0.001),
         copperWhitePhosphorusRemainingMmol: measurement(s.cw.n, 'mmol', 'copper_sheet_phosphorus_left', 0.001),
         underwaterWhitePhosphorusRemainingMmol: measurement(s.uw.n, 'mmol', 'underwater_phosphorus_left', 0.001),
-        copperWhiteBurnning: measurement(s.cw.burning ? 1 : 0, 'boolean', 'ignition_temperature_and_oxygen_condition', 1),
-        underwaterWhiteBurnning: measurement(s.uw.burning ? 1 : 0, 'boolean', 'temperature_plus_oxygen_supply', 1),
+        copperWhiteBurnning: measurement(Boolean(s.cw.burning), 'boolean', 'ignition_temperature_and_oxygen_condition', 1),
+        underwaterWhiteBurnning: measurement(Boolean(s.uw.burning), 'boolean', 'temperature_plus_oxygen_supply', 1),
         elapsedSeconds: measurement(s.t, 's', 'model_simulation_clock', 0.1),
       };
     },
@@ -1463,7 +1506,7 @@ const configs = {
         temperatureC: measurement(b.water ? b.T : null, 'degC', 'exothermic_reaction_heat_balance', 0.1, 'WATER_NOT_ADDED'),
         pH: measurement(b.water && b.h2o > 0 ? b.pH : null, 'pH', 'naoh_concentration_and_water_autoionization', 0.01, 'WATER_NOT_ADDED'),
         phenolphthaleinRedIndex: measurement(s.phenol ? b.red : null, 'index', 'red_color_then_bleaching', 0.01, 'PHENOLPHTHALEIN_NOT_ADDED'),
-        splintRelit: measurement(s.splint.tested ? (s.splint.relit ? 1 : 0) : null, 'boolean', 'glowing_splint_relight_test', 1, 'SPLINT_NOT_TESTED'),
+        splintRelit: measurement(s.splint.tested ? Boolean(s.splint.relit) : null, 'boolean', 'glowing_splint_relight_test', 1, 'SPLINT_NOT_TESTED'),
         waterVolumeML: measurement(s.liquidL() * 1000, 'mL', 'water_fill_plus_reaction_volume_terms', 0.01),
         elapsedSeconds: measurement(b.t, 's', 'model_simulation_clock', 0.1),
         procedureStep: measurement(procedureStep(s), 'step', 'guided_mode_step_index', 1),

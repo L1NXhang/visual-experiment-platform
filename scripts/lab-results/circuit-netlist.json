@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "status": "pass",
-  "startedAt": "2026-12-10T09:12:14.959Z",
+  "startedAt": "2026-12-10T14:13:00.303Z",
   "base": "http://127.0.0.1:4174",
   "transport": "direct same-origin iframe + LabHost postMessage v1 (registry unchanged)",
   "results": [
@@ -74,7 +74,7 @@
         {
           "check": "step_reset_and_reset_document",
           "status": "pass",
-          "steppedTime": 0.06389999999999964
+          "steppedTime": 0.05
         },
         {
           "check": "parallel_topology_and_numeric_assertions",
@@ -305,11 +305,6101 @@
           "count": 25
         }
       ],
-      "parameterCount": 1,
-      "parametersVerified": 1,
-      "parameterEvidence": {
-        "document": "configure_document_nondefault_full_roundtrip"
+      "contexts": [
+        {
+          "id": "series-closed",
+          "runId": "run_d08df87e046b206a3b601e35",
+          "revision": 0,
+          "values": {
+            "sourceVoltage": {
+              "value": 5.901889812013331,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_source_terminal_voltage",
+              "precision": 0.01
+            },
+            "sourceCurrent": {
+              "value": 0.1962203759733412,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_source_output_current",
+              "precision": 0.001
+            },
+            "equivalentResistance": {
+              "value": 30.077864150128686,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "terminal_U_over_abs_I",
+              "precision": 0.01
+            },
+            "probeCurrent": {
+              "value": 0.19556835145476165,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_probe_component_current",
+              "precision": 0.001
+            },
+            "probeVoltage": {
+              "value": 1.9556835145476166,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_probe_component_voltage",
+              "precision": 0.01
+            },
+            "probeResistance": {
+              "value": 10,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "abs_probe_U_over_I",
+              "precision": 0.01
+            },
+            "seriesLoadResistance": {
+              "value": 30,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "sum_active_load_abs_U_over_I; topology-independent diagnostic",
+              "precision": 0.01
+            },
+            "parallelLoadResistance": {
+              "value": 6.666666666666666,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "reciprocal_sum_active_load_conductance; diagnostic",
+              "precision": 0.01
+            },
+            "faultCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "model_fault_summary",
+              "precision": 1
+            },
+            "shortCircuit": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_short_path_detection",
+              "precision": 1
+            },
+            "openSwitchCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "document_switch_states",
+              "precision": 1
+            },
+            "solverOk": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "mna_solver_status",
+              "precision": 1
+            },
+            "simulationTime": {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "method": "existing_model_clock; preview does not advance",
+              "precision": 0.001
+            },
+            "componentCount": {
+              "value": 6,
+              "unit": "count",
+              "method": "document_component_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "nodeCount": {
+              "value": 6,
+              "unit": "count",
+              "method": "document_node_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "edgeCount": {
+              "value": 1,
+              "unit": "count",
+              "method": "document_edge_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "ammeterReading": {
+              "value": 0.19622037592789354,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_meter_branch_current",
+              "precision": 0.001
+            },
+            "ammeterRange": {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "ammeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "voltmeterReading": {
+              "value": 1.9560733472016287,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_voltmeter_branch_voltage",
+              "precision": 0.01
+            },
+            "voltmeterRange": {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "voltmeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "galvanometerReading": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "mna_meter_branch_current",
+              "precision": 0.000001,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerRange": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "declared_meter_range",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerOverrange": {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "method": "model_meter_overrange_flag",
+              "precision": 1,
+              "reason": "METER_NOT_PRESENT"
+            }
+          },
+          "state": {
+            "sourceEmfV": 6,
+            "sourceTerminalVoltageV": 5.901889812013331,
+            "sourceCurrentA": 0.1962203759733412,
+            "equivalentResistanceOhm": 30.077864150128686,
+            "equivalentResistanceReason": null,
+            "probeId": "r1",
+            "probeCurrentA": 0.19556835145476165,
+            "probeVoltageV": 1.9556835145476166,
+            "probeResistanceOhm": 10,
+            "seriesLoadResistanceOhm": 30,
+            "parallelLoadResistanceOhm": 6.666666666666666,
+            "faultCount": 0,
+            "shortCircuit": 0,
+            "openSwitchCount": 0,
+            "solverOk": 1,
+            "simulationTimeS": 0
+          }
+        },
+        {
+          "id": "series-r1-30",
+          "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+          "revision": 1,
+          "values": {
+            "sourceVoltage": {
+              "value": 7.43249472186854,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_source_terminal_voltage",
+              "precision": 0.01
+            },
+            "sourceCurrent": {
+              "value": 0.1350105562629252,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_source_output_current",
+              "precision": 0.001
+            },
+            "equivalentResistance": {
+              "value": 55.05121175409565,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "terminal_U_over_abs_I",
+              "precision": 0.01
+            },
+            "probeCurrent": {
+              "value": 0.1350105561621737,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_probe_component_current",
+              "precision": 0.001
+            },
+            "probeVoltage": {
+              "value": 3.3752639040543424,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_probe_component_voltage",
+              "precision": 0.01
+            },
+            "probeResistance": {
+              "value": 25,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "abs_probe_U_over_I",
+              "precision": 0.01
+            },
+            "seriesLoadResistance": {
+              "value": 55,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "sum_active_load_abs_U_over_I; topology-independent diagnostic",
+              "precision": 0.01
+            },
+            "parallelLoadResistance": {
+              "value": 13.636363636363637,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "reciprocal_sum_active_load_conductance; diagnostic",
+              "precision": 0.01
+            },
+            "faultCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "model_fault_summary",
+              "precision": 1
+            },
+            "shortCircuit": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_short_path_detection",
+              "precision": 1
+            },
+            "openSwitchCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "document_switch_states",
+              "precision": 1
+            },
+            "solverOk": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "mna_solver_status",
+              "precision": 1
+            },
+            "simulationTime": {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "method": "existing_model_clock; preview does not advance",
+              "precision": 0.001
+            },
+            "componentCount": {
+              "value": 6,
+              "unit": "count",
+              "method": "document_component_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "nodeCount": {
+              "value": 6,
+              "unit": "count",
+              "method": "document_node_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "edgeCount": {
+              "value": 1,
+              "unit": "count",
+              "method": "document_edge_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "ammeterReading": {
+              "value": 0.13501055620570135,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_meter_branch_current",
+              "precision": 0.001
+            },
+            "ammeterRange": {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "ammeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "voltmeterReading": {
+              "value": 4.042500627132047,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_voltmeter_branch_voltage",
+              "precision": 0.01
+            },
+            "voltmeterRange": {
+              "value": 15,
+              "unit": "V",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "voltmeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "galvanometerReading": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "mna_meter_branch_current",
+              "precision": 0.000001,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerRange": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "declared_meter_range",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerOverrange": {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "method": "model_meter_overrange_flag",
+              "precision": 1,
+              "reason": "METER_NOT_PRESENT"
+            }
+          },
+          "state": {
+            "sourceEmfV": 7.5,
+            "sourceTerminalVoltageV": 7.43249472186854,
+            "sourceCurrentA": 0.1350105562629252,
+            "equivalentResistanceOhm": 55.05121175409565,
+            "equivalentResistanceReason": null,
+            "probeId": "r2",
+            "probeCurrentA": 0.1350105561621737,
+            "probeVoltageV": 3.3752639040543424,
+            "probeResistanceOhm": 25,
+            "seriesLoadResistanceOhm": 55,
+            "parallelLoadResistanceOhm": 13.636363636363637,
+            "faultCount": 0,
+            "shortCircuit": 0,
+            "openSwitchCount": 0,
+            "solverOk": 1,
+            "simulationTimeS": 0
+          }
+        },
+        {
+          "id": "parallel-closed",
+          "runId": "run_bd9bcb0b1fda8cf92faa3989",
+          "revision": 1,
+          "values": {
+            "sourceVoltage": {
+              "value": 2.7933910161783304,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_source_terminal_voltage",
+              "precision": 0.01
+            },
+            "sourceCurrent": {
+              "value": 0.41321796764333935,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_source_output_current",
+              "precision": 0.001
+            },
+            "equivalentResistance": {
+              "value": 6.760090884018356,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "terminal_U_over_abs_I",
+              "precision": 0.01
+            },
+            "probeCurrent": {
+              "value": 0.13744302428987037,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_probe_component_current",
+              "precision": 0.001
+            },
+            "probeVoltage": {
+              "value": 2.7488604857974077,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_probe_component_voltage",
+              "precision": 0.01
+            },
+            "probeResistance": {
+              "value": 20,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "abs_probe_U_over_I",
+              "precision": 0.01
+            },
+            "seriesLoadResistance": {
+              "value": 30,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "sum_active_load_abs_U_over_I; topology-independent diagnostic",
+              "precision": 0.01
+            },
+            "parallelLoadResistance": {
+              "value": 6.666666666666666,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "reciprocal_sum_active_load_conductance; diagnostic",
+              "precision": 0.01
+            },
+            "faultCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "model_fault_summary",
+              "precision": 1
+            },
+            "shortCircuit": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_short_path_detection",
+              "precision": 1
+            },
+            "openSwitchCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "document_switch_states",
+              "precision": 1
+            },
+            "solverOk": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "mna_solver_status",
+              "precision": 1
+            },
+            "simulationTime": {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "method": "existing_model_clock; preview does not advance",
+              "precision": 0.001
+            },
+            "componentCount": {
+              "value": 6,
+              "unit": "count",
+              "method": "document_component_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "nodeCount": {
+              "value": 5,
+              "unit": "count",
+              "method": "document_node_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "edgeCount": {
+              "value": 1,
+              "unit": "count",
+              "method": "document_edge_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "ammeterReading": {
+              "value": 0.4132179676218284,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_meter_branch_current",
+              "precision": 0.001
+            },
+            "ammeterRange": {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "ammeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "voltmeterReading": {
+              "value": 2.749133539090295,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_voltmeter_branch_voltage",
+              "precision": 0.01
+            },
+            "voltmeterRange": {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "voltmeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "galvanometerReading": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "mna_meter_branch_current",
+              "precision": 0.000001,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerRange": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "declared_meter_range",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerOverrange": {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "method": "model_meter_overrange_flag",
+              "precision": 1,
+              "reason": "METER_NOT_PRESENT"
+            }
+          },
+          "state": {
+            "sourceEmfV": 3,
+            "sourceTerminalVoltageV": 2.7933910161783304,
+            "sourceCurrentA": 0.41321796764333935,
+            "equivalentResistanceOhm": 6.760090884018356,
+            "equivalentResistanceReason": null,
+            "probeId": "r1",
+            "probeCurrentA": 0.13744302428987037,
+            "probeVoltageV": 2.7488604857974077,
+            "probeResistanceOhm": 20,
+            "seriesLoadResistanceOhm": 30,
+            "parallelLoadResistanceOhm": 6.666666666666666,
+            "faultCount": 0,
+            "shortCircuit": 0,
+            "openSwitchCount": 0,
+            "solverOk": 1,
+            "simulationTimeS": 0
+          }
+        },
+        {
+          "id": "open-switch",
+          "runId": "run_2021c75f74e2afa660c7e37c",
+          "revision": 1,
+          "values": {
+            "sourceVoltage": {
+              "value": 5.999999999988403,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_source_terminal_voltage",
+              "precision": 0.01
+            },
+            "sourceCurrent": {
+              "value": 2.3192114895164802e-11,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_source_output_current",
+              "precision": 0.001
+            },
+            "equivalentResistance": {
+              "value": null,
+              "unit": "ohm",
+              "status": "unavailable",
+              "method": "terminal_U_over_abs_I",
+              "precision": 0.01,
+              "reason": "OPEN_CIRCUIT"
+            },
+            "probeCurrent": {
+              "value": 0,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_probe_component_current",
+              "precision": 0.001
+            },
+            "probeVoltage": {
+              "value": 0,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_probe_component_voltage",
+              "precision": 0.01
+            },
+            "probeResistance": {
+              "value": 10,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "abs_probe_U_over_I",
+              "precision": 0.01
+            },
+            "seriesLoadResistance": {
+              "value": null,
+              "unit": "ohm",
+              "status": "unavailable",
+              "method": "sum_active_load_abs_U_over_I; topology-independent diagnostic",
+              "precision": 0.01,
+              "reason": "NO_ACTIVE_LOAD"
+            },
+            "parallelLoadResistance": {
+              "value": null,
+              "unit": "ohm",
+              "status": "unavailable",
+              "method": "reciprocal_sum_active_load_conductance; diagnostic",
+              "precision": 0.01,
+              "reason": "NO_ACTIVE_LOAD"
+            },
+            "faultCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "model_fault_summary",
+              "precision": 1
+            },
+            "shortCircuit": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_short_path_detection",
+              "precision": 1
+            },
+            "openSwitchCount": {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "method": "document_switch_states",
+              "precision": 1
+            },
+            "solverOk": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "mna_solver_status",
+              "precision": 1
+            },
+            "simulationTime": {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "method": "existing_model_clock; preview does not advance",
+              "precision": 0.001
+            },
+            "componentCount": {
+              "value": 6,
+              "unit": "count",
+              "method": "document_component_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "nodeCount": {
+              "value": 6,
+              "unit": "count",
+              "method": "document_node_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "edgeCount": {
+              "value": 1,
+              "unit": "count",
+              "method": "document_edge_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "ammeterReading": {
+              "value": 0,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_meter_branch_current",
+              "precision": 0.001
+            },
+            "ammeterRange": {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "ammeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "voltmeterReading": {
+              "value": 0,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_voltmeter_branch_voltage",
+              "precision": 0.01
+            },
+            "voltmeterRange": {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "voltmeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "galvanometerReading": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "mna_meter_branch_current",
+              "precision": 0.000001,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerRange": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "declared_meter_range",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerOverrange": {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "method": "model_meter_overrange_flag",
+              "precision": 1,
+              "reason": "METER_NOT_PRESENT"
+            }
+          },
+          "state": {
+            "sourceEmfV": 6,
+            "sourceTerminalVoltageV": 5.999999999988403,
+            "sourceCurrentA": 2.3192114895164802e-11,
+            "equivalentResistanceOhm": null,
+            "equivalentResistanceReason": "OPEN_CIRCUIT",
+            "probeId": "r1",
+            "probeCurrentA": 0,
+            "probeVoltageV": 0,
+            "probeResistanceOhm": 10,
+            "seriesLoadResistanceOhm": null,
+            "parallelLoadResistanceOhm": null,
+            "faultCount": 0,
+            "shortCircuit": 0,
+            "openSwitchCount": 1,
+            "solverOk": 1,
+            "simulationTimeS": 0
+          }
+        },
+        {
+          "id": "explicit-short-fault",
+          "runId": "run_7c9742721193da5b1f7ccecb",
+          "revision": 1,
+          "values": {
+            "sourceVoltage": {
+              "value": 0.30264340945868756,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_source_terminal_voltage",
+              "precision": 0.01
+            },
+            "sourceCurrent": {
+              "value": 5.394713181082625,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_source_output_current",
+              "precision": 0.001
+            },
+            "equivalentResistance": {
+              "value": 0.056099999999991164,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "terminal_U_over_abs_I",
+              "precision": 0.01
+            },
+            "probeCurrent": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "mna_probe_component_current",
+              "precision": 0.001,
+              "reason": "NO_PROBE_COMPONENT"
+            },
+            "probeVoltage": {
+              "value": null,
+              "unit": "V",
+              "status": "unavailable",
+              "method": "mna_probe_component_voltage",
+              "precision": 0.01,
+              "reason": "NO_PROBE_COMPONENT"
+            },
+            "probeResistance": {
+              "value": null,
+              "unit": "ohm",
+              "status": "unavailable",
+              "method": "abs_probe_U_over_I",
+              "precision": 0.01,
+              "reason": "NO_PROBE_COMPONENT"
+            },
+            "seriesLoadResistance": {
+              "value": 0.05,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "sum_active_load_abs_U_over_I; topology-independent diagnostic",
+              "precision": 0.01
+            },
+            "parallelLoadResistance": {
+              "value": 0.05,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "reciprocal_sum_active_load_conductance; diagnostic",
+              "precision": 0.01
+            },
+            "faultCount": {
+              "value": 7,
+              "unit": "count",
+              "status": "computed",
+              "method": "model_fault_summary",
+              "precision": 1
+            },
+            "shortCircuit": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_short_path_detection",
+              "precision": 1
+            },
+            "openSwitchCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "document_switch_states",
+              "precision": 1
+            },
+            "solverOk": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "mna_solver_status",
+              "precision": 1
+            },
+            "simulationTime": {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "method": "existing_model_clock; preview does not advance",
+              "precision": 0.001
+            },
+            "componentCount": {
+              "value": 3,
+              "unit": "count",
+              "method": "document_component_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "nodeCount": {
+              "value": 3,
+              "unit": "count",
+              "method": "document_node_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "edgeCount": {
+              "value": 0,
+              "unit": "count",
+              "method": "document_edge_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "ammeterReading": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "mna_meter_branch_current",
+              "precision": 0.001,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "ammeterRange": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "declared_meter_range",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "ammeterOverrange": {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "method": "model_meter_overrange_flag",
+              "precision": 1,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "voltmeterReading": {
+              "value": null,
+              "unit": "V",
+              "status": "unavailable",
+              "method": "mna_voltmeter_branch_voltage",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "voltmeterRange": {
+              "value": null,
+              "unit": "V",
+              "status": "unavailable",
+              "method": "declared_meter_range",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "voltmeterOverrange": {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "method": "model_meter_overrange_flag",
+              "precision": 1,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerReading": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "mna_meter_branch_current",
+              "precision": 0.000001,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerRange": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "declared_meter_range",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerOverrange": {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "method": "model_meter_overrange_flag",
+              "precision": 1,
+              "reason": "METER_NOT_PRESENT"
+            }
+          },
+          "state": {
+            "sourceEmfV": 3,
+            "sourceTerminalVoltageV": 0.30264340945868756,
+            "sourceCurrentA": 5.394713181082625,
+            "equivalentResistanceOhm": 0.056099999999991164,
+            "equivalentResistanceReason": null,
+            "probeId": null,
+            "probeCurrentA": null,
+            "probeVoltageV": null,
+            "probeResistanceOhm": null,
+            "seriesLoadResistanceOhm": 0.05,
+            "parallelLoadResistanceOhm": 0.05,
+            "faultCount": 7,
+            "shortCircuit": 1,
+            "openSwitchCount": 0,
+            "solverOk": 1,
+            "simulationTimeS": 0
+          }
+        },
+        {
+          "id": "before-clear-records",
+          "runId": "run_ddfddf803876ac208f3aeafd",
+          "revision": 1,
+          "values": {
+            "sourceVoltage": {
+              "value": 2.7933910161783304,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_source_terminal_voltage",
+              "precision": 0.01
+            },
+            "sourceCurrent": {
+              "value": 0.41321796764333935,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_source_output_current",
+              "precision": 0.001
+            },
+            "equivalentResistance": {
+              "value": 6.760090884018356,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "terminal_U_over_abs_I",
+              "precision": 0.01
+            },
+            "probeCurrent": {
+              "value": 0.13744302428987037,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_probe_component_current",
+              "precision": 0.001
+            },
+            "probeVoltage": {
+              "value": 2.7488604857974077,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_probe_component_voltage",
+              "precision": 0.01
+            },
+            "probeResistance": {
+              "value": 20,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "abs_probe_U_over_I",
+              "precision": 0.01
+            },
+            "seriesLoadResistance": {
+              "value": 30,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "sum_active_load_abs_U_over_I; topology-independent diagnostic",
+              "precision": 0.01
+            },
+            "parallelLoadResistance": {
+              "value": 6.666666666666666,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "reciprocal_sum_active_load_conductance; diagnostic",
+              "precision": 0.01
+            },
+            "faultCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "model_fault_summary",
+              "precision": 1
+            },
+            "shortCircuit": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_short_path_detection",
+              "precision": 1
+            },
+            "openSwitchCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "document_switch_states",
+              "precision": 1
+            },
+            "solverOk": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "mna_solver_status",
+              "precision": 1
+            },
+            "simulationTime": {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "method": "existing_model_clock; preview does not advance",
+              "precision": 0.001
+            },
+            "componentCount": {
+              "value": 6,
+              "unit": "count",
+              "method": "document_component_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "nodeCount": {
+              "value": 5,
+              "unit": "count",
+              "method": "document_node_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "edgeCount": {
+              "value": 1,
+              "unit": "count",
+              "method": "document_edge_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "ammeterReading": {
+              "value": 0.4132179676218284,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_meter_branch_current",
+              "precision": 0.001
+            },
+            "ammeterRange": {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "ammeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "voltmeterReading": {
+              "value": 2.749133539090295,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_voltmeter_branch_voltage",
+              "precision": 0.01
+            },
+            "voltmeterRange": {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "voltmeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "galvanometerReading": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "mna_meter_branch_current",
+              "precision": 0.000001,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerRange": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "declared_meter_range",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerOverrange": {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "method": "model_meter_overrange_flag",
+              "precision": 1,
+              "reason": "METER_NOT_PRESENT"
+            }
+          },
+          "state": {
+            "sourceEmfV": 3,
+            "sourceTerminalVoltageV": 2.7933910161783304,
+            "sourceCurrentA": 0.41321796764333935,
+            "equivalentResistanceOhm": 6.760090884018356,
+            "equivalentResistanceReason": null,
+            "probeId": "r1",
+            "probeCurrentA": 0.13744302428987037,
+            "probeVoltageV": 2.7488604857974077,
+            "probeResistanceOhm": 20,
+            "seriesLoadResistanceOhm": 30,
+            "parallelLoadResistanceOhm": 6.666666666666666,
+            "faultCount": 0,
+            "shortCircuit": 0,
+            "openSwitchCount": 0,
+            "solverOk": 1,
+            "simulationTimeS": 0
+          }
+        },
+        {
+          "id": "after-clear-records",
+          "runId": "run_0f47de3e136313ccb6f78750",
+          "revision": 1,
+          "values": {
+            "sourceVoltage": {
+              "value": 2.7933910161783304,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_source_terminal_voltage",
+              "precision": 0.01
+            },
+            "sourceCurrent": {
+              "value": 0.41321796764333935,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_source_output_current",
+              "precision": 0.001
+            },
+            "equivalentResistance": {
+              "value": 6.760090884018356,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "terminal_U_over_abs_I",
+              "precision": 0.01
+            },
+            "probeCurrent": {
+              "value": 0.13744302428987037,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_probe_component_current",
+              "precision": 0.001
+            },
+            "probeVoltage": {
+              "value": 2.7488604857974077,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_probe_component_voltage",
+              "precision": 0.01
+            },
+            "probeResistance": {
+              "value": 20,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "abs_probe_U_over_I",
+              "precision": 0.01
+            },
+            "seriesLoadResistance": {
+              "value": 30,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "sum_active_load_abs_U_over_I; topology-independent diagnostic",
+              "precision": 0.01
+            },
+            "parallelLoadResistance": {
+              "value": 6.666666666666666,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "reciprocal_sum_active_load_conductance; diagnostic",
+              "precision": 0.01
+            },
+            "faultCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "model_fault_summary",
+              "precision": 1
+            },
+            "shortCircuit": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_short_path_detection",
+              "precision": 1
+            },
+            "openSwitchCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "document_switch_states",
+              "precision": 1
+            },
+            "solverOk": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "mna_solver_status",
+              "precision": 1
+            },
+            "simulationTime": {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "method": "existing_model_clock; preview does not advance",
+              "precision": 0.001
+            },
+            "componentCount": {
+              "value": 6,
+              "unit": "count",
+              "method": "document_component_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "nodeCount": {
+              "value": 5,
+              "unit": "count",
+              "method": "document_node_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "edgeCount": {
+              "value": 1,
+              "unit": "count",
+              "method": "document_edge_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "ammeterReading": {
+              "value": 0.4132179676218284,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_meter_branch_current",
+              "precision": 0.001
+            },
+            "ammeterRange": {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "ammeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "voltmeterReading": {
+              "value": 2.749133539090295,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_voltmeter_branch_voltage",
+              "precision": 0.01
+            },
+            "voltmeterRange": {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "voltmeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "galvanometerReading": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "mna_meter_branch_current",
+              "precision": 0.000001,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerRange": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "declared_meter_range",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerOverrange": {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "method": "model_meter_overrange_flag",
+              "precision": 1,
+              "reason": "METER_NOT_PRESENT"
+            }
+          },
+          "state": {
+            "sourceEmfV": 3,
+            "sourceTerminalVoltageV": 2.7933910161783304,
+            "sourceCurrentA": 0.41321796764333935,
+            "equivalentResistanceOhm": 6.760090884018356,
+            "equivalentResistanceReason": null,
+            "probeId": "r1",
+            "probeCurrentA": 0.13744302428987037,
+            "probeVoltageV": 2.7488604857974077,
+            "probeResistanceOhm": 20,
+            "seriesLoadResistanceOhm": 30,
+            "parallelLoadResistanceOhm": 6.666666666666666,
+            "faultCount": 0,
+            "shortCircuit": 0,
+            "openSwitchCount": 0,
+            "solverOk": 1,
+            "simulationTimeS": 0
+          }
+        },
+        {
+          "id": "galvanometer-branch",
+          "runId": "run_3085e5b09aa665467d28ecfb",
+          "revision": 1,
+          "values": {
+            "sourceVoltage": {
+              "value": 2.792246486270895,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_source_terminal_voltage",
+              "precision": 0.01
+            },
+            "sourceCurrent": {
+              "value": 0.41550702745821005,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_source_output_current",
+              "precision": 0.001
+            },
+            "equivalentResistance": {
+              "value": 6.720094491185778,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "terminal_U_over_abs_I",
+              "precision": 0.01
+            },
+            "probeCurrent": {
+              "value": 0.1373735468269364,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_probe_component_current",
+              "precision": 0.001
+            },
+            "probeVoltage": {
+              "value": 2.7474709365387278,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_probe_component_voltage",
+              "precision": 0.01
+            },
+            "probeResistance": {
+              "value": 20,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "abs_probe_U_over_I",
+              "precision": 0.01
+            },
+            "seriesLoadResistance": {
+              "value": 1030,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "sum_active_load_abs_U_over_I; topology-independent diagnostic",
+              "precision": 0.01
+            },
+            "parallelLoadResistance": {
+              "value": 6.62251655629139,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "reciprocal_sum_active_load_conductance; diagnostic",
+              "precision": 0.01
+            },
+            "faultCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "model_fault_summary",
+              "precision": 1
+            },
+            "shortCircuit": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_short_path_detection",
+              "precision": 1
+            },
+            "openSwitchCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "document_switch_states",
+              "precision": 1
+            },
+            "solverOk": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "mna_solver_status",
+              "precision": 1
+            },
+            "simulationTime": {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "method": "existing_model_clock; preview does not advance",
+              "precision": 0.001
+            },
+            "componentCount": {
+              "value": 8,
+              "unit": "count",
+              "method": "document_component_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "nodeCount": {
+              "value": 6,
+              "unit": "count",
+              "method": "document_node_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "edgeCount": {
+              "value": 1,
+              "unit": "count",
+              "method": "document_edge_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "ammeterReading": {
+              "value": 0.4155070274367212,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_meter_branch_current",
+              "precision": 0.001
+            },
+            "ammeterRange": {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "ammeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "voltmeterReading": {
+              "value": 2.7477438518031465,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_voltmeter_branch_voltage",
+              "precision": 0.01
+            },
+            "voltmeterRange": {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "voltmeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "galvanometerReading": {
+              "value": 0.0024979415374041572,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_meter_branch_current",
+              "precision": 0.000001
+            },
+            "galvanometerRange": {
+              "value": 0.003,
+              "unit": "A",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "galvanometerOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            }
+          },
+          "state": {
+            "sourceEmfV": 3,
+            "sourceTerminalVoltageV": 2.792246486270895,
+            "sourceCurrentA": 0.41550702745821005,
+            "equivalentResistanceOhm": 6.720094491185778,
+            "equivalentResistanceReason": null,
+            "probeId": "r1",
+            "probeCurrentA": 0.1373735468269364,
+            "probeVoltageV": 2.7474709365387278,
+            "probeResistanceOhm": 20,
+            "seriesLoadResistanceOhm": 1030,
+            "parallelLoadResistanceOhm": 6.62251655629139,
+            "faultCount": 0,
+            "shortCircuit": 0,
+            "openSwitchCount": 0,
+            "solverOk": 1,
+            "simulationTimeS": 0
+          }
+        },
+        {
+          "id": "sample-final-series",
+          "runId": "run_9c5f6695edc8bb26e15c45ae",
+          "revision": 1,
+          "values": {
+            "sourceVoltage": {
+              "value": 8.955038097182175,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_source_terminal_voltage",
+              "precision": 0.01
+            },
+            "sourceCurrent": {
+              "value": 0.08992380563564478,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_source_output_current",
+              "precision": 0.001
+            },
+            "equivalentResistance": {
+              "value": 99.58473213941136,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "terminal_U_over_abs_I",
+              "precision": 0.01
+            },
+            "probeCurrent": {
+              "value": 0.08874053995906614,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_probe_component_current",
+              "precision": 0.001
+            },
+            "probeVoltage": {
+              "value": 3.549621598362646,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_probe_component_voltage",
+              "precision": 0.01
+            },
+            "probeResistance": {
+              "value": 40,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "abs_probe_U_over_I",
+              "precision": 0.01
+            },
+            "seriesLoadResistance": {
+              "value": 100,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "sum_active_load_abs_U_over_I; topology-independent diagnostic",
+              "precision": 0.01
+            },
+            "parallelLoadResistance": {
+              "value": 23.999999999999996,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "reciprocal_sum_active_load_conductance; diagnostic",
+              "precision": 0.01
+            },
+            "faultCount": {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "method": "model_fault_summary",
+              "precision": 1
+            },
+            "shortCircuit": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_short_path_detection",
+              "precision": 1
+            },
+            "openSwitchCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "document_switch_states",
+              "precision": 1
+            },
+            "solverOk": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "mna_solver_status",
+              "precision": 1
+            },
+            "simulationTime": {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "method": "existing_model_clock; preview does not advance",
+              "precision": 0.001
+            },
+            "componentCount": {
+              "value": 6,
+              "unit": "count",
+              "method": "document_component_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "nodeCount": {
+              "value": 6,
+              "unit": "count",
+              "method": "document_node_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "edgeCount": {
+              "value": 1,
+              "unit": "count",
+              "method": "document_edge_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "ammeterReading": {
+              "value": 0.08992380556669843,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_meter_branch_current",
+              "precision": 0.001
+            },
+            "ammeterRange": {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "ammeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "voltmeterReading": {
+              "value": 3.549796712911424,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_voltmeter_branch_voltage",
+              "precision": 0.01
+            },
+            "voltmeterRange": {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "voltmeterOverrange": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "galvanometerReading": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "mna_meter_branch_current",
+              "precision": 0.000001,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerRange": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "declared_meter_range",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerOverrange": {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "method": "model_meter_overrange_flag",
+              "precision": 1,
+              "reason": "METER_NOT_PRESENT"
+            }
+          },
+          "state": {
+            "sourceEmfV": 9,
+            "sourceTerminalVoltageV": 8.955038097182175,
+            "sourceCurrentA": 0.08992380563564478,
+            "equivalentResistanceOhm": 99.58473213941136,
+            "equivalentResistanceReason": null,
+            "probeId": "r1",
+            "probeCurrentA": 0.08874053995906614,
+            "probeVoltageV": 3.549621598362646,
+            "probeResistanceOhm": 40,
+            "seriesLoadResistanceOhm": 100,
+            "parallelLoadResistanceOhm": 23.999999999999996,
+            "faultCount": 1,
+            "shortCircuit": 0,
+            "openSwitchCount": 0,
+            "solverOk": 1,
+            "simulationTimeS": 0
+          }
+        },
+        {
+          "id": "sample-final-parallel",
+          "runId": "run_d38f94ee3e0ba28d7eb3037c",
+          "revision": 1,
+          "values": {
+            "sourceVoltage": {
+              "value": 5.716311551324061,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_source_terminal_voltage",
+              "precision": 0.01
+            },
+            "sourceCurrent": {
+              "value": 0.5673768973518779,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_source_output_current",
+              "precision": 0.001
+            },
+            "equivalentResistance": {
+              "value": 10.074981159796673,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "terminal_U_over_abs_I",
+              "precision": 0.01
+            },
+            "probeCurrent": {
+              "value": 0.18850561581302241,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_probe_component_current",
+              "precision": 0.001
+            },
+            "probeVoltage": {
+              "value": 5.655168474390672,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_probe_component_voltage",
+              "precision": 0.01
+            },
+            "probeResistance": {
+              "value": 30,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "abs_probe_U_over_I",
+              "precision": 0.01
+            },
+            "seriesLoadResistance": {
+              "value": 45,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "sum_active_load_abs_U_over_I; topology-independent diagnostic",
+              "precision": 0.01
+            },
+            "parallelLoadResistance": {
+              "value": 10.000000000000002,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "reciprocal_sum_active_load_conductance; diagnostic",
+              "precision": 0.01
+            },
+            "faultCount": {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "method": "model_fault_summary",
+              "precision": 1
+            },
+            "shortCircuit": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_short_path_detection",
+              "precision": 1
+            },
+            "openSwitchCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "document_switch_states",
+              "precision": 1
+            },
+            "solverOk": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "mna_solver_status",
+              "precision": 1
+            },
+            "simulationTime": {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "method": "existing_model_clock; preview does not advance",
+              "precision": 0.001
+            },
+            "componentCount": {
+              "value": 6,
+              "unit": "count",
+              "method": "document_component_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "nodeCount": {
+              "value": 5,
+              "unit": "count",
+              "method": "document_node_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "edgeCount": {
+              "value": 1,
+              "unit": "count",
+              "method": "document_edge_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "ammeterReading": {
+              "value": 0.567376897307863,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_meter_branch_current",
+              "precision": 0.001
+            },
+            "ammeterRange": {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "ammeterOverrange": {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "voltmeterReading": {
+              "value": 5.655541715261155,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_voltmeter_branch_voltage",
+              "precision": 0.01
+            },
+            "voltmeterRange": {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "method": "declared_meter_range",
+              "precision": 0.01
+            },
+            "voltmeterOverrange": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_meter_overrange_flag",
+              "precision": 1
+            },
+            "galvanometerReading": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "mna_meter_branch_current",
+              "precision": 0.000001,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerRange": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "declared_meter_range",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerOverrange": {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "method": "model_meter_overrange_flag",
+              "precision": 1,
+              "reason": "METER_NOT_PRESENT"
+            }
+          },
+          "state": {
+            "sourceEmfV": 6,
+            "sourceTerminalVoltageV": 5.716311551324061,
+            "sourceCurrentA": 0.5673768973518779,
+            "equivalentResistanceOhm": 10.074981159796673,
+            "equivalentResistanceReason": null,
+            "probeId": "r1",
+            "probeCurrentA": 0.18850561581302241,
+            "probeVoltageV": 5.655168474390672,
+            "probeResistanceOhm": 30,
+            "seriesLoadResistanceOhm": 45,
+            "parallelLoadResistanceOhm": 10.000000000000002,
+            "faultCount": 1,
+            "shortCircuit": 0,
+            "openSwitchCount": 0,
+            "solverOk": 1,
+            "simulationTimeS": 0
+          }
+        },
+        {
+          "id": "sample-final-short",
+          "runId": "run_2537a9c02dc7e3f69909858b",
+          "revision": 1,
+          "values": {
+            "sourceVoltage": {
+              "value": 0.30264340945868756,
+              "unit": "V",
+              "status": "computed",
+              "method": "mna_source_terminal_voltage",
+              "precision": 0.01
+            },
+            "sourceCurrent": {
+              "value": 5.394713181082625,
+              "unit": "A",
+              "status": "computed",
+              "method": "mna_source_output_current",
+              "precision": 0.001
+            },
+            "equivalentResistance": {
+              "value": 0.056099999999991164,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "terminal_U_over_abs_I",
+              "precision": 0.01
+            },
+            "probeCurrent": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "mna_probe_component_current",
+              "precision": 0.001,
+              "reason": "NO_PROBE_COMPONENT"
+            },
+            "probeVoltage": {
+              "value": null,
+              "unit": "V",
+              "status": "unavailable",
+              "method": "mna_probe_component_voltage",
+              "precision": 0.01,
+              "reason": "NO_PROBE_COMPONENT"
+            },
+            "probeResistance": {
+              "value": null,
+              "unit": "ohm",
+              "status": "unavailable",
+              "method": "abs_probe_U_over_I",
+              "precision": 0.01,
+              "reason": "NO_PROBE_COMPONENT"
+            },
+            "seriesLoadResistance": {
+              "value": 0.05,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "sum_active_load_abs_U_over_I; topology-independent diagnostic",
+              "precision": 0.01
+            },
+            "parallelLoadResistance": {
+              "value": 0.05,
+              "unit": "ohm",
+              "status": "computed",
+              "method": "reciprocal_sum_active_load_conductance; diagnostic",
+              "precision": 0.01
+            },
+            "faultCount": {
+              "value": 7,
+              "unit": "count",
+              "status": "computed",
+              "method": "model_fault_summary",
+              "precision": 1
+            },
+            "shortCircuit": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "model_short_path_detection",
+              "precision": 1
+            },
+            "openSwitchCount": {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "method": "document_switch_states",
+              "precision": 1
+            },
+            "solverOk": {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "method": "mna_solver_status",
+              "precision": 1
+            },
+            "simulationTime": {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "method": "existing_model_clock; preview does not advance",
+              "precision": 0.001
+            },
+            "componentCount": {
+              "value": 3,
+              "unit": "count",
+              "method": "document_component_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "nodeCount": {
+              "value": 3,
+              "unit": "count",
+              "method": "document_node_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "edgeCount": {
+              "value": 0,
+              "unit": "count",
+              "method": "document_edge_count",
+              "precision": 1,
+              "status": "computed"
+            },
+            "ammeterReading": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "mna_meter_branch_current",
+              "precision": 0.001,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "ammeterRange": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "declared_meter_range",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "ammeterOverrange": {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "method": "model_meter_overrange_flag",
+              "precision": 1,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "voltmeterReading": {
+              "value": null,
+              "unit": "V",
+              "status": "unavailable",
+              "method": "mna_voltmeter_branch_voltage",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "voltmeterRange": {
+              "value": null,
+              "unit": "V",
+              "status": "unavailable",
+              "method": "declared_meter_range",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "voltmeterOverrange": {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "method": "model_meter_overrange_flag",
+              "precision": 1,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerReading": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "mna_meter_branch_current",
+              "precision": 0.000001,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerRange": {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "method": "declared_meter_range",
+              "precision": 0.01,
+              "reason": "METER_NOT_PRESENT"
+            },
+            "galvanometerOverrange": {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "method": "model_meter_overrange_flag",
+              "precision": 1,
+              "reason": "METER_NOT_PRESENT"
+            }
+          },
+          "state": {
+            "sourceEmfV": 3,
+            "sourceTerminalVoltageV": 0.30264340945868756,
+            "sourceCurrentA": 5.394713181082625,
+            "equivalentResistanceOhm": 0.056099999999991164,
+            "equivalentResistanceReason": null,
+            "probeId": null,
+            "probeCurrentA": null,
+            "probeVoltageV": null,
+            "probeResistanceOhm": null,
+            "seriesLoadResistanceOhm": 0.05,
+            "parallelLoadResistanceOhm": 0.05,
+            "faultCount": 7,
+            "shortCircuit": 1,
+            "openSwitchCount": 0,
+            "solverOk": 1,
+            "simulationTimeS": 0
+          }
+        }
+      ],
+      "measurementEvidence": {
+        "sourceVoltage": {
+          "value": 0.30264340945868756,
+          "unit": "V",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-short",
+          "runId": "run_2537a9c02dc7e3f69909858b",
+          "valid": true,
+          "observations": [
+            {
+              "value": 5.901889812013331,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 7.43249472186854,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 2.7933910161783304,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 5.999999999988403,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": 0.30264340945868756,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": true
+            },
+            {
+              "value": 2.7933910161783304,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 2.7933910161783304,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 2.792246486270895,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 8.955038097182175,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 5.716311551324061,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": 0.30264340945868756,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": true
+            }
+          ]
+        },
+        "sourceCurrent": {
+          "value": 5.394713181082625,
+          "unit": "A",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-short",
+          "runId": "run_2537a9c02dc7e3f69909858b",
+          "valid": true,
+          "observations": [
+            {
+              "value": 0.1962203759733412,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 0.1350105562629252,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 0.41321796764333935,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 2.3192114895164802e-11,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": 5.394713181082625,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": true
+            },
+            {
+              "value": 0.41321796764333935,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 0.41321796764333935,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 0.41550702745821005,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 0.08992380563564478,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 0.5673768973518779,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": 5.394713181082625,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": true
+            }
+          ]
+        },
+        "equivalentResistance": {
+          "value": 0.056099999999991164,
+          "unit": "ohm",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-short",
+          "runId": "run_2537a9c02dc7e3f69909858b",
+          "valid": true,
+          "observations": [
+            {
+              "value": 30.077864150128686,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 55.05121175409565,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 6.760090884018356,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "ohm",
+              "status": "unavailable",
+              "reason": "OPEN_CIRCUIT",
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": false
+            },
+            {
+              "value": 0.056099999999991164,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": true
+            },
+            {
+              "value": 6.760090884018356,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 6.760090884018356,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 6.720094491185778,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 99.58473213941136,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 10.074981159796673,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": 0.056099999999991164,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": true
+            }
+          ]
+        },
+        "probeCurrent": {
+          "value": 0.18850561581302241,
+          "unit": "A",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-parallel",
+          "runId": "run_d38f94ee3e0ba28d7eb3037c",
+          "valid": true,
+          "observations": [
+            {
+              "value": 0.19556835145476165,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 0.1350105561621737,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 0.13744302428987037,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "NO_PROBE_COMPONENT",
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": false
+            },
+            {
+              "value": 0.13744302428987037,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 0.13744302428987037,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 0.1373735468269364,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 0.08874053995906614,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 0.18850561581302241,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "NO_PROBE_COMPONENT",
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": false
+            }
+          ]
+        },
+        "probeVoltage": {
+          "value": 5.655168474390672,
+          "unit": "V",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-parallel",
+          "runId": "run_d38f94ee3e0ba28d7eb3037c",
+          "valid": true,
+          "observations": [
+            {
+              "value": 1.9556835145476166,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 3.3752639040543424,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 2.7488604857974077,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "V",
+              "status": "unavailable",
+              "reason": "NO_PROBE_COMPONENT",
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": false
+            },
+            {
+              "value": 2.7488604857974077,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 2.7488604857974077,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 2.7474709365387278,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 3.549621598362646,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 5.655168474390672,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "V",
+              "status": "unavailable",
+              "reason": "NO_PROBE_COMPONENT",
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": false
+            }
+          ]
+        },
+        "probeResistance": {
+          "value": 30,
+          "unit": "ohm",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-parallel",
+          "runId": "run_d38f94ee3e0ba28d7eb3037c",
+          "valid": true,
+          "observations": [
+            {
+              "value": 10,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 25,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 20,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 10,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "ohm",
+              "status": "unavailable",
+              "reason": "NO_PROBE_COMPONENT",
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": false
+            },
+            {
+              "value": 20,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 20,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 20,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 40,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 30,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "ohm",
+              "status": "unavailable",
+              "reason": "NO_PROBE_COMPONENT",
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": false
+            }
+          ]
+        },
+        "seriesLoadResistance": {
+          "value": 0.05,
+          "unit": "ohm",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-short",
+          "runId": "run_2537a9c02dc7e3f69909858b",
+          "valid": true,
+          "observations": [
+            {
+              "value": 30,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 55,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 30,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "ohm",
+              "status": "unavailable",
+              "reason": "NO_ACTIVE_LOAD",
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": false
+            },
+            {
+              "value": 0.05,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": true
+            },
+            {
+              "value": 30,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 30,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 1030,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 100,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 45,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": 0.05,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": true
+            }
+          ]
+        },
+        "parallelLoadResistance": {
+          "value": 0.05,
+          "unit": "ohm",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-short",
+          "runId": "run_2537a9c02dc7e3f69909858b",
+          "valid": true,
+          "observations": [
+            {
+              "value": 6.666666666666666,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 13.636363636363637,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 6.666666666666666,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "ohm",
+              "status": "unavailable",
+              "reason": "NO_ACTIVE_LOAD",
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": false
+            },
+            {
+              "value": 0.05,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": true
+            },
+            {
+              "value": 6.666666666666666,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 6.666666666666666,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 6.62251655629139,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 23.999999999999996,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 10.000000000000002,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": 0.05,
+              "unit": "ohm",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": true
+            }
+          ]
+        },
+        "faultCount": {
+          "value": 7,
+          "unit": "count",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-short",
+          "runId": "run_2537a9c02dc7e3f69909858b",
+          "valid": true,
+          "observations": [
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": 7,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": 7,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": true
+            }
+          ]
+        },
+        "shortCircuit": {
+          "value": 1,
+          "unit": "boolean",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-short",
+          "runId": "run_2537a9c02dc7e3f69909858b",
+          "valid": true,
+          "observations": [
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": true
+            }
+          ]
+        },
+        "openSwitchCount": {
+          "value": 0,
+          "unit": "count",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-short",
+          "runId": "run_2537a9c02dc7e3f69909858b",
+          "valid": true,
+          "observations": [
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": true
+            }
+          ]
+        },
+        "solverOk": {
+          "value": 1,
+          "unit": "boolean",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-short",
+          "runId": "run_2537a9c02dc7e3f69909858b",
+          "valid": true,
+          "observations": [
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": true
+            }
+          ]
+        },
+        "simulationTime": {
+          "value": 0,
+          "unit": "s",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-short",
+          "runId": "run_2537a9c02dc7e3f69909858b",
+          "valid": true,
+          "observations": [
+            {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "reason": null,
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "s",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": true
+            }
+          ]
+        },
+        "ammeterReading": {
+          "value": 0.567376897307863,
+          "unit": "A",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-parallel",
+          "runId": "run_d38f94ee3e0ba28d7eb3037c",
+          "valid": true,
+          "observations": [
+            {
+              "value": 0.19622037592789354,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 0.13501055620570135,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 0.4132179676218284,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": false
+            },
+            {
+              "value": 0.4132179676218284,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 0.4132179676218284,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 0.4155070274367212,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 0.08992380556669843,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 0.567376897307863,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": false
+            }
+          ]
+        },
+        "ammeterRange": {
+          "value": 0.6,
+          "unit": "A",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-parallel",
+          "runId": "run_d38f94ee3e0ba28d7eb3037c",
+          "valid": true,
+          "observations": [
+            {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": false
+            },
+            {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 0.6,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": false
+            }
+          ]
+        },
+        "ammeterOverrange": {
+          "value": 0,
+          "unit": "boolean",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-parallel",
+          "runId": "run_d38f94ee3e0ba28d7eb3037c",
+          "valid": true,
+          "observations": [
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": false
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": false
+            }
+          ]
+        },
+        "voltmeterReading": {
+          "value": 5.655541715261155,
+          "unit": "V",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-parallel",
+          "runId": "run_d38f94ee3e0ba28d7eb3037c",
+          "valid": true,
+          "observations": [
+            {
+              "value": 1.9560733472016287,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 4.042500627132047,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 2.749133539090295,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "V",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": false
+            },
+            {
+              "value": 2.749133539090295,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 2.749133539090295,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 2.7477438518031465,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 3.549796712911424,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 5.655541715261155,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "V",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": false
+            }
+          ]
+        },
+        "voltmeterRange": {
+          "value": 3,
+          "unit": "V",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-parallel",
+          "runId": "run_d38f94ee3e0ba28d7eb3037c",
+          "valid": true,
+          "observations": [
+            {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 15,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "V",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": false
+            },
+            {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 3,
+              "unit": "V",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "V",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": false
+            }
+          ]
+        },
+        "voltmeterOverrange": {
+          "value": 1,
+          "unit": "boolean",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-parallel",
+          "runId": "run_d38f94ee3e0ba28d7eb3037c",
+          "valid": true,
+          "observations": [
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": false
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": false
+            }
+          ]
+        },
+        "galvanometerReading": {
+          "value": 0.0024979415374041572,
+          "unit": "A",
+          "status": "computed",
+          "reason": null,
+          "context": "galvanometer-branch",
+          "runId": "run_3085e5b09aa665467d28ecfb",
+          "valid": true,
+          "observations": [
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": false
+            },
+            {
+              "value": 0.0024979415374041572,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": false
+            }
+          ]
+        },
+        "galvanometerRange": {
+          "value": 0.003,
+          "unit": "A",
+          "status": "computed",
+          "reason": null,
+          "context": "galvanometer-branch",
+          "runId": "run_3085e5b09aa665467d28ecfb",
+          "valid": true,
+          "observations": [
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": false
+            },
+            {
+              "value": 0.003,
+              "unit": "A",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "A",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": false
+            }
+          ]
+        },
+        "galvanometerOverrange": {
+          "value": 0,
+          "unit": "boolean",
+          "status": "computed",
+          "reason": null,
+          "context": "galvanometer-branch",
+          "runId": "run_3085e5b09aa665467d28ecfb",
+          "valid": true,
+          "observations": [
+            {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": false
+            },
+            {
+              "value": 0,
+              "unit": "boolean",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": false
+            },
+            {
+              "value": null,
+              "unit": "boolean",
+              "status": "unavailable",
+              "reason": "METER_NOT_PRESENT",
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": false
+            }
+          ]
+        },
+        "componentCount": {
+          "value": 3,
+          "unit": "count",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-short",
+          "runId": "run_2537a9c02dc7e3f69909858b",
+          "valid": true,
+          "observations": [
+            {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": 3,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": true
+            },
+            {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 8,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": 3,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": true
+            }
+          ]
+        },
+        "nodeCount": {
+          "value": 3,
+          "unit": "count",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-short",
+          "runId": "run_2537a9c02dc7e3f69909858b",
+          "valid": true,
+          "observations": [
+            {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 5,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": 3,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": true
+            },
+            {
+              "value": 5,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 5,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 6,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 5,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": 3,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": true
+            }
+          ]
+        },
+        "edgeCount": {
+          "value": 0,
+          "unit": "count",
+          "status": "computed",
+          "reason": null,
+          "context": "sample-final-short",
+          "runId": "run_2537a9c02dc7e3f69909858b",
+          "valid": true,
+          "observations": [
+            {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "series-closed",
+              "runId": "run_d08df87e046b206a3b601e35",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "series-r1-30",
+              "runId": "run_d8e3dff08fb3b3b3de90aa3c",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "parallel-closed",
+              "runId": "run_bd9bcb0b1fda8cf92faa3989",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "open-switch",
+              "runId": "run_2021c75f74e2afa660c7e37c",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "explicit-short-fault",
+              "runId": "run_7c9742721193da5b1f7ccecb",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "before-clear-records",
+              "runId": "run_ddfddf803876ac208f3aeafd",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "after-clear-records",
+              "runId": "run_0f47de3e136313ccb6f78750",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "galvanometer-branch",
+              "runId": "run_3085e5b09aa665467d28ecfb",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-series",
+              "runId": "run_9c5f6695edc8bb26e15c45ae",
+              "valid": true
+            },
+            {
+              "value": 1,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-parallel",
+              "runId": "run_d38f94ee3e0ba28d7eb3037c",
+              "valid": true
+            },
+            {
+              "value": 0,
+              "unit": "count",
+              "status": "computed",
+              "reason": null,
+              "context": "sample-final-short",
+              "runId": "run_2537a9c02dc7e3f69909858b",
+              "valid": true
+            }
+          ]
+        }
       },
+      "measurementFailures": [],
+      "allMeasurementsFinite": true,
+      "parameterCount": 1,
+      "parametersVerified": [
+        "document"
+      ],
+      "parameterReadback": {
+        "document": {
+          "name": "document",
+          "expected": {
+            "schemaVersion": 1,
+            "name": "configured-nondefault-series",
+            "nodes": [
+              {
+                "id": "n0"
+              },
+              {
+                "id": "n0s"
+              },
+              {
+                "id": "n1"
+              },
+              {
+                "id": "n2"
+              },
+              {
+                "id": "n3"
+              },
+              {
+                "id": "n4"
+              }
+            ],
+            "components": [
+              {
+                "id": "bat",
+                "type": "battery",
+                "nodes": [
+                  "n0",
+                  "n4"
+                ],
+                "params": {
+                  "emf": 7.5,
+                  "r": 0.5
+                },
+                "state": {
+                  "dead": false
+                }
+              },
+              {
+                "id": "sw",
+                "type": "switch",
+                "nodes": [
+                  "n0s",
+                  "n1"
+                ],
+                "params": {},
+                "state": {
+                  "closed": true
+                }
+              },
+              {
+                "id": "am",
+                "type": "ammeter",
+                "nodes": [
+                  "n1",
+                  "n2"
+                ],
+                "params": {
+                  "r06": 0.1,
+                  "r3": 0.02
+                },
+                "state": {
+                  "range": 0.6,
+                  "damaged": false
+                }
+              },
+              {
+                "id": "r1",
+                "type": "resistor",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "R": 15
+                },
+                "state": {}
+              },
+              {
+                "id": "r2",
+                "type": "resistor",
+                "nodes": [
+                  "n3",
+                  "n4"
+                ],
+                "params": {
+                  "R": 25
+                },
+                "state": {}
+              },
+              {
+                "id": "vm",
+                "type": "voltmeter",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "rPerV": 1000
+                },
+                "state": {
+                  "range": 3,
+                  "damaged": false
+                }
+              }
+            ],
+            "edges": [
+              {
+                "id": "e0",
+                "from": "n0",
+                "to": "n0s"
+              }
+            ],
+            "reference": "n4",
+            "probeComponent": "r2",
+            "allowShortCircuit": false
+          },
+          "actual": {
+            "schemaVersion": 1,
+            "name": "configured-nondefault-series",
+            "nodes": [
+              {
+                "id": "n0"
+              },
+              {
+                "id": "n0s"
+              },
+              {
+                "id": "n1"
+              },
+              {
+                "id": "n2"
+              },
+              {
+                "id": "n3"
+              },
+              {
+                "id": "n4"
+              }
+            ],
+            "components": [
+              {
+                "id": "bat",
+                "type": "battery",
+                "nodes": [
+                  "n0",
+                  "n4"
+                ],
+                "params": {
+                  "emf": 7.5,
+                  "r": 0.5
+                },
+                "state": {
+                  "dead": false
+                }
+              },
+              {
+                "id": "sw",
+                "type": "switch",
+                "nodes": [
+                  "n0s",
+                  "n1"
+                ],
+                "params": {},
+                "state": {
+                  "closed": true
+                }
+              },
+              {
+                "id": "am",
+                "type": "ammeter",
+                "nodes": [
+                  "n1",
+                  "n2"
+                ],
+                "params": {
+                  "r06": 0.1,
+                  "r3": 0.02
+                },
+                "state": {
+                  "range": 0.6,
+                  "damaged": false
+                }
+              },
+              {
+                "id": "r1",
+                "type": "resistor",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "R": 15
+                },
+                "state": {}
+              },
+              {
+                "id": "r2",
+                "type": "resistor",
+                "nodes": [
+                  "n3",
+                  "n4"
+                ],
+                "params": {
+                  "R": 25
+                },
+                "state": {}
+              },
+              {
+                "id": "vm",
+                "type": "voltmeter",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "rPerV": 1000
+                },
+                "state": {
+                  "range": 3,
+                  "damaged": false
+                }
+              }
+            ],
+            "edges": [
+              {
+                "id": "e0",
+                "from": "n0",
+                "to": "n0s"
+              }
+            ],
+            "reference": "n4",
+            "probeComponent": "r2",
+            "allowShortCircuit": false
+          },
+          "ack": {
+            "schemaVersion": 1,
+            "name": "configured-nondefault-series",
+            "nodes": [
+              {
+                "id": "n0"
+              },
+              {
+                "id": "n0s"
+              },
+              {
+                "id": "n1"
+              },
+              {
+                "id": "n2"
+              },
+              {
+                "id": "n3"
+              },
+              {
+                "id": "n4"
+              }
+            ],
+            "components": [
+              {
+                "id": "bat",
+                "type": "battery",
+                "nodes": [
+                  "n0",
+                  "n4"
+                ],
+                "params": {
+                  "emf": 7.5,
+                  "r": 0.5
+                },
+                "state": {
+                  "dead": false
+                }
+              },
+              {
+                "id": "sw",
+                "type": "switch",
+                "nodes": [
+                  "n0s",
+                  "n1"
+                ],
+                "params": {},
+                "state": {
+                  "closed": true
+                }
+              },
+              {
+                "id": "am",
+                "type": "ammeter",
+                "nodes": [
+                  "n1",
+                  "n2"
+                ],
+                "params": {
+                  "r06": 0.1,
+                  "r3": 0.02
+                },
+                "state": {
+                  "range": 0.6,
+                  "damaged": false
+                }
+              },
+              {
+                "id": "r1",
+                "type": "resistor",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "R": 15
+                },
+                "state": {}
+              },
+              {
+                "id": "r2",
+                "type": "resistor",
+                "nodes": [
+                  "n3",
+                  "n4"
+                ],
+                "params": {
+                  "R": 25
+                },
+                "state": {}
+              },
+              {
+                "id": "vm",
+                "type": "voltmeter",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "rPerV": 1000
+                },
+                "state": {
+                  "range": 3,
+                  "damaged": false
+                }
+              }
+            ],
+            "edges": [
+              {
+                "id": "e0",
+                "from": "n0",
+                "to": "n0s"
+              }
+            ],
+            "reference": "n4",
+            "probeComponent": "r2",
+            "allowShortCircuit": false
+          },
+          "ok": true,
+          "context": "configure_document_nondefault_full_roundtrip"
+        }
+      },
+      "readback": {
+        "document": {
+          "name": "document",
+          "expected": {
+            "schemaVersion": 1,
+            "name": "configured-nondefault-series",
+            "nodes": [
+              {
+                "id": "n0"
+              },
+              {
+                "id": "n0s"
+              },
+              {
+                "id": "n1"
+              },
+              {
+                "id": "n2"
+              },
+              {
+                "id": "n3"
+              },
+              {
+                "id": "n4"
+              }
+            ],
+            "components": [
+              {
+                "id": "bat",
+                "type": "battery",
+                "nodes": [
+                  "n0",
+                  "n4"
+                ],
+                "params": {
+                  "emf": 7.5,
+                  "r": 0.5
+                },
+                "state": {
+                  "dead": false
+                }
+              },
+              {
+                "id": "sw",
+                "type": "switch",
+                "nodes": [
+                  "n0s",
+                  "n1"
+                ],
+                "params": {},
+                "state": {
+                  "closed": true
+                }
+              },
+              {
+                "id": "am",
+                "type": "ammeter",
+                "nodes": [
+                  "n1",
+                  "n2"
+                ],
+                "params": {
+                  "r06": 0.1,
+                  "r3": 0.02
+                },
+                "state": {
+                  "range": 0.6,
+                  "damaged": false
+                }
+              },
+              {
+                "id": "r1",
+                "type": "resistor",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "R": 15
+                },
+                "state": {}
+              },
+              {
+                "id": "r2",
+                "type": "resistor",
+                "nodes": [
+                  "n3",
+                  "n4"
+                ],
+                "params": {
+                  "R": 25
+                },
+                "state": {}
+              },
+              {
+                "id": "vm",
+                "type": "voltmeter",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "rPerV": 1000
+                },
+                "state": {
+                  "range": 3,
+                  "damaged": false
+                }
+              }
+            ],
+            "edges": [
+              {
+                "id": "e0",
+                "from": "n0",
+                "to": "n0s"
+              }
+            ],
+            "reference": "n4",
+            "probeComponent": "r2",
+            "allowShortCircuit": false
+          },
+          "actual": {
+            "schemaVersion": 1,
+            "name": "configured-nondefault-series",
+            "nodes": [
+              {
+                "id": "n0"
+              },
+              {
+                "id": "n0s"
+              },
+              {
+                "id": "n1"
+              },
+              {
+                "id": "n2"
+              },
+              {
+                "id": "n3"
+              },
+              {
+                "id": "n4"
+              }
+            ],
+            "components": [
+              {
+                "id": "bat",
+                "type": "battery",
+                "nodes": [
+                  "n0",
+                  "n4"
+                ],
+                "params": {
+                  "emf": 7.5,
+                  "r": 0.5
+                },
+                "state": {
+                  "dead": false
+                }
+              },
+              {
+                "id": "sw",
+                "type": "switch",
+                "nodes": [
+                  "n0s",
+                  "n1"
+                ],
+                "params": {},
+                "state": {
+                  "closed": true
+                }
+              },
+              {
+                "id": "am",
+                "type": "ammeter",
+                "nodes": [
+                  "n1",
+                  "n2"
+                ],
+                "params": {
+                  "r06": 0.1,
+                  "r3": 0.02
+                },
+                "state": {
+                  "range": 0.6,
+                  "damaged": false
+                }
+              },
+              {
+                "id": "r1",
+                "type": "resistor",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "R": 15
+                },
+                "state": {}
+              },
+              {
+                "id": "r2",
+                "type": "resistor",
+                "nodes": [
+                  "n3",
+                  "n4"
+                ],
+                "params": {
+                  "R": 25
+                },
+                "state": {}
+              },
+              {
+                "id": "vm",
+                "type": "voltmeter",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "rPerV": 1000
+                },
+                "state": {
+                  "range": 3,
+                  "damaged": false
+                }
+              }
+            ],
+            "edges": [
+              {
+                "id": "e0",
+                "from": "n0",
+                "to": "n0s"
+              }
+            ],
+            "reference": "n4",
+            "probeComponent": "r2",
+            "allowShortCircuit": false
+          },
+          "ack": {
+            "schemaVersion": 1,
+            "name": "configured-nondefault-series",
+            "nodes": [
+              {
+                "id": "n0"
+              },
+              {
+                "id": "n0s"
+              },
+              {
+                "id": "n1"
+              },
+              {
+                "id": "n2"
+              },
+              {
+                "id": "n3"
+              },
+              {
+                "id": "n4"
+              }
+            ],
+            "components": [
+              {
+                "id": "bat",
+                "type": "battery",
+                "nodes": [
+                  "n0",
+                  "n4"
+                ],
+                "params": {
+                  "emf": 7.5,
+                  "r": 0.5
+                },
+                "state": {
+                  "dead": false
+                }
+              },
+              {
+                "id": "sw",
+                "type": "switch",
+                "nodes": [
+                  "n0s",
+                  "n1"
+                ],
+                "params": {},
+                "state": {
+                  "closed": true
+                }
+              },
+              {
+                "id": "am",
+                "type": "ammeter",
+                "nodes": [
+                  "n1",
+                  "n2"
+                ],
+                "params": {
+                  "r06": 0.1,
+                  "r3": 0.02
+                },
+                "state": {
+                  "range": 0.6,
+                  "damaged": false
+                }
+              },
+              {
+                "id": "r1",
+                "type": "resistor",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "R": 15
+                },
+                "state": {}
+              },
+              {
+                "id": "r2",
+                "type": "resistor",
+                "nodes": [
+                  "n3",
+                  "n4"
+                ],
+                "params": {
+                  "R": 25
+                },
+                "state": {}
+              },
+              {
+                "id": "vm",
+                "type": "voltmeter",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "rPerV": 1000
+                },
+                "state": {
+                  "range": 3,
+                  "damaged": false
+                }
+              }
+            ],
+            "edges": [
+              {
+                "id": "e0",
+                "from": "n0",
+                "to": "n0s"
+              }
+            ],
+            "reference": "n4",
+            "probeComponent": "r2",
+            "allowShortCircuit": false
+          },
+          "ok": true,
+          "context": "configure_document_nondefault_full_roundtrip"
+        }
+      },
+      "parameterEvidence": [
+        {
+          "name": "document",
+          "expected": {
+            "schemaVersion": 1,
+            "name": "configured-nondefault-series",
+            "nodes": [
+              {
+                "id": "n0"
+              },
+              {
+                "id": "n0s"
+              },
+              {
+                "id": "n1"
+              },
+              {
+                "id": "n2"
+              },
+              {
+                "id": "n3"
+              },
+              {
+                "id": "n4"
+              }
+            ],
+            "components": [
+              {
+                "id": "bat",
+                "type": "battery",
+                "nodes": [
+                  "n0",
+                  "n4"
+                ],
+                "params": {
+                  "emf": 7.5,
+                  "r": 0.5
+                },
+                "state": {
+                  "dead": false
+                }
+              },
+              {
+                "id": "sw",
+                "type": "switch",
+                "nodes": [
+                  "n0s",
+                  "n1"
+                ],
+                "params": {},
+                "state": {
+                  "closed": true
+                }
+              },
+              {
+                "id": "am",
+                "type": "ammeter",
+                "nodes": [
+                  "n1",
+                  "n2"
+                ],
+                "params": {
+                  "r06": 0.1,
+                  "r3": 0.02
+                },
+                "state": {
+                  "range": 0.6,
+                  "damaged": false
+                }
+              },
+              {
+                "id": "r1",
+                "type": "resistor",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "R": 15
+                },
+                "state": {}
+              },
+              {
+                "id": "r2",
+                "type": "resistor",
+                "nodes": [
+                  "n3",
+                  "n4"
+                ],
+                "params": {
+                  "R": 25
+                },
+                "state": {}
+              },
+              {
+                "id": "vm",
+                "type": "voltmeter",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "rPerV": 1000
+                },
+                "state": {
+                  "range": 3,
+                  "damaged": false
+                }
+              }
+            ],
+            "edges": [
+              {
+                "id": "e0",
+                "from": "n0",
+                "to": "n0s"
+              }
+            ],
+            "reference": "n4",
+            "probeComponent": "r2",
+            "allowShortCircuit": false
+          },
+          "actual": {
+            "schemaVersion": 1,
+            "name": "configured-nondefault-series",
+            "nodes": [
+              {
+                "id": "n0"
+              },
+              {
+                "id": "n0s"
+              },
+              {
+                "id": "n1"
+              },
+              {
+                "id": "n2"
+              },
+              {
+                "id": "n3"
+              },
+              {
+                "id": "n4"
+              }
+            ],
+            "components": [
+              {
+                "id": "bat",
+                "type": "battery",
+                "nodes": [
+                  "n0",
+                  "n4"
+                ],
+                "params": {
+                  "emf": 7.5,
+                  "r": 0.5
+                },
+                "state": {
+                  "dead": false
+                }
+              },
+              {
+                "id": "sw",
+                "type": "switch",
+                "nodes": [
+                  "n0s",
+                  "n1"
+                ],
+                "params": {},
+                "state": {
+                  "closed": true
+                }
+              },
+              {
+                "id": "am",
+                "type": "ammeter",
+                "nodes": [
+                  "n1",
+                  "n2"
+                ],
+                "params": {
+                  "r06": 0.1,
+                  "r3": 0.02
+                },
+                "state": {
+                  "range": 0.6,
+                  "damaged": false
+                }
+              },
+              {
+                "id": "r1",
+                "type": "resistor",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "R": 15
+                },
+                "state": {}
+              },
+              {
+                "id": "r2",
+                "type": "resistor",
+                "nodes": [
+                  "n3",
+                  "n4"
+                ],
+                "params": {
+                  "R": 25
+                },
+                "state": {}
+              },
+              {
+                "id": "vm",
+                "type": "voltmeter",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "rPerV": 1000
+                },
+                "state": {
+                  "range": 3,
+                  "damaged": false
+                }
+              }
+            ],
+            "edges": [
+              {
+                "id": "e0",
+                "from": "n0",
+                "to": "n0s"
+              }
+            ],
+            "reference": "n4",
+            "probeComponent": "r2",
+            "allowShortCircuit": false
+          },
+          "ack": {
+            "schemaVersion": 1,
+            "name": "configured-nondefault-series",
+            "nodes": [
+              {
+                "id": "n0"
+              },
+              {
+                "id": "n0s"
+              },
+              {
+                "id": "n1"
+              },
+              {
+                "id": "n2"
+              },
+              {
+                "id": "n3"
+              },
+              {
+                "id": "n4"
+              }
+            ],
+            "components": [
+              {
+                "id": "bat",
+                "type": "battery",
+                "nodes": [
+                  "n0",
+                  "n4"
+                ],
+                "params": {
+                  "emf": 7.5,
+                  "r": 0.5
+                },
+                "state": {
+                  "dead": false
+                }
+              },
+              {
+                "id": "sw",
+                "type": "switch",
+                "nodes": [
+                  "n0s",
+                  "n1"
+                ],
+                "params": {},
+                "state": {
+                  "closed": true
+                }
+              },
+              {
+                "id": "am",
+                "type": "ammeter",
+                "nodes": [
+                  "n1",
+                  "n2"
+                ],
+                "params": {
+                  "r06": 0.1,
+                  "r3": 0.02
+                },
+                "state": {
+                  "range": 0.6,
+                  "damaged": false
+                }
+              },
+              {
+                "id": "r1",
+                "type": "resistor",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "R": 15
+                },
+                "state": {}
+              },
+              {
+                "id": "r2",
+                "type": "resistor",
+                "nodes": [
+                  "n3",
+                  "n4"
+                ],
+                "params": {
+                  "R": 25
+                },
+                "state": {}
+              },
+              {
+                "id": "vm",
+                "type": "voltmeter",
+                "nodes": [
+                  "n2",
+                  "n3"
+                ],
+                "params": {
+                  "rPerV": 1000
+                },
+                "state": {
+                  "range": 3,
+                  "damaged": false
+                }
+              }
+            ],
+            "edges": [
+              {
+                "id": "e0",
+                "from": "n0",
+                "to": "n0s"
+              }
+            ],
+            "reference": "n4",
+            "probeComponent": "r2",
+            "allowShortCircuit": false
+          },
+          "ok": true,
+          "context": "configure_document_nondefault_full_roundtrip"
+        }
+      ],
+      "allParametersRoundtrip": true,
       "actionCount": 8,
       "actionsVerifiedCount": 8,
       "actionsVerified": [
@@ -489,5 +6579,5 @@
   ],
   "pageErrors": [],
   "consoleErrors": [],
-  "finishedAt": "2026-12-10T09:12:26.087Z"
+  "finishedAt": "2026-12-10T14:13:08.622Z"
 }

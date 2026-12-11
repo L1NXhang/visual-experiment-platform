@@ -1,6 +1,6 @@
 /** Portal-host schema-driven control card for controlled experiments. */
 import { LabHost } from './host.js';
-import { formatLabParams, labParamDetailsHTML } from './format.js?v=20261211a';
+import { formatLabParams, labParamDetailsHTML } from './format.js?v=20261211b';
 
 const CART = 'physics.student-07-acceleration-force-mass';
 const BINARY = 'physics.solar-system';
@@ -9,7 +9,7 @@ if (!document.getElementById('vep-lab-panel-css')) {
   const link = document.createElement('link');
   link.id = 'vep-lab-panel-css';
   link.rel = 'stylesheet';
-  link.href = new URL('./lab-panel.css', import.meta.url).href;
+  link.href = new URL('./lab-panel.css?v=20261211b', import.meta.url).href;
   document.head.appendChild(link);
 }
 const esc = (value) => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -24,8 +24,43 @@ const ACTION_ARG_LABELS = {
   r1: 'R1 电阻（Ω）', r2: 'R2 电阻（Ω）', emf: '电源电动势（V）',
   params: '元件参数 JSON', state: '元件状态 JSON', document: '结构化文档 JSON',
   reactionId: '反应路线', routeId: '合成路线', element: '元素', mode: '显示模式', orbital: '亚层轨道',
-  model: '目标模型',
+  model: '目标模型', presetId: '教学预设',
 };
+const MEASUREMENT_LABELS = {
+  sourceVoltage: '电源电压', sourceCurrent: '电源电流', equivalentResistance: '等效电阻',
+  probeCurrent: '探查点电流', probeVoltage: '探查点电压', probeResistance: '探查点电阻',
+  seriesLoadResistance: '串联负载诊断', parallelLoadResistance: '并联负载诊断',
+  faultCount: '故障数量', shortCircuit: '是否短路', openSwitchCount: '断开开关数',
+  solverOk: '电路求解正常', simulationTime: '仿真时间', ammeterReading: '电流表读数',
+  ammeterRange: '电流表量程', ammeterOverrange: '电流表超量程', voltmeterReading: '电压表读数',
+  voltmeterRange: '电压表量程', voltmeterOverrange: '电压表超量程',
+  galvanometerReading: '灵敏电流计读数', galvanometerRange: '灵敏电流计量程',
+  galvanometerOverrange: '灵敏电流计超量程', componentCount: '元件数', nodeCount: '节点数', edgeCount: '导线数',
+  rate_deg_h: '进动角速度', rate_over_k_deg_h: '归一化进动速率', period_s: '摆动周期',
+  atomCount: '原子数', bondCount: '化学键数', meanBondLengthPm: '平均键长',
+  maxBondLengthPm: '最大键长', maxRadiusAngstrom: '最大原子半径',
+  reactionProgress: '机理动画进度（非转化率）', reactionTemperatureC: '当前演示温度',
+  conditionSatisfied: '反应条件是否满足', mechanismStepIndex: '机理教学阶段',
+  brokenBondCount: '断裂键数', formedBondCount: '形成键数', reactionTimeSeconds: '反应演示时间',
+  selectedOrbitalElectrons: '所选亚层电子数', reactionRate: '反应速率',
+};
+const NULL_REASONS = {
+  METER_NOT_PRESENT: '当前网表未接入该电表', METER_DAMAGED: '电表已损坏或保护动作',
+  SOLVER_FAILED: '当前电路无法求解，请检查连接', NO_SOURCE: '当前没有可用电源',
+  OPEN_CIRCUIT: '电路开路，无有效电流/电阻', SHORT_CIRCUIT: '检测到短路，未伪造电阻值',
+  NO_PROBE_COMPONENT: '请先指定探查元件', PROBE_OPEN_OR_ZERO_CURRENT: '探查元件开路或电流为零',
+  NO_ACTIVE_LOAD: '当前没有形成有效负载回路', measurement_pending: '尚未采集到数据',
+  not_applicable_in_current_state: '当前实验状态下不适用', non_finite_model_value: '当前状态未得到有限数值，请完成所需操作或改变参数',
+  station_unavailable: '实验站尚未就绪',
+};
+const UNIT_TEXT = {
+  ohm: 'Ω', degree_C: '°C', degC: '°C', count: '', boolean: '', not_declared: '',
+  dimensionless: '无单位', electron: '个电子', step: '阶段', bond: '个键', angstrom: 'Å',
+};
+const BOOLEAN_MEASUREMENTS = new Set([
+  'conditionSatisfied', 'solverOk', 'shortCircuit', 'ammeterOverrange',
+  'voltmeterOverrange', 'galvanometerOverrange', 'atomMappingComplete',
+]);
 
 function capabilityFor(experimentId, variantId) {
   const item = registry().find((entry) => entry.id === experimentId);
@@ -73,6 +108,7 @@ function parseField(input, definition) {
   }
   if (definition.type === 'object' || definition.type === 'array') return JSON.parse(input.value);
   if (definition.type === 'number' || definition.type === 'integer') {
+    if (!input.value.trim()) throw new Error(`${definition.label || input.name} 请填写有效数字`);
     const value = Number(input.value);
     if (!Number.isFinite(value)) throw new Error(`${definition.label || input.name} 不是有效数字`);
     return value;
@@ -91,15 +127,35 @@ function canonicalParams(params) {
   return JSON.stringify(Object.fromEntries(Object.entries(params || {}).sort(([a], [b]) => a.localeCompare(b))));
 }
 
-function formatMeasurement(item) {
-  if (item == null) return '—';
+function formatMeasurement(item, definition = {}, name = '') {
+  if (item == null) return { text: '暂无读数', reason: '请先运行或完成所需实验操作' };
   const value = typeof item === 'object' ? item.value : item;
-  if (value == null) return '数据不足';
-  if (typeof value === 'number') {
-    if (Math.abs(value) >= 1e5 || Math.abs(value) < 1e-3) return value.toExponential(4);
-    return String(Number(value.toFixed(5)));
+  if (value == null || (typeof value === 'number' && !Number.isFinite(value))) {
+    const code = typeof item === 'object'
+      ? item.reasonCode || item.reason || item.nullReason || item.status : null;
+    return { text: '暂无有效读数', reason: NULL_REASONS[code] || (code && code !== 'computed' ? code : '请完成所需操作后重试') };
   }
-  return String(value);
+  if (definition.valueType === 'boolean' || typeof value === 'boolean'
+      || BOOLEAN_MEASUREMENTS.has(name)
+      || (definition.unit === 'boolean' && [0, 1].includes(value))) {
+    return { text: value === true || value === 1 ? '是' : '否', reason: '' };
+  }
+  if (typeof value === 'number') {
+    const abs = Math.abs(value);
+    if (abs !== 0 && (abs >= 1e5 || abs < 1e-3)) return { text: value.toExponential(3), reason: '' };
+    const digits = Math.abs(value) >= 100 ? 2 : Math.abs(value) >= 10 ? 3 : 4;
+    return { text: String(Number(value.toFixed(digits))), reason: '' };
+  }
+  if (Array.isArray(value)) {
+    return { text: `${value.length} 项数据`, reason: '', detail: JSON.stringify(value, null, 2) };
+  }
+  if (value && typeof value === 'object') {
+    const text = Number.isInteger(value.count) && Number.isInteger(value.intervals)
+      ? `${value.count} 个计数点 · ${value.intervals} 个间隔`
+      : `${Object.keys(value).length} 个结构化字段`;
+    return { text, reason: '', detail: JSON.stringify(value, null, 2) };
+  }
+  return { text: String(value), reason: '' };
 }
 
 class LabPanelController {
@@ -112,6 +168,9 @@ class LabPanelController {
     this.action = null;
     this.lastParams = null;
     this.semanticArgValues = {};
+    this.routeCatalog = null;
+    this.routeDefinition = null;
+    this.routeCatalogToken = 0;
     this.token = 0;
     this.busy = false;
     this.progressSent = new Set();
@@ -156,6 +215,9 @@ class LabPanelController {
     this.action = null;
     this.lastParams = null;
     this.semanticArgValues = {};
+    this.routeCatalog = null;
+    this.routeDefinition = null;
+    this.routeCatalogToken += 1;
     this.busy = false;
     this.token += 1;
     if (!capability) { this.root.hidden = true; return; }
@@ -221,7 +283,65 @@ class LabPanelController {
     if (Array.isArray(documentValue.components) && documentValue.components.length) {
       const tools = this.root.querySelector('[data-lab-sample-tools]');
       if (tools) tools.hidden = true;
+      const runButton = this.root.querySelector('[data-lab-run]');
+      if (runButton?.disabled && runButton.hasAttribute('title')) {
+        runButton.disabled = false;
+        runButton.textContent = '应用并运行';
+        runButton.removeAttribute('title');
+      }
     }
+  }
+
+  async loadRouteCatalog() {
+    if (!['chemistry.micro.molecule-lab', 'chemistry.micro.organic-chemistry'].includes(this.experimentId)) return;
+    const token = ++this.routeCatalogToken;
+    const experimentId = this.experimentId;
+    try {
+      const catalog = await this.host.frame.contentWindow.__vepOrganicLab?.getCatalog?.()
+        || await this.host.frame.contentWindow.__vepMoleculeLab?.getCatalog?.();
+      if (token !== this.routeCatalogToken || experimentId !== this.experimentId) return;
+      this.routeCatalog = catalog;
+      await this.updateTemperatureGuidance();
+    } catch { /* Optional teaching hint; schema validation remains authoritative. */ }
+  }
+
+  async selectedRouteDefinition() {
+    const params = { ...this.defaultParams(), ...(this.lastParams || {}) };
+    const routeId = this.root?.querySelector('[data-lab-param="routeId"], [data-lab-param="reactionId"]')?.value
+      || params.routeId || params.reactionId;
+    if (!routeId) return null;
+    const routes = this.routeCatalog?.routes || [];
+    const listed = routes.find((route) => route.id === routeId || route.routeId === routeId);
+    if (listed) return listed;
+    const api = this.host.frame.contentWindow.__vepOrganicLab || this.host.frame.contentWindow.__vepMoleculeLab;
+    if (api?.getRoute) return api.getRoute(routeId);
+    return null;
+  }
+
+  async updateTemperatureGuidance() {
+    const input = this.root?.querySelector('[data-lab-param="temperatureC"]');
+    if (!input) return;
+    const route = await this.selectedRouteDefinition();
+    if (!input.isConnected) return;
+    this.routeDefinition = route;
+    const hint = input.closest('label')?.querySelector('small');
+    if (!hint) return;
+    const conditions = route?.cond || route?.condition || route;
+    const temperature = conditions?.temp || conditions?.temperature || conditions?.temperatureC;
+    const allowed = Array.isArray(temperature) && temperature.length === 2
+      ? temperature.map((value) => Number(value)) : null;
+    if (allowed?.every(Number.isFinite)) {
+      input.dataset.conditionRange = allowed.join('-');
+      const step = route?.cond?.tempStep || route?.temperatureStep;
+      const sliderMin = Number.isFinite(step?.min) ? step.min : null;
+      const sliderMax = Number.isFinite(step?.max) ? step.max : null;
+      const current = Number(input.value);
+      const outside = Number.isFinite(current) && (current < allowed[0] || current > allowed[1])
+        ? `；当前 ${current} °C 不满足该反应条件` : '';
+      hint.textContent = `反应条件 ${allowed[0]}–${allowed[1]} °C${sliderMin !== null ? `；滑块范围 ${sliderMin}–${sliderMax} °C` : '；提交时校验本路线滑块范围和步长'}${outside}`;
+      return;
+    }
+    if (typeof temperature === 'number') hint.textContent = `本路线参考反应温度 ${temperature} °C`;
   }
 
   updateSampleTools(params) {
@@ -233,27 +353,40 @@ class LabPanelController {
   }
 
   async loadStarterSample(kind) {
+    const actionDisclosure = this.root?.querySelector('.vep-lab-actions-disclosure');
+    actionDisclosure?.setAttribute('open', '');
     const select = this.root?.querySelector('[data-lab-args-for="load_sample"] [data-lab-action-arg="kind"]');
     if (!select) {
       this.showError('请在“加载电路样例”动作中选择串联或并联。');
       return;
     }
     select.value = kind;
+    const closed = this.root?.querySelector('[data-lab-args-for="load_sample"] [data-lab-action-arg="closed"]');
+    if (closed) closed.value = 'true';
     await this.runSemanticAction('load_sample');
   }
 
   readableError(error) {
-    const details = error?.details?.errors;
+    const details = error?.details?.errors || error?.errors;
     if (Array.isArray(details) && details.length) {
       return details.slice(0, 3).map((item) => {
         const name = item.field || item.path || item.parameter || '';
         const label = this.capability?.parameters?.[name]?.label
           || this.capability?.semanticActions?.[this.action?.semantic_action]?.argsSchema?.properties?.[name]?.label
           || name;
-        return `${label ? `${label}：` : ''}${item.message || item.code || '参数无效'}`;
+        const rangeDetails = item.details || item;
+        const range = item.code === 'PARAM_OUT_OF_RANGE' && Number.isFinite(rangeDetails.min)
+          ? `（当前路线允许 ${rangeDetails.min}–${rangeDetails.max} °C）` : '';
+        const step = item.code === 'PARAM_STEP_MISMATCH' && rangeDetails.step
+          ? `；请按步长 ${rangeDetails.step} °C 调整` : '';
+        return `${label ? `${label}：` : ''}${item.message || item.code || '参数无效'}${range}${step}`;
       }).join('；');
     }
-    if (error instanceof SyntaxError) return `结构化文档不是有效 JSON：${error.message}`;
+    if (error instanceof SyntaxError) {
+      const position = /position\s+(\d+)/i.exec(error.message);
+      const location = position ? `约第 1 行第 ${Number(position[1]) + 1} 个字符` : '请检查高亮附近';
+      return `结构化文档 JSON 格式有误（${location}）。请检查括号、引号、逗号是否成对；也可先载入教学样例再修改。`;
+    }
     return error?.message || '操作失败，请检查参数后重试。';
   }
 
@@ -262,7 +395,7 @@ class LabPanelController {
     if (!box) return;
     const source = result?.state && typeof result.state === 'object' ? result.state : result;
     const entries = Object.entries(source || {})
-      .filter(([key, value]) => !['apiVersion', 'revision', 'topology', 'solution', 'result'].includes(key)
+      .filter(([key, value]) => !['apiVersion', 'revision', 'topology', 'solution', 'result', 'applied'].includes(key)
         && ['string', 'number', 'boolean'].includes(typeof value))
       .slice(0, 10);
     const definitions = { ...(this.capability?.parameters || {}), ...(this.capability?.measurements || {}) };
@@ -365,7 +498,7 @@ class LabPanelController {
     const emptyCircuit = this.experimentId === 'physics.circuit-lab'
       && (!defaults.document || !Array.isArray(defaults.document.components) || !defaults.document.components.length);
     const sampleTools = this.experimentId === 'physics.circuit-lab'
-      ? `<div class="vep-lab-sample-tools" data-lab-sample-tools ${emptyCircuit ? '' : 'hidden'}><span>当前还没有可运行的电路。先载入教学样例，再按题目修改元件参数。</span><button type="button" data-lab-load-sample="series">载入串联样例</button><button type="button" data-lab-load-sample="parallel">载入并联样例</button></div>`
+      ? `<div class="vep-lab-sample-tools" data-lab-sample-tools ${emptyCircuit ? '' : 'hidden'}><span>当前还没有可运行的电路。先载入教学样例，再按题目修改元件参数。</span><button type="button" data-lab-load-sample="series">载入并闭合串联</button><button type="button" data-lab-load-sample="parallel">载入并闭合并联</button></div>`
       : '';
     const fields = (entries) => entries.map(([name, definition]) => {
       const label = name === 'stage' && definition.enum
@@ -376,19 +509,33 @@ class LabPanelController {
       <div class="vep-lab-card"><header><div><p>CONTROLLED LAB · v${esc(this.capability.contractVersion)}</p><strong>${esc(title)}</strong></div><button type="button" data-lab-close aria-label="收起实验面板">×</button></header>
       ${proposal}
       <form id="vep-lab-form">${fields(definitions)}
+        <p class="vep-lab-run-stage" role="status" hidden></p>
         ${sampleTools}
         ${advanced.length ? `<details class="vep-lab-advanced" ${changedAdvanced.length ? 'open' : ''}><summary>高级参数 · ${advanced.length} 项${changedAdvanced.length ? `（含方案修改 ${changedAdvanced.length} 项）` : ''}</summary><div class="vep-lab-advanced-grid">${fields(advanced)}</div></details>` : ''}
         <p class="vep-lab-error" role="alert"></p>
-        ${this.lastParams?.semantic_action || this.action?.semantic_action ? '' : '<button class="button button-primary" type="submit" data-lab-run>应用并运行</button>'}
+        ${this.lastParams?.semantic_action || this.action?.semantic_action ? '' : emptyCircuit
+          ? '<button class="button button-primary" type="submit" data-lab-run disabled title="请先载入电路样例">请先载入电路样例</button>'
+          : '<button class="button button-primary" type="submit" data-lab-run>应用并运行</button>'}
         ${this.action?.semantic_action ? `<button class="button button-primary" type="button" data-lab-confirm-semantic>确认执行：${esc(this.capability.semanticActions[this.action.semantic_action]?.label || this.action.semantic_action)}</button>` : ''}
       </form>
-      ${actions.length ? `<div class="vep-lab-actions">${actions.map(([name, action]) => `<div class="vep-lab-action-item">${this.actionArgsHTML(name)}<button type="button" data-lab-action="${esc(name)}">${esc(action.label || name)}</button></div>`).join('')}</div>` : ''}
+      ${actions.length ? `<details class="vep-lab-actions-disclosure" ${this.action?.semantic_action ? 'open' : ''}><summary>实验动作与记录 · ${actions.length} 项</summary><div class="vep-lab-actions">${actions.map(([name, action]) => `<div class="vep-lab-action-item">${this.actionArgsHTML(name)}<button type="button" data-lab-action="${esc(name)}">${esc(action.label || name)}</button></div>`).join('')}</div></details>` : ''}
       <div class="vep-lab-readings" hidden></div>
       <p class="vep-lab-note">${esc(model.summary || '')}<br>结果来自客户端仿真，不是权威实测；需登录后保存运行记录。</p></div>`;
     this.root.querySelector('#vep-lab-form').addEventListener('submit', (event) => {
       event.preventDefault(); this.applyAndRun();
     });
+    for (const name of ['routeId', 'reactionId']) {
+      this.root.querySelector(`[data-lab-param="${name}"]`)?.addEventListener('change', () => {
+        this.updateTemperatureGuidance();
+      });
+    }
+    this.root.querySelector('[data-lab-param="temperatureC"]')?.addEventListener('input', () => {
+      this.updateTemperatureGuidance();
+    });
     this.updateSampleTools(defaults);
+    if (['chemistry.micro.molecule-lab', 'chemistry.micro.organic-chemistry'].includes(this.experimentId)) {
+      this.loadRouteCatalog();
+    }
     this.setOpen(true);
   }
 
@@ -503,10 +650,24 @@ class LabPanelController {
   async applyAndRun() {
     if (this.busy) return;
     if (!this.host?.ready) { this.showError('实验桥尚未就绪'); return; }
+    if (this.experimentId === 'physics.circuit-lab') {
+      const input = this.root.querySelector('[data-lab-param="document"]');
+      try {
+        const documentValue = JSON.parse(input?.value || 'null');
+        if (!Array.isArray(documentValue?.components) || documentValue.components.length === 0) {
+          this.showError('当前还没有可运行的电路，请先载入串联或并联教学样例。');
+          return;
+        }
+      } catch {
+        this.showError('电路文档不是有效 JSON，请先修正文档或重新载入教学样例。');
+        return;
+      }
+    }
     this.busy = true;
     const button = this.root.querySelector('[data-lab-run]');
-    if (button) button.disabled = true;
+    if (button) { button.disabled = true; button.textContent = '准备参数…'; }
     this.showError('');
+    this.setRunStage('正在校验并应用参数…', 'configure');
     const token = this.token;
     const expectedUserId = this.client()?.state.user?.id ?? null;
     const sameSession = () => token === this.token
@@ -524,9 +685,12 @@ class LabPanelController {
       const configured = await this.host.configure(this.host.revision, params, { timeoutMs: 15000 });
       if (!sameSession()) throw Object.assign(new Error('账号或实验已切换，请重新运行'), { code: 'SESSION_CHANGED' });
       const revision = configured.revision ?? this.host.revision;
+      this.setRunStage('参数已生效，正在运行模型并生成结果…', 'run');
+      if (button) button.textContent = '实验运行中…';
       const result = await this.host.run(revision, { timeoutMs: 20000 });
       if (!sameSession()) throw Object.assign(new Error('账号或实验已切换，请重新运行'), { code: 'SESSION_CHANGED' });
       const runId = result.runId || result.result?.runId || this.host.activeRunId || `local-${Date.now()}`;
+      this.setRunStage('正在读取本次测量与状态…', 'measure');
       let measurementPayload = {};
       try {
         measurementPayload = await this.host.getMeasurements(runId, { revision, timeoutMs: 10000 });
@@ -539,14 +703,32 @@ class LabPanelController {
       const measurements = measurementPayload.values || measurementPayload.measurements
         || result.measurements || payload.measurements || result.values || payload.values || {};
       this.run = { runId, revision, params, measurements, result: payload };
+      this.runSucceeded = true;
       this.renderReadings();
+      this.setRunStage('运行完成，正在保存学习记录…', 'save');
       await this.saveReceipt({ expectedUserId, token });
+      this.setRunStage('', 'done');
     } catch (error) {
-      if (token === this.token) this.showError(this.readableError(error));
+      this.runSucceeded = false;
+      if (token === this.token) {
+        this.showError(this.readableError(error));
+        this.setRunStage('本次未完成，请按提示修正后重试。', 'error');
+      }
     } finally {
       this.busy = false;
-      if (token === this.token && button) { button.disabled = false; button.textContent = '再次运行'; }
+      if (token === this.token && button) {
+        button.disabled = false;
+        button.textContent = this.runSucceeded ? '再次运行' : '重试';
+      }
     }
+  }
+
+  setRunStage(message, stage = '') {
+    const box = this.root.querySelector('.vep-lab-run-stage');
+    if (!box) return;
+    box.hidden = !message;
+    box.dataset.stage = stage;
+    box.textContent = message;
   }
 
   readingEntries() {
@@ -555,9 +737,10 @@ class LabPanelController {
     const preferred = this.capability?.preferredMeasurements;
     if (preferred?.length) {
       return preferred.filter((name) => definitions[name]).map((name) => [
-        definitions[name].label || name,
+        definitions[name].label || MEASUREMENT_LABELS[name] || name,
         this.run.measurements[name],
         definitions[name].displayUnit || definitions[name].unit || '',
+        definitions[name], name,
       ]);
     }
     if (this.experimentId === CART) {
@@ -578,16 +761,40 @@ class LabPanelController {
         ['半径比', this.run.measurements.radiusRatio, ''],
       ];
     }
-    return Object.entries(definitions).slice(0, 8).map(([name, definition]) => [
-      definition.label || name, this.run.measurements[name], definition.displayUnit || definition.unit || '',
+    return Object.entries(definitions).slice(0, 6).map(([name, definition]) => [
+      definition.label || MEASUREMENT_LABELS[name] || name,
+      this.run.measurements[name], definition.displayUnit || definition.unit || '', definition,
     ]);
+  }
+
+  renderReadingRows(entries) {
+    return entries.map(([label, item, rawUnit, definition = {}, name = '']) => {
+      const unit = UNIT_TEXT[rawUnit] ?? rawUnit;
+      const formatted = formatMeasurement(item, definition, name);
+      const showUnit = BOOLEAN_MEASUREMENTS.has(name) ? '' : (unit === 'not_declared' ? '' : unit);
+      return `<p class="${formatted.reason ? 'has-reason' : ''}"><span>${esc(label)}</span><b>${esc(formatted.text)}</b><em>${esc(showUnit)}</em>${formatted.reason ? `<small>${esc(formatted.reason)}</small>` : ''}${formatted.detail ? `<details class="lab-param-disclosure"><summary>查看完整数据</summary><pre>${esc(formatted.detail)}</pre></details>` : ''}</p>`;
+    }).join('');
   }
 
   renderReadings() {
     const box = this.root.querySelector('.vep-lab-readings');
     if (!box) return;
     box.hidden = false;
-    box.innerHTML = `<h3>本次读数</h3><div>${this.readingEntries().map(([label, item, unit]) => `<p><span>${esc(label)}</span><b>${esc(formatMeasurement(item))}</b><em>${esc(unit)}</em></p>`).join('')}</div><details class="vep-lab-run-id"><summary>运行编号与证据状态</summary><code>${esc(this.run.runId)}</code><small>客户端仿真报告，不作为权威实测或成绩。</small></details><p class="vep-lab-saved">${this.client()?.state.user ? '正在保存运行回执…' : '游客运行仅保留在当前页面，登录后可保存学习记录。'}</p>`;
+    const preferredNames = this.capability?.preferredMeasurements?.filter((name) => this.capability.measurements?.[name]);
+    const primary = this.readingEntries();
+    const primaryNames = new Set(preferredNames || []);
+    const definitions = this.capability?.measurements || {};
+    const other = preferredNames
+      ? Object.entries(definitions).filter(([name]) => !primaryNames.has(name)).map(([name, definition]) => [
+        definition.label || MEASUREMENT_LABELS[name] || name,
+        this.run.measurements[name], definition.displayUnit || definition.unit || '', definition, name,
+      ])
+      : Object.entries(definitions).slice(6).map(([name, definition]) => [
+        definition.label || MEASUREMENT_LABELS[name] || name,
+        this.run.measurements[name], definition.displayUnit || definition.unit || '', definition, name,
+      ]);
+    box.innerHTML = `<h3>本次读数 <small>客户端仿真</small></h3><div>${this.renderReadingRows(primary)}</div>${other.length ? `<details class="vep-lab-more-readings"><summary>全部测量与诊断 · 另有 ${other.length} 项</summary><div>${this.renderReadingRows(other)}</div></details>` : ''}<details class="vep-lab-run-id"><summary>运行编号与证据状态</summary><code>${esc(this.run.runId)}</code><small>客户端仿真报告，不作为权威实测或成绩。</small></details><p class="vep-lab-saved">${this.client()?.state.user ? '正在保存运行回执…' : '游客运行仅保留在当前页面，登录后可保存学习记录。'}</p>`;
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 
   async saveReceipt({ expectedUserId = null, token = this.token } = {}) {

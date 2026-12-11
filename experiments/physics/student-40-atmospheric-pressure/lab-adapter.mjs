@@ -4,7 +4,8 @@ const api=()=>window.__vepAtmosphere;
 const PARAM_FIELDS=["mode","cupWater","cupCard","cupTilt","cupPump","cupBell","torLiquid","torTilt","torDia","torLen","torLift","torAir","torAlt","torHole","magPump","magRadius","magPull"];
 function measurements(s){
   return {
-    atmosphericPressure: measured(s.atmosphericPressure, 'Pa', 'standard_atmosphere_or_altitude_or_bell', 1),
+    atmosphericPressure: measured(s.atmosphericPressure, 'Pa', 'standard_atmosphere_or_altitude_or_bell', 1,
+      s.atmosphericPressure == null || !Number.isFinite(s.atmosphericPressure) ? 'UNAVAILABLE' : null),
     waterPressure: measured(s.waterPressure, 'Pa', 'rho_water_g_hvertical', 1, (s.waterPressure) == null || !Number.isFinite(s.waterPressure) ? 'UNAVAILABLE' : null),
     requiredPressure: measured(s.requiredPressure, 'Pa', 'p_inside+p_water+p_card', 1, (s.requiredPressure) == null || !Number.isFinite(s.requiredPressure) ? 'UNAVAILABLE' : null),
     cardHeld: measured(Number(s.cardHeld), 'flag', 'pressure_support_check（0/1 数值编码，布尔原值见 result.state）', 1, (Number(s.cardHeld)) == null || !Number.isFinite(Number(s.cardHeld)) ? 'UNAVAILABLE' : null),
