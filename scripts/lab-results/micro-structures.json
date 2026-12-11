@@ -387,17 +387,30 @@
         }
       ],
       "actionsVerified": [
-        "loadStructure",
-        "selectReaction",
-        "selectAtom",
-        "applyRequiredConditions",
+        "reset",
         "play",
         "pause",
         "nextStep",
-        "reset"
+        "applyRequiredConditions",
+        "loadStructure",
+        "selectReaction",
+        "selectAtom"
       ],
       "parameterCount": 12,
-      "parametersVerified": 12,
+      "parametersVerified": [
+        "workspace",
+        "structure",
+        "atomElement",
+        "atomMode",
+        "orbital",
+        "reactionId",
+        "temperatureC",
+        "catalyst",
+        "reactantStates",
+        "displayMode",
+        "speed",
+        "autoRotate"
+      ],
       "allParametersRoundtrip": true,
       "parameters": [
         {
@@ -554,7 +567,454 @@
         "reactionTemperatureC",
         "reactionConditionSatisfied",
         "selectedOrbitalElectrons"
-      ]
+      ],
+      "allActionsVerified": true,
+      "actionMergeProvenance": [
+        {
+          "source": "current-report",
+          "passingRowsAdded": 8
+        }
+      ],
+      "actionChecks": [
+        {
+          "check": "reset",
+          "name": "reset",
+          "status": "pass",
+          "source": "current-report"
+        },
+        {
+          "check": "play",
+          "name": "play",
+          "status": "pass",
+          "source": "current-report"
+        },
+        {
+          "check": "pause",
+          "name": "pause",
+          "status": "pass",
+          "source": "current-report"
+        },
+        {
+          "check": "nextStep",
+          "name": "nextStep",
+          "status": "pass",
+          "source": "current-report"
+        },
+        {
+          "check": "applyRequiredConditions",
+          "name": "applyRequiredConditions",
+          "status": "pass",
+          "source": "current-report"
+        },
+        {
+          "check": "loadStructure",
+          "name": "loadStructure",
+          "status": "pass",
+          "source": "current-report"
+        },
+        {
+          "check": "selectReaction",
+          "name": "selectReaction",
+          "status": "pass",
+          "source": "current-report"
+        },
+        {
+          "check": "selectAtom",
+          "name": "selectAtom",
+          "status": "pass",
+          "source": "current-report"
+        }
+      ],
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "play",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "nextStep",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "applyRequiredConditions",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "loadStructure",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "selectReaction",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "selectAtom",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        }
+      ],
+      "actionRuns": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "play",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "nextStep",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "applyRequiredConditions",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "loadStructure",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "selectReaction",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "selectAtom",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        }
+      ],
+      "allMeasurementsFinite": true,
+      "measurementCount": 10,
+      "measurementFailures": [],
+      "missingActions": [],
+      "strictActionAndMeasurementAudit": {
+        "declaredActions": 8,
+        "passingActions": 8,
+        "missingActions": [],
+        "declaredParameters": 12,
+        "passingParameters": 12,
+        "failedParameters": [],
+        "declaredMeasurements": 10,
+        "validMeasurements": 10,
+        "invalidMeasurements": [],
+        "auditedAt": "2026-12-11T01:51:05.036Z"
+      },
+      "measurementEvidence": {
+        "atomCount": {
+          "name": "atomCount",
+          "value": 3,
+          "unit": "count",
+          "status": "computed",
+          "method": "当前结构检查选择中的原子数。",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "bondCount": {
+          "name": "bondCount",
+          "value": 2,
+          "unit": "count",
+          "status": "computed",
+          "method": "当前结构检查选择中的键数。",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "meanBondLengthPm": {
+          "name": "meanBondLengthPm",
+          "value": 120,
+          "unit": "pm",
+          "status": "computed",
+          "method": "mean(catalog_bond_lengths)",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "minBondLengthPm": {
+          "name": "minBondLengthPm",
+          "value": 120,
+          "unit": "pm",
+          "status": "computed",
+          "method": "min(catalog_bond_lengths)",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "maxBondLengthPm": {
+          "name": "maxBondLengthPm",
+          "value": 120,
+          "unit": "pm",
+          "status": "computed",
+          "method": "max(catalog_bond_lengths)",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "maxRadiusAngstrom": {
+          "name": "maxRadiusAngstrom",
+          "value": 1.2,
+          "unit": "angstrom",
+          "status": "computed",
+          "method": "max_atom_distance_to_selection_centroid",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "reactionProgress": {
+          "name": "reactionProgress",
+          "value": 0,
+          "unit": "dimensionless",
+          "status": "computed",
+          "method": "reaction_animation_t_0_to_1_not_conversion",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "reactionTemperatureC": {
+          "name": "reactionTemperatureC",
+          "value": 30,
+          "unit": "degC",
+          "status": "computed",
+          "method": "当前反应演示温度；只影响热运动与条件判定。",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "reactionConditionSatisfied": {
+          "name": "reactionConditionSatisfied",
+          "value": 0,
+          "unit": "dimensionless",
+          "status": "computed",
+          "method": "catalog_condition_predicate",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "selectedOrbitalElectrons": {
+          "name": "selectedOrbitalElectrons",
+          "value": 4,
+          "unit": "electron",
+          "status": "computed",
+          "method": "element_electron_configuration",
+          "precision": 0.0001,
+          "context": {
+            "id": "ctx-2",
+            "contextId": "declared-defaults-and-old-verified-params",
+            "phase": "after_configure",
+            "runId": "run_aa64df18ffa757f9da0f9eae",
+            "revision": 1,
+            "configured": {
+              "workspace": "atom",
+              "structure": {
+                "schemaVersion": 1,
+                "moleculeId": "H2O",
+                "display": {
+                  "mode": "ball"
+                }
+              },
+              "atomElement": "O",
+              "atomMode": "cloud",
+              "orbital": "2p",
+              "reactionId": "c-o2-co2",
+              "temperatureC": 0,
+              "catalyst": false,
+              "reactantStates": {},
+              "displayMode": "ball",
+              "speed": 1,
+              "autoRotate": false
+            }
+          },
+          "verifiedAt": "2026-12-10T13:09:19.722Z"
+        }
+      },
+      "parameterReadback": {
+        "workspace": {
+          "expected": "reaction",
+          "actual": "reaction",
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "reaction"
+        },
+        "structure": {
+          "expected": {
+            "schemaVersion": 1,
+            "moleculeId": "CO2",
+            "atomIndices": [
+              0,
+              1,
+              2
+            ],
+            "bondIndices": [
+              0,
+              1
+            ],
+            "display": {
+              "mode": "space"
+            }
+          },
+          "actual": {
+            "schemaVersion": 1,
+            "moleculeId": "CO2",
+            "atomIndices": [
+              0,
+              1,
+              2
+            ],
+            "bondIndices": [
+              0,
+              1
+            ],
+            "display": {
+              "mode": "space"
+            }
+          },
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "structure"
+        },
+        "atomElement": {
+          "expected": "O",
+          "actual": "O",
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "atom-display"
+        },
+        "atomMode": {
+          "expected": "shell",
+          "actual": "shell",
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "atom-display"
+        },
+        "orbital": {
+          "expected": "auto",
+          "actual": "auto",
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "atom-display"
+        },
+        "reactionId": {
+          "expected": "n2-h2-nh3",
+          "actual": "n2-h2-nh3",
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "reaction"
+        },
+        "temperatureC": {
+          "expected": 400,
+          "actual": 400,
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "reaction"
+        },
+        "catalyst": {
+          "expected": true,
+          "actual": true,
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "reaction"
+        },
+        "reactantStates": {
+          "expected": {
+            "N2": "liquid",
+            "H2": "gas"
+          },
+          "actual": {
+            "N2": "liquid",
+            "H2": "gas"
+          },
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "reaction"
+        },
+        "displayMode": {
+          "expected": "ball",
+          "actual": "ball",
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "reaction"
+        },
+        "speed": {
+          "expected": 1.4,
+          "actual": 1.4,
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "reaction"
+        },
+        "autoRotate": {
+          "expected": true,
+          "actual": true,
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "reaction"
+        }
+      },
+      "parameterFailures": []
     },
     {
       "portalId": "chemistry.micro.organic-chemistry",
@@ -925,16 +1385,26 @@
         }
       ],
       "actionsVerified": [
-        "loadStructure",
-        "selectRoute",
-        "applyRequiredConditions",
+        "reset",
         "play",
         "pause",
         "nextStep",
-        "reset"
+        "applyRequiredConditions",
+        "loadStructure",
+        "selectRoute"
       ],
       "parameterCount": 9,
-      "parametersVerified": 9,
+      "parametersVerified": [
+        "workspace",
+        "structure",
+        "routeId",
+        "temperatureC",
+        "catalyst",
+        "reactantStates",
+        "displayMode",
+        "speed",
+        "autoRotate"
+      ],
       "allParametersRoundtrip": true,
       "parameters": [
         {
@@ -1078,9 +1548,438 @@
         "formedBondCount",
         "bondOrderChangeCount",
         "atomMappingComplete"
-      ]
+      ],
+      "allActionsVerified": true,
+      "actionMergeProvenance": [
+        {
+          "source": "current-report",
+          "passingRowsAdded": 7
+        }
+      ],
+      "actionChecks": [
+        {
+          "check": "reset",
+          "name": "reset",
+          "status": "pass",
+          "source": "current-report"
+        },
+        {
+          "check": "play",
+          "name": "play",
+          "status": "pass",
+          "source": "current-report"
+        },
+        {
+          "check": "pause",
+          "name": "pause",
+          "status": "pass",
+          "source": "current-report"
+        },
+        {
+          "check": "nextStep",
+          "name": "nextStep",
+          "status": "pass",
+          "source": "current-report"
+        },
+        {
+          "check": "applyRequiredConditions",
+          "name": "applyRequiredConditions",
+          "status": "pass",
+          "source": "current-report"
+        },
+        {
+          "check": "loadStructure",
+          "name": "loadStructure",
+          "status": "pass",
+          "source": "current-report"
+        },
+        {
+          "check": "selectRoute",
+          "name": "selectRoute",
+          "status": "pass",
+          "source": "current-report"
+        }
+      ],
+      "actions": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "play",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "nextStep",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "applyRequiredConditions",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "loadStructure",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "selectRoute",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        }
+      ],
+      "actionRuns": [
+        {
+          "name": "reset",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "play",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "pause",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "nextStep",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "applyRequiredConditions",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "loadStructure",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        },
+        {
+          "name": "selectRoute",
+          "status": "pass",
+          "source": "legacy_actionsVerified",
+          "evidenceSources": [
+            "current-report"
+          ]
+        }
+      ],
+      "allMeasurementsFinite": true,
+      "measurementCount": 14,
+      "measurementFailures": [],
+      "missingActions": [],
+      "strictActionAndMeasurementAudit": {
+        "declaredActions": 7,
+        "passingActions": 7,
+        "missingActions": [],
+        "declaredParameters": 9,
+        "passingParameters": 9,
+        "failedParameters": [],
+        "declaredMeasurements": 14,
+        "validMeasurements": 14,
+        "invalidMeasurements": [],
+        "auditedAt": "2026-12-11T01:51:05.036Z"
+      },
+      "measurementEvidence": {
+        "atomCount": {
+          "name": "atomCount",
+          "value": 6,
+          "unit": "count",
+          "status": "computed",
+          "method": "当前检查结构（选中分子，或路线的第一个反应物）的原子数。",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "bondCount": {
+          "name": "bondCount",
+          "value": 6,
+          "unit": "count",
+          "status": "computed",
+          "method": "当前检查结构的键数。",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "meanBondLengthPm": {
+          "name": "meanBondLengthPm",
+          "value": 144,
+          "unit": "pm",
+          "status": "computed",
+          "method": "mean(catalog_bond_lengths_of_measurement_target)",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "minBondLengthPm": {
+          "name": "minBondLengthPm",
+          "value": 144,
+          "unit": "pm",
+          "status": "computed",
+          "method": "min(catalog_bond_lengths_of_measurement_target)",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "maxBondLengthPm": {
+          "name": "maxBondLengthPm",
+          "value": 144,
+          "unit": "pm",
+          "status": "computed",
+          "method": "max(catalog_bond_lengths_of_measurement_target)",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "maxRadiusAngstrom": {
+          "name": "maxRadiusAngstrom",
+          "value": 1.44,
+          "unit": "angstrom",
+          "status": "computed",
+          "method": "max_atom_distance_to_centroid",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "reactionProgress": {
+          "name": "reactionProgress",
+          "value": 0,
+          "unit": "dimensionless",
+          "status": "computed",
+          "method": "mechanism_animation_t_0_to_1_not_conversion",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "reactionTemperatureC": {
+          "name": "reactionTemperatureC",
+          "value": 30,
+          "unit": "degC",
+          "status": "computed",
+          "method": "当前路线条件面板温度；分子工作台返回最近路线配置温度。",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "conditionSatisfied": {
+          "name": "conditionSatisfied",
+          "value": 0,
+          "unit": "dimensionless",
+          "status": "computed",
+          "method": "route_condition_predicate",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "mechanismStepIndex": {
+          "name": "mechanismStepIndex",
+          "value": 0,
+          "unit": "step",
+          "status": "computed",
+          "method": "idle0_approach1_break2_form3_product4",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "brokenBondCount": {
+          "name": "brokenBondCount",
+          "value": 0,
+          "unit": "bond",
+          "status": "computed",
+          "method": "原子映射推导的断键事件数；未选择路线时为 0。",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "formedBondCount": {
+          "name": "formedBondCount",
+          "value": 0,
+          "unit": "bond",
+          "status": "computed",
+          "method": "原子映射推导的成键事件数；未选择路线时为 0。",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "bondOrderChangeCount": {
+          "name": "bondOrderChangeCount",
+          "value": 0,
+          "unit": "bond",
+          "status": "computed",
+          "method": "原子映射推导的键级变化数，不含苯环凯库勒画法差异。",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        },
+        "atomMappingComplete": {
+          "name": "atomMappingComplete",
+          "value": 0,
+          "unit": "dimensionless",
+          "status": "computed",
+          "method": "mechanism_mapping_and_balance",
+          "precision": 0.0001,
+          "promotedFrom": "legacy_complete_measurement_object"
+        }
+      },
+      "parameterReadback": {
+        "workspace": {
+          "expected": "route",
+          "actual": "route",
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "route"
+        },
+        "structure": {
+          "expected": {
+            "schemaVersion": 1,
+            "moleculeId": "C6H6",
+            "atomIndices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "bondIndices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "display": {
+              "mode": "skeleton"
+            }
+          },
+          "actual": {
+            "schemaVersion": 1,
+            "moleculeId": "C6H6",
+            "atomIndices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "bondIndices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "display": {
+              "mode": "skeleton"
+            }
+          },
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "molecule"
+        },
+        "routeId": {
+          "expected": "org-ch3cooh-c2h6o",
+          "actual": "org-ch3cooh-c2h6o",
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "route"
+        },
+        "temperatureC": {
+          "expected": 30,
+          "actual": 30,
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "route"
+        },
+        "catalyst": {
+          "expected": true,
+          "actual": true,
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "route"
+        },
+        "reactantStates": {
+          "expected": {
+            "CH3COOH": "solid",
+            "C2H6O": "gas"
+          },
+          "actual": {
+            "CH3COOH": "solid",
+            "C2H6O": "gas"
+          },
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "route"
+        },
+        "displayMode": {
+          "expected": "ball",
+          "actual": "ball",
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "route"
+        },
+        "speed": {
+          "expected": 1.3,
+          "actual": 1.3,
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "route"
+        },
+        "autoRotate": {
+          "expected": true,
+          "actual": true,
+          "status": "pass",
+          "source": "legacy parameter detail actual",
+          "configuration": "route"
+        }
+      },
+      "parameterFailures": []
     }
   ],
   "pageErrors": [],
-  "finishedAt": "2026-12-10T09:28:42.513Z"
+  "finishedAt": "2026-12-10T09:28:42.513Z",
+  "reconciledAt": "2026-12-11T01:51:05.036Z",
+  "actionMergeRule": "Union of passing actionsVerified/actionChecks/actions/actionRuns/actionEvidence; failed replay cannot erase prior pass"
 }
