@@ -21,6 +21,17 @@ const only = args.filter((x) => !x.startsWith('--')).map((token) => {
 const reportPath = args.find((x) => x.startsWith('--report='))?.slice(9)
   || 'scripts/lab-results/parameter-contract-evidence.json';
 const resume = args.includes('--resume');
+const legalOnly = args.includes('--legal-only');
+const negativeFrom = args.find((x) => x.startsWith('--negative-from='))?.slice(14)
+  || 'scripts/lab-results/parameter-contract-all.json';
+const evidenceCommit = process.env.VEP_COMMIT || null;
+let negativeCache = new Map();
+if (legalOnly && fs.existsSync(path.join(root, negativeFrom))) {
+  const old = JSON.parse(fs.readFileSync(path.join(root, negativeFrom), 'utf8').replace(/^\uFEFF/, ''));
+  for (const row of old.results || []) {
+    negativeCache.set(`${row.experimentId}:${row.targetId || 'default'}`, row.negative || {});
+  }
+}
 const playwrightPath = process.env.PLAYWRIGHT_MODULE
   || 'C:/Users/13882/AppData/Roaming/npm/node_modules/@playwright/mcp/node_modules/playwright/index.mjs';
 const { chromium } = await import(pathToFileURL(playwrightPath).href);
@@ -254,7 +265,8 @@ const browser = await chromium.launch({
 const context = await browser.newContext({ viewport: { width: 1440, height: 950 } });
 const page = await context.newPage();
 const report = {
-  schemaVersion: 1, kind: 'parameter_contract_nondefault_and_negative', startedAt: new Date().toISOString(),
+  schemaVersion: 2, kind: 'parameter_contract_nondefault_and_negative', startedAt: new Date().toISOString(),
+  ...(evidenceCommit ? { commit: evidenceCommit } : {}),
   base, rule: 'non-default configure + run state.params; invalid configure rejected without revision change',
   results: [], pageErrors: [],
 };
@@ -345,6 +357,7 @@ for (const job of jobs) {
     for (const [name, definition] of Object.entries(job.capability.parameters || {})) {
       const row = { candidates: [], status: 'fail' };
       result.parameters[name] = row;
+      row.candidates = [];
       if (['object', 'array'].includes(definition.type) && !definition.valueWrapper
           && !CANDIDATE_OVERRIDES[job.item.id]?.[name]) {
         row.status = 'not_executed_here';
@@ -394,14 +407,24 @@ for (const job of jobs) {
         const pass = ran.ok && ((actual !== undefined && (same(actual, normalizedExpected)
             || (name !== 'document' && same(actual, value))))
           || (sourceActual !== undefined && expectedSource !== undefined && same(sourceActual, expectedSource)));
-        row.candidates.push({ value, configure: 'pass', run: ran.ok ? 'pass' : 'fail', actual, sourceActual,
-          resultKeys: result && typeof result === 'object' ? Object.keys(result) : [], pass,
-          ...(!ran.ok ? { error: ran.error } : {}) });
+        const candidate = {
+          value, configure: configured.ok ? 'pass' : 'fail', configuredRevision: configured.value?.revision ?? null,
+          run: ran.ok ? 'pass' : 'fail', runId: ran.value?.runId || null,
+          revision: ran.value?.revision ?? configured.value?.revision ?? null,
+          expected: name === 'document' ? normalizedExpected : value,
+          actual: actual ?? null, sourceActual: sourceActual ?? null, pass,
+          ...(!ran.ok ? { error: ran.error } : {}),
+        };
+        row.candidates.push(candidate);
         if (pass) {
           row.status = 'pass';
-          row.expected = name === 'document' ? normalizedExpected : value;
-          row.actual = actual;
-          row.sourceActual = sourceActual;
+          row.expected = candidate.expected;
+          row.actual = candidate.actual;
+          row.sourceActual = candidate.sourceActual;
+          row.runId = candidate.runId;
+          row.revision = candidate.revision;
+          row.configuredRevision = candidate.configuredRevision;
+          row.evidenceCandidate = row.candidates.length - 1;
           row.nonDefault = fixedCondition || !same(value, definition.default);
           row.fixedCondition = fixedCondition;
           row.readback = actual !== undefined && (same(actual, value) || same(actual, normalizedExpected))
@@ -411,7 +434,12 @@ for (const job of jobs) {
       }
       if (row.status !== 'pass') row.reason = 'no legal nondefault candidate produced matching formal state';
     }
+    const cachedNegative = legalOnly ? negativeCache.get(`${job.item.id}:${job.targetId}`) : null;
     for (const [name, definition] of Object.entries(job.capability.parameters || {})) {
+      if (legalOnly && cachedNegative?.[name]) {
+        result.negative[name] = cachedNegative[name];
+        continue;
+      }
       if (['object', 'array'].includes(definition.type) && !definition.valueWrapper
           && !INVALID_OVERRIDES[job.item.id]?.[name]) continue;
       await reset();
@@ -428,7 +456,7 @@ for (const job of jobs) {
         error: outcome.ok ? null : outcome.error, accepted: outcome.ok,
       };
     }
-    if (parameterNames.length === 0) {
+    if (parameterNames.length === 0 && !(legalOnly && cachedNegative?.__unknownParameter__)) {
       await reset();
       const before = await revision();
       const outcome = await configure({ __vep_unknown_parameter__: 1 });
@@ -438,6 +466,9 @@ for (const job of jobs) {
         status: rejected ? 'pass' : 'fail', beforeRevision: before, afterRevision: after,
         error: outcome.ok ? null : outcome.error, accepted: outcome.ok,
       };
+    }
+    if (legalOnly && cachedNegative?.__unknownParameter__) {
+      result.negative.__unknownParameter__ = cachedNegative.__unknownParameter__;
     }
     result.negativeComplete = Object.keys(result.negative).length > 0
       && Object.values(result.negative).every((x) => x.status === 'pass');

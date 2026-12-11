@@ -31,10 +31,17 @@ for (const item of registry) {
         || (definition.fixedByDefault === true && definition.enum?.length === 1);
       const expectedNonDefault = proof?.nonDefault === true
         || (proof?.expected !== undefined && JSON.stringify(proof.expected) !== JSON.stringify(definition.default));
+      const candidate = proof?.candidates?.[proof.evidenceCandidate]
+        || proof?.candidates?.find((x) => x?.pass === true && x.run === 'pass' && x.runId);
       const stateOk = proof?.status === 'pass' && proof.expected !== undefined && proof.actual !== undefined
         && JSON.stringify(proof.expected) === JSON.stringify(proof.actual)
         && (fixed ? true : expectedNonDefault)
-        && (proof.readback !== 'mappedSourceState' || proof.sourceActual !== undefined);
+        && (proof.readback !== 'mappedSourceState' || proof.sourceActual !== undefined)
+        && candidate?.pass === true && candidate.run === 'pass' && candidate.runId
+        && Number.isInteger(candidate.revision) && candidate.revision === candidate.configuredRevision
+        && JSON.stringify(candidate.expected) === JSON.stringify(proof.expected)
+        && JSON.stringify(candidate.actual ?? null) === JSON.stringify(proof.actual)
+        && JSON.stringify(candidate.sourceActual ?? null) === JSON.stringify(proof.sourceActual ?? null);
       if (stateOk) {
         if (fixed) summary.fixedState += 1;
         else summary.nonDefaultState += 1;

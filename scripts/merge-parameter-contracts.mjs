@@ -33,6 +33,9 @@ for (const name of selected.sort()) {
     const quality = (item) => (item?.status === 'pass' ? 1_000_000 : 0)
       + (item?.negativeComplete === true ? 100_000 : 0)
       + Object.values(item?.parameters || {}).filter((p) => p?.status === 'pass'
+        && p.expected !== undefined && p.actual !== undefined && p.readback
+        && p.candidates?.[p.evidenceCandidate]?.runId).length * 1000
+      + Object.values(item?.parameters || {}).filter((p) => p?.status === 'pass'
         && p.nonDefault === true && p.readback).length * 100
       + Object.values(item?.negative || {}).filter((n) => n?.status === 'pass'
         && n.beforeRevision === n.afterRevision && n.error?.code).length;
@@ -54,7 +57,7 @@ const summary = {
   negativeTargets: results.filter((row) => row.negativeComplete === true).length,
 };
 const merged = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   kind: 'parameter_contract_merged',
   generatedAt: new Date().toISOString(),
   rule: 'non-default configure + run formal state; invalid configure rejected without revision change; previous pass retained',
