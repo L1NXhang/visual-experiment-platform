@@ -31,8 +31,8 @@ for (const item of registry) {
         || (definition.fixedByDefault === true && definition.enum?.length === 1);
       const expectedNonDefault = proof?.nonDefault === true
         || (proof?.expected !== undefined && JSON.stringify(proof.expected) !== JSON.stringify(definition.default));
-      const candidate = proof?.candidates?.[proof.evidenceCandidate]
-        || proof?.candidates?.find((x) => x?.pass === true && x.run === 'pass' && x.runId);
+      const candidate = Number.isInteger(proof?.evidenceCandidate)
+        ? proof?.candidates?.[proof.evidenceCandidate] : null;
       const stateOk = proof?.status === 'pass' && proof.expected !== undefined && proof.actual !== undefined
         && JSON.stringify(proof.expected) === JSON.stringify(proof.actual)
         && (fixed ? true : expectedNonDefault)
@@ -64,6 +64,8 @@ for (const item of registry) {
   }
 }
 const output = { generatedAt: new Date().toISOString(), source: path.relative(root, reportPath), summary, gaps };
-fs.writeFileSync(path.join(root, 'scripts/lab-results/parameter-evidence-audit.json'), JSON.stringify(output, null, 2) + '\n');
+if (process.argv.includes('--write')) {
+  fs.writeFileSync(path.join(root, 'scripts/lab-results/parameter-evidence-audit.json'), JSON.stringify(output, null, 2) + '\n');
+}
 console.log(JSON.stringify({ summary, gaps }, null, 2));
 if (gaps.length) process.exitCode = 1;

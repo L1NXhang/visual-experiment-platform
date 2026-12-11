@@ -178,7 +178,7 @@
 - **Completion Evidence (2026-12-11)**: 独立复评 AC-8 为物理 4/5、化学 4/5、结构化 4/5，总体 4.0/5，达到阈值。证据目录 `C:/Users/13882/Desktop/VEP-P3/teaching/`（01–08 截图、`teaching-ui-results.json`）；真实 Chromium 覆盖电路样例载入→闭合→运行→保存（I=0.19622 A、R=30.078 Ω）、分子/有机摘要、路线温度条件与步长提示、中文测量/空值原因、隐藏提案字段保留、390px 无横向溢出。TR-12.1 的规划/澄清/越权/提示注入测试通过；TR-12.2 由 Python 109 项、JS 协议测试和 `session-timing.json` 八项浏览器断言共同覆盖：重复 request 单次发送、旧 source/session 拒绝、双击单提交、快速切换无旧结果、换号后无旧进度写入、双标签事件幂等、空电路样例引导及恢复。临时账号已删除，测试库 integrity=ok。该评分仅覆盖代表页面，不等于 90 页逐一教学评审。
 
 ## Task 13: 90 实验全量回归、分批部署与生产验收
-- **Status**: `in_progress`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 12
 - **Description**:
@@ -193,7 +193,7 @@
 - **AC-2 Parameter Contract Update (2026-12-11 13:10 CST)**: 针对复审发现的“默认值/ACK 被当成参数生效”问题，新增 `scripts/verify-parameter-contract.mjs` 与 `scripts/merge-parameter-contracts.mjs`，并把 `target.parameterContract` 接入覆盖门禁。每个参数必须有非默认合法值（或 `fixedCondition` 明确声明的唯一固定条件）、真实运行状态/映射回读；每项还必须有错误类型/越界/非法引用拒绝，且前后 revision 不变。最终 `parameter-contract-all.json` 覆盖 **139/139 targets、1035/1035 参数：1034 个非默认状态 + 1 个固定配方状态、1035 项负向拒绝，缺口 0**；`parameter-evidence-audit.json` 独立复核一致。修复：小车 `n` 与 `countInterval` 规范化、高级摩擦/阻力在已声明范围内可配置、chem22 内部 reset 后完整参数快照重放、分子默认温度与初始路线一致。电路与分子结构化文档也执行非默认文档/非法引用测试。`npm run check`、`npm run test:lab`、Python **109/109** 通过；电路专项 22 项与分子/有机真实浏览器回归通过。此结论只覆盖各能力 schema 声明的模型边界，不代表任意电路、任意分子或任意有机合成。
 
 ## Task 14: 独立 Review 与整改闭环
-- **Status**: `pending`
+- **Status**: `completed_with_AC5_external_validation_pending`
 - **Priority**: high
 - **Depends On**: Task 13
 - **Description**:
@@ -203,3 +203,4 @@
 - **Test Requirements**:
   - `rule` TR-14.1: 每项 AC 有独立证据，所有 actionable finding 关闭；review.md 最终为 pass。
   - `rubric` TR-14.2: 独立评审确认教学可用性 >=4，并明确仍不支持的题目/装置表达边界。
+- **Completion Evidence (2026-12-11)**: PR #60 补齐非默认/负向契约，PR #61 又按复审意见把 1035 项全部绑定唯一成功 `runId` 与匹配 revision、精确 variant 匹配。第四轮独立复审确认上一轮 Major 全部 CLOSED、无新增 Major：AC-2 PASS、AC-7 PASS、AC-9 代表抽测 PASS；AC-8=4.0/5。生产 main `a99210e` 实测 90/90、health=139、数据库 integrity=ok 且真实用户数据保留；Pages `a99210e` 零 API 且手动播放成功。PR #61 的 main `29d985d` 已合入运行绑定 v2；复审记录、只读审计与显式 `evidenceCandidate` 严格索引收尾在本 PR 提交，合并后以最终 main 复核结果为准。**AC-5 仍为 PARTIAL/BLOCKED：真实 DeepSeek 自主工具编排未验收；确定性规划测试通过不等于该项通过。**

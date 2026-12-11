@@ -328,9 +328,8 @@ for (const experiment of registry) {
                   const nonDefault = fixedCondition || row?.nonDefault === true
                     || (row?.expected !== undefined
                       && JSON.stringify(row.expected) !== JSON.stringify(definition.default));
-                  const evidenceCandidate = row?.candidates?.[row.evidenceCandidate]
-                    || row?.candidates?.find((candidate) => candidate?.pass === true
-                      && candidate?.run === "pass" && candidate?.runId && candidate?.revision !== undefined);
+                  const evidenceCandidate = Number.isInteger(row?.evidenceCandidate)
+                    ? row?.candidates?.[row.evidenceCandidate] : null;
                   const valid = row?.status === "pass" && nonDefault
                     && row.expected !== undefined && row.actual !== undefined
                     && JSON.stringify(row.expected) === JSON.stringify(row.actual)
