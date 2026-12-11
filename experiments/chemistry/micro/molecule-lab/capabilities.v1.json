@@ -1250,9 +1250,10 @@
       "min": -200,
       "max": 5000,
       "step": 5,
-      "default": 25,
+      "default": 250,
+      "stepAnchor": -20,
       "label": "反应演示温度",
-      "description": "全局覆盖既有反应滑块范围；具体路线是否满足由该路线登记区间判定，不会自动改成所需温度。"
+      "description": "初始 c-o2-co2 路线的合法中值；具体路线的动态滑块上下限和步长由该路线决定，不会自动改成所需温度。"
     },
     "catalyst": {
       "type": "boolean",

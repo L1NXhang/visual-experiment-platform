@@ -35,7 +35,7 @@ export function installCartLabAdapter() {
     validateParams(raw) {
       const result = validateCartParams(raw, {
         requireExplicitStudyVariables: false,
-        allowAdvancedParameters: false,
+        allowAdvancedParameters: true,
       });
       if (!result.ok) return { ok: false, errors: result.errors };
       return { ok: true, value: result.value };
@@ -48,7 +48,7 @@ export function installCartLabAdapter() {
       run.theta = params.rampAngle;
       run.mu = params.frictionCoefficient ?? CART_DEFAULTS.frictionCoefficient;
       run.fric = params.tapeResistance ?? CART_DEFAULTS.tapeResistance;
-      run.n = params.n;
+      run.n = params.n ?? params.countInterval;
       run.seed = params.seed;
       lab.meas.read = params.readMode ?? lab.meas.read;
       lab.meas.ideal = params.measurementMode
@@ -63,12 +63,20 @@ export function installCartLabAdapter() {
       lab.refresh();
     },
     async run({ params, runId, requestId }) {
-      const result = computeCartRun(params, {
+      // Normalize aliases once.  The public capability calls the counting
+      // interval `n`; cart-core's formal result uses `countInterval`.
+      const normalized = { ...params };
+      if (params.n !== undefined) normalized.countInterval = params.n;
+      delete normalized.n;
+      const result = computeCartRun(normalized, {
         runId,
         measurementMode: params.measurementMode || 'read',
         readMode: params.readMode || 'seg',
         requireExplicitStudyVariables: false,
-        allowAdvancedParameters: false,
+        // These are declared learning parameters and the existing 3D panel
+        // allows editing them.  Core type/range/step validation remains in
+        // force; only the former external-call fixed-condition lock is off.
+        allowAdvancedParameters: true,
       });
       if (!result.ok && result.error) {
         const error = new Error(result.error.message || '参数无效');
@@ -82,6 +90,11 @@ export function installCartLabAdapter() {
       if (current && result.legacy) {
         Object.assign(current, result.legacy, { done: true });
         lab.syncUI?.();
+      }
+      if (result.ok && result.params && result.params.countInterval !== undefined) {
+        // Keep the capability's public parameter name in the formal run
+        // snapshot while retaining cart-core's canonical countInterval.
+        result.params.n = result.params.countInterval;
       }
       const payload = { ...result, runId, requestId, provenance: 'client_simulation' };
       return { result: payload, measurements: measurements(result) };
