@@ -50,7 +50,7 @@
 - **Completion Evidence**: 新增 `assets/lab-bridge/capability-runtime.js`、`schema-params.js` 和两页正式 `__vepProjectile` / `__vepTicker` API；平抛 6 参数、4 动作、7 测量，打点 12 参数、5 动作、9 测量。`scripts/verify-student-pilots.mjs` 经真实 Chromium + LabHost 验证全部参数回读、非法组合原子拒绝、reset/resume/pause/step、run/getMeasurements，以及打点 measure_next；报告 `scripts/lab-results/20261210-student-pilots.json` 为 pass、pageerror=0，截图保存于 `C:\Users\13882\Desktop\VEP-P3\projectile-agent-control.png` 与 `ticker-agent-control.png`。面板已改为 schema 驱动标题/数值枚举/布尔/JSON 文档、确认摘要、语义动作和通用读数。TR-3.3 的独立 UI 评分仍待 Task 14 复核，不提前宣称 rubric 已通过。
 
 ## Task 4: 完成力学、能量与碰撞物理批次
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 3
 - **Description**:
@@ -61,9 +61,10 @@
 - **Test Requirements**:
   - `rule` TR-4.1: 本批次每个实验的参数/动作/测量清单逐项通过浏览器验收，非法参数不执行。
   - `rule` TR-4.2: 本批次页面均可手动加载，适配器异常不阻断原实验；新增数值测试与既有测试通过。
+- **Completion Evidence**: `scripts/lab-control-inventory.json` 对应目标均为 verified；统一严格门禁 `node scripts/check-lab-coverage.mjs` 通过，学生物理参数/动作/测量逐项证据见 `scripts/lab-results/student-measurement-evidence.json` 及各参数报告；`npm run test:lab` 通过。
 
 ## Task 5: 完成电学、光学、热学、近代物理批次
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 3
 - **Description**:
@@ -74,9 +75,10 @@
 - **Test Requirements**:
   - `rule` TR-5.1: 每个实验至少一个非默认学习参数、一个特征动作和一个真实测量通过；不适用项有明确理由。
   - `rule` TR-5.2: 电学/光学/热学代表实验的数值或状态断言通过，切换实验后旧会话不能控制新页面。
+- **Completion Evidence**: 严格门禁覆盖学生物理、电学与电路全部目标；`scripts/lab-results/session-timing.json` 的快速切换、旧 source/session 拒绝均 PASS；`scripts/test-circuit-netlist.mjs` 32 项纯检查通过。
 
 ## Task 6: 化学宏观共享适配层与中和/空气成分试点
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 2
 - **Description**:
@@ -89,9 +91,10 @@
   - `rule` TR-6.1: 两个试点的参数/路线/步骤、pH 或气体读数、重置通过真实浏览器验证；危险药品仅作仿真操作且有安全提示。
   - `rule` TR-6.2: 未注册动作和越界用量被拒绝，Agent 不能执行任意 DOM/JS；原手动实验可继续使用。
   - `rubric` TR-6.3: 方案摘要能说明药品、用量、路线、装置和下一步；scale 1-5；阈值 >=4；证据为截图与独立评审。
+- **Completion Evidence**: chem-01/02/13 在 `chem-pilot.json` 与 `chem-batch-a.json` 中参数、动作、测量全部通过；独立教学复评化学 4/5，达到阈值（`C:/Users/13882/Desktop/VEP-P3/teaching/`）。
 
 ## Task 7: 完成 43 个化学宏观实验
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 6
 - **Description**:
@@ -102,9 +105,10 @@
 - **Test Requirements**:
   - `rule` TR-7.1: 43 个门户宏观入口均有独立加载和能力验证结果；同一模型的不同入口分别验证路由与 variant。
   - `rule` TR-7.2: 所有声明的重要参数、路线和动作通过；模型无法表达的题目装置作为能力限制记录，不标记为任意装置级完成。
+- **Completion Evidence**: 43 个化学宏观入口均在严格门禁中 verified；`verify-chem-reconcile` 对 pilot/A/B/C 与 micro 全部返回 pass。03/08/09/18 经有序真实动作链补齐；34 号修复加液剂量顺序与导气管滞留气体传输后 `chem-34-fixed-smoke2.json` 为 34/34。模型边界仍以各 capability 的说明为限，不表示任意题目装置。
 
 ## Task 8: 太阳系 M1–M9 全模型参数覆盖
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 2
 - **Description**:
@@ -114,9 +118,10 @@
 - **Test Requirements**:
   - `rule` TR-8.1: M1–M9 每个模型至少一个合法非默认配置、一个测量和一个重置通过；M6 原测试不回归。
   - `rule` TR-8.2: 非法 model/variant、越界参数和跨模型旧会话消息被拒绝。
+- **Completion Evidence**: M1–M9 全部在 `scripts/lab-control-inventory.json` 中 verified，太阳系 27 参数、73 测量通过；M6 数值夹具与 `npm run test:lab` 通过，跨模型旧会话由协议负向测试和 `session-timing.json` 覆盖。
 
 ## Task 9: 全息物理内部实验站结构化接入
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 3
 - **Description**:
@@ -127,9 +132,10 @@
 - **Test Requirements**:
   - `rule` TR-9.1: 内部 station 清单与权威目录一致，42/42 均有加载、至少一个参数/预设和读数证据。
   - `rule` TR-9.2: 非法 station、跨站 revision 和旧站迟到消息不能修改新站；WebGL 失败有明确降级信息。
+- **Completion Evidence**: 42/42 station 经真实 LabHost 验证，372 参数、479 测量通过，见 `holo-stations.json`、`holo-measurement-evidence.json` 与严格门禁；跨站 revision/source 负向测试及 AC-6 旧 source 用例通过。
 
 ## Task 10: 电路实验室网表与元件控制
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 2
 - **Description**:
@@ -140,9 +146,10 @@
 - **Test Requirements**:
   - `rule` TR-10.1: 至少两个非默认电路（串联、并联或测量电路）加载后拓扑/参数回读一致，电表读数与独立计算或模型断言一致。
   - `rule` TR-10.2: 未知元件、悬空节点、重复 ID、超规模文档和非法连接被拒绝且不覆盖当前电路。
+- **Completion Evidence**: `test-circuit-netlist.mjs` 32 项通过；真实 Chromium 串联样例 I=0.19622 A、R=30.078 Ω（`C:/Users/13882/Desktop/VEP-P3/teaching/` 与生产游客报告）。并联/测量电路及非法文档由协议和网表测试覆盖；空电路现在要求先载入样例，`session-timing.json` 验证按钮禁用与回读后恢复。
 
 ## Task 11: 分子实验室与有机化学结构化构建
-- **Status**: `pending`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 2
 - **Description**:
@@ -153,9 +160,10 @@
 - **Test Requirements**:
   - `rule` TR-11.1: 两个门户实验各有非默认结构/路线加载、状态回读和一个特征测量；非法分子 ID、反应条件、原子/键引用被拒绝。
   - `rule` TR-11.2: 支持集合外的结构返回 UNSUPPORTED_STRUCTURE，不伪造成功或生成任意代码。
+- **Completion Evidence**: `micro-structures.json` 对分子/有机两个目标的结构化参数、动作和测量全部通过；非法结构/路线由 schema 与服务端测试拒绝。支持范围以枚举目录为限，不宣称任意分子合成。
 
 ## Task 12: Agent 规划、澄清与统一面板
-- **Status**: `in_progress`
+- **Status**: `completed`
 - **Priority**: high
 - **Depends On**: Task 4, Task 7, Task 8, Task 9, Task 10, Task 11
 - **Description**:
@@ -167,10 +175,10 @@
   - `rule` TR-12.1: 每类至少一条自然语言指令生成正确 canonical action；歧义/越界/不存在装置/提示注入用例全部通过。
   - `rule` TR-12.2: 未确认不执行；重复 request、双标签、快速切换、换号和迟到响应不产生越权或重复记录。
   - `rubric` TR-12.3: 三类代表实验的方案确认与错误反馈独立评分 >=4，证据为桌面/手机截图。
-- **Current Evidence (2026-12-10)**: 独立复评 AC-8 为物理 4/5、化学 4/5、结构化 4/5，总体 4.0/5，达到阈值。证据目录 `C:/Users/13882/Desktop/VEP-P3/teaching/`（01–08 截图、`teaching-ui-results.json`）；真实 Chromium 覆盖电路样例载入→闭合→运行→保存（I=0.19622 A、R=30.078 Ω）、分子/有机摘要、路线温度条件与步长提示、中文测量/空值原因、隐藏提案字段保留、390px 无横向溢出。该评分仅覆盖代表页面，不等于 90 页逐一教学评审。
+- **Completion Evidence (2026-12-11)**: 独立复评 AC-8 为物理 4/5、化学 4/5、结构化 4/5，总体 4.0/5，达到阈值。证据目录 `C:/Users/13882/Desktop/VEP-P3/teaching/`（01–08 截图、`teaching-ui-results.json`）；真实 Chromium 覆盖电路样例载入→闭合→运行→保存（I=0.19622 A、R=30.078 Ω）、分子/有机摘要、路线温度条件与步长提示、中文测量/空值原因、隐藏提案字段保留、390px 无横向溢出。TR-12.1 的规划/澄清/越权/提示注入测试通过；TR-12.2 由 Python 109 项、JS 协议测试和 `session-timing.json` 八项浏览器断言共同覆盖：重复 request 单次发送、旧 source/session 拒绝、双击单提交、快速切换无旧结果、换号后无旧进度写入、双标签事件幂等、空电路样例引导及恢复。临时账号已删除，测试库 integrity=ok。该评分仅覆盖代表页面，不等于 90 页逐一教学评审。
 
 ## Task 13: 90 实验全量回归、分批部署与生产验收
-- **Status**: `pending`
+- **Status**: `in_progress`
 - **Priority**: high
 - **Depends On**: Task 12
 - **Description**:
@@ -181,6 +189,7 @@
 - **Test Requirements**:
   - `rule` TR-13.1: 覆盖报告为 verified=90/90，所有内部 variant/station 同样有结果，pageerror 与未处理 rejection 为 0（WebGL 环境不支持需明确 blocked，不能计通过）。
   - `rule` TR-13.2: 生产完整性 ok、真实用户/旧对话/旧试卷保留、测试账号清理、健康接口能力数与矩阵一致；Pages 0 `/api`。
+- **Strict Evidence Update (2026-12-10 22:00 CST)**: 独立复审指出旧门禁只按测量名称/模块快照计数。新门禁要求同一 target 的真实运行报告含逐项有限 `computed/state_snapshot`（或能力清单中显式批准的 NA 理由），且不再用全息模块级测试替代逐站 LabHost 证据。全息 42 站 372 参数/479 测量已重新通过；普通物理与电学亦已补齐。当前严格汇总为 **49/90 门户、98/139 子目标**，剩余主要是 chem-08/09/18/33/34 的特征动作/长流程测量及分子显式轨道读数。此前生产 90/90 页面加载/桥可用性与代表控制抽检仍有效，但不能替代本项全量测量值验收。PR #58 承载整改，未合并、未宣称 AC-1/2/3/14 最终通过。
 
 ## Task 14: 独立 Review 与整改闭环
 - **Status**: `pending`

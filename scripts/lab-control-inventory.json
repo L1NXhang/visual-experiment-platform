@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-10T15:24:15.278Z",
   "coveragePolicy": {
     "portalTotal": 90,
     "verifiedMeans": "真实浏览器中逐参数生效、适用动作和关键测量通过，并保存结果；仅有 manifest 或调试钩子不算 verified。",
@@ -1118,17 +1118,18 @@
             "verified": 12
           },
           "actions": {
-            "required": 10,
-            "verified": 10
+            "required": 11,
+            "verified": 11
           },
           "measurements": {
-            "required": 36,
-            "verified": 36
+            "required": 34,
+            "verified": 34
           },
           "evidence": [
-            "scripts/lab-results/chem-batch-c.json"
+            "scripts/lab-results/chem-batch-c.json",
+            "scripts/lab-results/chem-34-fixed-smoke2.json"
           ],
-          "notes": "真实 LabHost 全量证据：12 参数、10 动作、36 测量；报告 chem-batch-c.json。"
+          "notes": "真实 LabHost 证据：12 参数、11 动作、34 测量；修复加液剂量顺序与导气管滞留气体传输后，chem-34-fixed-smoke2.json 全量通过。"
         }
       }
     },

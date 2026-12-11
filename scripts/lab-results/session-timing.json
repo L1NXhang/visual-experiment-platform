@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "kind": "lab_session_timing_browser_evidence",
+  "startedAt": "2026-12-11T01:47:07.720Z",
+  "base": "http://127.0.0.1:4174",
+  "scope": "local disposable users; no production data; generated credentials omitted",
+  "checks": [
+    {
+      "id": "duplicate_request_single_send",
+      "status": "PASS",
+      "samePromise": true,
+      "actionRequests": 1,
+      "sessionId": null,
+      "at": "2026-12-11T01:47:08.739Z"
+    },
+    {
+      "id": "late_old_source_and_session_rejected",
+      "status": "PASS",
+      "rejected": [
+        "STALE_IFRAME",
+        "STALE_SESSION"
+      ],
+      "staleIframe": 1,
+      "staleSession": 1,
+      "at": "2026-12-11T01:47:08.741Z"
+    },
+    {
+      "id": "empty_circuit_requires_sample",
+      "status": "PASS",
+      "disabled": true,
+      "text": "请先载入电路样例",
+      "at": "2026-12-11T01:47:15.892Z"
+    },
+    {
+      "id": "circuit_sample_enables_run",
+      "status": "PASS",
+      "disabled": false,
+      "text": "应用并运行",
+      "at": "2026-12-11T01:47:17.904Z"
+    },
+    {
+      "id": "double_click_single_submit",
+      "status": "PASS",
+      "busyState": {
+        "busy": true,
+        "disabled": true
+      },
+      "actionCreates": 1,
+      "at": "2026-12-11T01:47:20.805Z"
+    },
+    {
+      "id": "rapid_experiment_switch_no_old_result",
+      "status": "PASS",
+      "experimentId": "chemistry.macro.18-na2o2-water",
+      "run": null,
+      "hostSession": true,
+      "oldFrameGone": true,
+      "at": "2026-12-11T01:47:29.521Z"
+    },
+    {
+      "id": "account_switch_no_old_progress_write",
+      "status": "PASS",
+      "beforeSwitchUserId": 42,
+      "currentUserId": 43,
+      "labRunPosts": 2,
+      "progressBeforeSwitch": 4,
+      "progressAfterSwitch": 4,
+      "newProgressPosts": 0,
+      "at": "2026-12-11T01:47:47.998Z"
+    },
+    {
+      "id": "two_tabs_duplicate_event_idempotent",
+      "status": "PASS",
+      "first": {
+        "accepted": 0,
+        "replayed": 1,
+        "items": [
+          {
+            "experiment_id": "physics.circuit-lab",
+            "variant_id": "",
+            "status": "run_succeeded",
+            "run_count": 1,
+            "last_event_kind": "run_succeeded",
+            "last_event_at": "2026-12-11T01:47:48+00:00",
+            "completion_source": "",
+            "evidence_id": "timing-run-mxibskzs-vmbif9",
+            "updated_at": "2026-12-11T01:47:48+00:00",
+            "progress": 50
+          }
+        ]
+      },
+      "second": {
+        "accepted": 1,
+        "replayed": 0,
+        "items": [
+          {
+            "experiment_id": "physics.circuit-lab",
+            "variant_id": "",
+            "status": "run_succeeded",
+            "run_count": 1,
+            "last_event_kind": "run_succeeded",
+            "last_event_at": "2026-12-11T01:47:48+00:00",
+            "completion_source": "",
+            "evidence_id": "timing-run-mxibskzs-vmbif9",
+            "updated_at": "2026-12-11T01:47:48+00:00",
+            "progress": 50
+          }
+        ]
+      },
+      "at": "2026-12-11T01:47:49.051Z"
+    }
+  ],
+  "blocked": [],
+  "pageErrors": [],
+  "disposableUserIds": [
+    42,
+    43
+  ],
+  "status": "pass",
+  "finishedAt": "2026-12-11T01:47:49.065Z"
+}

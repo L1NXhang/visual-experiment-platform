@@ -403,7 +403,9 @@ register('chemistry.macro.33-neutralization-enthalpy', {
     async stirForMeasurement(s) {
       requireState(s.naohV > 1, '混合后才能搅拌反应液');
       s.stirring = true;
-      try { advance(4); } finally { s.stirring = false; }
+      // The model records t3 only at stirT>=8. Exact 4 s steps accumulate as
+      // 7.999999999999977 after two calls, so include one tick of margin.
+      try { advance(4.05); } finally { s.stirring = false; }
       advance(0);
     },
   },
@@ -485,7 +487,8 @@ register('chemistry.macro.34-reaction-rate', {
     addAcidToTube3: '向 ③ 号管加稀硫酸', addAcidToTube4: '向 ④ 号管加稀硫酸',
     addAcidToTube5: '向 ⑤ 号管加稀硫酸',
     addHydrogenPeroxideToTube6: '向 ⑥ 号管加 H₂O₂', addHydrogenPeroxideToTube7: '向 ⑦ 号管加 H₂O₂',
-    addCatalystToTube7: '向 ⑦ 号管加 MnO₂',
+    addCatalystToTube6: '向 ⑥ 号管加 MnO₂',
+    addCatalystToTube7: '向 ⑦ 号管加 MnO₂（破坏对照）',
   },
   actions: Object.fromEntries([
     ...[0, 1, 2, 3, 4].map((i) => [`addAcidToTube${i + 1}`, (s) => {
@@ -498,17 +501,17 @@ register('chemistry.macro.34-reaction-rate', {
       requireState(before < s.maxDose(i, 'h2o2'), '该管 H₂O₂ 已达设定体积');
       requireState(s.addReagent(i, 'h2o2') > 0, 'H₂O₂ 加入失败');
     }]),
-    ['addCatalystToTube7', (s) => {
-      requireState(!(s.doses['cat@6'] > 0), '⑦ 号管已加 MnO₂');
-      requireState(s.addReagent(6, 'cat') > 0, 'MnO₂ 加入失败');
-    }],
+    ...[5, 6].map((i) => [`addCatalystToTube${i + 1}`, (s) => {
+      requireState(!(s.doses[`cat@${i}`] > 0), `${i + 1} 号管已加 MnO₂`);
+      requireState(s.addReagent(i, 'cat') > 0, 'MnO₂ 加入失败');
+    }]),
   ]),
   measurements: {
     elapsedSeconds: m('s', (s) => s.t),
     ...Object.fromEntries(rateTubeNames.flatMap((name, i) => [
-      [`${name}ReactionTimeS`, m('s', (s) => s.tubes[i].tDone ?? unavailable('CROSS_ENDPOINT_NOT_REACHED'), {
+      ...(i < 5 ? [[`${name}ReactionTimeS`, m('s', (s) => s.tubes[i].tDone ?? unavailable('CROSS_ENDPOINT_NOT_REACHED'), {
         nullable: true, nullReasonCodes: ['CROSS_ENDPOINT_NOT_REACHED'],
-      })],
+      })]] : []),
       [`${name}TemperatureC`, m('degC', (s) => s.tubes[i].T)],
       [`${name}VolumeML`, m('mL', (s) => s.tubes[i].vol)],
       [`${name}ReactionRateMmolPerS`, m('mmol/s', (s) => s.tubes[i].rate)],

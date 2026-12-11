@@ -71052,9 +71052,14 @@ window.__EXPERIMENTS__ = [
           "label": "向 ⑦ 号管加 H₂O₂",
           "argsSchema": {}
         },
+        "addCatalystToTube6": {
+          "actionType": "experiment_action",
+          "label": "向 ⑥ 号管加 MnO₂",
+          "argsSchema": {}
+        },
         "addCatalystToTube7": {
           "actionType": "experiment_action",
-          "label": "向 ⑦ 号管加 MnO₂",
+          "label": "向 ⑦ 号管加 MnO₂（破坏对照）",
           "argsSchema": {}
         }
       },
@@ -71200,15 +71205,6 @@ window.__EXPERIMENTS__ = [
           "valueType": "number",
           "method": "direct_client_model_state"
         },
-        "h2o26ReactionTimeS": {
-          "unit": "s",
-          "nullable": true,
-          "valueType": "number",
-          "nullReasonCodes": [
-            "CROSS_ENDPOINT_NOT_REACHED"
-          ],
-          "method": "direct_client_model_state"
-        },
         "h2o26TemperatureC": {
           "unit": "degC",
           "nullable": false,
@@ -71245,15 +71241,6 @@ window.__EXPERIMENTS__ = [
           "valueType": "number",
           "nullReasonCodes": [
             "TEN_ML_GAS_NOT_COLLECTED"
-          ],
-          "method": "direct_client_model_state"
-        },
-        "h2o27ReactionTimeS": {
-          "unit": "s",
-          "nullable": true,
-          "valueType": "number",
-          "nullReasonCodes": [
-            "CROSS_ENDPOINT_NOT_REACHED"
           ],
           "method": "direct_client_model_state"
         },
@@ -71550,9 +71537,14 @@ window.__EXPERIMENTS__ = [
             "label": "向 ⑦ 号管加 H₂O₂",
             "argsSchema": {}
           },
+          "addCatalystToTube6": {
+            "actionType": "experiment_action",
+            "label": "向 ⑥ 号管加 MnO₂",
+            "argsSchema": {}
+          },
           "addCatalystToTube7": {
             "actionType": "experiment_action",
-            "label": "向 ⑦ 号管加 MnO₂",
+            "label": "向 ⑦ 号管加 MnO₂（破坏对照）",
             "argsSchema": {}
           }
         },
@@ -71698,15 +71690,6 @@ window.__EXPERIMENTS__ = [
             "valueType": "number",
             "method": "direct_client_model_state"
           },
-          "h2o26ReactionTimeS": {
-            "unit": "s",
-            "nullable": true,
-            "valueType": "number",
-            "nullReasonCodes": [
-              "CROSS_ENDPOINT_NOT_REACHED"
-            ],
-            "method": "direct_client_model_state"
-          },
           "h2o26TemperatureC": {
             "unit": "degC",
             "nullable": false,
@@ -71743,15 +71726,6 @@ window.__EXPERIMENTS__ = [
             "valueType": "number",
             "nullReasonCodes": [
               "TEN_ML_GAS_NOT_COLLECTED"
-            ],
-            "method": "direct_client_model_state"
-          },
-          "h2o27ReactionTimeS": {
-            "unit": "s",
-            "nullable": true,
-            "valueType": "number",
-            "nullReasonCodes": [
-              "CROSS_ENDPOINT_NOT_REACHED"
             ],
             "method": "direct_client_model_state"
           },

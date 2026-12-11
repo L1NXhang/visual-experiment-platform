@@ -146,6 +146,15 @@ function formatMeasurement(item, definition = {}, name = '') {
     const digits = Math.abs(value) >= 100 ? 2 : Math.abs(value) >= 10 ? 3 : 4;
     return { text: String(Number(value.toFixed(digits))), reason: '' };
   }
+  if (Array.isArray(value)) {
+    return { text: `${value.length} 项数据`, reason: '', detail: JSON.stringify(value, null, 2) };
+  }
+  if (value && typeof value === 'object') {
+    const text = Number.isInteger(value.count) && Number.isInteger(value.intervals)
+      ? `${value.count} 个计数点 · ${value.intervals} 个间隔`
+      : `${Object.keys(value).length} 个结构化字段`;
+    return { text, reason: '', detail: JSON.stringify(value, null, 2) };
+  }
   return { text: String(value), reason: '' };
 }
 
@@ -274,6 +283,12 @@ class LabPanelController {
     if (Array.isArray(documentValue.components) && documentValue.components.length) {
       const tools = this.root.querySelector('[data-lab-sample-tools]');
       if (tools) tools.hidden = true;
+      const runButton = this.root.querySelector('[data-lab-run]');
+      if (runButton?.disabled && runButton.hasAttribute('title')) {
+        runButton.disabled = false;
+        runButton.textContent = '应用并运行';
+        runButton.removeAttribute('title');
+      }
     }
   }
 
@@ -498,7 +513,9 @@ class LabPanelController {
         ${sampleTools}
         ${advanced.length ? `<details class="vep-lab-advanced" ${changedAdvanced.length ? 'open' : ''}><summary>高级参数 · ${advanced.length} 项${changedAdvanced.length ? `（含方案修改 ${changedAdvanced.length} 项）` : ''}</summary><div class="vep-lab-advanced-grid">${fields(advanced)}</div></details>` : ''}
         <p class="vep-lab-error" role="alert"></p>
-        ${this.lastParams?.semantic_action || this.action?.semantic_action ? '' : '<button class="button button-primary" type="submit" data-lab-run>应用并运行</button>'}
+        ${this.lastParams?.semantic_action || this.action?.semantic_action ? '' : emptyCircuit
+          ? '<button class="button button-primary" type="submit" data-lab-run disabled title="请先载入电路样例">请先载入电路样例</button>'
+          : '<button class="button button-primary" type="submit" data-lab-run>应用并运行</button>'}
         ${this.action?.semantic_action ? `<button class="button button-primary" type="button" data-lab-confirm-semantic>确认执行：${esc(this.capability.semanticActions[this.action.semantic_action]?.label || this.action.semantic_action)}</button>` : ''}
       </form>
       ${actions.length ? `<details class="vep-lab-actions-disclosure" ${this.action?.semantic_action ? 'open' : ''}><summary>实验动作与记录 · ${actions.length} 项</summary><div class="vep-lab-actions">${actions.map(([name, action]) => `<div class="vep-lab-action-item">${this.actionArgsHTML(name)}<button type="button" data-lab-action="${esc(name)}">${esc(action.label || name)}</button></div>`).join('')}</div></details>` : ''}
@@ -633,6 +650,19 @@ class LabPanelController {
   async applyAndRun() {
     if (this.busy) return;
     if (!this.host?.ready) { this.showError('实验桥尚未就绪'); return; }
+    if (this.experimentId === 'physics.circuit-lab') {
+      const input = this.root.querySelector('[data-lab-param="document"]');
+      try {
+        const documentValue = JSON.parse(input?.value || 'null');
+        if (!Array.isArray(documentValue?.components) || documentValue.components.length === 0) {
+          this.showError('当前还没有可运行的电路，请先载入串联或并联教学样例。');
+          return;
+        }
+      } catch {
+        this.showError('电路文档不是有效 JSON，请先修正文档或重新载入教学样例。');
+        return;
+      }
+    }
     this.busy = true;
     const button = this.root.querySelector('[data-lab-run]');
     if (button) { button.disabled = true; button.textContent = '准备参数…'; }
@@ -742,7 +772,7 @@ class LabPanelController {
       const unit = UNIT_TEXT[rawUnit] ?? rawUnit;
       const formatted = formatMeasurement(item, definition, name);
       const showUnit = BOOLEAN_MEASUREMENTS.has(name) ? '' : (unit === 'not_declared' ? '' : unit);
-      return `<p class="${formatted.reason ? 'has-reason' : ''}"><span>${esc(label)}</span><b>${esc(formatted.text)}</b><em>${esc(showUnit)}</em>${formatted.reason ? `<small>${esc(formatted.reason)}</small>` : ''}</p>`;
+      return `<p class="${formatted.reason ? 'has-reason' : ''}"><span>${esc(label)}</span><b>${esc(formatted.text)}</b><em>${esc(showUnit)}</em>${formatted.reason ? `<small>${esc(formatted.reason)}</small>` : ''}${formatted.detail ? `<details class="lab-param-disclosure"><summary>查看完整数据</summary><pre>${esc(formatted.detail)}</pre></details>` : ''}</p>`;
     }).join('');
   }
 
