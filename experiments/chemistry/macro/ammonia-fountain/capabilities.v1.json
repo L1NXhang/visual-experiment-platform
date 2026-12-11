@@ -30,15 +30,14 @@
     "fixedReagentRecipe": {
       "type": "string",
       "unit": "dimensionless",
-      "enum": [
-        "ammonia_phenolphthalein"
-      ],
+      "enum": ["ammonia_phenolphthalein"],
       "default": "ammonia_phenolphthalein",
+      "fixedByDefault": true,
+      "fixedErrorCode": "PARAMETER_LOCKED",
+      "fixedCondition": true,
       "label": "固定演示配方",
-      "enumLabels": {
-        "ammonia_phenolphthalein": "0.530 L NH₃ + 酚酞水溶液"
-      },
-      "description": "该页没有可调反应条件；此项仅声明固定试剂与配方，不表示可切换路线。"
+      "enumLabels": {"ammonia_phenolphthalein": "0.530 L NH₃ + 酚酞水溶液"},
+      "description": "唯一合法配方；不是可切换学习变量。门禁核对默认状态真实回读与其他值/错误类型拒绝，不要求伪造非默认值。"
     }
   },
   "semanticActions": {

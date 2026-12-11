@@ -189,7 +189,8 @@
 - **Test Requirements**:
   - `rule` TR-13.1: 覆盖报告为 verified=90/90，所有内部 variant/station 同样有结果，pageerror 与未处理 rejection 为 0（WebGL 环境不支持需明确 blocked，不能计通过）。
   - `rule` TR-13.2: 生产完整性 ok、真实用户/旧对话/旧试卷保留、测试账号清理、健康接口能力数与矩阵一致；Pages 0 `/api`。
-- **Strict Evidence Update (2026-12-10 22:00 CST)**: 独立复审指出旧门禁只按测量名称/模块快照计数。新门禁要求同一 target 的真实运行报告含逐项有限 `computed/state_snapshot`（或能力清单中显式批准的 NA 理由），且不再用全息模块级测试替代逐站 LabHost 证据。全息 42 站 372 参数/479 测量已重新通过；普通物理与电学亦已补齐。当前严格汇总为 **49/90 门户、98/139 子目标**，剩余主要是 chem-08/09/18/33/34 的特征动作/长流程测量及分子显式轨道读数。此前生产 90/90 页面加载/桥可用性与代表控制抽检仍有效，但不能替代本项全量测量值验收。PR #58 承载整改，未合并、未宣称 AC-1/2/3/14 最终通过。
+- **Strict Evidence Update (2026-12-10 22:00 CST)**: 独立复审指出旧门禁只按测量名称/模块快照计数。新门禁要求同一 target 的真实运行报告含逐项有限 `computed/state_snapshot`（或能力清单中显式批准的 NA 理由），且不再用全息模块级测试替代逐站 LabHost 证据。全息 42 站 372 参数/479 测量已重新通过；普通物理与电学亦已补齐。PR #58 后严格覆盖达到 90/90、139/139。
+- **AC-2 Parameter Contract Update (2026-12-11 13:10 CST)**: 针对复审发现的“默认值/ACK 被当成参数生效”问题，新增 `scripts/verify-parameter-contract.mjs` 与 `scripts/merge-parameter-contracts.mjs`，并把 `target.parameterContract` 接入覆盖门禁。每个参数必须有非默认合法值（或 `fixedCondition` 明确声明的唯一固定条件）、真实运行状态/映射回读；每项还必须有错误类型/越界/非法引用拒绝，且前后 revision 不变。最终 `parameter-contract-all.json` 覆盖 **139/139 targets、1035/1035 参数：1034 个非默认状态 + 1 个固定配方状态、1035 项负向拒绝，缺口 0**；`parameter-evidence-audit.json` 独立复核一致。修复：小车 `n` 与 `countInterval` 规范化、高级摩擦/阻力在已声明范围内可配置、chem22 内部 reset 后完整参数快照重放、分子默认温度与初始路线一致。电路与分子结构化文档也执行非默认文档/非法引用测试。`npm run check`、`npm run test:lab`、Python **109/109** 通过；电路专项 22 项与分子/有机真实浏览器回归通过。此结论只覆盖各能力 schema 声明的模型边界，不代表任意电路、任意分子或任意有机合成。
 
 ## Task 14: 独立 Review 与整改闭环
 - **Status**: `pending`

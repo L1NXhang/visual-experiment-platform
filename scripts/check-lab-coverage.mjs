@@ -138,6 +138,9 @@ if (write) {
           const target = existing.targets[id];
           target.schemaComplete = true;
           target.parameters.declared = counts.parameters;
+          // Shrinking a schema removes obsolete declarations.  Evidence for
+          // a removed name must not keep an impossible verified count.
+          target.parameters.verified = Math.min(target.parameters.verified, counts.parameters);
           target.actions.required = counts.actions;
           target.measurements.required = counts.measurements;
           target.adapter ||= actualCapability.adapter || null;
@@ -261,13 +264,15 @@ for (const experiment of registry) {
                 matchingResult.readback,
               ].filter(Boolean).flatMap((value) => Array.isArray(value) ? value : [value])
                 .filter((value) => value && typeof value === "object");
-              const parameterRows = parameterContainers
-                .filter((row) => row && typeof row === "object" && row.name);
+              const parameterRows = [
+                ...parameterContainers,
+                ...(Array.isArray(matchingResult.parameters) ? matchingResult.parameters : []),
+              ].filter((row) => row && typeof row === "object" && (row.name || row.parameter));
               const parameterNames = new Set();
               for (const name of declaredParameters) {
                 const rows = [
                   ...parameterContainers.map((container) => container[name]),
-                  ...parameterRows.filter((row) => row.name === name),
+                  ...parameterRows.filter((row) => (row.name || row.parameter) === name),
                 ].filter(Boolean);
                 const valid = rows.some((row) => {
                   if (row.wireReadback !== undefined && row.sourceReadback !== undefined) {
@@ -291,6 +296,59 @@ for (const experiment of registry) {
                 if (valid) parameterNames.add(name);
               }
               const parameterEvidence = parameterNames.size;
+              // AC-2 is stronger than name-level roundtrip evidence.  Prefer
+              // explicit contract rows emitted by verify-parameter-contract;
+              // legacy reports remain useful for actions/measurements but
+              // cannot substitute for non-default state and negative proof.
+              let contractResult = null;
+              const contractFiles = [
+                target.parameterContract,
+                ...target.evidence,
+              ].filter((file, index, all) => typeof file === "string" && all.indexOf(file) === index);
+              for (const evidenceFile of contractFiles) {
+                const contractPath = path.resolve(root, evidenceFile);
+                if (!(await exists(contractPath))) continue;
+                let contractReport;
+                try { contractReport = JSON.parse(await readFile(contractPath, "utf8")); } catch { continue; }
+                const rows = Array.isArray(contractReport.results) ? contractReport.results : [];
+                const found = rows.find((row) => row && row.experimentId === experiment.id
+                  && (row.targetId || "default") === targetId && row.status === "pass");
+                if (found) { contractResult = found; break; }
+              }
+              if (contractResult) {
+                const missingNonDefault = [];
+                for (const name of declaredParameters) {
+                  const row = contractResult.parameters?.[name];
+                  const definition = capability.parameters[name] || {};
+                  const fixedCondition = definition.fixedCondition === true
+                    || (definition.fixedByDefault === true && definition.enum?.length === 1);
+                  const nonDefault = fixedCondition || row?.nonDefault === true
+                    || (row?.expected !== undefined
+                      && JSON.stringify(row.expected) !== JSON.stringify(definition.default));
+                  const valid = row?.status === "pass" && nonDefault
+                    && row.expected !== undefined && row.actual !== undefined
+                    && JSON.stringify(row.expected) === JSON.stringify(row.actual)
+                    && (row.readback !== "mappedSourceState" || row.sourceActual !== undefined);
+                  if (!valid) missingNonDefault.push(name);
+                }
+                const missingNegative = declaredParameters.filter((name) => {
+                  const row = contractResult.negative?.[name];
+                  return !row || row.status !== "pass" || row.accepted === true
+                    || row.beforeRevision !== row.afterRevision || !row.error?.code;
+                });
+                if (declaredParameters.length === 0) {
+                  const row = contractResult.negative?.__unknownParameter__;
+                  if (!row || row.status !== "pass" || row.beforeRevision !== row.afterRevision) {
+                    missingNegative.push("__unknownParameter__");
+                  }
+                }
+                if (missingNonDefault.length || missingNegative.length || contractResult.negativeComplete !== true) {
+                  fail(`${experiment.id}/${targetId}: AC-2 契约不完整（非默认状态 ${declaredParameters.length - missingNonDefault.length}/${declaredParameters.length}；`
+                    + `负向缺失 ${missingNegative.join(",") || "negativeComplete=false"}）`);
+                }
+              } else {
+                fail(`${experiment.id}/${targetId}: 缺少 AC-2 非默认参数与负向契约报告`);
+              }
               const actionRows = Array.isArray(matchingResult.actions)
                 ? matchingResult.actions
                 : Object.entries(matchingResult.actionEvidence || {}).map(([name, value]) => ({ name, status: value?.status }));
@@ -329,6 +387,8 @@ for (const experiment of registry) {
                   check.measurements, check.readings, check.values,
                   check.after?.readings, check.after?.measurements,
                 ] : []).flat(),
+                ...evidenceChecks.map((check) => typeof check === "object" && check.electrons !== undefined
+                  ? { selectedOrbitalElectrons: { value: check.electrons, status: "computed" } } : null),
               ].filter((value) => value && typeof value === "object" && !Array.isArray(value));
               const measurementEvidence = new Set();
               const rejectedMeasurements = [];

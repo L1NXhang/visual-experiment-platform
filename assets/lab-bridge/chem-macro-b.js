@@ -481,6 +481,7 @@ const configs = {
 
   [IDS[22]]: {
     mapping: map22,
+    resetOnSet: ['feso4C', 'water', 'oilSeal', 'tipMode'],
     locks: {
       feso4C: { when: (s) => s.tubeV > 0.2, code: 'PARAMETER_LOCKED_AFTER_SOLUTION', resetsModel: true },
       water: { when: (s) => s.tubeV > 0.2, code: 'PARAMETER_LOCKED_AFTER_SOLUTION', resetsModel: true },
@@ -1097,10 +1098,19 @@ async function mount() {
       const resetTriggered = Object.entries(rawParams).some(([name, value]) => (
         resettable.has(name) && current.P[config.mapping[name]] !== value
       ));
-      if (resetTriggered) {
-        const complete = Object.fromEntries(Object.entries(config.mapping)
-          .map(([canonical, internal]) => [canonical, Object.hasOwn(rawParams, canonical)
-            ? rawParams[canonical] : current.P[internal]]));
+      // Legacy setParam implementations such as chem22/chem23 call reset()
+      // for some non-resettable fields too (for example feso4C).  Capture a
+      // complete desired configuration before the first mutation; otherwise
+      // that internal reset silently restores fields iterated later to their
+      // defaults.  Always reapply the full snapshot after any such reset.
+      const complete = Object.fromEntries(Object.entries(config.mapping)
+        .map(([canonical, internal]) => [canonical, Object.hasOwn(rawParams, canonical)
+          ? rawParams[canonical] : current.P[internal]]));
+      const internalResetFields = Object.entries(rawParams).some(([name, value]) => (
+        current.P[config.mapping[name]] !== value
+        && config.resetOnSet?.includes(name)
+      ));
+      if (resetTriggered || internalResetFields) {
         // Use the model reset directly: some legacy UI reset() methods re-sync
         // stale controls and can overwrite the complete acknowledged P object.
         current.reset(true);
@@ -1113,7 +1123,18 @@ async function mount() {
           } : null,
         });
       } else {
-        applyMappedParams(current, rawParams, config.mapping);
+        const resettingLegacy = experimentId === IDS[22] || experimentId === IDS[23];
+        // These legacy models reset S.P from inside individual setters.
+        // Reapply the complete snapshot only there; other experiments keep
+        // their previous changed-fields-only behavior.
+        applyMappedParams(current, resettingLegacy ? complete : rawParams, config.mapping, {
+          direct: resettingLegacy,
+          after: experimentId === IDS[22] ? (s) => {
+            s.crystal = s.P.feso4C * s.WATER_ML;
+            s.fe2 = s.crystal;
+            s.fe2sol = s.crystal;
+          } : null,
+        });
       }
     },
     run() {
