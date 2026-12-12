@@ -650,17 +650,36 @@ def complete_semantic_action(database, user_id: int, action_id: str) -> dict[str
     return public_action(row)
 
 
+def _assert_finite_json_numbers(value: Any, field: str, depth: int = 0) -> None:
+    if depth > MAX_JSON_DEPTH:
+        raise LabError(422, "INVALID_MEASUREMENT", f"{field} 嵌套过深")
+    if isinstance(value, bool) or value is None or isinstance(value, str):
+        return
+    if isinstance(value, (int, float)):
+        if not math.isfinite(value):
+            raise LabError(422, "INVALID_MEASUREMENT", f"{field} 不是有限数")
+        return
+    if isinstance(value, list):
+        for index, item in enumerate(value):
+            _assert_finite_json_numbers(item, f"{field}[{index}]", depth + 1)
+        return
+    if isinstance(value, dict):
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise LabError(422, "INVALID_MEASUREMENT", f"{field} 的键必须是字符串")
+            _assert_finite_json_numbers(item, f"{field}.{key}", depth + 1)
+        return
+    raise LabError(422, "INVALID_MEASUREMENT", f"{field} 只能包含 JSON 值")
+
+
 def _finite_measurements(value: Any, field: str = "measurements") -> dict[str, Any]:
     measurements = _json_object(value, field)
     if len(canonical(measurements)) > MAX_JSON:
         raise LabError(413, "PAYLOAD_TOO_LARGE", "测量数据过大")
-    for key, item in measurements.items():
-        if isinstance(item, dict):
-            if "value" in item and item["value"] is not None and (
-                not isinstance(item["value"], (int, float))
-                or isinstance(item["value"], bool) or not math.isfinite(item["value"])
-            ):
-                raise LabError(422, "INVALID_MEASUREMENT", f"{key} 不是有限数")
+    # Measurement values may be strings, booleans and bounded JSON structures
+    # (counting-point objects, segment arrays, topology summaries).  Protocol
+    # validation and capability schemas remain responsible for their meaning.
+    _assert_finite_json_numbers(measurements, field)
     return measurements
 
 

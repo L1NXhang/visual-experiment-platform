@@ -103,12 +103,29 @@
     return { id, variant: variantId, title };
   }
 
+  function practiceHTML(paper) {
+    if (!paper?.questions?.length) return "";
+    const questions = paper.questions.map((question, index) => {
+      const options = Array.isArray(question.options)
+        ? `<ul>${question.options.map((option) => `<li>${escapeHTML(String(option))}</li>`).join("")}</ul>` : "";
+      const answer = Array.isArray(question.answer) ? question.answer.join("、") : question.answer;
+      return `<section><b>${index + 1}. ${escapeHTML(question.stem || "")}</b>${options}
+        <details><summary>参考答案与解析</summary><p>${escapeHTML(String(answer ?? "见解析"))}</p><small>${escapeHTML(question.explanation || "")}</small></details></section>`;
+    }).join("");
+    return `<details class="agent-practice" open><summary>AI 练习 · ${paper.questions.length} 题 · 基于本次真实仿真运行</summary>
+      <p class="agent-practice-note">AI 生成，不属于审核题库；请结合教材核对。运行编号：${escapeHTML(paper.run_id || "")}</p>
+      ${questions}</details>`;
+  }
+
   function labActionHTML(action, summary = "") {
     if (!action?.id) return "";
     state.actions.set(action.id, action);
     const label = action.semantic_action ? "待确认实验动作" : "待确认实验方案";
     const detail = summary || (action.semantic_action ? "点击查看并填写动作参数" : "点击核对实验参数");
-    return `<div class="agent-lab-action" data-agent-action-id="${escapeHTML(action.id)}"><p><b>${label}</b><small class="agent-action-summary">${escapeHTML(detail)}</small><details class="agent-action-raw"><summary>逐项核对参数与完整 JSON</summary><div class="agent-action-details"></div><pre>${escapeHTML(JSON.stringify(action.args || action.params || {}, null, 2))}</pre></details><button type="button" class="agent-primary" data-open-agent-action="${escapeHTML(action.id)}">核对并${action.semantic_action ? "确认执行" : "应用运行"}</button></div>`;
+    const control = action.auto_execute
+      ? `<span class="agent-auto-action-state">已自动确认，等待实验页执行…</span>`
+      : `<button type="button" class="agent-primary" data-open-agent-action="${escapeHTML(action.id)}">核对并${action.semantic_action ? "确认执行" : "应用运行"}</button>`;
+    return `<div class="agent-lab-action" data-agent-action-id="${escapeHTML(action.id)}"><p><b>${label}</b><small class="agent-action-summary">${escapeHTML(detail)}</small><details class="agent-action-raw"><summary>逐项核对参数与完整 JSON</summary><div class="agent-action-details"></div><pre>${escapeHTML(JSON.stringify(action.args || action.params || {}, null, 2))}</pre></details>${control}</div>`;
   }
 
   async function hydrateActionSummaries(rootElement = body) {
@@ -168,6 +185,7 @@
       <span class="agent-msg-role">${message.role === "user" ? "我" : "AI"}</span>
       <div class="agent-msg-content">${escapeHTML(message.content).replace(/\n/g, "<br>")}</div>
       ${message.lab_action || message.action ? labActionHTML(message.lab_action || message.action) : ""}
+      ${practiceHTML(message.practice)}
       ${message.sources?.length ? `<details class="agent-sources"><summary>资料来源 · ${message.sources.length}</summary>${message.sources.map((s, i) => `<p><b>S${i + 1}</b> ${escapeHTML(s.title || s.id)}<small>${escapeHTML(s.source || "")}</small></p>`).join("")}</details>` : ""}
     </article>`).join("");
     body.scrollTop = body.scrollHeight;
@@ -293,13 +311,47 @@
         client_request_id: shared?.requestId("agent-chat"), history,
       }) });
       if (state.user?.id !== expectedUserId || requestSequence !== state.requestSequence) return;
-      state.messages.push({
+      const message = {
         role: "assistant", content: data.answer, sources: data.sources || [],
         lab_action: data.lab_action || data.action || null,
-      });
+        practice: data.practice || null,
+        autonomous_session_id: data.session_id || null,
+      };
+      state.messages.push(message);
       state.sources = data.sources || [];
       renderMessages();
       saveConversation();
+      if (data.session_id && window.__vepLabPanel) {
+        const panel = window.__vepLabPanel;
+        if (panel.experimentId !== exp?.id
+            || (panel.variantId || '') !== (exp?.variant || '')) {
+          throw new Error('实验已切换，已阻止旧 Agent 动作在新页面执行；请在当前实验重新发送指令。');
+        }
+        const expectedExperiment = exp.id;
+        const expectedVariant = exp.variant || '';
+        panel.onAgentSession = (result) => {
+          if (panel.experimentId !== expectedExperiment
+              || (panel.variantId || '') !== expectedVariant) return;
+          message.content = result.answer || message.content;
+          message.lab_action = result.action || null;
+          message.autonomous_status = result.status;
+          if (result.status === "completed") {
+            const practiceCall = [...(result.trace || [])].reverse().find(
+              (item) => item.tool === "generate_practice" && item.result?.ok);
+            if (practiceCall) message.practice = practiceCall.result.paper;
+          }
+          renderMessages();
+          saveConversation();
+        };
+        panel.setAgentDemo({
+          session_id: data.session_id, status: data.status,
+          auto_demo: data.auto_demo, action: data.lab_action || data.action,
+          revision: data.revision, pending_action_id: data.pending_action_id,
+        });
+        if (data.status === "waiting_browser" && data.lab_action?.auto_execute) {
+          await panel.executeAgentAction(data.lab_action);
+        }
+      }
     } catch (error) {
       if (state.user?.id !== expectedUserId || requestSequence !== state.requestSequence) return;
       state.messages.push({ role: "assistant", content: `暂时无法回答：${error.message}${error.code === "AGENT_NOT_CONFIGURED" ? "。请在服务器配置 DeepSeek API Key。" : ""}` });

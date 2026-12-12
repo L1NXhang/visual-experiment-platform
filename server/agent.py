@@ -66,15 +66,13 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 _OPENER = urllib.request.build_opener(_NoRedirect)
 
 
-def chat_completion(
-    messages: list[dict[str, str]],
+def _completion_payload(
+    messages: list[dict[str, Any]],
     *,
     json_mode: bool = False,
     max_tokens: int = 4096,
-) -> str:
-    api_key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
-    if not api_key:
-        raise AgentError(503, "AGENT_NOT_CONFIGURED", "尚未配置 AI 服务密钥")
+    tools: Optional[list[dict[str, Any]]] = None,
+) -> dict[str, Any]:
     model = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip() or "deepseek-chat"
     payload: dict[str, Any] = {
         "model": model,
@@ -85,6 +83,16 @@ def chat_completion(
     }
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
+    if tools:
+        payload["tools"] = tools
+        payload["tool_choice"] = "auto"
+    return payload
+
+
+def _post(payload: dict[str, Any]) -> dict[str, Any]:
+    api_key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+    if not api_key:
+        raise AgentError(503, "AGENT_NOT_CONFIGURED", "尚未配置 AI 服务密钥")
     request = urllib.request.Request(
         _endpoint(),
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
@@ -102,10 +110,10 @@ def chat_completion(
             if len(raw) > MAX_UPSTREAM_BYTES:
                 raise ValueError("upstream response too large")
             data = json.loads(raw.decode("utf-8"))
-        content = data["choices"][0]["message"]["content"]
-        if not isinstance(content, str) or not content.strip():
-            raise ValueError("empty model content")
-        return content
+        message = data["choices"][0]["message"]
+        if not isinstance(message, dict):
+            raise ValueError("model message is not an object")
+        return message
     except AgentError:
         raise
     except urllib.error.HTTPError as error:
@@ -119,6 +127,29 @@ def chat_completion(
         raise AgentError(502, "AGENT_UNAVAILABLE", "无法连接 AI 服务或请求超时") from None
     except (ValueError, UnicodeError, KeyError, IndexError, TypeError, json.JSONDecodeError):
         raise AgentError(502, "AGENT_INVALID_RESPONSE", "AI 服务返回了无法解析的内容") from None
+
+
+def chat_completion(
+    messages: list[dict[str, str]],
+    *,
+    json_mode: bool = False,
+    max_tokens: int = 4096,
+) -> str:
+    message = _post(_completion_payload(messages, json_mode=json_mode, max_tokens=max_tokens))
+    content = message.get("content")
+    if not isinstance(content, str) or not content.strip():
+        raise AgentError(502, "AGENT_INVALID_RESPONSE", "AI 服务返回了无法解析的内容")
+    return content
+
+
+def chat_completion_message(
+    messages: list[dict[str, Any]],
+    *,
+    tools: Optional[list[dict[str, Any]]] = None,
+    max_tokens: int = 2048,
+) -> dict[str, Any]:
+    """Return the raw assistant message so tool calls stay available."""
+    return _post(_completion_payload(messages, max_tokens=max_tokens, tools=tools))
 
 
 def validate_history(value: Any) -> list[dict[str, str]]:
@@ -320,6 +351,7 @@ def generate_paper(
     question_count: int,
     difficulty: str,
     sources: list[dict[str, Any]],
+    experiment_context: str = "",
 ) -> dict[str, Any]:
     context = source_context(sources)
     system = (
@@ -330,9 +362,14 @@ def generate_paper(
         "选择题必须提供至少两个选项；答案必须与题目和选项一致，解析简明。source 只能填写资料中真实存在的 id，"
         "没有合适来源时省略。目录只有名称时不得虚构其原理或操作。"
     )
+    run_context = (
+        f"\n\n【本次真实运行数据】\n{experiment_context[:12000]}\n"
+        "题目涉及数值时必须与上述参数和测量一致；没有给出的测量不得编造。"
+        if experiment_context else ""
+    )
     user = (
         f"主题：{topic}\n题量：{question_count}\n难度：{difficulty}\n"
-        f"当前实验：{experiment_id or '未指定'}\n\n【检索资料】\n{context}"
+        f"当前实验：{experiment_id or '未指定'}\n\n【检索资料】\n{context}{run_context}"
     )
     content = chat_completion(
         [{"role": "system", "content": system}, {"role": "user", "content": user}],

@@ -9,7 +9,7 @@ if (!document.getElementById('vep-lab-panel-css')) {
   const link = document.createElement('link');
   link.id = 'vep-lab-panel-css';
   link.rel = 'stylesheet';
-  link.href = new URL('./lab-panel.css?v=20261211b', import.meta.url).href;
+  link.href = new URL('./lab-panel.css?v=20261212a', import.meta.url).href;
   document.head.appendChild(link);
 }
 const esc = (value) => String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
@@ -191,6 +191,8 @@ class LabPanelController {
     this.token = 0;
     this.busy = false;
     this.progressSent = new Set();
+    this.agentSession = null;
+    this.agentBusy = false;
     this.root = document.createElement('section');
     this.root.id = 'vep-lab-panel';
     this.root.className = 'vep-lab-panel';
@@ -206,6 +208,7 @@ class LabPanelController {
       const semantic = event.target.closest('[data-lab-action]');
       if (semantic) this.runSemanticAction(semantic.dataset.labAction);
       if (event.target.closest('[data-lab-close]')) this.setOpen(false);
+      if (event.target.closest('[data-agent-stop]')) this.stopAgentDemo();
     });
   }
 
@@ -233,6 +236,8 @@ class LabPanelController {
     this.routeDefinition = null;
     this.routeCatalogToken += 1;
     this.busy = false;
+    this.agentSession = null;
+    this.agentBusy = false;
     this.token += 1;
     const item = registry().find((entry) => entry.id === experimentId);
     const hasCapabilityReference = Boolean(item?.capability || item?.capabilities?.length);
@@ -281,6 +286,8 @@ class LabPanelController {
     this.host = null;
     this.capability = null;
     this.busy = false;
+    this.agentSession = null;
+    this.agentBusy = false;
     this.root.hidden = true;
     this.root.classList.remove('is-open');
     document.body.dataset.labPanelOpen = 'false';
@@ -531,6 +538,10 @@ class LabPanelController {
     this.root.innerHTML = `<button type="button" class="vep-lab-fab" data-lab-toggle aria-expanded="true">实验控制 <span>⌁</span></button>
       <div class="vep-lab-card"><header><div><p>CONTROLLED LAB · v${esc(this.capability.contractVersion)}</p><strong>${esc(title)}</strong></div><button type="button" data-lab-close aria-label="收起实验面板">×</button></header>
       ${proposal}
+      <section class="vep-agent-demo-bar" data-agent-demo hidden aria-live="polite">
+        <span><b>自动演示中</b><small data-agent-demo-status>等待浏览器执行…</small></span>
+        <button type="button" data-agent-stop>停止演示</button>
+      </section>
       <form id="vep-lab-form">${fields(definitions)}
         <p class="vep-lab-run-stage" role="status" hidden></p>
         ${sampleTools}
@@ -587,13 +598,28 @@ class LabPanelController {
       });
       await this.markSemanticUsed(proposed, token);
       if (token !== this.token) return;
+      const agentWaiting = this.agentSession?.status === 'waiting_browser'
+        && this.agentSession.action?.id === proposed.id;
       this.syncStructuredReadback(result);
       this.action = null;
       this.lastParams = null;
       this.renderForm();
       this.renderActionResult(this.capability.semanticActions[name]?.label || name, result);
+      if (agentWaiting || this.agentSession?.status === 'waiting_student') {
+        await this.completeAgentReceipt({
+          success: true, runId: null, revision: this.host.revision,
+          measurements: result.measurements || result.values || result.state?.measurements || {},
+          saved: true, token,
+        });
+      }
     } catch (error) {
       this.showError(this.readableError(error));
+      if (['waiting_browser', 'waiting_student'].includes(this.agentSession?.status)) {
+        await this.completeAgentReceipt({
+          success: false, error: this.readableError(error),
+          errorCode: error.code || 'SEMANTIC_ACTION_FAILED', token,
+        });
+      }
     } finally {
       this.busy = false;
     }
@@ -644,11 +670,12 @@ class LabPanelController {
   async ensureAction(params) {
     const client = this.client();
     if (!client?.state.user) return null;
-    const reusable = this.action && canonicalParams(this.action.params) === canonicalParams(params)
-        && this.action.state === 'proposed' ? this.action : null;
-    // A confirmed action is consumed by exactly one run.  Never reuse it for
-    // a second click (or after a failed save); create a fresh proposal below.
-    let action = reusable;
+    const sameParams = this.action && canonicalParams(this.action.params) === canonicalParams(params);
+    const reusable = sameParams && this.action.state === 'proposed' ? this.action : null;
+    // An autonomous proposal is confirmed by the server before the browser
+    // receives it.  Bind this run to that exact action instead of creating a
+    // second one.  Used actions are never reused for a later click.
+    let action = sameParams && this.action.state === 'confirmed' ? this.action : reusable;
     if (!action) {
       const proposal = await client.api('/lab/actions', {
         method: 'POST', body: JSON.stringify({
@@ -729,13 +756,25 @@ class LabPanelController {
       this.runSucceeded = true;
       this.renderReadings();
       this.setRunStage('运行完成，正在保存学习记录…', 'save');
-      await this.saveReceipt({ expectedUserId, token });
+      const saved = await this.saveReceipt({ expectedUserId, token });
       this.setRunStage('', 'done');
+      if (['waiting_browser', 'waiting_student'].includes(this.agentSession?.status)) {
+        await this.completeAgentReceipt({
+          success: true, runId, revision, measurements, saved: saved !== false,
+          params, token,
+        });
+      }
     } catch (error) {
       this.runSucceeded = false;
       if (token === this.token) {
         this.showError(this.readableError(error));
         this.setRunStage('本次未完成，请按提示修正后重试。', 'error');
+        if (['waiting_browser', 'waiting_student'].includes(this.agentSession?.status)) {
+          await this.completeAgentReceipt({
+            success: false, error: this.readableError(error),
+            errorCode: error.code || 'BROWSER_EXECUTION_FAILED', token,
+          });
+        }
       }
     } finally {
       this.busy = false;
@@ -853,10 +892,97 @@ class LabPanelController {
       }
       const saved = this.root.querySelector('.vep-lab-saved');
       if (saved) saved.textContent = '运行与学习进度已保存到当前账号。';
+      return true;
     } catch (error) {
       const saved = this.root.querySelector('.vep-lab-saved');
       if (saved) saved.textContent = `读数已生成，但保存失败：${error.message}`;
+      return false;
     }
+  }
+
+  setAgentDemo(session) {
+    this.agentSession = session || null;
+    const bar = this.root.querySelector('[data-agent-demo]');
+    if (!bar) return;
+    const active = Boolean(session?.auto_demo
+      && ['waiting_browser', 'waiting_student', 'running'].includes(session.status));
+    bar.hidden = !active;
+    const status = bar.querySelector('[data-agent-demo-status]');
+    if (status) {
+      status.textContent = session?.status === 'waiting_browser'
+        ? '方案已确认，正在交给实验页执行…'
+        : session?.status === 'running' ? '模型正在决定下一步…' : '已停止';
+    }
+  }
+
+  async stopAgentDemo() {
+    const sessionId = this.agentSession?.session_id;
+    if (!sessionId) return;
+    try {
+      await this.client()?.api(`/agent/sessions/${encodeURIComponent(sessionId)}/stop`, {
+        method: 'POST', body: '{}',
+      });
+    } catch {}
+    this.setAgentDemo({ ...this.agentSession, status: 'cancelled' });
+    this.showError('已停止自动演示；当前实验不会继续执行后续步骤。');
+  }
+
+  async completeAgentReceipt({ success, runId, revision, measurements, saved, error, errorCode, token }) {
+    const session = this.agentSession;
+    if (!session?.session_id || this.agentBusy || token !== this.token) return;
+    if (session.action && session.action.id !== session.pending_action_id
+        && session.status === 'waiting_browser' && !session.action.id) return;
+    this.agentBusy = true;
+    let nextAction = null;
+    this.setAgentDemo({ ...session, status: 'running' });
+    try {
+      const result = await this.client().api(
+        `/agent/sessions/${encodeURIComponent(session.session_id)}/receipt`,
+        { method: 'POST', body: JSON.stringify({
+          action_id: session.action?.id || session.pending_action_id,
+          session_revision: session.revision,
+          success, run_id: runId, revision,
+          measurements, saved, error, error_code: errorCode,
+        }) });
+      if (token !== this.token) return;
+      this.setAgentDemo(result);
+      this.onAgentSession?.(result);
+      nextAction = result.status === 'waiting_browser' && result.action?.auto_execute
+        ? result.action : null;
+    } catch (receiptError) {
+      this.showError(`Agent 回执失败：${receiptError.message}`);
+      this.setAgentDemo({ ...session, status: 'stopped' });
+    } finally {
+      this.agentBusy = false;
+    }
+    if (nextAction) await this.executeAgentAction(nextAction, token);
+  }
+
+  async executeAgentAction(action, token = this.token) {
+    if (!action || token !== this.token) return;
+    if (action.experiment_id !== this.experimentId
+        || (action.variant_id || '') !== this.variantId) {
+      this.showError('Agent 动作属于另一个实验，已阻止在当前页面执行。');
+      return;
+    }
+    const sessionId = this.agentSession?.session_id;
+    if (sessionId && action.auto_execute) {
+      try {
+        const current = await this.client().api(`/agent/sessions/${encodeURIComponent(sessionId)}`);
+        if (current.status === 'cancelled' || current.status === 'stopped'
+            || current.pending_action_id !== action.id) return;
+      } catch {
+        return;
+      }
+    }
+    if (token !== this.token) return;
+    this.action = action;
+    this.lastParams = action.params;
+    this.renderForm();
+    this.setAgentDemo(this.agentSession);
+    this.setOpen(true);
+    if (action.semantic_action) await this.confirmProposedAction();
+    else await this.applyAndRun();
   }
 }
 

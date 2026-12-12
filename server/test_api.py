@@ -508,6 +508,51 @@ class APITestCase(unittest.TestCase):
         self.assertEqual(data["code"], "INVALID_PARAMS")
         self.assertFalse(data["details"]["errors"][0]["clamped"])
 
+    def test_agent_session_routes_require_owner_and_matching_receipt(self):
+        user, _ = self.register()
+        with mock.patch("app.agent.configured", return_value=True), \
+             mock.patch("app.lab_agent_tools.agent.chat_completion_message", return_value={
+                 "content": "", "tool_calls": [{
+                     "id": "call-http-1", "type": "function",
+                     "function": {"name": "run_semantic_action",
+                                  "arguments": json.dumps({"action": "reset"})},
+                 }],
+             }):
+            status, data, _ = self.client.request("POST", "/api/agent/chat", {
+                "message": "请直接演示并重置",
+                "experiment_id": "physics.student-07-acceleration-force-mass",
+                "client_request_id": "http-agent-session-1",
+            })
+        self.assertEqual(status, 200, data)
+        session_id = data["session_id"]
+        session_revision = data["revision"]
+        action_id = data["lab_action"]["id"]
+        self.assertEqual(data["status"], "waiting_browser")
+        self.assertTrue(data["auto_demo"])
+        self.assertEqual(data["lab_action"]["state"], "confirmed")
+
+        other = APIClient(self.port)
+        self.register(other, username=f"agentother{uuid.uuid4().hex[:8]}")
+        status, data, _ = other.request("GET", f"/api/agent/sessions/{session_id}")
+        self.assertEqual(status, 404, data)
+        status, data, _ = other.request("POST", f"/api/agent/sessions/{session_id}/stop", {})
+        self.assertEqual(status, 404, data)
+
+        status, data, _ = self.client.request(
+            "POST", f"/api/agent/sessions/{session_id}/receipt",
+            {"action_id": "wrong-action", "session_revision": session_revision,
+             "success": True})
+        self.assertEqual(status, 409, data)
+        self.assertEqual(data["code"], "ACTION_RECEIPT_MISMATCH")
+        status, data, _ = self.client.request(
+            "POST", f"/api/agent/sessions/{session_id}/stop", {})
+        self.assertEqual(status, 200, data)
+        self.assertEqual(data["status"], "cancelled")
+        status, data, _ = self.client.request("GET", f"/api/agent/sessions/{session_id}")
+        self.assertEqual(status, 200, data)
+        self.assertEqual(data["status"], "cancelled")
+        self.assertNotIn("messages", data)
+
     def test_semantic_action_complete_drains_body_on_keep_alive_connection(self):
         self.register()
         status, action, _ = self.client.request("POST", "/api/lab/actions", {
