@@ -182,7 +182,8 @@ class AutonomousToolTest(unittest.TestCase):
     def test_negative_auto_intent_stays_manual(self):
         self.assertFalse(lab_agent_tools.demo_requested("不要自动运行，我要手动确认"))
         self.assertFalse(lab_agent_tools.demo_requested("别自动，我自己点确认"))
-        self.assertTrue(lab_agent_tools.demo_requested("请直接演示"))
+        self.assertFalse(lab_agent_tools.demo_requested("别直接跑，我想手动确认"))
+        self.assertTrue(lab_agent_tools.demo_requested("请直接演示，跑完不要出题"))
         self.script([
             {"content": "", "tool_calls": [
                 tool_call("propose_setup", {"cartMass": 0.2, "hangerMass": 0.05})]},
