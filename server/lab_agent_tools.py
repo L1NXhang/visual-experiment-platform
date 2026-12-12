@@ -8,6 +8,7 @@ action is handed to the browser, and its receipt resumes the model loop.
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any
@@ -40,12 +41,10 @@ def demo_requested(message: str) -> bool:
         "不要自动", "别自动", "禁止自动", "不能自动", "不得自动",
         "不要自主", "别自主", "手动确认", "我自己确认", "我要点确认",
     ))
-    negative_patterns = (
-        "不要", "不用", "别", "禁止", "不能", "不得", "先不", "暂不",
-    )
-    if any(word in text for word in negative_patterns) and any(
-        word in text for word in ("自动", "自主", "直接跑", "演示", "自己跑")
-    ):
+    # Only negate the execution mode itself.  "请直接演示……不要出题" must
+    # remain autonomous; a global search for "不要" would disable it.
+    if re.search(r"(?:不要|不用|别|禁止|不能|不得|先不|暂不)\s*"
+                 r"(?:自动|自主|直接|自己|演示)", text):
         return False
     return any(word in text for word in DEMO_WORDS)
 
@@ -363,17 +362,22 @@ def _practice(context: dict[str, Any], arguments: dict[str, Any]) -> dict[str, A
         run = _latest_run(context["database"], context["session"]["user_id"],
                           context["experiment_id"], context["variant_id"])
     receipt = context.get("receipt") or {}
-    if not receipt.get("run_id") or receipt.get("saved") is not True:
-        return {"ok": False, "code": "RUN_NOT_SAVED",
-                "message": "出题只能使用本次已成功保存到账号的运行记录；当前没有这样的记录。"}
     stored = _latest_run(context["database"], context["session"]["user_id"],
                          context["experiment_id"], context["variant_id"])
-    context["session"] = _row(context["database"], context["session"]["id"])
-    if stored is None or stored.get("run_id") != receipt["run_id"] \
-            or stored.get("action_id") != receipt.get("action_id") \
-            or stored.get("status") != "succeeded":
-        return {"ok": False, "code": "RUN_NOT_FOUND",
-                "message": "本次 runId 没有对应的已保存成功记录，不能据此出题。"}
+    current_run = receipt.get("run_id") and receipt.get("saved") is True
+    if current_run:
+        if stored is None or stored.get("run_id") != receipt["run_id"] \
+                or stored.get("action_id") != receipt.get("action_id") \
+                or stored.get("status") != "succeeded":
+            return {"ok": False, "code": "RUN_NOT_FOUND",
+                    "message": "本次 runId 没有对应的已保存成功记录，不能据此出题。"}
+    elif context.get("allow_history") and stored and stored.get("status") == "succeeded":
+        # A new session may explicitly reference the latest saved run when
+        # the student asks for "最近一次/上次".  It is labeled historical.
+        receipt = {"run_id": stored["run_id"], "saved": True}
+    else:
+        return {"ok": False, "code": "RUN_NOT_SAVED",
+                "message": "出题只能使用本次已成功保存的运行；若要引用历史运行，请明确说“根据最近一次已保存运行”。"}
     run = stored
     count = arguments.get("question_count", 3)
     if not isinstance(count, int) or isinstance(count, bool) or not 1 <= count <= 8:
@@ -400,8 +404,11 @@ def _practice(context: dict[str, Any], arguments: dict[str, Any]) -> dict[str, A
     paper["ai_generated"] = True
     paper["practice_kind"] = "run_grounded"
     paper["run_id"] = run["run_id"]
+    paper["historical"] = not current_run
     return {"ok": True, "paper": paper, "run_id": run["run_id"],
-            "notice": "AI 练习，不属于审核题库；请结合教材核对。"}
+            "historical": not current_run,
+            "notice": "AI 练习，不属于审核题库；请结合教材核对。"
+                      + ("题目引用最近一次历史运行，不是本次刚执行的实验。" if not current_run else "")}
 
 
 def _execute(name: Any, arguments: dict[str, Any], context: dict[str, Any]) -> dict[str, Any]:
@@ -454,8 +461,16 @@ def _execute(name: Any, arguments: dict[str, Any], context: dict[str, Any]) -> d
                 "warning": "本次浏览器运行尚未保存到账号；以下仅是执行回执读数，不能用于出题。",
                 "authority": "client_simulation_report",
             }}
+        if context.get("allow_history"):
+            stored = _latest_run(context["database"], session["user_id"],
+                                 context["experiment_id"], context["variant_id"])
+            if stored and stored.get("status") == "succeeded":
+                payload = _run_payload(stored)
+                payload["historical"] = True
+                payload["warning"] = "这是最近一次已保存的历史运行，不是本次新执行的实验。"
+                return {"ok": True, "run": payload}
         return {"ok": True, "run": None,
-                "message": "当前还没有本次运行回执。请先完成并保存实验；历史 run 不会冒充本次结果。"}
+                "message": "当前还没有本次运行回执。请先完成并保存实验；若要引用最近一次历史运行，请明确说明。"}
     if name == "generate_practice":
         return _practice(context, arguments)
     return {"ok": False, "code": "UNKNOWN_TOOL", "message": "没有这个工具。"}
@@ -508,6 +523,9 @@ def _advance(database, session_id: str, project_root, *, knowledge=None,
         "experiment_id": row["experiment_id"], "variant_id": row["variant_id"],
         "base": base, "knowledge": knowledge, "generate_paper": generate_paper,
         "receipt": receipt, "practice_calls": 0,
+        "allow_history": bool(receipt is None and any(
+            word in str(messages[1].get("content") if len(messages) > 1 else "")
+            for word in ("最近一次", "最近的", "上一次", "上次"))),
     }
     tools = tool_schemas(capability)
     for _ in range(max_steps):
