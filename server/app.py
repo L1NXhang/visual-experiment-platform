@@ -30,6 +30,7 @@ from typing import Any, Optional
 try:  # Direct execution: python3 server/app.py
     import agent
     import lab_agent
+    import lab_agent_tools
     import lab_runs
     import learning_progress
     import paper_export
@@ -38,7 +39,7 @@ try:  # Direct execution: python3 server/app.py
     from db import Database
     from knowledge import KnowledgeBase
 except ImportError:  # Package execution: python3 -m server.app
-    from . import agent, lab_agent, lab_runs, learning_progress, paper_export, question_bank, turns
+    from . import agent, lab_agent, lab_agent_tools, lab_runs, learning_progress, paper_export, question_bank, turns
     from .db import Database
     from .knowledge import KnowledgeBase
 
@@ -1126,6 +1127,37 @@ class APIHandler(BaseHTTPRequestHandler):
                 isinstance(data.get("expected_revision"), bool) or expected_revision < 0
             ):
                 raise APIError(400, "INVALID_REVISION", "expected_revision 必须是非负整数")
+            if agent.configured():
+                try:
+                    autonomous = lab_agent_tools.start_autonomous(
+                        self.server.database, user["id"],
+                        {
+                            "message": message, "experiment_id": experiment_id,
+                            "variant_id": variant_id, "expected_revision": expected_revision,
+                            "client_request_id": data.get("client_request_id"),
+                            "conversation_id": data.get("conversation_id"),
+                            "turn_id": data.get("turn_id"),
+                        },
+                        PROJECT_ROOT, knowledge=self.server.knowledge,
+                        generate_paper=agent.generate_paper,
+                    )
+                except (agent.AgentError, lab_runs.LabError):
+                    autonomous = None  # 模型不可用时退回确定性解析
+                if autonomous is not None:
+                    last_action = autonomous["actions"][-1] if autonomous["actions"] else None
+                    self._send_json(200, {
+                        "answer": autonomous["answer"], "sources": [],
+                        "action": last_action, "lab_action": last_action,
+                        "auto_demo": autonomous["auto_demo"], "trace": autonomous["trace"],
+                        "session_id": autonomous["session_id"], "status": autonomous["status"],
+                        "revision": autonomous.get("revision"),
+                        "pending_action_id": autonomous.get("pending_action_id"),
+                        "practice": (next((item["result"].get("paper")
+                                           for item in reversed(autonomous["trace"])
+                                           if item["tool"] == "generate_practice"
+                                           and item["result"].get("ok")), None)),
+                    })
+                    return
             plan = lab_agent.plan(
                 self.server.database, user["id"],
                 {
@@ -1151,6 +1183,27 @@ class APIHandler(BaseHTTPRequestHandler):
         )
         answer = agent.answer_question(message, history, sources, experiment_id)
         self._send_json(200, {"answer": answer, "sources": sources})
+
+    def _handle_agent_session_get(self, session_id: str) -> None:
+        user = self._require_user()
+        self._rate("/api/agent/sessions", 240)
+        self._send_json(200, lab_agent_tools.get_autonomous(
+            self.server.database, user["id"], session_id))
+
+    def _handle_agent_session_receipt(self, session_id: str, data: dict[str, Any]) -> None:
+        user = self._require_user()
+        self._rate("/api/agent/sessions/receipt", 120)
+        result = lab_agent_tools.resume_autonomous(
+            self.server.database, user["id"], session_id, data, PROJECT_ROOT,
+            knowledge=self.server.knowledge, generate_paper=agent.generate_paper)
+        self._send_json(200, result)
+
+    def _handle_agent_session_stop(self, session_id: str) -> None:
+        user = self._require_user()
+        self._rate("/api/agent/sessions/stop", 120)
+        result = lab_agent_tools.stop_autonomous(
+            self.server.database, user["id"], session_id)
+        self._send_json(200, result)
 
     def _handle_agent_paper(self, data: dict[str, Any]) -> None:
         user = self._require_user()
@@ -1310,6 +1363,18 @@ class APIHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/agent/chat" and method == "POST":
             self._handle_agent_chat(self._read_json())
+            return
+        match = re.fullmatch(r"/api/agent/sessions/([^/]+)/receipt", path)
+        if match and method == "POST":
+            self._handle_agent_session_receipt(match.group(1), self._read_json())
+            return
+        match = re.fullmatch(r"/api/agent/sessions/([^/]+)/stop", path)
+        if match and method == "POST":
+            self._handle_agent_session_stop(match.group(1))
+            return
+        match = re.fullmatch(r"/api/agent/sessions/([^/]+)", path)
+        if match and method == "GET":
+            self._handle_agent_session_get(match.group(1))
             return
         if path == "/api/agent/paper" and method == "POST":
             self._handle_agent_paper(self._read_json())

@@ -241,6 +241,17 @@ class LabRunsTest(unittest.TestCase):
                          params={**self.cart_params, "cartMass": 0.25})
         self.assertEqual(ctx.exception.code, "ACTION_PARAMS_MISMATCH")
 
+    def test_run_accepts_structured_boolean_and_missing_measurements(self):
+        action = self.confirm(self.propose())
+        run, _ = self.receipt(action, measurements={
+            "countingPoints": {"value": {"count": 6, "timeStepSeconds": 0.1}},
+            "segmentsMeters": {"value": [0.0152, 0.0148, None]},
+            "steady": {"value": True},
+            "stopReason": {"value": None, "reason": "计数点不足"},
+        })
+        self.assertEqual(run["measurements"]["countingPoints"]["value"]["count"], 6)
+        self.assertIsNone(run["measurements"]["segmentsMeters"]["value"][2])
+
     def test_run_rejects_stale_revision_changed_params_bad_numbers_and_foreign_resources(self):
         action = self.confirm(self.propose())
         # revision 4 is the post-config revision for this action; stale

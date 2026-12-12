@@ -1160,7 +1160,7 @@
       window.VEPLabBridge?.detach();
       return;
     }
-    labPanelPromise ||= import('./lab-bridge/panel.js?v=20261211d').catch((error) => {
+    labPanelPromise ||= import('./lab-bridge/panel.js?v=20261212a').catch((error) => {
       console.warn('实验控制面板加载失败', error);
       return null;
     });
